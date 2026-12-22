@@ -1,4 +1,3 @@
-import { isSigninEnabledForProvider } from '@graffiti/lib/constants/auth';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
@@ -19,31 +18,17 @@ export type DocumentSigningAuthSetPasswordProps = {
  * verified reset link and ask them to come back.
  */
 export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigningAuthSetPasswordProps) => {
-  const isEmailPasswordSigninEnabled = isSigninEnabledForProvider('email');
-
   return (
     <Stack gap="md">
-      {isEmailPasswordSigninEnabled ? (
-        <>
-          <Alert variant="neutral">
-            <AlertTitle>No password set</AlertTitle>
-            <AlertDescription>
-              Signing this field requires a password, but your account does not have one. We can email you a link to set
-              one. Once done, sign in again and return to this document to continue.
-            </AlertDescription>
-          </Alert>
+      <Alert variant="neutral">
+        <AlertTitle>No password set</AlertTitle>
+        <AlertDescription>
+          Signing this field requires a password, but your account does not have one. We can email you a link to set
+          one. Once done, sign in again and return to this document to continue.
+        </AlertDescription>
+      </Alert>
 
-          <PasswordSetupRequest />
-        </>
-      ) : (
-        <Alert variant="warning">
-          <AlertTitle>Password authentication unavailable</AlertTitle>
-          <AlertDescription>
-            Your account does not have a password and password sign in is disabled for this instance. Please contact the
-            document sender to use a different authentication method.
-          </AlertDescription>
-        </Alert>
-      )}
+      <PasswordSetupRequest />
 
       <DialogFooter>
         <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>

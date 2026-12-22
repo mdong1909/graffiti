@@ -1,5 +1,4 @@
 import { JobClient } from './client/client';
-import { SEND_ACCOUNT_DISABLED_EMAIL_JOB_DEFINITION } from './definitions/emails/send-account-disabled-email';
 import { SEND_ADMIN_RECIPIENT_REMOVED_EMAILS_JOB_DEFINITION } from './definitions/emails/send-admin-recipient-removed-emails';
 import { SEND_DOCUMENT_CANCELLED_EMAILS_JOB_DEFINITION } from './definitions/emails/send-document-cancelled-emails';
 import { SEND_DOCUMENT_COMPLETED_EMAILS_JOB_DEFINITION } from './definitions/emails/send-document-completed-emails';
@@ -31,7 +30,6 @@ import { SEND_SIGNING_REMINDERS_SWEEP_JOB_DEFINITION } from './definitions/inter
  * triggering jobs.
  */
 export const jobs = new JobClient([
-  SEND_ACCOUNT_DISABLED_EMAIL_JOB_DEFINITION,
   SEND_SIGNING_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION,

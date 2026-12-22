@@ -2,9 +2,6 @@ import type { AuthContext, GenericEndpointContext, MiddlewareContext, Middleware
 import { APIError } from 'better-auth/api';
 import { eq } from 'drizzle-orm';
 
-import { isEmailDomainAllowed } from './policy';
-import type { AuthPolicy } from './policy';
-
 type AuthMiddlewareContext = MiddlewareContext<
   MiddlewareOptions,
   AuthContext & {
@@ -32,10 +29,10 @@ type SecurityEventPath = keyof typeof SECURITY_EVENT_BY_PATH;
 const isSecurityEventPath = (path: string): path is SecurityEventPath => path in SECURITY_EVENT_BY_PATH;
 
 /**
- * Refuses an account the instance does not take: outside `ALLOWED_SIGNUP_DOMAINS`, on a
- * throwaway-mail domain, or the service account deleted users' documents are parked on.
+ * Refuses an account the instance does not take: on a throwaway-mail domain, or the service account
+ * deleted users' documents are parked on.
  */
-export const assertSignupAllowed = async (policy: AuthPolicy, email: string) => {
+export const assertSignupAllowed = async (email: string) => {
   const [{ isDisposableEmail }, { getEmailBlocklistDomains }, serviceAccounts] = await Promise.all([
     import('@graffiti/lib/constants/auth'),
     import('@graffiti/lib/server-only/site-settings/get-email-blocklist-domains'),
@@ -43,13 +40,6 @@ export const assertSignupAllowed = async (policy: AuthPolicy, email: string) => 
   ]);
 
   const normalisedEmail = email.toLowerCase();
-
-  if (!isEmailDomainAllowed(policy.allowedSignupDomains(), normalisedEmail)) {
-    throw new APIError('BAD_REQUEST', {
-      code: 'SIGNUP_DISABLED',
-      message: 'Sign up is disabled',
-    });
-  }
 
   if (normalisedEmail === serviceAccounts.deletedServiceAccountEmail()) {
     throw new APIError('FORBIDDEN', {

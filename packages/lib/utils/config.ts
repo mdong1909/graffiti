@@ -29,23 +29,6 @@ export type AppConfig = {
   readonly OIDC_CLIENT_ID?: string;
   readonly OIDC_CLIENT_SECRET?: string;
   readonly OIDC_PROVIDER_LABEL?: string;
-  readonly DISABLE_SIGNUP?: boolean;
-  readonly DISABLE_EMAIL_PASSWORD_SIGNUP?: boolean;
-  readonly DISABLE_GOOGLE_SIGNUP?: boolean;
-  readonly DISABLE_MICROSOFT_SIGNUP?: boolean;
-  readonly DISABLE_OIDC_SIGNUP?: boolean;
-  readonly ALLOWED_SIGNUP_DOMAINS?: string;
-  readonly DISABLE_SIGNIN?: boolean;
-  readonly DISABLE_EMAIL_PASSWORD_SIGNIN?: boolean;
-  readonly DISABLE_GOOGLE_SIGNIN?: boolean;
-  readonly DISABLE_MICROSOFT_SIGNIN?: boolean;
-  readonly DISABLE_OIDC_SIGNIN?: boolean;
-  readonly DISABLE_OIDC_AUTO_REDIRECT?: boolean;
-  readonly SHOW_NEW_ACCOUNT_EMAIL_WARNING?: boolean;
-  readonly IS_GRAFFITI_CLOUD?: boolean;
-  readonly TERMS_OF_SERVICE_URL?: string;
-  readonly PRIVACY_POLICY_URL?: string;
-  readonly IMPRINT_URL?: string;
   readonly VITE_TURNSTILE_SITE_KEY?: string;
   readonly VITE_DOCUMENT_SIZE_UPLOAD_LIMIT?: number;
   readonly VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT?: number;
@@ -61,10 +44,6 @@ export type PublicConfig = Pick<
   AppConfig,
   | 'APP_URL'
   | 'SIGNING_TRANSPORT'
-  | 'IS_GRAFFITI_CLOUD'
-  | 'TERMS_OF_SERVICE_URL'
-  | 'PRIVACY_POLICY_URL'
-  | 'IMPRINT_URL'
   | 'VITE_TURNSTILE_SITE_KEY'
   | 'VITE_DOCUMENT_SIZE_UPLOAD_LIMIT'
   | 'VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT'
@@ -97,22 +76,6 @@ export const pickPublicConfig = (config: AppConfig): PublicConfig => {
 
   if (config.SIGNING_TRANSPORT !== undefined) {
     picked.SIGNING_TRANSPORT = config.SIGNING_TRANSPORT;
-  }
-
-  if (config.IS_GRAFFITI_CLOUD !== undefined) {
-    picked.IS_GRAFFITI_CLOUD = config.IS_GRAFFITI_CLOUD;
-  }
-
-  if (config.TERMS_OF_SERVICE_URL !== undefined) {
-    picked.TERMS_OF_SERVICE_URL = config.TERMS_OF_SERVICE_URL;
-  }
-
-  if (config.PRIVACY_POLICY_URL !== undefined) {
-    picked.PRIVACY_POLICY_URL = config.PRIVACY_POLICY_URL;
-  }
-
-  if (config.IMPRINT_URL !== undefined) {
-    picked.IMPRINT_URL = config.IMPRINT_URL;
   }
 
   if (config.VITE_TURNSTILE_SITE_KEY !== undefined) {

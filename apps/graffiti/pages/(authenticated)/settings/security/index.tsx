@@ -1,5 +1,4 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isSigninEnabledForProvider } from '@graffiti/lib/constants/auth';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Stack } from '@mantine/core';
 import { Link } from '@void/react';
@@ -17,8 +16,6 @@ import type { Props } from './index.server';
 export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
   const { user } = useSession();
 
-  const isEmailPasswordSigninEnabled = isSigninEnabledForProvider('email');
-
   return (
     <div>
       <SettingsHeader title="Security" subtitle="Here you can manage your password and security settings." />
@@ -26,7 +23,7 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
       <Stack gap="lg">
         {hasEmailPasswordAccount && <PasswordForm user={user} />}
 
-        {!hasEmailPasswordAccount && isEmailPasswordSigninEnabled && (
+        {!hasEmailPasswordAccount && (
           <SettingsActionAlert
             title="Set a password"
             description={

@@ -38,7 +38,6 @@ export type SiteSettings = typeof schema.siteSettings.$inferSelect;
 export type AvatarImage = typeof schema.avatarImages.$inferSelect;
 export type TeamAuthenticationPortal = typeof schema.teamAuthenticationPortals.$inferSelect;
 export type RateLimit = typeof schema.rateLimits.$inferSelect;
-export type AdminTag = typeof schema.adminTags.$inferSelect;
 
 export type EnvelopeWithRecipients = Envelope & {
   recipients: Array<Recipient>;

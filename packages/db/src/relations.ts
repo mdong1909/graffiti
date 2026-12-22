@@ -15,8 +15,6 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
   passkeys: many(schema.passkeys),
   twoFactors: many(schema.twoFactors),
   avatarImage: one(schema.avatarImages, { fields: [schema.users.avatarImageId], references: [schema.avatarImages.id] }),
-  adminTags: many(schema.adminTags, { relationName: 'AdminTagSubject' }),
-  createdAdminTags: many(schema.adminTags, { relationName: 'AdminTagCreator' }),
 }));
 
 export const teamProfilesRelations = relations(schema.teamProfiles, ({ one }) => ({
@@ -203,7 +201,6 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
   members: many(schema.teamMembers),
   invites: many(schema.teamMemberInvites),
   monthlyStats: many(schema.teamMonthlyStats),
-  adminTags: many(schema.adminTags),
   owner: one(schema.users, { fields: [schema.teams.ownerUserId], references: [schema.users.id] }),
   teamGlobalSettings: one(schema.teamGlobalSettings, {
     fields: [schema.teams.teamGlobalSettingsId],
@@ -241,21 +238,4 @@ export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) =
 
 export const teamAuthenticationPortalsRelations = relations(schema.teamAuthenticationPortals, ({ one }) => ({
   team: one(schema.teams),
-}));
-
-export const adminTagsRelations = relations(schema.adminTags, ({ one }) => ({
-  user: one(schema.users, {
-    fields: [schema.adminTags.userId],
-    references: [schema.users.id],
-    relationName: 'AdminTagSubject',
-  }),
-  team: one(schema.teams, {
-    fields: [schema.adminTags.teamId],
-    references: [schema.teams.id],
-  }),
-  createdByUser: one(schema.users, {
-    fields: [schema.adminTags.createdByUserId],
-    references: [schema.users.id],
-    relationName: 'AdminTagCreator',
-  }),
 }));

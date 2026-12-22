@@ -32,7 +32,6 @@ import formClasses from './form.module.css';
 
 const CommonErrorMessages: Record<string, string> = {
   [AuthErrorCode.UserBanned]: 'This account has been disabled. Please contact support.',
-  [AuthErrorCode.SigninDisabled]: 'Signing in with this method is disabled.',
 };
 
 const handleFallbackErrorMessages = (code: string) => {
@@ -59,7 +58,6 @@ export type TSignInFormSchema = z.infer<typeof ZSignInFormSchema>;
 export type SignInFormProps = {
   className?: string;
   initialEmail?: string;
-  isEmailPasswordSigninEnabled?: boolean;
   isGoogleSSOEnabled?: boolean;
   isMicrosoftSSOEnabled?: boolean;
   isOIDCSSOEnabled?: boolean;
@@ -75,7 +73,6 @@ export type SignInFormProps = {
 export const SignInForm = ({
   className,
   initialEmail,
-  isEmailPasswordSigninEnabled = true,
   isGoogleSSOEnabled,
   isMicrosoftSSOEnabled,
   isOIDCSSOEnabled,
@@ -357,66 +354,64 @@ export const SignInForm = ({
     <Form {...form}>
       <form className={cn(formClasses.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
         <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting || isPasskeyLoading}>
-          {isEmailPasswordSigninEnabled && (
-            <>
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
+          <>
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
 
-                    <FormControl>
-                      <Input type="email" {...field} />
-                    </FormControl>
+                  <FormControl>
+                    <Input type="email" {...field} />
+                  </FormControl>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-
-                    <FormControl>
-                      <PasswordInput {...field} />
-                    </FormControl>
-
-                    <FormMessage />
-
-                    {!hideForgotPassword && (
-                      <p className={classes.forgotPassword}>
-                        <Link href="/forgot-password" className={classes.mutedLink}>
-                          Forgot your password?
-                        </Link>
-                      </p>
-                    )}
-                  </FormItem>
-                )}
-              />
-
-              {turnstileSiteKey && !isTwoFactorAuthenticationDialogOpen && (
-                <Turnstile
-                  ref={turnstileRef}
-                  siteKey={turnstileSiteKey}
-                  options={{
-                    size: 'flexible',
-                    appearance: 'always',
-                  }}
-                />
+                  <FormMessage />
+                </FormItem>
               )}
+            />
 
-              <Button type="submit" size="lg" loading={isSubmitting}>
-                {isSubmitting ? <>Signing in...</> : <>Sign In</>}
-              </Button>
-            </>
-          )}
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
 
-          {isEmailPasswordSigninEnabled && hasSocialAuthEnabled && <AuthDivider label="Or continue with" />}
+                  <FormControl>
+                    <PasswordInput {...field} />
+                  </FormControl>
+
+                  <FormMessage />
+
+                  {!hideForgotPassword && (
+                    <p className={classes.forgotPassword}>
+                      <Link href="/forgot-password" className={classes.mutedLink}>
+                        Forgot your password?
+                      </Link>
+                    </p>
+                  )}
+                </FormItem>
+              )}
+            />
+
+            {turnstileSiteKey && !isTwoFactorAuthenticationDialogOpen && (
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={turnstileSiteKey}
+                options={{
+                  size: 'flexible',
+                  appearance: 'always',
+                }}
+              />
+            )}
+
+            <Button type="submit" size="lg" loading={isSubmitting}>
+              {isSubmitting ? <>Signing in...</> : <>Sign In</>}
+            </Button>
+          </>
+
+          {hasSocialAuthEnabled && <AuthDivider label="Or continue with" />}
 
           {isGoogleSSOEnabled && (
             <AuthProviderButton

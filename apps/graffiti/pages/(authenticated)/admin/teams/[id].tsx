@@ -1,5 +1,5 @@
 import { TeamType } from '@graffiti/db/enums';
-import { IS_GRAFFITI_CLOUD, getAppUrl } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZAdminTeamDataSchema } from '@graffiti/lib/types/admin/team';
@@ -56,7 +56,6 @@ import { AdminTeamMemberDeleteDialog } from '~/components/dialogs/admin-team-mem
 import { AdminTeamMemberUpdateDialog } from '~/components/dialogs/admin-team-member-update-dialog';
 import { DetailsCard, DetailsValue } from '~/components/general/admin-details';
 import { AdminGlobalSettingsSection } from '~/components/general/admin-global-settings-section';
-import { AdminTagsSection } from '~/components/general/admin-tags-section';
 import { ClaimLimitFields } from '~/components/general/claim-limit-fields';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -286,10 +285,6 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
       <Box mt="xl">
         <GenericTeamAdminForm team={team} />
       </Box>
-
-      {IS_GRAFFITI_CLOUD() && (
-        <AdminTagsSection subject={{ type: 'team', teamId: team.id }} className={classes.tagsSection} />
-      )}
 
       <SettingsHeader
         hideDivider

@@ -1,5 +1,4 @@
 import { FieldType } from '@graffiti/db/enums';
-import { isSignupEnabledForProvider } from '@graffiti/lib/constants/auth';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
 import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
 import { isRecipientAuthorized } from '@graffiti/lib/server-only/document/is-recipient-authorized';
@@ -66,13 +65,11 @@ export const loader = defineHandler(async (c) => {
   const recipientName =
     recipient.name || fields.find((field) => field.type === FieldType.NAME)?.customText || recipient.email;
 
-  const canSignUp = !isExistingUser && isSignupEnabledForProvider('email');
-
   const returnToHomePath = '/';
 
   return {
     isDocumentAccessValid: true,
-    canSignUp,
+    canSignUp: !isExistingUser,
     recipientName,
     recipientEmail: recipient.email,
     signatures,

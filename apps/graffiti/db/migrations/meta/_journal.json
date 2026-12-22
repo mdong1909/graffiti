@@ -57,6 +57,13 @@
       "when": 1797871746201,
       "tag": "20261221164906_remove_organisations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797916918642,
+      "tag": "20261222052158_drop_admin_tags",
+      "breakpoints": true
     }
   ]
 }

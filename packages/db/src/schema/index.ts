@@ -1,5 +1,4 @@
 export * from './enums';
-export * from './admin';
 export * from './auth-tables';
 export * from './documents';
 export * from './envelopes';

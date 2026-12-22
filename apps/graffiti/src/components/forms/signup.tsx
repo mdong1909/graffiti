@@ -1,5 +1,4 @@
 import communityCardsImage from '@graffiti/assets/images/community-cards.png';
-import { getImprintUrl, getPrivacyPolicyUrl, getTermsOfServiceUrl } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
 import { ZNameSchema } from '@graffiti/lib/types/name';
@@ -17,8 +16,7 @@ import { Divider, Fieldset, Text } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { Link, useRouter } from '@void/react';
-import type { ReactNode } from 'react';
-import { Fragment, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaIdCardClip } from 'react-icons/fa6';
 import { FcGoogle } from 'react-icons/fc';
@@ -52,7 +50,6 @@ const ZSignUpFormSchema = z
   );
 
 export const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
-  SIGNUP_DISABLED: 'Signup is currently disabled or not available for your email domain.',
   SIGNUP_DISPOSABLE_EMAIL: 'Disposable email addresses are not allowed. Please sign up with a permanent email address.',
   USER_ALREADY_EXISTS: 'We were unable to create your account. If you already have an account, try signing in instead.',
   [AppErrorCode.ALREADY_EXISTS]:
@@ -66,7 +63,6 @@ export type TSignUpFormSchema = z.infer<typeof ZSignUpFormSchema>;
 export type SignUpFormProps = {
   className?: string;
   initialEmail?: string;
-  isEmailPasswordSignupEnabled?: boolean;
   isGoogleSignupEnabled?: boolean;
   isMicrosoftSignupEnabled?: boolean;
   isOidcSignupEnabled?: boolean;
@@ -76,7 +72,6 @@ export type SignUpFormProps = {
 export const SignUpForm = ({
   className,
   initialEmail,
-  isEmailPasswordSignupEnabled = true,
   isGoogleSignupEnabled,
   isMicrosoftSignupEnabled,
   isOidcSignupEnabled,
@@ -102,14 +97,6 @@ export const SignUpForm = ({
   });
 
   const isSubmitting = form.formState.isSubmitting;
-
-  const legalLinks: Array<{ href: string | undefined; label: ReactNode }> = [
-    { href: getTermsOfServiceUrl(), label: <>Terms of Service</> },
-    { href: getPrivacyPolicyUrl(), label: <>Privacy Policy</> },
-    { href: getImprintUrl(), label: <>Imprint</> },
-  ];
-
-  const availableLegalLinks = legalLinks.filter((link): link is { href: string; label: ReactNode } => !!link.href);
 
   const onFormSubmit = async ({ name, email, password, signature }: TSignUpFormSchema) => {
     let token: string | undefined;
@@ -259,72 +246,66 @@ export const SignUpForm = ({
         <Form {...form}>
           <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
             <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting}>
-              {isEmailPasswordSignupEnabled && (
-                <>
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input type="text" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+              <>
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email Address</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address</FormLabel>
+                      <FormControl>
+                        <Input type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
 
-                        <FormControl>
-                          <PasswordInput {...field} />
-                        </FormControl>
+                      <FormControl>
+                        <PasswordInput {...field} />
+                      </FormControl>
 
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-                  <FormField
-                    control={form.control}
-                    name="signature"
-                    render={({ field: { onChange, value } }) => (
-                      <FormItem>
-                        <FormLabel>Sign Here</FormLabel>
-                        <FormControl>
-                          <SignaturePadDialog
-                            disabled={isSubmitting}
-                            value={value}
-                            onChange={(v) => onChange(v ?? '')}
-                          />
-                        </FormControl>
+                <FormField
+                  control={form.control}
+                  name="signature"
+                  render={({ field: { onChange, value } }) => (
+                    <FormItem>
+                      <FormLabel>Sign Here</FormLabel>
+                      <FormControl>
+                        <SignaturePadDialog disabled={isSubmitting} value={value} onChange={(v) => onChange(v ?? '')} />
+                      </FormControl>
 
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </>
-              )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
 
               {turnstileSiteKey && (
                 <Turnstile
@@ -377,32 +358,11 @@ export const SignUpForm = ({
               </Text>
             </Fieldset>
 
-            {isEmailPasswordSignupEnabled && (
-              <Button loading={form.formState.isSubmitting} type="submit" size="lg" className={classes.submit}>
-                Create account
-              </Button>
-            )}
+            <Button loading={form.formState.isSubmitting} type="submit" size="lg" className={classes.submit}>
+              Create account
+            </Button>
           </form>
         </Form>
-        {availableLegalLinks.length > 0 && (
-          <Text size="xs" c="dimmed" mt="lg">
-            By proceeding, you agree to our{' '}
-            {availableLegalLinks.map((link, index) => (
-              <Fragment key={link.href}>
-                {index > 0 && <> and </>}
-                <Link
-                  href={toHref(link.href)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={authClasses.accentLink}
-                >
-                  {link.label}
-                </Link>
-              </Fragment>
-            ))}
-            .
-          </Text>
-        )}
       </div>
     </div>
   );

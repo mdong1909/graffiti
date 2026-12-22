@@ -4,7 +4,7 @@ import { createAuthMiddleware } from 'better-auth/api';
 import { admin, captcha, genericOAuth, twoFactor } from 'better-auth/plugins';
 import { defineAuth } from 'void/auth';
 
-import { assertSigninAllowed, createAuthPolicy, SESSION_LIFETIME_SECONDS } from './src/server/auth/policy';
+import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from './src/server/auth/policy';
 
 // User IDs stay integers (plan X10): thousands of call sites type `userId: number`.
 //
@@ -44,7 +44,6 @@ export default defineAuth(({ defaults, env }) => {
     emailAndPassword: {
       ...defaults.emailAndPassword,
       enabled: true,
-      disableSignUp: !policy.isSignupEnabled('email'),
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
@@ -71,10 +70,7 @@ export default defineAuth(({ defaults, env }) => {
     socialProviders: {
       ...(policy.google
         ? {
-            google: {
-              ...policy.google,
-              disableSignUp: !policy.isSignupEnabled('google'),
-            },
+            google: policy.google,
           }
         : null),
       ...(policy.microsoft
@@ -82,7 +78,6 @@ export default defineAuth(({ defaults, env }) => {
             microsoft: {
               ...policy.microsoft,
               tenantId: 'common',
-              disableSignUp: !policy.isSignupEnabled('microsoft'),
             },
           }
         : null),
@@ -170,7 +165,6 @@ export default defineAuth(({ defaults, env }) => {
                   clientSecret: oidc.clientSecret,
                   scopes: ['openid', 'email', 'profile'],
                   prompt: oidc.prompt,
-                  disableSignUp: !policy.isSignupEnabled('oidc'),
                   mapProfileToUser: (profile) => ({
                     emailVerified: oidc.skipEmailVerification ? true : profile.emailVerified === true,
                   }),
@@ -188,12 +182,6 @@ export default defineAuth(({ defaults, env }) => {
       },
     },
     hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        assertSigninAllowed(policy, {
-          path: ctx.path,
-          providerId: readProviderId(ctx.body),
-        });
-      }),
       after: createAuthMiddleware(async (ctx) => {
         const { recordAuthEvent } = await import('./src/server/auth/hooks');
 
@@ -204,11 +192,12 @@ export default defineAuth(({ defaults, env }) => {
       user: {
         create: {
           before: async (user, ctx) => {
-            const [{ assertSignupAllowed }, { assertTeamSsoEmailAllowed, assertTeamSsoSignupEnabled }] =
-              await Promise.all([import('./src/server/auth/hooks'), import('./src/server/auth/team-sso')]);
+            const [{ assertSignupAllowed }, { assertTeamSsoEmailAllowed }] = await Promise.all([
+              import('./src/server/auth/hooks'),
+              import('./src/server/auth/team-sso'),
+            ]);
 
-            assertTeamSsoSignupEnabled(policy, ctx);
-            await assertSignupAllowed(policy, user.email);
+            await assertSignupAllowed(user.email);
             await assertTeamSsoEmailAllowed(ctx, user.email);
           },
           after: async (user, ctx) => {
@@ -237,19 +226,3 @@ export default defineAuth(({ defaults, env }) => {
     },
   };
 });
-
-const readProviderId = (body: unknown) => {
-  if (typeof body !== 'object' || body === null) {
-    return undefined;
-  }
-
-  if ('provider' in body && typeof body.provider === 'string') {
-    return body.provider;
-  }
-
-  if ('providerId' in body && typeof body.providerId === 'string') {
-    return body.providerId;
-  }
-
-  return undefined;
-};

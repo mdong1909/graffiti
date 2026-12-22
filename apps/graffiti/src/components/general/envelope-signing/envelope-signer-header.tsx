@@ -15,7 +15,6 @@ import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 import { BrandingLogo } from '~/components/general/branding-logo';
-import { PublicLegalLinksDropdownMenuItems } from '~/components/general/public-legal-links';
 
 import { BrandingLogoIcon } from '../branding-logo-icon';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
@@ -121,8 +120,6 @@ const MobileDropdownMenu = () => {
             </DropdownMenuItem>
           }
         />
-
-        <PublicLegalLinksDropdownMenuItems />
       </DropdownMenuContent>
     </DropdownMenu>
   );

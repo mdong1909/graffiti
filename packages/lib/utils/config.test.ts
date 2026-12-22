@@ -13,7 +13,7 @@ describe('pickPublicConfig', () => {
       APP_URL: 'https://sign.example.com',
       ENCRYPTION_KEY: 'secret',
       OIDC_CLIENT_SECRET: 'secret',
-      IMPRINT_URL: undefined,
+      SIGNING_REASON: undefined,
       VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: 20,
     });
 

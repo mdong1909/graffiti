@@ -30,14 +30,6 @@ export const isOidcSsoEnabled = () => {
 
 export const getOidcProviderLabel = () => getConfig().OIDC_PROVIDER_LABEL;
 
-/**
- * Opt-out flag for the automatic OIDC redirect.
- *
- * When OIDC is the only enabled signin transport we redirect to the provider
- * automatically. Set `DISABLE_OIDC_AUTO_REDIRECT` to keep rendering the signin page instead.
- */
-export const isOidcAutoRedirectDisabled = () => getConfig().DISABLE_OIDC_AUTO_REDIRECT === true;
-
 export const USER_SECURITY_AUDIT_LOG_MAP: Record<string, string> = {
   ACCOUNT_SSO_LINK: 'Linked account to SSO',
   ACCOUNT_SSO_UNLINK: 'Unlinked account from SSO',
@@ -117,46 +109,4 @@ export const isDisposableEmail = (email: string, additionalBlockedDomains: Array
   }
 
   return false;
-};
-
-/**
- * Check if signup is enabled for the given provider.
- * The master switch takes precedence over the per-provider flags.
- */
-export const isSignupEnabledForProvider = (provider: 'email' | 'google' | 'microsoft' | 'oidc'): boolean => {
-  if (getConfig().DISABLE_SIGNUP === true) {
-    return false;
-  }
-
-  const flagMap = {
-    email: 'DISABLE_EMAIL_PASSWORD_SIGNUP',
-    google: 'DISABLE_GOOGLE_SIGNUP',
-    microsoft: 'DISABLE_MICROSOFT_SIGNUP',
-    oidc: 'DISABLE_OIDC_SIGNUP',
-  } as const;
-
-  return getConfig()[flagMap[provider]] !== true;
-};
-
-const isSigninDisabledGlobally = (): boolean => {
-  return getConfig().DISABLE_SIGNIN === true;
-};
-
-/**
- * Check if signin is enabled for the given provider.
- * The master switch takes precedence over the per-provider flags.
- */
-export const isSigninEnabledForProvider = (provider: 'email' | 'google' | 'microsoft' | 'oidc'): boolean => {
-  if (isSigninDisabledGlobally()) {
-    return false;
-  }
-
-  const flagMap = {
-    email: 'DISABLE_EMAIL_PASSWORD_SIGNIN',
-    google: 'DISABLE_GOOGLE_SIGNIN',
-    microsoft: 'DISABLE_MICROSOFT_SIGNIN',
-    oidc: 'DISABLE_OIDC_SIGNIN',
-  } as const;
-
-  return getConfig()[flagMap[provider]] !== true;
 };

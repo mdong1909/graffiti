@@ -8,7 +8,6 @@ export const AuthErrorCode = {
   InvalidBackupCode: 'INVALID_BACKUP_CODE',
   InvalidToken: 'INVALID_TOKEN',
   UserBanned: 'BANNED_USER',
-  SigninDisabled: 'SIGNIN_DISABLED',
   MissingCaptcha: 'MISSING_RESPONSE',
   CaptchaFailed: 'VERIFICATION_FAILED',
 } as const;

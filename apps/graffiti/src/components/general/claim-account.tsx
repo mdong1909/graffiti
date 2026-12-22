@@ -20,7 +20,6 @@ import { z } from 'zod';
 import classes from './claim-account.module.css';
 
 const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
-  SIGNUP_DISABLED: 'Signup is currently disabled or not available for your email domain.',
   SIGNUP_DISPOSABLE_EMAIL: 'Disposable email addresses are not allowed. Please sign up with a permanent email address.',
   [AppErrorCode.ALREADY_EXISTS]:
     'We were unable to create your account. If you already have an account, try signing in instead.',

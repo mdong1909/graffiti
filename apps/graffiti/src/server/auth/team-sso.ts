@@ -8,28 +8,11 @@ import { APIError } from 'better-auth/api';
 import { and, eq } from 'drizzle-orm';
 
 import { isEmailDomainAllowed } from './policy';
-import type { AuthPolicy } from './policy';
 
 type SsoCallbackContext = {
   path: string;
   params?: Record<string, string | undefined>;
 } | null;
-
-/**
- * A team portal signs people in through its own identity provider, but a new account is
- * still a sign-up, so the instance's OIDC sign-up switches apply to it. Returning users create no
- * account and never reach this.
- */
-export const assertTeamSsoSignupEnabled = (policy: AuthPolicy, ctx: SsoCallbackContext) => {
-  if (!ctx?.path.startsWith('/sso/callback') || policy.isSignupEnabled('oidc')) {
-    return;
-  }
-
-  throw new APIError('BAD_REQUEST', {
-    code: 'SIGNUP_DISABLED',
-    message: 'Sign up is disabled',
-  });
-};
 
 /**
  * Refuses a person whose address is outside the team portal's allowed domains. It runs before

@@ -29,7 +29,6 @@ import { SignFieldTextDialog } from '~/components/dialogs/sign-field-text-dialog
 import { EnvelopeSignerPageRenderer } from '~/components/general/envelope-signing/envelope-signer-page-renderer';
 import { EnvelopeSigningFieldGroupProvider } from '~/components/general/envelope-signing/envelope-signing-field-group-provider';
 import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
-import { PublicLegalLinks } from '~/components/general/public-legal-links';
 
 import { DocumentSigningAttachmentsPopover } from '../document-signing/document-signing-attachments-popover';
 import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
@@ -196,8 +195,6 @@ export const DocumentSigningPageViewV2 = () => {
                   </Link>
                 </Button>
               </div>
-
-              <PublicLegalLinks className={classes.legalLinks} />
             </div>
           </div>
         </div>

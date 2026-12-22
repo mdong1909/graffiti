@@ -8,7 +8,6 @@ import { generateDatabaseId } from '../../universal/id';
 import { currentMonthlyPeriod } from '../../universal/monthly-period';
 import { logger } from '../../utils/logger';
 import { reportSenderRateLimit } from '../rate-limit/rate-limits';
-import { disableReportedSender } from '../user/disable-reported-sender';
 
 export type ReportSenderByTokenOptions = {
   token: string;
@@ -84,14 +83,5 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
 
   logger.info({
     msg: `Email reported. Recipient: ${recipient.id}. Envelope: ${recipient.envelopeId}.`,
-  });
-
-  // Fail soft so the recipient still sees their report as accepted.
-  await disableReportedSender({ envelopeId: recipient.envelopeId }).catch((error: unknown) => {
-    logger.error({
-      msg: 'Failed to disable reported sender',
-      envelopeId: recipient.envelopeId,
-      error,
-    });
   });
 };

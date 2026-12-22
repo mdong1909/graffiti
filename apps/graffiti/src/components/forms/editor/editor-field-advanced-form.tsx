@@ -1,4 +1,3 @@
-import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from '@graffiti/lib/types/field';
 import { generateFieldGroupId } from '@graffiti/lib/utils/field-groups';
 import { FieldGroupAutoCompleteInput } from '@graffiti/ui/components/field/field-group-autocomplete-input';
@@ -171,13 +170,7 @@ export const EditorFieldAdvancedForm = ({
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      {IS_GRAFFITI_CLOUD() ? (
-                        <>An identifier for your own systems. Not used by Graffiti.</>
-                      ) : (
-                        <>An identifier for your own systems.</>
-                      )}
-                    </FormDescription>
+                    <FormDescription>An identifier for your own systems.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

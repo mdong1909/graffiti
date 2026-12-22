@@ -25,9 +25,7 @@ export const PasswordSetupRequestButton = () => {
     onError: (errorCode) => {
       toast({
         title: 'An error occurred',
-        description: match(errorCode)
-          .with('SIGNIN_DISABLED', () => 'Password sign in is disabled for this instance.')
-          .otherwise(() => 'We were unable to send the email. Please try again later.'),
+        description: match(errorCode).otherwise(() => 'We were unable to send the email. Please try again later.'),
         variant: 'destructive',
       });
     },

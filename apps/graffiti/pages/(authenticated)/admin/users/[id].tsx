@@ -1,4 +1,3 @@
-import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -27,7 +26,6 @@ import { AdminUserDeleteDialog } from '~/components/dialogs/admin-user-delete-di
 import { AdminUserDisableDialog } from '~/components/dialogs/admin-user-disable-dialog';
 import { AdminUserEnableDialog } from '~/components/dialogs/admin-user-enable-dialog';
 import { AdminUserResetTwoFactorDialog } from '~/components/dialogs/admin-user-reset-two-factor-dialog';
-import { AdminTagsSection } from '~/components/general/admin-tags-section';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminUserTeamsTable } from '~/components/tables/admin-user-teams-table';
@@ -188,14 +186,6 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
       </Form>
 
       <Divider my="xl" />
-
-      {IS_GRAFFITI_CLOUD() && (
-        <>
-          <AdminTagsSection subject={{ type: 'user', userId: user.id }} />
-
-          <Divider my="xl" />
-        </>
-      )}
 
       <div>
         <Group justify="space-between" mb="md">

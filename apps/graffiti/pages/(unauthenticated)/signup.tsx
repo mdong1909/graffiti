@@ -4,7 +4,6 @@ import classes from '~/components/pages/unauthenticated/auth-page.module.css';
 import type { Props } from './signup.server';
 
 export default function SignUp({
-  isEmailPasswordSignupEnabled,
   isGoogleSignupEnabled,
   isMicrosoftSignupEnabled,
   isOidcSignupEnabled,
@@ -13,7 +12,6 @@ export default function SignUp({
   return (
     <SignUpForm
       className={classes.signup}
-      isEmailPasswordSignupEnabled={isEmailPasswordSignupEnabled}
       isGoogleSignupEnabled={isGoogleSignupEnabled}
       isMicrosoftSignupEnabled={isMicrosoftSignupEnabled}
       isOidcSignupEnabled={isOidcSignupEnabled}

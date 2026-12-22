@@ -9,7 +9,6 @@ import {
   Settings2Icon,
   SettingsIcon,
   ShieldCheckIcon,
-  TagIcon,
   TrophyIcon,
   UserIcon,
   Users2Icon,
@@ -19,7 +18,6 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { FaUsers } from 'react-icons/fa6';
-import { IS_GRAFFITI_CLOUD } from '../constants/app';
 import { canExecuteTeamAction } from './teams';
 
 export type SettingsNavScope = 'team' | 'account' | 'admin';
@@ -73,8 +71,6 @@ export type GetSettingsNavGroupsArgs = {
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const isDocumensoCloud = IS_GRAFFITI_CLOUD();
-
   const canManageTeam = team !== null && canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole);
 
   const teamGroup: SettingsNavGroup | null =
@@ -143,7 +139,7 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               label: 'Webhooks',
               icon: WebhookIcon,
             },
-            ...(team.teamClaim.flags.authenticationPortal || isDocumensoCloud
+            ...(team.teamClaim.flags.authenticationPortal
               ? [
                   {
                     key: 'sso',
@@ -255,16 +251,6 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         label: 'Claims',
         icon: Wallet2Icon,
       },
-      ...(IS_GRAFFITI_CLOUD()
-        ? [
-            {
-              key: 'tags',
-              path: '/admin/tags',
-              label: 'Tags',
-              icon: TagIcon,
-            },
-          ]
-        : []),
       {
         key: 'site-settings',
         path: '/admin/site-settings',

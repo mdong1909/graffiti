@@ -26,7 +26,6 @@ import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { shouldShowNewAccountWarning } from '../../../utils/sender-trust';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TProcessSigningReminderJobDefinition } from './process-signing-reminder';
 
@@ -193,13 +192,6 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
       `Sending signing reminder for envelope ${envelope.id} to recipient ${recipient.id} (${recipient.email})`,
     );
 
-    const showNewAccountWarning =
-      recipient.email !== envelope.user.email &&
-      shouldShowNewAccountWarning({
-        userCreatedAt: envelope.user.createdAt,
-        teamClaim: claims,
-      });
-
     const template = createElement(DocumentReminderEmailTemplate, {
       recipientName: recipient.name,
       documentName: envelope.title,
@@ -208,7 +200,6 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
       customBody: emailMessage,
       role: recipient.role,
       reportUrl,
-      newAccountWarningSenderEmail: showNewAccountWarning ? envelope.user.email : undefined,
     });
 
     await sendMail({

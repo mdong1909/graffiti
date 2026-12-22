@@ -34,22 +34,6 @@ export const formatPath = (path: string): string => {
 
 export const getSigningContactInfo = () => getConfig().SIGNING_CONTACT_INFO ?? getAppUrl();
 
-export const getTermsOfServiceUrl = () =>
-  getConfig().TERMS_OF_SERVICE_URL ?? (IS_GRAFFITI_CLOUD() ? 'https://documen.so/terms' : undefined);
-
-export const getPrivacyPolicyUrl = () =>
-  getConfig().PRIVACY_POLICY_URL ?? (IS_GRAFFITI_CLOUD() ? 'https://documen.so/privacy' : undefined);
-
-export const getImprintUrl = () => getConfig().IMPRINT_URL;
-
-/**
- * Whether this instance is Graffiti Cloud (managed SaaS).
- *
- * Used so we can show a different UI for Graffiti Cloud and self-hosted instances since
- * there are things like billing, upsells, documenso links, etc that don't make sense for self-hosted instances.
- */
-export const IS_GRAFFITI_CLOUD = () => getConfig().IS_GRAFFITI_CLOUD === true;
-
 // `void/ai` needs no credentials of its own, so every instance can run AI. A team still turns it on
 // in its settings. The one caller, `document-preferences-form.tsx`, drops this when its page group
 // is ported.

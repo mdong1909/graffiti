@@ -233,20 +233,7 @@ const DropdownMenuLabel = React.forwardRef<
 
 DropdownMenuLabel.displayName = 'DropdownMenuLabel';
 
-const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((props, ref) => (
-  <Menu.Divider ref={ref} {...props} />
-));
-
-DropdownMenuSeparator.displayName = 'DropdownMenuSeparator';
-
-export {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-};
+export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger };
 
 const useDropdownMenuContext = () => {
   const context = React.useContext(DropdownMenuContext);

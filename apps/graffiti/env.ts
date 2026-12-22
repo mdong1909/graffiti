@@ -58,32 +58,6 @@ export default defineEnv({
   TURNSTILE_SECRET_KEY: string().optional(),
   VITE_TURNSTILE_SITE_KEY: string().optional(),
 
-  // "true" closes every way to sign up, or one of them.
-  DISABLE_SIGNUP: boolean().default(false),
-  DISABLE_EMAIL_PASSWORD_SIGNUP: boolean().default(false),
-  DISABLE_GOOGLE_SIGNUP: boolean().default(false),
-  DISABLE_MICROSOFT_SIGNUP: boolean().default(false),
-  DISABLE_OIDC_SIGNUP: boolean().default(false),
-  // Comma-separated email domains allowed to sign up; unset allows any.
-  ALLOWED_SIGNUP_DOMAINS: string().optional(),
-  // "true" closes every way to sign in, or one of them.
-  DISABLE_SIGNIN: boolean().default(false),
-  DISABLE_EMAIL_PASSWORD_SIGNIN: boolean().default(false),
-  DISABLE_GOOGLE_SIGNIN: boolean().default(false),
-  DISABLE_MICROSOFT_SIGNIN: boolean().default(false),
-  DISABLE_OIDC_SIGNIN: boolean().default(false),
-  // "true" keeps the sign-in page when OIDC is the only way in, instead of redirecting to it.
-  DISABLE_OIDC_AUTO_REDIRECT: boolean().default(false),
-  // "true" warns signers when a free-plan sender's account is under 48 hours old.
-  SHOW_NEW_ACCOUNT_EMAIL_WARNING: boolean().default(false),
-
-  // "true" shows Graffiti Cloud's billing, upsells and links, which a self-hosted instance has no use for.
-  IS_GRAFFITI_CLOUD: boolean().default(false),
-  // Links in the footer and on sign-up.
-  TERMS_OF_SERVICE_URL: url().optional(),
-  PRIVACY_POLICY_URL: url().optional(),
-  IMPRINT_URL: url().optional(),
-
   // Upload limits in megabytes, shown in the browser and enforced on the server.
   VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: number().default(50),
   VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT: number().default(10),

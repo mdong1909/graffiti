@@ -36,9 +36,7 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
         <Alert className={classes.spaceBelow} variant="destructive">
           <AlertTitle>An error occurred</AlertTitle>
           <AlertDescription>
-            {match(errorCode)
-              .with('SIGNIN_DISABLED', () => 'Password sign in is disabled for this instance. Please contact support.')
-              .otherwise(() => 'We were unable to send the email. Please try again or contact support.')}
+            {match(errorCode).otherwise(() => 'We were unable to send the email. Please try again or contact support.')}
           </AlertDescription>
         </Alert>
       )}

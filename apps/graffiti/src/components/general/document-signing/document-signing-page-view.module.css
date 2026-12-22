@@ -155,12 +155,6 @@
     margin-top: auto;
   }
 
-  .legalLinks {
-    justify-content: flex-start;
-    margin-top: 1rem;
-    padding: 1rem 1rem 0;
-  }
-
   .documentContainer {
     flex: 1;
     min-width: 0;

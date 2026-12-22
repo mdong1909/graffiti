@@ -67,7 +67,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## Auth
 
 - `auth.ts` configures Better Auth through `defineAuth`: providers, plugins, rate limits and hooks. Users have integer ids (`generateId: 'serial'`).
-- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-up and sign-in switches read from env), `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs) and `team-sso.ts` (team SSO portals). Add new auth behaviour there and keep `auth.ts` to wiring.
+- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-in providers and Turnstile secret read from env), `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs) and `team-sso.ts` (team SSO portals). Add new auth behaviour there and keep `auth.ts` to wiring.
 - Inside `auth.ts`, load anything that touches the database or `@graffiti/lib` with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Packages query them through the mirrors in `packages/db/src/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth-client.ts` (Void's client plus the two-factor, passkey and SSO plugins).

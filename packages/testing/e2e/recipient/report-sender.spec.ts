@@ -77,13 +77,7 @@ test('[REPORT_SENDER]: does not double count within the rate limit window', asyn
   expect(await getEmailReports(team.id)).toBe(1);
 });
 
-/**
- * Every self-hosted team is on the free claim, so without the cloud gate a
- * single report would disable any self-hosted user.
- */
-test('[REPORT_SENDER]: does not disable a reported free plan sender outside of Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.IS_GRAFFITI_CLOUD === 'true', 'Only applies outside Graffiti Cloud');
-
+test('[REPORT_SENDER]: does not disable a reported sender', async ({ page }) => {
   const { user, team } = await seedUser();
 
   const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
@@ -95,35 +89,6 @@ test('[REPORT_SENDER]: does not disable a reported free plan sender outside of G
 
   await page.goto(`/sign/${token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
-});
-
-test('[REPORT_SENDER]: disables a reported free plan sender on Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
-
-  const { user, team } = await seedUser();
-
-  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
-  const token = document.recipients[0].token;
-
-  await reportSender(page, token);
-
-  expect(await getUserDisabled(user.id)).toBe(true);
-
-  await page.goto(`/sign/${token}`);
-  await expect(page.getByRole('heading', { name: 'Sender Account Disabled' })).toBeVisible();
-});
-
-test('[REPORT_SENDER]: never disables an instance admin on Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
-
-  const { user, team } = await seedUser({ isAdmin: true });
-
-  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
-  const token = document.recipients[0].token;
-
-  await reportSender(page, token);
-
-  expect(await getUserDisabled(user.id)).toBe(false);
 });
 
 test('[REPORT_SENDER]: returns 404 for an invalid token', async ({ page }) => {
