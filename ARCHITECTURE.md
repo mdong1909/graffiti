@@ -12,7 +12,7 @@ Browser
    ▼
 Cloudflare Worker (apps/graffiti, built by Void)
    │
-   ├── middleware/00…09            setup, request metadata, CSP, same-site check, current user, page guards
+   ├── middleware/00…05            request setup and CSP, same-site check, page guards, shared page data
    │
    ├── pages/**                    server-rendered React pages; data from `*.server.ts` loaders
    ├── routes/fate.ts              fate (src/server/fate): every read and write the pages make
@@ -80,15 +80,12 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 
 Void runs `middleware/` in filename order on every request:
 
-1. `00.setup.ts` imports `src/server/setup.ts`, which registers the package implementations once per isolate.
-2. `02.request-metadata.ts` records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits.
-3. `03.content-policy.ts` adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
-4. `04.same-site.ts` refuses a cross-origin `POST` to `/fate` and the cookie-authenticated `/api` prefixes in `GUARDED_PREFIXES` (`src/server/same-site.ts`).
-5. `05.images-and-fonts.ts` hands packages the Images binding and the static-asset font loader.
-6. `06.current-user.ts` stores the signed-in user and the preferred team cookie.
-7. `07.sections.ts` redirects signed-out visitors away from `/settings` and `/t/*`, and non-admins away from `/admin`.
-8. `08.shared.ts` loads what every page needs (session with the user's teams and their roles, theme, site banner, public config).
-9. `09.password-change-two-factor.ts` requires a current 2FA code before Better Auth changes a password.
+1. `00.request.ts` prepares the request: it imports `src/server/setup.ts` (which registers the package implementations once per isolate), hands packages the Images binding and the static-asset font loader, records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits, and adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
+2. `01.same-site.ts` refuses a cross-origin `POST` to `/fate` and the cookie-authenticated `/api` prefixes in `GUARDED_PREFIXES` (`src/server/same-site.ts`).
+3. `02.sections.ts` redirects signed-out visitors away from `/settings` and `/t/*`, and non-admins away from `/admin`.
+4. `03.shared.ts` loads what every page needs (session with the user's teams and their roles, theme, site banner, public config).
+5. `04.preferred-team.ts` remembers the team whose page was opened, for the next visit to `/`.
+6. `05.password-change-two-factor.ts` requires a current 2FA code before Better Auth changes a password.
 
 Then the page or route runs. A page's `.server.ts` loader returns its props; reads after navigation and every write go through `/fate`.
 

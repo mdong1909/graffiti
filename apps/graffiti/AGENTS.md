@@ -27,8 +27,8 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 - Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, sign-up, password reset, invites, a team's SSO sign-in at `/t/[teamUrl]/signin`), `(recipient)` (`/sign/[token]`, `/report/[token]`), `(share)` and `(profile)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
-- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/07.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
-- Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/08.shared.ts` builds it.
+- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
+- Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
 ## Data through fate (`src/server/fate`, `/fate`)
@@ -44,23 +44,23 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 ## API routes (`routes/api`)
 
-- **Each handler checks its own caller.** `07.sections.ts` skips `/api/*`. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
+- **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
 - A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/branding`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
 - Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `packages/lib/server-only/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
 
 ## Middleware
 
-- `middleware/*.ts` runs on every request in filename order: `00.setup`, `02.request-metadata`, `03.content-policy`, `04.same-site`, `05.images-and-fonts`, `06.current-user`, `07.sections`, `08.shared`, `09.password-change-two-factor`. [`ARCHITECTURE.md`](../../ARCHITECTURE.md#request-flow) says what each does.
-- Each file has its own number. A new one takes a free number at the point it must run (`01` is free), never a number another file uses.
-- Void runs global middleware after its session middleware and before the `/api/auth/*` handler, so middleware can read `getSession()` and can refuse an auth request before Better Auth sees it (as `09` does).
-- Keep middleware cheap for API calls: `08.shared.ts` only loads page data when `c.isPageRequest()`.
+- `middleware/*.ts` runs on every request in filename order: `00.request`, `01.same-site`, `02.sections`, `03.shared`, `04.preferred-team`, `05.password-change-two-factor`. [`ARCHITECTURE.md`](../../ARCHITECTURE.md#request-flow) says what each does.
+- Each file has its own number. A new one takes the number at the point it must run, never one another file uses. Per-request setup that cannot refuse a request goes in `00.request`, not a new file.
+- Void runs global middleware after its session middleware and before the `/api/auth/*` handler, so middleware can read `getSession()` and can refuse an auth request before Better Auth sees it (as `05` does).
+- Keep middleware cheap for API calls: `03.shared.ts` only loads page data when `c.isPageRequest()`.
 
 ## `src/server/setup.ts`
 
 - Packages never import `void/*`. Each exposes a setter (`setStorageProvider`, `setEmailSender`, `setDbConnectionProvider`, `jobs.setProvider`, `setConfigSource`, `setLogSink`, ...) and `setup.ts` registers the Void implementation once per isolate. Give a package a new platform feature the same way.
-- `middleware/00.setup.ts` imports it for requests. **Every file in `workflows/` and `crons/` must `import '../src/server/setup'`** itself, since those never pass through middleware.
-- Bindings that only exist per request (the Images binding, static assets for fonts) are applied by `applyWorkerBindings` (`src/server/runtime-bindings.ts`): from `05.images-and-fonts.ts` for requests and from `run-job.ts` for jobs.
+- `middleware/00.request.ts` imports it for requests. **Every file in `workflows/` and `crons/` must `import '../src/server/setup'`** itself, since those never pass through middleware.
+- Bindings that only exist per request (the Images binding, static assets for fonts) are applied by `applyWorkerBindings` (`src/server/runtime-bindings.ts`): from `00.request.ts` for requests and from `run-job.ts` for jobs.
 - Nothing may read the environment at import time: in a Worker it only exists inside a request. Read `env` from `void/env` in the app, and `getConfig()` in packages, at the point of use.
 - Dev-only fallbacks (the Better Auth dev secret, the example signing certificate, the rate-limit bypass) sit behind `import.meta.env.DEV`, so a build drops them.
 

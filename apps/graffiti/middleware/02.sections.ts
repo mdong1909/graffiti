@@ -7,15 +7,9 @@ import { getPageRedirect, getSection } from "../src/server/sections";
 // Guards whole page sections by path, so a page that forgets its own check is still closed. Void
 // has no per-directory middleware under `pages/`, and the guard must also hold when a client
 // navigation asks for a page's data on its own, so it lives here and each page's loader checks too.
-// API routes are not guarded here: every handler under `routes/api` checks its own caller.
+// `/api/*` counts as public here: every handler under `routes/api` checks its own caller.
 export default defineMiddleware(async (c, next) => {
   const { path } = c.req;
-
-  if (path.startsWith("/api/")) {
-    await next();
-
-    return;
-  }
 
   const redirectPath = c.req.method === "GET" ? getPageRedirect(path) : null;
 

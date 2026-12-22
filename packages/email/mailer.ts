@@ -72,7 +72,7 @@ let emailSender: EmailSender | undefined;
 
 /**
  * `void/email` types leak into every package that imports them, so the app registers `sendEmail`
- * here from `apps/graffiti/middleware/01.email-sender.ts`.
+ * here from `apps/graffiti/src/server/setup.ts`.
  */
 export const setEmailSender = (sender: EmailSender) => {
   emailSender = sender;

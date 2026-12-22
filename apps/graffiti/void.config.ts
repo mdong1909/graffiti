@@ -21,7 +21,7 @@ export default defineConfig({
   routing: {
     typedRoutes: true,
   },
-  // Report-only until P2-A has ported the pages and the reports are clean; `middleware/03.content-policy.ts`
+  // Report-only until P2-A has ported the pages and the reports are clean; `middleware/00.request.ts`
   // adds the app's own directives. The old policy was enforced, so remove `reportOnly` before launch.
   csp: {
     reportOnly: true,

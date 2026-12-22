@@ -1,0 +1,27 @@
+import "../src/server/setup";
+import { alphaid } from "@graffiti/lib/universal/id";
+import { defineMiddleware } from "void";
+
+import { withAppDirectives } from "../src/server/content-policy";
+import { readRequestInfo } from "../src/server/request-metadata";
+import { setRequestInfo } from "../src/server/request-state";
+import { applyWorkerBindings } from "../src/server/runtime-bindings";
+
+// Runs first: everything after it relies on the package setup and the per-request state set here.
+export default defineMiddleware(async (c, next) => {
+  applyWorkerBindings(c.env);
+
+  setRequestInfo(readRequestInfo(c.req.raw.headers, alphaid));
+
+  // Void sends the policy (`csp` in `void.config.ts`) with a nonce on every HTML response.
+  const csp = c.get("csp");
+
+  if (csp) {
+    c.set("csp", {
+      ...csp,
+      directives: withAppDirectives(csp.directives),
+    });
+  }
+
+  await next();
+});
