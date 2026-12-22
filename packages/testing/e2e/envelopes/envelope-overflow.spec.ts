@@ -43,14 +43,14 @@ test.skip("seed overflow test document", async ({ page }) => {
     await db.query.users.findFirst({
       where: eq(users.email, "example@graffiti.test"),
       with: {
-        ownedTeams: true,
+        teamMembers: true,
       },
     }),
     "user",
   );
 
   const userId = user.id;
-  const teamId = user.ownedTeams[0].id;
+  const teamId = user.teamMembers[0].teamId;
 
   await seedOverflowTestDocument({
     userId,

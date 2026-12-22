@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers, teams } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 type AdminUpdateTeamMemberRoleOptions = {
   teamId: number;
@@ -29,7 +30,7 @@ export const adminUpdateTeamMemberRole = async ({
     },
     with: {
       members: {
-        where: eq(teamMembers.userId, userId),
+        where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
       },
     },
   });
@@ -56,6 +57,7 @@ export const adminUpdateTeamMemberRole = async ({
     }
 
     await db.transaction(async (tx) => {
+      // This update takes the team's lock, which `endMemberships` also takes, so the check below cannot go stale.
       await tx
         .update(teams)
         .set({
@@ -63,12 +65,19 @@ export const adminUpdateTeamMemberRole = async ({
         })
         .where(eq(teams.id, team.id));
 
-      await tx
+      const [newOwner] = await tx
         .update(teamMembers)
         .set({
           role: TeamMemberRole.ADMIN,
         })
-        .where(eq(teamMembers.id, member.id));
+        .where(and(eq(teamMembers.id, member.id), isActiveMember(teamMembers)))
+        .returning({ id: teamMembers.id });
+
+      if (!newOwner) {
+        throw new AppError(AppErrorCode.NOT_FOUND, {
+          message: "User is not a member of this team",
+        });
+      }
     });
 
     return;

@@ -7,7 +7,6 @@ import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipien
 import {
   DocumentDistributionMethod,
   DocumentStatus,
-  TeamType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -130,7 +129,7 @@ export const run = async ({
     return;
   }
 
-  const { teamType, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -150,11 +149,7 @@ export const run = async ({
 
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-  let emailSubject = `Reminder: Please ${recipientActionVerb} the document "${envelope.title}"`;
-
-  if (teamType === TeamType.TEAM) {
-    emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
-  }
+  let emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
 
   const customEmailTemplate = {
     "signer.name": recipient.name,

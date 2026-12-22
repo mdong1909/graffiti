@@ -5,7 +5,6 @@ import { TeamEmailSchema, TeamSchema } from "../../records/rows.ts";
 
 export const ZGetTeamsSessionResponseSchema = TeamSchema.pick({
   id: true,
-  type: true,
   name: true,
   url: true,
   createdAt: true,

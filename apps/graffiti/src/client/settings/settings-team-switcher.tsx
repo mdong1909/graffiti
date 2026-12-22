@@ -8,7 +8,7 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
 import { useSession } from "@graffiti/ui/providers/session";
-import { CaretUpDownIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
+import { CaretUpDownIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useMemo, useState } from "react";
 
@@ -149,20 +149,6 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
             );
           })}
         </ul>
-
-        <div className={classes.footer}>
-          <Button
-            variant="ghost"
-            asChild
-            className={classes.createButton}
-            data-testid="settings-team-switcher-create"
-          >
-            <a href="/settings/teams?action=add-team">
-              <PlusIcon size={16} className={classes.createIcon} />
-              Create team
-            </a>
-          </Button>
-        </div>
       </PopoverContent>
     </Popover>
   );

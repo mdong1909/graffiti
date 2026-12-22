@@ -17,6 +17,7 @@ import {
   teamMembers,
   users,
 } from "../../../../db/schema/index";
+import { isActiveMember } from "../../../server/team/active-member";
 
 export type SearchDocumentsWithKeywordOptions = {
   query: string;
@@ -44,7 +45,7 @@ export const searchDocumentsWithKeyword = async ({
       where: eq(users.id, userId),
     }),
     db.query.teamMembers.findMany({
-      where: eq(teamMembers.userId, userId),
+      where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
       columns: {
         teamId: true,
         role: true,

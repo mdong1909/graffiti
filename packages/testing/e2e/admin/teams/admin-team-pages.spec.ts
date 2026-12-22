@@ -59,7 +59,7 @@ test("[ADMIN][TEAM]: removing a member takes them off the table without a reload
 
   const dialog = page.getByRole("dialog");
 
-  await dialog.getByRole("button", { name: "Remove", exact: true }).click();
+  await dialog.getByRole("button", { name: "End membership" }).click();
 
   await expect(dialog).not.toBeVisible();
   await expect(memberRow).not.toBeVisible();

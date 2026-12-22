@@ -9,10 +9,8 @@ import {
 } from "@graffiti/shared/constants/recipient-roles.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
-  DocumentSource,
   DocumentStatus,
   EnvelopeType,
-  TeamType,
   RecipientRole,
   SendStatus,
 } from "@graffiti/shared/records/enums.ts";
@@ -116,7 +114,7 @@ export const run = async ({
     return;
   }
 
-  const { settings, teamType, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
+  const { settings, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -131,7 +129,6 @@ export const run = async ({
   }
 
   const customEmail = envelope?.documentMeta;
-  const isDirectTemplate = envelope.source === DocumentSource.TEMPLATE_DIRECT_LINK;
 
   const recipientEmailType = RECIPIENT_ROLE_TO_EMAIL_TYPE[recipient.role];
 
@@ -140,30 +137,16 @@ export const run = async ({
 
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-  let emailMessage = customEmail?.message || "";
-  let emailSubject = `Please ${recipientActionVerb} this document`;
+  const emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
 
-  if (selfSigner) {
-    emailMessage = `You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`;
-    emailSubject = `Please ${recipientActionVerb} your document`;
-  }
+  let emailMessage = customEmail?.message ?? "";
 
-  if (isDirectTemplate) {
-    emailMessage = `A document was created by your direct template that requires you to ${recipientActionVerb} it.`;
-    emailSubject = `Please ${recipientActionVerb} this document created by your direct template`;
-  }
+  if (!emailMessage) {
+    const inviterName = user.name || "";
 
-  if (teamType === TeamType.TEAM) {
-    emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
-    emailMessage = customEmail?.message ?? "";
-
-    if (!emailMessage) {
-      const inviterName = user.name || "";
-
-      emailMessage = settings.includeSenderDetails
-        ? `${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
-        : `${team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
-    }
+    emailMessage = settings.includeSenderDetails
+      ? `${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
+      : `${team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
   }
 
   const customEmailTemplate = {
@@ -179,13 +162,12 @@ export const run = async ({
   const template = createElement(DocumentInviteEmailTemplate, {
     documentName: envelope.title,
     inviterName: user.name || undefined,
-    inviterEmail: teamType === TeamType.TEAM ? team?.teamEmail?.email || user.email : user.email,
+    inviterEmail: team.teamEmail?.email || user.email,
     assetBaseUrl,
     signDocumentLink,
     customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
     role: recipient.role,
     selfSigner,
-    teamType,
     teamName: team?.name,
     teamEmail: team?.teamEmail?.email,
     includeSenderDetails: settings.includeSenderDetails,

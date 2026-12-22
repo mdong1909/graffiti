@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22
 title: Make signing the first feature, "esignature", of an estate app
-status: approved, steps 1 to 3 done, step 4 in review
+status: approved, steps 1 to 4 done, step 5 in review
 ---
 
 ## Goal
@@ -126,6 +126,7 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 - Put who may see and change each fate type in one file, `src/server/fate/policy.ts`, as gravity does. A test fails when a type has no rule there. API routes and jobs use the same rules.
 - Fold the separate site-admin role into admin, so there is one kind of admin.
 - Everyone in the estate sees every document, so remove the document visibility setting.
+- Opening `/admin/users/[id]` directly shows a 500, because its loader doesn't fetch the user's teams. It works when reached from the users list. Fix it here if the page stays.
 - Tests: each role tries what it may not do, through `/fate` and the API routes as well as the screens.
 
 **7. Make it a tool, at a simpler address.** Add `tool.ts` with a `defineTool` and a small registry, and have the navigation and command menu read it. Pages move to `pages/(tools)/esignature/`, so `/t/[teamUrl]/documents` becomes `/esignature`, other team pages lose `/t/[teamUrl]`, and the team switcher goes. About 24 app files and 46 test files build `/t/` links. Vendors' `/sign/[token]` links don't change.
@@ -139,6 +140,7 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 - Link a council signer to their account on `Recipient`, which holds only an email today. Tasks need it later.
 - **Existing gap to fix:** `validateFieldAuth` checks the password or passkey only for `SIGNATURE` fields. A contract with only initials, a date or text completes with no confirmation. Check it on the server at completion (`complete-document-with-token.ts`).
 - Someone who signs in with Google may have no password, so they need a passkey. Prompt for one before they reach a contract.
+- A second tick in a checkbox group was twice not saved in time in `envelope-v2-field-groups-pdf.spec.ts`. Find out whether a real signer can lose a tick.
 
 **9. Lock sent contracts and handle leavers.**
 

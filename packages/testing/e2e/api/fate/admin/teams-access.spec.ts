@@ -36,29 +36,12 @@ const ROOTS = [
 
 const MUTATIONS = [
   {
-    name: "adminTeam.create",
-    input: {
-      ownerUserId: 1,
-      data: {
-        name: "Access probe",
-      },
-    },
-  },
-  {
     name: "adminTeam.update",
     input: {
       teamId: 1,
       data: {
         name: "Access probe",
       },
-    },
-  },
-  {
-    name: "adminTeam.delete",
-    input: {
-      teamId: 1,
-      teamName: "Access probe",
-      sendEmailToOwner: false,
     },
   },
   {

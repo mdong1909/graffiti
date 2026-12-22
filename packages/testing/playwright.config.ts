@@ -9,6 +9,7 @@ import {
   E2E_BASE_URL,
   E2E_DEFAULT_DATABASE_URL,
   E2E_PORT,
+  OIDC_PROVIDER_URL,
 } from "./e2e/fixtures/dev-server";
 
 function calculateWorkers() {
@@ -152,13 +153,26 @@ export default defineConfig({
 
   // `void db seed` resets the database, applies the migrations and seeds it before the server starts.
   // A server that is already up is reused, so it keeps the data it was started with.
-  webServer: {
-    command: `pnpm exec void db seed && pnpm exec vp dev --port ${E2E_PORT} --strictPort`,
-    cwd: APP_DIR,
-    url: E2E_BASE_URL,
-    reuseExistingServer: true,
-    timeout: 180_000,
-    stdout: "pipe",
-    stderr: "pipe",
-  },
+  webServer: [
+    {
+      command: "node e2e/fixtures/oidc-provider.ts",
+      url: `${OIDC_PROVIDER_URL}/.well-known/openid-configuration`,
+      reuseExistingServer: true,
+    },
+    {
+      command: `pnpm exec void db seed && pnpm exec vp dev --port ${E2E_PORT} --strictPort`,
+      cwd: APP_DIR,
+      env: {
+        OIDC_WELL_KNOWN: `${OIDC_PROVIDER_URL}/.well-known/openid-configuration`,
+        OIDC_CLIENT_ID: "graffiti-e2e",
+        OIDC_CLIENT_SECRET: "graffiti-e2e",
+        OIDC_PROVIDER_LABEL: "Test Provider",
+      },
+      url: E2E_BASE_URL,
+      reuseExistingServer: true,
+      timeout: 180_000,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  ],
 });

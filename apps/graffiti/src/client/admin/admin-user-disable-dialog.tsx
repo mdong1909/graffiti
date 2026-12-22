@@ -56,6 +56,10 @@ export const AdminUserDisableDialog = ({
       const errorMessage = match(error.code)
         .with(AppErrorCode.NOT_FOUND, () => "User not found.")
         .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to disable this user.")
+        .with(
+          AppErrorCode.INVALID_REQUEST,
+          () => "You cannot disable your own account or the owner's.",
+        )
         .otherwise(() => "An error occurred while disabling the user.");
 
       setError(errorMessage);
@@ -76,8 +80,8 @@ export const AdminUserDisableDialog = ({
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Disable Account</DialogTitle>
                 <Notice tone="danger" className={classes.dangerSelection}>
-                  This action is reversible, but please be careful as the account may be affected
-                  permanently (e.g. their settings and contents not being restored properly).
+                  Their drafts and documents still out for signing go to the owner, and stay with
+                  the owner if you enable the account again.
                 </Notice>
               </DialogHeader>
               <div>
@@ -107,8 +111,8 @@ export const AdminUserDisableDialog = ({
         }
         description={
           <>
-            Disabling the user results in the user not being able to use the account. It also
-            disables all the related contents such as subscription, teams, and API keys.
+            Ends their membership and signs them out. Their name stays on past work, and you can
+            enable the account again.
           </>
         }
       />

@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamMemberOptions = TUpdateTeamMemberRequest & {
@@ -34,7 +35,9 @@ export const updateTeamMember = async ({
       ownerUserId: true,
     },
     with: {
-      members: true,
+      members: {
+        where: isActiveMember(teamMembers),
+      },
     },
   });
 

@@ -65,7 +65,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 ### What runs where
 
-- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@graffiti.test` (an admin) and `example@graffiti.test`; their test password is the default in `apps/graffiti/db/seed/users.ts`.
+- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates one estate with `admin@graffiti.test` (its owner and an admin), `example@graffiti.test` and `medium-account@graffiti.test` (members); their test password is the default in `apps/graffiti/db/seed/users.ts`.
 - **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
 - **Database**: Postgres on `127.0.0.1:54320`, user `documenso`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 
@@ -83,6 +83,16 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 | `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000     |
 
 [`AGENTS.md`](AGENTS.md) has the rest, including running a single E2E spec.
+
+## Setting up an estate
+
+An installation serves one estate, and people join it by invitation only. This creates the estate and its first admin in the database `DATABASE_URL` names (from the shell, or else `apps/graffiti/.env`), after its migrations have run. A database made by `pnpm run db:seed` already has both.
+
+```sh
+pnpm run setup:estate --name "Harbour View" --admin-name "Ada Tan" --admin-email ada@example.com
+```
+
+The admin then asks for a link at `/forgot-password` to choose a password, and invites everyone else from the members page. Running the command again changes nothing. It fails if the estate that exists has another name or owner.
 
 ## Deployment
 

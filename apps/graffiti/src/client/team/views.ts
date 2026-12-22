@@ -195,7 +195,6 @@ export const TeamSummaryView = view<TeamSummary>()({
   id: true,
   name: true,
   url: true,
-  type: true,
   ownerUserId: true,
   avatarImageId: true,
   createdAt: true,

@@ -11,6 +11,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { eq } from "drizzle-orm";
 import { match } from "ts-pattern";
 import { defineHandler } from "void";
@@ -194,6 +195,7 @@ export const loader = defineHandler(async (c) => {
       envelope: {
         columns: {
           userId: true,
+          status: true,
         },
       },
     },
@@ -205,7 +207,9 @@ export const loader = defineHandler(async (c) => {
 
   // Resolved here rather than via the token fetchers so nothing else is loaded for a disabled sender.
   try {
-    await assertSenderNotDisabled({ userId: foundRecipient.envelope.userId });
+    if (!isDocumentCompleted(foundRecipient.envelope.status)) {
+      await assertSenderNotDisabled({ userId: foundRecipient.envelope.userId });
+    }
   } catch (error) {
     if (AppError.parseError(error).code === AppErrorCode.SENDER_DISABLED) {
       return {

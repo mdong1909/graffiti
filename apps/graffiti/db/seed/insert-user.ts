@@ -1,5 +1,6 @@
 import { hashPassword } from "@graffiti/server/auth/password-hash.ts";
 
+import type { Tx } from "../client";
 import { db } from "../client";
 import { accounts, users } from "../schema/index";
 
@@ -22,6 +23,22 @@ const hashSeedPassword = (password: string) => {
   passwordHashes.set(password, hash);
 
   return hash;
+};
+
+export const insertSeedPassword = async (
+  tx: Tx,
+  { userId, password }: { userId: number; password: string },
+) => {
+  const now = new Date();
+
+  await tx.insert(accounts).values({
+    accountId: String(userId),
+    providerId: "credential",
+    userId,
+    password: hashSeedPassword(password),
+    createdAt: now,
+    updatedAt: now,
+  });
 };
 
 /**
@@ -51,13 +68,9 @@ export const insertSeedUser = async ({
       })
       .returning();
 
-    await tx.insert(accounts).values({
-      accountId: String(user.id),
-      providerId: "credential",
+    await insertSeedPassword(tx, {
       userId: user.id,
-      password: hashSeedPassword(password),
-      createdAt: now,
-      updatedAt: now,
+      password,
     });
 
     return user;

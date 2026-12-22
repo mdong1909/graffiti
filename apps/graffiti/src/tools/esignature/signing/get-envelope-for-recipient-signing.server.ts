@@ -17,6 +17,7 @@ import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { ZRecipientLiteSchema } from "@graffiti/shared/types/recipient.ts";
 import { ZSignatureLevelSchema } from "@graffiti/shared/types/signature-level.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
@@ -234,7 +235,10 @@ export const getEnvelopeForRecipientSigning = async ({
     });
   }
 
-  await assertSenderNotDisabled({ userId: envelope.userId });
+  // A finished document outlives its sender's membership, so its recipients can still open it.
+  if (!isDocumentCompleted(envelope.status)) {
+    await assertSenderNotDisabled({ userId: envelope.userId });
+  }
 
   const documentAccessValid = await isRecipientAuthorized({
     type: "ACCESS",

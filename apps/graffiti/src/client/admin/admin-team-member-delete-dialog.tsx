@@ -51,16 +51,17 @@ export const AdminTeamMemberDeleteDialog = ({
   return (
     <ConfirmDialog
       trigger={<Button variant="destructive">Remove</Button>}
-      title="Remove team member?"
-      action="Remove"
+      title="End this membership?"
+      action="End membership"
       onConfirm={deleteTeamMember}
     >
       <p>
-        They will be removed from{" "}
+        Their account will be switched off and they will lose access to{" "}
         <Text span fw={600}>
           {teamName}
         </Text>
-        . This can't be undone.
+        . Their name stays on past work, and their drafts and documents still out for signing go to
+        the owner. You can switch the account back on from its page.
       </p>
 
       <Paper withBorder radius="lg" p="sm">

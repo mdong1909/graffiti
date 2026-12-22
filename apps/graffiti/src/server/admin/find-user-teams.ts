@@ -3,6 +3,7 @@ import { and, desc, eq, exists, ilike } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers, teams } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 type FindUserTeamsOptions = {
   userId: number;
@@ -26,7 +27,13 @@ export const findUserTeams = async ({
         db
           .select({ id: teamMembers.id })
           .from(teamMembers)
-          .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, userId))),
+          .where(
+            and(
+              eq(teamMembers.teamId, team.id),
+              eq(teamMembers.userId, userId),
+              isActiveMember(teamMembers),
+            ),
+          ),
       ),
       query && query.length > 0 ? ilike(team.name, `%${query}%`) : undefined,
     );
@@ -39,7 +46,7 @@ export const findUserTeams = async ({
       orderBy: desc(teams.createdAt),
       with: {
         members: {
-          where: eq(teamMembers.userId, userId),
+          where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
           columns: {
             role: true,
           },
@@ -51,7 +58,6 @@ export const findUserTeams = async ({
 
   const mappedData = data.map((team) => ({
     id: team.id,
-    type: team.type,
     name: team.name,
     url: team.url,
     createdAt: team.createdAt,

@@ -23,7 +23,6 @@ import {
   SendStatus,
   SigningStatus,
   TeamMemberRole,
-  TeamType,
   TemplateType,
 } from "./enums.ts";
 
@@ -55,7 +54,6 @@ export const UserSchema = z.object({
 
 export const TeamSchema = z.object({
   id: zPostgresInteger(),
-  type: z.nativeEnum(TeamType),
   name: z.string(),
   url: z.string(),
   createdAt: z.date(),
@@ -72,6 +70,7 @@ export const TeamMemberSchema = z.object({
   role: z.nativeEnum(TeamMemberRole),
   userId: zPostgresInteger(),
   teamId: zPostgresInteger(),
+  endedAt: z.date().nullable(),
 });
 
 export const TeamEmailSchema = z.object({

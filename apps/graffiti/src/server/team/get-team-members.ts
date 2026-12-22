@@ -1,9 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TGetTeamMembersResponse } from "@graffiti/shared/types/team/get-team-members.types.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 
 export type GetTeamMembersOptions = {
   userId: number;
@@ -18,7 +19,7 @@ export const getTeamMembers = async ({
   teamId,
 }: GetTeamMembersOptions): Promise<TGetTeamMembersResponse> => {
   const members = await db.query.teamMembers.findMany({
-    where: eq(teamMembers.teamId, teamId),
+    where: and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)),
     with: {
       user: {
         columns: {

@@ -13,14 +13,13 @@ import { useSession } from "@graffiti/ui/providers/session";
 import { Stack } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { Suspense, useCallback } from "react";
-import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
+import { Suspense } from "react";
+import { useListView, useRequest, useView, useViews } from "react-fate";
 
 import { useSearchParams } from "~/client/url/use-search-params";
 import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseTeamTableSearchParams } from "~/shared/team-table-search-params";
 
-import { TeamLeaveDialog } from "./team-leave-dialog";
 import { TeamSummaryListView, TeamSummaryView, TeamsPageView, teamsRequest } from "./views";
 
 export const UserTeamsTable = () => (
@@ -29,11 +28,7 @@ export const UserTeamsTable = () => (
   </Suspense>
 );
 
-/**
- * The viewer's teams request for the current search params. The create dialog refetches the same request so the
- * list shows a new team.
- */
-export const useUserTeamsRequest = () => {
+const useUserTeamsRequest = () => {
   const [searchParams] = useSearchParams();
 
   return teamsRequest(parseTeamTableSearchParams(searchParams));
@@ -43,8 +38,6 @@ const LoadedUserTeamsTable = () => {
   const request = useUserTeamsRequest();
 
   const { teams: teamsPageRef } = useRequest(request);
-  const refetch = useRefetch(request);
-  const onTeamLeft = useCallback(() => void refetch(), [refetch]);
 
   const teamsPage = useView(TeamsPageView, teamsPageRef);
   const [items = []] = useListView(TeamSummaryListView, teamsPage?.teams);
@@ -59,7 +52,6 @@ const LoadedUserTeamsTable = () => {
       perPage={teamsPage?.perPage}
       currentPage={teamsPage?.currentPage}
       totalPages={teamsPage?.totalPages}
-      onTeamLeft={onTeamLeft}
     />
   );
 };
@@ -69,7 +61,6 @@ type UserTeamsListProps = {
   perPage?: number;
   currentPage?: number;
   totalPages?: number;
-  onTeamLeft: () => void;
 };
 
 const UserTeamsList = ({
@@ -77,7 +68,6 @@ const UserTeamsList = ({
   perPage = 10,
   currentPage = 1,
   totalPages = 1,
-  onTeamLeft,
 }: UserTeamsListProps) => {
   const { user } = useSession();
   const updateSearchParams = useUpdateSearchParams();
@@ -114,31 +104,11 @@ const UserTeamsList = ({
                 team.ownerUserId === user.id ? "Owner" : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]
               }
               end={
-                <>
-                  {canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
-                    </Button>
-                  )}
-
-                  <TeamLeaveDialog
-                    teamId={team.id}
-                    teamName={team.name}
-                    teamAvatarImageId={team.avatarImageId}
-                    role={team.currentTeamRole}
-                    onLeft={onTeamLeft}
-                    trigger={
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        disabled={team.ownerUserId === user.id}
-                        onSelect={(e) => e.preventDefault()}
-                      >
-                        Leave
-                      </Button>
-                    }
-                  />
-                </>
+                canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
+                  </Button>
+                )
               }
             />
           ))}

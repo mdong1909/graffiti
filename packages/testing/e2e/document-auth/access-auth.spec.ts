@@ -69,7 +69,7 @@ test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page
 
     await page.goto(`/sign/${token}`);
     await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
-    await expect(page.getByRole("paragraph")).toContainText(email);
+    await expect(page.getByRole("paragraph").first()).toContainText(email);
   }
 
   await apiSignin({
@@ -91,7 +91,7 @@ test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page
     // Recipient should still be denied.
     if (recipient.email !== recipientWithAccount.email) {
       await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
-      await expect(page.getByRole("paragraph")).toContainText(email);
+      await expect(page.getByRole("paragraph").first()).toContainText(email);
     }
   }
 });

@@ -3,13 +3,6 @@ import MailChecker from "mailchecker";
 import { getConfig } from "../utils/config.ts";
 import { getAppUrl } from "./app.ts";
 
-/**
- * Better Auth's reset link carries the `callbackURL` the requester gave. An admin who creates an
- * account asks for the link with this marker, so the person gets the welcome email instead of the
- * "forgot your password" one.
- */
-export const ADMIN_CREATED_ACCOUNT_REDIRECT = "/reset-password?welcome=1";
-
 export const isGoogleSsoEnabled = () => {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = getConfig();
 

@@ -34,23 +34,10 @@ const adminUserQueries = (userId: number) => [
 
 const adminUserMutations = (userId: number) => [
   {
-    name: "adminUser.create",
-    input: {
-      email: `refused-${userId}@test.graffiti.com`,
-      name: "Refused",
-    },
-  },
-  {
     name: "adminUser.update",
     input: {
       id: userId,
       name: "Taken over",
-    },
-  },
-  {
-    name: "adminUser.delete",
-    input: {
-      id: userId,
     },
   },
   {

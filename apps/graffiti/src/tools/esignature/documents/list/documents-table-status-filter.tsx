@@ -1,11 +1,8 @@
 import { STATS_COUNT_CAP } from "@graffiti/shared/constants/document.ts";
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { FunnelSimpleIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
-
-import { useOptionalCurrentTeam } from "~/client/team/team-provider";
 
 import { DocumentStatus, FRIENDLY_STATUS_MAP } from "../document-status";
 import type { TDocumentStats } from "../records";
@@ -32,30 +29,16 @@ export const DocumentsTableStatusFilter = ({
   stats,
   statuses = SELECTABLE_STATUSES,
 }: DocumentsTableStatusFilterProps) => {
-  const team = useOptionalCurrentTeam();
-
   const [{ status }, setSearchParams] = useDocumentsSearchParams();
 
-  const selectableStatuses = useMemo(
-    () =>
-      statuses.filter((value) => {
-        if (team?.type === TeamType.PERSONAL) {
-          return value !== ExtendedDocumentStatus.INBOX;
-        }
-
-        return true;
-      }),
-    [team?.type, statuses],
-  );
-
   const selectedStatus = useMemo(
-    () => selectableStatuses.find((value) => value === status) ?? null,
-    [selectableStatuses, status],
+    () => statuses.find((value) => value === status) ?? null,
+    [statuses, status],
   );
 
   const onChange = (newStatus: string | null) => {
     void setSearchParams({
-      status: selectableStatuses.find((value) => value === newStatus) ?? null,
+      status: statuses.find((value) => value === newStatus) ?? null,
       page: null,
     });
   };
@@ -72,7 +55,7 @@ export const DocumentsTableStatusFilter = ({
             <DocumentStatus status={selectedStatus} className={classes.statusLabel} />
           )
         }
-        options={selectableStatuses.map((value) => ({
+        options={statuses.map((value) => ({
           value,
           label: <DocumentStatus status={value} />,
           trailing: stats ? formatStatsCount(stats[value]) : undefined,
@@ -83,7 +66,7 @@ export const DocumentsTableStatusFilter = ({
       {/* Visually hidden document counts, for screen readers and tests. */}
       {stats && (
         <VisuallyHidden component="span" data-testid="documents-status-counts">
-          {[...selectableStatuses, ExtendedDocumentStatus.ALL].map((value) => (
+          {[...statuses, ExtendedDocumentStatus.ALL].map((value) => (
             <span key={value}>
               {FRIENDLY_STATUS_MAP[value].label}:{" "}
               <span data-testid={`documents-status-count-${value}`}>{stats[value]}</span>

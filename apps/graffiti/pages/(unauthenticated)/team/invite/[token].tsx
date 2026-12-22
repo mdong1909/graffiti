@@ -6,6 +6,8 @@ import { Link } from "@void/react";
 import { useState } from "react";
 
 import { AuthMessage } from "~/client/auth/auth-message";
+import { RegisterFromInvite } from "~/client/auth/register-from-invite";
+import type { InviteProviders } from "~/client/auth/register-from-invite";
 import { useAsyncAction } from "~/client/fate/use-async-action";
 import { postTeamInviteAction } from "~/client/team/team-invite-action";
 
@@ -58,6 +60,7 @@ export default function AcceptInvitationPage(data: Props) {
       userExists={data.userExists}
       isSessionUserTheInvitedUser={data.isSessionUserTheInvitedUser}
       actionIsDecline={data.actionIsDecline}
+      providers={data.providers}
     />
   );
 }
@@ -69,6 +72,7 @@ type PendingInvitationProps = {
   userExists: boolean;
   isSessionUserTheInvitedUser: boolean;
   actionIsDecline: boolean;
+  providers: InviteProviders;
 };
 
 type InvitationResult = "idle" | "accepted" | "declined";
@@ -80,6 +84,7 @@ const PendingInvitation = ({
   userExists,
   isSessionUserTheInvitedUser,
   actionIsDecline,
+  providers,
 }: PendingInvitationProps) => {
   const { refreshSession } = useOptionalSession();
 
@@ -142,26 +147,20 @@ const PendingInvitation = ({
     return <InvitationDeclined teamName={teamName} />;
   }
 
-  // Accepting requires an account (acceptance keys off the invited email).
-  // Declining does not, so we only gate account creation on the accept flow.
   if (!actionIsDecline && !userExists) {
     return (
-      <AuthMessage
-        title="Team invitation"
-        action={
-          <Button asChild>
-            <Link href={`/signup#email=${encodeURIComponent(email)}`}>Create account</Link>
-          </Button>
-        }
-      >
-        <Text c="dimmed" size="sm">
-          You have been invited by <strong>{teamName}</strong> to join their team.
-        </Text>
-
-        <Text c="dimmed" size="sm">
-          To accept this invitation you must create an account.
-        </Text>
-      </AuthMessage>
+      <RegisterFromInvite
+        token={token}
+        email={email}
+        teamName={teamName}
+        providers={providers}
+        isDeclining={declineInvitation.isPending}
+        hasDeclineFailed={hasDeclineFailed}
+        onDecline={async () => {
+          setHasDeclineFailed(false);
+          await declineInvitation.mutateAsync({ token });
+        }}
+      />
     );
   }
 

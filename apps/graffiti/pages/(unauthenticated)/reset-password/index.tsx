@@ -1,5 +1,5 @@
 import { Button } from "@graffiti/ui/primitives/button";
-import { Anchor, Box, Stack, Text, Title } from "@mantine/core";
+import { Box, Stack, Text, Title } from "@mantine/core";
 import { Link } from "@void/react";
 
 import { ResetPasswordForm } from "~/client/auth/reset-password";
@@ -39,13 +39,6 @@ export default function ResetPasswordPage({ token }: Props) {
       </Stack>
 
       <ResetPasswordForm token={token} />
-
-      <Text c="dimmed" size="sm" ta="center" mt="xs">
-        Don't have an account?{" "}
-        <Anchor c="accent" renderRoot={(props) => <Link href="/signup" {...props} />}>
-          Sign up
-        </Anchor>
-      </Text>
     </Stack>
   );
 }

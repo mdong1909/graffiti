@@ -9,6 +9,7 @@
     "preview": "vp preview",
     "typegen": "void prepare && fate generate",
     "typecheck": "void prepare && fate generate && tsrs --noEmit",
+    "setup:estate": "tsx ./db/setup-estate.ts",
     "test": "vp test run",
     "clean": "rimraf .void && rimraf node_modules",
     "db:seed": "tsx --env-file-if-exists=.env ./db/seed/seed-database.ts"

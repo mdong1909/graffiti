@@ -291,9 +291,6 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   await expect(page.getByLabel("Team Name*")).toBeVisible();
   await expect(page.getByLabel("Team Name*")).toBeEnabled();
 
-  // Should have delete permissions
-  await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
-
   // Test that the original owner no longer has owner-level access
   await apiSignin({
     page,

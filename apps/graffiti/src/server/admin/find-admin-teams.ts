@@ -4,6 +4,7 @@ import { and, asc, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers, teams, users } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 type FindAdminTeamsOptions = {
   query?: string;
@@ -52,7 +53,13 @@ export const findAdminTeams = async ({
             db
               .select({ id: teamMembers.id })
               .from(teamMembers)
-              .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, memberUserId))),
+              .where(
+                and(
+                  eq(teamMembers.teamId, team.id),
+                  eq(teamMembers.userId, memberUserId),
+                  isActiveMember(teamMembers),
+                ),
+              ),
           )
         : undefined,
     );
@@ -66,7 +73,6 @@ export const findAdminTeams = async ({
       orderBy: query ? asc(teams.name) : desc(teams.createdAt),
       columns: {
         id: true,
-        type: true,
         createdAt: true,
         updatedAt: true,
         name: true,

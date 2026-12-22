@@ -5,6 +5,7 @@ import { and, asc, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm
 
 import { db } from "../../../db/client";
 import { teamMembers, users } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 
 export type FindTeamMembersOptions = {
   userId: number;
@@ -33,7 +34,11 @@ export const findTeamMembers = async ({
   const orderByDirection = orderBy?.direction ?? "desc";
 
   const currentMember = await db.query.teamMembers.findFirst({
-    where: and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)),
+    where: and(
+      eq(teamMembers.userId, userId),
+      eq(teamMembers.teamId, teamId),
+      isActiveMember(teamMembers),
+    ),
     columns: {
       id: true,
     },
@@ -45,6 +50,7 @@ export const findTeamMembers = async ({
 
   const whereClause = and(
     eq(teamMembers.teamId, teamId),
+    isActiveMember(teamMembers),
     query && query.length > 0
       ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`))
       : undefined,

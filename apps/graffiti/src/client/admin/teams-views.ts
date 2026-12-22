@@ -5,7 +5,6 @@ import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts"
 import { view } from "react-fate";
 
 import type {
-  AdminResult,
   AdminTeam,
   AdminTeamInvite,
   AdminTeamMember,
@@ -15,15 +14,10 @@ import type {
   TeamStatsPage,
 } from "../../server/fate/server";
 
-export const AdminResultView = view<AdminResult>()({
-  id: true,
-});
-
 export const AdminTeamRowView = view<AdminTeamRow>()({
   id: true,
   name: true,
   url: true,
-  type: true,
   createdAt: true,
   ownerId: true,
   ownerName: true,
@@ -109,7 +103,6 @@ export const AdminTeamView = view<AdminTeam>()({
   id: true,
   name: true,
   url: true,
-  type: true,
   ownerUserId: true,
   createdAt: true,
   teamGlobalSettings: true,

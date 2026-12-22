@@ -1,13 +1,10 @@
-import { isPersonalLayout } from "@graffiti/shared/utils/teams.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { useSession } from "@graffiti/ui/providers/session";
 import { AnimatePresence } from "framer-motion";
 import { useRefetch, useView } from "react-fate";
 import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
 
-import { AccountDeleteDialog } from "../../../../src/client/account/account-delete-dialog";
 import { AvatarImageForm } from "../../../../src/client/account/avatar-image";
 import { ProfileForm } from "../../../../src/client/account/profile";
 import { AppFatePage } from "../../../../src/client/fate/app-fate-page";
@@ -30,18 +27,12 @@ export default function SettingsProfile({ userId, ...page }: Props) {
         <AppFatePage {...page} record={userId} preview={null}>
           {(mode) => <ViewerTeamEmail mode={mode} />}
         </AppFatePage>
-
-        <Section title="Account" card>
-          <AccountDeleteDialog />
-        </Section>
       </Sections>
     </div>
   );
 }
 
 const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
-  const { teams, user } = useSession();
-
   const request = viewerTeamEmailRequest();
 
   const { viewerTeamEmail } = usePageRequest(request, { mode });
@@ -49,11 +40,9 @@ const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
 
   const teamEmail = useView(TeamEmailView, viewerTeamEmail);
 
-  const isPersonalLayoutMode = isPersonalLayout(teams);
-
   return (
     <AnimatePresence>
-      {(!isPersonalLayoutMode || user.email !== teamEmail?.email) && teamEmail && (
+      {teamEmail && (
         <AnimateGenericFadeInOut>
           <Section title="Team email" card>
             <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />

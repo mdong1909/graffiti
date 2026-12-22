@@ -1,8 +1,4 @@
-import type {
-  TeamMemberInviteStatus,
-  TeamMemberRole,
-  TeamType,
-} from "@graffiti/shared/records/enums.ts";
+import type { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
@@ -17,7 +13,6 @@ export type AdminTeamRowRecord = {
   id: number;
   name: string;
   url: string;
-  type: TeamType;
   /**
    * ISO time.
    */
@@ -31,7 +26,6 @@ export const adminTeamRowDataView = dataView<AdminTeamRowRecord>("AdminTeamRow")
   id: true,
   name: true,
   url: true,
-  type: true,
   createdAt: true,
   ownerId: true,
   ownerName: true,
@@ -110,7 +104,6 @@ export type AdminTeamRecord = {
   id: number;
   name: string;
   url: string;
-  type: TeamType;
   ownerUserId: number;
   createdAt: string;
   teamGlobalSettings: string;
@@ -128,7 +121,6 @@ export const adminTeamDataView = dataView<AdminTeamRecord>("AdminTeam")({
   id: true,
   name: true,
   url: true,
-  type: true,
   ownerUserId: true,
   createdAt: true,
   teamGlobalSettings: true,
@@ -215,7 +207,6 @@ export const adminTeamsPageType = adminType<AdminTeamsPageRecord>({
           id: row.id,
           name: row.name,
           url: row.url,
-          type: row.type,
           createdAt: row.createdAt.toISOString(),
           ownerId: row.owner.id,
           ownerName: row.owner.name,
@@ -302,7 +293,6 @@ export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamReco
     id: team.id,
     name: team.name,
     url: team.url,
-    type: team.type,
     ownerUserId: team.ownerUserId,
     createdAt: team.createdAt.toISOString(),
     teamGlobalSettings: JSON.stringify(team.teamGlobalSettings),

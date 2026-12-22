@@ -96,12 +96,7 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
             </DialogContent>
           </Dialog>
         }
-        description={
-          <>
-            Enabling the account results in the user being able to use the account again, and all
-            the related features such as teams and API keys for example.
-          </>
-        }
+        description={<>Lets them sign in again, as a member with the role they had.</>}
       />
     </div>
   );

@@ -1,9 +1,4 @@
-import type {
-  AuthContext,
-  GenericEndpointContext,
-  MiddlewareContext,
-  MiddlewareOptions,
-} from "better-auth";
+import type { AuthContext, MiddlewareContext, MiddlewareOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 
@@ -34,27 +29,33 @@ type SecurityEventPath = keyof typeof SECURITY_EVENT_BY_PATH;
 const isSecurityEventPath = (path: string): path is SecurityEventPath =>
   path in SECURITY_EVENT_BY_PATH;
 
+type NewUser = {
+  email: string;
+  emailVerified: boolean;
+};
+
 /**
- * Refuses an account the instance does not take: on a throwaway-mail domain, or the service account
- * deleted users' documents are parked on.
+ * Refuses every account Better Auth would create, whatever the login method, unless someone invited exactly that
+ * email and the login method proved it. Password accounts are not created here but by `registerFromInvite`.
  */
-export const assertSignupAllowed = async (email: string) => {
-  const [{ isDisposableEmail }, { getEmailBlocklistDomains }, serviceAccounts] = await Promise.all([
-    import("@graffiti/shared/constants/auth.ts"),
-    import("../site-settings/get-email-blocklist-domains"),
-    import("../user/service-accounts/deleted-account"),
-  ]);
-
-  const normalisedEmail = email.toLowerCase();
-
-  if (normalisedEmail === serviceAccounts.deletedServiceAccountEmail()) {
+export const assertInvited = async ({ email, emailVerified }: NewUser) => {
+  if (!emailVerified) {
     throw new APIError("FORBIDDEN", {
-      code: "FORBIDDEN",
-      message: "Forbidden",
+      code: "SIGNUP_UNVERIFIED_EMAIL",
+      message: "The sign-in provider has not verified this email",
     });
   }
 
-  if (isDisposableEmail(normalisedEmail, await getEmailBlocklistDomains())) {
+  const [{ hasPendingInvite }, { isBlockedEmail }] = await Promise.all([
+    import("../team/join-by-pending-invite"),
+    import("../user/is-blocked-email"),
+  ]);
+
+  if (!(await hasPendingInvite({ email }))) {
+    throw createInviteRequiredError();
+  }
+
+  if (await isBlockedEmail(email)) {
     throw new APIError("BAD_REQUEST", {
       code: "SIGNUP_DISPOSABLE_EMAIL",
       message: "Disposable email addresses are not accepted",
@@ -65,29 +66,91 @@ export const assertSignupAllowed = async (email: string) => {
 type CreatedUser = {
   id: string;
   email: string;
-  name: string;
 };
 
 /**
- * Runs after any account is created. An admin-created user works inside the team they
- * were added to, so only a self-service sign-up gets a personal team.
+ * Makes a new user a member through their invite. Better Auth has committed the user by now, so when the invite has
+ * gone in between, the user is deleted again rather than left without a membership.
  */
-export const onUserCreated = async (user: CreatedUser, ctx: GenericEndpointContext | null) => {
-  const path = ctx?.path ?? "";
+export const joinNewUser = async (user: CreatedUser) => {
+  const [{ db }, { users }, { joinByPendingInvite }] = await Promise.all([
+    import("../../../db/client"),
+    import("../../../db/schema/index"),
+    import("../team/join-by-pending-invite"),
+  ]);
 
-  if (path.startsWith("/admin/")) {
+  const userId = Number(user.id);
+
+  const hasJoined = await joinByPendingInvite({
+    userId,
+    verifiedEmail: user.email,
+  }).catch(async (error: unknown) => {
+    await db.delete(users).where(eq(users.id, userId));
+
+    throw error;
+  });
+
+  if (!hasJoined) {
+    await db.delete(users).where(eq(users.id, userId));
+
+    throw createInviteRequiredError();
+  }
+};
+
+/**
+ * Refuses a session to anyone who is not a member. Someone whose account was created but not joined, because the
+ * request died in between, joins here instead.
+ */
+export const assertMayStartSession = async ({ userId }: { userId: string }) => {
+  const [{ db }, { teamMembers, users }, { isActiveMember }, { joinByPendingInvite }] =
+    await Promise.all([
+      import("../../../db/client"),
+      import("../../../db/schema/index"),
+      import("../team/active-member"),
+      import("../team/join-by-pending-invite"),
+    ]);
+
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, Number(userId)),
+    columns: {
+      id: true,
+      email: true,
+      emailVerified: true,
+      banned: true,
+    },
+    with: {
+      teamMembers: {
+        where: isActiveMember(teamMembers),
+        columns: {
+          id: true,
+        },
+        limit: 1,
+      },
+    },
+  });
+
+  // The admin plugin refuses a switched-off account itself, with the code the sign-in form knows.
+  if (!user || user.banned || user.teamMembers.length > 0) {
     return;
   }
 
-  const [{ onCreateUserHook }, { logger }] = await Promise.all([
-    import("../user/on-create-user"),
-    import("@graffiti/shared/utils/logger.ts"),
-  ]);
+  const hasJoined =
+    user.emailVerified &&
+    (await joinByPendingInvite({
+      userId: user.id,
+      verifiedEmail: user.email,
+    }));
 
-  await onCreateUserHook({ id: Number(user.id) }).catch((error: unknown) => {
-    logger.error(error);
-  });
+  if (!hasJoined) {
+    throw createInviteRequiredError();
+  }
 };
+
+const createInviteRequiredError = () =>
+  new APIError("FORBIDDEN", {
+    code: "INVITE_REQUIRED",
+    message: "An invite is needed to use this app",
+  });
 
 type CreatedSession = {
   userId: string;

@@ -1,7 +1,8 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { teamMembers, teams } from "../../../../db/schema/index";
+import { isActiveMember } from "../../../server/team/active-member";
 
 /**
  * Condition matching the teams the user belongs to.
@@ -14,5 +15,5 @@ export const isTeamMemberCondition = (userId: number) =>
     db
       .select({ teamId: teamMembers.teamId })
       .from(teamMembers)
-      .where(eq(teamMembers.userId, userId)),
+      .where(and(eq(teamMembers.userId, userId), isActiveMember(teamMembers))),
   );

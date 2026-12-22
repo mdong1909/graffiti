@@ -1,7 +1,6 @@
 import { DocumentVisibility, TeamMemberRole } from "../records/enums.ts";
 
 export const TEAM_MEMBER_ROLE_PERMISSIONS_MAP = {
-  DELETE_TEAM: [TeamMemberRole.ADMIN],
   MANAGE_TEAM: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER],
 } satisfies Record<string, Array<TeamMemberRole>>;
 

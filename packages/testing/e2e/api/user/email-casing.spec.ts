@@ -1,9 +1,8 @@
 import { db } from "@db/client";
-import { teamMemberInvites, teamMembers, users } from "@db/schema/index";
+import { teamMembers, users } from "@db/schema/index";
+import { seedInvite } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, inArray } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 
@@ -34,26 +33,6 @@ const seedCaseVariantUsers = async () => {
   const { user: lowercaseUser } = await seedUser({ email: mixedCaseEmail.toLowerCase() });
 
   return { lowercaseUser, mixedCaseUser, mixedCaseEmail };
-};
-
-type SeedInviteOptions = {
-  email: string;
-  teamId: number;
-};
-
-const seedInvite = async ({ email, teamId }: SeedInviteOptions) => {
-  const [invite] = await db
-    .insert(teamMemberInvites)
-    .values({
-      id: generateDatabaseId("member_invite"),
-      email,
-      teamId,
-      role: TeamMemberRole.MEMBER,
-      token: nanoid(),
-    })
-    .returning();
-
-  return invite;
 };
 
 const acceptInvite = async (token: string) => {

@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 
 type TeamAccessOptions = {
   teamId: number | undefined;
@@ -29,7 +30,11 @@ export const buildTeamAccessCondition = (
         .select({ id: teamMembers.teamId })
         .from(teamMembers)
         .where(
-          and(eq(teamMembers.userId, userId), roles ? inArray(teamMembers.role, roles) : undefined),
+          and(
+            eq(teamMembers.userId, userId),
+            isActiveMember(teamMembers),
+            roles ? inArray(teamMembers.role, roles) : undefined,
+          ),
         ),
     ),
   );

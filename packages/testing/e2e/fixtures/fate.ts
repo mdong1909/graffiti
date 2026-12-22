@@ -34,7 +34,7 @@ type FateOperation =
     }
   | {
       kind: "mutation";
-      /** A mutation, such as `team.create`. */
+      /** A mutation, such as `team.update`. */
       name: string;
       input: unknown;
       select: Array<string>;

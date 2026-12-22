@@ -37,18 +37,14 @@ import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { authClient } from "./auth-client";
-import { AuthErrorCode, getAuthErrorCode } from "./auth-errors";
+import { AuthErrorCode, getAuthErrorCode, SIGN_IN_ERROR_MESSAGES } from "./auth-errors";
 import { AuthDivider, AuthProviderButton } from "./auth-form-parts";
 
 import formClasses from "../ui/form.module.css";
 import classes from "./auth-form.module.css";
 
-const CommonErrorMessages: Record<string, string> = {
-  [AuthErrorCode.UserBanned]: "This account has been disabled. Please contact support.",
-};
-
 const handleFallbackErrorMessages = (code: string) => {
-  const message = CommonErrorMessages[code];
+  const message = SIGN_IN_ERROR_MESSAGES[code];
 
   if (!message) {
     return "An unknown error occurred";

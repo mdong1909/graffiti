@@ -12,7 +12,6 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import {
   DocumentStatus,
   EnvelopeType,
-  TeamType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -179,7 +178,7 @@ export const resendDocument = async ({
     return envelope;
   }
 
-  const { settings, teamType, replyToEmail } = emailContext;
+  const { settings, replyToEmail } = emailContext;
 
   await recordTeamUsage({
     teamId: envelope.teamId,
@@ -201,24 +200,20 @@ export const resendDocument = async ({
       const recipientActionVerb =
         RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
+      const emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
+
       let emailMessage = envelope.documentMeta.message || "";
-      let emailSubject = `Reminder: Please ${recipientActionVerb} this document`;
 
       if (selfSigner) {
         emailMessage = `You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`;
-        emailSubject = `Reminder: Please ${recipientActionVerb} your document`;
       }
 
-      if (teamType === TeamType.TEAM) {
-        emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
+      if (!emailMessage) {
+        const inviterName = user.name || user.email;
 
-        if (!emailMessage) {
-          const inviterName = user.name || user.email;
-
-          emailMessage = settings.includeSenderDetails
-            ? `${inviterName} on behalf of "${envelope.team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
-            : `${envelope.team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
-        }
+        emailMessage = settings.includeSenderDetails
+          ? `${inviterName} on behalf of "${envelope.team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
+          : `${envelope.team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
       }
 
       const customEmailTemplate = {
@@ -234,14 +229,12 @@ export const resendDocument = async ({
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
         inviterName: user.name || undefined,
-        inviterEmail:
-          teamType === TeamType.TEAM ? envelope.team?.teamEmail?.email || user.email : user.email,
+        inviterEmail: envelope.team?.teamEmail?.email || user.email,
         assetBaseUrl,
         signDocumentLink,
         customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
         role: recipient.role,
         selfSigner,
-        teamType,
         teamName: envelope.team?.name,
         includeSenderDetails: settings.includeSenderDetails,
         reportUrl,

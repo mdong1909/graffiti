@@ -1,4 +1,4 @@
-import type { TeamMemberRole, TeamType } from "@graffiti/shared/records/enums.ts";
+import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
@@ -94,7 +94,6 @@ export type AdminUserTeamRecord = {
    */
   createdAt: string;
   teamRole: TeamMemberRole;
-  type: TeamType;
 };
 
 export const adminUserTeamDataView = dataView<AdminUserTeamRecord>("AdminUserTeam")({
@@ -104,7 +103,6 @@ export const adminUserTeamDataView = dataView<AdminUserTeamRecord>("AdminUserTea
   url: true,
   createdAt: true,
   teamRole: true,
-  type: true,
 });
 
 export type AdminUserTeam = Entity<typeof adminUserTeamDataView, "AdminUserTeam">;
@@ -231,7 +229,6 @@ export const adminUserTeamsPageType = adminType<AdminUserTeamsPageRecord>({
             url: team.url,
             createdAt: team.createdAt.toISOString(),
             teamRole: team.teamRole,
-            type: team.type,
           })),
           count: result.count,
           currentPage: result.currentPage,

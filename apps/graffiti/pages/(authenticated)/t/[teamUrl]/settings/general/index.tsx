@@ -1,4 +1,3 @@
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
@@ -26,7 +25,6 @@ import { match, P } from "ts-pattern";
 import { AvatarImageForm } from "~/client/account/avatar-image";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { SettingsHeader } from "~/client/settings/settings-header";
-import { TeamDeleteDialog } from "~/client/team/team-delete-dialog";
 import { TeamEmailAddDialog } from "~/client/team/team-email-add-dialog";
 import { TeamEmailDeleteDialog } from "~/client/team/team-email-delete-dialog";
 import { TeamEmailUpdateDialog } from "~/client/team/team-email-update-dialog";
@@ -210,17 +208,6 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
             />
           )}
         </Section>
-
-        {canExecuteTeamAction("DELETE_TEAM", team.currentTeamRole) && (
-          <Section title="Team" card>
-            <SettingsRow
-              tone="danger"
-              label="Delete team"
-              description="This team, and any associated data excluding billing invoices will be permanently deleted."
-              actions={<TeamDeleteDialog teamId={team.id} teamName={team.name} redirectTo="/" />}
-            />
-          </Section>
-        )}
       </Sections>
     </div>
   );

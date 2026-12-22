@@ -12,13 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@graffiti/ui/primitives/dropdown-menu";
 import { useSession } from "@graffiti/ui/providers/session";
-import {
-  CaretUpDownIcon,
-  GearIcon,
-  PlusIcon,
-  SlidersHorizontalIcon,
-  UsersIcon,
-} from "@phosphor-icons/react";
+import { CaretUpDownIcon, GearIcon, SlidersHorizontalIcon, UsersIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useMemo, useState } from "react";
 import { auth } from "void/client";
@@ -61,7 +55,7 @@ export const TeamMenuSwitcher = () => {
       avatarSrc: formatAvatarUrl(user.avatarImageId),
       avatarFallback: formatAvatarFallback(user.name ?? user.email),
       primaryText: user.name,
-      secondaryText: "Personal Account",
+      secondaryText: user.email,
     };
   }, [currentTeam, user]);
 
@@ -119,13 +113,6 @@ export const TeamMenuSwitcher = () => {
                   )}
                 </div>
               ))}
-
-              <Button variant="ghost" className={classes.createButton} asChild>
-                <Link href="/settings/teams?action=add-team">
-                  <PlusIcon size={16} className={classes.createIcon} />
-                  Create Team
-                </Link>
-              </Button>
             </div>
           </div>
 

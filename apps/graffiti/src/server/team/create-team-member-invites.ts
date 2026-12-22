@@ -9,7 +9,7 @@ import type { Team } from "@graffiti/shared/records/rows.ts";
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { createElement } from "react";
 
@@ -17,6 +17,7 @@ import { db } from "../../../db/client";
 import { teamMemberInvites } from "../../../db/schema/index";
 import { getEmailContext } from "../email/get-email-context";
 import { getMemberRoles } from "./get-member-roles";
+import { getInviteExpiry, isPendingInvite } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type CreateTeamMemberInvitesOptions = {
@@ -45,7 +46,9 @@ export const createTeamMemberInvites = async ({
       }),
     with: {
       members: {
-        columns: {},
+        columns: {
+          endedAt: true,
+        },
         with: {
           user: {
             columns: {
@@ -56,7 +59,7 @@ export const createTeamMemberInvites = async ({
         },
       },
       invites: {
-        where: eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+        where: isPendingInvite(),
       },
     },
   });
@@ -74,7 +77,22 @@ export const createTeamMemberInvites = async ({
   });
 
   const teamMemberEmails = new Set(team.members.map((member) => member.user.email.toLowerCase()));
-  const teamMemberInviteEmails = new Set(team.invites.map((invite) => invite.email));
+  const teamMemberInviteEmails = new Set(team.invites.map((invite) => invite.email.toLowerCase()));
+
+  const endedMemberEmails = new Set(
+    team.members
+      .filter((member) => member.endedAt !== null)
+      .map((member) => member.user.email.toLowerCase()),
+  );
+
+  const endedInvitation = invitations.find(({ email }) => endedMemberEmails.has(email));
+
+  if (endedInvitation) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: "A person whose membership ended cannot be invited again",
+      userMessage: `${endedInvitation.email} was a member before. An admin can switch their account back on instead.`,
+    });
+  }
 
   const usersToInvite = invitations.filter(
     (invitation) =>
@@ -98,11 +116,26 @@ export const createTeamMemberInvites = async ({
       teamId: team.id,
       role,
       token: nanoid(32),
+      expiresAt: getInviteExpiry(),
     }),
   );
 
   if (invitesToCreate.length > 0) {
-    await db.insert(teamMemberInvites).values(invitesToCreate);
+    await db.transaction(async (tx) => {
+      // Only expired ones are left to match here, and the new invite takes their place.
+      await tx.delete(teamMemberInvites).where(
+        and(
+          eq(teamMemberInvites.teamId, team.id),
+          eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+          inArray(
+            sql`lower(${teamMemberInvites.email})`,
+            invitesToCreate.map(({ email }) => email),
+          ),
+        ),
+      );
+
+      await tx.insert(teamMemberInvites).values(invitesToCreate);
+    });
   }
 
   const sendEmailResult = await Promise.allSettled(

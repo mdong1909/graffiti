@@ -1,8 +1,7 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 
-import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
 import { TemplateCustomMessageBody } from "../template-components/template-custom-message-body";
 import type { TemplateDocumentInviteProps } from "../template-components/template-document-invite";
@@ -16,7 +15,6 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
   teamName?: string;
   teamEmail?: string;
   includeSenderDetails?: boolean;
-  teamType?: TeamType;
   reportUrl?: string;
 
   /**
@@ -36,14 +34,13 @@ export const DocumentInviteEmailTemplate = ({
   selfSigner = false,
   teamName = "",
   includeSenderDetails,
-  teamType,
   reportUrl,
 }: DocumentInviteEmailTemplateProps) => {
   const action = RECIPIENT_ROLES_DESCRIPTION[role].actionVerb.toLowerCase();
 
   let previewText = `${inviterName} has invited you to ${action} ${documentName}`;
 
-  if (teamType === TeamType.TEAM) {
+  if (teamName) {
     previewText = includeSenderDetails
       ? `${inviterName} on behalf of "${teamName}" has invited you to ${action} ${documentName}`
       : `${teamName} has invited you to ${action} ${documentName}`;
@@ -73,7 +70,6 @@ export const DocumentInviteEmailTemplate = ({
                 assetBaseUrl={assetBaseUrl}
                 role={role}
                 selfSigner={selfSigner}
-                teamType={teamType}
                 teamName={teamName}
                 includeSenderDetails={includeSenderDetails}
               />
@@ -82,18 +78,6 @@ export const DocumentInviteEmailTemplate = ({
 
           <Container className="mx-auto mt-12 max-w-xl">
             <Section>
-              {teamType === TeamType.PERSONAL && (
-                <Text className="my-4 font-semibold text-base">
-                  {inviterName}{" "}
-                  <Link
-                    className="font-normal text-muted-foreground"
-                    href={`mailto:${inviterEmail}`}
-                  >
-                    ({inviterEmail})
-                  </Link>
-                </Text>
-              )}
-
               <Text className="mt-2 text-base text-muted-foreground">
                 {customBody ? (
                   <TemplateCustomMessageBody text={customBody} />

@@ -36,7 +36,7 @@ export const folders = pgTable(
     name: text().notNull(),
     userId: integer()
       .notNull()
-      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
@@ -88,7 +88,7 @@ export const envelopes = pgTable(
     publicDescription: text().notNull().default(""),
     userId: integer()
       .notNull()
-      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),

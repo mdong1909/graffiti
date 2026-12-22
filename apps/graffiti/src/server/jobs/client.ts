@@ -16,10 +16,8 @@ import { SEAL_DOCUMENT_SWEEP_JOB_DEFINITION } from "../../tools/esignature/pdf/s
 import { SEAL_DOCUMENT_JOB_DEFINITION } from "../../tools/esignature/pdf/seal-document.server";
 import { EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION } from "../../tools/esignature/signing/expire-recipients-sweep.server";
 import { PROCESS_RECIPIENT_EXPIRED_JOB_DEFINITION } from "../../tools/esignature/signing/process-recipient-expired.server";
-import { SEND_TEAM_DELETED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-deleted-email";
 import { SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-joined-email";
 import { SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-left-email";
-import { ADMIN_DELETE_TEAM_JOB_DEFINITION } from "./definitions/internal/admin-delete-team";
 import { CLEANUP_RATE_LIMITS_JOB_DEFINITION } from "./definitions/internal/cleanup-rate-limits";
 
 /**
@@ -30,7 +28,6 @@ export const jobs = new JobClient([
   SEND_SIGNING_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION,
-  SEND_TEAM_DELETED_EMAIL_JOB_DEFINITION,
   SEAL_DOCUMENT_JOB_DEFINITION,
   SEAL_DOCUMENT_SWEEP_JOB_DEFINITION,
   SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION,
@@ -47,5 +44,4 @@ export const jobs = new JobClient([
   SEND_SIGNING_REMINDERS_SWEEP_JOB_DEFINITION,
   PROCESS_SIGNING_REMINDER_JOB_DEFINITION,
   CLEANUP_RATE_LIMITS_JOB_DEFINITION,
-  ADMIN_DELETE_TEAM_JOB_DEFINITION,
 ] as const);

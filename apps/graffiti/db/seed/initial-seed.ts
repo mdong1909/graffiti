@@ -9,7 +9,9 @@ import {
   ReadStatus,
   SendStatus,
   SigningStatus,
+  TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
+import type { Team, User } from "@graffiti/shared/records/rows.ts";
 import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
 import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
@@ -26,6 +28,7 @@ import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow
 import { eq } from "drizzle-orm";
 
 import { db } from "../client";
+import { setUpEstate } from "../estate";
 import type * as JsonTypes from "../json-types";
 import {
   dataContents,
@@ -40,9 +43,10 @@ import {
   users,
 } from "../schema/index";
 import { seedPendingDocument } from "./documents";
+import { insertSeedPassword } from "./insert-user";
 import { repoPath } from "./repo-path";
 import { SEED_LOGO_KEY, seedStorageKey } from "./storage-objects";
-import { seedUser } from "./users";
+import { seedTeamMembers } from "./teams";
 import { assertFound } from "./utils";
 
 type SeedFieldInput = {
@@ -227,6 +231,11 @@ const findEnvelopeWith = async (
     "envelope",
   );
 
+type SeedPerson = {
+  user: User;
+  team: Pick<Team, "id">;
+};
+
 const insertExampleEnvelope = async ({
   title,
   examplePdf,
@@ -235,8 +244,8 @@ const insertExampleEnvelope = async ({
 }: {
   title: string;
   examplePdf: string;
-  owner: Awaited<ReturnType<typeof seedUser>>;
-  recipientUser: Awaited<ReturnType<typeof seedUser>>;
+  owner: SeedPerson;
+  recipientUser: SeedPerson;
 }) => {
   const documentData = await createDocumentData({ documentData: examplePdf });
 
@@ -288,16 +297,43 @@ export const seedDatabase = async () => {
     return;
   }
 
-  const exampleUser = await seedUser({
-    name: "Example User",
-    email: "example@graffiti.test",
+  const { estate, owner } = await setUpEstate({
+    name: "Harbour View",
+    url: "estate",
+    admin: {
+      name: "Admin User",
+      email: "admin@graffiti.test",
+    },
   });
 
-  const adminUser = await seedUser({
-    name: "Admin User",
-    email: "admin@graffiti.test",
-    isAdmin: true,
+  await db.transaction(
+    async (tx) =>
+      await insertSeedPassword(tx, {
+        userId: owner.id,
+        password: "password",
+      }),
+  );
+
+  const [member] = await seedTeamMembers({
+    teamId: estate.id,
+    members: [
+      {
+        name: "Example User",
+        email: "example@graffiti.test",
+        role: TeamMemberRole.MEMBER,
+      },
+    ],
   });
+
+  const adminUser = {
+    user: owner,
+    team: estate,
+  };
+
+  const exampleUser = {
+    user: member,
+    team: estate,
+  };
 
   for (let i = 1; i <= 4; i++) {
     await insertExampleEnvelope({

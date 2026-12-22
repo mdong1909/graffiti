@@ -5,6 +5,7 @@ import { and, asc, desc, eq, getTableColumns, ilike } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers, teams } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type FindTeamsOptions = {
@@ -47,7 +48,7 @@ export const findTeams = async ({
       orderBy: orderByDirection === "asc" ? asc(orderByColumnSql) : desc(orderByColumnSql),
       with: {
         members: {
-          where: eq(teamMembers.userId, userId),
+          where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
           columns: {
             role: true,
           },

@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TeamType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta, TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 
@@ -52,7 +51,6 @@ export type EmailContextResponse = {
   emailsDisabled: boolean;
   teamId: number;
   teamName: string;
-  teamType: TeamType;
   replyToEmail: string | undefined;
 };
 
@@ -84,7 +82,6 @@ export const getEmailContext = async (
     emailsDisabled: Boolean(team.owner.banned),
     teamId: team.id,
     teamName: team.name,
-    teamType: team.type,
     replyToEmail:
       options.emailType === "INTERNAL"
         ? undefined

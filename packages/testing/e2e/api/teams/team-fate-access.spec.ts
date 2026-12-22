@@ -6,11 +6,11 @@ import {
   teamMembers,
   teams,
 } from "@db/schema/index";
-import { seedTeam, seedTeamEmailVerification, seedTeamMember } from "@db/seed/teams";
-import { seedUser } from "@db/seed/users";
+import { seedInvite, seedTeam, seedTeamEmailVerification, seedTeamMember } from "@db/seed/teams";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
 import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
@@ -255,25 +255,14 @@ test("[TEAMS_FATE]: lists only the invites sent to the viewer and declines one b
   const { team } = await seedTeam();
   const { user: invitee } = await seedUser();
 
-  const ownToken = nanoid(32);
-  const otherToken = nanoid(32);
-
-  await db.insert(teamMemberInvites).values([
-    {
-      id: generateDatabaseId("member_invite"),
-      email: invitee.email,
-      token: ownToken,
-      teamId: team.id,
-      role: TeamMemberRole.MEMBER,
-    },
-    {
-      id: generateDatabaseId("member_invite"),
-      email: `someone-else-${nanoid(8).toLowerCase()}@test.graffiti.test`,
-      token: otherToken,
-      teamId: team.id,
-      role: TeamMemberRole.MEMBER,
-    },
-  ]);
+  const { token: ownToken } = await seedInvite({
+    email: invitee.email,
+    teamId: team.id,
+  });
+  const { token: otherToken } = await seedInvite({
+    email: seedTestEmail(),
+    teamId: team.id,
+  });
 
   await apiSignin({ page, email: invitee.email, redirectPath: null });
 

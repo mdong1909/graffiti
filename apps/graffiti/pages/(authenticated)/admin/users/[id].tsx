@@ -42,8 +42,6 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
 
-import { AdminTeamCreateDialog } from "~/client/admin/admin-team-create-dialog";
-import { AdminUserDeleteDialog } from "~/client/admin/admin-user-delete-dialog";
 import { AdminUserDisableDialog } from "~/client/admin/admin-user-disable-dialog";
 import { AdminUserEnableDialog } from "~/client/admin/admin-user-enable-dialog";
 import { AdminUserResetTwoFactorDialog } from "~/client/admin/admin-user-reset-two-factor-dialog";
@@ -263,20 +261,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
         </form>
       </Form>
 
-      <Section
-        title="Teams"
-        description="Teams that this user is a member of and their roles."
-        action={
-          <AdminTeamCreateDialog
-            ownerUserId={user.id}
-            trigger={
-              <Button variant="outline" size="sm">
-                Create Team
-              </Button>
-            }
-          />
-        }
-      >
+      <Section title="Teams" description="Teams that this user is a member of and their roles.">
         <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
           <AdminUserTeamsTable userId={user.id} />
         </Suspense>
@@ -289,7 +274,6 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
         ) : (
           <AdminUserDisableDialog userToDisable={user} />
         )}
-        <AdminUserDeleteDialog user={user} />
       </Section>
     </EntityPage>
   );

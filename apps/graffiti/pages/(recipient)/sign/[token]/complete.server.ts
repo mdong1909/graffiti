@@ -1,10 +1,7 @@
-import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { getUserByEmail } from "~/server/user/get-user-by-email";
 import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
-import { getFieldsForToken } from "~/tools/esignature/signing/get-fields-for-token.server";
 import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
 import { isRecipientAuthorized } from "~/tools/esignature/signing/is-recipient-authorized.server";
 
@@ -30,10 +27,7 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  const [fields, recipient] = await Promise.all([
-    getFieldsForToken({ token }),
-    getRecipientByToken({ token }).catch(() => null),
-  ]);
+  const recipient = await getRecipientByToken({ token }).catch(() => null);
 
   if (!recipient) {
     return c.notFound();
@@ -53,21 +47,10 @@ export const loader = defineHandler(async (c) => {
     } as const;
   }
 
-  const isExistingUser = await getUserByEmail({ email: recipient.email })
-    .then((u) => !!u)
-    .catch(() => false);
-
-  const recipientName =
-    recipient.name ||
-    fields.find((field) => field.type === FieldType.NAME)?.customText ||
-    recipient.email;
-
   const returnToHomePath = "/";
 
   return {
     isDocumentAccessValid: true,
-    canSignUp: !isExistingUser,
-    recipientName,
     recipientEmail: recipient.email,
     document,
     recipient,

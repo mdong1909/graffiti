@@ -19,7 +19,6 @@ import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatte
 import {
   extractTeamSignatureSettings,
   generateDefaultTeamSettings,
-  isPersonalLayout,
 } from "@graffiti/shared/utils/teams.ts";
 import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
 import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
@@ -43,7 +42,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@graffiti/ui/primitives/select";
-import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Paper, Stack, Text } from "@mantine/core";
 import { useForm } from "react-hook-form";
@@ -119,12 +117,9 @@ export const DocumentPreferencesForm = ({
   settings,
   onFormSubmit,
 }: DocumentPreferencesFormProps) => {
-  const { teams } = useSession();
   const team = useCurrentTeam();
 
   const isAiFeaturesConfigured = IS_AI_FEATURES_CONFIGURED();
-
-  const isPersonalLayoutMode = isPersonalLayout(teams);
 
   const ZDocumentPreferencesFormSchema = z.object({
     documentVisibility: z.nativeEnum(DocumentVisibility),
@@ -189,52 +184,50 @@ export const DocumentPreferencesForm = ({
         >
           <Sections>
             <Section title="Documents" card>
-              {!isPersonalLayoutMode && (
-                <FormField
-                  control={form.control}
-                  name="documentVisibility"
-                  render={({ field, fieldState }) => (
-                    <FormRow
-                      label="Default Document Visibility"
-                      description="Controls the default visibility of an uploaded document."
-                      error={fieldState.error?.message}
-                    >
-                      {({ labelId, descriptionId }) => (
-                        <FormItem>
-                          <FormControl>
-                            <Select
-                              {...field}
-                              aria-describedby={descriptionId}
-                              value={field.value}
-                              onValueChange={field.onChange}
+              <FormField
+                control={form.control}
+                name="documentVisibility"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Default Document Visibility"
+                    description="Controls the default visibility of an uploaded document."
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select
+                            {...field}
+                            aria-describedby={descriptionId}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger
+                              aria-labelledby={labelId}
+                              className={preferencesClasses.select}
+                              data-testid="document-visibility-trigger"
                             >
-                              <SelectTrigger
-                                aria-labelledby={labelId}
-                                className={preferencesClasses.select}
-                                data-testid="document-visibility-trigger"
-                              >
-                                <SelectValue />
-                              </SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
 
-                              <SelectContent>
-                                <SelectItem value={DocumentVisibility.EVERYONE}>
-                                  Everyone can access and view the document
-                                </SelectItem>
-                                <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
-                                  Only managers and above can access and view the document
-                                </SelectItem>
-                                <SelectItem value={DocumentVisibility.ADMIN}>
-                                  Only admins can access and view the document
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    </FormRow>
-                  )}
-                />
-              )}
+                            <SelectContent>
+                              <SelectItem value={DocumentVisibility.EVERYONE}>
+                                Everyone can access and view the document
+                              </SelectItem>
+                              <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
+                                Only managers and above can access and view the document
+                              </SelectItem>
+                              <SelectItem value={DocumentVisibility.ADMIN}>
+                                Only admins can access and view the document
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
 
               <FormField
                 control={form.control}
@@ -529,7 +522,6 @@ export const DocumentPreferencesForm = ({
                   isSubmitting={form.formState.isSubmitting}
                   onReset={handleResetToDefaults}
                   showAiFeatures={isAiFeaturesConfigured}
-                  showDocumentVisibility={!isPersonalLayoutMode}
                 />
               ) : undefined
             }

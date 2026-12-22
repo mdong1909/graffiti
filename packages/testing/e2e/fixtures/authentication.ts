@@ -16,7 +16,7 @@ export const WEBAPP_ORIGIN_HEADERS = {
 
 // `auth.ts` lets a request carrying `AUTH_TRUSTED_KEY` past Better Auth's rate limits, so parallel
 // workers signing in from one address aren't throttled.
-const authHeaders = () => {
+export const authHeaders = () => {
   const trustedKey = process.env.AUTH_TRUSTED_KEY;
 
   return trustedKey

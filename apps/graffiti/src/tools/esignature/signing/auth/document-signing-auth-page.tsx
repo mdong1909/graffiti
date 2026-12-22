@@ -24,13 +24,7 @@ export const DocumentSigningAuthPageView = ({
       setIsSigningOut(true);
       setSignOutError(null);
 
-      let redirectPath = formatPath("/signin");
-
-      if (email) {
-        redirectPath = emailHasAccount
-          ? formatPath(`/signin#email=${email}`)
-          : formatPath(`/signup#email=${email}`);
-      }
+      const redirectPath = formatPath(email ? `/signin#email=${email}` : "/signin");
 
       await auth.signOut();
 
@@ -55,7 +49,7 @@ export const DocumentSigningAuthPageView = ({
             onClick={async () => handleChangeAccount(email)}
             loading={isSigningOut}
           >
-            {emailHasAccount ? <>Login</> : <>Sign up</>}
+            Login
           </Button>
 
           <ControlNote>{signOutError}</ControlNote>
@@ -71,6 +65,13 @@ export const DocumentSigningAuthPageView = ({
           <>You need to be logged in to view this page.</>
         )}
       </p>
+
+      {emailHasAccount === false && (
+        <p>
+          There is no account with this email. Please ask the person who sent you the document to
+          invite you.
+        </p>
+      )}
     </StatusPage>
   );
 };

@@ -1,11 +1,12 @@
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db } from "../client";
-import { recipients, users } from "../schema/index";
+import { recipients, teams, users } from "../schema/index";
 import { seedBlankDocument } from "./documents";
-import { seedUser } from "./users";
+import { seedTeamMembers } from "./teams";
+import { assertFound } from "./utils";
 
 const MEDIUM_ACCOUNT_EMAIL = "medium-account@graffiti.test";
 const DOCUMENT_COUNT = 1000;
@@ -23,9 +24,22 @@ export const seedDatabase = async () => {
 
   console.log(`[SEEDING]: Creating medium account with ${DOCUMENT_COUNT} documents...`);
 
-  const { user, team } = await seedUser({
-    name: "Medium Account",
-    email: MEDIUM_ACCOUNT_EMAIL,
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      orderBy: asc(teams.id),
+    }),
+    "estate",
+  );
+
+  const [user] = await seedTeamMembers({
+    teamId: team.id,
+    members: [
+      {
+        name: "Medium Account",
+        email: MEDIUM_ACCOUNT_EMAIL,
+        role: TeamMemberRole.MEMBER,
+      },
+    ],
   });
 
   const recipientEmails = Array.from({ length: 20 }, (_, i) => `recipient-${i}@test.graffiti.test`);

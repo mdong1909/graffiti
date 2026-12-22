@@ -12,19 +12,13 @@ import {
 
 import type * as JsonTypes from "../json-types";
 import { users } from "./auth-tables";
-import {
-  documentVisibilityEnum,
-  teamMemberInviteStatusEnum,
-  teamMemberRoleEnum,
-  teamTypeEnum,
-} from "./enums";
+import { documentVisibilityEnum, teamMemberInviteStatusEnum, teamMemberRoleEnum } from "./enums";
 import { avatarImages } from "./users";
 
 export const teams = pgTable(
   "Team",
   {
     id: serial().primaryKey(),
-    type: teamTypeEnum().notNull(),
     name: text().notNull(),
     url: text().notNull().unique(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
@@ -38,7 +32,7 @@ export const teams = pgTable(
     }),
     ownerUserId: integer()
       .notNull()
-      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
     teamGlobalSettingsId: text()
       .notNull()
       .unique()
@@ -59,10 +53,12 @@ export const teamMembers = pgTable(
     role: teamMemberRoleEnum().notNull(),
     userId: integer()
       .notNull()
-      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // Set when the membership ends. The row stays, so the person's name stays on their past work.
+    endedAt: timestamp({ precision: 3, mode: "date" }),
   },
   (t) => [
     unique("TeamMember_userId_teamId_key").on(t.userId, t.teamId),
@@ -82,6 +78,7 @@ export const teamMemberInvites = pgTable(
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    expiresAt: timestamp({ precision: 3, mode: "date" }).notNull(),
   },
   (t) => [index("TeamMemberInvite_teamId_idx").on(t.teamId)],
 );

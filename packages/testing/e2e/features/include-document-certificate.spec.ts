@@ -21,9 +21,7 @@ import { expect, test } from "../fixtures/test";
 
 test.describe("Signing Certificate Tests", () => {
   test("individual document should always include signing certificate", async ({ page }) => {
-    const { user, team } = await seedUser({
-      isPersonalTeam: true,
-    });
+    const { user, team } = await seedUser();
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
       owner: user,

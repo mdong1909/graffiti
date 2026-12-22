@@ -3,6 +3,7 @@ import { and, desc, eq, exists, ilike, ne, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
+import { isActiveMember } from "../../../server/team/active-member";
 
 export type GetRecipientSuggestionsOptions = {
   userId: number;
@@ -41,7 +42,13 @@ export const getRecipientSuggestions = async ({
           db
             .select({ id: teamMembers.id })
             .from(teamMembers)
-            .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId))),
+            .where(
+              and(
+                eq(teamMembers.teamId, teamId),
+                eq(teamMembers.userId, userId),
+                isActiveMember(teamMembers),
+              ),
+            ),
         ),
         recipientNameEmailFilter,
       ),
@@ -66,7 +73,14 @@ export const getRecipientSuggestions = async ({
       })
       .from(teamMembers)
       .innerJoin(users, eq(users.id, teamMembers.userId))
-      .where(and(eq(teamMembers.teamId, teamId), userNameEmailFilter, ne(users.id, userId)))
+      .where(
+        and(
+          eq(teamMembers.teamId, teamId),
+          isActiveMember(teamMembers),
+          userNameEmailFilter,
+          ne(users.id, userId),
+        ),
+      )
       .limit(5);
 
     const uniqueTeamMember = otherTeamMembers.find(

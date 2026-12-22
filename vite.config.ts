@@ -344,7 +344,12 @@ export default defineConfig({
       {
         // Seeds, scripts and tests print to the terminal;
         // app code uses the logger.
-        files: ["apps/graffiti/db/seed/**", ...TEST_SUITE_FILES, "**/*.test.ts"],
+        files: [
+          "apps/graffiti/db/seed/**",
+          "apps/graffiti/db/setup-estate.ts",
+          ...TEST_SUITE_FILES,
+          "**/*.test.ts",
+        ],
         rules: {
           "no-console": "off",
         },

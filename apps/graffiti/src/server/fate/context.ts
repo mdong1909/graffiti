@@ -1,4 +1,3 @@
-import type { AuthServerApi } from "@graffiti/server/auth/auth-api.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type {
   ApiRequestMetadata,
@@ -20,12 +19,6 @@ export type FateContext = {
    * What the library's writes put in audit logs, as tRPC's `ctx.metadata`.
    */
   metadata: ApiRequestMetadata;
-
-  /**
-   * Better Auth, for the few mutations that call it. Null where fate runs without a request handler (a page's
-   * prefetch).
-   */
-  auth: AuthServerApi | null;
 };
 
 /**
@@ -35,11 +28,9 @@ export type FateContext = {
 export const createFateContext = ({
   sessionState,
   requestMetadata,
-  auth = null,
 }: {
   sessionState: SessionState | null;
   requestMetadata: RequestMetadata;
-  auth?: AuthServerApi | null;
 }): FateContext => {
   const viewer = sessionState?.user ?? null;
 
@@ -65,7 +56,6 @@ export const createFateContext = ({
           }
         : undefined,
     },
-    auth,
   };
 };
 

@@ -136,18 +136,6 @@
     transition: opacity 200ms;
   }
 
-  .createButton {
-    width: 100%;
-  }
-
-  .createButton :global(.mantine-Button-inner) {
-    justify-content: flex-start;
-  }
-
-  .createIcon {
-    margin-right: 0.5rem;
-  }
-
   @media (min-width: 768px) {
     .trigger {
       padding-inline: 0.5rem;

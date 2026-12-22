@@ -4,6 +4,7 @@ import { desc, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMemberInvites, teamMembers, teamMonthlyStats, teams } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 type GetAdminTeamOptions = {
   teamId: number;
@@ -30,6 +31,7 @@ export const getAdminTeam = async ({ teamId }: GetAdminTeamOptions) => {
         orderBy: desc(teamMonthlyStats.period),
       },
       members: {
+        where: isActiveMember(teamMembers),
         orderBy: desc(teamMembers.createdAt),
         columns: {
           id: true,

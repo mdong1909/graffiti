@@ -1,9 +1,9 @@
 import fs from "node:fs";
 
 import { db } from "@db/client";
-import { envelopes, teams } from "@db/schema/index";
+import { envelopes } from "@db/schema/index";
 import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
-import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { seedTeam, seedTeamForOwner, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
@@ -12,7 +12,6 @@ import { unzipSync } from "fflate";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
-import { createTeam } from "../fixtures/teams";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -88,20 +87,10 @@ test("[BULK_ACTIONS]: can clear selection with X button", async ({ page }) => {
 test("[BULK_ACTIONS]: selection does not leak between teams", async ({ page }) => {
   const { sender } = await seedBulkActionsTestRequirements();
 
-  const teamBUrl = `team-b-${Date.now()}`;
-
-  await createTeam({
-    userId: sender.user.id,
-    teamName: "Team B",
-    teamUrl: teamBUrl,
+  const teamB = await seedTeamForOwner({
+    ownerUserId: sender.user.id,
+    name: "Team B",
   });
-
-  const teamB = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.url, teamBUrl),
-    }),
-    "team B",
-  );
 
   await seedDraftDocument(sender.user, teamB.id, [], {
     createDocumentOptions: { title: "Team B Doc" },
@@ -117,7 +106,7 @@ test("[BULK_ACTIONS]: selection does not leak between teams", async ({ page }) =
   await expect(page.getByText(/1\s*selected/)).toBeVisible();
 
   // The selection made in team A must not appear in team B.
-  await page.goto(`/t/${teamBUrl}/documents`);
+  await page.goto(`/t/${teamB.url}/documents`);
   await expect(page.getByRole("link", { name: "Team B Doc" })).toBeVisible();
   await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
 

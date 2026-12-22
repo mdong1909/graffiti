@@ -1,5 +1,11 @@
 import { db } from "@db/client";
 import { teamMemberInvites } from "@db/schema/index";
+import {
+  getOidcProviderLabel,
+  isGoogleSsoEnabled,
+  isMicrosoftSsoEnabled,
+  isOidcSsoEnabled,
+} from "@graffiti/shared/constants/auth.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import type { InferProps } from "void";
@@ -45,6 +51,10 @@ export const loader = defineHandler(async (c) => {
     return { state: "AlreadyDeclined", teamName } as const;
   }
 
+  if (teamMemberInvite.expiresAt <= new Date()) {
+    return { state: "InvalidLink" } as const;
+  }
+
   const user = await findUserByProvidedEmail({ email: teamMemberInvite.email });
 
   return {
@@ -55,5 +65,11 @@ export const loader = defineHandler(async (c) => {
     userExists: user !== null,
     isSessionUserTheInvitedUser: user !== null && user.id === getOptionalSessionState()?.user.id,
     actionIsDecline: c.req.query("action") === "decline",
+    providers: {
+      isGoogleEnabled: isGoogleSsoEnabled(),
+      isMicrosoftEnabled: isMicrosoftSsoEnabled(),
+      isOidcEnabled: isOidcSsoEnabled(),
+      oidcLabel: getOidcProviderLabel(),
+    },
   } as const;
 });

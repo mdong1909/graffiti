@@ -1,5 +1,4 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
@@ -81,7 +80,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
                 </Avatar>
               }
               title={team.name}
-              summary={`${team.type === TeamType.PERSONAL ? "Personal team" : "Team"} · ${team.url} · id ${team.teamId}`}
+              summary={`${team.url} · id ${team.teamId}`}
               time={formatDate(team.createdAt)}
               status={
                 <Badge variant="neutral" size="small">

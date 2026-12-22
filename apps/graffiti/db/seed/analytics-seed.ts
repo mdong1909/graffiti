@@ -6,7 +6,6 @@ import {
   SendStatus,
   SigningStatus,
   TeamMemberRole,
-  TeamType,
 } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -548,7 +547,6 @@ const seedAnalyticsTeam = async ({
     ownerUserId: admin.id,
     name: spec.name,
     url: spec.url,
-    type: TeamType.TEAM,
   });
 
   const members = await seedTeamMembers({

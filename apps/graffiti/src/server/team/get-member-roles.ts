@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 
 type GetMemberRolesOptions = {
   teamId: number;
@@ -34,6 +35,7 @@ export const getMemberRoles = async ({ teamId, reference }: GetMemberRolesOption
       reference.type === "User"
         ? eq(teamMembers.userId, reference.id)
         : eq(teamMembers.id, reference.id),
+      isActiveMember(teamMembers),
     ),
     columns: {
       role: true,

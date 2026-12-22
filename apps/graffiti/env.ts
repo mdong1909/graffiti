@@ -1,4 +1,4 @@
-import { boolean, defineEnv, email, number, oneOf, string, url } from "void/env";
+import { boolean, defineEnv, number, oneOf, string, url } from "void/env";
 
 // A toggle is a boolean: "true", "false", "1" or "0". An empty value counts as unset. Keys with
 // no `VITE_` prefix are server values; `VITE_*` keys are public and ship to the browser.
@@ -62,8 +62,6 @@ export default defineEnv({
   VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: number().default(50),
   VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT: number().default(10),
 
-  // The service account that takes over deleted users' documents; defaults to an address on the app's host.
-  DELETED_SERVICE_ACCOUNT_EMAIL: email().optional(),
   // "true" turns every rate limit off. Dev and E2E only.
   DANGEROUS_BYPASS_RATE_LIMITS: boolean().default(false),
 });

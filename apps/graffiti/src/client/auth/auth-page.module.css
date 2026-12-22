@@ -54,12 +54,6 @@
     font-weight: 700;
   }
 
-  .signup {
-    width: 100vw;
-    max-width: 1536px;
-    padding-inline: 1rem;
-  }
-
   .prose {
     max-width: 65ch;
   }
@@ -71,16 +65,6 @@
 
     .heading {
       font-size: 2.25rem;
-    }
-
-    .signup {
-      padding-inline: 4rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .signup {
-      margin-top: -4rem;
     }
   }
 }

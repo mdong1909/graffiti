@@ -85,6 +85,13 @@
       "when": 1797952806074,
       "tag": "20261222152006_remove_team_sso",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797958495627,
+      "tag": "20261222165455_one_estate_invite_only",
+      "breakpoints": true
     }
   ]
 }

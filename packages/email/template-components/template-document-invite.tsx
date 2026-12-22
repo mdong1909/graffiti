@@ -1,5 +1,5 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
-import { TeamType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { match, P } from "ts-pattern";
 
 import { Button, Section, Text } from "../components";
@@ -15,7 +15,6 @@ export interface TemplateDocumentInviteProps {
   selfSigner: boolean;
   teamName?: string;
   includeSenderDetails?: boolean;
-  teamType?: TeamType;
 }
 
 export const TemplateDocumentInvite = ({
@@ -27,7 +26,6 @@ export const TemplateDocumentInvite = ({
   selfSigner,
   teamName,
   includeSenderDetails,
-  teamType,
 }: TemplateDocumentInviteProps) => {
   const { actionVerb } = RECIPIENT_ROLES_DESCRIPTION[role];
 
@@ -37,7 +35,7 @@ export const TemplateDocumentInvite = ({
 
       <Section>
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          {match({ selfSigner, teamType, includeSenderDetails, teamName })
+          {match({ selfSigner, includeSenderDetails, teamName })
             .with({ selfSigner: true }, () => (
               <>
                 Please {actionVerb.toLowerCase()} your document
@@ -46,7 +44,6 @@ export const TemplateDocumentInvite = ({
             ))
             .with(
               {
-                teamType: TeamType.TEAM,
                 includeSenderDetails: true,
                 teamName: P.string,
               },
@@ -58,7 +55,7 @@ export const TemplateDocumentInvite = ({
                 </>
               ),
             )
-            .with({ teamType: TeamType.TEAM, teamName: P.string }, () => (
+            .with({ teamName: P.string }, () => (
               <>
                 {teamName} has invited you to {actionVerb.toLowerCase()}
                 <br />"{documentName}"

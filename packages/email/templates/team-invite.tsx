@@ -61,7 +61,7 @@ export const TeamInviteEmailTemplate = ({
                   href={`${baseUrl}/team/invite/${token}`}
                 >
                   Accept
-                </Button>
+                </Button>{" "}
                 <Button
                   className="ml-4 inline-flex items-center justify-center rounded-lg bg-muted px-6 py-3 text-center font-medium text-muted-foreground text-sm no-underline"
                   href={`${baseUrl}/team/decline/${token}`}

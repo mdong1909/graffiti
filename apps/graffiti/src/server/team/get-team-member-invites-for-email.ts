@@ -1,8 +1,9 @@
 import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMemberInvites } from "../../../db/schema/index";
+import { isInviteForEmail } from "./pending-invite";
 
 type GetTeamMemberInvitesForEmailOptions = {
   /**
@@ -13,7 +14,7 @@ type GetTeamMemberInvitesForEmailOptions = {
 };
 
 /**
- * The team invites sent to an email, each with the team that sent it.
+ * The team invites sent to an email that have not expired, each with the team that sent it.
  */
 export const getTeamMemberInvitesForEmail = async ({
   email,
@@ -21,7 +22,8 @@ export const getTeamMemberInvitesForEmail = async ({
 }: GetTeamMemberInvitesForEmailOptions) =>
   await db.query.teamMemberInvites.findMany({
     where: and(
-      eq(teamMemberInvites.email, email),
+      isInviteForEmail(email),
+      gt(teamMemberInvites.expiresAt, new Date()),
       status === undefined ? undefined : eq(teamMemberInvites.status, status),
     ),
     with: {

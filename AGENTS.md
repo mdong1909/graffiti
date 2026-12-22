@@ -24,6 +24,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 - `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
 - `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
+- `pnpm run setup:estate` - Create the estate and its first admin in an empty database (`README.md` has the options). The seed already does it
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
 - `pnpm run check:fix` (or `vp check --fix --continue-on-error`) - Format, auto-fix lint issues and type-check the app and every package. Use this to verify changes locally: it reports every remaining format, lint and type error in one run
 - `pnpm run check` (or `vp check --continue-on-error`) - The same check without fixing anything (what CI runs)

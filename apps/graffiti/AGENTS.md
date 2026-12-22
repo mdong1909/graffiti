@@ -30,12 +30,12 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 - A feature is a tool, with its code together in `src/tools/<tool>/`. Signing is the first, `esignature`.
 - **A file that only runs in the Worker ends in `.server.ts`**, its test in `.server.test.ts` and a job's handler in `.handler.server.ts`. Lint stops browser code importing one, except for its types.
 - `esignature` has a folder for each large part, browser and Worker code side by side: `documents/` (envelopes, recipients, folders, sending; the documents list is in `list/`), `editor/` (fields and page content, with the Konva `canvas/` and the settings `forms/`), `signing/` (what a recipient's token reaches, with `auth/`, `fields/` and `csc/` remote signing), `viewer/` (a PDF's pages on screen, for all three), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
-- `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and sign-up), `fate/`, `layouts/` (page shells, header, banner, error screens), `navigation/` (nav bars, team switcher, command menu), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
-- `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`), the admin pages' code and team deletion call into the tool.
+- `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and registering from an invite), `fate/`, `layouts/` (page shells, header, banner, error screens), `navigation/` (nav bars, team switcher, command menu), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
+- `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`) and the admin pages' code call into the tool.
 
 ## Pages and loaders
 
-- Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, sign-up, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`) and `(share)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
+- Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`) and `(share)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
 - **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
@@ -77,10 +77,13 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## Auth
 
 - `auth.ts` configures Better Auth through `defineAuth`: providers, plugins, rate limits and hooks. Users have integer ids (`generateId: 'serial'`).
-- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-in providers and Turnstile secret read from env) and `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs). Add new auth behaviour there and keep `auth.ts` to wiring.
+- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-in providers and Turnstile secret read from env) and `hooks.ts` (who may get an account or a session, security-event audit logs). Add new auth behaviour there and keep `auth.ts` to wiring.
 - Inside `auth.ts`, load anything that touches the database with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Our code queries them through the mirrors in `db/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth/auth-client.ts` (Void's client plus the two-factor and passkey plugins).
+
+- Accounts are by invite only ([`SECURITY.md`](SECURITY.md) has the rules). A new way to sign in must reach `user.create` through Better Auth, so the hooks check it. Nothing else inserts a user except `registerFromInvite` and `db/estate.ts`.
+- A person is never deleted: `endMemberships` (`src/server/team/`) switches the account off and keeps their name on past work. Filter members with `isActiveMember` wherever a query lists or trusts a membership.
 
 ## Jobs and crons
 

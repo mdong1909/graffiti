@@ -5,6 +5,26 @@ import { defineAuth } from "void/auth";
 
 import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/policy";
 
+// The app keeps the admin plugin for its role and ban fields and has its own admin pages. Left open, these
+// endpoints would let an admin create or delete a person around the invite and membership rules.
+const UNUSED_ADMIN_PATHS = [
+  "/admin/ban-user",
+  "/admin/create-user",
+  "/admin/get-user",
+  "/admin/has-permission",
+  "/admin/impersonate-user",
+  "/admin/list-user-sessions",
+  "/admin/list-users",
+  "/admin/remove-user",
+  "/admin/revoke-user-session",
+  "/admin/revoke-user-sessions",
+  "/admin/set-role",
+  "/admin/set-user-password",
+  "/admin/stop-impersonating",
+  "/admin/unban-user",
+  "/admin/update-user",
+];
+
 // User IDs stay integers (plan X10): thousands of call sites type `userId: number`.
 //
 // Helpers that touch the database load inside the hooks with `await import()`:
@@ -31,6 +51,7 @@ export default defineAuth(({ defaults, env }) => {
   return {
     ...defaults,
     appName: "Graffiti",
+    disabledPaths: UNUSED_ADMIN_PATHS,
     advanced: {
       ...defaults.advanced,
       database: {
@@ -44,6 +65,8 @@ export default defineAuth(({ defaults, env }) => {
     emailAndPassword: {
       ...defaults.emailAndPassword,
       enabled: true,
+      // An account with a password is created from its invite (`src/server/team/register-from-invite.ts`).
+      disableSignUp: true,
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
@@ -60,7 +83,6 @@ export default defineAuth(({ defaults, env }) => {
       },
     },
     emailVerification: {
-      sendOnSignUp: true,
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
@@ -134,7 +156,7 @@ export default defineAuth(({ defaults, env }) => {
             captcha({
               provider: "cloudflare-turnstile",
               secretKey: policy.turnstileSecretKey,
-              endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset"],
+              endpoints: ["/sign-in/email", "/request-password-reset"],
             }),
           ]
         : []),
@@ -178,19 +200,24 @@ export default defineAuth(({ defaults, env }) => {
       user: {
         create: {
           before: async (user) => {
-            const { assertSignupAllowed } = await import("./src/server/auth/hooks");
+            const { assertInvited } = await import("./src/server/auth/hooks");
 
-            await assertSignupAllowed(user.email);
+            await assertInvited(user);
           },
-          after: async (user, ctx) => {
-            const { onUserCreated } = await import("./src/server/auth/hooks");
+          after: async (user) => {
+            const { joinNewUser } = await import("./src/server/auth/hooks");
 
-            await onUserCreated(user, ctx);
+            await joinNewUser(user);
           },
         },
       },
       session: {
         create: {
+          before: async (session) => {
+            const { assertMayStartSession } = await import("./src/server/auth/hooks");
+
+            await assertMayStartSession(session);
+          },
           after: async (session) => {
             const { onSessionCreated } = await import("./src/server/auth/hooks");
 

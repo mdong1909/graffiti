@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TDocumentAuthMethods } from "@graffiti/shared/types/document-auth.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -97,7 +98,10 @@ export const getDocumentAndSenderByToken = async ({
     throw new Error("Missing recipient");
   }
 
-  await assertSenderNotDisabled({ userId: result.userId });
+  // A finished document outlives its sender's membership, so its recipients can still open it.
+  if (!isDocumentCompleted(result.status)) {
+    await assertSenderNotDisabled({ userId: result.userId });
+  }
 
   let documentAccessValid = true;
 

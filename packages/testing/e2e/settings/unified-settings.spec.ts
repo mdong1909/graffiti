@@ -2,7 +2,6 @@ import { db } from "@db/client";
 import { teams } from "@db/schema/index";
 import { seedTeam, seedTeamForOwner, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
@@ -111,17 +110,9 @@ test.describe("Unified Settings", () => {
   test("account settings keep the team the user was working in", async ({ page }) => {
     const { team: otherTeam } = await seedTeam();
 
-    // `seedTeamMember` also gives the user a team of their own, so they have two to switch between.
     const user = await seedTeamMember({ teamId: otherTeam.id, role: TeamMemberRole.MANAGER });
+    const ownedTeam = await seedTeamForOwner({ ownerUserId: user.id });
 
-    const ownedTeam = assertFound(
-      await db.query.teams.findFirst({
-        where: eq(teams.ownerUserId, user.id),
-      }),
-      "team",
-    );
-
-    // Both are seeded as "Personal Team", so rename them to tell the switcher apart.
     await db
       .update(teams)
       .set({
@@ -183,25 +174,6 @@ test.describe("Unified Settings", () => {
     );
   });
 
-  test("personal team can save email preferences", async ({ page }) => {
-    const { user, team } = await seedUser({ isPersonalTeam: true });
-
-    await apiSignin({ page, email: user.email, redirectPath: null });
-    await page.goto(`/t/${team.url}/settings/email`);
-
-    // The sender-details field is hidden for personal teams and its unchanged value is echoed
-    // back on submit — the server must accept it rather than rejecting the whole update.
-    await page.getByPlaceholder("noreply@example.com").fill("replies@example.com");
-
-    await page.getByRole("button", { name: /save changes/i }).click();
-
-    await expect(
-      page.getByRole("status").getByText("Your email preferences have been updated"),
-    ).toBeVisible({
-      timeout: 15_000,
-    });
-  });
-
   test("content pane scrolls back to top when navigating between sections", async ({ page }) => {
     const { owner, team } = await seedTeam();
 
@@ -261,10 +233,11 @@ test.describe("Unified Settings", () => {
   test("user with no teams only sees account settings", async ({ page }) => {
     const { user } = await seedUser();
 
-    // Every seeded user owns a team. Removing it leaves the user with no team at all.
+    await apiSignin({ page, email: user.email, redirectPath: null });
+
+    // Only a member can sign in, so the team goes afterwards.
     await db.delete(teams).where(eq(teams.ownerUserId, user.id));
 
-    await apiSignin({ page, email: user.email, redirectPath: null });
     await page.goto("/settings/profile");
 
     const sidebar = page.getByTestId("unified-settings-sidebar");

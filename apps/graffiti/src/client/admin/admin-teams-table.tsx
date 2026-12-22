@@ -1,6 +1,4 @@
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
 import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
@@ -69,7 +67,6 @@ type TeamsDataTableProps = {
     data: Array<{
       id: number;
       name: string;
-      type: TeamType;
       createdAt: string;
       ownerId: number;
       ownerName: string | null;
@@ -106,15 +103,6 @@ const TeamsDataTable = ({
         accessorKey: "name",
         cell: ({ row }) => (
           <Link href={`/admin/teams/${row.original.id}`}>{row.original.name}</Link>
-        ),
-      },
-      {
-        header: "Type",
-        accessorKey: "type",
-        cell: ({ row }) => (
-          <Badge variant="neutral">
-            {row.original.type === TeamType.PERSONAL ? "Personal" : "Team"}
-          </Badge>
         ),
       },
       {

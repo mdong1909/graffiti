@@ -22,7 +22,7 @@ export const run = async ({
     where: eq(teams.id, payload.teamId),
     with: {
       members: {
-        where: (members) => isTeamManager(members.role),
+        where: (members) => isTeamManager(members),
         with: {
           user: {
             columns: {

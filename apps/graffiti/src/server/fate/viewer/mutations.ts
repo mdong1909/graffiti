@@ -1,7 +1,6 @@
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { z } from "zod";
 
-import { deleteUser } from "../../user/delete-user";
 import { updateProfile } from "../../user/update-profile";
 import { readRecord, viewerMutation } from "../define";
 import { viewerDataView } from "./types";
@@ -31,29 +30,6 @@ export const viewerMutations = {
         {
           id: viewer.id,
           name,
-          email: viewer.email,
-          authMethods: [],
-          teamsSession: "[]",
-        },
-        selection,
-      );
-    },
-  }),
-
-  "viewer.delete": viewerMutation({
-    type: "Viewer",
-    input: z.object({}),
-    resolve: async ({ ctx, viewer, selection }) => {
-      await deleteUser({
-        id: viewer.id,
-      });
-
-      return await readRecord(
-        ctx,
-        viewerDataView,
-        {
-          id: viewer.id,
-          name: viewer.name,
           email: viewer.email,
           authMethods: [],
           teamsSession: "[]",

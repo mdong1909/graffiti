@@ -26,7 +26,7 @@ import classes from "../ui/dialogs.module.css";
  * The reason a team member cannot be removed from the team. When set, the delete
  * dialog explains the reason instead of offering a confirm button.
  */
-export type TeamMemberDeleteDisableReason = "TEAM_OWNER" | "HIGHER_ROLE";
+export type TeamMemberDeleteDisableReason = "TEAM_OWNER" | "SELF" | "HIGHER_ROLE";
 
 export type TeamMemberDeleteDialogProps = {
   teamId: number;
@@ -81,6 +81,7 @@ export const TeamMemberDeleteDialog = ({
             <DialogDescription>
               {match(disableReason)
                 .with("TEAM_OWNER", () => <>You cannot remove the team owner.</>)
+                .with("SELF", () => <>You cannot end your own membership.</>)
                 .with("HIGHER_ROLE", () => (
                   <>You cannot remove a member with a role higher than your own.</>
                 ))
@@ -103,16 +104,17 @@ export const TeamMemberDeleteDialog = ({
   return (
     <ConfirmDialog
       trigger={triggerElement}
-      title="Remove team member?"
-      action="Remove"
+      title="End this membership?"
+      action="End membership"
       onConfirm={deleteTeamMember}
     >
       <p>
-        They will be removed from{" "}
+        Their account will be switched off and they will lose access to{" "}
         <Text span fw={600}>
           {teamName}
         </Text>
-        .
+        . Their name stays on past work, and their drafts and documents still out for signing go to
+        the owner. An admin can switch the account back on.
       </p>
 
       <Paper withBorder radius="lg" p="sm">

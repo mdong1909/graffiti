@@ -8,7 +8,7 @@ import { getSiteSettings } from "./get-site-settings";
  *
  * Returns an empty array when the setting has not been configured, is
  * disabled, or cannot be read: a misconfigured setting can never block
- * signups outright.
+ * new accounts outright.
  */
 export const getEmailBlocklistDomains = async (): Promise<Array<string>> => {
   try {

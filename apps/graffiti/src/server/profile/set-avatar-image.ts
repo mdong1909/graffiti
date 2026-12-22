@@ -7,6 +7,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { avatarImages, teamMembers, teams, users } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 export type SetAvatarImageOptions = {
   userId: number;
@@ -44,6 +45,7 @@ export const setAvatarImage = async ({
         and(
           eq(teams.id, target.teamId),
           eq(teamMembers.userId, userId),
+          isActiveMember(teamMembers),
           inArray(teamMembers.role, TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"]),
         ),
       )

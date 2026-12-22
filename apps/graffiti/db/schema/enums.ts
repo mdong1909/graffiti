@@ -31,7 +31,6 @@ export const sendStatusEnum = pgEnum("SendStatus", toTuple(enums.SendStatus));
 export const signingStatusEnum = pgEnum("SigningStatus", toTuple(enums.SigningStatus));
 export const recipientRoleEnum = pgEnum("RecipientRole", toTuple(enums.RecipientRole));
 export const fieldTypeEnum = pgEnum("FieldType", toTuple(enums.FieldType));
-export const teamTypeEnum = pgEnum("TeamType", toTuple(enums.TeamType));
 export const teamMemberRoleEnum = pgEnum("TeamMemberRole", toTuple(enums.TeamMemberRole));
 export const teamMemberInviteStatusEnum = pgEnum(
   "TeamMemberInviteStatus",

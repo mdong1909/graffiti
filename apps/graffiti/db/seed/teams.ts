@@ -1,11 +1,19 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberRole, TeamType } from "@graffiti/shared/records/enums.ts";
+import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
-import { customAlphabet } from "nanoid";
+import { customAlphabet, nanoid as generateToken } from "nanoid";
 
 import { db } from "../client";
-import { teamEmails, teamEmailVerifications, teamMembers, teams, users } from "../schema/index";
+import {
+  teamEmails,
+  teamEmailVerifications,
+  teamMemberInvites,
+  teamMembers,
+  teams,
+  users,
+} from "../schema/index";
 import { insertSeedTeam } from "./insert-team";
 import { insertSeedUser } from "./insert-user";
 import { seedTestEmail, seedUser } from "./users";
@@ -17,7 +25,6 @@ const nanoid = customAlphabet("1234567890abcdef", 10);
 type SeedTeamOptions = {
   createTeamMembers?: number;
   createTeamEmail?: true | string;
-  isPersonalTeam?: boolean;
 };
 
 /**
@@ -27,12 +34,10 @@ type SeedTeamOptions = {
 export const seedTeam = async ({
   createTeamMembers = 0,
   createTeamEmail,
-  isPersonalTeam,
 }: SeedTeamOptions = {}) => {
   const { user: owner, team: seededTeam } = await seedUser({
     name: "Owner",
     teamEmail: createTeamEmail === true ? `${nanoid()}@${EMAIL_DOMAIN}` : createTeamEmail,
-    isPersonalTeam,
   });
 
   const teamUrl = seededTeam.url;
@@ -73,25 +78,18 @@ type SeedTeamForOwnerOptions = {
   ownerUserId: number;
   name?: string;
   url?: string;
-  type?: TeamType;
 };
 
 /**
- * Another team for a user who already has one, as when a signed-up user creates a team.
+ * Another team for a user who already has one. Only tests have more than one team.
  */
-export const seedTeamForOwner = async ({
-  ownerUserId,
-  name,
-  url,
-  type = TeamType.TEAM,
-}: SeedTeamForOwnerOptions) => {
+export const seedTeamForOwner = async ({ ownerUserId, name, url }: SeedTeamForOwnerOptions) => {
   const teamUrl = url ?? `team-${nanoid()}`;
 
   return await insertSeedTeam({
     ownerUserId,
     name: name ?? teamUrl,
     url: teamUrl,
-    type,
   });
 };
 
@@ -153,26 +151,58 @@ type SeedTeamMemberOptions = {
 };
 
 /**
- * A new user, with a team of their own, who is also a member of `teamId`.
+ * A new user who is a member of `teamId` and owns no team.
  */
 export const seedTeamMember = async ({
   teamId,
-  name,
+  name = nanoid(),
   role = TeamMemberRole.ADMIN,
 }: SeedTeamMemberOptions) => {
-  const { user } = await seedUser({ name });
-
-  await seedTeamMembers({
+  const [user] = await seedTeamMembers({
     teamId,
     members: [
       {
-        email: user.email,
+        name,
         role,
       },
     ],
   });
 
   return user;
+};
+
+type SeedInviteOptions = {
+  email: string;
+  teamId: number;
+  role?: TeamMemberRole;
+  status?: TeamMemberInviteStatus;
+  expiresAt?: Date;
+};
+
+/**
+ * An invite as `team.inviteMembers` stores it, without the email. It works for another hour unless told otherwise.
+ */
+export const seedInvite = async ({
+  email,
+  teamId,
+  role = TeamMemberRole.MEMBER,
+  status,
+  expiresAt = new Date(Date.now() + 60 * 60 * 1000),
+}: SeedInviteOptions) => {
+  const [invite] = await db
+    .insert(teamMemberInvites)
+    .values({
+      id: generateDatabaseId("member_invite"),
+      token: generateToken(32),
+      email,
+      teamId,
+      role,
+      status,
+      expiresAt,
+    })
+    .returning();
+
+  return invite;
 };
 
 export const seedTeamEmail = async ({ email, teamId }: { email: string; teamId: number }) => {

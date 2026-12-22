@@ -1,4 +1,3 @@
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import {
   DEFAULT_DOCUMENT_EMAIL_SETTINGS,
@@ -33,8 +32,6 @@ import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { FormStickySaveBar } from "../ui/form-sticky-save-bar";
 
 import classes from "../ui/form.module.css";
@@ -60,9 +57,6 @@ export type EmailPreferencesFormProps = {
 
 export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreferencesFormProps) => {
   const { user } = useSession();
-  const team = useCurrentTeam();
-
-  const isPersonalTeam = team.type === TeamType.PERSONAL;
 
   const placeholderEmail = user.email ?? "user@example.com";
 
@@ -149,79 +143,76 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
               />
             </Section>
 
-            {!isPersonalTeam && (
-              <Section title="Invitations" card>
-                <FormField
-                  control={form.control}
-                  name="includeSenderDetails"
-                  render={({ field, fieldState }) => (
-                    <>
-                      <FormRow
-                        label="Include Sender Details"
-                        description="Choose Yes to show the individual sender's name alongside the team name in signing invitations. Choose No to show only the team name."
-                        error={fieldState.error?.message}
-                      >
-                        {({ labelId, descriptionId }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Select
-                                {...field}
-                                aria-describedby={descriptionId}
-                                value={field.value.toString()}
-                                onValueChange={(value) => field.onChange(value === "true")}
+            <Section title="Invitations" card>
+              <FormField
+                control={form.control}
+                name="includeSenderDetails"
+                render={({ field, fieldState }) => (
+                  <>
+                    <FormRow
+                      label="Include Sender Details"
+                      description="Choose Yes to show the individual sender's name alongside the team name in signing invitations. Choose No to show only the team name."
+                      error={fieldState.error?.message}
+                    >
+                      {({ labelId, descriptionId }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Select
+                              {...field}
+                              aria-describedby={descriptionId}
+                              value={field.value.toString()}
+                              onValueChange={(value) => field.onChange(value === "true")}
+                            >
+                              <SelectTrigger
+                                aria-labelledby={labelId}
+                                className={preferencesClasses.select}
+                                data-testid="include-sender-details-trigger"
                               >
-                                <SelectTrigger
-                                  aria-labelledby={labelId}
-                                  className={preferencesClasses.select}
-                                  data-testid="include-sender-details-trigger"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
 
-                                <SelectContent>
-                                  <SelectItem value="true">Yes</SelectItem>
+                              <SelectContent>
+                                <SelectItem value="true">Yes</SelectItem>
 
-                                  <SelectItem value="false">No</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      </FormRow>
+                                <SelectItem value="false">No</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    </FormRow>
 
-                      <Stack gap="xs" className={preferencesClasses.rowDetail}>
-                        <Text size="xs" fw={500} c="dimmed">
-                          Preview
-                        </Text>
+                    <Stack gap="xs" className={preferencesClasses.rowDetail}>
+                      <Text size="xs" fw={500} c="dimmed">
+                        Preview
+                      </Text>
 
-                        <Notice
-                          tone="neutral"
-                          icon={EnvelopeSimpleIcon}
-                          className={classes.previewAlert}
-                        >
-                          <p>
-                            {field.value ? (
-                              <>
-                                "{placeholderEmail}" on behalf of "Team Name" has invited you to
-                                sign "example document".
-                              </>
-                            ) : (
-                              <>"Team Name" has invited you to sign "example document".</>
-                            )}
-                          </p>
-                        </Notice>
+                      <Notice
+                        tone="neutral"
+                        icon={EnvelopeSimpleIcon}
+                        className={classes.previewAlert}
+                      >
+                        <p>
+                          {field.value ? (
+                            <>
+                              "{placeholderEmail}" on behalf of "Team Name" has invited you to sign
+                              "example document".
+                            </>
+                          ) : (
+                            <>"Team Name" has invited you to sign "example document".</>
+                          )}
+                        </p>
+                      </Notice>
 
-                        <Text size="xs" c="dimmed">
-                          If a custom message has been provided while configuring the document, it
-                          replaces the default body text, but the heading still follows this
-                          setting.
-                        </Text>
-                      </Stack>
-                    </>
-                  )}
-                />
-              </Section>
-            )}
+                      <Text size="xs" c="dimmed">
+                        If a custom message has been provided while configuring the document, it
+                        replaces the default body text, but the heading still follows this setting.
+                      </Text>
+                    </Stack>
+                  </>
+                )}
+              />
+            </Section>
           </Sections>
 
           <FormStickySaveBar

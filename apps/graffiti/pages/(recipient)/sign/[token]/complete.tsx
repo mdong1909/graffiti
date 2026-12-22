@@ -4,7 +4,6 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { useOptionalSession } from "@graffiti/ui/providers/session";
-import { Paper, Stack, Text, Title } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { useEffect, useState } from "react";
@@ -14,7 +13,6 @@ import { toHref } from "~/client/url/href";
 import { DocumentShareButton } from "~/tools/esignature/documents/document-share-button";
 import { EnvelopeDownloadDialog } from "~/tools/esignature/documents/envelope-download-dialog";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
-import { ClaimAccount } from "~/tools/esignature/signing/claim-account";
 import { fetchSigningStatus } from "~/tools/esignature/signing/sign-routes";
 import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 
@@ -27,15 +25,7 @@ export default function CompletedSigningPage(props: Props) {
   const user = sessionData?.user;
   const router = useRouter();
 
-  const {
-    isDocumentAccessValid,
-    canSignUp,
-    recipientName,
-    document,
-    recipient,
-    recipientEmail,
-    returnToHomePath,
-  } = props;
+  const { isDocumentAccessValid, document, recipient, recipientEmail, returnToHomePath } = props;
 
   const signingStatus = useSigningStatus(
     recipient?.token ?? "",
@@ -108,23 +98,6 @@ export default function CompletedSigningPage(props: Props) {
             </Button>
           )}
         </>
-      }
-      footer={
-        canSignUp && (
-          <Paper withBorder radius="lg" p="lg" className={classes.signUp}>
-            <Stack gap={4} mb="md">
-              <Title order={2} fz="md" fw={600}>
-                Need to sign documents?
-              </Title>
-
-              <Text size="sm" c="dimmed">
-                Create your account and start using state-of-the-art document signing.
-              </Text>
-            </Stack>
-
-            <ClaimAccount defaultName={recipientName} defaultEmail={recipient.email} />
-          </Paper>
-        )
       }
     >
       {match({ status: signingStatus, deletedAt: document.deletedAt })

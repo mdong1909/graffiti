@@ -13,6 +13,7 @@ import {
   teamMembers,
   users,
 } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamAnalyticsScopeOptions = {
@@ -46,7 +47,7 @@ export const getTeamAnalyticsScope = async ({
     },
     with: {
       members: {
-        where: eq(teamMembers.userId, userId),
+        where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
         columns: {
           role: true,
         },
@@ -114,7 +115,7 @@ export const getTeamAnalyticsMembers = async (
     })
     .from(teamMembers)
     .innerJoin(users, eq(users.id, teamMembers.userId))
-    .where(eq(teamMembers.teamId, teamId));
+    .where(and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)));
 
   return members;
 };

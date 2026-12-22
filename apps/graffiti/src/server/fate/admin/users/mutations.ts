@@ -1,19 +1,13 @@
-import { ADMIN_CREATED_ACCOUNT_REDIRECT } from "@graffiti/shared/constants/auth.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZSiteSettingSchema } from "@graffiti/shared/site-settings/schema.ts";
-import {
-  ZCreateUserRequestSchema,
-  ZUpdateUserRequestSchema,
-} from "@graffiti/shared/types/admin/user.ts";
+import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
 import { z } from "zod";
 
 import { resetTwoFactor } from "../../../admin/reset-two-factor";
 import { updateUser } from "../../../admin/update-user";
 import { upsertSiteSetting } from "../../../site-settings/upsert-site-setting";
-import { createAdminUser } from "../../../user/create-admin-user";
-import { deleteUser } from "../../../user/delete-user";
-import { disableUser } from "../../../user/disable-user";
-import { enableUser } from "../../../user/enable-user";
+import { endMemberships } from "../../../team/end-memberships";
+import { restoreMembership } from "../../../team/restore-membership";
 import { getUserById } from "../../../user/get-user-by-id";
 import { readRecord } from "../../define";
 import { adminMutation } from "../guard";
@@ -29,35 +23,6 @@ const ZResetTwoFactorInputSchema = z.object({
 });
 
 export const adminUserMutations = {
-  "adminUser.create": adminMutation({
-    type: "AdminUser",
-    input: ZCreateUserRequestSchema,
-    resolve: async ({ ctx, input, selection }) => {
-      const { email, name } = input;
-
-      if (!ctx.auth) {
-        throw new Error("Creating a user needs Better Auth, which only the /fate route provides.");
-      }
-
-      const user = await createAdminUser({
-        name,
-        email,
-      });
-
-      await ctx.auth.requestPasswordReset({
-        email: user.email,
-        redirectTo: ADMIN_CREATED_ACCOUNT_REDIRECT,
-      });
-
-      return await readRecord(
-        ctx,
-        adminUserDataView,
-        await getUserById({ id: user.id }),
-        selection,
-      );
-    },
-  }),
-
   "adminUser.update": adminMutation({
     type: "AdminUser",
     input: ZUpdateUserRequestSchema,
@@ -75,25 +40,6 @@ export const adminUserMutations = {
     },
   }),
 
-  "adminUser.delete": adminMutation({
-    type: "AdminResult",
-    input: ZAdminUserIdInputSchema,
-    resolve: async ({ ctx, input, selection }) => {
-      const { id } = input;
-
-      await deleteUser({ id });
-
-      return await readRecord(
-        ctx,
-        adminResultDataView,
-        {
-          id: String(id),
-        },
-        selection,
-      );
-    },
-  }),
-
   "adminUser.enable": adminMutation({
     type: "AdminUser",
     input: ZAdminUserIdInputSchema,
@@ -102,7 +48,7 @@ export const adminUserMutations = {
 
       await requireUser(id);
 
-      await enableUser({ id });
+      await restoreMembership({ userId: id });
 
       return await readRecord(ctx, adminUserDataView, await getUserById({ id }), selection);
     },
@@ -111,12 +57,18 @@ export const adminUserMutations = {
   "adminUser.disable": adminMutation({
     type: "AdminUser",
     input: ZAdminUserIdInputSchema,
-    resolve: async ({ ctx, input, selection }) => {
+    resolve: async ({ ctx, viewer, input, selection }) => {
       const { id } = input;
 
       await requireUser(id);
 
-      await disableUser({ id });
+      if (id === viewer.id) {
+        throw new AppError(AppErrorCode.INVALID_REQUEST, {
+          message: "You cannot switch off your own account",
+        });
+      }
+
+      await endMemberships({ userIds: [id] });
 
       return await readRecord(ctx, adminUserDataView, await getUserById({ id }), selection);
     },

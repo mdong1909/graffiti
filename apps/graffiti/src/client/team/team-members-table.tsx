@@ -20,6 +20,7 @@ import {
   PlaceholderRows,
   RowList,
 } from "@graffiti/ui/primitives/row-list";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Stack } from "@mantine/core";
 import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense } from "react";
@@ -54,6 +55,7 @@ const TeamMembersTableContent = () => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
+  const { user } = useSession();
   const team = useCurrentTeam();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
@@ -94,6 +96,10 @@ const TeamMembersTableContent = () => {
   const getDeleteDisableReason = (member: TeamMemberRow): TeamMemberDeleteDisableReason | null => {
     if (team.ownerUserId === member.userId) {
       return "TEAM_OWNER";
+    }
+
+    if (user.id === member.userId) {
+      return "SELF";
     }
 
     if (!isTeamRoleWithinUserHierarchy(team.currentTeamRole, member.teamRole)) {

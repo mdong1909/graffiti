@@ -111,14 +111,17 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
       <form onSubmit={form.handleSubmit(onBlocklistUpdate)} className={classes.form}>
         <Section
           title="Email blocklist"
-          description='Block signups from additional email domains on top of the bundled disposable email list. Subdomains are matched automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").'
+          description='Refuse new accounts from additional email domains on top of the bundled disposable email list. Subdomains are matched automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").'
           card
         >
           <FormField
             control={form.control}
             name="enabled"
             render={({ field }) => (
-              <FormRow label="Enabled" description="Refuse signups from the domains below.">
+              <FormRow
+                label="Enabled"
+                description="Refuse new accounts from the domains below, even with an invitation."
+              >
                 {({ labelId, descriptionId }) => (
                   <Switch
                     aria-labelledby={labelId}

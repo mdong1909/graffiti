@@ -8,7 +8,6 @@ describe("parseTeamsSession", () => {
       JSON.stringify([
         {
           id: 7,
-          type: "TEAM",
           name: "Sales",
           url: "sales",
           avatarImageId: null,

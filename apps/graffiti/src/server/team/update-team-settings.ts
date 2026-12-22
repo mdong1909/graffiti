@@ -1,6 +1,5 @@
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { eq } from "drizzle-orm";
 
@@ -78,16 +77,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     });
   }
 
-  const isChangingIncludeSenderDetails =
-    includeSenderDetails !== undefined &&
-    includeSenderDetails !== currentSettings.includeSenderDetails;
-
-  // A personal team cannot change the sender details: drop the field instead of rejecting the whole update.
-  const derivedIncludeSenderDetails =
-    team.type === TeamType.PERSONAL && isChangingIncludeSenderDetails
-      ? undefined
-      : includeSenderDetails;
-
   await db
     .update(teamGlobalSettings)
     .set({
@@ -96,7 +85,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       documentLanguage,
       documentTimezone,
       documentDateFormat,
-      includeSenderDetails: derivedIncludeSenderDetails,
+      includeSenderDetails,
       includeSigningCertificate,
       includeAuditLog,
       typedSignatureEnabled,

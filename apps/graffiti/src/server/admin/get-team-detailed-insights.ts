@@ -5,6 +5,7 @@ import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { envelopes, teamMembers, users } from "../../../db/schema/index";
+import { isActiveMember } from "../team/active-member";
 
 type TeamSummary = {
   totalMembers: number;
@@ -127,11 +128,11 @@ const getUserInsights = async (
       })
       .from(teamMembers)
       .innerJoin(users, eq(users.id, teamMembers.userId))
-      .where(eq(teamMembers.teamId, teamId))
+      .where(and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)))
       .orderBy(desc(users.createdAt))
       .limit(perPage)
       .offset(offset),
-    db.$count(teamMembers, eq(teamMembers.teamId, teamId)),
+    db.$count(teamMembers, and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers))),
   ]);
 
   return {
@@ -187,7 +188,7 @@ const getTeamSummary = async (teamId: number, createdAtFrom: Date | null): Promi
   const createdAtFromIso = createdAtFrom?.toISOString();
 
   const [memberCount, [envelopeStats]] = await Promise.all([
-    db.$count(teamMembers, eq(teamMembers.teamId, teamId)),
+    db.$count(teamMembers, and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers))),
     db
       .select({
         totalDocuments: sql<number>`count(${envelopes.id})`,

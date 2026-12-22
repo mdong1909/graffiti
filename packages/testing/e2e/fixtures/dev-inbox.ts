@@ -5,7 +5,7 @@ import { expect } from "@playwright/test";
 
 import { E2E_BASE_URL } from "./dev-server";
 
-export type DevInboxMessage = {
+type DevInboxMessage = {
   id: string;
   subject: string;
   to: string;
@@ -41,7 +41,7 @@ const decodeHtml = (value: string) =>
  * Void's dev inbox has no JSON API: the list is an HTML table whose rows hold the subject link and
  * the recipients.
  */
-export const listDevInboxMessages = async (): Promise<Array<DevInboxMessage>> => {
+const listDevInboxMessages = async (): Promise<Array<DevInboxMessage>> => {
   const response = await fetchInbox("");
 
   if (!response.ok) {

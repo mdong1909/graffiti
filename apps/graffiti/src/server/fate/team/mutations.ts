@@ -1,23 +1,14 @@
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
-import { ZCreateTeamRequestSchema } from "@graffiti/shared/types/team/create-team.types.ts";
-import { ZDeleteTeamRequestSchema } from "@graffiti/shared/types/team/delete-team.types.ts";
 import { ZUpdateTeamMemberRequestSchema } from "@graffiti/shared/types/team/update-team-member.types.ts";
 import { ZUpdateTeamSettingsRequestSchema } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { ZUpdateTeamRequestSchema } from "@graffiti/shared/types/team/update-team.types.ts";
 import { dataView } from "@nkzw/fate/server";
 import { z } from "zod";
 
-import { orphanEnvelopes } from "../../../tools/esignature/documents/orphan-envelopes.server";
-import { transferTeamEnvelopes } from "../../../tools/esignature/documents/transfer-team-envelopes.server";
-import { createTeam } from "../../team/create-team";
 import { createTeamMemberInvites } from "../../team/create-team-member-invites";
-import { assertTeamCanBeDeleted, deleteTeam } from "../../team/delete-team";
 import { deleteTeamMemberInvites } from "../../team/delete-team-member-invites";
 import { deleteTeamMembers } from "../../team/delete-team-members";
-import { getTeamById, getTeamByUrl } from "../../team/get-team";
-import { leaveTeam } from "../../team/leave-team";
+import { getTeamById } from "../../team/get-team";
 import { resendTeamMemberInvite } from "../../team/resend-team-member-invite";
 import { updateTeam } from "../../team/update-team";
 import { updateTeamMember } from "../../team/update-team-member";
@@ -28,8 +19,8 @@ import type { FateSelection } from "../define";
 import { teamDataView, toTeamRecord } from "./types";
 
 /**
- * A team a write touched, by id alone. The writes below answered nothing under tRPC, and the viewer may no longer
- * see the team afterwards (it was deleted, or they left it), so the page refetches what it shows.
+ * A team a write touched, by id alone. The writes below answered nothing under tRPC, so the page refetches what it
+ * shows.
  */
 const teamIdDataView = dataView<{ id: number }>("Team")({
   id: true,
@@ -42,10 +33,6 @@ const uniqueIds = (message: string) =>
     .refine((items) => new Set(items).size === items.length, {
       message,
     });
-
-export const ZTeamIdInputSchema = z.object({
-  teamId: z.number(),
-});
 
 export const ZDeleteTeamMembersInputSchema = z.object({
   teamId: z.number(),
@@ -63,31 +50,9 @@ export const ZResendTeamInviteInputSchema = z.object({
 });
 
 /**
- * Member and invite writes answer with the team's id alone: the write can take the viewer out of the team (leaving
- * it), and the page refetches its tables itself.
+ * Member and invite writes answer with the team's id alone, and the page refetches its tables itself.
  */
 export const teamMutations = {
-  "team.create": viewerMutation({
-    type: "Team",
-    input: ZCreateTeamRequestSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamName, teamUrl } = input;
-
-      await createTeam({
-        userId: viewer.id,
-        teamName,
-        teamUrl,
-      });
-
-      const team = await getTeamByUrl({
-        userId: viewer.id,
-        teamUrl,
-      });
-
-      return await readTeamId(ctx, team.id, selection);
-    },
-  }),
-
   "team.update": viewerMutation({
     type: "Team",
     input: ZUpdateTeamRequestSchema,
@@ -105,72 +70,6 @@ export const teamMutations = {
           },
         });
       }
-
-      return await readTeamId(ctx, teamId, selection);
-    },
-  }),
-
-  "team.delete": viewerMutation({
-    type: "Team",
-    input: ZDeleteTeamRequestSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, transferTeamId } = input;
-
-      const team = await getTeamById({
-        userId: viewer.id,
-        teamId,
-      });
-
-      if (team.currentTeamRole !== TeamMemberRole.ADMIN) {
-        throw new AppError(AppErrorCode.UNAUTHORIZED, {
-          message: "You are not allowed to delete this team",
-        });
-      }
-
-      const transferTeam = transferTeamId
-        ? await getTeamById({
-            userId: viewer.id,
-            teamId: transferTeamId,
-          }).catch(() => {
-            throw new AppError(AppErrorCode.INVALID_REQUEST, {
-              message: "Invalid transfer team ID",
-            });
-          })
-        : undefined;
-
-      // Being a member of the target team is not enough: an admin of someone else's team could otherwise move
-      // its documents into a team of their own, so documents only move between teams with the same owner.
-      //
-      // The target cannot be the team being deleted either. Moving a team's documents to itself moves nothing,
-      // and because a target was given orphanEnvelopes never runs, so the pending and completed documents it
-      // would have kept are deleted together with the team.
-      if (transferTeam) {
-        if (transferTeam.id === team.id || transferTeam.ownerUserId !== team.ownerUserId) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "Invalid transfer team ID",
-          });
-        }
-      }
-
-      // Checked before any document moves, so a refused deletion keeps the team's documents.
-      await assertTeamCanBeDeleted({
-        userId: viewer.id,
-        teamId,
-      });
-
-      if (transferTeam) {
-        await transferTeamEnvelopes({
-          sourceTeamId: teamId,
-          targetTeamId: transferTeam.id,
-        });
-      } else {
-        await orphanEnvelopes({ teamId });
-      }
-
-      await deleteTeam({
-        userId: viewer.id,
-        teamId,
-      });
 
       return await readTeamId(ctx, teamId, selection);
     },
@@ -194,21 +93,6 @@ export const teamMutations = {
       });
 
       return await readRecord(ctx, teamDataView, toTeamRecord(team), selection);
-    },
-  }),
-
-  "team.leave": viewerMutation({
-    type: "Team",
-    input: ZTeamIdInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId } = input;
-
-      await leaveTeam({
-        userId: viewer.id,
-        teamId,
-      });
-
-      return await readTeamId(ctx, teamId, selection);
     },
   }),
 

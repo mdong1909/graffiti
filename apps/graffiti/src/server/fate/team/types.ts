@@ -1,8 +1,4 @@
-import type {
-  TeamMemberInviteStatus,
-  TeamMemberRole,
-  TeamType,
-} from "@graffiti/shared/records/enums.ts";
+import type { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
@@ -53,7 +49,6 @@ export type TeamRecord = {
   id: number;
   name: string;
   url: string;
-  type: TeamType;
   ownerUserId: number;
   avatarImageId: string | null;
   /**
@@ -76,7 +71,6 @@ export const teamDataView = dataView<TeamRecord>("Team")({
   id: true,
   name: true,
   url: true,
-  type: true,
   ownerUserId: true,
   avatarImageId: true,
   createdAt: true,
@@ -436,7 +430,6 @@ export type TeamSummaryRecord = {
   id: number;
   name: string;
   url: string;
-  type: TeamType;
   ownerUserId: number;
   avatarImageId: string | null;
   createdAt: string;
@@ -447,7 +440,6 @@ export const teamSummaryDataView = dataView<TeamSummaryRecord>("TeamSummary")({
   id: true,
   name: true,
   url: true,
-  type: true,
   ownerUserId: true,
   avatarImageId: true,
   createdAt: true,
@@ -512,7 +504,6 @@ export const teamsPageType = fateType<TeamsPageRecord>({
             id: team.id,
             name: team.name,
             url: team.url,
-            type: team.type,
             ownerUserId: team.ownerUserId,
             avatarImageId: team.avatarImageId,
             createdAt: team.createdAt.toISOString(),
@@ -537,7 +528,6 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeam>>): TeamRec
     id: team.id,
     name: team.name,
     url: team.url,
-    type: team.type,
     ownerUserId: team.ownerUserId,
     avatarImageId: team.avatarImageId,
     createdAt: team.createdAt.toISOString(),

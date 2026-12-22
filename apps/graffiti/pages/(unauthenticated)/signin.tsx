@@ -1,9 +1,8 @@
 import { Notice } from "@graffiti/ui/primitives/notice";
-import { Anchor, Box, Divider, Text, Title } from "@mantine/core";
-import { Link } from "@void/react";
+import { Box, Divider, Text, Title } from "@mantine/core";
 
+import { SIGN_IN_ERROR_MESSAGES } from "~/client/auth/auth-errors";
 import { SignInForm } from "~/client/auth/signin";
-import { SIGNUP_ERROR_MESSAGES } from "~/client/auth/signup";
 
 import type { Props } from "./signin.server";
 
@@ -17,14 +16,16 @@ export default function SignIn({
   returnTo,
   errorCode,
 }: Props) {
-  const signupError = errorCode ? SIGNUP_ERROR_MESSAGES[errorCode] : undefined;
+  const signInError = errorCode
+    ? (SIGN_IN_ERROR_MESSAGES[errorCode] ?? "We were unable to sign you in. Please try again.")
+    : undefined;
 
   return (
     <Box w="100%" maw="32rem">
       <div className={classes.card}>
-        {signupError && (
+        {signInError && (
           <Box mb="md">
-            <Notice tone="danger">{signupError}</Notice>
+            <Notice tone="danger">{signInError}</Notice>
           </Box>
         )}
 
@@ -44,21 +45,6 @@ export default function SignIn({
           oidcProviderLabel={oidcProviderLabel}
           returnTo={returnTo}
         />
-
-        <Text c="dimmed" size="sm" ta="center" mt="lg">
-          Don't have an account?{" "}
-          <Anchor
-            c="accent"
-            renderRoot={(props) => (
-              <Link
-                href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"}
-                {...props}
-              />
-            )}
-          >
-            Sign up
-          </Anchor>
-        </Text>
       </div>
     </Box>
   );

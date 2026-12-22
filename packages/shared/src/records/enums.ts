@@ -123,13 +123,6 @@ export const FieldType = {
 
 export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 
-export const TeamType = {
-  PERSONAL: "PERSONAL",
-  TEAM: "TEAM",
-} as const;
-
-export type TeamType = (typeof TeamType)[keyof typeof TeamType];
-
 export const TeamMemberRole = {
   ADMIN: "ADMIN",
   MANAGER: "MANAGER",

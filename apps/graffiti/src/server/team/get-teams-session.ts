@@ -1,8 +1,9 @@
 import type { TGetTeamsSessionResponse } from "@graffiti/shared/types/team/team-session.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
+import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 /**
@@ -37,7 +38,7 @@ export const getTeamsSession = async ({
         },
       },
       members: {
-        where: eq(teamMembers.userId, userId),
+        where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
         columns: {
           role: true,
         },

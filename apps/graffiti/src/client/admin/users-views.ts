@@ -106,7 +106,6 @@ export const AdminUserTeamView = view<AdminUserTeam>()({
   url: true,
   createdAt: true,
   teamRole: true,
-  type: true,
 });
 
 export const AdminUserTeamListView = {

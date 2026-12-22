@@ -1,7 +1,6 @@
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { TeamType } from "@graffiti/shared/records/enums.ts";
 import { ZAdminTeamDataSchema } from "@graffiti/shared/types/admin/team.ts";
 import type { TAdminTeamData } from "@graffiti/shared/types/admin/team.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
@@ -29,7 +28,6 @@ import {
 import { Input } from "@graffiti/ui/primitives/input";
 import { Mark } from "@graffiti/ui/primitives/mark";
 import { Section } from "@graffiti/ui/primitives/section";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ActionIcon, Box, Group, Stack, Text } from "@mantine/core";
@@ -40,7 +38,6 @@ import {
   EnvelopeSimpleIcon,
   HashIcon,
   IdentificationCardIcon,
-  UserIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
@@ -52,7 +49,6 @@ import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
 
 import { AdminGlobalSettingsSection } from "~/client/admin/admin-global-settings-section";
-import { AdminTeamDeleteDialog } from "~/client/admin/admin-team-delete-dialog";
 import { AdminTeamMemberDeleteDialog } from "~/client/admin/admin-team-member-delete-dialog";
 import { AdminTeamMemberUpdateDialog } from "~/client/admin/admin-team-member-update-dialog";
 import { TeamUsagePanel } from "~/client/admin/team-usage-panel";
@@ -109,7 +105,6 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         id: teamView.id,
         name: teamView.name,
         url: teamView.url,
-        type: teamView.type,
         ownerUserId: teamView.ownerUserId,
         createdAt: teamView.createdAt,
         teamEmail: teamView.teamEmail,
@@ -231,13 +226,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
 
   return (
     <EntityPage
-      mark={
-        <Mark
-          size="lg"
-          color="blue"
-          icon={team.type === TeamType.PERSONAL ? UserIcon : UsersThreeIcon}
-        />
-      }
+      mark={<Mark size="lg" color="blue" icon={UsersThreeIcon} />}
       title={team.name}
       handle={`/t/${team.url}`}
       facts={[
@@ -260,11 +249,6 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                 </ActionIcon>
               </>
             ),
-          },
-          {
-            label: "Type",
-            icon: UsersThreeIcon,
-            value: team.type === TeamType.PERSONAL ? "Personal" : "Team",
           },
           {
             label: "Created",
@@ -331,20 +315,6 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         description="Invites to this team that have not been answered yet."
       >
         <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
-      </Section>
-
-      <Section title="Team" card>
-        <SettingsRow
-          tone="danger"
-          label="Delete team"
-          description={
-            <>
-              Permanently delete this team. Documents will be orphaned (not deleted) so they remain
-              accessible via the deleted-account service account.
-            </>
-          }
-          actions={<AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />}
-        />
       </Section>
     </EntityPage>
   );

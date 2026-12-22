@@ -9,7 +9,7 @@ import {
   TEAM_MEMBER_ROLE_PERMISSIONS_MAP,
 } from "../constants/teams.ts";
 import { DocumentVisibility, TeamMemberRole } from "../records/enums.ts";
-import type { Team, TeamGlobalSettings } from "../records/rows.ts";
+import type { TeamGlobalSettings } from "../records/rows.ts";
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "../types/document-email.ts";
 
 /**
@@ -101,10 +101,6 @@ export const extractTeamSignatureSettings = (
   }
 
   return signatureTypes;
-};
-
-export const isPersonalLayout = (teams: Array<Pick<Team, "type">>) => {
-  return teams.length === 1 && teams[0].type === "PERSONAL";
 };
 
 export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> => {
