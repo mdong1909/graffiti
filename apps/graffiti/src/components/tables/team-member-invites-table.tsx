@@ -15,7 +15,7 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
-import { History, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useFateClient, useRequest, useView } from 'react-fate';
 
@@ -146,7 +146,7 @@ const TeamMemberInvitesTableContent = () => {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger>
-            <MoreHorizontal size={20} className={classes.dimmedIcon} />
+            <DotsThreeIcon size={20} className={classes.dimmedIcon} />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent className={classes.menu} align="start" forceMount>
@@ -160,7 +160,7 @@ const TeamMemberInvitesTableContent = () => {
                 })
               }
             >
-              <History size={16} className={classes.itemIcon} />
+              <ClockCounterClockwiseIcon size={16} className={classes.itemIcon} />
               Resend
             </DropdownMenuItem>
 
@@ -173,7 +173,7 @@ const TeamMemberInvitesTableContent = () => {
                   })
                 }
               >
-                <Trash2 size={16} className={classes.itemIcon} />
+                <TrashIcon size={16} className={classes.itemIcon} />
                 Remove
               </DropdownMenuItem>
             )}

@@ -8,8 +8,8 @@ import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
+import { CaretUpDownIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
-import { ChevronsUpDownIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toHref } from '~/client/href';
 
@@ -92,7 +92,7 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
             avatarSrc={formatAvatarUrl(currentTeam.avatarImageId)}
             avatarFallback={currentTeam.name.slice(0, 1).toUpperCase()}
             primaryText={<span className={classes.triggerName}>{currentTeam.name}</span>}
-            rightSideComponent={<ChevronsUpDownIcon size={16} className={classes.chevron} />}
+            rightSideComponent={<CaretUpDownIcon size={16} className={classes.chevron} />}
           />
         </Button>
       </PopoverTrigger>
@@ -100,7 +100,7 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
         {manageableTeams.length >= SEARCH_THRESHOLD && (
           <div className={classes.searchSection}>
             <div className={classes.searchField}>
-              <SearchIcon size={16} className={classes.searchIcon} />
+              <MagnifyingGlassIcon size={16} className={classes.searchIcon} />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

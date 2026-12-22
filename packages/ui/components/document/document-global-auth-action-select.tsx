@@ -3,7 +3,7 @@ import { DocumentActionAuth, DocumentAuth } from '@graffiti/lib/types/document-a
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import tooltipClasses from './settings-tooltip.module.css';
 
 export interface DocumentGlobalAuthActionSelectProps {

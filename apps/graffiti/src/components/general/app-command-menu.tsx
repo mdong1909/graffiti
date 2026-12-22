@@ -4,23 +4,23 @@ import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/c
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
 import { VisuallyHidden } from '@mantine/core';
-import { Link, useRouter } from '@void/react';
-import { defaultFilter as commandScore } from 'cmdk';
 import {
+  ArrowBendDownLeftIcon,
   ArrowLeftIcon,
   CheckIcon,
-  CornerDownLeftIcon,
+  CircleNotchIcon,
   FileTextIcon,
+  GearIcon,
   GlobeIcon,
-  KeyRoundIcon,
-  LoaderIcon,
+  KeyIcon,
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
-  SettingsIcon,
   SunIcon,
   UserIcon,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
+import { Link, useRouter } from '@void/react';
+import { defaultFilter as commandScore } from 'cmdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Theme, useTheme } from 'remix-themes';
@@ -225,11 +225,11 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         id: 'settings-main',
         label: 'Settings',
         path: '/settings/profile',
-        icon: SettingsIcon,
+        icon: GearIcon,
         shortcut: SETTINGS_PAGE_SHORTCUT.replace('+', ''),
       },
       { id: 'settings-profile', label: 'Profile', path: '/settings/profile', icon: UserIcon },
-      { id: 'settings-password', label: 'Password', path: '/settings/security', icon: KeyRoundIcon },
+      { id: 'settings-password', label: 'Password', path: '/settings/security', icon: KeyIcon },
       { id: 'settings-theme', label: 'Change theme', icon: PaletteIcon, onAction: () => goToPage('theme') },
     ];
 
@@ -394,7 +394,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   // them doesn't change the height of the prompt.
                   <div className={classes.loading}>
                     <div className={classes.loadingInner}>
-                      <LoaderIcon size={16} className={classes.spinner} />
+                      <CircleNotchIcon size={16} className={classes.spinner} />
                     </div>
                   </div>
                 )}
@@ -406,7 +406,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                       heading={
                         category.isGlobal ? (
                           <span className={classes.inlineGroup}>
-                            <GlobeIcon aria-hidden="true" size={12} />
+                            <GlobeIcon aria-hidden="true" size={12} weight="bold" />
                             <VisuallyHidden component="span">Global </VisuallyHidden>
                             {category.label}
                           </span>
@@ -586,7 +586,7 @@ const PromptCommandItem = ({
       {item.isChecked && <CheckIcon size={16} className={classes.itemCheck} />}
 
       <span className={classes.itemEnter}>
-        <CornerDownLeftIcon size={12} />
+        <ArrowBendDownLeftIcon size={12} weight="bold" />
       </span>
     </>
   );

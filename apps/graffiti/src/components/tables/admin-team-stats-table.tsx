@@ -4,8 +4,8 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Skeleton, Text } from '@mantine/core';
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -179,12 +179,12 @@ const StatsDataTable = ({
         {label}
         {orderByColumn === column ? (
           orderByDirection === 'asc' ? (
-            <ChevronUpIcon size={16} className={classes.sortIcon} />
+            <CaretUpIcon size={16} className={classes.sortIcon} />
           ) : (
-            <ChevronDownIcon size={16} className={classes.sortIcon} />
+            <CaretDownIcon size={16} className={classes.sortIcon} />
           )
         ) : (
-          <ChevronsUpDownIcon size={16} className={classes.sortIcon} />
+          <CaretUpDownIcon size={16} className={classes.sortIcon} />
         )}
       </button>
     );

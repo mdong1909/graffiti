@@ -4,7 +4,7 @@ import {
   useCurrentEnvelopeRender,
 } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { cn } from '@graffiti/ui/lib/utils';
-import { EyeIcon, EyeOffIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
+import { EyeIcon, EyeSlashIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
 import { useLayoutEffect, useState } from 'react';
 
 import type { ScrollTarget } from '../virtual-list/use-virtual-list';
@@ -128,7 +128,7 @@ export const EnvelopePdfViewerToolbar = ({
             onClick={zoomOut}
             className={classes.toolbarButton}
           >
-            <ZoomOutIcon className={classes.icon} />
+            <MagnifyingGlassMinusIcon size={24} className={classes.icon} />
           </button>
 
           <button
@@ -147,7 +147,7 @@ export const EnvelopePdfViewerToolbar = ({
             onClick={zoomIn}
             className={classes.toolbarButton}
           >
-            <ZoomInIcon className={classes.icon} />
+            <MagnifyingGlassPlusIcon size={24} className={classes.icon} />
           </button>
         </>
       )}
@@ -161,7 +161,11 @@ export const EnvelopePdfViewerToolbar = ({
           onClick={() => setFieldsVisibility(isFieldsHidden ? 'visible' : 'hidden')}
           className={cn(classes.toolbarButton, classes.toggle, isFieldsHidden && classes.toggleOff)}
         >
-          {isFieldsHidden ? <EyeOffIcon className={classes.icon} /> : <EyeIcon className={classes.icon} />}
+          {isFieldsHidden ? (
+            <EyeSlashIcon size={24} className={classes.icon} />
+          ) : (
+            <EyeIcon size={24} className={classes.icon} />
+          )}
           Fields
         </button>
       )}
@@ -173,7 +177,11 @@ export const EnvelopePdfViewerToolbar = ({
           onClick={() => setContentsVisibility(isContentsHidden ? 'visible' : 'hidden')}
           className={cn(classes.toolbarButton, classes.toggle, isContentsHidden && classes.toggleOff)}
         >
-          {isContentsHidden ? <EyeOffIcon className={classes.icon} /> : <EyeIcon className={classes.icon} />}
+          {isContentsHidden ? (
+            <EyeSlashIcon size={24} className={classes.icon} />
+          ) : (
+            <EyeIcon size={24} className={classes.icon} />
+          )}
           Contents
         </button>
       )}

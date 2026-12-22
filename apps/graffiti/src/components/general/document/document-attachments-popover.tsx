@@ -7,7 +7,7 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Paperclip, Plus, X } from 'lucide-react';
+import { PaperclipIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -125,7 +125,7 @@ export const DocumentAttachmentsPopover = ({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" className={cn(classes.trigger, buttonClassName)} size={buttonSize}>
-          <Paperclip size={16} />
+          <PaperclipIcon size={16} />
 
           <span>
             Attachments
@@ -163,7 +163,7 @@ export const DocumentAttachmentsPopover = ({
                     onClick={() => void onDeleteAttachment(attachment.id)}
                     className={classes.remove}
                   >
-                    <X size={16} />
+                    <XIcon size={16} />
                   </Button>
                 </div>
               ))}
@@ -172,7 +172,7 @@ export const DocumentAttachmentsPopover = ({
 
           {!isAdding && (
             <Button variant="outline" size="sm" className={classes.add} onClick={() => setIsAdding(true)}>
-              <Plus size={16} className={classes.addIcon} />
+              <PlusIcon size={16} className={classes.addIcon} />
               Add Attachment
             </Button>
           )}

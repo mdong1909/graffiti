@@ -1,8 +1,8 @@
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Box, Group } from '@mantine/core';
+import { PencilSimpleIcon, TerminalIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { PencilIcon, TerminalIcon } from 'lucide-react';
 import { useView } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
 import type { FatePageMode } from 'void-fate/react';
@@ -90,7 +90,7 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
         <Group gap="xs">
           <WebhookTestDialog webhook={webhook}>
             <Button variant="outline" disabled={!webhook.enabled}>
-              <TerminalIcon className={pageClasses.icon} />
+              <TerminalIcon size={24} className={pageClasses.icon} />
               Test
             </Button>
           </WebhookTestDialog>
@@ -99,7 +99,7 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
             webhook={webhook}
             trigger={
               <Button>
-                <PencilIcon className={pageClasses.icon} />
+                <PencilSimpleIcon size={24} className={pageClasses.icon} />
                 Edit
               </Button>
             }

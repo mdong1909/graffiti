@@ -19,8 +19,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/
 import { FormErrorMessage } from '@graffiti/ui/primitives/form/form-error-message';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { PlusIcon, QuestionIcon, SparkleIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
-import { HelpCircleIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { isDeepEqual } from 'remeda';
@@ -382,7 +382,7 @@ export const EnvelopeEditorRecipientForm = () => {
                   disabled={isSubmitting}
                   onClick={onDetectRecipientsClick}
                 >
-                  <SparklesIcon size={16} />
+                  <SparkleIcon size={16} />
                 </Button>
               </TooltipTrigger>
 
@@ -485,7 +485,7 @@ export const EnvelopeEditorRecipientForm = () => {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className={classes.help}>
-                            <HelpCircleIcon size={14} />
+                            <QuestionIcon size={14} />
                           </span>
                         </TooltipTrigger>
                         <TooltipContent className={classes.helpTooltip}>
@@ -524,7 +524,7 @@ export const EnvelopeEditorRecipientForm = () => {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className={classes.help}>
-                            <HelpCircleIcon size={14} />
+                            <QuestionIcon size={14} />
                           </span>
                         </TooltipTrigger>
                         <TooltipContent className={classes.helpTooltip}>

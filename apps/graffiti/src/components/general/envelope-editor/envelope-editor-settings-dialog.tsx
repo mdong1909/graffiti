@@ -64,7 +64,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { BellRingIcon, InfoIcon, MailIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
+import { BellRingingIcon, EnvelopeIcon, GearIcon, InfoIcon, ShieldIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -114,19 +114,19 @@ const tabs = [
   {
     id: 'general',
     title: 'General',
-    icon: SettingsIcon,
+    icon: GearIcon,
     description: 'Configure document settings and options before sending.',
   },
   {
     id: 'reminders',
     title: 'Reminders',
-    icon: BellRingIcon,
+    icon: BellRingingIcon,
     description: 'Configure signing reminder settings for the document.',
   },
   {
     id: 'notifications',
     title: 'Notifications',
-    icon: MailIcon,
+    icon: EnvelopeIcon,
     description: 'Configure notification settings for the document.',
   },
   {

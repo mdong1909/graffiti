@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRoundIcon } from 'lucide-react';
+import { KeyIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -119,7 +119,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button variant="secondary">
-            <KeyRoundIcon size={20} className={classes.triggerIcon} />
+            <KeyIcon size={20} className={classes.triggerIcon} />
             Add passkey
           </Button>
         )}

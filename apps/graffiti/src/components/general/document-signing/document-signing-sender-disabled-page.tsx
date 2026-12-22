@@ -1,8 +1,8 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ShieldSlashIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ShieldBanIcon } from 'lucide-react';
 
 import classes from './signing-status.module.css';
 
@@ -17,7 +17,7 @@ export const DocumentSigningSenderDisabledPage = () => {
     <div className={classes.pageTall}>
       <div className={classes.column}>
         <div className={classes.headline}>
-          <ShieldBanIcon className={cn(classes.icon, classes.danger)} />
+          <ShieldSlashIcon size={24} weight="fill" className={cn(classes.icon, classes.danger)} />
 
           <h2 className={classes.title}>Sender Account Disabled</h2>
         </div>

@@ -1,8 +1,8 @@
 import type { SettingsNavItem, SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { toHref } from '~/client/href';
@@ -94,7 +94,7 @@ const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
         aria-current={isActive ? 'page' : undefined}
         data-testid={`settings-nav-${scope}-${item.key}`}
       >
-        {item.icon && <item.icon className={classes.navIcon} />}
+        {item.icon && <item.icon size={16} weight={isActive ? 'duotone' : 'regular'} className={classes.navIcon} />}
         {item.label}
       </Link>
     </Button>
@@ -136,9 +136,11 @@ const CollapsibleNavSection = ({ parent, childItems, activeItem, scope }: Collap
           data-testid={`settings-nav-${scope}-${parent.key}`}
           aria-expanded={isOpen}
         >
-          {ParentIcon && <ParentIcon className={classes.navIcon} />}
+          {ParentIcon && (
+            <ParentIcon size={16} weight={hasActiveChild ? 'duotone' : 'regular'} className={classes.navIcon} />
+          )}
           {parent.label}
-          <ChevronRightIcon size={16} className={classes.chevron} data-open={isOpen} />
+          <CaretRightIcon size={16} className={classes.chevron} data-open={isOpen} />
         </Button>
       </CollapsibleTrigger>
 

@@ -2,8 +2,8 @@ import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { VisuallyHidden } from '@mantine/core';
+import { CloudArrowUpIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { UploadCloudIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import type { PointerEvent } from 'react';
 import { useRef, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -395,7 +395,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
             className={classes.ghostButton}
             onClick={() => applyZoom($transform.current.zoom / ZOOM_STEP)}
           >
-            <ZoomOutIcon className={classes.icon} />
+            <MagnifyingGlassMinusIcon size={24} className={classes.icon} />
             <VisuallyHidden>Zoom out</VisuallyHidden>
           </button>
 
@@ -406,7 +406,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
             className={classes.ghostButton}
             onClick={() => applyZoom($transform.current.zoom * ZOOM_STEP)}
           >
-            <ZoomInIcon className={classes.icon} />
+            <MagnifyingGlassPlusIcon size={24} className={classes.icon} />
             <VisuallyHidden>Zoom in</VisuallyHidden>
           </button>
         </div>
@@ -437,7 +437,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
         >
           <motion.div>
             <div className={classes.uploadPrompt}>
-              <UploadCloudIcon className={classes.uploadIcon} />
+              <CloudArrowUpIcon size={24} className={classes.uploadIcon} />
               <span className={classes.uploadLabel}>Upload Signature</span>
             </div>
           </motion.div>

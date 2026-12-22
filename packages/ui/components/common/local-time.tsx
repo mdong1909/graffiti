@@ -1,4 +1,4 @@
-import { CheckIcon, CopyIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
@@ -111,7 +111,7 @@ const TimeRow = ({ label, value, isCopied, onCopy }: TimeRowProps) => (
     </div>
 
     <button type="button" className={classes.copy} onClick={onCopy}>
-      {isCopied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+      {isCopied ? <CheckIcon size={12} weight="bold" /> : <CopyIcon size={12} weight="bold" />}
     </button>
   </div>
 );

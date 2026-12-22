@@ -1,13 +1,11 @@
 import { DocumentSignatureType } from '@graffiti/lib/constants/document';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
-
-import { KeyboardIcon, UploadCloudIcon } from 'lucide-react';
+import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from '@phosphor-icons/react';
 import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { SignatureIcon } from '../../icons/signature';
 import { cn } from '../../lib/utils';
 import { SignaturePadDraw } from './signature-pad-draw';
 import { SignaturePadType } from './signature-pad-type';
@@ -145,21 +143,21 @@ export const SignaturePad = ({
       <TabsList>
         {drawSignatureEnabled && (
           <TabsTrigger value="draw">
-            <SignatureIcon className={classes.tabIcon} />
+            <SignatureIcon size={24} className={classes.tabIcon} />
             Draw
           </TabsTrigger>
         )}
 
         {typedSignatureEnabled && (
           <TabsTrigger value="text">
-            <KeyboardIcon className={classes.tabIcon} />
+            <KeyboardIcon size={24} className={classes.tabIcon} />
             Type
           </TabsTrigger>
         )}
 
         {uploadSignatureEnabled && (
           <TabsTrigger value="image">
-            <UploadCloudIcon className={classes.tabIcon} />
+            <CloudArrowUpIcon size={24} className={classes.tabIcon} />
             Upload
           </TabsTrigger>
         )}

@@ -1,6 +1,6 @@
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import { Center, SegmentedControl, VisuallyHidden } from '@mantine/core';
-import { Monitor, MoonStar, Sun } from 'lucide-react';
+import { MonitorIcon, MoonStarsIcon, SunIcon } from '@phosphor-icons/react';
 import { Theme, useTheme } from 'remix-themes';
 
 export const ThemeSwitcher = () => {
@@ -29,7 +29,7 @@ export const ThemeSwitcher = () => {
 };
 
 const OPTIONS = [
-  { value: 'light', label: 'Light', Icon: Sun },
-  { value: 'dark', label: 'Dark', Icon: MoonStar },
-  { value: 'system', label: 'System', Icon: Monitor },
+  { value: 'light', label: 'Light', Icon: SunIcon },
+  { value: 'dark', label: 'Dark', Icon: MoonStarsIcon },
+  { value: 'system', label: 'System', Icon: MonitorIcon },
 ];

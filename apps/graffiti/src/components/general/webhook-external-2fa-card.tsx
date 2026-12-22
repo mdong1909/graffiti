@@ -8,8 +8,8 @@ import {
   SplitButtonDropdownItem,
 } from '@graffiti/ui/primitives/split-button';
 import { Group, Text, Title } from '@mantine/core';
+import { PaperPlaneTiltIcon, ScrollIcon, TrashIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ScrollTextIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import { Suspense, useState } from 'react';
 import { useRefetch, useView } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -79,13 +79,13 @@ const WebhookExternal2FACardContent = () => {
           <SplitButtonDropdown loading={isSendingTest}>
             <SplitButtonDropdownItem asChild>
               <Link href={`/t/${team.url}/settings/webhooks/${endpoint.webhookId}`}>
-                <ScrollTextIcon size={16} className={classes.menuIcon} />
+                <ScrollIcon size={16} className={classes.menuIcon} />
                 Logs
               </Link>
             </SplitButtonDropdownItem>
 
             <SplitButtonDropdownItem onSelect={() => void sendTest()}>
-              <SendIcon size={16} className={classes.menuIcon} />
+              <PaperPlaneTiltIcon size={16} className={classes.menuIcon} />
               Send test
             </SplitButtonDropdownItem>
 
@@ -94,7 +94,7 @@ const WebhookExternal2FACardContent = () => {
               trigger={
                 <SplitButtonDropdownItem asChild onSelect={(e) => e.preventDefault()}>
                   <div>
-                    <Trash2Icon size={16} className={classes.menuIcon} />
+                    <TrashIcon size={16} className={classes.menuIcon} />
                     Delete
                   </div>
                 </SplitButtonDropdownItem>

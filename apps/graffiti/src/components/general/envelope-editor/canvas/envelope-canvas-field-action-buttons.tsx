@@ -10,7 +10,7 @@ import {
   CommandList,
 } from '@graffiti/ui/primitives/command';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
-import { CopyPlusIcon, ShapesIcon, SquareStackIcon, TrashIcon, UserCircleIcon } from 'lucide-react';
+import { CopySimpleIcon, ShapesIcon, StackIcon, TrashIcon, UserCircleIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
@@ -87,13 +87,9 @@ export const EnvelopeCanvasFieldActionButtons = ({
           onClick={() => setShowFieldTypeSelector(true)}
         />
 
-        <EnvelopeCanvasActionButton title="Duplicate" icon={CopyPlusIcon} onClick={onDuplicate} />
+        <EnvelopeCanvasActionButton title="Duplicate" icon={CopySimpleIcon} onClick={onDuplicate} />
 
-        <EnvelopeCanvasActionButton
-          title="Duplicate on all pages"
-          icon={SquareStackIcon}
-          onClick={onDuplicateOnAllPages}
-        />
+        <EnvelopeCanvasActionButton title="Duplicate on all pages" icon={StackIcon} onClick={onDuplicateOnAllPages} />
 
         <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={onDelete} />
       </EnvelopeCanvasActionButtonGroup>

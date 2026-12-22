@@ -1,23 +1,22 @@
 import type { TeamMemberRole } from '@graffiti/db/enums';
+import type { Icon } from '@phosphor-icons/react';
 import {
-  AlertTriangleIcon,
-  BarChart3Icon,
-  FileStackIcon,
-  Globe2Icon,
-  LineChartIcon,
+  ChartBarIcon,
+  ChartLineIcon,
+  FilesIcon,
+  GearIcon,
+  GlobeIcon,
   LockIcon,
-  Settings2Icon,
-  SettingsIcon,
   ShieldCheckIcon,
+  SlidersHorizontalIcon,
   TrophyIcon,
   UserIcon,
-  Users2Icon,
   UsersIcon,
-  Wallet2Icon,
-  WebhookIcon,
-} from 'lucide-react';
-import type { ComponentType } from 'react';
-import { FaUsers } from 'react-icons/fa6';
+  UsersThreeIcon,
+  WalletIcon,
+  WarningIcon,
+  WebhooksLogoIcon,
+} from '@phosphor-icons/react';
 import { canExecuteTeamAction } from './teams';
 
 export type SettingsNavScope = 'team' | 'account' | 'admin';
@@ -31,7 +30,7 @@ export type SettingsNavItem = {
    */
   activeOnPaths?: Array<string>;
   label: string;
-  icon?: ComponentType<{ className?: string }>;
+  icon?: Icon;
   isSubNav?: boolean;
   isSubNavParent?: boolean;
 };
@@ -82,13 +81,13 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               key: 'general',
               path: `/t/${team.url}/settings/general`,
               label: 'General',
-              icon: SettingsIcon,
+              icon: GearIcon,
             },
             {
               key: 'preferences',
               path: `/t/${team.url}/settings/document`,
               label: 'Preferences',
-              icon: Settings2Icon,
+              icon: SlidersHorizontalIcon,
               isSubNavParent: true,
             },
             {
@@ -125,19 +124,19 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               key: 'members',
               path: `/t/${team.url}/settings/members`,
               label: 'Members',
-              icon: Users2Icon,
+              icon: UsersIcon,
             },
             {
               key: 'public-profile',
               path: `/t/${team.url}/settings/public-profile`,
               label: 'Public Profile',
-              icon: Globe2Icon,
+              icon: GlobeIcon,
             },
             {
               key: 'webhooks',
               path: `/t/${team.url}/settings/webhooks`,
               label: 'Webhooks',
-              icon: WebhookIcon,
+              icon: WebhooksLogoIcon,
             },
             ...(team.teamClaim.flags.authenticationPortal
               ? [
@@ -166,7 +165,7 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
         key: 'teams',
         path: '/settings/teams',
         label: 'Teams',
-        icon: FaUsers,
+        icon: UsersThreeIcon,
       },
       {
         key: 'security',
@@ -189,7 +188,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         key: 'stats',
         path: '/admin/stats',
         label: 'Stats',
-        icon: BarChart3Icon,
+        icon: ChartBarIcon,
       },
       {
         key: 'team-insights',
@@ -201,7 +200,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         key: 'team-stats',
         path: '/admin/team-stats',
         label: 'Team Stats',
-        icon: LineChartIcon,
+        icon: ChartLineIcon,
       },
     ],
   },
@@ -213,7 +212,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         key: 'teams',
         path: '/admin/teams',
         label: 'Teams',
-        icon: Users2Icon,
+        icon: UsersIcon,
       },
       {
         key: 'users',
@@ -231,13 +230,13 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         key: 'documents',
         path: '/admin/documents',
         label: 'Documents',
-        icon: FileStackIcon,
+        icon: FilesIcon,
       },
       {
         key: 'unsealed-documents',
         path: '/admin/unsealed-documents',
         label: 'Unsealed Documents',
-        icon: AlertTriangleIcon,
+        icon: WarningIcon,
       },
     ],
   },
@@ -249,13 +248,13 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         key: 'claims',
         path: '/admin/claims',
         label: 'Claims',
-        icon: Wallet2Icon,
+        icon: WalletIcon,
       },
       {
         key: 'site-settings',
         path: '/admin/site-settings',
         label: 'Site Settings',
-        icon: SettingsIcon,
+        icon: GearIcon,
       },
     ],
   },

@@ -2,7 +2,7 @@ import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 
 import { VisuallyHidden } from '@mantine/core';
-import { Undo2 } from 'lucide-react';
+import { ArrowUUpLeftIcon } from '@phosphor-icons/react';
 import type { StrokeOptions } from 'perfect-freehand';
 import { getStroke } from 'perfect-freehand';
 import type { MouseEvent, PointerEvent, TouchEvent } from 'react';
@@ -294,7 +294,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
       <div className={cn(classes.bottomLeft, classes.fadeable, isPressed && classes.hiddenWhilePressed)}>
         {lines.length > 0 && (
           <button type="button" title="Undo" className={classes.ghostButton} onClick={onUndoClick}>
-            <Undo2 className={classes.icon} />
+            <ArrowUUpLeftIcon size={24} className={classes.icon} />
             <VisuallyHidden>Undo</VisuallyHidden>
           </button>
         )}

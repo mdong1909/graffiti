@@ -8,7 +8,7 @@ import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/p
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group, Stack, Text } from '@mantine/core';
-import { ArrowLeftIcon, KeyIcon, MailIcon, SmartphoneIcon } from 'lucide-react';
+import { ArrowLeftIcon, DeviceMobileIcon, EnvelopeIcon, KeyIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -224,7 +224,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               onClick={async () => onMethodSelect('email')}
               disabled={isRequestingCode}
             >
-              <MailIcon className={classes.methodIcon} />
+              <EnvelopeIcon size={24} className={classes.methodIcon} />
               <div className={classes.methodText}>
                 <Text fw={500} size="sm">
                   Email verification
@@ -243,7 +243,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                 onClick={async () => onMethodSelect('authenticator')}
                 disabled={isRequestingCode}
               >
-                <KeyIcon className={classes.methodIcon} />
+                <KeyIcon size={24} className={classes.methodIcon} />
                 <div className={classes.methodText}>
                   <Text fw={500} size="sm">
                     Authenticator app
@@ -263,7 +263,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                 onClick={async () => onMethodSelect('external')}
                 disabled={isRequestingCode}
               >
-                <SmartphoneIcon className={classes.methodIcon} />
+                <DeviceMobileIcon size={24} className={classes.methodIcon} />
                 <div className={classes.methodText}>
                   <Text fw={500} size="sm">
                     Code from the sender
@@ -283,7 +283,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
           <Group gap="xs">
             {hasMethodChoice && (
               <Button type="button" variant="ghost" size="sm" onClick={onGoBack}>
-                <ArrowLeftIcon className={classes.icon} />
+                <ArrowLeftIcon size={24} className={classes.icon} />
               </Button>
             )}
 

@@ -1,7 +1,7 @@
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { ActionIcon, SimpleGrid } from '@mantine/core';
-import { Copy } from 'lucide-react';
+import { CopyIcon } from '@phosphor-icons/react';
 
 import classes from './two-factor.module.css';
 
@@ -47,7 +47,7 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
             className={classes.recoveryCodeCopy}
             onClick={() => void onCopyRecoveryCodeClick(code)}
           >
-            <Copy size={20} />
+            <CopyIcon size={20} />
           </ActionIcon>
         </div>
       ))}

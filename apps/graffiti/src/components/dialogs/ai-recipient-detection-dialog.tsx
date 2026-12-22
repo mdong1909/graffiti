@@ -5,7 +5,7 @@ import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Box, Text, VisuallyHidden } from '@mantine/core';
-import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from 'lucide-react';
+import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -204,7 +204,7 @@ export const AiRecipientDetectionDialog = ({
             <div className={classes.results}>
               {detectedRecipients.length === 0 ? (
                 <div className={classes.processing}>
-                  <UserIcon className={classes.emptyIcon} />
+                  <UserIcon size={24} weight="duotone" className={classes.emptyIcon} />
                   <Text c="dimmed" size="sm" ta="center" mt="md">
                     No recipients were detected in your document.
                   </Text>

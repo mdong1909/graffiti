@@ -6,21 +6,21 @@ import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import { SignatureIcon } from '@graffiti/ui/icons/signature';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
 import {
+  AddressBookIcon,
   CalendarIcon,
   CheckSquareIcon,
-  ContactIcon,
   DiscIcon,
+  EnvelopeIcon,
   HashIcon,
   ListIcon,
-  MailIcon,
-  TextIcon,
+  SignatureIcon,
+  TextAlignLeftIcon,
   UserIcon,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import classes from './envelope-editor-drag-drop.module.css';
@@ -40,7 +40,7 @@ export const fieldButtonList = [
   },
   {
     type: FieldType.EMAIL,
-    icon: MailIcon,
+    icon: EnvelopeIcon,
     name: 'Email',
   },
   {
@@ -50,7 +50,7 @@ export const fieldButtonList = [
   },
   {
     type: FieldType.INITIALS,
-    icon: ContactIcon,
+    icon: AddressBookIcon,
     name: 'Initials',
   },
   {
@@ -60,7 +60,7 @@ export const fieldButtonList = [
   },
   {
     type: FieldType.TEXT,
-    icon: TextIcon,
+    icon: TextAlignLeftIcon,
     name: 'Text',
   },
   {

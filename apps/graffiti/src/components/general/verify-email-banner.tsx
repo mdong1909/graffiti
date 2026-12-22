@@ -2,7 +2,7 @@ import { ONE_DAY, ONE_SECOND } from '@graffiti/lib/constants/time';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { auth } from 'void/client';
 
@@ -77,7 +77,7 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
       <div className={classes.banner}>
         <div className={classes.inner}>
           <div className={classes.message}>
-            <AlertTriangle size={20} className={classes.icon} />
+            <WarningIcon size={20} className={classes.icon} />
             Verify your email address to unlock all features.
           </div>
 

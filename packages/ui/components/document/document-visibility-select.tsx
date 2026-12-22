@@ -4,7 +4,7 @@ import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
 import type { SelectProps } from '@graffiti/ui/primitives/select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import { forwardRef } from 'react';
 
 import classes from './settings-tooltip.module.css';

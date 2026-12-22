@@ -12,21 +12,20 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Group } from '@mantine/core';
-import { Link } from '@void/react';
 import {
-  CheckCircle,
-  Copy,
-  Download,
-  Edit,
+  CheckCircleIcon,
+  CircleNotchIcon,
+  ClockCounterClockwiseIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  DownloadSimpleIcon,
   EyeIcon,
-  History,
-  Loader,
-  MoreHorizontal,
-  Pencil,
-  Share,
-  Trash2,
-  XCircle,
-} from 'lucide-react';
+  PencilSimpleIcon,
+  ShareIcon,
+  TrashIcon,
+  XCircleIcon,
+} from '@phosphor-icons/react';
+import { Link } from '@void/react';
 import { useState } from 'react';
 import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
 import type { TDocumentRow } from '~/client/envelope/records';
@@ -95,7 +94,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   return (
     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <DropdownMenuTrigger data-testid="document-table-action-btn">
-        <MoreHorizontal size={20} className={classes.dimmedIcon} />
+        <DotsThreeIcon size={20} className={classes.dimmedIcon} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={classes.menu} align="start" forceMount>
@@ -116,14 +115,14 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
 
                 {recipient?.role === RecipientRole.SIGNER && (
                   <>
-                    <Pencil size={16} className={classes.itemIcon} />
+                    <PencilSimpleIcon size={16} className={classes.itemIcon} />
                     Sign
                   </>
                 )}
 
                 {recipient?.role === RecipientRole.APPROVER && (
                   <>
-                    <CheckCircle size={16} className={classes.itemIcon} />
+                    <CheckCircleIcon size={16} className={classes.itemIcon} />
                     Approve
                   </>
                 )}
@@ -133,14 +132,14 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
 
         <DropdownMenuItem disabled={!canManageDocument || isComplete} asChild>
           <Link href={toHref(formatPath)}>
-            <Edit size={16} className={classes.itemIcon} />
+            <PencilSimpleIcon size={16} className={classes.itemIcon} />
             Edit
           </Link>
         </DropdownMenuItem>
 
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-            <Pencil size={16} className={classes.itemIcon} />
+            <PencilSimpleIcon size={16} className={classes.itemIcon} />
             Rename
           </DropdownMenuItem>
         )}
@@ -152,7 +151,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Download size={16} className={classes.itemIcon} />
+                <DownloadSimpleIcon size={16} className={classes.itemIcon} />
                 Download
               </div>
             </DropdownMenuItem>
@@ -165,7 +164,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Copy size={16} className={classes.itemIcon} />
+                <CopyIcon size={16} className={classes.itemIcon} />
                 Duplicate
               </div>
             </DropdownMenuItem>
@@ -183,7 +182,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             trigger={
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
-                  <XCircle size={16} className={classes.itemIcon} />
+                  <XCircleIcon size={16} className={classes.itemIcon} />
                   Cancel
                 </div>
               </DropdownMenuItem>
@@ -201,7 +200,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Trash2 size={16} className={classes.itemIcon} />
+                <TrashIcon size={16} className={classes.itemIcon} />
                 {canManageDocument ? 'Delete' : 'Hide'}
               </div>
             </DropdownMenuItem>
@@ -216,7 +215,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             trigger={
               <DropdownMenuItem disabled={!isPending} asChild onSelect={(e) => e.preventDefault()}>
                 <div>
-                  <Copy size={16} className={classes.itemIcon} />
+                  <CopyIcon size={16} className={classes.itemIcon} />
                   Signing Links
                 </div>
               </DropdownMenuItem>
@@ -236,7 +235,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             trigger={
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
-                  <History size={16} className={classes.itemIcon} />
+                  <ClockCounterClockwiseIcon size={16} className={classes.itemIcon} />
                   Resend
                 </div>
               </DropdownMenuItem>
@@ -251,9 +250,9 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
               <Group gap={0} wrap="nowrap">
                 {loading ? (
-                  <Loader size={16} className={classes.itemIcon} />
+                  <CircleNotchIcon size={16} className={classes.itemIcon} />
                 ) : (
-                  <Share size={16} className={classes.itemIcon} />
+                  <ShareIcon size={16} className={classes.itemIcon} />
                 )}
                 Share Signing Card
               </Group>

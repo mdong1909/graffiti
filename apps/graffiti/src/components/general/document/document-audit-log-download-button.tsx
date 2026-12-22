@@ -3,7 +3,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DownloadIcon } from 'lucide-react';
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 
 import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
@@ -49,7 +49,7 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
       loading={isPending}
       onClick={() => void onDownloadAuditLogsClick()}
     >
-      {!isPending && <DownloadIcon size={16} className={classes.icon} />}
+      {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
       Download Audit Logs
     </Button>
   );

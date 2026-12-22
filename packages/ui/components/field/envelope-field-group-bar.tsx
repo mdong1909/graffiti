@@ -1,7 +1,7 @@
 import type { Field } from '@graffiti/db/types';
 import { VisuallyHidden } from '@mantine/core';
+import { CaretDownIcon, CaretUpIcon, LinkIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { ChevronDownIcon, ChevronUpIcon, Link2Icon } from 'lucide-react';
 
 import { getRecipientColorStyles } from '../../lib/recipient-color-classes';
 import type { TRecipientColor } from '../../lib/recipient-colors';
@@ -77,7 +77,7 @@ export const EnvelopeFieldGroupBar = ({
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}
       >
-        <Link2Icon className={classes.groupBarIcon} size={16} style={{ color: ringColor }} aria-hidden="true" />
+        <LinkIcon className={classes.groupBarIcon} size={16} style={{ color: ringColor }} aria-hidden="true" />
 
         <span>Grouped field</span>
 
@@ -91,12 +91,12 @@ export const EnvelopeFieldGroupBar = ({
           className={classes.groupBarButton}
           onClick={onPrevious}
         >
-          <ChevronUpIcon size={16} />
+          <CaretUpIcon size={16} />
           <VisuallyHidden>Previous field in group</VisuallyHidden>
         </button>
 
         <button type="button" data-testid="field-group-bar-next" className={classes.groupBarButton} onClick={onNext}>
-          <ChevronDownIcon size={16} />
+          <CaretDownIcon size={16} />
           <VisuallyHidden>Next field in group</VisuallyHidden>
         </button>
       </motion.div>

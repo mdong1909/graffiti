@@ -1,9 +1,9 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { Link, useRouter } from '@void/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { toHref } from '~/client/href';
@@ -81,7 +81,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
 
       <Button variant="outline" className={classes.search} onClick={() => setIsCommandMenuOpen(true)}>
         <span className={classes.searchLabel}>
-          <Search size={20} />
+          <MagnifyingGlassIcon size={20} />
           Search
         </span>
 

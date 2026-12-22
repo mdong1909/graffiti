@@ -1,4 +1,4 @@
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon } from '@phosphor-icons/react';
 
 import { FilterPill } from '~/components/general/filter-pill';
 import { DOCUMENTS_PERIOD_VALUES, useDocumentsSearchParams } from '~/utils/documents-search-params';

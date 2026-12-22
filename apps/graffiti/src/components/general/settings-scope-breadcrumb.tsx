@@ -1,8 +1,8 @@
 import type { SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { BadgeProps } from '@graffiti/ui/primitives/badge';
-import type { LucideIcon } from 'lucide-react';
-import { ChevronRightIcon, ShieldIcon, UserIcon, Users2Icon } from 'lucide-react';
+import { CaretRightIcon, ShieldIcon, UserIcon, UsersIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 
 import classes from './settings-scope-breadcrumb.module.css';
 
@@ -24,7 +24,7 @@ export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsSc
 
         return (
           <span key={`${crumb}-${idx}`} className={classes.crumb}>
-            <ChevronRightIcon size={14} className={classes.separator} />
+            <CaretRightIcon size={14} className={classes.separator} />
             <span className={isLeaf ? classes.leaf : undefined}>{crumb}</span>
           </span>
         );
@@ -44,11 +44,8 @@ export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsSc
   );
 };
 
-const SCOPE_BADGE_CONFIG: Record<
-  SettingsNavScope,
-  { variant: BadgeProps['variant']; Icon: LucideIcon; label: string }
-> = {
-  team: { variant: 'secondary', Icon: Users2Icon, label: 'Team Settings' },
+const SCOPE_BADGE_CONFIG: Record<SettingsNavScope, { variant: BadgeProps['variant']; Icon: Icon; label: string }> = {
+  team: { variant: 'secondary', Icon: UsersIcon, label: 'Team Settings' },
   account: { variant: 'neutral', Icon: UserIcon, label: 'Account Settings' },
   admin: { variant: 'orange', Icon: ShieldIcon, label: 'Admin Panel' },
 };

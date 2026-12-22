@@ -3,7 +3,7 @@ import { ROLE_ICONS } from '@graffiti/ui/primitives/recipient-role-icons';
 import type { SelectProps } from '@graffiti/ui/primitives/select';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@graffiti/ui/primitives/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { forwardRef } from 'react';
 

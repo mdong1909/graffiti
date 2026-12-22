@@ -1,9 +1,9 @@
 import backgroundPattern from '@graffiti/assets/images/background-pattern.png';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Text, Title } from '@mantine/core';
+import { CaretLeftIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { motion } from 'framer-motion';
-import { ChevronLeft } from 'lucide-react';
 
 import classes from './generic-error-layout.module.css';
 
@@ -86,7 +86,7 @@ export const GenericErrorLayout = ({
                     void window.history.back();
                   }}
                 >
-                  <ChevronLeft size={16} className={classes.backIcon} />
+                  <CaretLeftIcon size={16} className={classes.backIcon} />
                   Go Back
                 </Button>
               ))}

@@ -4,7 +4,7 @@ import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button'
 import { Button } from '@graffiti/ui/primitives/button';
 import { Sheet, SheetContent, SheetTitle } from '@graffiti/ui/primitives/sheet';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RotateCwIcon } from 'lucide-react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createCallable } from 'react-call';
@@ -126,7 +126,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                   size="sm"
                   className={classes.resend}
                 >
-                  {!isResending && <RotateCwIcon size={14} className={classes.resendIcon} />}
+                  {!isResending && <ArrowClockwiseIcon size={14} className={classes.resendIcon} />}
                   Resend
                 </Button>
               )}

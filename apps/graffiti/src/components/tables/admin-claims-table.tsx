@@ -13,8 +13,8 @@ import {
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group, List, Skeleton, Text } from '@mantine/core';
+import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -159,7 +159,7 @@ const ClaimsDataTable = ({
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <MoreHorizontalIcon size={20} className={classes.dimmedIcon} />
+              <DotsThreeIcon size={20} className={classes.dimmedIcon} />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className={classes.menu} align="start" forceMount>
@@ -171,7 +171,7 @@ const ClaimsDataTable = ({
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
-                      <EditIcon size={16} className={classes.itemIcon} />
+                      <PencilSimpleIcon size={16} className={classes.itemIcon} />
                       Update
                     </div>
                   </DropdownMenuItem>
@@ -186,7 +186,7 @@ const ClaimsDataTable = ({
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
-                      <Trash2Icon size={16} className={classes.itemIcon} />
+                      <TrashIcon size={16} className={classes.itemIcon} />
                       Delete
                     </div>
                   </DropdownMenuItem>

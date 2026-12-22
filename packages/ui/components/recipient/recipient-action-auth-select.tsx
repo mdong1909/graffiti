@@ -3,7 +3,7 @@ import { RecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 
 import classes from './recipient-action-auth-select.module.css';
 

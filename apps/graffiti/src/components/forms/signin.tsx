@@ -14,13 +14,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { GoogleLogoIcon, IdentificationCardIcon, KeyIcon } from '@phosphor-icons/react';
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import { Link, useRouter } from '@void/react';
-import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { FaIdCardClip } from 'react-icons/fa6';
-import { FcGoogle } from 'react-icons/fc';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
@@ -415,7 +413,7 @@ export const SignInForm = ({
 
           {isGoogleSSOEnabled && (
             <AuthProviderButton
-              icon={<FcGoogle className={classes.providerIcon} />}
+              icon={<GoogleLogoIcon size={16} className={classes.providerIcon} />}
               disabled={isSubmitting}
               onClick={onSignInWithGoogleClick}
             >
@@ -435,7 +433,7 @@ export const SignInForm = ({
 
           {isOIDCSSOEnabled && (
             <AuthProviderButton
-              icon={<FaIdCardClip className={classes.providerIcon} />}
+              icon={<IdentificationCardIcon size={16} className={classes.providerIcon} />}
               disabled={isSubmitting}
               onClick={onSignInWithOIDCClick}
             >
@@ -444,7 +442,7 @@ export const SignInForm = ({
           )}
 
           <AuthProviderButton
-            icon={<KeyRoundIcon className={classes.providerIcon} />}
+            icon={<KeyIcon size={24} className={classes.providerIcon} />}
             disabled={isSubmitting}
             loading={isPasskeyLoading}
             onClick={onSignInWithPasskey}

@@ -1,7 +1,7 @@
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Group, VisuallyHidden } from '@mantine/core';
-import { DownloadIcon, Trash2Icon, XCircleIcon, XIcon } from 'lucide-react';
+import { DownloadSimpleIcon, TrashIcon, XCircleIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 
 import classes from './tables.module.css';
@@ -60,7 +60,7 @@ export const EnvelopesTableBulkActionBar = ({
 
       {onDownloadClick && (
         <Button type="button" variant="ghost" size="sm" onClick={onDownloadClick} className={classes.bulkButton}>
-          <DownloadIcon size={16} className={classes.bulkIcon} />
+          <DownloadSimpleIcon size={16} className={classes.bulkIcon} />
           Download
         </Button>
       )}
@@ -79,7 +79,7 @@ export const EnvelopesTableBulkActionBar = ({
         onClick={onDeleteClick}
         className={cn(classes.bulkButton, classes.bulkDelete)}
       >
-        <Trash2Icon size={16} className={classes.bulkIcon} />
+        <TrashIcon size={16} className={classes.bulkIcon} />
         Delete
       </Button>
 

@@ -1,7 +1,7 @@
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import { Button } from '@graffiti/ui/primitives/button';
+import { CheckSquareIcon, CopyIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckSquareIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import classes from './copy-text-button.module.css';

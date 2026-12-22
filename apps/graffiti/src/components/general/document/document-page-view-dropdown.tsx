@@ -10,19 +10,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Link, useRouter } from '@void/react';
 import {
-  Copy,
-  Download,
-  Edit,
-  History,
-  Loader,
-  MoreHorizontal,
-  Pencil,
-  ScrollTextIcon,
-  Share,
-  Trash2,
-} from 'lucide-react';
+  CircleNotchIcon,
+  ClockCounterClockwiseIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  DownloadSimpleIcon,
+  PencilSimpleIcon,
+  ScrollIcon,
+  ShareIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
+import { Link, useRouter } from '@void/react';
 import { useState } from 'react';
 import { toHref } from '~/client/href';
 import { DocumentShareButton } from '~/components/general/document/document-share-button';
@@ -70,7 +69,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-testid="document-page-view-action-btn">
-        <MoreHorizontal size={20} className={classes.triggerIcon} />
+        <DotsThreeIcon size={20} className={classes.triggerIcon} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={classes.content} align="end" forceMount>
@@ -79,7 +78,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         {(isOwner || isCurrentTeamDocument) && !isComplete && (
           <DropdownMenuItem asChild>
             <Link href={toHref(`${documentsPath}/${envelope.id}/edit`)}>
-              <Edit size={16} className={classes.itemIcon} />
+              <PencilSimpleIcon size={16} className={classes.itemIcon} />
               Edit
             </Link>
           </DropdownMenuItem>
@@ -87,7 +86,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-            <Pencil size={16} className={classes.itemIcon} />
+            <PencilSimpleIcon size={16} className={classes.itemIcon} />
             Rename
           </DropdownMenuItem>
         )}
@@ -100,7 +99,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Download size={16} className={classes.itemIcon} />
+                <DownloadSimpleIcon size={16} className={classes.itemIcon} />
                 Download
               </div>
             </DropdownMenuItem>
@@ -109,7 +108,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         <DropdownMenuItem asChild>
           <Link href={toHref(`${documentsPath}/${envelope.id}/logs`)}>
-            <ScrollTextIcon size={16} className={classes.itemIcon} />
+            <ScrollIcon size={16} className={classes.itemIcon} />
             Audit Logs
           </Link>
         </DropdownMenuItem>
@@ -120,7 +119,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Copy size={16} className={classes.itemIcon} />
+                <CopyIcon size={16} className={classes.itemIcon} />
                 Duplicate
               </div>
             </DropdownMenuItem>
@@ -139,7 +138,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
               <div>
-                <Trash2 size={16} className={classes.itemIcon} />
+                <TrashIcon size={16} className={classes.itemIcon} />
                 Delete
               </div>
             </DropdownMenuItem>
@@ -153,7 +152,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             recipients={envelope.recipients}
             trigger={
               <DropdownMenuItem disabled={!isPending || isDeleted} onSelect={(e) => e.preventDefault()}>
-                <Copy size={16} className={classes.itemIcon} />
+                <CopyIcon size={16} className={classes.itemIcon} />
                 Signing Links
               </DropdownMenuItem>
             }
@@ -167,7 +166,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             trigger={
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
-                  <History size={16} className={classes.itemIcon} />
+                  <ClockCounterClockwiseIcon size={16} className={classes.itemIcon} />
                   Resend
                 </div>
               </DropdownMenuItem>
@@ -182,9 +181,9 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
               <div className={classes.itemRow}>
                 {loading ? (
-                  <Loader size={16} className={classes.itemIcon} />
+                  <CircleNotchIcon size={16} className={classes.itemIcon} />
                 ) : (
-                  <Share size={16} className={classes.itemIcon} />
+                  <ShareIcon size={16} className={classes.itemIcon} />
                 )}
                 Share Signing Card
               </div>

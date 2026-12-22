@@ -1,7 +1,7 @@
 import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
 import { DocumentEmailEvents } from '@graffiti/lib/types/document-email';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 
 import { cn } from '../../lib/utils';
 import { Checkbox } from '../../primitives/checkbox';

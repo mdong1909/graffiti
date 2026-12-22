@@ -2,7 +2,7 @@ import { RATE_LIMIT_WINDOW_REGEX } from '@graffiti/lib/types/subscription';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Group, Stack, Text } from '@mantine/core';
-import { PlusIcon, Trash2Icon } from 'lucide-react';
+import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 
 import classes from './rate-limit-array-input.module.css';
@@ -143,7 +143,7 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
                 aria-label="Remove rate limit"
                 onClick={() => removeEntry(index)}
               >
-                <Trash2Icon size={16} />
+                <TrashIcon size={16} />
               </Button>
             </Group>
 

@@ -15,11 +15,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Divider, Fieldset, Text } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { GoogleLogoIcon, IdentificationCardIcon } from '@phosphor-icons/react';
 import { Link, useRouter } from '@void/react';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { FaIdCardClip } from 'react-icons/fa6';
-import { FcGoogle } from 'react-icons/fc';
 import { z } from 'zod';
 import { toHref } from '~/client/href';
 
@@ -322,7 +321,7 @@ export const SignUpForm = ({
 
               {isGoogleSignupEnabled && (
                 <AuthProviderButton
-                  icon={<FcGoogle className={authClasses.providerIcon} />}
+                  icon={<GoogleLogoIcon size={16} className={authClasses.providerIcon} />}
                   disabled={isSubmitting}
                   onClick={onSignUpWithGoogleClick}
                 >
@@ -342,7 +341,7 @@ export const SignUpForm = ({
 
               {isOidcSignupEnabled && (
                 <AuthProviderButton
-                  icon={<FaIdCardClip className={authClasses.providerIcon} />}
+                  icon={<IdentificationCardIcon size={16} className={authClasses.providerIcon} />}
                   disabled={isSubmitting}
                   onClick={onSignUpWithOIDCClick}
                 >

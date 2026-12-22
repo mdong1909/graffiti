@@ -1,6 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RotateCcwIcon } from 'lucide-react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -49,7 +49,7 @@ export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonPr
 
   return (
     <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
-      <RotateCcwIcon size={14} className={classes.icon} />
+      <ArrowCounterClockwiseIcon size={14} className={classes.icon} />
       Reset
     </Button>
   );

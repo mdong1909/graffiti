@@ -12,7 +12,15 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Group, Stack, Text } from '@mantine/core';
-import { CheckCircle2, Clock, EditIcon, LoaderIcon, MailIcon, MoreHorizontalIcon, XIcon } from 'lucide-react';
+import {
+  CheckCircleIcon,
+  CircleNotchIcon,
+  ClockIcon,
+  DotsThreeIcon,
+  EnvelopeIcon,
+  PencilSimpleIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { match, P } from 'ts-pattern';
@@ -112,7 +120,11 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                   })
                     .with({ teamEmail: P.not(null) }, () => (
                       <>
-                        <CheckCircle2 className={cn(classes.statusIcon, classes.statusActive)} />
+                        <CheckCircleIcon
+                          size={24}
+                          weight="fill"
+                          className={cn(classes.statusIcon, classes.statusActive)}
+                        />
                         Active
                       </>
                     ))
@@ -124,14 +136,14 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                       },
                       () => (
                         <>
-                          <Clock className={cn(classes.statusIcon, classes.statusExpired)} />
+                          <ClockIcon size={24} className={cn(classes.statusIcon, classes.statusExpired)} />
                           Expired
                         </>
                       ),
                     )
                     .with({ emailVerification: P.not(null) }, () => (
                       <>
-                        <Clock className={cn(classes.statusIcon, classes.statusPending)} />
+                        <ClockIcon size={24} className={cn(classes.statusIcon, classes.statusPending)} />
                         Awaiting email confirmation
                       </>
                     ))
@@ -140,7 +152,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
 
                 <DropdownMenu>
                   <DropdownMenuTrigger>
-                    <MoreHorizontalIcon className={classes.moreIcon} />
+                    <DotsThreeIcon size={24} className={classes.moreIcon} />
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent className={classes.emailMenu} align="start" forceMount>
@@ -153,9 +165,9 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         }}
                       >
                         {isResendingEmailVerification ? (
-                          <LoaderIcon className={cn(pageClasses.icon, classes.spin)} />
+                          <CircleNotchIcon size={24} className={cn(pageClasses.icon, classes.spin)} />
                         ) : (
-                          <MailIcon className={pageClasses.icon} />
+                          <EnvelopeIcon size={24} className={pageClasses.icon} />
                         )}
                         Resend verification
                       </DropdownMenuItem>
@@ -167,7 +179,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         teamEmail={teamEmail}
                         trigger={
                           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                            <EditIcon className={pageClasses.icon} />
+                            <PencilSimpleIcon size={24} className={pageClasses.icon} />
                             Edit
                           </DropdownMenuItem>
                         }
@@ -181,7 +193,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                       teamName={team.name}
                       trigger={
                         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                          <XIcon className={pageClasses.icon} />
+                          <XIcon size={24} className={pageClasses.icon} />
                           Remove
                         </DropdownMenuItem>
                       }

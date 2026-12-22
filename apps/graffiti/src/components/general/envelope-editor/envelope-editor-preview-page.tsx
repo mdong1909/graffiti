@@ -12,7 +12,7 @@ import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Text } from '@mantine/core';
-import { FileTextIcon } from 'lucide-react';
+import { FileTextIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -240,7 +240,7 @@ export const EnvelopeEditorPreviewPage = () => {
               />
             ) : (
               <div className={classes.empty}>
-                <FileTextIcon className={classes.emptyIcon} size={40} />
+                <FileTextIcon className={classes.emptyIcon} size={40} weight="duotone" />
                 <Text mt={4} size="sm">
                   No documents found
                 </Text>

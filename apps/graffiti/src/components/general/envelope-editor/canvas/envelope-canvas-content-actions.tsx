@@ -18,17 +18,17 @@ import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
 import { FormField } from '@graffiti/ui/primitives/form/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Slider } from '@graffiti/ui/primitives/slider';
-import type { LucideIcon } from 'lucide-react';
 import {
-  ALargeSmallIcon,
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  AlignVerticalJustifyCenterIcon,
-  AlignVerticalJustifyEndIcon,
-  AlignVerticalJustifyStartIcon,
-  ImageUpIcon,
-} from 'lucide-react';
+  AlignBottomIcon,
+  AlignCenterVerticalIcon,
+  AlignTopIcon,
+  ImageSquareIcon,
+  TextAaIcon,
+  TextAlignCenterIcon,
+  TextAlignLeftIcon,
+  TextAlignRightIcon,
+} from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import { match } from 'ts-pattern';
 import { DEFAULT_ENABLED_FILL_COLOR } from '~/components/forms/editor/editor-content-shape-form';
 import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
@@ -69,7 +69,7 @@ export const EnvelopeCanvasContentActions = ({ content }: EnvelopeCanvasContentA
     .with({ type: EnvelopeContentType.IMAGE }, () => (
       <EnvelopeCanvasActionButton
         title={content.dataContentId ? 'Replace image' : 'Upload image'}
-        icon={ImageUpIcon}
+        icon={ImageSquareIcon}
         onClick={() => void ContentImageUploadDialog.call({ formId: content.formId })}
       />
     ))
@@ -112,9 +112,9 @@ const TextContentActions = () => {
             title="Text align"
             value={field.value ?? DEFAULT_CONTENT_TEXT_ALIGN}
             options={[
-              { value: 'left', icon: AlignLeftIcon, label: 'Left' },
-              { value: 'center', icon: AlignCenterIcon, label: 'Center' },
-              { value: 'right', icon: AlignRightIcon, label: 'Right' },
+              { value: 'left', icon: TextAlignLeftIcon, label: 'Left' },
+              { value: 'center', icon: TextAlignCenterIcon, label: 'Center' },
+              { value: 'right', icon: TextAlignRightIcon, label: 'Right' },
             ]}
             onChange={field.onChange}
           />
@@ -129,9 +129,9 @@ const TextContentActions = () => {
             title="Vertical align"
             value={field.value ?? DEFAULT_CONTENT_VERTICAL_ALIGN}
             options={[
-              { value: 'top', icon: AlignVerticalJustifyStartIcon, label: 'Top' },
-              { value: 'middle', icon: AlignVerticalJustifyCenterIcon, label: 'Middle' },
-              { value: 'bottom', icon: AlignVerticalJustifyEndIcon, label: 'Bottom' },
+              { value: 'top', icon: AlignTopIcon, label: 'Top' },
+              { value: 'middle', icon: AlignCenterVerticalIcon, label: 'Middle' },
+              { value: 'bottom', icon: AlignBottomIcon, label: 'Bottom' },
             ]}
             onChange={field.onChange}
           />
@@ -265,7 +265,7 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" title="Font size" className={classes.actionButton}>
-          <ALargeSmallIcon size={14} />
+          <TextAaIcon size={14} />
         </button>
       </PopoverTrigger>
 
@@ -290,7 +290,7 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
 type ChoiceActionProps<T extends string> = {
   title: string;
   value: T;
-  options: Array<{ value: T; icon: LucideIcon; label: string }>;
+  options: Array<{ value: T; icon: Icon; label: string }>;
   onChange: (value: T) => void;
 };
 

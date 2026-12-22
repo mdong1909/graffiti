@@ -12,8 +12,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Group } from '@mantine/core';
-import { CheckIcon, ChevronDownIcon } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react/dist/lucide-react';
+import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
@@ -26,7 +26,7 @@ export type FilterPillOption = {
 };
 
 type FilterPillCommonProps = {
-  icon: LucideIcon;
+  icon: Icon;
   label: ReactNode;
   options: Array<FilterPillOption>;
   enableSearch?: boolean;
@@ -138,7 +138,7 @@ export const FilterPill = (props: FilterPillProps) => {
             </>
           )}
 
-          <ChevronDownIcon size={16} className={classes.chevron} />
+          <CaretDownIcon size={16} className={classes.chevron} />
         </Button>
       </PopoverTrigger>
 

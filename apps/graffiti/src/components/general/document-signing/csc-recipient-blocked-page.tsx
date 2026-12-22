@@ -1,7 +1,7 @@
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { AlertTriangleIcon } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { match } from 'ts-pattern';
 
 import classes from './signing-status.module.css';
@@ -28,7 +28,7 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
 
   return (
     <div className={classes.page}>
-      <AlertTriangleIcon className={cn(classes.iconLarge, classes.danger)} />
+      <WarningIcon size={24} weight="fill" className={cn(classes.iconLarge, classes.danger)} />
 
       <h2 className={cn(classes.title, classes.mt6)}>{title}</h2>
 

@@ -2,7 +2,7 @@ import { toSafeHref } from '@graffiti/lib/utils/is-http-url';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Box, Group, Stack, Text } from '@mantine/core';
-import { ExternalLink, PaperclipIcon } from 'lucide-react';
+import { ArrowSquareOutIcon, PaperclipIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 
 import { fetchAttachmentsByToken } from '~/client/signing/sign-routes';
@@ -32,7 +32,7 @@ export const DocumentSigningAttachmentsPopover = ({
         {trigger ?? (
           <Button variant="outline">
             <Group gap="xs" wrap="nowrap">
-              <PaperclipIcon className={classes.icon} />
+              <PaperclipIcon size={24} className={classes.icon} />
               <span>Attachments ({attachments.length})</span>
             </Group>
           </Button>
@@ -62,13 +62,13 @@ export const DocumentSigningAttachmentsPopover = ({
               >
                 <Group gap={10} flex={1} wrap="nowrap" miw={0}>
                   <Box className={classes.attachmentIcon}>
-                    <PaperclipIcon className={classes.icon} />
+                    <PaperclipIcon size={24} className={classes.icon} />
                   </Box>
 
                   <span className={classes.attachmentLabel}>{attachment.label}</span>
                 </Group>
 
-                <ExternalLink className={classes.attachmentOpen} />
+                <ArrowSquareOutIcon size={24} className={classes.attachmentOpen} />
               </a>
             ))}
           </Stack>

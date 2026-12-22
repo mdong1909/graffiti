@@ -23,15 +23,15 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Text } from '@mantine/core';
-import { useRouter } from '@void/react';
 import {
-  AlertTriangleIcon,
+  CursorIcon,
   FileTextIcon,
-  LayoutGridIcon,
-  MousePointerIcon,
-  PencilIcon,
-  SparklesIcon,
-} from 'lucide-react';
+  PencilSimpleIcon,
+  SparkleIcon,
+  SquaresFourIcon,
+  WarningIcon,
+} from '@phosphor-icons/react';
+import { useRouter } from '@void/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isDeepEqual } from 'remeda';
 import { match } from 'ts-pattern';
@@ -335,7 +335,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               onClick={(e) => e.stopPropagation()}
                               data-testid={`envelope-item-edit-button-${item.id}`}
                             >
-                              <PencilIcon size={14} />
+                              <PencilSimpleIcon size={14} />
                             </span>
                           }
                         />
@@ -365,7 +365,7 @@ export const EnvelopeEditorFieldsPage = () => {
               {overlappingFieldPairs.length > 0 && (
                 <Alert variant="warning" className={classes.overlapping}>
                   <div className={classes.alertStart}>
-                    <AlertTriangleIcon className={classes.alertIcon} size={20} />
+                    <WarningIcon className={classes.alertIcon} size={20} />
 
                     <div className={classes.alertText}>
                       <AlertTitle>Overlapping fields detected</AlertTitle>
@@ -387,7 +387,7 @@ export const EnvelopeEditorFieldsPage = () => {
                 />
               ) : (
                 <div className={classes.empty}>
-                  <FileTextIcon className={classes.emptyIcon} size={40} />
+                  <FileTextIcon className={classes.emptyIcon} size={40} weight="duotone" />
                   <Text mt={4} size="sm">
                     No documents found
                   </Text>
@@ -409,12 +409,12 @@ export const EnvelopeEditorFieldsPage = () => {
                 {allowContents && (
                   <TabsList className={classes.tabsList}>
                     <TabsTrigger className={classes.tab} value="fields">
-                      <MousePointerIcon className={classes.tabIcon} size={14} />
+                      <CursorIcon className={classes.tabIcon} size={14} />
                       Fields
                     </TabsTrigger>
 
                     <TabsTrigger className={classes.tab} value="contents">
-                      <LayoutGridIcon className={classes.tabIcon} size={14} />
+                      <SquaresFourIcon className={classes.tabIcon} size={14} />
                       Contents
                     </TabsTrigger>
                   </TabsList>
@@ -472,7 +472,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               : undefined
                           }
                         >
-                          <SparklesIcon className={classes.detectIcon} size={16} />
+                          <SparkleIcon className={classes.detectIcon} size={16} />
                           Detect with AI
                         </Button>
 

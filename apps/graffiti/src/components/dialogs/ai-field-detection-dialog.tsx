@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Label } from '@graffiti/ui/primitives/label';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Box, Stack, Text } from '@mantine/core';
-import { CheckIcon, FormInputIcon, ShieldCheckIcon } from 'lucide-react';
+import { CheckIcon, ShieldCheckIcon, TextboxIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -242,7 +242,7 @@ export const AiFieldDetectionDialog = ({
             <div className={classes.results}>
               {detectedFields.length === 0 ? (
                 <div className={classes.processing}>
-                  <FormInputIcon className={classes.emptyIcon} />
+                  <TextboxIcon size={24} weight="duotone" className={classes.emptyIcon} />
                   <Text c="dimmed" size="sm" ta="center" mt="md">
                     No fields were detected in your document.
                   </Text>

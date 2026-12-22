@@ -1,8 +1,14 @@
 import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { SignatureIcon } from '@graffiti/ui/icons/signature';
 import { cn } from '@graffiti/ui/lib/utils';
-import { CheckCircle2, Clock, File, TimerOff, XCircle } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react/dist/lucide-react';
+import {
+  CheckCircleIcon,
+  ClockIcon,
+  FileIcon,
+  HourglassSimpleLowIcon,
+  SignatureIcon,
+  XCircleIcon,
+} from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import type { HTMLAttributes } from 'react';
 
 import classes from './document-status.module.css';
@@ -10,39 +16,39 @@ import classes from './document-status.module.css';
 type FriendlyStatus = {
   label: string;
   labelExtended: string;
-  icon?: LucideIcon;
+  icon?: Icon;
 };
 
 export const FRIENDLY_STATUS_MAP: Record<ExtendedDocumentStatus, FriendlyStatus> = {
   PENDING: {
     label: 'Pending',
     labelExtended: 'Document pending',
-    icon: Clock,
+    icon: ClockIcon,
   },
   COMPLETED: {
     label: 'Completed',
     labelExtended: 'Document completed',
-    icon: CheckCircle2,
+    icon: CheckCircleIcon,
   },
   DRAFT: {
     label: 'Draft',
     labelExtended: 'Document draft',
-    icon: File,
+    icon: FileIcon,
   },
   REJECTED: {
     label: 'Rejected',
     labelExtended: 'Document rejected',
-    icon: XCircle,
+    icon: XCircleIcon,
   },
   CANCELLED: {
     label: 'Cancelled',
     labelExtended: 'Document cancelled',
-    icon: XCircle,
+    icon: XCircleIcon,
   },
   EXPIRED: {
     label: 'Expired',
     labelExtended: 'Document expired',
-    icon: TimerOff,
+    icon: HourglassSimpleLowIcon,
   },
   INBOX: {
     label: 'Inbox',

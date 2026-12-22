@@ -4,8 +4,14 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import {
+  CheckCircleIcon,
+  DownloadSimpleIcon,
+  EyeIcon,
+  HourglassSimpleLowIcon,
+  PencilSimpleIcon,
+} from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { CheckCircle, Download, Edit, EyeIcon, Pencil, TimerOffIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
 import type { TDocumentRow } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
@@ -61,14 +67,14 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     .with(isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true }, () => (
       <Button className={classes.actionButton} asChild>
         <Link href={toHref(formatPath)}>
-          <Edit size={16} className={classes.buttonIcon} />
+          <PencilSimpleIcon size={16} className={classes.buttonIcon} />
           Edit
         </Link>
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
       <Button className={classes.actionButton} disabled={true}>
-        <TimerOffIcon size={16} className={classes.buttonIcon} />
+        <HourglassSimpleLowIcon size={16} className={classes.buttonIcon} />
         Expired
       </Button>
     ))
@@ -78,13 +84,13 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
           {match(role)
             .with(RecipientRole.SIGNER, () => (
               <>
-                <Pencil size={16} className={classes.buttonIcon} />
+                <PencilSimpleIcon size={16} className={classes.buttonIcon} />
                 Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
-                <CheckCircle size={16} className={classes.buttonIcon} />
+                <CheckCircleIcon size={16} className={classes.buttonIcon} />
                 Approve
               </>
             ))
@@ -110,7 +116,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         token={recipient?.token}
         trigger={
           <Button className={classes.actionButton}>
-            <Download size={16} className={classes.buttonIcon} />
+            <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
             Download
           </Button>
         }

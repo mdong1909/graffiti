@@ -11,7 +11,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { Loader, Text } from '@mantine/core';
-import { FileWarningIcon, GripVerticalIcon, PencilIcon, XIcon } from 'lucide-react';
+import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
@@ -357,7 +357,7 @@ export const EnvelopeEditorUploadPage = () => {
                                   data-testid={`envelope-item-drag-handle-${localFile.id}`}
                                   className={classes.dragHandle}
                                 >
-                                  <GripVerticalIcon className={classes.dragIcon} size={20} />
+                                  <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
                                 </div>
                               )}
 
@@ -404,7 +404,7 @@ export const EnvelopeEditorUploadPage = () => {
 
                               {localFile.isError && (
                                 <div className={classes.statusIcon}>
-                                  <FileWarningIcon className={classes.errorIcon} size={16} />
+                                  <FileXIcon className={classes.errorIcon} size={16} />
                                 </div>
                               )}
 
@@ -424,7 +424,7 @@ export const EnvelopeEditorUploadPage = () => {
                                     {localFile.isReplacing ? (
                                       <Loader size={16} color="gray" />
                                     ) : (
-                                      <PencilIcon size={16} />
+                                      <PencilSimpleIcon size={16} />
                                     )}
                                   </Button>
                                 )}

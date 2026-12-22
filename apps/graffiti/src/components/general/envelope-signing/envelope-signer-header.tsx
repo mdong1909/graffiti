@@ -9,8 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { CloudArrowDownIcon, ProhibitIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { BanIcon, DownloadCloudIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
@@ -103,7 +103,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <DownloadCloudIcon className={classes.menuIcon} />
+                <CloudArrowDownIcon size={24} className={classes.menuIcon} />
                 Download PDF
               </div>
             </DropdownMenuItem>
@@ -114,7 +114,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <BanIcon className={classes.menuIcon} />
+                <ProhibitIcon size={24} className={classes.menuIcon} />
                 Reject
               </div>
             </DropdownMenuItem>

@@ -4,8 +4,8 @@ import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/enve
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { SigningCard3D } from '@graffiti/ui/components/signing-card';
 import { cn } from '@graffiti/ui/lib/utils';
+import { ClockIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { Clock8 } from 'lucide-react';
 
 import { CscRecipientBlockedPage } from '~/components/general/document-signing/csc-recipient-blocked-page';
 import { CscRecipientSigningInProgressPage } from '~/components/general/document-signing/csc-recipient-signing-in-progress-page';
@@ -71,7 +71,7 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
 
         <div className={classes.cancelled}>
           <div className={classes.cancelledStatus}>
-            <Clock8 className={classes.cancelledIcon} />
+            <ClockIcon size={24} weight="duotone" className={classes.cancelledIcon} />
             <span>Document Cancelled</span>
           </div>
 

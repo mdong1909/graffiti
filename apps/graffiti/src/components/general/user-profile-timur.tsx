@@ -1,10 +1,9 @@
 import timurImage from '@graffiti/assets/images/timur.png';
 import { getAppUrl } from '@graffiti/lib/constants/app';
-import { VerifiedIcon } from '@graffiti/ui/icons/verified';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Avatar, Box, Group, Stack, Text, Title } from '@mantine/core';
-import { File } from 'lucide-react';
+import { FileIcon, SealCheckIcon } from '@phosphor-icons/react';
 
 import classes from './user-profile-timur.module.css';
 
@@ -28,7 +27,7 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
             Timur Ercan
           </Title>
 
-          <VerifiedIcon className={classes.verified} />
+          <SealCheckIcon size={24} className={classes.verified} />
         </Group>
 
         <Text mt="md" size="sm" c="dimmed" ta="center" className={classes.bio}>
@@ -48,7 +47,7 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
           .map((_, index) => (
             <div key={index} className={classes.row}>
               <Group gap="xs" wrap="nowrap">
-                <File size={32} strokeWidth={1.5} className={classes.fileIcon} />
+                <FileIcon size={32} className={classes.fileIcon} />
 
                 <Stack gap="xs">
                   <div className={cn(classes.line, classes.lineLong)} />

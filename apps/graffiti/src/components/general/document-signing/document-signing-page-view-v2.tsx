@@ -5,16 +5,15 @@ import { getRemainingFields } from '@graffiti/lib/utils/signing-items';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
-import { Link } from '@void/react';
-import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
-  BanIcon,
-  DownloadCloudIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
+  CloudArrowDownIcon,
   PaperclipIcon,
-} from 'lucide-react';
+  ProhibitIcon,
+  SidebarSimpleIcon,
+} from '@phosphor-icons/react';
+import { Link } from '@void/react';
+import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -96,7 +95,7 @@ export const DocumentSigningPageViewV2 = () => {
                 aria-label="Expand sidebar"
                 onClick={() => setIsSidebarCollapsed(false)}
               >
-                <PanelLeftOpenIcon className={classes.icon} />
+                <SidebarSimpleIcon size={24} className={classes.icon} />
               </Button>
             </div>
           )}
@@ -124,7 +123,7 @@ export const DocumentSigningPageViewV2 = () => {
                     aria-label="Collapse sidebar"
                     onClick={() => setIsSidebarCollapsed(true)}
                   >
-                    <PanelLeftCloseIcon className={classes.icon} />
+                    <SidebarSimpleIcon size={24} className={classes.icon} />
                   </Button>
                 </div>
               </h3>
@@ -156,7 +155,7 @@ export const DocumentSigningPageViewV2 = () => {
                 token={recipient.token}
                 trigger={
                   <Button variant="ghost" size="sm" className={classes.actionButton}>
-                    <PaperclipIcon className={classes.actionIcon} />
+                    <PaperclipIcon size={24} className={classes.actionIcon} />
                     Attachments
                   </Button>
                 }
@@ -169,7 +168,7 @@ export const DocumentSigningPageViewV2 = () => {
                 token={recipient.token}
                 trigger={
                   <Button variant="ghost" size="sm" className={classes.actionButton}>
-                    <DownloadCloudIcon className={classes.actionIcon} />
+                    <CloudArrowDownIcon size={24} className={classes.actionIcon} />
                     Download PDF
                   </Button>
                 }
@@ -178,7 +177,7 @@ export const DocumentSigningPageViewV2 = () => {
               <EnvelopeSignerRejectDialog
                 trigger={
                   <Button variant="ghost" size="sm" className={cn(classes.actionButton, classes.rejectButton)}>
-                    <BanIcon className={classes.actionIcon} />
+                    <ProhibitIcon size={24} className={classes.actionIcon} />
                     Reject Document
                   </Button>
                 }
@@ -190,7 +189,7 @@ export const DocumentSigningPageViewV2 = () => {
               <div className={classes.section}>
                 <Button asChild variant="ghost" className={classes.actionButton}>
                   <Link href="/">
-                    <ArrowLeftIcon className={classes.actionIcon} />
+                    <ArrowLeftIcon size={24} className={classes.actionIcon} />
                     Return
                   </Link>
                 </Button>

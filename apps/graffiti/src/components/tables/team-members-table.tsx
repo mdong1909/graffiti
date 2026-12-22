@@ -15,7 +15,7 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Group, Skeleton, Stack, Text } from '@mantine/core';
-import { EditIcon, MoreHorizontal, Trash2Icon } from 'lucide-react';
+import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useListView, useRequest, useView, useViews } from 'react-fate';
 import { useSearchParams } from '../../../src/client/use-search-params';
@@ -123,7 +123,7 @@ const TeamMembersTableContent = () => {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger>
-            <MoreHorizontal size={20} className={classes.dimmedIcon} />
+            <DotsThreeIcon size={20} className={classes.dimmedIcon} />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent className={classes.menu} align="start" forceMount>
@@ -144,7 +144,7 @@ const TeamMembersTableContent = () => {
                   onSelect={(e) => e.preventDefault()}
                   title="Update team member role"
                 >
-                  <EditIcon size={16} className={classes.itemIcon} />
+                  <PencilSimpleIcon size={16} className={classes.itemIcon} />
                   Update role
                 </DropdownMenuItem>
               }
@@ -159,7 +159,7 @@ const TeamMembersTableContent = () => {
               disableReason={getDeleteDisableReason(row.original)}
               trigger={
                 <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
-                  <Trash2Icon size={16} className={classes.itemIcon} />
+                  <TrashIcon size={16} className={classes.itemIcon} />
                   Remove
                 </DropdownMenuItem>
               }

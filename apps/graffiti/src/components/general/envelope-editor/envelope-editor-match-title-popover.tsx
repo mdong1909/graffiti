@@ -2,7 +2,7 @@ import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/en
 import { Button } from '@graffiti/ui/primitives/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
 import { Group, Text } from '@mantine/core';
-import { ArrowRightIcon } from 'lucide-react';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import classes from './envelope-editor-match-title-popover.module.css';
@@ -104,7 +104,7 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
 
           <div className={classes.fileNames}>
             <span className={classes.currentName}>{`${prompt.currentTitle}.pdf`}</span>
-            <ArrowRightIcon className={classes.arrow} size={12} />
+            <ArrowRightIcon className={classes.arrow} size={12} weight="bold" />
             <span className={classes.newName}>{`${prompt.newTitle}.pdf`}</span>
           </div>
 

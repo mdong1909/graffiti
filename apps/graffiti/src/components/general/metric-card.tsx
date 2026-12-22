@@ -1,11 +1,11 @@
 import { cn } from '@graffiti/ui/lib/utils';
 import { Group } from '@mantine/core';
-import type { LucideIcon } from 'lucide-react/dist/lucide-react';
+import type { Icon } from '@phosphor-icons/react';
 
 import classes from './metric-card.module.css';
 
 export type CardMetricProps = {
-  icon?: LucideIcon;
+  icon?: Icon;
   title: string;
   value?: string | number;
   className?: string;

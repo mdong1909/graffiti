@@ -3,24 +3,24 @@ import type { Field, Recipient } from '@graffiti/db/types';
 import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import {
-  CalendarDaysIcon,
+  AddressBookIcon,
+  CalendarDotsIcon,
+  CaretDownIcon,
   CheckSquareIcon,
-  ChevronDownIcon,
-  ContactIcon,
   DiscIcon,
-  EyeOffIcon,
+  EnvelopeIcon,
+  EyeSlashIcon,
   HashIcon,
   LockIcon,
-  MailIcon,
-  TypeIcon,
+  SignatureIcon,
+  TextTIcon,
   UserIcon,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 import type { ElementType } from 'react';
 
 import { isTemplateRecipientEmailPlaceholder } from '../../../lib/constants/template';
 import { extractInitials } from '../../../lib/utils/recipient-formatter';
-import { SignatureIcon } from '../../icons/signature';
 import { Avatar, AvatarFallback } from '../../primitives/avatar';
 import { FRIENDLY_FIELD_TYPE } from '../../primitives/document-flow/types';
 import { PopoverHover } from '../../primitives/popover';
@@ -41,15 +41,15 @@ interface EnvelopeRecipientFieldTooltipProps {
 const FIELD_TYPE_ICONS: Record<FieldType, ElementType> = {
   [FieldType.SIGNATURE]: SignatureIcon,
   [FieldType.FREE_SIGNATURE]: SignatureIcon,
-  [FieldType.INITIALS]: ContactIcon,
-  [FieldType.TEXT]: TypeIcon,
-  [FieldType.DATE]: CalendarDaysIcon,
-  [FieldType.EMAIL]: MailIcon,
+  [FieldType.INITIALS]: AddressBookIcon,
+  [FieldType.TEXT]: TextTIcon,
+  [FieldType.DATE]: CalendarDotsIcon,
+  [FieldType.EMAIL]: EnvelopeIcon,
   [FieldType.NAME]: UserIcon,
   [FieldType.NUMBER]: HashIcon,
   [FieldType.RADIO]: DiscIcon,
   [FieldType.CHECKBOX]: CheckSquareIcon,
-  [FieldType.DROPDOWN]: ChevronDownIcon,
+  [FieldType.DROPDOWN]: CaretDownIcon,
 };
 
 /**
@@ -165,7 +165,7 @@ export function EnvelopeRecipientFieldTooltip({
             <div className={classes.status}>
               {field?.fieldMeta?.readOnly ? (
                 <>
-                  <LockIcon size={12} className={classes.dimmed} />
+                  <LockIcon size={12} weight="bold" className={classes.dimmed} />
                   <span className={classes.dimmed}>Read Only</span>
                 </>
               ) : field.recipient.signingStatus === SigningStatus.SIGNED ? (
@@ -197,7 +197,7 @@ export function EnvelopeRecipientFieldTooltip({
           </div>
 
           <button type="button" className={classes.hideButton} onClick={() => setHideField(true)} title="Hide field">
-            <EyeOffIcon size={14} />
+            <EyeSlashIcon size={14} />
           </button>
         </div>
       </PopoverHover>

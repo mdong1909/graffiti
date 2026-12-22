@@ -2,7 +2,7 @@ import { TeamType } from '@graffiti/db/enums';
 import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { STATS_COUNT_CAP } from '@graffiti/lib/constants/document';
 import { VisuallyHidden } from '@mantine/core';
-import { ListFilterIcon } from 'lucide-react';
+import { FunnelSimpleIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 
 import type { TDocumentStats } from '~/client/envelope/records';
@@ -62,7 +62,7 @@ export const DocumentsTableStatusFilter = ({
   return (
     <>
       <FilterPill
-        icon={ListFilterIcon}
+        icon={FunnelSimpleIcon}
         label="Status"
         value={selectedStatus}
         onChange={onChange}

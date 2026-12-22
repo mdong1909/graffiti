@@ -8,8 +8,8 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Box, Group, Skeleton } from '@mantine/core';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo, useTransition } from 'react';
 import { match } from 'ts-pattern';
@@ -208,7 +208,7 @@ export const DocumentsTable = ({
 
       {isPending && (
         <div className={classes.loadingOverlay}>
-          <Loader size={32} className={classes.spinner} />
+          <CircleNotchIcon size={32} className={classes.spinner} />
         </div>
       )}
     </Box>

@@ -4,8 +4,8 @@ import { getEnvelopeItemPermissions, removePdfExtension } from '@graffiti/lib/ut
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { ArrowsClockwiseIcon, GearIcon, PaperPlaneTiltIcon, WarningIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { AlertTriangleIcon, RefreshCwIcon, SendIcon, SettingsIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -141,7 +141,7 @@ export default function EnvelopeEditorHeader() {
             {autosaveError && (
               <>
                 <Badge variant="destructive" className={classes.badge}>
-                  <AlertTriangleIcon className={classes.icon} size={16} />
+                  <WarningIcon className={classes.icon} size={16} />
                   Sync failed, changes not saved
                 </Badge>
 
@@ -153,7 +153,7 @@ export default function EnvelopeEditorHeader() {
                   }}
                 >
                   <Badge variant="destructive" className={classes.badge}>
-                    <RefreshCwIcon className={classes.icon} size={16} />
+                    <ArrowsClockwiseIcon className={classes.icon} size={16} />
                     Reload
                   </Badge>
                 </button>
@@ -169,7 +169,7 @@ export default function EnvelopeEditorHeader() {
             <EnvelopeEditorSettingsDialog
               trigger={
                 <Button variant="outline" size="sm">
-                  <SettingsIcon size={16} />
+                  <GearIcon size={16} />
                 </Button>
               }
             />
@@ -182,7 +182,7 @@ export default function EnvelopeEditorHeader() {
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
                     <Button size="sm">
-                      <SendIcon className={classes.icon} size={16} />
+                      <PaperPlaneTiltIcon className={classes.icon} size={16} />
                       Send Document
                     </Button>
                   }
@@ -192,7 +192,7 @@ export default function EnvelopeEditorHeader() {
                   envelope={envelope}
                   trigger={
                     <Button size="sm">
-                      <SendIcon className={classes.icon} size={16} />
+                      <PaperPlaneTiltIcon className={classes.icon} size={16} />
                       Resend Document
                     </Button>
                   }

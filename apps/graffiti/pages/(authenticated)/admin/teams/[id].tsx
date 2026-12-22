@@ -27,8 +27,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Group, Stack, Text } from '@mantine/core';
+import { CopyIcon, InfoIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { CopyIcon, InfoIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -599,7 +599,7 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                 Inherited subscription claim
                 <Tooltip>
                   <TooltipTrigger type="button">
-                    <InfoIcon className={classes.labelIcon} />
+                    <InfoIcon size={24} className={classes.labelIcon} />
                   </TooltipTrigger>
 
                   <TooltipContent className={classes.claimTooltip}>

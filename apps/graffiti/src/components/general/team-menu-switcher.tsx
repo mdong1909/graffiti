@@ -12,8 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { CaretUpDownIcon, GearIcon, PlusIcon, SlidersHorizontalIcon, UsersIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronsUpDown, Plus, Settings2Icon, SettingsIcon, UsersIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { auth } from 'void/client';
 
@@ -67,7 +67,7 @@ export const TeamMenuSwitcher = () => {
             avatarFallback={dropdownMenuAvatarText.avatarFallback}
             primaryText={dropdownMenuAvatarText.primaryText}
             secondaryText={dropdownMenuAvatarText.secondaryText}
-            rightSideComponent={<ChevronsUpDown size={16} className={classes.triggerChevron} />}
+            rightSideComponent={<CaretUpDownIcon size={16} className={classes.triggerChevron} />}
             textSectionClassName={classes.triggerText}
           />
         </Button>
@@ -96,7 +96,7 @@ export const TeamMenuSwitcher = () => {
                   {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
                     <div className={classes.settingsLinkWrapper}>
                       <Link href={`/t/${team.url}/settings/general`} className={classes.settingsLink}>
-                        <Settings2Icon size={14} />
+                        <SlidersHorizontalIcon size={14} />
                       </Link>
                     </div>
                   )}
@@ -105,7 +105,7 @@ export const TeamMenuSwitcher = () => {
 
               <Button variant="ghost" className={classes.createButton} asChild>
                 <Link href="/settings/teams?action=add-team">
-                  <Plus size={16} className={classes.createIcon} />
+                  <PlusIcon size={16} className={classes.createIcon} />
                   Create Team
                 </Link>
               </Button>
@@ -115,7 +115,7 @@ export const TeamMenuSwitcher = () => {
           <div className={classes.sideColumn}>
             <div className={classes.columnHeader}>
               <h3 className={classes.columnTitle}>
-                <SettingsIcon size={14} className={classes.columnIcon} />
+                <GearIcon size={14} className={classes.columnIcon} />
                 Settings
               </h3>
             </div>

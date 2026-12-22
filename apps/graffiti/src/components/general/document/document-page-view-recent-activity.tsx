@@ -1,7 +1,7 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { AlertTriangle, CheckCheckIcon, CheckIcon, Loader, MailOpen } from 'lucide-react';
+import { CheckIcon, ChecksIcon, CircleNotchIcon, EnvelopeOpenIcon, WarningIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
@@ -111,7 +111,7 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
 
       {isLoading && (
         <div className={classes.state}>
-          <Loader size={24} className={classes.spinner} />
+          <CircleNotchIcon size={24} className={classes.spinner} />
         </div>
       )}
 
@@ -199,22 +199,22 @@ const RecentActivityPage = ({
             {match(auditLog.type)
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => (
                 <div className={classes.iconRing}>
-                  <CheckCheckIcon size={12} aria-hidden="true" />
+                  <ChecksIcon size={12} weight="bold" aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => (
                 <div className={classes.iconRing}>
-                  <CheckIcon size={12} aria-hidden="true" />
+                  <CheckIcon size={12} weight="bold" aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => (
                 <div className={classes.iconRing}>
-                  <AlertTriangle size={12} aria-hidden="true" />
+                  <WarningIcon size={12} weight="bold" aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => (
                 <div className={classes.iconRing}>
-                  <MailOpen size={12} aria-hidden="true" />
+                  <EnvelopeOpenIcon size={12} weight="bold" aria-hidden="true" />
                 </div>
               ))
               .otherwise(() => (

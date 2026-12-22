@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Stack } from '@mantine/core';
-import { Loader2Icon } from 'lucide-react';
+import { CircleNotchIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -121,7 +121,7 @@ export const DocumentSigningAuthPassword = ({
   if (user && isAuthMethodsPending) {
     return (
       <div className={classes.loaderPadded}>
-        <Loader2Icon className={classes.spinner} />
+        <CircleNotchIcon size={24} className={classes.spinner} />
       </div>
     );
   }

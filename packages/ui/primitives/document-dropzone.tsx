@@ -2,8 +2,8 @@ import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { Text } from '@mantine/core';
+import { PlusIcon, WarningIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Plus } from 'lucide-react';
 import type { FileRejection } from 'react-dropzone';
 import { useDropzone } from 'react-dropzone';
 
@@ -90,9 +90,9 @@ export const DocumentDropzone = ({
               variants={disabled ? DocumentDropzoneDisabledCardCenterVariants : DocumentDropzoneCardCenterVariants}
             >
               {disabled ? (
-                <AlertTriangle strokeWidth="2px" size={48} className={classes.mark} />
+                <WarningIcon size={48} weight="duotone" className={classes.mark} />
               ) : (
-                <Plus strokeWidth="2px" size={48} className={classes.mark} />
+                <PlusIcon size={48} weight="duotone" className={classes.mark} />
               )}
             </motion.div>
 

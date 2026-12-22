@@ -8,8 +8,8 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { Box } from '@mantine/core';
+import { CircleNotchIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { EditIcon, LoaderIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useMemo } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -104,7 +104,7 @@ export const AdminDashboardUsersTable = () => {
 
         {filters !== shownFilters && (
           <div className={classes.loadingOverlay}>
-            <LoaderIcon size={32} className={classes.spinner} />
+            <CircleNotchIcon size={32} className={classes.spinner} />
           </div>
         )}
       </Box>
@@ -168,7 +168,7 @@ const AdminUsersResults = ({
           return (
             <Button className={classes.editButton} asChild>
               <Link href={`/admin/users/${row.original.id}`}>
-                <EditIcon size={16} className={classes.buttonIcon} />
+                <PencilSimpleIcon size={16} className={classes.buttonIcon} />
                 Edit
               </Link>
             </Button>

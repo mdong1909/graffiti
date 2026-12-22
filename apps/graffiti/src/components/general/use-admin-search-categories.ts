@@ -3,9 +3,8 @@ import type { TAdminSearchResponse, TAdminSearchResultType } from '@graffiti/lib
 import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from '@graffiti/lib/types/admin/admin-search';
 import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-
-import type { LucideIcon } from 'lucide-react';
-import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 
@@ -21,7 +20,7 @@ const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, string> = {
   recipient: 'Recipients',
 };
 
-const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, LucideIcon> = {
+const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, Icon> = {
   document: FileTextIcon,
   user: UserIcon,
   team: UsersIcon,

@@ -3,7 +3,7 @@ import { LocalTime } from '@graffiti/ui/components/common/local-time';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@graffiti/ui/primitives/table';
 import { Box } from '@mantine/core';
-import { ChevronDownIcon } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { Fragment, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -86,7 +86,7 @@ export const AdminDocumentRecipientsTable = ({
                     )}
                   </TableCell>
                   <TableCell>
-                    <ChevronDownIcon size={16} className={classes.expandIcon} data-expanded={isExpanded || undefined} />
+                    <CaretDownIcon size={16} className={classes.expandIcon} data-expanded={isExpanded || undefined} />
                   </TableCell>
                 </TableRow>
 

@@ -6,8 +6,8 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Box } from '@mantine/core';
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon, CircleNotchIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronDownIcon, ChevronsUpDown, ChevronUpIcon, Loader } from 'lucide-react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 import classes from './tables.module.css';
@@ -53,12 +53,12 @@ export const AdminTeamOverviewTable = ({
             Name
             {sortBy === 'name' ? (
               sortOrder === 'asc' ? (
-                <ChevronUpIcon size={16} className={classes.sortIcon} />
+                <CaretUpIcon size={16} className={classes.sortIcon} />
               ) : (
-                <ChevronDownIcon size={16} className={classes.sortIcon} />
+                <CaretDownIcon size={16} className={classes.sortIcon} />
               )
             ) : (
-              <ChevronsUpDown size={16} className={classes.sortIcon} />
+              <CaretUpDownIcon size={16} className={classes.sortIcon} />
             )}
           </div>
         ),
@@ -80,12 +80,12 @@ export const AdminTeamOverviewTable = ({
             <span className={classes.nowrap}>Document Volume</span>
             {sortBy === 'signingVolume' ? (
               sortOrder === 'asc' ? (
-                <ChevronUpIcon size={16} className={classes.sortIcon} />
+                <CaretUpIcon size={16} className={classes.sortIcon} />
               ) : (
-                <ChevronDownIcon size={16} className={classes.sortIcon} />
+                <CaretDownIcon size={16} className={classes.sortIcon} />
               )
             ) : (
-              <ChevronsUpDown size={16} className={classes.sortIcon} />
+              <CaretUpDownIcon size={16} className={classes.sortIcon} />
             )}
           </div>
         ),
@@ -108,12 +108,12 @@ export const AdminTeamOverviewTable = ({
               <span className={classes.nowrap}>Created</span>
               {sortBy === 'createdAt' ? (
                 sortOrder === 'asc' ? (
-                  <ChevronUpIcon size={16} className={classes.sortIcon} />
+                  <CaretUpIcon size={16} className={classes.sortIcon} />
                 ) : (
-                  <ChevronDownIcon size={16} className={classes.sortIcon} />
+                  <CaretDownIcon size={16} className={classes.sortIcon} />
                 )
               ) : (
-                <ChevronsUpDown size={16} className={classes.sortIcon} />
+                <CaretUpDownIcon size={16} className={classes.sortIcon} />
               )}
             </div>
           );
@@ -180,7 +180,7 @@ export const AdminTeamOverviewTable = ({
 
       {isPending && (
         <div className={classes.loadingOverlay}>
-          <Loader size={32} className={classes.spinner} />
+          <CircleNotchIcon size={32} className={classes.spinner} />
         </div>
       )}
     </Box>

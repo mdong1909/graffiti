@@ -1,6 +1,5 @@
 import { cn } from '@graffiti/ui/lib/utils';
-
-import { SearchIcon } from 'lucide-react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 
 import classes from './animated-document-scanner.module.css';
@@ -35,7 +34,7 @@ export const AnimatedDocumentScanner = ({ className, interval = 2500 }: Animated
           transform: `translate(calc(-50% + ${magPosition.x}px), calc(-50% + ${magPosition.y}px))`,
         }}
       >
-        <SearchIcon size={32} />
+        <MagnifyingGlassIcon size={32} />
       </div>
 
       <div className={classes.book}>

@@ -74,7 +74,9 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Mobile-first: write the base rule for small screens and add `@media (min-width: …)` for larger ones. Dark mode is `[data-mantine-color-scheme='dark']` or `light-dark()`
 - Put on/off states in `data-*` attributes styled by the module, not in conditional class names
 - Use `<Form>` `<FormItem>` elements, with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
-- Use Lucide icons with longhand names (HomeIcon vs Home)
+- Icons come from Phosphor (`@phosphor-icons/react`), imported by their `…Icon` names (`HouseIcon`, not `House`), following gravity's rules:
+  - Sizes: 16px in rows and buttons, 14px in menus and small buttons, 18px for icon-only buttons
+  - Weights: regular by default; `bold` at 12px; `fill` for a state that's on (a picked choice, a toggle that's on, a status glyph in its colour); `duotone` only for large empty or error icons and the active entry in a list of places. Never `thin` or `light`
 
 ## Data (fate)
 

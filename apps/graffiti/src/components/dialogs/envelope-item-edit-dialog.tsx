@@ -22,7 +22,7 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
-import { AlertTriangleIcon, FileIcon, UploadIcon, XIcon } from 'lucide-react';
+import { FileIcon, UploadSimpleIcon, WarningIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
@@ -263,7 +263,7 @@ export const EnvelopeItemEditDialog = ({
 
                     {fieldsOnExcessPages.length > 0 && (
                       <Alert variant="warning" padding="tight">
-                        <AlertTriangleIcon size={16} />
+                        <WarningIcon size={16} />
                         <AlertDescription data-testid="envelope-item-edit-field-warning">
                           {fieldsOnExcessPages.length === 1
                             ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
@@ -281,7 +281,7 @@ export const EnvelopeItemEditDialog = ({
                   >
                     <input {...getInputProps()} />
                     <div className={classes.dropzonePrompt}>
-                      <UploadIcon size={16} />
+                      <UploadSimpleIcon size={16} />
                       <span>Drop PDF here or click to select</span>
                     </div>
                   </div>

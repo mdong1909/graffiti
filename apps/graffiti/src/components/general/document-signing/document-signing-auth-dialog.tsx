@@ -4,7 +4,7 @@ import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@graffiti/
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Group, Stack, Text } from '@mantine/core';
-import { ChevronLeftIcon } from 'lucide-react';
+import { CaretLeftIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { match, P } from 'ts-pattern';
 
@@ -94,7 +94,7 @@ export const DocumentSigningAuthDialog = ({
                   onClick={handleBackToChooser}
                   className={classes.iconButton}
                 >
-                  <ChevronLeftIcon className={classes.icon} />
+                  <CaretLeftIcon size={24} className={classes.icon} />
                 </Button>
                 <span>{title || <>Sign field</>}</span>
               </Group>

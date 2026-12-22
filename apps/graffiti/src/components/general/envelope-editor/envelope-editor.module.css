@@ -239,7 +239,7 @@
     padding-inline: 0.5rem;
   }
 
-  .actions :global(.lucide) {
+  .actions svg {
     color: var(--mantine-color-dimmed);
   }
 

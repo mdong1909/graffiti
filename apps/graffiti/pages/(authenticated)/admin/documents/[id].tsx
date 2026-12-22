@@ -6,8 +6,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Divider, Group, Text } from '@mantine/core';
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -166,7 +166,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         </Text>
 
         <Button variant="outline" loading={isDownloadAuditLogsLoading} onClick={() => void onDownloadAuditLogsClick()}>
-          {!isDownloadAuditLogsLoading && <DownloadIcon className={classes.buttonIcon} />}
+          {!isDownloadAuditLogsLoading && <DownloadSimpleIcon size={24} className={classes.buttonIcon} />}
           Download Audit Logs
         </Button>
       </Group>

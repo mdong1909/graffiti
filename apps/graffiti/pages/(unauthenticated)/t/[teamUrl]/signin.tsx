@@ -3,8 +3,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Divider, Flex, Group, Text, Title } from '@mantine/core';
+import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { MailsIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { authClient } from '~/client/auth-client';
@@ -52,7 +52,7 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
     return (
       <Flex align="flex-start" w="100%" maw="32rem">
         <div className={classes.sideIcon}>
-          <MailsIcon className={cn(classes.bigIcon, classes.accentIcon)} strokeWidth={2} />
+          <EnvelopeSimpleIcon size={24} weight="duotone" className={cn(classes.bigIcon, classes.accentIcon)} />
         </div>
 
         <Box>

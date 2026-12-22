@@ -6,8 +6,8 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Group, Text } from '@mantine/core';
+import { WarningIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { AlertTriangleIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { useFateClient, useListView, useRefetch, useView, useViews } from 'react-fate';
@@ -192,7 +192,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         hideDivider
         title={
           <Group component="span" gap="xs">
-            <AlertTriangleIcon className={classes.titleIcon} />
+            <WarningIcon size={24} className={classes.titleIcon} />
             Unsealed Documents
           </Group>
         }

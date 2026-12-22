@@ -1,6 +1,6 @@
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { ActionIcon, Group, Stack, Text } from '@mantine/core';
-import { PlusIcon, Trash } from 'lucide-react';
+import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 
 import classes from './editor-form.module.css';
 
@@ -59,7 +59,7 @@ export const EditorFormRemoveValueButton = ({ index, onClick }: { index: number;
       data-testid={`field-form-values-${index}-remove`}
       onClick={onClick}
     >
-      <Trash size={20} />
+      <TrashIcon size={20} />
     </ActionIcon>
   );
 };

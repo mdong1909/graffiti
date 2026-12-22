@@ -7,8 +7,8 @@ import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Box, Group, Paper, Stack, Text } from '@mantine/core';
+import { CircleNotchIcon, TrendUpIcon, UsersIcon } from '@phosphor-icons/react';
 import { Link, useNavigation } from '@void/react';
-import { Loader, TrendingUp, Users } from 'lucide-react';
 import { useTransition } from 'react';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -164,9 +164,9 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
     <Box pos="relative">
       {insights.summary && (
         <div className={classes.summaryGrid}>
-          <SummaryCard icon={Users} title="Members" value={insights.summary.totalMembers} />
+          <SummaryCard icon={UsersIcon} title="Members" value={insights.summary.totalMembers} />
           <SummaryCard
-            icon={TrendingUp}
+            icon={TrendUpIcon}
             title="Documents Completed"
             value={`${insights.summary.volumeThisPeriod}/${insights.summary.documentsThisPeriod}`}
           />
@@ -208,7 +208,7 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
 
       {isLoading && (
         <div className={classes.loadingOverlay}>
-          <Loader size={32} className={classes.spinner} />
+          <CircleNotchIcon size={32} className={classes.spinner} />
         </div>
       )}
     </Box>

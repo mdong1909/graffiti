@@ -2,8 +2,8 @@ import type { Recipient } from '@graffiti/db/types';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Card } from '@graffiti/ui/primitives/card';
 import { Anchor, Box, Group, Text, Title } from '@mantine/core';
+import { CaretLeftIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronLeft } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { toHref } from '~/client/href';
 import classes from '~/components/pages/team/team-documents.module.css';
@@ -71,7 +71,7 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
         className={classes.backLink}
         renderRoot={(props) => <Link href={toHref(`${documentRootPath}/${document.envelopeId}`)} {...props} />}
       >
-        <ChevronLeft className={classes.backIcon} />
+        <CaretLeftIcon size={24} className={classes.backIcon} />
         Document
       </Anchor>
 

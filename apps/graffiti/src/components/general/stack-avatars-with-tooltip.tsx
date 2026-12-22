@@ -13,16 +13,16 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
-import type { LucideIcon } from 'lucide-react';
 import {
+  CheckCircleIcon,
   CheckIcon,
-  CircleCheckIcon,
   CircleDashedIcon,
-  CircleXIcon,
   ClockIcon,
   CopyIcon,
-  MailOpenIcon,
-} from 'lucide-react';
+  EnvelopeOpenIcon,
+  XCircleIcon,
+} from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { StackAvatar } from './stack-avatar';
@@ -152,7 +152,11 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
     >
       {content}
 
-      {isCopied ? <CheckIcon size={12} className={classes.copied} /> : <CopyIcon size={12} className={classes.copy} />}
+      {isCopied ? (
+        <CheckIcon size={12} weight="bold" className={classes.copied} />
+      ) : (
+        <CopyIcon size={12} weight="bold" className={classes.copy} />
+      )}
     </button>
   );
 };
@@ -225,7 +229,7 @@ const COPIED_INDICATOR_DURATION_MS = 2000;
 type RecipientStatusSection = {
   type: RecipientStatusType;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   className: string;
   /** Whether recipients in this section still need to sign, so a signing link can be copied. */
   hasSigningLink: boolean;
@@ -235,14 +239,14 @@ const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
   {
     type: RecipientStatusType.COMPLETED,
     label: 'Completed',
-    icon: CircleCheckIcon,
+    icon: CheckCircleIcon,
     className: classes.completed,
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.REJECTED,
     label: 'Rejected',
-    icon: CircleXIcon,
+    icon: XCircleIcon,
     className: classes.rejected,
     hasSigningLink: false,
   },
@@ -256,7 +260,7 @@ const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
   {
     type: RecipientStatusType.OPENED,
     label: 'Opened',
-    icon: MailOpenIcon,
+    icon: EnvelopeOpenIcon,
     className: classes.opened,
     hasSigningLink: true,
   },

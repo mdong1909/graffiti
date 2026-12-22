@@ -4,7 +4,7 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
 import { Draggable, Droppable } from '@hello-pangea/dnd';
-import { GripVerticalIcon, Users2Icon } from 'lucide-react';
+import { DotsSixVerticalIcon, UsersIcon } from '@phosphor-icons/react';
 
 import { RecipientRow } from './recipient-row';
 import type { RecipientRowProps } from './recipient-row';
@@ -158,7 +158,7 @@ export const RecipientStepCard = ({
             >
               {isHighlighted && (
                 <Badge variant="default" size="small" className={classes.releaseBadge}>
-                  <Users2Icon size={12} />
+                  <UsersIcon size={12} weight="bold" />
                   Release to group
                 </Badge>
               )}
@@ -170,7 +170,7 @@ export const RecipientStepCard = ({
                   data-locked={isStepLocked || undefined}
                   className={classes.dragHandle}
                 >
-                  <GripVerticalIcon className={classes.dragIcon} size={16} />
+                  <DotsSixVerticalIcon className={classes.dragIcon} size={16} />
                 </span>
 
                 <Badge variant={isGroup ? 'default' : 'neutral'} size="small">
@@ -180,7 +180,7 @@ export const RecipientStepCard = ({
                 {isGroup && (
                   <>
                     <span className={classes.groupInfo}>
-                      <Users2Icon size={14} />
+                      <UsersIcon size={14} />
                       {step.members.length === 1
                         ? `${step.members.length} recipient · any order`
                         : `${step.members.length} recipients · any order`}

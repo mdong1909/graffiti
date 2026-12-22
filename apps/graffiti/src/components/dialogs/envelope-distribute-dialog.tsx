@@ -30,9 +30,9 @@ import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group, Stack, Text } from '@mantine/core';
+import { InfoIcon, WarningIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -292,7 +292,7 @@ export const EnvelopeDistributeDialog = ({
                 {hasOverlappingEnvelopeFields && (
                   <Alert variant="warning">
                     <Group align="flex-start" gap="sm" wrap="nowrap">
-                      <AlertTriangleIcon size={20} className={styles.warningIcon} />
+                      <WarningIcon size={20} className={styles.warningIcon} />
 
                       <Stack gap={4}>
                         <AlertTitle>Overlapping fields detected</AlertTitle>

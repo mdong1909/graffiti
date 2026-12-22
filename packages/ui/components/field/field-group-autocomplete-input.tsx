@@ -1,6 +1,6 @@
 import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
 import { Text } from '@mantine/core';
-import { PlusIcon } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 

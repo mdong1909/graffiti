@@ -1,5 +1,5 @@
+import type { Icon } from '@phosphor-icons/react';
 import type Konva from 'konva';
-import type { LucideIcon } from 'lucide-react';
 
 import classes from './envelope-canvas.module.css';
 
@@ -81,7 +81,7 @@ export const EnvelopeCanvasActionDivider = () => {
 
 type EnvelopeCanvasActionButtonProps = {
   title: string;
-  icon: LucideIcon;
+  icon: Icon;
   onClick: () => void;
 };
 

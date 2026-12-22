@@ -10,8 +10,8 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
 import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core';
+import { CaretLeftIcon, UsersIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronLeft, Users2 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -121,7 +121,7 @@ const DocumentPageContent = ({
           className={classes.backLink}
           renderRoot={(props) => <Link href={toHref(documentRootPath)} {...props} />}
         >
-          <ChevronLeft className={classes.backIcon} />
+          <CaretLeftIcon size={24} className={classes.backIcon} />
           Documents
         </Anchor>
 
@@ -136,7 +136,7 @@ const DocumentPageContent = ({
 
               {envelope.recipients.length > 0 && (
                 <Group gap={0} c="dimmed">
-                  <Users2 className={classes.recipientsIcon} />
+                  <UsersIcon size={24} className={classes.recipientsIcon} />
 
                   <StackAvatarsWithTooltip
                     recipients={envelope.recipients}

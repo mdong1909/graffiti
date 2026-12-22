@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/ava
 import { Button } from '@graffiti/ui/primitives/button';
 import type { RowSelectionState } from '@graffiti/ui/primitives/data-table';
 import { Box, Group } from '@mantine/core';
-import { XIcon } from 'lucide-react';
+import { XIcon } from '@phosphor-icons/react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -212,7 +212,7 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
             {hasActiveFilters && (
               <Button variant="ghost" className={classes.resetButton} onClick={onResetFilters}>
                 Reset
-                <XIcon className={classes.resetIcon} />
+                <XIcon size={24} className={classes.resetIcon} />
               </Button>
             )}
           </div>

@@ -1,5 +1,5 @@
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { Command as CommandPrimitive } from 'cmdk';
-import { Search } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
@@ -45,7 +45,7 @@ const CommandInput = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className, ...props }, ref) => (
   <div className={classes.inputWrapper} cmdk-input-wrapper="">
-    <Search className={classes.inputIcon} size={16} aria-hidden />
+    <MagnifyingGlassIcon className={classes.inputIcon} size={16} aria-hidden />
     <CommandPrimitive.Input ref={ref} className={cn(classes.input, className)} {...props} />
   </div>
 ));

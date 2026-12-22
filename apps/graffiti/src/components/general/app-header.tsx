@@ -1,7 +1,7 @@
 import { getRootHref } from '@graffiti/lib/utils/params';
 import { cn } from '@graffiti/ui/lib/utils';
+import { ListIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { Link, useParams } from '@void/react';
-import { MenuIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HTMLAttributes } from 'react';
 import { toHref } from '~/client/href';
@@ -51,11 +51,11 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
 
         <div className={classes.mobileActions}>
           <button type="button" className={classes.mobileButton} onClick={() => setIsCommandMenuOpen(true)}>
-            <SearchIcon className={classes.mobileIcon} />
+            <MagnifyingGlassIcon size={24} className={classes.mobileIcon} />
           </button>
 
           <button type="button" className={classes.mobileButton} onClick={() => setIsHamburgerMenuOpen(true)}>
-            <MenuIcon className={classes.mobileIcon} />
+            <ListIcon size={24} className={classes.mobileIcon} />
           </button>
 
           <AppCommandMenu open={isCommandMenuOpen} onOpenChange={setIsCommandMenuOpen} />

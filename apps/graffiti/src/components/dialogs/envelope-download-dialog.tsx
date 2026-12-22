@@ -15,7 +15,7 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
-import { DownloadIcon, FileTextIcon } from 'lucide-react';
+import { DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -178,7 +178,7 @@ export const EnvelopeDownloadDialog = ({
                       loading={isDownloadingState[generateDownloadKey(item.id, 'original')]}
                     >
                       {!isDownloadingState[generateDownloadKey(item.id, 'original')] && (
-                        <DownloadIcon size={16} className={classes.buttonIcon} />
+                        <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                       )}
                       Original
                     </Button>
@@ -191,7 +191,7 @@ export const EnvelopeDownloadDialog = ({
                         loading={isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)]}
                       >
                         {!isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)] && (
-                          <DownloadIcon size={16} className={classes.buttonIcon} />
+                          <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                         )}
                         {secondaryDownload.label}
                       </Button>

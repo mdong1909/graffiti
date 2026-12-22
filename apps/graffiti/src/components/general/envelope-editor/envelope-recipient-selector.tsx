@@ -10,7 +10,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { Check, ChevronsUpDown, Info } from 'lucide-react';
+import { CaretUpDownIcon, CheckIcon, InfoIcon } from '@phosphor-icons/react';
 import { useCallback, useState } from 'react';
 import { sortBy } from 'remeda';
 
@@ -55,7 +55,7 @@ export const EnvelopeRecipientSelector = ({
         >
           {selectedRecipient && <span className={classes.triggerLabel}>{getRecipientLabel(selectedRecipient)}</span>}
 
-          <ChevronsUpDown className={classes.triggerIcon} size={16} />
+          <CaretUpDownIcon className={classes.triggerIcon} size={16} />
         </Button>
       </PopoverTrigger>
 
@@ -170,7 +170,7 @@ export const EnvelopeRecipientSelectorCommand = ({
 
               <div className={classes.itemStatus}>
                 {!isRecipientDisabled(recipient.id) ? (
-                  <Check
+                  <CheckIcon
                     aria-hidden={recipient.id !== selectedRecipient?.id}
                     data-selected={recipient.id === selectedRecipient?.id || undefined}
                     className={classes.check}
@@ -179,7 +179,7 @@ export const EnvelopeRecipientSelectorCommand = ({
                 ) : (
                   <Tooltip>
                     <TooltipTrigger disabled={false}>
-                      <Info className={classes.infoIcon} size={16} />
+                      <InfoIcon className={classes.infoIcon} size={16} />
                     </TooltipTrigger>
 
                     <TooltipContent className={classes.tooltip}>

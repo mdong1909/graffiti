@@ -11,11 +11,10 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Copy, Sparkles } from 'lucide-react';
+import { CopyIcon, SparkleIcon, XLogoIcon } from '@phosphor-icons/react';
 import type React from 'react';
 import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
-import { FaXTwitter } from 'react-icons/fa6';
 
 import { useCopyShareLink, useCreateShareLink } from '~/client/envelope/use-copy-share-link';
 
@@ -134,7 +133,7 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
             className={cn(classes.trigger, className)}
             loading={isLoading}
           >
-            {!isLoading && <Sparkles size={20} className={classes.icon} />}
+            {!isLoading && <SparkleIcon size={20} className={classes.icon} />}
             Share
           </Button>
         )}
@@ -171,12 +170,12 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
 
           <div className={classes.actions}>
             <Button variant="outline" className={classes.action} onClick={onTweetClick}>
-              <FaXTwitter size={16} className={classes.actionIcon} />
+              <XLogoIcon size={16} className={classes.actionIcon} />
               Tweet
             </Button>
 
             <Button variant="outline" className={classes.action} onClick={onCopyClick}>
-              <Copy size={16} className={classes.actionIcon} />
+              <CopyIcon size={16} className={classes.actionIcon} />
               Copy Link
             </Button>
           </div>

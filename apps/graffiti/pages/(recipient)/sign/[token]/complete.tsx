@@ -6,8 +6,8 @@ import { SigningCard3D } from '@graffiti/ui/components/signing-card';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { CheckCircleIcon, CircleNotchIcon, ClockIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { CheckCircle2, Clock8, DownloadIcon, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 import { toHref } from '~/client/href';
@@ -85,25 +85,25 @@ export default function CompletedSigningPage(props: Props) {
             {match({ status: signingStatus, deletedAt: document.deletedAt })
               .with({ status: 'COMPLETED' }, () => (
                 <div className={cn(classes.status, classes.completed)}>
-                  <CheckCircle2 className={classes.statusIcon} />
+                  <CheckCircleIcon size={24} weight="fill" className={classes.statusIcon} />
                   <span>Everyone has signed</span>
                 </div>
               ))
               .with({ status: 'PROCESSING' }, () => (
                 <div className={cn(classes.status, classes.processing)}>
-                  <Loader2 className={cn(classes.statusIcon, classes.spin)} />
+                  <CircleNotchIcon size={24} className={cn(classes.statusIcon, classes.spin)} />
                   <span>Processing document</span>
                 </div>
               ))
               .with({ deletedAt: null }, () => (
                 <div className={cn(classes.status, classes.waiting)}>
-                  <Clock8 className={classes.statusIcon} />
+                  <ClockIcon size={24} weight="duotone" className={classes.statusIcon} />
                   <span>Waiting for others to sign</span>
                 </div>
               ))
               .otherwise(() => (
                 <div className={cn(classes.status, classes.unavailable)}>
-                  <Clock8 className={classes.statusIcon} />
+                  <ClockIcon size={24} weight="duotone" className={classes.statusIcon} />
                   <span>Document no longer available to sign</span>
                 </div>
               ))}
@@ -146,7 +146,7 @@ export default function CompletedSigningPage(props: Props) {
                   token={recipient?.token}
                   trigger={
                     <Button type="button" variant="outline" className={classes.downloadButton}>
-                      <DownloadIcon className={classes.buttonIcon} />
+                      <DownloadSimpleIcon size={24} className={classes.buttonIcon} />
                       Download
                     </Button>
                   }

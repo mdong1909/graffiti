@@ -4,8 +4,8 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import { CheckCircleIcon, DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { CheckCircle, Download, EyeIcon, Pencil } from 'lucide-react';
 import { match } from 'ts-pattern';
 import { toHref } from '~/client/href';
 
@@ -46,13 +46,13 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
           {match(role)
             .with(RecipientRole.SIGNER, () => (
               <>
-                <Pencil size={16} className={classes.icon} />
+                <PencilSimpleIcon size={16} className={classes.icon} />
                 Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
-                <CheckCircle size={16} className={classes.icon} />
+                <CheckCircleIcon size={16} className={classes.icon} />
                 Approve
               </>
             ))
@@ -78,7 +78,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         token={recipient?.token}
         trigger={
           <Button className={classes.button}>
-            <Download size={16} className={classes.icon} />
+            <DownloadSimpleIcon size={16} className={classes.icon} />
             Download
           </Button>
         }

@@ -8,9 +8,9 @@ import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from '@graffiti/lib/universal/ko
 import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
 import { cn } from '@graffiti/ui/lib/utils';
+import { CopySimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { CopyPlusIcon, TrashIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { match } from 'ts-pattern';
 import { useCurrentTeam } from '~/providers/team';
@@ -261,7 +261,11 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
             {/* Duplicating adds a content, so it is hidden once the team's allowance is used up. */}
             {canSelectionBeDuplicated && (
-              <EnvelopeCanvasActionButton title="Duplicate" icon={CopyPlusIcon} onClick={contents.duplicateSelected} />
+              <EnvelopeCanvasActionButton
+                title="Duplicate"
+                icon={CopySimpleIcon}
+                onClick={contents.duplicateSelected}
+              />
             )}
 
             <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={contents.deleteSelected} />

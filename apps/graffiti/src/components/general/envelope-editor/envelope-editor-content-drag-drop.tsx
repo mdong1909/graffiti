@@ -21,8 +21,8 @@ import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-conte
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
-import type { LucideIcon } from 'lucide-react';
-import { HighlighterIcon, ImageIcon, ScanLineIcon, SquareIcon, TextIcon } from 'lucide-react';
+import { HighlighterIcon, ImageIcon, ScanIcon, SquareIcon, TextAlignLeftIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 import { useCurrentTeam } from '~/providers/team';
@@ -39,7 +39,7 @@ export type ContentDragDropItem = {
   key: string;
   type: EnvelopeContentType;
   shape?: EnvelopeContentShapeType;
-  icon: LucideIcon;
+  icon: Icon;
   name: string;
 };
 
@@ -47,13 +47,13 @@ export const contentButtonList: Array<ContentDragDropItem> = [
   {
     key: EnvelopeContentType.TEXT,
     type: EnvelopeContentType.TEXT,
-    icon: TextIcon,
+    icon: TextAlignLeftIcon,
     name: 'Text',
   },
   {
     key: EnvelopeContentType.LINE,
     type: EnvelopeContentType.LINE,
-    icon: ScanLineIcon,
+    icon: ScanIcon,
     name: 'Line',
   },
   {

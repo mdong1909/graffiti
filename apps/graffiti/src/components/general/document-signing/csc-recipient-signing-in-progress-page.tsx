@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { AlertTriangleIcon, Loader2Icon } from 'lucide-react';
+import { CircleNotchIcon, WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { signEnvelopeWithCsc } from '~/client/signing/sign-routes';
@@ -63,7 +63,7 @@ export const CscRecipientSigningInProgressPage = ({
     <div className={classes.page}>
       {error ? (
         <>
-          <AlertTriangleIcon className={cn(classes.iconLarge, classes.danger)} />
+          <WarningIcon size={24} weight="fill" className={cn(classes.iconLarge, classes.danger)} />
 
           <h2 className={cn(classes.title, classes.mt6)}>Signing failed</h2>
 
@@ -85,7 +85,7 @@ export const CscRecipientSigningInProgressPage = ({
         </>
       ) : (
         <>
-          <Loader2Icon className={cn(classes.iconLarge, classes.spin, classes.accent)} />
+          <CircleNotchIcon size={24} className={cn(classes.iconLarge, classes.spin, classes.accent)} />
 
           <h2 className={cn(classes.title, classes.mt6)}>Applying your signature</h2>
 

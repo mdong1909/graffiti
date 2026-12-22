@@ -13,8 +13,8 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Group, Skeleton } from '@mantine/core';
+import { DotsThreeIcon, GearIcon, UserIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { MoreHorizontalIcon, SettingsIcon, UserIcon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -124,7 +124,7 @@ const TeamsDataTable = ({
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <MoreHorizontalIcon size={20} className={classes.dimmedIcon} />
+              <DotsThreeIcon size={20} className={classes.dimmedIcon} />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className={classes.menu} align="start" forceMount>
@@ -132,7 +132,7 @@ const TeamsDataTable = ({
 
               <DropdownMenuItem asChild>
                 <Link href={`/admin/teams/${row.original.id}`}>
-                  <SettingsIcon size={16} className={classes.itemIcon} />
+                  <GearIcon size={16} className={classes.itemIcon} />
                   Manage
                 </Link>
               </DropdownMenuItem>

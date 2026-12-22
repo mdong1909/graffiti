@@ -9,8 +9,8 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Group, Text } from '@mantine/core';
+import { CaretRightIcon, CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react';
 import { Link, useRouter } from '@void/react';
-import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -84,9 +84,9 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         cell: ({ row }) => (
           <Badge variant={row.original.status === 'SUCCESS' ? 'default' : 'destructive'}>
             {row.original.status === 'SUCCESS' ? (
-              <CheckCircle2Icon size={12} className={classes.badgeIcon} />
+              <CheckCircleIcon size={12} weight="bold" className={classes.badgeIcon} />
             ) : (
-              <XCircleIcon size={12} className={classes.badgeIcon} />
+              <XCircleIcon size={12} weight="bold" className={classes.badgeIcon} />
             )}
             {row.original.responseCode}
           </Badge>
@@ -119,7 +119,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
             </p>
 
             <div className={classes.revealOnRowHover}>
-              <ChevronRightIcon size={16} />
+              <CaretRightIcon size={16} />
             </div>
           </Group>
         ),

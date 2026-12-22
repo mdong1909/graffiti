@@ -27,7 +27,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitive
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
-import { Download, Mail, MailIcon, PlusCircle, Trash, Upload, UsersIcon } from 'lucide-react';
+import {
+  DownloadSimpleIcon,
+  EnvelopeIcon,
+  PlusCircleIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 import Papa from 'papaparse';
 import type { ParseResult } from 'papaparse';
 import { useEffect, useRef, useState } from 'react';
@@ -257,7 +264,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
         >
           <TabsList className={classes.fullWidth}>
             <TabsTrigger value="INDIVIDUAL" className={styles.tab}>
-              <MailIcon size={20} className={styles.icon} />
+              <EnvelopeIcon size={20} className={styles.icon} />
               Invite Members
             </TabsTrigger>
 
@@ -319,7 +326,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                           disabled={teamMemberInvites.length === 1}
                           onClick={() => removeTeamMemberInvite(index)}
                         >
-                          <Trash size={20} />
+                          <TrashIcon size={20} />
                         </button>
                       </div>
                     ))}
@@ -332,7 +339,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                     className={styles.addMore}
                     onClick={() => onAddTeamMemberInvite()}
                   >
-                    <PlusCircle size={16} className={styles.icon} />
+                    <PlusCircleIcon size={16} className={styles.icon} />
                     Add more
                   </Button>
 
@@ -342,7 +349,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      {!form.formState.isSubmitting && <Mail size={16} className={styles.icon} />}
+                      {!form.formState.isSubmitting && <EnvelopeIcon size={16} className={styles.icon} />}
                       Invite
                     </Button>
                   </DialogFooter>
@@ -355,7 +362,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
             <div className={cn(classes.spaced, classes.stack)}>
               <Card gradient className={styles.uploadCard}>
                 <CardContent className={styles.upload} onClick={() => fileInputRef.current?.click()}>
-                  <Upload size={20} />
+                  <UploadSimpleIcon size={20} />
 
                   <Text size="sm" mt={4}>
                     Click here to upload
@@ -367,7 +374,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={downloadTemplate}>
-                  <Download size={16} className={styles.icon} />
+                  <DownloadSimpleIcon size={16} className={styles.icon} />
                   Template
                 </Button>
               </DialogFooter>

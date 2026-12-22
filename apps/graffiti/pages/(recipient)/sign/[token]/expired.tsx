@@ -2,8 +2,8 @@ import { useOptionalSession } from '@graffiti/lib/client-only/providers/session'
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { HourglassSimpleLowIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { TimerOffIcon } from 'lucide-react';
 
 import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
 import { RecipientBranding } from '~/components/general/recipient-branding';
@@ -39,7 +39,7 @@ export default function ExpiredSigningPage(props: Props) {
 
         <div className={classes.column}>
           <div className={classes.headline}>
-            <TimerOffIcon className={cn(classes.icon, classes.warning)} />
+            <HourglassSimpleLowIcon size={24} weight="fill" className={cn(classes.icon, classes.warning)} />
 
             <h2 className={classes.title}>Signing Deadline Expired</h2>
           </div>

@@ -1,16 +1,16 @@
 import { Box, Title } from '@mantine/core';
 import {
-  File,
-  FileCheck,
-  FileClock,
-  FileCog,
-  FileEdit,
-  Mail,
-  MailOpen,
-  PenTool,
-  UserSquare2,
-  Users,
-} from 'lucide-react';
+  ClockCountdownIcon,
+  EnvelopeIcon,
+  EnvelopeOpenIcon,
+  FileIcon,
+  GearIcon,
+  NotePencilIcon,
+  PenNibIcon,
+  SealCheckIcon,
+  UserSquareIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 
 import { MonthlyActiveUsersChart } from '~/components/general/admin-monthly-active-user-charts';
 import { AdminStatsSignerConversionChart } from '~/components/general/admin-stats-signer-conversion-chart';
@@ -39,10 +39,10 @@ export default function AdminStatsPage({
       />
 
       <Box mt="md" className={classes.metricGrid}>
-        <CardMetric icon={Users} title="Total Users" value={usersCount} />
-        <CardMetric icon={File} title="Total Documents" value={docStats.ALL} />
+        <CardMetric icon={UsersIcon} title="Total Users" value={usersCount} />
+        <CardMetric icon={FileIcon} title="Total Documents" value={docStats.ALL} />
 
-        <CardMetric icon={FileCog} title="App Version" value={`v${version}`} />
+        <CardMetric icon={GearIcon} title="App Version" value={`v${version}`} />
       </Box>
 
       <Box mt="4rem">
@@ -52,9 +52,9 @@ export default function AdminStatsPage({
           </Title>
 
           <Box mt="md" mb="xl" className={classes.twoColGrid}>
-            <CardMetric icon={FileEdit} title="Drafted Documents" value={docStats.DRAFT} />
-            <CardMetric icon={FileClock} title="Pending Documents" value={docStats.PENDING} />
-            <CardMetric icon={FileCheck} title="Completed Documents" value={docStats.COMPLETED} />
+            <CardMetric icon={NotePencilIcon} title="Drafted Documents" value={docStats.DRAFT} />
+            <CardMetric icon={ClockCountdownIcon} title="Pending Documents" value={docStats.PENDING} />
+            <CardMetric icon={SealCheckIcon} title="Completed Documents" value={docStats.COMPLETED} />
           </Box>
         </div>
 
@@ -64,10 +64,10 @@ export default function AdminStatsPage({
           </Title>
 
           <Box mt="md" mb="xl" className={classes.twoColGrid}>
-            <CardMetric icon={UserSquare2} title="Total Recipients" value={recipientStats.TOTAL_RECIPIENTS} />
-            <CardMetric icon={Mail} title="Documents Received" value={recipientStats.SENT} />
-            <CardMetric icon={MailOpen} title="Documents Viewed" value={recipientStats.OPENED} />
-            <CardMetric icon={PenTool} title="Signatures Collected" value={recipientStats.SIGNED} />
+            <CardMetric icon={UserSquareIcon} title="Total Recipients" value={recipientStats.TOTAL_RECIPIENTS} />
+            <CardMetric icon={EnvelopeIcon} title="Documents Received" value={recipientStats.SENT} />
+            <CardMetric icon={EnvelopeOpenIcon} title="Documents Viewed" value={recipientStats.OPENED} />
+            <CardMetric icon={PenNibIcon} title="Signatures Collected" value={recipientStats.SIGNED} />
           </Box>
         </div>
       </Box>

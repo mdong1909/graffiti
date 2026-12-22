@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
-import { DownloadIcon } from 'lucide-react';
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -169,7 +169,7 @@ const DocumentCertificateQrContent = ({
           token={token}
           trigger={
             <Button type="button" variant="outline" className={classes.download}>
-              <DownloadIcon size={20} className={classes.downloadIcon} />
+              <DownloadSimpleIcon size={20} className={classes.downloadIcon} />
               Download
             </Button>
           }

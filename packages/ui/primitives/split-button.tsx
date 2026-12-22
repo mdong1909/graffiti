@@ -1,5 +1,5 @@
 import { Loader, VisuallyHidden } from '@mantine/core';
-import { ChevronDownIcon } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
@@ -55,7 +55,7 @@ const SplitButtonDropdown = React.forwardRef<HTMLDivElement, SplitButtonDropdown
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant={variant} size={size} className={classes.toggle} disabled={loading}>
-            {loading ? <Loader size={14} color="currentColor" /> : <ChevronDownIcon size={16} />}
+            {loading ? <Loader size={14} color="currentColor" /> : <CaretDownIcon size={16} />}
 
             <VisuallyHidden>More options</VisuallyHidden>
           </Button>

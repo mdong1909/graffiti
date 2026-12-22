@@ -15,8 +15,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group } from '@mantine/core';
+import { BellIcon } from '@phosphor-icons/react';
 import { AnimatePresence } from 'framer-motion';
-import { BellIcon } from 'lucide-react';
 import { useRefetch, useView } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
 import { RefreshProvider, useRefresh } from '~/client/fate/refresh-context';

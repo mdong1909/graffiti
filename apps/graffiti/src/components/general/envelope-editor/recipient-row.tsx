@@ -11,7 +11,7 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
-import { GripVerticalIcon, TrashIcon } from 'lucide-react';
+import { DotsSixVerticalIcon, TrashIcon } from '@phosphor-icons/react';
 import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useCurrentTeam } from '~/providers/team';
@@ -74,7 +74,7 @@ const RecipientRowInner = ({
             data-static={!dragHandleProps || undefined}
             className={cn(classes.dragHandle, rowErrors && classes.errorSpace)}
           >
-            <GripVerticalIcon className={classes.dragIcon} size={20} />
+            <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
           </span>
         )}
 

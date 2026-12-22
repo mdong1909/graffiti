@@ -1,7 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { CheckIcon } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { match } from 'ts-pattern';
 import { usePasswordSetupRequest } from '../../../src/client/use-password-setup-request';
 import classes from './form.module.css';

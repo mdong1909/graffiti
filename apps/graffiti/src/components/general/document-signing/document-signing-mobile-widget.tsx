@@ -2,8 +2,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Box, Group, Text } from '@mantine/core';
 
 import { RecipientRole } from '@graffiti/db/enums';
+import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -45,9 +45,9 @@ export const DocumentSigningMobileWidget = () => {
                     aria-label={isExpanded ? 'Collapse' : 'Expand'}
                   >
                     {isExpanded ? (
-                      <LucideChevronDown className={classes.chevron} />
+                      <CaretDownIcon size={24} className={classes.chevron} />
                     ) : (
-                      <LucideChevronUp className={classes.chevron} />
+                      <CaretUpIcon size={24} className={classes.chevron} />
                     )}
                   </Button>
                 )}

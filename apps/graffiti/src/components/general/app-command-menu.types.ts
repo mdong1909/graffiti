@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { Icon } from '@phosphor-icons/react';
 
 export type PromptItem = {
   id: string;
@@ -6,7 +6,7 @@ export type PromptItem = {
   sublabel?: string;
   path?: string;
   onAction?: () => void;
-  icon?: LucideIcon;
+  icon?: Icon;
   initials?: string;
   shortcut?: string;
   isChecked?: boolean;

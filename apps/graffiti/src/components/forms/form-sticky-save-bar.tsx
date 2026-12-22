@@ -1,6 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { WarningIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangleIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -101,7 +101,7 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
               transition={{ duration: 0.15 }}
               className={classes.notice}
             >
-              <AlertTriangleIcon size={20} className={classes.noticeIcon} />
+              <WarningIcon size={20} className={classes.noticeIcon} />
               <span className={classes.noticeText}>You have unsaved changes</span>
             </motion.div>
           )}

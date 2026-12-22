@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { TeamQuotaFlagsView, teamQuotaFlagsRequest } from '~/client/team/views';
@@ -51,7 +51,7 @@ export const TeamQuotaBanner = () => {
       <div className={isAnyQuotaExceeded ? classes.exceeded : classes.banner}>
         <div className={classes.inner}>
           <div className={classes.message}>
-            <AlertTriangle size={20} className={classes.icon} />
+            <WarningIcon size={20} className={classes.icon} />
 
             {isAnyQuotaExceeded ? (
               <>Your team has exceeded a fair use limit</>

@@ -4,20 +4,20 @@ import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/en
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
-import { Link, useRouter } from '@void/react';
-import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
-  CopyPlusIcon,
-  DownloadCloudIcon,
+  CloudArrowDownIcon,
+  CopySimpleIcon,
+  CursorIcon,
   EyeIcon,
-  MousePointerIcon,
-  SendIcon,
-  SettingsIcon,
-  Trash2Icon,
-  UploadIcon,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+  GearIcon,
+  PaperPlaneTiltIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+} from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
+import { Link, useRouter } from '@void/react';
+import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 import { toHref } from '~/client/href';
@@ -40,21 +40,21 @@ import classes from './envelope-editor.module.css';
 type EnvelopeEditorStepData = {
   id: EnvelopeEditorStep;
   title: string;
-  icon: LucideIcon;
+  icon: Icon;
   description: string;
 };
 
 const UPLOAD_STEP = {
   id: 'upload',
   title: 'Document & Recipients',
-  icon: UploadIcon,
+  icon: UploadSimpleIcon,
   description: 'Upload documents and add recipients',
 } satisfies EnvelopeEditorStepData;
 
 const ADD_FIELDS_STEP = {
   id: 'addFields',
   title: 'Add Fields',
-  icon: MousePointerIcon,
+  icon: CursorIcon,
   description: 'Place and configure form fields in the document',
 } satisfies EnvelopeEditorStepData;
 
@@ -252,7 +252,7 @@ export const EnvelopeEditor = () => {
               <EnvelopeEditorSettingsDialog
                 trigger={
                   <Button variant="ghost" size="sm" className={classes.action} title="Settings">
-                    <SettingsIcon size={16} />
+                    <GearIcon size={16} />
 
                     {!minimizeLeftSidebar && (
                       <span className={classes.actionLabel}>
@@ -270,7 +270,7 @@ export const EnvelopeEditor = () => {
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
                     <Button variant="ghost" size="sm" className={classes.action} title="Send Envelope">
-                      <SendIcon size={16} />
+                      <PaperPlaneTiltIcon size={16} />
 
                       {!minimizeLeftSidebar && <span className={classes.actionLabel}>Send Document</span>}
                     </Button>
@@ -281,7 +281,7 @@ export const EnvelopeEditor = () => {
                   envelope={envelope}
                   trigger={
                     <Button variant="ghost" size="sm" className={classes.action} title="Resend Envelope">
-                      <SendIcon size={16} />
+                      <PaperPlaneTiltIcon size={16} />
 
                       {!minimizeLeftSidebar && <span className={classes.actionLabel}>Resend Document</span>}
                     </Button>
@@ -296,7 +296,7 @@ export const EnvelopeEditor = () => {
                 envelopeType={envelope.type}
                 trigger={
                   <Button variant="ghost" size="sm" className={classes.action} title="Duplicate Envelope">
-                    <CopyPlusIcon size={16} />
+                    <CopySimpleIcon size={16} />
 
                     {!minimizeLeftSidebar && (
                       <span className={classes.actionLabel}>
@@ -315,7 +315,7 @@ export const EnvelopeEditor = () => {
                 envelopeItems={envelope.envelopeItems}
                 trigger={
                   <Button variant="ghost" size="sm" className={classes.action} title="Download PDF">
-                    <DownloadCloudIcon size={16} />
+                    <CloudArrowDownIcon size={16} />
 
                     {!minimizeLeftSidebar && <span className={classes.actionLabel}>Download PDF</span>}
                   </Button>
@@ -332,7 +332,7 @@ export const EnvelopeEditor = () => {
                 canManageDocument={true}
                 trigger={
                   <Button type="button" variant="ghost" size="sm" className={classes.action} title="Delete Envelope">
-                    <Trash2Icon size={16} />
+                    <TrashIcon size={16} />
 
                     {!minimizeLeftSidebar && (
                       <span className={classes.actionLabel}>

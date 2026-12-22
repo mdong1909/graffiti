@@ -3,7 +3,7 @@ import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/en
 import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { ActionIcon, Box, Group, Text } from '@mantine/core';
-import { FileImageIcon, ImageUpIcon, RefreshCwIcon, TrashIcon } from 'lucide-react';
+import { ArrowsClockwiseIcon, FileImageIcon, ImageSquareIcon, TrashIcon } from '@phosphor-icons/react';
 import { useDropzone } from 'react-dropzone';
 import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
 
@@ -47,7 +47,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
     return (
       <div className={classes.imageCard}>
         <div className={classes.imageThumb}>
-          <FileImageIcon size={16} strokeWidth={1.5} />
+          <FileImageIcon size={16} />
         </div>
 
         <Box flex={1} miw={0}>
@@ -69,7 +69,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
             title="Replace image"
             onClick={() => void ContentImageUploadDialog.call({ formId })}
           >
-            <RefreshCwIcon size={16} strokeWidth={1.5} />
+            <ArrowsClockwiseIcon size={16} />
           </ActionIcon>
 
           <ActionIcon
@@ -78,7 +78,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
             title="Remove image"
             onClick={() => editorContents.updateContentByFormId(formId, { dataContentId: null })}
           >
-            <TrashIcon size={16} strokeWidth={1.5} />
+            <TrashIcon size={16} />
           </ActionIcon>
         </Group>
       </div>
@@ -106,7 +106,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
       data-drag-active={isDragActive || undefined}
     >
       <input {...getInputProps()} />
-      <ImageUpIcon size={24} strokeWidth={1.5} color="var(--mantine-color-dimmed)" />
+      <ImageSquareIcon size={24} color="var(--mantine-color-dimmed)" />
       <Text size="sm">Click to upload or drag and drop</Text>
 
       <Text size="xs" c="dimmed">

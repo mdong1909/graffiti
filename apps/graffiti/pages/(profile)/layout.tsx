@@ -2,8 +2,8 @@ import LogoIcon from '@graffiti/assets/logo_icon.png';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Group, Text } from '@mantine/core';
+import { PlusIcon } from '@phosphor-icons/react';
 import { Link, useHead } from '@void/react';
-import { PlusIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -52,7 +52,7 @@ export default function PublicProfileLayout({ children }: { children: ReactNode 
               <Button asChild variant="secondary">
                 <Link href="/signup">
                   <span className={classes.wideOnly}>
-                    <PlusIcon className={classes.ctaIcon} />
+                    <PlusIcon size={24} className={classes.ctaIcon} />
                     Create now
                   </span>
 

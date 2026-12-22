@@ -9,8 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Box, Text } from '@mantine/core';
+import { DotsThreeIcon, PencilSimpleIcon, ScrollIcon, TrashIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { EditIcon, MoreHorizontalIcon, ScrollTextIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import type { FatePageMode } from 'void-fate/react';
@@ -145,7 +145,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-testid="webhook-table-action-btn">
-        <MoreHorizontalIcon className={classes.moreIcon} />
+        <DotsThreeIcon size={24} className={classes.moreIcon} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" forceMount>
@@ -153,7 +153,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
 
         <DropdownMenuItem asChild>
           <Link href={`/t/${team.url}/settings/webhooks/${webhook.id}`}>
-            <ScrollTextIcon className={pageClasses.icon} />
+            <ScrollIcon size={24} className={pageClasses.icon} />
             Logs
           </Link>
         </DropdownMenuItem>
@@ -163,7 +163,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <EditIcon className={pageClasses.icon} />
+                <PencilSimpleIcon size={24} className={pageClasses.icon} />
                 Edit
               </div>
             </DropdownMenuItem>
@@ -173,7 +173,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
         <WebhookDeleteDialog webhook={webhook}>
           <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
             <div>
-              <Trash2Icon className={pageClasses.icon} />
+              <TrashIcon size={24} className={pageClasses.icon} />
               Delete
             </div>
           </DropdownMenuItem>

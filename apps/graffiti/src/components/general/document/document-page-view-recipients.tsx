@@ -4,25 +4,24 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { formatSigningLink, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { SignatureIcon } from '@graffiti/ui/icons/signature';
 import { cn } from '@graffiti/ui/lib/utils';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Link } from '@void/react';
 import {
-  AlertTriangle,
   CheckIcon,
-  Clock,
-  Clock8Icon,
-  MailIcon,
-  MailOpenIcon,
+  ClockIcon,
+  EnvelopeIcon,
+  EnvelopeOpenIcon,
   PenIcon,
   PlusIcon,
+  SignatureIcon,
   UserIcon,
-} from 'lucide-react';
+  WarningIcon,
+} from '@phosphor-icons/react';
+import { Link } from '@void/react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -70,7 +69,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
             title="Modify recipients"
             className={classes.editLink}
           >
-            {recipients.length === 0 ? <PlusIcon size={16} /> : <PenIcon size={12} />}
+            {recipients.length === 0 ? <PlusIcon size={16} /> : <PenIcon size={12} weight="bold" />}
           </Link>
         )}
       </div>
@@ -92,19 +91,19 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                   {match(recipient.role)
                     .with(RecipientRole.APPROVER, () => (
                       <>
-                        <CheckIcon size={12} className={classes.badgeIcon} />
+                        <CheckIcon size={12} weight="bold" className={classes.badgeIcon} />
                         Approved
                       </>
                     ))
                     .with(RecipientRole.CC, () =>
                       envelope.status === DocumentStatus.COMPLETED ? (
                         <>
-                          <MailIcon size={12} className={classes.badgeIcon} />
+                          <EnvelopeIcon size={12} weight="bold" className={classes.badgeIcon} />
                           Sent
                         </>
                       ) : (
                         <>
-                          <CheckIcon size={12} className={classes.badgeIcon} />
+                          <CheckIcon size={12} weight="bold" className={classes.badgeIcon} />
                           Ready
                         </>
                       ),
@@ -112,19 +111,19 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 
                     .with(RecipientRole.SIGNER, () => (
                       <>
-                        <SignatureIcon size={12} className={classes.badgeIcon} />
+                        <SignatureIcon size={12} weight="bold" className={classes.badgeIcon} />
                         Signed
                       </>
                     ))
                     .with(RecipientRole.VIEWER, () => (
                       <>
-                        <MailOpenIcon size={12} className={classes.badgeIcon} />
+                        <EnvelopeOpenIcon size={12} weight="bold" className={classes.badgeIcon} />
                         Viewed
                       </>
                     ))
                     .with(RecipientRole.ASSISTANT, () => (
                       <>
-                        <UserIcon size={12} className={classes.badgeIcon} />
+                        <UserIcon size={12} weight="bold" className={classes.badgeIcon} />
                         Assisted
                       </>
                     ))
@@ -136,7 +135,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                 recipient.signingStatus === SigningStatus.NOT_SIGNED &&
                 isRecipientExpired(recipient) && (
                   <Badge variant="destructive">
-                    <Clock8Icon size={12} className={classes.badgeIcon} />
+                    <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
                     Expired
                   </Badge>
                 )}
@@ -148,7 +147,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                   <PopoverHover
                     trigger={
                       <Badge variant="secondary">
-                        <Clock size={12} className={classes.badgeIcon} />
+                        <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
                         Pending
                       </Badge>
                     }
@@ -159,7 +158,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                   </PopoverHover>
                 ) : (
                   <Badge variant="secondary">
-                    <Clock size={12} className={classes.badgeIcon} />
+                    <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
                     Pending
                   </Badge>
                 ))}
@@ -168,7 +167,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                 <PopoverHover
                   trigger={
                     <Badge variant="destructive">
-                      <AlertTriangle size={12} className={classes.badgeIcon} />
+                      <WarningIcon size={12} weight="bold" className={classes.badgeIcon} />
                       Rejected
                     </Badge>
                   }

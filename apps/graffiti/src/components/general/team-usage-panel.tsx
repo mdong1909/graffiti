@@ -13,8 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Group, Stack, Text, Title } from '@mantine/core';
 
 import type { TeamClaim, TeamMonthlyStat } from '@graffiti/db/types';
-import type { LucideIcon } from 'lucide-react';
-import { FileIcon, MailIcon, MailOpenIcon, PlugIcon, UsersIcon } from 'lucide-react';
+import { EnvelopeIcon, EnvelopeOpenIcon, FileIcon, PlugIcon, UsersIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 
@@ -28,7 +28,7 @@ type CapacityUsage = {
 type UsageRow = {
   counter: 'document' | 'email' | 'api';
   label: ReactNode;
-  icon: LucideIcon;
+  icon: Icon;
   used: number;
   effectiveLimit: number | null;
 };
@@ -122,7 +122,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
 type UsageStatCardProps = {
   label: ReactNode;
-  icon: LucideIcon;
+  icon: Icon;
   used: number;
   limit: number | null | undefined;
   /** When true the card is a plain counter with no limit, status or progress. */
@@ -216,7 +216,7 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
     {
       counter: 'email',
       label: <>Emails</>,
-      icon: MailIcon,
+      icon: EnvelopeIcon,
       used: selectedStat?.emailCount ?? 0,
       effectiveLimit: teamClaim.emailQuota,
     },
@@ -279,7 +279,7 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
 
           <UsageStatCard
             label="Reports"
-            icon={MailOpenIcon}
+            icon={EnvelopeOpenIcon}
             used={selectedStat?.emailReports ?? 0}
             limit={null}
             countOnly

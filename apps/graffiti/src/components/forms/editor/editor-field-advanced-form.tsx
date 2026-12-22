@@ -15,7 +15,7 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronDownIcon } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -118,7 +118,7 @@ export const EditorFieldAdvancedForm = ({
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger data-testid="field-form-advanced-trigger" className={classes.advancedTrigger}>
         Advanced
-        <ChevronDownIcon size={16} className={classes.advancedChevron} />
+        <CaretDownIcon size={16} className={classes.advancedChevron} />
       </CollapsibleTrigger>
 
       <CollapsibleContent>

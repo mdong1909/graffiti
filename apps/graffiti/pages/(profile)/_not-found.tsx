@@ -1,6 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { CaretLeftIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { ChevronLeft } from 'lucide-react';
 
 import { GenericErrorLayout } from '../../src/components/general/generic-error-layout';
 import pageClasses from '../../src/components/pages/page.module.css';
@@ -23,7 +23,7 @@ export default function ProfileNotFoundPage() {
       primaryButton={
         <Button asChild className={classes.backButton}>
           <Link href="/">
-            <ChevronLeft className={pageClasses.icon} />
+            <CaretLeftIcon size={24} className={pageClasses.icon} />
             Go Back
           </Link>
         </Button>
