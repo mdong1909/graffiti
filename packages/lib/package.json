@@ -15,7 +15,7 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@better-auth/utils": "0.5.2",
+    "@better-auth/utils": "0.5.3",
     "@graffiti/db": "workspace:*",
     "@graffiti/email": "workspace:*",
     "@graffiti/pdf-canvas": "workspace:*",
@@ -31,7 +31,7 @@
     "@sindresorhus/slugify": "^3.0.0",
     "@vvo/tzdb": "^6.196.0",
     "arctic": "^3.7.0",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.31",
     "colord": "^2.9.3",
     "drizzle-orm": "0.45.4",
     "fflate": "^0.8.3",

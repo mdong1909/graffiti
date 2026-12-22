@@ -16,7 +16,7 @@
     "clean": "rimraf node_modules"
   },
   "devDependencies": {
-    "@better-auth/utils": "0.5.2",
+    "@better-auth/utils": "0.5.3",
     "@graffiti/db": "workspace:*",
     "@graffiti/tsconfig": "workspace:*",
     "@libpdf/core": "^0.5.4",

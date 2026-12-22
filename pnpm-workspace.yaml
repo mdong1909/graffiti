@@ -10,6 +10,7 @@ shamefullyHoist: true
 minimumReleaseAge: 4320
 
 # Void and fate ship alongside gravity and are pinned to its versions (plan X2), so they can't wait out the cooldown.
+# Void releases depend on Cloudflare packages published the same day, so those are exempt too.
 minimumReleaseAgeExclude:
   - void
   - "@void/*"
@@ -18,6 +19,8 @@ minimumReleaseAgeExclude:
   - react-fate
   - "@nkzw/fate"
   - "@nkzw/fate-indexeddb"
+  - "@cloudflare/*"
+  - miniflare
 
 catalog:
   react: ^19.2.7

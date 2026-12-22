@@ -1,8 +1,7 @@
 import { Button } from "@graffiti/ui/primitives/button";
 import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
-
-import { toHref } from "~/client/href";
+import { routeUrl } from "void/routes";
 
 import { getLayoutMode } from "../../../../src/client/layout-mode";
 import { GenericErrorLayout } from "../../../../src/components/general/generic-error-layout";
@@ -31,12 +30,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
         }}
         primaryButton={
           <Button asChild>
-            <Link
-              // VOID-WORKAROUND(route-url-client): `routeUrl` from `void/routes` resolves to `.void/routes.d.ts` in the client because of `tsconfigPaths`, which breaks hydration; use it again once Void fixes that.
-              href={toHref("/settings/teams")}
-            >
-              View teams
-            </Link>
+            <Link href={routeUrl("/settings/teams")}>View teams</Link>
           </Button>
         }
       />
