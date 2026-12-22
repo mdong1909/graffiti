@@ -2,6 +2,7 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZCreateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -14,7 +15,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
@@ -35,8 +35,6 @@ const ZFormSchema = ZCreateUserRequestSchema;
 type TFormSchema = z.infer<typeof ZFormSchema>;
 
 export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDialogProps) => {
-  const { toast } = useToast();
-
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
@@ -63,21 +61,13 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
       await router.visit(`/admin/users/${user.id}`);
 
       setOpen(false);
-
-      toast({
-        title: 'Success',
-        description: 'User created and welcome email sent',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: error.message || 'We encountered an error while creating the user. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: error.message || 'We encountered an error while creating the user. Please try again later.',
       });
     }
   };
@@ -137,6 +127,12 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

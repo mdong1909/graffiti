@@ -12,7 +12,7 @@ import { createTeam } from '../fixtures/teams';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
+import { expectStatusTextToBeVisible } from '../fixtures/generic';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -197,7 +197,7 @@ test('[BULK_ACTIONS]: can bulk download multiple documents as a zip', async ({ p
     expect(Array.from(entry.slice(0, 4))).toEqual([0x25, 0x50, 0x44, 0x46]);
   }
 
-  await expectToastTextToBeVisible(page, 'Documents downloaded');
+  await expect(dialog).not.toBeVisible();
   await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
 });
 
@@ -222,7 +222,7 @@ test('[BULK_ACTIONS]: can delete multiple draft documents', async ({ page }) => 
 
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
-  await expectToastTextToBeVisible(page, 'Documents deleted');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   await expect(page.getByRole('link', { name: 'Bulk Test Doc 1' })).not.toBeVisible();
   await expect(page.getByRole('link', { name: 'Bulk Test Doc 2' })).not.toBeVisible();
@@ -245,7 +245,7 @@ test('[BULK_ACTIONS]: selection clears after successful delete', async ({ page }
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
-  await expectToastTextToBeVisible(page, 'Documents deleted');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
 });
 
@@ -282,7 +282,7 @@ test('[BULK_ACTIONS]: can cancel multiple pending documents', async ({ page }) =
 
   await dialog.getByRole('button', { name: 'Cancel documents' }).click();
 
-  await expectToastTextToBeVisible(page, 'Documents cancelled');
+  await expect(dialog).not.toBeVisible();
 
   // Selection clears after a successful cancel.
   await expect(page.getByText(/\d+ selected/)).not.toBeVisible();
@@ -334,8 +334,8 @@ test('[BULK_ACTIONS]: bulk cancel only affects pending documents', async ({ page
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel documents' }).click();
 
-  // Only one of the three was pending, so this is a partial result.
-  await expectToastTextToBeVisible(page, 'Documents partially cancelled');
+  // Only one of the three was pending, so this is a partial result, reported in the dialog.
+  await expectStatusTextToBeVisible(page, 'could not be cancelled');
 
   const pendingEnvelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -400,7 +400,7 @@ test('[BULK_ACTIONS]: a MEMBER cannot bulk cancel documents they do not own', as
 
   // The server rejects the cancellation for a document the MEMBER does not own,
   // so it reports zero cancelled (a partial result with the document in failedIds).
-  await expectToastTextToBeVisible(page, 'Documents partially cancelled');
+  await expectStatusTextToBeVisible(page, 'could not be cancelled');
 
   // The document remains pending.
   const envelope = assertFound(

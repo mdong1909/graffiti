@@ -1,7 +1,9 @@
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { ActionIcon, SimpleGrid } from '@mantine/core';
-import { CopyIcon } from '@phosphor-icons/react';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { ActionIcon, SimpleGrid, Stack } from '@mantine/core';
+import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
 
 import classes from './two-factor.module.css';
 
@@ -10,10 +12,15 @@ export type RecoveryCodeListProps = {
 };
 
 export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
-  const { toast } = useToast();
   const [, copyToClipboard] = useCopyToClipboard();
+  const copied = useFlash();
+
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [hasCopyFailed, setHasCopyFailed] = useState(false);
 
   const onCopyRecoveryCodeClick = async (code: string) => {
+    setHasCopyFailed(false);
+
     try {
       const result = await copyToClipboard(code);
 
@@ -21,36 +28,40 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
         throw new Error('Unable to copy recovery code');
       }
 
-      toast({
-        title: 'Recovery code copied',
-        description: 'Your recovery code has been copied to your clipboard.',
-      });
+      setCopiedCode(code);
+      copied.flash();
     } catch {
-      toast({
-        title: 'Unable to copy recovery code',
-        description: 'We were unable to copy your recovery code to your clipboard. Please try again.',
-        variant: 'destructive',
-      });
+      setHasCopyFailed(true);
     }
   };
 
   return (
-    <SimpleGrid cols={2} spacing="md">
-      {recoveryCodes.map((code) => (
-        <div key={code} className={classes.recoveryCode}>
-          <span>{code}</span>
+    <Stack gap="xs">
+      <SimpleGrid cols={2} spacing="md">
+        {recoveryCodes.map((code) => {
+          const isCopied = copied.isOn && copiedCode === code;
 
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label="Copy recovery code"
-            className={classes.recoveryCodeCopy}
-            onClick={() => void onCopyRecoveryCodeClick(code)}
-          >
-            <CopyIcon size={20} />
-          </ActionIcon>
-        </div>
-      ))}
-    </SimpleGrid>
+          return (
+            <div key={code} className={classes.recoveryCode}>
+              <span>{code}</span>
+
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={isCopied ? 'Recovery code copied' : 'Copy recovery code'}
+                className={classes.recoveryCodeCopy}
+                onClick={() => void onCopyRecoveryCodeClick(code)}
+              >
+                {isCopied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
+              </ActionIcon>
+            </div>
+          );
+        })}
+      </SimpleGrid>
+
+      <ControlNote>
+        {hasCopyFailed && 'We were unable to copy your recovery code to your clipboard. Please try again.'}
+      </ControlNote>
+    </Stack>
   );
 };

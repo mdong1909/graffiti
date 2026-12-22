@@ -2,13 +2,15 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Stack } from '@mantine/core';
+import { Fieldset, Group, Stack } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -30,9 +32,9 @@ export type ProfileFormProps = {
 };
 
 export const ProfileForm = ({ className }: ProfileFormProps) => {
-  const { toast } = useToast();
   const { user, refreshSession } = useSession();
   const fate = useFateClient();
+  const saved = useFlash();
 
   const form = useForm<TProfileFormSchema>({
     values: {
@@ -58,16 +60,10 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
       await refreshSession();
 
-      toast({
-        title: 'Profile updated',
-        description: 'Your profile has been updated successfully.',
-        duration: 5000,
-      });
+      saved.flash();
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting update your profile. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting update your profile. Please try again later.',
       });
     }
   };
@@ -117,9 +113,14 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
           />
         </Fieldset>
 
-        <Button type="submit" loading={isSubmitting} className={classes.alignEnd}>
-          Update profile
-        </Button>
+        <Group gap="sm" justify="flex-end" wrap="nowrap">
+          <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+
+          <Button type="submit" loading={isSubmitting}>
+            {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+            {saved.isOn ? 'Saved' : 'Update profile'}
+          </Button>
+        </Group>
       </form>
     </Form>
   );

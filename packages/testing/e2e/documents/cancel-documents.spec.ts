@@ -12,7 +12,7 @@ import type { Page } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, selectDocumentStatusFilter } from '../fixtures/documents';
-import { clickDropdownMenuItem, expectToastTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
+import { clickDropdownMenuItem, openDropdownMenu } from '../fixtures/generic';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -59,7 +59,7 @@ test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
 
   await cancelDocumentViaUi(page, 'Document 1 - Pending', 'No longer required');
 
-  await expectToastTextToBeVisible(page, 'Document cancelled');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   // The document must remain in the dashboard, unlike deleting a pending document.
   await checkDocumentCounts(page, { inbox: 0, pending: 0, cancelled: 1, all: 1 });
@@ -97,7 +97,7 @@ test('[DOCUMENTS]: cancelling a pending document retains it for recipients', asy
 
   await cancelDocumentViaUi(page, 'Document 1 - Pending');
 
-  await expectToastTextToBeVisible(page, 'Document cancelled');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   await apiSignout({ page });
 
@@ -127,7 +127,7 @@ test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
   });
 
   await cancelDocumentViaUi(page, 'Document 1 - Pending');
-  await expectToastTextToBeVisible(page, 'Document cancelled');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   // Delete the now-cancelled document. Being terminal, it should soft delete (hide).
   await selectDocumentStatusFilter(page, 'Cancelled');
@@ -330,7 +330,7 @@ test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
 
   await cancelDocumentViaUi(page, 'Admin Cancellable Document');
 
-  await expectToastTextToBeVisible(page, 'Document cancelled');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

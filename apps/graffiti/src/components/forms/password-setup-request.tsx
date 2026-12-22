@@ -12,7 +12,7 @@ export type PasswordSetupRequestProps = {
 
 /**
  * Inline "send me a setup link" control with its own sent/error states, for
- * contexts like dialogs where a toast would be missed.
+ * contexts like dialogs where a note elsewhere would be missed.
  */
 export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) => {
   const { user } = useSession();

@@ -4,7 +4,7 @@ The recipe for porting a React Router route to a Void page. Read it with `node_m
 
 ## What already exists
 
-- **Root layout** `pages/layout.tsx`: theme, user preferences, tooltips, toaster, `SessionProvider` (fed from shared data, refreshes on navigation and focus), `VoidFateClient`.
+- **Root layout** `pages/layout.tsx`: theme, user preferences, tooltips, `SessionProvider` (fed from shared data, refreshes on navigation and focus), `VoidFateClient`.
 - **Shared data** (`middleware/08.shared.ts`, read with `useShared()`): `theme`, `disableAnimations`, `userPreferences`, `session` (`AppSession | null`: `session`, `user`, `teams`) and `banner`. It also puts `window.__ENV__` (`createPublicEnv()`) in the head, so `env('NEXT_PUBLIC_…')` works in the browser, and `class="graffiti-branded"` on `<body>` for `/sign/*`, `/d/*`, `/report/*`.
 - **Group layouts**: `pages/(authenticated)/layout.tsx` (header, banners, verify-email banner, team lookup from the URL, 404 for an unknown team), `(unauthenticated)`, `(recipient)`, `(share)`, `(profile)`. A page in `pages/(authenticated)/…` gets that layout and the root layout; the group name is not part of the URL.
 - **Not-found and error pages**: `pages/_not-found.tsx`, `pages/_error.tsx`. A loader returns `c.notFound()` to show the first.

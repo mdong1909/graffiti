@@ -21,7 +21,7 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
+import { expectTextToBeVisible } from '../fixtures/generic';
 
 test.use({
   storageState: {
@@ -128,7 +128,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const navigateToAddFieldsAndBack = async (root: Page) => {
@@ -577,7 +577,7 @@ test.describe('pending envelope title editing', () => {
     const matchTitlePrompt = page.getByRole('dialog', { name: 'Rename the file too?' });
     await matchTitlePrompt.getByRole('button', { name: 'Rename file' }).click();
 
-    await expectToastTextToBeVisible(page, 'Save failed');
+    await expectTextToBeVisible(page, 'Sync failed, changes not saved');
 
     const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
 

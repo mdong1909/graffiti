@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -28,14 +28,15 @@ export type AdminUserDisableDialogProps = {
 };
 
 export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDisableDialogProps) => {
-  const { toast } = useToast();
-
   const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const [isDisablingUser, startTransition] = useTransition();
 
   const onDisableAccount = async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.adminUser.disable({
@@ -45,12 +46,6 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
           view: AdminUserView,
         }),
       );
-
-      toast({
-        title: 'Account disabled',
-        description: 'The account has been disabled successfully.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -59,12 +54,7 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
         .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to disable this user.')
         .otherwise(() => 'An error occurred while disabling the user.');
 
-      toast({
-        title: 'Error',
-        description: errorMessage,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError(errorMessage);
     }
   };
 
@@ -74,7 +64,7 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
         tone="danger"
         label="Disable Account"
         actions={
-          <Dialog>
+          <Dialog onOpenChange={() => setError(null)}>
             <DialogTrigger asChild>
               <Button variant="destructive">Disable Account</Button>
             </DialogTrigger>
@@ -94,6 +84,12 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <DialogFooter>
+                {error && (
+                  <div className={classes.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
                 <Button
                   onClick={() => startTransition(onDisableAccount)}
                   loading={isDisablingUser}

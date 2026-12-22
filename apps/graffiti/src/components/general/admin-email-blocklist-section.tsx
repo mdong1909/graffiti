@@ -1,6 +1,7 @@
 import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
 import type { TSiteSettingsEmailBlocklistSchema } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
@@ -14,9 +15,12 @@ import {
 import { Section } from '@graffiti/ui/primitives/section';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Group } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -52,8 +56,10 @@ type AdminEmailBlocklistSectionProps = {
 };
 
 export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlocklistSectionProps) => {
-  const { toast } = useToast();
   const router = useRouter();
+  const updated = useFlash();
+
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const form = useForm<TEmailBlocklistFormSchema>({
     resolver: zodResolver(ZEmailBlocklistFormSchema),
@@ -68,6 +74,8 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
   const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
   const onBlocklistUpdate = async ({ enabled, domains }: TEmailBlocklistFormSchema) => {
+    setUpdateError(null);
+
     try {
       const parsedDomains = parseDomainsInput(domains);
 
@@ -85,20 +93,13 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
         domains: parsedDomains.join(', '),
       });
 
-      toast({
-        title: 'Email Blocklist Updated',
-        description: 'The email blocklist has been updated successfully.',
-        duration: 5000,
-      });
+      updated.flash();
 
       await router.refresh();
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        variant: 'destructive',
-        description:
-          'We encountered an unknown error while attempting to update the email blocklist. Please try again later.',
-      });
+      setUpdateError(
+        'We encountered an unknown error while attempting to update the email blocklist. Please try again later.',
+      );
     }
   };
 
@@ -149,9 +150,20 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
             />
           </fieldset>
 
-          <Button type="submit" loading={isUpdateSiteSettingLoading} className={classes.submit}>
-            Update Blocklist
-          </Button>
+          <Group gap="sm" justify="flex-end" wrap="nowrap" className={classes.submit}>
+            <ControlNote>{updateError}</ControlNote>
+
+            <Button type="submit" loading={isUpdateSiteSettingLoading}>
+              {updated.isOn ? (
+                <Group component="span" gap={6} wrap="nowrap">
+                  <CheckIcon size={16} />
+                  Blocklist updated
+                </Group>
+              ) : (
+                'Update Blocklist'
+              )}
+            </Button>
+          </Group>
         </Section>
       </form>
     </Form>

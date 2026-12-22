@@ -2,6 +2,7 @@ import { EnvelopeType } from '@graffiti/db/enums';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -13,7 +14,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Label } from '@graffiti/ui/primitives/label';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -37,8 +37,8 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
@@ -57,6 +57,8 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
   const [onDuplicate, isDuplicating] = usePendingAction(async () => {
     const { includeRecipients, includeFields, includeContents } = form.getValues();
 
+    setError(null);
+
     try {
       const duplicate = await unwrapMutation(
         fate.mutations.envelope.duplicate({
@@ -71,27 +73,16 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
         }),
       );
 
-      toast({
-        title: isDocument ? 'Document Duplicated' : 'Template Duplicated',
-        description: isDocument
-          ? 'Your document has been successfully duplicated.'
-          : 'Your template has been successfully duplicated.',
-        duration: 5000,
-      });
-
       const path = isDocument ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
       await router.visit(toHref(`${path}/${duplicate.envelopeId}/edit`));
       setOpen(false);
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: isDocument
+      setError(
+        isDocument
           ? 'This document could not be duplicated at this time. Please try again.'
           : 'This template could not be duplicated at this time. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
+      );
     }
   });
 
@@ -107,6 +98,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
         if (!value) {
           form.reset();
+          setError(null);
         }
       }}
     >
@@ -180,6 +172,12 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
         </div>
 
         <DialogFooter>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
+
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isDuplicating}>
               Cancel

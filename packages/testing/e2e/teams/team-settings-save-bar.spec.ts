@@ -36,7 +36,7 @@ test('[TEAMS]: settings save bar docks at the bottom of the form', async ({ page
   await expect(saveButton).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 
-  // Change again → Save → success toast, returns to a pristine (disabled) state.
+  // Change again → Save → success note, returns to a pristine (disabled) state.
   await page.getByLabel('Team Name*').clear();
   await page.getByLabel('Team Name*').fill(updatedName);
   await expect(saveButton).toBeEnabled();

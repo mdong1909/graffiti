@@ -20,7 +20,7 @@ test('[USER] update full name', async ({ page }) => {
   await page.getByRole('button', { name: 'Update profile' }).click();
 
   // wait for it to finish
-  await expect(page.getByText('Profile updated', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
 
   await page.waitForURL('/settings/profile');
 

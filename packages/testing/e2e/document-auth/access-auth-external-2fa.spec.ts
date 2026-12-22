@@ -674,7 +674,7 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
   await page.getByRole('button', { name: 'General' }).click();
   await page.locator('input[name="externalId"]').fill('saved-from-the-settings-dialog');
   await page.getByRole('button', { name: 'Update' }).click();
-  await expect(page.getByText('Envelope updated').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   const savedDocument = assertFound(
     await db.query.envelopes.findFirst({

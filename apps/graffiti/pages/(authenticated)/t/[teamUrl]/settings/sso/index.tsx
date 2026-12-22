@@ -7,6 +7,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { formatTeamCallbackUrl, formatTeamLoginUrl } from '@graffiti/lib/utils/team-authentication-portal';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
@@ -17,9 +18,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { usePageRequest } from 'void-fate/react';
@@ -105,7 +107,7 @@ type SSOProviderFormProps = {
 };
 
 const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
-  const { toast } = useToast();
+  const saved = useFlash();
 
   const team = useCurrentTeam();
 
@@ -178,18 +180,12 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
         },
       });
 
-      toast({
-        title: 'Success',
-        description: 'Provider has been updated successfully',
-        duration: 5000,
-      });
+      saved.flash();
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: `We couldn't update the provider. Please try again.`,
-        variant: 'destructive',
+      form.setError('root', {
+        message: `We couldn't update the provider. Please try again.`,
       });
     }
   };
@@ -209,10 +205,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                   <div className={classes.copyField}>
                     <Input className={classes.copyInput} disabled value={formatTeamLoginUrl(team.url)} />
                     <div className={classes.copyButton}>
-                      <CopyTextButton
-                        value={formatTeamLoginUrl(team.url)}
-                        onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                      />
+                      <CopyTextButton value={formatTeamLoginUrl(team.url)} />
                     </div>
                   </div>
 
@@ -227,10 +220,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                   <div className={classes.copyField}>
                     <Input className={classes.copyInput} disabled value={formatTeamCallbackUrl(team.id)} />
                     <div className={classes.copyButton}>
-                      <CopyTextButton
-                        value={formatTeamCallbackUrl(team.id)}
-                        onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                      />
+                      <CopyTextButton value={formatTeamCallbackUrl(team.id)} />
                     </div>
                   </div>
 
@@ -419,9 +409,18 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               Please note that anyone who signs in through your portal will be added to your team as a member.
             </Notice>
 
-            <Group justify="flex-end" gap="xs">
+            <Group justify="flex-end" gap="sm" wrap="nowrap">
+              <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+
               <Button loading={form.formState.isSubmitting} type="submit">
-                Update
+                {saved.isOn ? (
+                  <Group component="span" gap={6} wrap="nowrap">
+                    <CheckIcon size={16} />
+                    Saved
+                  </Group>
+                ) : (
+                  'Update'
+                )}
               </Button>
             </Group>
           </Sections>

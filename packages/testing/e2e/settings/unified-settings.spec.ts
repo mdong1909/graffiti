@@ -191,7 +191,9 @@ test.describe('Unified Settings', () => {
 
     await page.getByRole('button', { name: /save changes/i }).click();
 
-    await expect(page.getByText('Email preferences updated').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('status').getByText('Your email preferences have been updated')).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('content pane scrolls back to top when navigating between sections', async ({ page }) => {

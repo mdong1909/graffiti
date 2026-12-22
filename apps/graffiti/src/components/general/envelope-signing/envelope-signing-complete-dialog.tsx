@@ -1,7 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useMemo, useState } from 'react';
 
 import { completeSigning } from '~/client/signing/sign-routes';
@@ -11,8 +10,6 @@ import { DocumentSigningCompleteDialog } from '../document-signing/document-sign
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 
 export const EnvelopeSignerCompleteDialog = () => {
-  const { toast } = useToast();
-
   const {
     envelope,
     setShowPendingFieldTooltip,
@@ -81,16 +78,6 @@ export const EnvelopeSignerCompleteDialog = () => {
 
       window.location.href = result.redirectUrl;
       return;
-    }
-
-    // The document was already completed by an earlier request (retry,
-    // stale tab or concurrent submission). Let the user know this click
-    // didn't complete the document, then continue to the completed page.
-    if (result.status === 'ALREADY_SIGNED') {
-      toast({
-        title: 'Document already signed',
-        description: 'This document was already signed and no further action was taken.',
-      });
     }
 
     handleDocumentCompleted();

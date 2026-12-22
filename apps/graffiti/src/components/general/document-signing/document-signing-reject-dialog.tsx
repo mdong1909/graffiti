@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,9 +11,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack } from '@mantine/core';
+import { Box, Stack } from '@mantine/core';
 import { ProhibitIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -39,10 +39,10 @@ export function DocumentSigningRejectDialog({
   onRejected,
   trigger,
 }: DocumentSigningRejectDialogProps) {
-  const { toast } = useToast();
   const [searchParams] = useSearchParams();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [rejectError, setRejectError] = useState<string | null>(null);
 
   const form = useForm<TRejectDocumentFormSchema>({
     resolver: zodResolver(ZRejectDocumentFormSchema),
@@ -52,16 +52,12 @@ export function DocumentSigningRejectDialog({
   });
 
   const onRejectDocument = async ({ reason }: TRejectDocumentFormSchema) => {
+    setRejectError(null);
+
     try {
       await rejectSigning(token, {
         envelopeId,
         reason,
-      });
-
-      toast({
-        title: 'Document rejected',
-        description: 'The document has been successfully rejected.',
-        duration: 5000,
       });
 
       setIsOpen(false);
@@ -72,12 +68,7 @@ export function DocumentSigningRejectDialog({
         window.location.href = `/sign/${token}/rejected`;
       }
     } catch {
-      toast({
-        title: 'Error',
-        description: 'An error occurred while rejecting the document. Please try again.',
-        variant: 'destructive',
-        duration: 5000,
-      });
+      setRejectError('An error occurred while rejecting the document. Please try again.');
     }
   };
 
@@ -90,6 +81,7 @@ export function DocumentSigningRejectDialog({
   useEffect(() => {
     if (!isOpen) {
       form.reset();
+      setRejectError(null);
     }
   }, [isOpen]);
 
@@ -129,6 +121,12 @@ export function DocumentSigningRejectDialog({
             />
 
             <DialogFooter>
+              {rejectError && (
+                <Box flex={1}>
+                  <ControlNote>{rejectError}</ControlNote>
+                </Box>
+              )}
+
               <Button
                 type="button"
                 variant="outline"

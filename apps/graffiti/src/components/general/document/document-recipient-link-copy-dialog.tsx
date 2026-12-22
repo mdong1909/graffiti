@@ -17,7 +17,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { Group } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from '../../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../../src/client/use-update-search-params';
@@ -30,7 +32,7 @@ export type DocumentRecipientLinkCopyDialogProps = {
 };
 
 export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: DocumentRecipientLinkCopyDialogProps) => {
-  const { toast } = useToast();
+  const bulkCopied = useFlash();
 
   const [, copy] = useCopyToClipboard();
 
@@ -47,12 +49,7 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
       .map((recipient) => `${recipient.email}\n${getAppUrl()}/sign/${recipient.token}`)
       .join('\n\n');
 
-    await copy(generatedString).then(() => {
-      toast({
-        title: 'Copied to clipboard',
-        description: 'All signing links have been copied to your clipboard.',
-      });
-    });
+    await copy(generatedString).then(() => bulkCopied.flash());
   };
 
   useEffect(() => {
@@ -91,12 +88,6 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
               {recipient.role !== RecipientRole.CC && (
                 <CopyTextButton
                   value={formatSigningLink(recipient.token)}
-                  onCopySuccess={() => {
-                    toast({
-                      title: 'Copied to clipboard',
-                      description: 'The signing link has been copied to your clipboard.',
-                    });
-                  }}
                   badgeContentUncopied={<p className={classes.badge}>Copy</p>}
                   badgeContentCopied={<p className={classes.badge}>Copied</p>}
                 />
@@ -113,7 +104,14 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
           </DialogClose>
 
           <Button type="button" onClick={onBulkCopy}>
-            Bulk Copy
+            {bulkCopied.isOn ? (
+              <Group component="span" gap={6} wrap="nowrap">
+                <CheckIcon size={16} />
+                Copied
+              </Group>
+            ) : (
+              'Bulk Copy'
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

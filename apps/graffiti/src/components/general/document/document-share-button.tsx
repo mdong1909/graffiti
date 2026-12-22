@@ -2,6 +2,7 @@ import { getAppUrl } from '@graffiti/lib/constants/app';
 import { generateTwitterIntent } from '@graffiti/lib/universal/generate-twitter-intent';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,8 +11,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { CopyIcon, SparkleIcon, XLogoIcon } from '@phosphor-icons/react';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { Box } from '@mantine/core';
+import { CheckIcon, CopyIcon, SparkleIcon, XLogoIcon } from '@phosphor-icons/react';
 import type React from 'react';
 import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
@@ -27,21 +29,15 @@ export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
 };
 
 export const DocumentShareButton = ({ token, envelopeId, className, trigger }: DocumentShareButtonProps) => {
-  const { toast } = useToast();
+  const copied = useFlash();
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   const { copyShareLink, createAndCopyShareLink, isCopyingShareLink } = useCopyShareLink({
-    onSuccess: () =>
-      toast({
-        title: 'Copied to clipboard',
-        description: 'The sharing link has been copied to your clipboard.',
-      }),
-    onError: () =>
-      toast({
-        title: 'Something went wrong',
-        description: 'The sharing link could not be created at this time. Please try again.',
-        variant: 'destructive',
-        duration: 5000,
-      }),
+    onSuccess: () => {
+      setCopyError(null);
+      copied.flash();
+    },
+    onError: () => setCopyError('The sharing link could not be created at this time. Please try again.'),
   });
 
   const createShareLink = useCreateShareLink();
@@ -69,6 +65,8 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
 
   const onOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
+      setCopyError(null);
+
       void createOrGetShareLink({
         token,
         envelopeId,
@@ -87,8 +85,6 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
         envelopeId,
       });
     }
-
-    setIsOpen(false);
   };
 
   const onTweetClick = async () => {
@@ -175,10 +171,20 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
             </Button>
 
             <Button variant="outline" className={classes.action} onClick={onCopyClick}>
-              <CopyIcon size={16} className={classes.actionIcon} />
-              Copy Link
+              {copied.isOn ? (
+                <CheckIcon size={16} className={classes.actionIcon} />
+              ) : (
+                <CopyIcon size={16} className={classes.actionIcon} />
+              )}
+              {copied.isOn ? 'Copied' : 'Copy Link'}
             </Button>
           </div>
+
+          {copyError && (
+            <Box mt="xs">
+              <ControlNote>{copyError}</ControlNote>
+            </Box>
+          )}
         </div>
       </DialogContent>
     </Dialog>

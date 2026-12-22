@@ -1,7 +1,7 @@
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Box, Divider, Flex, Group, Text, Title } from '@mantine/core';
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
@@ -13,17 +13,17 @@ import classes from '~/components/pages/unauthenticated/auth-page.module.css';
 import type { Props } from './signin.server';
 
 export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificationRequired }: Props) {
-  const { toast } = useToast();
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmationChecked, setIsConfirmationChecked] = useState(false);
+  const [signInError, setSignInError] = useState<SignInError | null>(null);
 
   const onSignInWithSsoClick = async () => {
+    setSignInError(null);
+
     if (!providerId) {
-      toast({
+      setSignInError({
         title: 'Single sign-on is not set up',
         description: 'This team has not finished configuring its authentication portal.',
-        variant: 'destructive',
       });
 
       return;
@@ -38,10 +38,9 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
     });
 
     if (error) {
-      toast({
+      setSignInError({
         title: 'An unknown error occurred',
         description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
-        variant: 'destructive',
       });
     }
 
@@ -88,6 +87,14 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
 
         <Divider className={classes.cardDivider} />
 
+        {signInError && (
+          <Box mb="md">
+            <Notice tone="danger" title={signInError.title}>
+              {signInError.description}
+            </Notice>
+          </Box>
+        )}
+
         <Group gap="md" wrap="nowrap" mb="md">
           <Checkbox
             id={`flag-3rd-party-service`}
@@ -121,3 +128,8 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
     </Box>
   );
 }
+
+type SignInError = {
+  title: string;
+  description: string;
+};

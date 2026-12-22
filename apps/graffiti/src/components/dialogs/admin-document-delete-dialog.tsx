@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -25,11 +25,10 @@ export type AdminDocumentDeleteDialogProps = {
 };
 
 export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDialogProps) => {
-  const { toast } = useToast();
-
   const router = useRouter();
 
   const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
 
@@ -41,6 +40,7 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
     }
 
     setIsDeletingDocument(true);
+    setError(null);
 
     try {
       await unwrapMutation(
@@ -53,20 +53,9 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
         }),
       );
 
-      toast({
-        title: 'Document deleted',
-        description: 'The Document has been deleted successfully.',
-        duration: 5000,
-      });
-
       await router.visit('/admin/documents');
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        variant: 'destructive',
-        description:
-          'We encountered an unknown error while attempting to delete your document. Please try again later.',
-      });
+      setError('We encountered an unknown error while attempting to delete your document. Please try again later.');
     } finally {
       setIsDeletingDocument(false);
     }
@@ -79,7 +68,7 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
           tone="danger"
           label="Delete Document"
           actions={
-            <Dialog>
+            <Dialog onOpenChange={() => setError(null)}>
               <DialogTrigger asChild>
                 <Button variant="destructive">Delete Document</Button>
               </DialogTrigger>
@@ -95,6 +84,12 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
                   <Input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
                 </div>
                 <DialogFooter>
+                  {error && (
+                    <div className={classes.grow}>
+                      <ControlNote>{error}</ControlNote>
+                    </div>
+                  )}
+
                   <Button onClick={handleDeleteDocument} loading={isDeletingDocument} disabled={!reason}>
                     Delete document
                   </Button>

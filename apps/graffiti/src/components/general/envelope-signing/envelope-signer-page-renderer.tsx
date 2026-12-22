@@ -27,11 +27,10 @@ import { EnvelopeFieldGroupBar } from '@graffiti/ui/components/field/envelope-fi
 import { EnvelopeFieldToolTip } from '@graffiti/ui/components/field/envelope-field-tooltip';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { AnimatePresence } from 'framer-motion';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
 import { handleCheckboxFieldClick } from '~/utils/field-signing/checkbox-field';
@@ -67,7 +66,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
-  const { toast } = useToast();
   const {
     envelopeData,
     recipient,
@@ -145,6 +143,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   );
 
   const nextPendingSigningItem = pendingRecipientSigningItems[0];
+
+  const [failedFieldId, setFailedFieldId] = useState<string | null>(null);
+
+  const failedField = failedFieldId ? localPageFields.find((field) => field.id === failedFieldId) : undefined;
 
   const isFieldHighlightedAsPending = (fieldId: string) => showPendingFieldTooltip && pendingFieldIds.has(fieldId);
 
@@ -571,16 +573,14 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     fieldValue: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
   ) => {
+    setFailedFieldId(null);
+
     try {
       await signFieldInternal(fieldId, fieldValue, authOptions);
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Error',
-        description: 'An error occurred while signing the field.',
-        variant: 'destructive',
-      });
+      setFailedFieldId(fieldId);
 
       throw error;
     }
@@ -696,7 +696,8 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       {showPendingFieldTooltip &&
         nextPendingSigningItem &&
         nextPendingSigningItem.primaryField.envelopeItemId === currentEnvelopeItem?.id &&
-        nextPendingSigningItem.primaryField.page === pageNumber && (
+        nextPendingSigningItem.primaryField.page === pageNumber &&
+        nextPendingSigningItem.primaryField.id !== failedField?.id && (
           <EnvelopeFieldToolTip
             key={nextPendingSigningItem.primaryField.id}
             field={nextPendingSigningItem.primaryField}
@@ -708,6 +709,12 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             <SigningItemTooltipMessage item={nextPendingSigningItem} />
           </EnvelopeFieldToolTip>
         )}
+
+      {failedField && (
+        <EnvelopeFieldToolTip key={`failed-${failedField.id}`} field={failedField} color="warning" open={true}>
+          <span role="alert">An error occurred while signing the field.</span>
+        </EnvelopeFieldToolTip>
+      )}
 
       <AnimatePresence>
         {groupBarField && groupBarNavigation && (

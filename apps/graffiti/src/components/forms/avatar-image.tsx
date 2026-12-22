@@ -6,7 +6,6 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Group } from '@mantine/core';
 import { useMemo } from 'react';
@@ -41,7 +40,6 @@ export type AvatarImageFormProps = {
 
 export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   const { user, refreshSession } = useSession();
-  const { toast } = useToast();
 
   const initials = extractInitials(team?.name || user.name || '');
 
@@ -85,6 +83,8 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   });
 
   const onFormSubmit = async (data: TAvatarImageFormSchema) => {
+    form.clearErrors('file');
+
     try {
       const body = new FormData();
 
@@ -99,12 +99,6 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
       await postAccountRoute('/api/account/avatar', body, ZAvatarResponseSchema);
 
       await refreshSession();
-
-      toast({
-        title: 'Avatar Updated',
-        description: 'Your avatar has been updated successfully.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -112,10 +106,8 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
         () => 'We encountered an unknown error while attempting to update your password. Please try again later.',
       );
 
-      toast({
-        title: 'An error occurred',
-        description: errorMessage,
-        variant: 'destructive',
+      form.setError('file', {
+        message: errorMessage,
       });
     }
   };

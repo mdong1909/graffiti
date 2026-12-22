@@ -179,7 +179,7 @@ test('[ADMIN][CREATE_USER]: creating a user with an email that already exists is
     name: 'Collision Attempt',
   });
 
-  // The dialog should stay open OR an error toast should surface. Either way
+  // The dialog should stay open with the error in its footer. Either way
   // we must NOT navigate to a new user detail page.
   await page.waitForTimeout(1000);
   await expect(page).not.toHaveURL(/\/admin\/users\/\d+$/);

@@ -3,7 +3,6 @@ import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -18,14 +17,13 @@ import classes from '~/components/pages/team/team-settings.module.css';
 import type { Props } from './index.server';
 
 export default function PublicProfilePage({ profile }: Props) {
-  const { toast } = useToast();
-
   const team = useCurrentTeam();
 
   const { refreshSession } = useSession();
 
   const [isPublicProfileVisible, setIsPublicProfileVisible] = useState(profile.enabled);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+  const [visibilityError, setVisibilityError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -69,6 +67,7 @@ export default function PublicProfilePage({ profile }: Props) {
     }
 
     setIsPublicProfileVisible(isVisible);
+    setVisibilityError(null);
 
     try {
       await updateTeam({
@@ -78,11 +77,7 @@ export default function PublicProfilePage({ profile }: Props) {
         },
       });
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to set your public profile to public. Please try again.',
-        variant: 'destructive',
-      });
+      setVisibilityError('We were unable to set your public profile to public. Please try again.');
 
       setIsPublicProfileVisible(!isVisible);
     }
@@ -101,7 +96,11 @@ export default function PublicProfilePage({ profile }: Props) {
 
       <Sections>
         <Section title="Visibility" card>
-          <FormRow label="Show public profile" description="Let anyone with the link see your team's profile.">
+          <FormRow
+            label="Show public profile"
+            description="Let anyone with the link see your team's profile."
+            error={visibilityError}
+          >
             {({ labelId, descriptionId }) => (
               <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
                 <TooltipTrigger asChild>

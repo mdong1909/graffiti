@@ -4,15 +4,15 @@ import { ZNameSchema } from '@graffiti/lib/types/name';
 import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { useRouter } from '@void/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { auth } from 'void/client';
 import { z } from 'zod';
@@ -53,9 +53,9 @@ const ZClaimAccountFormSchema = z
 export type TClaimAccountFormSchema = z.infer<typeof ZClaimAccountFormSchema>;
 
 export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) => {
-  const { toast } = useToast();
-
   const router = useRouter();
+
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const turnstileSiteKey = getConfig().VITE_TURNSTILE_SITE_KEY;
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -70,6 +70,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
   });
 
   const onFormSubmit = async ({ name, email, password }: TClaimAccountFormSchema) => {
+    setSubmitError(null);
+
     try {
       let token: string | undefined;
 
@@ -77,11 +79,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
         token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
         if (!token) {
-          toast({
-            title: 'Human verification required',
-            description: 'Please complete the CAPTCHA challenge before signing in.',
-            variant: 'destructive',
-          });
+          setSubmitError('Please complete the CAPTCHA challenge before signing in.');
 
           return;
         }
@@ -103,23 +101,12 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
       }
 
       await router.visit(`/unverified-account`);
-
-      toast({
-        title: 'Registration Successful',
-        description:
-          'You have successfully registered. Please verify your account by clicking on the link you received in the email.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       const errorMessage = SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
 
-      toast({
-        title: 'An error occurred',
-        description: errorMessage,
-        variant: 'destructive',
-      });
+      setSubmitError(errorMessage);
 
       turnstileRef.current?.reset();
     }
@@ -186,6 +173,12 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
             <Button type="submit" className={classes.submit} loading={form.formState.isSubmitting}>
               Claim account
             </Button>
+
+            {submitError && (
+              <div className={classes.field}>
+                <ControlNote>{submitError}</ControlNote>
+              </div>
+            )}
           </fieldset>
         </form>
       </Form>

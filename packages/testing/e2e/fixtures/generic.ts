@@ -6,7 +6,7 @@ export const expectTextToBeVisible = async (page: Page, text: string) => {
   await expect(page.getByText(text).first()).toBeVisible();
 };
 
-export const expectToastTextToBeVisible = async (page: Page, text: string) => {
+export const expectStatusTextToBeVisible = async (page: Page, text: string) => {
   await expect(page.locator('[role="status"]').getByText(text)).toBeVisible();
 };
 

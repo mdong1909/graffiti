@@ -33,7 +33,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
 
 const openSettingsDialog = async (root: Page) => {
@@ -45,8 +44,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  await surface.root.getByTestId('toast-close').click();
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 /**

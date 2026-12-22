@@ -2,10 +2,10 @@ import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormField, FormItem } from '@graffiti/ui/primitives/form/form';
 import { Notice } from '@graffiti/ui/primitives/notice';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group, Stack, Text } from '@mantine/core';
 import { ArrowLeftIcon, DeviceMobileIcon, EnvelopeIcon, KeyIcon } from '@phosphor-icons/react';
@@ -54,8 +54,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
   const [expiresAt, setExpiresAt] = useState<Date | null>(null);
   const [millisecondsRemaining, setMillisecondsRemaining] = useState<number | null>(null);
   const [externalCodeError, setExternalCodeError] = useState<ExternalCodeError | null>(null);
-
-  const { toast } = useToast();
+  const [emailCodeError, setEmailCodeError] = useState<string | null>(null);
 
   const [isRequestingCode, setIsRequestingCode] = useState(false);
 
@@ -85,6 +84,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     setSelectedMethod(method);
 
     if (method === 'email') {
+      setEmailCodeError(null);
+
       try {
         const result = await request2FAEmail();
 
@@ -93,12 +94,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
         setStep('code-input');
       } catch {
-        toast({
-          title: 'An error occurred',
-          description:
-            'We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.',
-          variant: 'destructive',
-        });
+        setEmailCodeError(EMAIL_CODE_ERROR);
 
         return;
       }
@@ -132,6 +128,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     setExpiresAt(null);
     setMillisecondsRemaining(null);
     setExternalCodeError(null);
+    setEmailCodeError(null);
   };
 
   const requestEmailCode = async () => {
@@ -139,18 +136,15 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
       return;
     }
 
+    setEmailCodeError(null);
+
     try {
       const result = await request2FAEmail();
 
       setExpiresAt(result.expiresAt);
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
     } catch {
-      toast({
-        title: 'An error occurred',
-        description:
-          'We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.',
-        variant: 'destructive',
-      });
+      setEmailCodeError(EMAIL_CODE_ERROR);
     }
   };
 
@@ -274,6 +268,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                 </div>
               </Button>
             )}
+
+            <ControlNote>{emailCodeError}</ControlNote>
           </Stack>
         </Stack>
       )}
@@ -382,6 +378,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                       Resend code
                     </Button>
                   )}
+
+                  <ControlNote>{emailCodeError}</ControlNote>
                 </Stack>
               </fieldset>
             </form>
@@ -391,3 +389,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     </Stack>
   );
 };
+
+const EMAIL_CODE_ERROR =
+  'We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.';

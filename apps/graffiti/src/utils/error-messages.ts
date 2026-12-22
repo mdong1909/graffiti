@@ -1,7 +1,7 @@
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { match } from 'ts-pattern';
 
-export type ToastMessageDescriptor = {
+export type ErrorMessageDescriptor = {
   title: string;
   description: string;
 };
@@ -22,23 +22,23 @@ const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {
   description: 'This link can no longer be used. Please contact the sender.',
 };
 
-const MISSING_CONTENT_IMAGE_ERROR_MESSAGE: ToastMessageDescriptor = {
+const MISSING_CONTENT_IMAGE_ERROR_MESSAGE: ErrorMessageDescriptor = {
   title: 'Missing images',
   description: 'One or more image contents have no image. Upload an image for each of them, or remove them.',
 };
 
-const ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE: ToastMessageDescriptor = {
+const ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
   title: 'Envelope content limit exceeded',
   description: 'This envelope has too many content items. Please remove some, or contact support if you need more.',
 };
 
-const ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE: ToastMessageDescriptor = {
+const ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
   title: 'Envelope image content limit exceeded',
   description:
     'This envelope has too many image content items. Please remove some, or contact support if you need more.',
 };
 
-export const getDistributeErrorMessage = (code: string): ToastMessageDescriptor => {
+export const getDistributeErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with('RECIPIENT_LIMIT_EXCEEDED', () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
@@ -52,11 +52,11 @@ export const getDistributeErrorMessage = (code: string): ToastMessageDescriptor 
 };
 
 /**
- * Toast messages for errors thrown while a recipient attempts to complete
+ * Messages for errors thrown while a recipient attempts to complete
  * (sign) a document, so the user knows whether retrying can help and what to
  * do next.
  */
-export const getSigningCompletionErrorMessage = (code: string): ToastMessageDescriptor => {
+export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with(AppErrorCode.NOT_FOUND, () => ({
       title: 'Document no longer available',
@@ -102,7 +102,7 @@ export const getSigningCompletionErrorMessage = (code: string): ToastMessageDesc
     }));
 };
 
-export const getUploadErrorMessage = (code: string): ToastMessageDescriptor => {
+export const getUploadErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
     .with('INVALID_DOCUMENT_FILE', () => ({

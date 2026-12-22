@@ -1,0 +1,38 @@
+@layer ui {
+  .note {
+    display: flex;
+    min-width: 0;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .note[data-tone='error'] {
+    color: var(--mantine-color-error);
+  }
+
+  .note[data-tone='warning'] {
+    color: var(--mantine-color-orange-text);
+  }
+
+  .note[data-tone='positive'] {
+    color: var(--mantine-color-green-text);
+  }
+
+  .icon {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .text {
+    color: inherit;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .action {
+    color: var(--mantine-color-text);
+    font-size: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

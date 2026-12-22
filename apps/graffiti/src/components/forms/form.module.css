@@ -57,10 +57,6 @@
   .spaceAboveLg {
     margin-top: 1.5rem;
   }
-
-  .alignEnd {
-    align-self: flex-end;
-  }
 }
 
 @layer app {

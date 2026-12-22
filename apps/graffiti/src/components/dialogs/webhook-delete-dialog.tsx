@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -32,7 +32,6 @@ export type WebhookDeleteDialogProps = {
 };
 
 export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
@@ -67,19 +66,10 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
         }),
       );
 
-      toast({
-        title: 'Webhook deleted',
-        description: 'The webhook has been successfully deleted.',
-        duration: 5000,
-      });
-
       setOpen(false);
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to delete it. Please try again later.',
-        variant: 'destructive',
-        duration: 5000,
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to delete it. Please try again later.',
       });
     }
   };
@@ -126,6 +116,12 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

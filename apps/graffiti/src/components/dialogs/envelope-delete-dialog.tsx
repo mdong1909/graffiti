@@ -1,5 +1,6 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -12,7 +13,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { match, P } from 'ts-pattern';
@@ -41,18 +41,20 @@ export const EnvelopeDeleteDialog = ({
   title,
   canManageDocument,
 }: EnvelopeDeleteDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
   const deleteMessage = 'delete';
 
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [isDeleteEnabled, setIsDeleteEnabled] = useState(status === DocumentStatus.DRAFT);
 
   const isDocument = type === EnvelopeType.DOCUMENT;
 
   const [deleteEnvelope, isPending] = usePendingAction(async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.envelope.delete({
@@ -64,31 +66,14 @@ export const EnvelopeDeleteDialog = ({
         }),
       );
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: isDocument
+      setError(
+        isDocument
           ? 'This document could not be deleted at this time. Please try again.'
           : 'This template could not be deleted at this time. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
+      );
 
       return;
     }
-
-    toast({
-      title: canManageDocument
-        ? isDocument
-          ? 'Document deleted'
-          : 'Template deleted'
-        : isDocument
-          ? 'Document hidden'
-          : 'Template hidden',
-      description: canManageDocument
-        ? `"${title}" has been successfully deleted`
-        : `"${title}" has been successfully hidden`,
-      duration: 5000,
-    });
 
     await onDelete?.();
 
@@ -98,6 +83,7 @@ export const EnvelopeDeleteDialog = ({
   useEffect(() => {
     if (open) {
       setInputValue('');
+      setError(null);
       setIsDeleteEnabled(status === DocumentStatus.DRAFT);
     }
   }, [open, status]);
@@ -190,6 +176,12 @@ export const EnvelopeDeleteDialog = ({
         )}
 
         <DialogFooter>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
+
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isPending}>
               Cancel

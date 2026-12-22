@@ -4,8 +4,10 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Stack } from '@mantine/core';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
 
 import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
@@ -24,10 +26,13 @@ export const DocumentCertificateDownloadButton = ({
   envelopeId,
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
 
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
   const [onDownloadCertificatesClick, isPending] = usePendingAction(async () => {
+    setDownloadError(null);
+
     try {
       const { blob, filename } = await fetchEnvelopePdf({
         teamId: team.id,
@@ -42,24 +47,24 @@ export const DocumentCertificateDownloadButton = ({
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Something went wrong',
-        description: 'Sorry, we were unable to download the certificate. Please try again later.',
-        variant: 'destructive',
-      });
+      setDownloadError('Sorry, we were unable to download the certificate. Please try again later.');
     }
   });
 
   return (
-    <Button
-      className={cn(classes.button, className)}
-      loading={isPending}
-      variant="outline"
-      disabled={!isDocumentCompleted(documentStatus)}
-      onClick={() => void onDownloadCertificatesClick()}
-    >
-      {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
-      Download Certificate
-    </Button>
+    <Stack gap={6} className={cn(classes.root, className)}>
+      <Button
+        className={classes.button}
+        loading={isPending}
+        variant="outline"
+        disabled={!isDocumentCompleted(documentStatus)}
+        onClick={() => void onDownloadCertificatesClick()}
+      >
+        {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
+        Download Certificate
+      </Button>
+
+      <ControlNote>{downloadError}</ControlNote>
+    </Stack>
   );
 };

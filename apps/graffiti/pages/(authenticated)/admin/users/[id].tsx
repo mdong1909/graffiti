@@ -2,6 +2,7 @@ import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { EntityPage } from '@graffiti/ui/primitives/entity-page';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
@@ -9,10 +10,10 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Mark } from '@graffiti/ui/primitives/mark';
 import { Section } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Stack } from '@mantine/core';
-import { EnvelopeSimpleIcon, HashIcon, LockKeyIcon, ShieldIcon, UserIcon } from '@phosphor-icons/react';
+import { Group, Stack } from '@mantine/core';
+import { CheckIcon, EnvelopeSimpleIcon, HashIcon, LockKeyIcon, ShieldIcon, UserIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { Suspense } from 'react';
 import { useFateClient, useView } from 'react-fate';
@@ -80,8 +81,8 @@ const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode 
 };
 
 const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean } }) => {
-  const { toast } = useToast();
   const fate = useFateClient();
+  const saved = useFlash();
 
   const form = useForm<TUserFormSchema>({
     resolver: zodResolver(ZUserFormSchema),
@@ -106,16 +107,10 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
         }),
       );
 
-      toast({
-        title: 'Profile updated',
-        description: 'Your profile has been updated.',
-        duration: 5000,
-      });
+      saved.flash();
     } catch {
-      toast({
-        title: 'Error',
-        description: 'An error occurred while updating your profile.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'An error occurred while updating your profile.',
       });
     }
   };
@@ -227,11 +222,14 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
               />
             </Section>
 
-            <Box>
+            <Group gap="sm" wrap="nowrap">
               <Button type="submit" loading={form.formState.isSubmitting}>
-                Update user
+                {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+                {saved.isOn ? 'Saved' : 'Update user'}
               </Button>
-            </Box>
+
+              <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+            </Group>
           </Stack>
         </form>
       </Form>

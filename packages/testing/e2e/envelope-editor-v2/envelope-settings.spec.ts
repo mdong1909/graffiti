@@ -9,7 +9,6 @@ import type { Page } from '../fixtures/test';
 
 import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 type SettingsFlowData = {
   externalId: string;
@@ -238,7 +237,7 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
 
   await root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(root, 'Envelope updated');
+  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   await openSettingsDialog(root);
 
@@ -313,7 +312,7 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
 
   await root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(root, 'Envelope updated');
+  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   return {
     hasActionAuthSelect,

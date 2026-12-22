@@ -23,7 +23,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 /**
  * The team's plan caps how many contents (and how many image
@@ -71,8 +70,7 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
   await root.locator('input[name="externalId"]').fill(`e2e-content-limit-${nanoid()}`);
   await root.getByRole('button', { name: 'Update' }).click();
-  await expectToastTextToBeVisible(root, 'Envelope updated');
-  await root.getByTestId('toast-close').click();
+  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   await clickAddMyselfButton(root);
 

@@ -11,7 +11,6 @@ import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { ListRow, RowList } from '@graffiti/ui/primitives/row-list';
 import { Section } from '@graffiti/ui/primitives/section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { ActionIcon } from '@mantine/core';
 import {
   CheckIcon,
@@ -41,7 +40,6 @@ export type DocumentPageViewRecipientsProps = {
 };
 
 export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: DocumentPageViewRecipientsProps) => {
-  const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const recipients = envelope.recipients;
@@ -112,13 +110,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                         >
                           <CopyTextButton
                             value={formatSigningLink(recipient.token)}
-                            onCopySuccess={() => {
-                              toast({
-                                title: 'Copied to clipboard',
-                                description: 'The signing link has been copied to your clipboard.',
-                              });
-                              setShouldHighlightCopyButtons(false);
-                            }}
+                            onCopySuccess={() => setShouldHighlightCopyButtons(false)}
                           />
                         </div>
                       </TooltipTrigger>

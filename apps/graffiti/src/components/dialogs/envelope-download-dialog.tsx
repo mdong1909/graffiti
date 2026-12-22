@@ -3,6 +3,7 @@ import type { EnvelopeItem } from '@graffiti/db/types';
 import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { SkeletonAvatar, SkeletonLine, SkeletonLines } from '@graffiti/ui/primitives/skeletons';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -50,8 +50,8 @@ export const EnvelopeDownloadDialog = ({
   token,
   trigger,
 }: EnvelopeDownloadDialogProps) => {
-  const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [isDownloadingState, setIsDownloadingState] = useState<{
     [envelopeItemIdAndVersion: string]: boolean;
@@ -99,6 +99,7 @@ export const EnvelopeDownloadDialog = ({
       ...prev,
       [generateDownloadKey(envelopeItemId, version)]: true,
     }));
+    setError(null);
 
     try {
       await downloadPDF({
@@ -120,17 +121,18 @@ export const EnvelopeDownloadDialog = ({
 
       logger.error(error);
 
-      toast({
-        title: 'Something went wrong',
-        description: 'This document could not be downloaded at this time. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError('This document could not be downloaded at this time. Please try again.');
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => setOpen(value)}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        setError(null);
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent>
@@ -198,6 +200,8 @@ export const EnvelopeDownloadDialog = ({
                 </div>
               ))}
         </div>
+
+        <ControlNote>{error}</ControlNote>
       </DialogContent>
     </Dialog>
   );

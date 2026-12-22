@@ -1,5 +1,6 @@
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
 import { cn } from '@graffiti/ui/lib/utils';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +9,6 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Stack } from '@mantine/core';
 import {
   CheckCircleIcon,
@@ -37,15 +37,15 @@ import pageClasses from '~/components/pages/page.module.css';
 import classes from '~/components/pages/team/team-settings.module.css';
 
 export default function TeamsSettingsPage({ teamEmail, emailVerification }: Props) {
-  const { toast } = useToast();
-
   const team = useCurrentTeam();
 
   const fate = useFateClient();
   const [isResendingEmailVerification, setIsResendingEmailVerification] = useState(false);
+  const [resendResult, setResendResult] = useState<'sent' | 'failed' | null>(null);
 
   const resendEmailVerification = async ({ teamId }: { teamId: number }) => {
     setIsResendingEmailVerification(true);
+    setResendResult(null);
 
     try {
       await unwrapMutation(
@@ -57,18 +57,9 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
         }),
       );
 
-      toast({
-        title: 'Success',
-        description: 'Email verification has been resent',
-        duration: 5000,
-      });
+      setResendResult('sent');
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to resend verification at this time. Please try again.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
+      setResendResult('failed');
     } finally {
       setIsResendingEmailVerification(false);
     }
@@ -95,6 +86,15 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
             <SettingsRow
               label={teamEmail?.name || emailVerification?.name}
               description={teamEmail?.email || emailVerification?.email}
+              detail={
+                resendResult && (
+                  <ControlNote tone={resendResult === 'sent' ? 'positive' : 'error'}>
+                    {resendResult === 'sent'
+                      ? 'Email verification has been resent'
+                      : 'Unable to resend verification at this time. Please try again.'}
+                  </ControlNote>
+                )
+              }
               value={
                 <div className={classes.emailStatus}>
                   {match({

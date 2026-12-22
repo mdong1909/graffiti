@@ -6,8 +6,8 @@ import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
@@ -17,7 +17,7 @@ import { toHref } from '~/client/href';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import { getUploadErrorMessage } from '~/utils/error-messages';
 import classes from './envelope.module.css';
 
 export type EnvelopeUploadButtonProps = {
@@ -29,7 +29,6 @@ export type EnvelopeUploadButtonProps = {
  * Upload an envelope
  */
 export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonProps) => {
-  const { toast } = useToast();
   const { user } = useSession();
   const team = useCurrentTeam();
 
@@ -40,10 +39,13 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const [isLoading, setIsLoading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const disabledMessage = user.emailVerified ? undefined : 'Verify your email to upload documents.';
 
   const onFileDrop = async (files: Array<File>) => {
+    setUploadError(null);
+
     try {
       setIsLoading(true);
 
@@ -66,15 +68,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
       await router.visit(toHref(`${pathPrefix}/${id}/edit${aiQueryParam}`));
-
-      toast({
-        title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
-        description:
-          type === EnvelopeType.DOCUMENT
-            ? 'Your document has been uploaded successfully.'
-            : 'Your template has been uploaded successfully.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -82,12 +75,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
       const errorMessage = getUploadErrorMessage(error.code);
 
-      toast({
-        title: errorMessage.title,
-        description: errorMessage.description,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setUploadError(errorMessage.description);
     } finally {
       setIsLoading(false);
     }
@@ -99,24 +87,16 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
     );
 
     if (maxItemsReached) {
-      toast({
-        title:
-          maximumEnvelopeItemCount === 1
-            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-        duration: 5000,
-        variant: 'destructive',
-      });
+      setUploadError(
+        maximumEnvelopeItemCount === 1
+          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
+      );
 
       return;
     }
 
-    toast({
-      title: 'Upload failed',
-      description: buildDropzoneRejectionDescription(fileRejections),
-      duration: 5000,
-      variant: 'destructive',
-    });
+    setUploadError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
 
   return (
@@ -130,6 +110,8 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
         type={type}
         maxFiles={maximumEnvelopeItemCount}
       />
+
+      <ControlNote>{uploadError}</ControlNote>
     </div>
   );
 };

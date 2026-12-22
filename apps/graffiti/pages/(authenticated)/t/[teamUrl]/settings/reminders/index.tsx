@@ -1,4 +1,7 @@
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { Group } from '@mantine/core';
+import { useState } from 'react';
 import type { FatePageMode } from 'void-fate/react';
 
 import { AppFatePage } from '~/client/fate/app-fate-page';
@@ -21,7 +24,9 @@ export default function TeamsSettingsRemindersPage({ teamUrl, ...page }: Props) 
 const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
-  const { toast } = useToast();
+  const saved = useFlash(5000);
+
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const teamSettings = useTeamSettings(teamUrl, mode);
 
@@ -29,6 +34,8 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
   const onReminderPreferencesFormSubmit = async (data: TReminderPreferencesFormSchema) => {
     try {
+      setSaveError(null);
+
       const { envelopeExpirationPeriod, reminderSettings } = data;
 
       await updateTeamSettings({
@@ -39,16 +46,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         },
       });
 
-      toast({
-        title: 'Reminder preferences updated',
-        description: 'Your reminder preferences have been updated',
-      });
+      saved.flash();
     } catch (error) {
-      toast({
-        title: 'Something went wrong!',
-        description: 'We were unable to update your reminder preferences at this time, please try again later',
-        variant: 'destructive',
-      });
+      setSaveError('We were unable to update your reminder preferences at this time, please try again later');
 
       throw error;
     }
@@ -66,6 +66,12 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       />
 
       <ReminderPreferencesForm settings={teamSettings} onFormSubmit={onReminderPreferencesFormSubmit} />
+
+      <Group justify="flex-end" mt="sm">
+        <ControlNote tone={saveError ? 'error' : 'positive'}>
+          {saveError ?? (saved.isOn && 'Your reminder preferences have been updated')}
+        </ControlNote>
+      </Group>
     </div>
   );
 };

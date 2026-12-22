@@ -6,13 +6,15 @@ import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { Divider, Fieldset, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
 import { DateTime } from 'luxon';
 import { Suspense, useMemo, useState } from 'react';
@@ -63,8 +65,10 @@ export type RecipientItemProps = {
 };
 
 export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentCompleted, recipient }: RecipientItemProps) => {
-  const { toast } = useToast();
   const router = useRouter();
+  const updated = useFlash();
+
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const isRecipientSigned = recipient.signingStatus === SigningStatus.SIGNED;
 
@@ -129,6 +133,8 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
   }, []);
 
   const onUpdateRecipientFormSubmit = async ({ name, email, role }: TAdminUpdateRecipientFormSchema) => {
+    setUpdateError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.adminRecipient.update({
@@ -142,18 +148,11 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
         }),
       );
 
-      toast({
-        title: 'Recipient updated',
-        description: 'The recipient has been updated successfully',
-      });
+      updated.flash();
 
       await router.refresh();
     } catch (error) {
-      toast({
-        title: 'Failed to update recipient',
-        description: AppError.parseError(error).message,
-        variant: 'destructive',
-      });
+      setUpdateError(`Failed to update recipient: ${AppError.parseError(error).message}`);
     }
   };
 
@@ -279,7 +278,14 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               loading={form.formState.isSubmitting}
               disabled={form.formState.isSubmitting || isRecipientSigned}
             >
-              Update Recipient
+              {updated.isOn ? (
+                <Group component="span" gap={6} wrap="nowrap">
+                  <CheckIcon size={16} />
+                  Recipient updated
+                </Group>
+              ) : (
+                'Update Recipient'
+              )}
             </Button>
 
             <AdminRecipientDeleteDialog
@@ -288,6 +294,8 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               recipientEmail={recipient.email}
               disabledReason={removeDisabledReason}
             />
+
+            <ControlNote>{updateError}</ControlNote>
           </Group>
         </form>
       </Form>

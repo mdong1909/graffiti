@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -11,7 +12,6 @@ import {
 import { Label } from '@graffiti/ui/primitives/label';
 import { Notice } from '@graffiti/ui/primitives/notice';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useFateClient } from 'react-fate';
 
 import { useEffect, useState } from 'react';
@@ -35,22 +35,34 @@ export const EnvelopesBulkCancelDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkCancelDialogProps) => {
-  const { toast } = useToast();
-
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
 
   const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [partialResult, setPartialResult] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setReason('');
+      setError(null);
+      setPartialResult(null);
     }
   }, [open]);
 
+  const setIsOpen = (value: boolean) => {
+    if (!value && partialResult) {
+      onSuccess?.();
+    }
+
+    onOpenChange(value);
+  };
+
   const [runBulkCancel, isPending] = usePendingAction(async () => {
     let result: { count: number; failedIds: Array<string> };
+
+    setError(null);
 
     try {
       result = await unwrapMutation(
@@ -64,11 +76,7 @@ export const EnvelopesBulkCancelDialog = ({
         }),
       );
     } catch {
-      toast({
-        title: 'Error',
-        description: 'An error occurred while cancelling the documents.',
-        variant: 'destructive',
-      });
+      setError('An error occurred while cancelling the documents.');
 
       return;
     }
@@ -76,20 +84,11 @@ export const EnvelopesBulkCancelDialog = ({
     await refresh();
 
     if (result.failedIds.length > 0) {
-      toast({
-        title: 'Documents partially cancelled',
-        description: `${result.count === 1 ? `${result.count} document cancelled.` : `${result.count} documents cancelled.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} document could not be cancelled.` : `${result.failedIds.length} documents could not be cancelled.`}`,
-        variant: 'destructive',
-      });
-    } else {
-      toast({
-        title: 'Documents cancelled',
-        description:
-          result.count === 1
-            ? `${result.count} document has been cancelled.`
-            : `${result.count} documents have been cancelled.`,
-        variant: 'default',
-      });
+      setPartialResult(
+        `${result.count === 1 ? `${result.count} document cancelled.` : `${result.count} documents cancelled.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} document could not be cancelled.` : `${result.failedIds.length} documents could not be cancelled.`}`,
+      );
+
+      return;
     }
 
     onSuccess?.();
@@ -97,7 +96,7 @@ export const EnvelopesBulkCancelDialog = ({
   });
 
   return (
-    <Dialog {...props} open={open} onOpenChange={onOpenChange}>
+    <Dialog {...props} open={open} onOpenChange={setIsOpen}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Cancel Documents</DialogTitle>
@@ -133,20 +132,40 @@ export const EnvelopesBulkCancelDialog = ({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Cancel
-          </Button>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
 
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              void runBulkCancel();
-            }}
-            loading={isPending}
-            variant="destructive"
-          >
-            Cancel documents
-          </Button>
+          {partialResult ? (
+            <>
+              <div className={classes.grow}>
+                <ControlNote tone="warning">{partialResult}</ControlNote>
+              </div>
+
+              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>
+                Close
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)} disabled={isPending}>
+                Cancel
+              </Button>
+
+              <Button
+                onClick={(e) => {
+                  e.preventDefault();
+                  void runBulkCancel();
+                }}
+                loading={isPending}
+                variant="destructive"
+              >
+                Cancel documents
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

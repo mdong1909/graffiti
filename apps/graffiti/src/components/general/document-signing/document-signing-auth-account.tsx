@@ -1,9 +1,10 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import { formatPath } from '@graffiti/lib/constants/app';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box } from '@mantine/core';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 import { auth } from 'void/client';
@@ -23,13 +24,13 @@ export const DocumentSigningAuthAccount = ({
 }: DocumentSigningAuthAccountProps) => {
   const { recipient } = useRequiredDocumentSigningAuthContext();
 
-  const { toast } = useToast();
-
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   const handleChangeAccount = async (email: string) => {
     try {
       setIsSigningOut(true);
+      setSignOutError(null);
 
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
@@ -41,12 +42,7 @@ export const DocumentSigningAuthAccount = ({
     } catch {
       setIsSigningOut(false);
 
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to log you out at this time.',
-        duration: 10_000,
-        variant: 'destructive',
-      });
+      setSignOutError('We were unable to log you out at this time.');
     }
   };
 
@@ -110,6 +106,12 @@ export const DocumentSigningAuthAccount = ({
       </Notice>
 
       <DialogFooter>
+        {signOutError && (
+          <Box flex={1}>
+            <ControlNote>{signOutError}</ControlNote>
+          </Box>
+        )}
+
         <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
           Cancel
         </Button>

@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { LockIcon } from '@phosphor-icons/react';
 import { useFateClient, view } from 'react-fate';
@@ -37,7 +36,6 @@ export const EnvelopeItemDeleteDialog = ({
   envelopeItemTitle,
   onDelete,
 }: EnvelopeItemDeleteDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
@@ -57,12 +55,6 @@ export const EnvelopeItemDeleteDialog = ({
     } catch {
       return 'We encountered an unknown error while attempting to remove this envelope item. Please try again later.';
     }
-
-    toast({
-      title: 'Success',
-      description: 'You have successfully removed this envelope item.',
-      duration: 5000,
-    });
 
     onDelete?.(envelopeItemId);
   };

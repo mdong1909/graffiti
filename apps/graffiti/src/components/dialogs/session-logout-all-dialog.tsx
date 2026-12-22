@@ -1,7 +1,6 @@
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { SignOutIcon } from '@phosphor-icons/react';
 
 import { authClient } from '../../client/auth-client';
@@ -12,8 +11,6 @@ type SessionLogoutAllDialogProps = {
 };
 
 export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAllDialogProps) => {
-  const { toast } = useToast();
-
   const revokeOtherSessions = async () => {
     try {
       const { error } = await authClient.revokeOtherSessions();
@@ -30,10 +27,6 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
 
       return 'Failed to sign out all sessions';
     }
-
-    toast({
-      title: 'Sessions have been revoked',
-    });
   };
 
   return (

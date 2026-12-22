@@ -1,10 +1,10 @@
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Group, Text } from '@mantine/core';
 import { WarningIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
@@ -44,13 +44,13 @@ export default function AdminUnsealedDocumentsPage(page: Props) {
 }
 
 const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
-  const { toast } = useToast();
   const fate = useFateClient();
 
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
   const [isResealing, setIsResealing] = useState(false);
+  const [resealResult, setResealResult] = useState<{ id: string; isTriggered: boolean } | null>(null);
 
   const request = adminUnsealedDocumentsRequest(parseAdminDocumentsSearchParams(searchParams));
 
@@ -66,6 +66,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
 
   const resealDocument = async (id: string) => {
     setIsResealing(true);
+    setResealResult(null);
 
     try {
       await unwrapMutation(
@@ -77,11 +78,11 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         }),
       );
 
-      toast({ title: 'Seal job triggered', variant: 'default' });
+      setResealResult({ id, isTriggered: true });
 
       void refetch();
     } catch {
-      toast({ title: 'Failed to trigger seal', variant: 'destructive' });
+      setResealResult({ id, isTriggered: false });
     } finally {
       setIsResealing(false);
     }
@@ -164,20 +165,30 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         header: 'Actions',
         accessorKey: 'actions',
         cell: ({ row }) => {
+          const result = resealResult?.id === row.original.id ? resealResult : null;
+
           return (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isResealing}
-              onClick={() => void resealDocument(row.original.id)}
-            >
-              Reseal
-            </Button>
+            <Group gap="sm" wrap="nowrap">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isResealing}
+                onClick={() => void resealDocument(row.original.id)}
+              >
+                Reseal
+              </Button>
+
+              {result && (
+                <ControlNote tone={result.isTriggered ? 'positive' : 'error'}>
+                  {result.isTriggered ? 'Seal job triggered' : 'Failed to trigger seal'}
+                </ControlNote>
+              )}
+            </Group>
           );
         },
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, [isResealing]);
+  }, [isResealing, resealResult]);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {
     updateSearchParams({

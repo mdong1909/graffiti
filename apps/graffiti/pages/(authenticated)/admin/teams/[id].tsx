@@ -11,6 +11,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@g
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { EntityPage } from '@graffiti/ui/primitives/entity-page';
@@ -29,11 +30,12 @@ import { Mark } from '@graffiti/ui/primitives/mark';
 import { Section } from '@graffiti/ui/primitives/section';
 import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ActionIcon, Box, Group, Stack, Text } from '@mantine/core';
 import {
   CalendarBlankIcon,
+  CheckIcon,
   CopyIcon,
   EnvelopeSimpleIcon,
   HashIcon,
@@ -43,7 +45,7 @@ import {
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -89,7 +91,7 @@ export default function AdminTeamPage({ teamId, ...page }: Props) {
 }
 
 const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode }) => {
-  const { toast } = useToast();
+  const copied = useFlash();
 
   const { adminTeam: teamRef } = usePageRequest(adminTeamRequest(teamId), { mode });
   const teamView = useView(AdminTeamView, teamRef);
@@ -125,9 +127,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
   const onCopyToClipboard = async (text: string) => {
     await navigator.clipboard.writeText(text);
 
-    toast({
-      title: 'Copied to clipboard',
-    });
+    copied.flash();
   };
 
   const membersColumns = useMemo(() => {
@@ -251,11 +251,11 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                   variant="subtle"
                   color="gray"
                   size="sm"
-                  aria-label="Copy team ID"
-                  title="Copy team ID"
+                  aria-label={copied.isOn ? 'Team ID copied' : 'Copy team ID'}
+                  title={copied.isOn ? 'Team ID copied' : 'Copy team ID'}
                   onClick={() => void onCopyToClipboard(String(team.id))}
                 >
-                  <CopyIcon size={14} />
+                  {copied.isOn ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
                 </ActionIcon>
               </>
             ),
@@ -387,7 +387,7 @@ type TeamAdminFormOptions = {
 };
 
 const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
-  const { toast } = useToast();
+  const saved = useFlash();
   const fate = useFateClient();
 
   const updateTeam = async (input: { teamId: number; data: TAdminTeamData; notifyTeam?: boolean }) =>
@@ -413,19 +413,13 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
         data,
       });
 
-      toast({
-        title: 'Success',
-        description: 'Team has been updated successfully',
-        duration: 5000,
-      });
+      saved.flash();
     } catch (error_) {
       const error = AppError.parseError(error_);
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: `We couldn't update the team. Please try again.`,
-        variant: 'destructive',
+      form.setError('root', {
+        message: `We couldn't update the team. Please try again.`,
       });
     }
   };
@@ -467,9 +461,12 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           )}
         />
 
-        <Group justify="flex-end">
+        <Group justify="flex-end" gap="sm" wrap="nowrap">
+          <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+
           <Button type="submit" loading={form.formState.isSubmitting}>
-            Update
+            {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+            {saved.isOn ? 'Saved' : 'Update'}
           </Button>
         </Group>
       </form>
@@ -487,7 +484,7 @@ const ZUpdateTeamBillingFormSchema = ZAdminTeamDataSchema.pick({
 type TUpdateTeamBillingFormSchema = z.infer<typeof ZUpdateTeamBillingFormSchema>;
 
 const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
-  const { toast } = useToast();
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const fate = useFateClient();
 
   const updateTeam = async (input: { teamId: number; data: TAdminTeamData; notifyTeam?: boolean }) =>
@@ -521,6 +518,8 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
   });
 
   const onSubmit = async ({ notifyTeam, ...values }: TUpdateTeamBillingFormSchema) => {
+    setSavedMessage(null);
+
     try {
       const { isNotificationSent } = await updateTeam({
         teamId: team.id,
@@ -535,19 +534,13 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
         .with({ notifyTeam: true }, () => 'Team has been updated. No limits changed, so no notification was sent')
         .otherwise(() => 'Team has been updated successfully');
 
-      toast({
-        title: 'Success',
-        description,
-        duration: 5000,
-      });
+      setSavedMessage(description);
     } catch (error_) {
       const error = AppError.parseError(error_);
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: `We couldn't update the team. Please try again.`,
-        variant: 'destructive',
+      form.setError('root', {
+        message: `We couldn't update the team. Please try again.`,
       });
     }
   };
@@ -758,7 +751,13 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           />
         </Section>
 
-        <Group justify="flex-end">
+        <Group justify="flex-end" gap="sm" wrap="nowrap">
+          {form.formState.errors.root ? (
+            <ControlNote>{form.formState.errors.root.message}</ControlNote>
+          ) : (
+            <ControlNote tone="positive">{savedMessage}</ControlNote>
+          )}
+
           <Button type="submit" loading={form.formState.isSubmitting}>
             Update
           </Button>

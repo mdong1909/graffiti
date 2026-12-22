@@ -3,6 +3,7 @@ import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -25,8 +26,9 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Switch } from '@graffiti/ui/primitives/switch';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -52,11 +54,11 @@ export type WebhookEditDialogProps = {
 } & Omit<DialogProps, 'children'>;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
+  const updated = useFlash();
 
   const form = useForm<TEditWebhookFormSchema>({
     resolver: zodResolver(ZWebhookDataSchema),
@@ -80,11 +82,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
         }),
       );
 
-      toast({
-        title: 'Webhook updated',
-        description: 'The webhook has been updated successfully.',
-        duration: 5000,
-      });
+      updated.flash();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -94,16 +92,23 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
         return;
       }
 
-      toast({
-        title: 'Failed to update webhook',
-        description: 'We encountered an error while updating the webhook. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an error while updating the webhook. Please try again later.',
       });
     }
   };
 
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    form.clearErrors('root');
+    setOpen(value);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)} {...props}>
+    <Dialog open={open} onOpenChange={onOpenChange} {...props}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger}
       </DialogTrigger>
@@ -172,12 +177,19 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <DialogClose asChild>
                   <Button variant="secondary">Close</Button>
                 </DialogClose>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  Update
+                  {updated.isOn && <CheckIcon size={16} className={classes.iconLeading} />}
+                  {updated.isOn ? 'Updated' : 'Update'}
                 </Button>
               </DialogFooter>
             </fieldset>

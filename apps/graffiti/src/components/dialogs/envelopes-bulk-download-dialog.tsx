@@ -6,6 +6,8 @@ import { fetchPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import type { ControlNoteTone } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -17,7 +19,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Notice } from '@graffiti/ui/primitives/notice';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -100,11 +101,10 @@ export const EnvelopesBulkDownloadDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkDownloadDialogProps) => {
-  const { toast } = useToast();
-
   const [versionMap, setVersionMap] = useState<Record<string, BulkDownloadVersion>>({});
   const [progress, setProgress] = useState(0);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [note, setNote] = useState<{ tone: ControlNoteTone; message: string } | null>(null);
 
   const abortRef = useRef(false);
 
@@ -120,6 +120,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
     setVersionMap(Object.fromEntries(envelopes.map((envelope) => [envelope.id, getDefaultVersion(envelope)])));
     setProgress(0);
+    setNote(null);
   }, [open]);
 
   const getDownloadVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
@@ -133,6 +134,7 @@ export const EnvelopesBulkDownloadDialog = ({
     abortRef.current = false;
     setIsDownloading(true);
     setProgress(0);
+    setNote(null);
 
     const zipWriter = createZipWriter();
 
@@ -188,7 +190,7 @@ export const EnvelopesBulkDownloadDialog = ({
       }
 
       // The user intentionally stopped the download, discard anything fetched
-      // so far without toasting an error.
+      // so far without reporting an error.
       if (abortRef.current) {
         zipWriter.abort();
         return;
@@ -197,10 +199,9 @@ export const EnvelopesBulkDownloadDialog = ({
       if (successfulEnvelopeIds.length === 0) {
         zipWriter.abort();
 
-        toast({
-          title: 'Error',
-          description: 'An error occurred while downloading the documents.',
-          variant: 'destructive',
+        setNote({
+          tone: 'error',
+          message: 'An error occurred while downloading the documents.',
         });
         return;
       }
@@ -215,32 +216,22 @@ export const EnvelopesBulkDownloadDialog = ({
 
         zipWriter.abort();
 
-        toast({
-          title: 'Error',
-          description: 'An error occurred while downloading the documents.',
-          variant: 'destructive',
+        setNote({
+          tone: 'error',
+          message: 'An error occurred while downloading the documents.',
         });
 
         return;
       }
 
       if (failedDownloads > 0) {
-        toast({
-          title: 'Documents partially downloaded',
-          description: `${successfulEnvelopeIds.length === 1 ? `${successfulEnvelopeIds.length} document downloaded.` : `${successfulEnvelopeIds.length} documents downloaded.`} ${failedDownloads === 1 ? `${failedDownloads} document could not be downloaded.` : `${failedDownloads} documents could not be downloaded.`}`,
-          variant: 'destructive',
+        setNote({
+          tone: 'warning',
+          message: `${successfulEnvelopeIds.length === 1 ? `${successfulEnvelopeIds.length} document downloaded.` : `${successfulEnvelopeIds.length} documents downloaded.`} ${failedDownloads === 1 ? `${failedDownloads} document could not be downloaded.` : `${failedDownloads} documents could not be downloaded.`}`,
         });
         onSuccess?.(successfulEnvelopeIds);
         return;
       }
-
-      toast({
-        title: 'Documents downloaded',
-        description:
-          successfulEnvelopeIds.length === 1
-            ? `${successfulEnvelopeIds.length} document has been downloaded.`
-            : `${successfulEnvelopeIds.length} documents have been downloaded.`,
-      });
 
       onSuccess?.(successfulEnvelopeIds);
       onOpenChange(false);
@@ -328,6 +319,12 @@ export const EnvelopesBulkDownloadDialog = ({
           )}
 
           <DialogFooter>
+            {note && (
+              <div className={shared.grow}>
+                <ControlNote tone={note.tone}>{note.message}</ControlNote>
+              </div>
+            )}
+
             <Button
               type="button"
               variant="secondary"

@@ -15,7 +15,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 test.use({
   storageState: {
@@ -40,7 +39,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const getEditButton = (root: Page, index: number) =>

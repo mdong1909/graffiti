@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,6 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -42,7 +42,6 @@ export type External2FAEndpointEditDialogProps = {
 };
 
 export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2FAEndpointEditDialogProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
   const fate = useFateClient();
 
@@ -67,10 +66,6 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
         }),
       );
 
-      toast({
-        title: 'Endpoint updated',
-      });
-
       setOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
@@ -81,16 +76,23 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
         return;
       }
 
-      toast({
-        title: 'An error occurred',
-        description: 'We could not update the endpoint. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We could not update the endpoint. Please try again later.',
       });
     }
   };
 
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    form.clearErrors('root');
+    setOpen(value);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent position="center">
@@ -122,6 +124,12 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

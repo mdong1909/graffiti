@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -22,7 +23,6 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Switch } from '@graffiti/ui/primitives/switch';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -47,7 +47,6 @@ export type WebhookCreateDialogProps = {
 } & Omit<DialogProps, 'children'>;
 
 export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCreateDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
@@ -101,10 +100,8 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
         return;
       }
 
-      toast({
-        title: 'Error',
-        description: 'An error occurred while creating the webhook. Please try again.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'An error occurred while creating the webhook. Please try again.',
       });
     }
   };
@@ -209,6 +206,12 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
                   />
 
                   <DialogFooter>
+                    {form.formState.errors.root?.message && (
+                      <div className={classes.grow}>
+                        <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                      </div>
+                    )}
+
                     <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
                       Cancel
                     </Button>

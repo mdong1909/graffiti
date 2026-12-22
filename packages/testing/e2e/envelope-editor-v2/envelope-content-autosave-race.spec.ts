@@ -25,7 +25,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 /**
  * Editing a content while its first save is still on the wire must not make
@@ -76,8 +75,7 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
   await root.locator('input[name="externalId"]').fill(`e2e-content-race-${nanoid()}`);
   await root.getByRole('button', { name: 'Update' }).click();
-  await expectToastTextToBeVisible(root, 'Envelope updated');
-  await root.getByTestId('toast-close').click();
+  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   await clickAddMyselfButton(root);
 
@@ -159,7 +157,7 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
   await dragContent(root, -20, 15);
   await waitForContentsAutosave(surface);
 
-  await expect(root.getByText('Save failed')).toHaveCount(0);
+  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
 
   const rows = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelopeId),
@@ -224,7 +222,7 @@ test('a content whose row no longer exists recovers on the next save', async ({ 
   expect(rowsAfterEdit).toHaveLength(1);
   expect(rowsAfterEdit[0].id).toBe(recreated[0].id);
 
-  await expect(root.getByText('Save failed')).toHaveCount(0);
+  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
 });
 
 test('editing a content while its first save is in flight keeps the same row', async ({ page }) => {
@@ -262,7 +260,7 @@ test('editing a content while its first save is in flight keeps the same row', a
   expect(rowsAfterEdit).toHaveLength(1);
   expect(rowsAfterEdit[0].id).toBe(afterRace.id);
 
-  await expect(root.getByText('Save failed')).toHaveCount(0);
+  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
 
   // The save queued during the race must reference the row the first save
   // created, rather than asking for another one to be created.

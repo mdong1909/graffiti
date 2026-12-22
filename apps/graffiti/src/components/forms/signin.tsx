@@ -4,12 +4,13 @@ import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
@@ -43,6 +44,9 @@ const handleFallbackErrorMessages = (code: string) => {
 };
 
 const LOGIN_REDIRECT_PATH = formatPath('/');
+
+/** Added to `/signin` after a password reset, so the form can say the new password is set. */
+export const PASSWORD_UPDATED_PARAM = 'passwordUpdated';
 
 const ZSignInFormSchema = z.object({
   email: zEmail().min(1),
@@ -79,8 +83,6 @@ export const SignInForm = ({
   hideForgotPassword = false,
   onUnverifiedEmail,
 }: SignInFormProps) => {
-  const { toast } = useToast();
-
   const router = useRouter();
 
   const [isTwoFactorAuthenticationDialogOpen, setIsTwoFactorAuthenticationDialogOpen] = useState(false);
@@ -93,6 +95,10 @@ export const SignInForm = ({
   const turnstileRef = useRef<TurnstileInstance>(null);
 
   const [isPasskeyLoading, setIsPasskeyLoading] = useState(false);
+
+  const [signInError, setSignInError] = useState<SignInError | null>(null);
+
+  const isPasswordUpdated = router.query.get(PASSWORD_UPDATED_PARAM) === '1';
 
   const redirectPath = useMemo(() => {
     // Handle SSR
@@ -126,6 +132,7 @@ export const SignInForm = ({
     form.setValue('totpCode', '');
     form.setValue('backupCode', '');
 
+    setSignInError(null);
     setIsTwoFactorAuthenticationDialogOpen(false);
   };
 
@@ -144,12 +151,12 @@ export const SignInForm = ({
   };
 
   const onSignInWithPasskey = async () => {
+    setSignInError(null);
+
     if (!browserSupportsWebAuthn()) {
-      toast({
+      setSignInError({
         title: 'Not supported',
         description: 'Passkeys are not supported on this browser',
-        duration: 10_000,
-        variant: 'destructive',
       });
 
       return;
@@ -172,11 +179,9 @@ export const SignInForm = ({
       return;
     }
 
-    toast({
+    setSignInError({
       title: 'Something went wrong',
       description: handleFallbackErrorMessages(getAuthErrorCode(error)),
-      duration: 10_000,
-      variant: 'destructive',
     });
   };
 
@@ -202,14 +207,15 @@ export const SignInForm = ({
       )
       .otherwise(() => handleFallbackErrorMessages(code));
 
-    toast({
+    setSignInError({
       title: 'Unable to sign in',
       description: errorMessage,
-      variant: 'destructive',
     });
   };
 
   const onFormSubmit = async (values: TSignInFormSchema) => {
+    setSignInError(null);
+
     if (isTwoFactorAuthenticationDialogOpen) {
       await verifyTwoFactorCode(values);
 
@@ -224,10 +230,9 @@ export const SignInForm = ({
       token = await $turnstile?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
       if (!token) {
-        toast({
+        setSignInError({
           title: 'Human verification required',
           description: 'Please complete the CAPTCHA challenge before signing in.',
-          variant: 'destructive',
         });
 
         return;
@@ -266,11 +271,6 @@ export const SignInForm = ({
 
       await router.visit('/unverified-account');
 
-      toast({
-        title: 'Unable to sign in',
-        description: 'This account has not been verified. Please verify your account before signing in.',
-      });
-
       return;
     }
 
@@ -283,24 +283,24 @@ export const SignInForm = ({
       )
       .otherwise(() => handleFallbackErrorMessages(code));
 
-    toast({
+    setSignInError({
       title: 'Unable to sign in',
       description: errorMessage,
-      variant: 'destructive',
     });
 
     $turnstile?.reset();
   };
 
   const onSocialSignInError = () => {
-    toast({
+    setSignInError({
       title: 'An unknown error occurred',
       description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
-      variant: 'destructive',
     });
   };
 
   const onSignInWithGoogleClick = async () => {
+    setSignInError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'google',
       callbackURL: redirectPath,
@@ -313,6 +313,8 @@ export const SignInForm = ({
   };
 
   const onSignInWithMicrosoftClick = async () => {
+    setSignInError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'microsoft',
       callbackURL: redirectPath,
@@ -325,6 +327,8 @@ export const SignInForm = ({
   };
 
   const onSignInWithOIDCClick = async () => {
+    setSignInError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'oidc',
       callbackURL: redirectPath,
@@ -352,6 +356,18 @@ export const SignInForm = ({
     <Form {...form}>
       <form className={cn(formClasses.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
         <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting || isPasskeyLoading}>
+          {signInError && !isTwoFactorAuthenticationDialogOpen && (
+            <Notice tone="danger" title={signInError.title}>
+              {signInError.description}
+            </Notice>
+          )}
+
+          {isPasswordUpdated && !signInError && (
+            <Notice tone="positive" title="Password updated">
+              Your password has been updated successfully.
+            </Notice>
+          )}
+
           <>
             <FormField
               control={form.control}
@@ -500,6 +516,8 @@ export const SignInForm = ({
                 />
               )}
 
+              <ControlNote>{isTwoFactorAuthenticationDialogOpen && signInError?.description}</ControlNote>
+
               <DialogFooter className={formClasses.spaceAbove}>
                 <Button type="button" variant="secondary" onClick={onToggleTwoFactorAuthenticationMethodClick}>
                   {twoFactorAuthenticationMethod === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
@@ -515,4 +533,9 @@ export const SignInForm = ({
       </Dialog>
     </Form>
   );
+};
+
+type SignInError = {
+  title: string;
+  description: string;
 };

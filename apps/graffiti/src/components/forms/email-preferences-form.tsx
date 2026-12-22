@@ -66,7 +66,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
     try {
       await onFormSubmit(data);
     } catch {
-      // The page handler surfaces its own error toast. Keep the form dirty so
+      // The page handler shows its own error. Keep the form dirty so
       // the save bar stays visible and the user can retry.
       return;
     }

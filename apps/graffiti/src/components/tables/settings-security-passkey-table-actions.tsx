@@ -1,5 +1,6 @@
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -12,9 +13,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group } from '@mantine/core';
+import { Box, Fieldset, Group } from '@mantine/core';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -41,8 +41,6 @@ export const SettingsSecurityPasskeyTableActions = ({
   passkeyName,
   onChange,
 }: SettingsSecurityPasskeyTableActionsProps) => {
-  const { toast } = useToast();
-
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
 
@@ -56,8 +54,12 @@ export const SettingsSecurityPasskeyTableActions = ({
   const [isUpdatingPasskey, setIsUpdatingPasskey] = useState(false);
   const [isDeletingPasskey, setIsDeletingPasskey] = useState(false);
 
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   const updatePasskey = async ({ name }: TUpdatePasskeySchema) => {
     setIsUpdatingPasskey(true);
+    setUpdateError(null);
 
     const { error } = await authClient.passkey.updatePasskey({
       id: passkeyId,
@@ -67,28 +69,19 @@ export const SettingsSecurityPasskeyTableActions = ({
     setIsUpdatingPasskey(false);
 
     if (error) {
-      toast({
-        title: 'Something went wrong',
-        description: 'We are unable to update this passkey at the moment. Please try again later.',
-        duration: 10_000,
-        variant: 'destructive',
-      });
+      setUpdateError('We are unable to update this passkey at the moment. Please try again later.');
 
       return;
     }
 
     await onChange();
 
-    toast({
-      title: 'Success',
-      description: 'Passkey has been updated',
-    });
-
     setIsUpdateDialogOpen(false);
   };
 
   const deletePasskey = async () => {
     setIsDeletingPasskey(true);
+    setDeleteError(null);
 
     const { error } = await authClient.passkey.deletePasskey({
       id: passkeyId,
@@ -97,29 +90,29 @@ export const SettingsSecurityPasskeyTableActions = ({
     setIsDeletingPasskey(false);
 
     if (error) {
-      toast({
-        title: 'Something went wrong',
-        description: 'We are unable to remove this passkey at the moment. Please try again later.',
-        duration: 10_000,
-        variant: 'destructive',
-      });
+      setDeleteError('We are unable to remove this passkey at the moment. Please try again later.');
 
       return;
     }
 
     await onChange();
 
-    toast({
-      title: 'Success',
-      description: 'Passkey has been removed',
-    });
-
     setIsDeleteDialogOpen(false);
   };
 
   return (
     <Group justify="flex-end" gap="xs" wrap="nowrap" className={className}>
-      <Dialog open={isUpdateDialogOpen} onOpenChange={(value) => !isUpdatingPasskey && setIsUpdateDialogOpen(value)}>
+      <Dialog
+        open={isUpdateDialogOpen}
+        onOpenChange={(value) => {
+          if (isUpdatingPasskey) {
+            return;
+          }
+
+          setUpdateError(null);
+          setIsUpdateDialogOpen(value);
+        }}
+      >
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
           <Button variant="outline" size="sm">
             Edit
@@ -153,6 +146,12 @@ export const SettingsSecurityPasskeyTableActions = ({
                 />
 
                 <DialogFooter className={classes.spacedTop}>
+                  {updateError && (
+                    <Box flex={1}>
+                      <ControlNote>{updateError}</ControlNote>
+                    </Box>
+                  )}
+
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">
                       Cancel
@@ -169,7 +168,17 @@ export const SettingsSecurityPasskeyTableActions = ({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isDeleteDialogOpen} onOpenChange={(value) => !isDeletingPasskey && setIsDeleteDialogOpen(value)}>
+      <Dialog
+        open={isDeleteDialogOpen}
+        onOpenChange={(value) => {
+          if (isDeletingPasskey) {
+            return;
+          }
+
+          setDeleteError(null);
+          setIsDeleteDialogOpen(value);
+        }}
+      >
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
           <Button variant="destructive" size="sm">
             Delete
@@ -187,6 +196,12 @@ export const SettingsSecurityPasskeyTableActions = ({
 
           <fieldset disabled={isDeletingPasskey}>
             <DialogFooter>
+              {deleteError && (
+                <Box flex={1}>
+                  <ControlNote>{deleteError}</ControlNote>
+                </Box>
+              )}
+
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
                   Cancel

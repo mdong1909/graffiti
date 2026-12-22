@@ -10,7 +10,7 @@ import { match } from 'ts-pattern';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '../../lib/utils';
-import { useToast } from '../use-toast';
+import { ControlNote } from '../control-note';
 import { checkSignatureValidity } from './helper';
 import classes from './signature-pad.module.css';
 
@@ -86,8 +86,6 @@ const getFitScale = (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
   Math.min(canvas.width / image.width, canvas.height / image.height);
 
 export const SignaturePadUpload = ({ className, value, onChange, ...props }: SignaturePadUploadProps) => {
-  const { toast } = useToast();
-
   const $el = useRef<HTMLCanvasElement>(null);
   const $fileInput = useRef<HTMLInputElement>(null);
 
@@ -105,6 +103,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
   const [isDragging, setIsDragging] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [isSignatureValid, setIsSignatureValid] = useState<boolean | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const draw = () => {
     const canvas = $el.current;
@@ -273,6 +272,8 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
 
     const generation = ++$loadGeneration.current;
 
+    setUploadError(null);
+
     let img: HTMLImageElement;
 
     try {
@@ -291,11 +292,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
         )
         .otherwise(() => 'The image could not be loaded. Please try again.');
 
-      toast({
-        title: 'Unable to upload image',
-        description,
-        variant: 'destructive',
-      });
+      setUploadError(`Unable to upload image. ${description}`);
 
       return;
     }
@@ -420,7 +417,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
         </div>
       )}
 
-      {isSignatureValid === false && (
+      {isSignatureValid === false && !uploadError && (
         <div className={classes.bottomLeft}>
           <span className={classes.error}>Signature is too small</span>
         </div>
@@ -442,6 +439,12 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
             </div>
           </motion.div>
         </motion.button>
+      )}
+
+      {uploadError && (
+        <div className={classes.bottomLeft}>
+          <ControlNote>{uploadError}</ControlNote>
+        </div>
       )}
     </div>
   );

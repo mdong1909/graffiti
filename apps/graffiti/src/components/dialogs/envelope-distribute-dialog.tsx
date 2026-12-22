@@ -11,6 +11,7 @@ import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -28,7 +29,6 @@ import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Stack, Text } from '@mantine/core';
 import { InfoIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
@@ -43,7 +43,7 @@ import { EnvelopeIdView } from '~/client/envelope/views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
 import { useCurrentTeam } from '~/providers/team';
-import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
+import { getDistributeErrorMessage } from '~/utils/error-messages';
 import { zodFormResolver } from '~/utils/zod-form-resolver';
 
 import classes from './dialogs.module.css';
@@ -73,7 +73,6 @@ export const EnvelopeDistributeDialog = ({
 }: EnvelopeDistributeDialogProps) => {
   const { envelope, syncEnvelope, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
 
-  const { toast } = useToast();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -221,25 +220,22 @@ export const EnvelopeDistributeDialog = ({
 
       await router.visit(toHref(redirectPath));
 
-      toast({
-        title: 'Envelope distributed',
-        description: 'Your envelope has been distributed successfully.',
-        duration: 5000,
-      });
-
       setIsOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      const errorMessage = getDistributeErrorMessage(error.code);
-
-      toast({
-        title: errorMessage.title,
-        description: errorMessage.description,
-        variant: 'destructive',
-        duration: 7500,
+      form.setError('root', {
+        message: getDistributeErrorMessage(error.code).description,
       });
     }
+  };
+
+  const onOpenChange = (open: boolean) => {
+    if (!open) {
+      form.clearErrors('root');
+    }
+
+    setIsOpen(open);
   };
 
   const handleSync = async () => {
@@ -275,7 +271,7 @@ export const EnvelopeDistributeDialog = ({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent className={classes.narrow} hideClose>
@@ -419,6 +415,12 @@ export const EnvelopeDistributeDialog = ({
                 </div>
 
                 <DialogFooter>
+                  {form.formState.errors.root?.message && (
+                    <div className={classes.grow}>
+                      <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                    </div>
+                  )}
+
                   <DialogClose asChild>
                     <Button type="button" variant="secondary" disabled={isSubmitting}>
                       Cancel

@@ -9,7 +9,6 @@ import {
   reconcileFieldGroupsAfterRemoval,
 } from '@graffiti/lib/utils/field-group-reconciliation';
 import { clampPercentageBox } from '@graffiti/lib/utils/geometry';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useCallback, useMemo, useState } from 'react';
 import { isDeepEqual } from 'remeda';
 import { z } from 'zod';
@@ -38,6 +37,12 @@ const ZLocalFieldSchema = z.object({
 });
 
 export type TLocalField = z.infer<typeof ZLocalFieldSchema>;
+
+/** Why a validation rule just disappeared from fields, for the editor to show beside them. */
+type EditorFieldValidationNotice = {
+  title: string;
+  description: string;
+};
 
 type EditorFieldsProps = {
   envelope: TEditorEnvelope;
@@ -69,11 +74,13 @@ type UseEditorFieldsResponse = {
   setSelectedRecipient: (recipientId: number | null) => void;
 
   resetForm: <T extends Field>(fields: Array<T>) => Array<T>;
+
+  // Set when a change removed a group's or a field's validation rule, until dismissed.
+  validationNotice: EditorFieldValidationNotice | null;
+  dismissValidationNotice: () => void;
 };
 
 export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsProps): UseEditorFieldsResponse => {
-  const { toast } = useToast();
-
   const [selectedRecipientId, setSelectedRecipientId] = useState<number | null>(null);
 
   /**
@@ -81,6 +88,8 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
    * such as when it takes on the shared meta of a group it joins.
    */
   const [fieldMetaRewriteCounts, setFieldMetaRewriteCounts] = useState<Record<string, number>>({});
+
+  const [validationNotice, setValidationNotice] = useState<EditorFieldValidationNotice | null>(null);
 
   const fieldsArray = useEditorFormArray<TLocalField, Field>({
     schema: ZLocalFieldSchema,
@@ -126,23 +135,19 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
   // A group's validation rule is removed rather than blocking the change which made it
   // invalid, so the user is told why it disappeared.
-  const notifyGroupValidationRemoved = useCallback(
-    (groupIds: Array<string>) => {
-      if (groupIds.length === 0) {
-        return;
-      }
+  const notifyGroupValidationRemoved = useCallback((groupIds: Array<string>) => {
+    if (groupIds.length === 0) {
+      return;
+    }
 
-      toast({
-        title: 'Group validation removed',
-        description:
-          groupIds.length === 1
-            ? `Group "${groupIds[0]}" no longer satisfies its validation rule, so the rule has been removed from its fields.`
-            : `${groupIds.length} groups no longer satisfy their validation rules, so the rules have been removed from their fields.`,
-        duration: 7500,
-      });
-    },
-    [toast],
-  );
+    setValidationNotice({
+      title: 'Group validation removed',
+      description:
+        groupIds.length === 1
+          ? `Group "${groupIds[0]}" no longer satisfies its validation rule, so the rule has been removed from its fields.`
+          : `${groupIds.length} groups no longer satisfy their validation rules, so the rules have been removed from their fields.`,
+    });
+  }, []);
 
   /**
    * Applies a set of changes to the local fields while keeping every affected group
@@ -252,13 +257,12 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
       );
 
       if (leavingFields.length > 0) {
-        toast({
+        setValidationNotice({
           title: 'Field validation removed',
           description:
             leavingFields.length === 1
               ? `The field left group "${leavingFields[0].groupId}" and cannot satisfy its validation rule on its own, so the rule has been removed from the field.`
               : `${leavingFields.length} fields left their groups and cannot satisfy the validation rules on their own, so the rules have been removed from those fields.`,
-          duration: 7500,
         });
       }
 
@@ -435,5 +439,8 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
     setSelectedRecipient,
 
     resetForm,
+
+    validationNotice,
+    dismissValidationNotice: () => setValidationNotice(null),
   };
 };

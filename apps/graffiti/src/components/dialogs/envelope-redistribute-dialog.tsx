@@ -7,6 +7,7 @@ import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -18,7 +19,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -30,7 +30,7 @@ import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refr
 import { EnvelopeIdView } from '~/client/envelope/views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
-import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
+import { getDistributeErrorMessage } from '~/utils/error-messages';
 import { StackAvatar } from '../general/stack-avatar';
 import classes from './dialogs.module.css';
 import styles from './envelope-redistribute-dialog.module.css';
@@ -54,8 +54,8 @@ export type TEnvelopeRedistributeFormSchema = z.infer<typeof ZEnvelopeRedistribu
 export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: EnvelopeRedistributeDialogProps) => {
   const recipients = envelope.recipients;
 
-  const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
+  const [sentMessage, setSentMessage] = useState<string | null>(null);
 
   const fate = useFateClient();
   const team = useCurrentTeam();
@@ -74,6 +74,8 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
   } = form;
 
   const onFormSubmit = async ({ recipients }: TEnvelopeRedistributeFormSchema) => {
+    setSentMessage(null);
+
     try {
       await unwrapMutation(
         fate.mutations.envelope.redistribute({
@@ -86,39 +88,19 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
         }),
       );
 
-      const successMessage = match(envelopeType)
-        .with(EnvelopeType.DOCUMENT, () => ({
-          title: 'Document resent',
-          description: 'Your document has been resent successfully.',
-        }))
-        .with(EnvelopeType.TEMPLATE, () => ({
-          title: 'Template resent',
-          description: 'Your template has been resent successfully.',
-        }))
-        .otherwise(() => ({
-          title: 'Envelope resent',
-          description: 'Your envelope has been resent successfully.',
-        }));
-
-      toast({
-        title: successMessage.title,
-        description: successMessage.description,
-        duration: 5000,
-      });
-
-      setIsOpen(false);
+      setSentMessage(
+        match(envelopeType)
+          .with(EnvelopeType.DOCUMENT, () => 'Document resent')
+          .with(EnvelopeType.TEMPLATE, () => 'Template resent')
+          .otherwise(() => 'Envelope resent'),
+      );
 
       void refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      const errorMessage = getDistributeErrorMessage(error.code);
-
-      toast({
-        title: errorMessage.title,
-        description: errorMessage.description,
-        variant: 'destructive',
-        duration: 7500,
+      form.setError('root', {
+        message: getDistributeErrorMessage(error.code).description,
       });
     }
   };
@@ -126,6 +108,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
   useEffect(() => {
     if (!isOpen) {
       form.reset();
+      setSentMessage(null);
     }
   }, [isOpen]);
 
@@ -183,9 +166,21 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
               />
 
               <DialogFooter className={classes.spaced}>
+                {sentMessage && (
+                  <div className={classes.grow}>
+                    <ControlNote tone="positive">{sentMessage}</ControlNote>
+                  </div>
+                )}
+
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <DialogClose asChild>
                   <Button type="button" variant="secondary" disabled={isSubmitting}>
-                    Cancel
+                    {sentMessage ? 'Close' : 'Cancel'}
                   </Button>
                 </DialogClose>
 

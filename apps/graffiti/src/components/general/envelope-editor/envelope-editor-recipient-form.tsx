@@ -18,7 +18,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/
 import { FormErrorMessage } from '@graffiti/ui/primitives/form/form-error-message';
 import { Notice } from '@graffiti/ui/primitives/notice';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { PlusIcon, QuestionIcon, SparkleIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -39,7 +38,6 @@ export const EnvelopeEditorRecipientForm = () => {
 
   const team = useCurrentTeam();
 
-  const { toast } = useToast();
   const { sessionData } = useOptionalSession();
 
   const user = sessionData?.user;
@@ -227,14 +225,6 @@ export const EnvelopeEditorRecipientForm = () => {
     }
 
     updateEditorSigners(form, normalizeSigningOrders(currentSigners));
-
-    toast({
-      title: detectedRecipients.length === 1 ? `Recipient added` : `Recipients added`,
-      description:
-        detectedRecipients.length === 1
-          ? `${detectedRecipients.length} recipient have been added from AI detection.`
-          : `${detectedRecipients.length} recipients have been added from AI detection.`,
-    });
   };
 
   const onAddSelfSigner = () => {

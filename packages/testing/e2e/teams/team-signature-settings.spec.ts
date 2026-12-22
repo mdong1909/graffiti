@@ -66,7 +66,7 @@ test('[TEAMS]: check signature modes can be disabled', async ({ page }) => {
     await page.getByRole('button', { name: 'Save changes' }).first().click();
 
     // Wait for the update to complete
-    await expect(page.getByText('Document preferences updated', { exact: true })).toBeVisible();
+    await expect(page.getByRole('status').getByText('Your document preferences have been updated')).toBeVisible();
 
     const document = await seedTeamDocumentWithMeta(team);
 

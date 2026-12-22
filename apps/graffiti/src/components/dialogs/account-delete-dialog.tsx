@@ -1,5 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -32,11 +32,10 @@ export type AccountDeleteDialogProps = {
 export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => {
   const { user } = useSession();
 
-  const { toast } = useToast();
-
   const hasTwoFactorAuthentication = user.twoFactorEnabled;
 
   const [enteredEmail, setEnteredEmail] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
 
@@ -44,6 +43,7 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
   const onDeleteAccount = async () => {
     setIsDeletingAccount(true);
+    setError(null);
 
     try {
       await unwrapMutation(
@@ -53,21 +53,11 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
         }),
       );
 
-      toast({
-        title: 'Account deleted',
-        description: 'Your account has been deleted successfully.',
-        duration: 5000,
-      });
-
       await auth.signOut();
 
       window.location.assign('/signin');
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        variant: 'destructive',
-        description: 'We encountered an unknown error while attempting to delete your account. Please try again later.',
-      });
+      setError('We encountered an unknown error while attempting to delete your account. Please try again later.');
     }
 
     setIsDeletingAccount(false);
@@ -79,7 +69,12 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
         tone="danger"
         label="Delete Account"
         actions={
-          <Dialog onOpenChange={() => setEnteredEmail('')}>
+          <Dialog
+            onOpenChange={() => {
+              setEnteredEmail('');
+              setError(null);
+            }}
+          >
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
@@ -121,6 +116,12 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                 </div>
               )}
               <DialogFooter>
+                {error && (
+                  <div className={shared.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
                 <Button
                   onClick={onDeleteAccount}
                   loading={isDeletingAccount}

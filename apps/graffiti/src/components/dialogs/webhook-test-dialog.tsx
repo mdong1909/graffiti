@@ -1,5 +1,6 @@
 import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useState } from 'react';
@@ -39,11 +39,11 @@ const ZTestWebhookFormSchema = z.object({
 type TTestWebhookFormSchema = z.infer<typeof ZTestWebhookFormSchema>;
 
 export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
+  const [isQueued, setIsQueued] = useState(false);
 
   const events = webhook.events.filter(isWebhookDocumentEventType);
 
@@ -55,6 +55,8 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
   });
 
   const onSubmit = async ({ event }: TTestWebhookFormSchema) => {
+    setIsQueued(false);
+
     try {
       await unwrapMutation(
         fate.mutations.webhook.test({
@@ -67,25 +69,26 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
         }),
       );
 
-      toast({
-        title: 'Test webhook queued',
-        description: `We'll send it to your endpoint shortly. Refresh the page to see the response in the logs.`,
-        duration: 5000,
-      });
-
-      setOpen(false);
+      setIsQueued(true);
     } catch {
-      toast({
-        title: 'Test webhook failed',
-        description: `We couldn't send the test webhook. Please try again.`,
-        variant: 'destructive',
-        duration: 5000,
+      form.setError('root', {
+        message: `We couldn't send the test webhook. Please try again.`,
       });
     }
   };
 
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    form.clearErrors('root');
+    setIsQueued(false);
+    setOpen(value);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogContent>
@@ -135,6 +138,21 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
               </div>
 
               <DialogFooter>
+                {isQueued && (
+                  <div className={classes.grow}>
+                    <ControlNote tone="positive">
+                      Test webhook queued. We'll send it to your endpoint shortly. Refresh the page to see the response
+                      in the logs.
+                    </ControlNote>
+                  </div>
+                )}
+
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Close
                 </Button>

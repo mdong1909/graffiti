@@ -1,6 +1,7 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -13,13 +14,11 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
 import { z } from 'zod';
 
 import { AdminTeamView } from '~/client/admin/teams-views';
@@ -53,7 +52,6 @@ export const AdminTeamMemberUpdateDialog = ({
 }: AdminTeamMemberUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { toast } = useToast();
   const fate = useFateClient();
 
   const currentRoleValue = isOwner ? 'OWNER' : teamMember.teamRole;
@@ -79,31 +77,12 @@ export const AdminTeamMemberUpdateDialog = ({
         }),
       );
 
-      const roleLabel = match(role)
-        .with('OWNER', () => 'Owner')
-        .with(TeamMemberRole.ADMIN, () => 'Admin')
-        .with(TeamMemberRole.MANAGER, () => 'Manager')
-        .with(TeamMemberRole.MEMBER, () => 'Member')
-        .exhaustive();
-
-      toast({
-        title: 'Success',
-        description:
-          role === 'OWNER'
-            ? `Ownership transferred to ${teamMemberName}.`
-            : `Updated ${teamMemberName} to ${roleLabel}.`,
-        duration: 5000,
-      });
-
       setOpen(false);
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'An unknown error occurred',
-        description:
-          'We encountered an unknown error while attempting to update this team member. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to update this team member. Please try again later.',
       });
     }
   };
@@ -166,6 +145,12 @@ export const AdminTeamMemberUpdateDialog = ({
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

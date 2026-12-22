@@ -1,5 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
@@ -36,7 +36,6 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  const { toast } = useToast();
   const { teams, refreshSession } = useSession();
 
   const deleteMessage = `delete ${teamName}`;
@@ -76,23 +75,14 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
 
       await refreshSession();
 
-      toast({
-        title: 'Success',
-        description: 'Your team has been successfully deleted.',
-        duration: 5000,
-      });
-
       if (redirectTo) {
         await router.visit(toHref(redirectTo));
       }
 
       setOpen(false);
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to delete this team. Please try again later.',
-        variant: 'destructive',
-        duration: 10_000,
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to delete this team. Please try again later.',
       });
     }
   };
@@ -172,6 +162,12 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
               )}
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

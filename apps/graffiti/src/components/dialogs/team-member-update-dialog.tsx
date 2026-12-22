@@ -3,6 +3,7 @@ import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -54,8 +54,6 @@ export const TeamMemberUpdateDialog = ({
 }: TeamMemberUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { toast } = useToast();
-
   const form = useForm<ZUpdateTeamMemberSchema>({
     resolver: zodResolver(ZUpdateTeamMemberFormSchema),
     defaultValues: {
@@ -82,19 +80,10 @@ export const TeamMemberUpdateDialog = ({
 
       notifyTeamDataChanged();
 
-      toast({
-        title: 'Success',
-        description: `You have updated ${memberName}.`,
-        duration: 5000,
-      });
-
       setOpen(false);
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description:
-          'We encountered an unknown error while attempting to update this team member. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to update this team member. Please try again later.',
       });
     }
   };
@@ -105,16 +94,9 @@ export const TeamMemberUpdateDialog = ({
     }
 
     form.reset();
+  }, [open, form]);
 
-    if (!isTeamRoleWithinUserHierarchy(currentUserTeamRole, memberTeamRole)) {
-      setOpen(false);
-
-      toast({
-        title: 'You cannot modify a team member who has a higher role than you.',
-        variant: 'destructive',
-      });
-    }
-  }, [open, currentUserTeamRole, memberTeamRole, form, toast]);
+  const canModify = isTeamRoleWithinUserHierarchy(currentUserTeamRole, memberTeamRole);
 
   return (
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
@@ -165,11 +147,23 @@ export const TeamMemberUpdateDialog = ({
               />
 
               <DialogFooter>
+                {!canModify && (
+                  <div className={classes.grow}>
+                    <ControlNote>You cannot modify a team member who has a higher role than you.</ControlNote>
+                  </div>
+                )}
+
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
 
-                <Button type="submit" loading={form.formState.isSubmitting}>
+                <Button type="submit" loading={form.formState.isSubmitting} disabled={!canModify}>
                   Update
                 </Button>
               </DialogFooter>

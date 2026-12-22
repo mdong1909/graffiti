@@ -18,6 +18,11 @@
     padding-inline: 0;
   }
 
+  .validationNotice {
+    flex: none;
+    margin-top: 0.5rem;
+  }
+
   .itemAction {
     position: relative;
     display: flex;

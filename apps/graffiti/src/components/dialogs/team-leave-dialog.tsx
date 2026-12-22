@@ -5,7 +5,6 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper } from '@mantine/core';
 import { SignOutIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
@@ -31,8 +30,6 @@ export const TeamLeaveDialog = ({
   role,
   onLeft,
 }: TeamLeaveDialogProps) => {
-  const { toast } = useToast();
-
   const fate = useFateClient();
   const { refreshSession } = useSession();
 
@@ -53,12 +50,6 @@ export const TeamLeaveDialog = ({
     onLeft?.();
 
     await refreshSession();
-
-    toast({
-      title: 'Success',
-      description: 'You have successfully left this team.',
-      duration: 5000,
-    });
   };
 
   return (

@@ -2,6 +2,7 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -34,8 +34,6 @@ export type AdminTeamDeleteDialogProps = {
 
 export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDeleteDialogProps) => {
   const [open, setOpen] = useState(false);
-
-  const { toast } = useToast();
 
   const deleteMessage = `delete ${teamName}`;
 
@@ -71,22 +69,13 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
         }),
       );
 
-      toast({
-        title: 'Deletion scheduled',
-        description: 'The team will be deleted in the background. Documents will be orphaned, not deleted.',
-        duration: 7500,
-      });
-
       setOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: 'We encountered an error while attempting to delete this team. Please try again later.',
-        variant: 'destructive',
-        duration: 10_000,
+      form.setError('root', {
+        message: 'We encountered an error while attempting to delete this team. Please try again later.',
       });
     }
   };
@@ -159,6 +148,12 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

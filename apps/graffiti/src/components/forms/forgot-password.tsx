@@ -1,7 +1,7 @@
 import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Stack, TextInput } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
@@ -20,8 +20,6 @@ const ZForgotPasswordFormSchema = z.object({
 export type TForgotPasswordFormSchema = z.infer<typeof ZForgotPasswordFormSchema>;
 
 export const ForgotPasswordForm = () => {
-  const { toast } = useToast();
-
   const router = useRouter();
 
   const turnstileSiteKey = getConfig().VITE_TURNSTILE_SITE_KEY;
@@ -43,10 +41,8 @@ export const ForgotPasswordForm = () => {
       token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
       if (!token) {
-        toast({
-          title: 'Human verification required',
-          description: 'Please complete the CAPTCHA challenge before requesting a reset email.',
-          variant: 'destructive',
+        form.setError('root', {
+          message: 'Please complete the CAPTCHA challenge before requesting a reset email.',
         });
 
         return;
@@ -68,18 +64,17 @@ export const ForgotPasswordForm = () => {
 
     await router.visit('/check-email');
 
-    toast({
-      title: 'Reset email sent',
-      description:
-        'A password reset email has been sent, if you have an account you should see it in your inbox shortly.',
-      duration: 5000,
-    });
-
     form.reset();
   };
 
   return (
     <Stack component="form" gap="md" onSubmit={form.handleSubmit(onFormSubmit)}>
+      {form.formState.errors.root && (
+        <Notice tone="danger" title="Human verification required">
+          {form.formState.errors.root.message}
+        </Notice>
+      )}
+
       <Fieldset variant="unstyled" disabled={isSubmitting}>
         <TextInput
           type="email"

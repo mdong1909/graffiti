@@ -15,7 +15,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Fieldset, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -45,7 +44,6 @@ export type EnableAuthenticatorAppDialogProps = {
 };
 
 export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorAppDialogProps) => {
-  const { toast } = useToast();
   const { refreshSession } = useSession();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -94,11 +92,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     const { error } = await authClient.twoFactor.verifyTotp({ code: token });
 
     if (error) {
-      toast({
-        title: 'Unable to setup two-factor authentication',
-        description:
+      enable2FAForm.setError('token', {
+        message:
           'We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.',
-        variant: 'destructive',
       });
 
       return;
@@ -108,11 +104,6 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
 
     setRecoveryCodes(pendingRecoveryCodes);
     onSuccess?.();
-
-    toast({
-      title: 'Two-factor authentication enabled',
-      description: 'You will now be required to enter a code from your authenticator app when signing in.',
-    });
   };
 
   const downloadRecoveryCodes = () => {

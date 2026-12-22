@@ -3,6 +3,7 @@ import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZCreateTeamRequestSchema } from '@graffiti/lib/types/team/create-team.types';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -48,7 +48,6 @@ const mapTextToUrl = (text: string) => {
 };
 
 export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDialogProps) => {
-  const { toast } = useToast();
   const { refreshSession } = useSession();
 
   const [searchParams] = useSearchParams();
@@ -84,12 +83,6 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
 
       await onCreated?.();
       await refreshSession();
-
-      toast({
-        title: 'Success',
-        description: 'Your team has been created.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -102,10 +95,8 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
         return;
       }
 
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to create a team. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to create a team. Please try again later.',
       });
     }
   };
@@ -189,6 +180,12 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

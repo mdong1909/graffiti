@@ -5,6 +5,7 @@ import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-c
 import { logger } from '@graffiti/lib/utils/logger';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -19,7 +20,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { FileIcon, UploadSimpleIcon, XIcon } from '@phosphor-icons/react';
@@ -56,7 +56,6 @@ export const EnvelopeItemEditDialog = ({
   trigger,
   ...props
 }: EnvelopeItemEditDialogProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
 
   const { envelope, editorFields, editorContents, setLocalEnvelope, flushAutosave, registerPendingMutation } =
@@ -65,6 +64,7 @@ export const EnvelopeItemEditDialog = ({
   const [isOpen, setIsOpen] = useState(false);
   const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(null);
   const [isDropping, setIsDropping] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   const form = useForm<TEditEnvelopeItemFormSchema>({
     resolver: zodResolver(ZEditEnvelopeItemFormSchema),
@@ -103,12 +103,7 @@ export const EnvelopeItemEditDialog = ({
       : [];
 
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
-    toast({
-      title: 'Upload failed',
-      description: buildDropzoneRejectionDescription(fileRejections),
-      duration: 5000,
-      variant: 'destructive',
-    });
+    setFileError(buildDropzoneRejectionDescription(fileRejections));
   };
 
   const onFileDrop = async (files: Array<File>) => {
@@ -119,6 +114,7 @@ export const EnvelopeItemEditDialog = ({
     }
 
     setIsDropping(true);
+    setFileError(null);
 
     try {
       const arrayBuffer = await file.arrayBuffer();
@@ -133,11 +129,7 @@ export const EnvelopeItemEditDialog = ({
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Failed to read file',
-        description: 'The file is not a valid PDF or is password protected.',
-        variant: 'destructive',
-      });
+      setFileError('The file is not a valid PDF or is password protected.');
     }
 
     setIsDropping(false);
@@ -177,10 +169,8 @@ export const EnvelopeItemEditDialog = ({
 
       setIsOpen(false);
     } catch {
-      toast({
-        title: 'Failed to update item',
-        description: 'Something went wrong while updating the envelope item.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'Something went wrong while updating the envelope item.',
       });
     }
   };
@@ -190,6 +180,7 @@ export const EnvelopeItemEditDialog = ({
       form.reset({ title: envelopeItem.title });
       setReplacementFile(null);
       setIsDropping(false);
+      setFileError(null);
     }
   }, [isOpen, form, envelopeItem.title]);
 
@@ -283,9 +274,21 @@ export const EnvelopeItemEditDialog = ({
                     </div>
                   </div>
                 )}
+
+                {fileError && (
+                  <div className={classes.fileError}>
+                    <ControlNote>{fileError}</ControlNote>
+                  </div>
+                )}
               </div>
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={shared.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
                     Cancel

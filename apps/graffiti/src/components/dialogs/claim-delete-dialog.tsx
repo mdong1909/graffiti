@@ -11,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { LockIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
@@ -28,8 +27,6 @@ export type ClaimDeleteDialogProps = {
 };
 
 export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, onSuccess }: ClaimDeleteDialogProps) => {
-  const { toast } = useToast();
-
   const fate = useFateClient();
 
   const deleteClaim = async () => {
@@ -49,10 +46,6 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
 
       return 'Failed to delete subscription claim.';
     }
-
-    toast({
-      title: 'Subscription claim deleted successfully.',
-    });
   };
 
   if (claimLocked) {

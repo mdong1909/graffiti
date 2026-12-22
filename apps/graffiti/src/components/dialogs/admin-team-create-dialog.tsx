@@ -3,6 +3,7 @@ import { ZNameSchema } from '@graffiti/lib/types/name';
 import { ZTeamUrlSchema } from '@graffiti/lib/types/team-url';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -16,7 +17,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
@@ -41,8 +41,6 @@ const ZCreateAdminTeamFormSchema = z.object({
 type TCreateAdminTeamFormSchema = z.infer<typeof ZCreateAdminTeamFormSchema>;
 
 export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminTeamCreateDialogProps) => {
-  const { toast } = useToast();
-
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
@@ -75,21 +73,13 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
       await router.visit(`/admin/teams/${team.id}`);
 
       setOpen(false);
-
-      toast({
-        title: 'Success',
-        description: 'Team created',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       logger.error(error);
 
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to create a team. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to create a team. Please try again later.',
       });
     }
   };
@@ -151,6 +141,12 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
               </Notice>
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

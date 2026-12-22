@@ -1,5 +1,6 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,6 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import { useRouter } from '@void/react';
@@ -55,7 +55,6 @@ export const AdminRecipientDeleteDialog = ({
   recipientEmail,
   disabledReason,
 }: AdminRecipientDeleteDialogProps) => {
-  const { toast } = useToast();
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -93,22 +92,14 @@ export const AdminRecipientDeleteDialog = ({
         }),
       );
 
-      toast({
-        title: 'Recipient removed',
-        description: 'The recipient has been removed and the document owner has been notified.',
-        duration: 5000,
-      });
-
       setIsOpen(false);
 
       await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      toast({
-        title: 'Failed to remove recipient',
-        description: error.message || 'We encountered an unknown error while removing the recipient.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: error.message || 'We encountered an unknown error while removing the recipient.',
       });
     }
   };
@@ -180,6 +171,12 @@ export const AdminRecipientDeleteDialog = ({
               />
 
               <DialogFooter>
+                {form.formState.errors.root?.message && (
+                  <div className={classes.grow}>
+                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
                   Cancel
                 </Button>

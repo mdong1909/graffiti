@@ -7,10 +7,11 @@ import { formatUserProfilePath } from '@graffiti/lib/utils/public-profiles';
 import { isPersonalLayout } from '@graffiti/lib/utils/teams';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Group, Text } from '@mantine/core';
 import { CheckSquareIcon, CopyIcon } from '@phosphor-icons/react';
@@ -36,7 +37,7 @@ export type PublicProfileFormProps = {
   profile: TeamProfile;
 };
 export const PublicProfileForm = ({ className, profile, onProfileUpdate }: PublicProfileFormProps) => {
-  const { toast } = useToast();
+  const saved = useFlash(5000);
 
   const [, copy] = useCopyToClipboard();
 
@@ -62,11 +63,7 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
     try {
       await onProfileUpdate(data);
 
-      toast({
-        title: 'Success',
-        description: 'Your public profile has been updated.',
-        duration: 5000,
-      });
+      saved.flash();
 
       form.reset({
         url: data.url,
@@ -87,23 +84,16 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
           break;
 
         default:
-          toast({
-            title: 'An unknown error occurred',
-            description:
+          form.setError('root', {
+            message:
               'We encountered an unknown error while attempting to update your public profile. Please try again later.',
-            variant: 'destructive',
           });
       }
     }
   };
 
   const onCopy = async () => {
-    await copy(formatUserProfilePath(form.getValues('url') ?? '')).then(() => {
-      toast({
-        title: 'Copied to clipboard',
-        description: 'The profile link has been copied to your clipboard',
-      });
-    });
+    await copy(formatUserProfilePath(form.getValues('url') ?? ''));
 
     if (copiedTimeout) {
       clearTimeout(copiedTimeout);
@@ -200,6 +190,12 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
           />
 
           <Group justify="flex-end" gap="md">
+            {form.formState.errors.root ? (
+              <ControlNote>{form.formState.errors.root.message}</ControlNote>
+            ) : (
+              <ControlNote tone="positive">{saved.isOn && 'Your public profile has been updated.'}</ControlNote>
+            )}
+
             <AnimatePresence>
               {form.formState.isDirty && (
                 <motion.div

@@ -1,5 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Group } from '@mantine/core';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -15,13 +16,14 @@ type TeamUsageResetButtonProps = {
 };
 
 export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
 
   const [isPending, setIsPending] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const reset = async () => {
     setIsPending(true);
+    setResetError(null);
 
     try {
       await unwrapMutation(
@@ -33,24 +35,21 @@ export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonPr
           view: AdminTeamView,
         }),
       );
-
-      toast({
-        title: 'Counter reset.',
-      });
     } catch {
-      toast({
-        title: 'Failed to reset counter.',
-        variant: 'destructive',
-      });
+      setResetError('Failed to reset counter.');
     } finally {
       setIsPending(false);
     }
   };
 
   return (
-    <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
-      <ArrowCounterClockwiseIcon size={14} className={classes.icon} />
-      Reset
-    </Button>
+    <Group gap="xs" wrap="nowrap">
+      <ControlNote>{resetError}</ControlNote>
+
+      <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
+        <ArrowCounterClockwiseIcon size={14} className={classes.icon} />
+        Reset
+      </Button>
+    </Group>
   );
 };

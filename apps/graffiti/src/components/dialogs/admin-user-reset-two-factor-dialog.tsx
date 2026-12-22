@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -28,14 +28,16 @@ export type AdminUserResetTwoFactorDialogProps = {
 };
 
 export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserResetTwoFactorDialogProps) => {
-  const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const [isResettingTwoFactor, startTransition] = useTransition();
 
   const onResetTwoFactor = async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.adminUser.resetTwoFactor({
@@ -45,12 +47,6 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
           view: AdminUserView,
         }),
       );
-
-      toast({
-        title: '2FA Reset',
-        description: `The user's two factor authentication has been reset successfully.`,
-        duration: 5000,
-      });
 
       setOpen(false);
     } catch (error_) {
@@ -64,12 +60,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
         )
         .otherwise(() => 'An error occurred while resetting two factor authentication for the user.');
 
-      toast({
-        title: 'Error',
-        description: errorMessage,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError(errorMessage);
     }
   };
 
@@ -78,6 +69,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
 
     if (!newOpen) {
       setEmail('');
+      setError(null);
     }
   };
 
@@ -105,6 +97,12 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <DialogFooter>
+                {error && (
+                  <div className={classes.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
                 <Button
                   disabled={email !== user.email}
                   onClick={() => startTransition(onResetTwoFactor)}

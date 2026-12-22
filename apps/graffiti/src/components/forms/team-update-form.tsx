@@ -1,11 +1,12 @@
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZUpdateTeamRequestSchema } from '@graffiti/lib/types/team/update-team.types';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Text } from '@mantine/core';
+import { Fieldset, Group, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -32,7 +33,7 @@ type TTeamUpdateFormSchema = z.infer<typeof ZTeamUpdateFormSchema>;
 
 export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogProps) => {
   const router = useRouter();
-  const { toast } = useToast();
+  const saved = useFlash(5000);
 
   const form = useForm({
     resolver: zodResolver(ZTeamUpdateFormSchema),
@@ -59,16 +60,12 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
         }),
       );
 
-      toast({
-        title: 'Success',
-        description: 'Your team has been successfully updated.',
-        duration: 5000,
-      });
-
       form.reset({
         name,
         url,
       });
+
+      saved.flash();
 
       if (url !== teamUrl) {
         await router.visit(`/t/${url}/settings/general`);
@@ -85,10 +82,8 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
         return;
       }
 
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to update your team. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to update your team. Please try again later.',
       });
     }
   };
@@ -136,6 +131,14 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             isSubmitting={form.formState.isSubmitting}
             onReset={() => form.reset()}
           />
+
+          <Group justify="flex-end">
+            {form.formState.errors.root ? (
+              <ControlNote>{form.formState.errors.root.message}</ControlNote>
+            ) : (
+              <ControlNote tone="positive">{saved.isOn && 'Your team has been successfully updated.'}</ControlNote>
+            )}
+          </Group>
         </Fieldset>
       </form>
     </Form>

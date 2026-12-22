@@ -30,7 +30,7 @@ import {
   setFieldSettingsGroupId,
 } from '../fixtures/envelope-editor';
 import type { TCanvasPosition, TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
+import { expectStatusTextToBeVisible } from '../fixtures/generic';
 import { getKonvaElementCountForPage, getKonvaFieldGroupHighlightAt } from '../fixtures/konva';
 
 type TFlowResult = {
@@ -39,8 +39,8 @@ type TFlowResult = {
 
 const TEST_VALUES = {
   conflictingGroupError: 'This group ID is used by fields of a different type or recipient',
-  validationRemovedToast: 'Group validation removed',
-  saveFailedToast: 'Save failed',
+  validationRemovedNotice: 'Group validation removed',
+  syncFailedBadge: 'Sync failed, changes not saved',
 };
 
 /**
@@ -70,8 +70,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  await surface.root.getByTestId('toast-close').click();
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const setupRecipientForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
@@ -457,8 +456,12 @@ const runGroupInvalidationFlow = async (surface: TEnvelopeEditorSurface): Promis
   // Deleting a field drops the group's options below the rule, so the rule is removed.
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
   await getFieldActionToolbarButton(root, 'Remove').click();
-  await expectToastTextToBeVisible(root, TEST_VALUES.validationRemovedToast);
-  await root.getByTestId('toast-close').click();
+  await expectStatusTextToBeVisible(root, TEST_VALUES.validationRemovedNotice);
+  await root
+    .getByRole('status')
+    .filter({ hasText: TEST_VALUES.validationRemovedNotice })
+    .getByRole('button', { name: 'Dismiss' })
+    .click();
 
   // The length select falls back to its placeholder once the rule is removed.
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
@@ -473,11 +476,15 @@ const runGroupInvalidationFlow = async (surface: TEnvelopeEditorSurface): Promis
 
   await expect(root.getByTestId('field-form-values-1-value')).toBeVisible();
   await expect(root.getByTestId('field-form-values-2-value')).toHaveCount(0);
-  await expect(root.getByText(TEST_VALUES.validationRemovedToast)).toHaveCount(0);
+  await expect(root.getByText(TEST_VALUES.validationRemovedNotice)).toHaveCount(0);
 
   await root.getByTestId('field-form-values-1-remove').click();
-  await expectToastTextToBeVisible(root, TEST_VALUES.validationRemovedToast);
-  await root.getByTestId('toast-close').click();
+  await expectStatusTextToBeVisible(root, TEST_VALUES.validationRemovedNotice);
+  await root
+    .getByRole('status')
+    .filter({ hasText: TEST_VALUES.validationRemovedNotice })
+    .getByRole('button', { name: 'Dismiss' })
+    .click();
 
   // The open settings form shows the rule as removed.
   await expect(root.getByTestId('field-form-validationLength')).toContainText('Pick a number');
@@ -508,7 +515,7 @@ const runGroupInvalidationFlow = async (surface: TEnvelopeEditorSurface): Promis
 
   // Nothing above should have failed to save.
   await reloadFieldsStep(root);
-  await expect(root.getByText(TEST_VALUES.saveFailedToast)).toHaveCount(0);
+  await expect(root.getByText(TEST_VALUES.syncFailedBadge)).toHaveCount(0);
 
   return { externalId, checkboxGroupId, radioGroupId };
 };

@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
@@ -29,14 +29,16 @@ export type AdminUserDeleteDialogProps = {
 };
 
 export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialogProps) => {
-  const { toast } = useToast();
   const router = useRouter();
   const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const [isDeletingUser, startTransition] = useTransition();
 
   const onDeleteAccount = async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.adminUser.delete({
@@ -48,12 +50,6 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
       );
 
       await router.visit('/admin/users');
-
-      toast({
-        title: 'Account deleted',
-        description: 'The account has been deleted successfully.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -62,12 +58,7 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to delete this user.')
         .otherwise(() => 'An error occurred while deleting the user.');
 
-      toast({
-        title: 'Error',
-        description: errorMessage,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError(errorMessage);
     }
   };
 
@@ -77,7 +68,7 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         tone="danger"
         label="Delete Account"
         actions={
-          <Dialog>
+          <Dialog onOpenChange={() => setError(null)}>
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
@@ -95,6 +86,12 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <DialogFooter>
+                {error && (
+                  <div className={classes.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
                 <Button
                   onClick={() => startTransition(onDeleteAccount)}
                   loading={isDeletingUser}

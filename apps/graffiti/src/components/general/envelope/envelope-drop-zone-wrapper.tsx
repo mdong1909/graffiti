@@ -8,7 +8,7 @@ import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Loader, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
@@ -19,7 +19,7 @@ import { uploadEnvelope } from '~/client/envelope/envelope-files';
 import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import { getUploadErrorMessage } from '~/utils/error-messages';
 import classes from './envelope.module.css';
 
 export interface EnvelopeDropZoneWrapperProps {
@@ -29,13 +29,12 @@ export interface EnvelopeDropZoneWrapperProps {
 }
 
 export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeDropZoneWrapperProps) => {
-  const { toast } = useToast();
-
   const team = useCurrentTeam();
 
   const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const userTimezone =
     TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone) ??
@@ -44,6 +43,8 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const onFileDrop = async (files: Array<File>) => {
+    setUploadError(null);
+
     try {
       setIsLoading(true);
 
@@ -57,15 +58,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
       const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
 
-      toast({
-        title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
-        description:
-          type === EnvelopeType.DOCUMENT
-            ? 'Your document has been uploaded successfully.'
-            : 'Your template has been uploaded successfully.',
-        duration: 5000,
-      });
-
       const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
@@ -76,12 +68,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
       const errorMessage = getUploadErrorMessage(error.code);
 
-      toast({
-        title: errorMessage.title,
-        description: errorMessage.description,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setUploadError(errorMessage.description);
     } finally {
       setIsLoading(false);
     }
@@ -97,24 +84,16 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
     );
 
     if (maxItemsReached) {
-      toast({
-        title:
-          maximumEnvelopeItemCount === 1
-            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-        duration: 5000,
-        variant: 'destructive',
-      });
+      setUploadError(
+        maximumEnvelopeItemCount === 1
+          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
+      );
 
       return;
     }
 
-    toast({
-      title: 'Upload failed',
-      description: buildDropzoneRejectionDescription(fileRejections),
-      duration: 5000,
-      variant: 'destructive',
-    });
+    setUploadError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ALLOWED_UPLOAD_MIME_TYPES,
@@ -130,6 +109,13 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   return (
     <div {...getRootProps()} className={cn(classes.dropZone, className)}>
       <input {...getInputProps()} />
+
+      {uploadError && (
+        <Notice tone="danger" onDismiss={() => setUploadError(null)} className={classes.uploadError}>
+          {uploadError}
+        </Notice>
+      )}
+
       {children}
 
       {isDragActive && (

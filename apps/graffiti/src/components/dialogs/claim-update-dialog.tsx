@@ -1,6 +1,7 @@
 import type { SubscriptionClaim } from '@graffiti/db/types';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -28,9 +28,8 @@ export type ClaimUpdateDialogProps = {
 };
 
 export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDialogProps) => {
-  const { toast } = useToast();
-
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [isPending, setIsPending] = useState(false);
 
@@ -38,6 +37,7 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
 
   const updateClaim = async (data: SubscriptionClaimFormValues) => {
     setIsPending(true);
+    setError(null);
 
     try {
       await unwrapMutation(
@@ -52,23 +52,24 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
 
       await onSuccess?.();
 
-      toast({
-        title: 'Subscription claim updated successfully.',
-      });
-
       setOpen(false);
     } catch {
-      toast({
-        title: 'Failed to update subscription claim.',
-        variant: 'destructive',
-      });
+      setError('Failed to update subscription claim.');
     } finally {
       setIsPending(false);
     }
   };
 
+  const onOpenChange = (next: boolean) => {
+    if (!next) {
+      setError(null);
+    }
+
+    setOpen(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
         {trigger}
       </DialogTrigger>
@@ -85,7 +86,13 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
           formSubmitTrigger={
             <>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+                {error && (
+                  <div className={classes.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
                   Cancel
                 </Button>
 

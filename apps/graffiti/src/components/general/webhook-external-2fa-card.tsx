@@ -22,6 +22,7 @@ import { External2FAEndpointCreateDialog } from '../dialogs/external-2fa-endpoin
 import { External2FAEndpointDeleteDialog } from '../dialogs/external-2fa-endpoint-delete-dialog';
 import { External2FAEndpointEditDialog } from '../dialogs/external-2fa-endpoint-edit-dialog';
 
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { useExternal2FAEndpointTest } from './external-2fa-endpoint-test-button';
 import classes from './webhook-external-2fa-card.module.css';
 
@@ -47,7 +48,7 @@ const WebhookExternal2FACardContent = () => {
 
   const endpoint = useView(External2faEndpointView, endpointRef);
 
-  const { sendTest, isPending: isSendingTest } = useExternal2FAEndpointTest();
+  const { sendTest, isPending: isSendingTest, result: testResult } = useExternal2FAEndpointTest();
 
   return (
     <SettingsRow
@@ -59,9 +60,13 @@ const WebhookExternal2FACardContent = () => {
       }
       description={
         endpoint ? (
-          <Text inherit truncate title={endpoint.webhookUrl}>
-            {endpoint.webhookUrl}
-          </Text>
+          <>
+            <Text inherit truncate title={endpoint.webhookUrl}>
+              {endpoint.webhookUrl}
+            </Text>
+
+            {testResult && <ControlNote tone={testResult.tone}>{testResult.message}</ControlNote>}
+          </>
         ) : (
           'Send 2FA codes to your recipients through your own channel, such as SMS.'
         )

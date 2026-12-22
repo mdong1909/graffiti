@@ -1,7 +1,6 @@
 import '../src/app.css';
 
 import { SessionProvider } from '@graffiti/lib/client-only/providers/session';
-import { Toaster } from '@graffiti/ui/primitives/toaster';
 import { TooltipProvider } from '@graffiti/ui/primitives/tooltip';
 import { UiProvider } from '@graffiti/ui/primitives/ui-provider';
 import { useNonce, useRouter, useShared } from '@void/react';
@@ -47,11 +46,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <LiveUiProvider nonce={nonce}>
         <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
           <AppSessionProvider initialSession={session} pathname={router.path}>
-            <TooltipProvider>
-              {children}
-
-              <Toaster />
-            </TooltipProvider>
+            <TooltipProvider>{children}</TooltipProvider>
           </AppSessionProvider>
         </VoidFateClient>
       </LiveUiProvider>

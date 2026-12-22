@@ -2,9 +2,11 @@ import { WebhookCallStatus } from '@graffiti/db/enums';
 import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Sheet, SheetContent, SheetTitle } from '@graffiti/ui/primitives/sheet';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { ArrowClockwiseIcon } from '@phosphor-icons/react';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { Box } from '@mantine/core';
+import { ArrowClockwiseIcon, CheckIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createCallable } from 'react-call';
@@ -47,7 +49,7 @@ const parseResponseHeaders = (json: string) => {
 };
 
 export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | null>(({ call, webhookCall }) => {
-  const { toast } = useToast();
+  const queued = useFlash();
 
   const [activeTab, setActiveTab] = useState<'request' | 'response'>('request');
 
@@ -55,9 +57,11 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
   const team = useCurrentTeam();
 
   const [isResending, setIsResending] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
 
   const resendWebhookCall = async () => {
     setIsResending(true);
+    setResendError(null);
 
     try {
       await unwrapMutation(
@@ -71,9 +75,9 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
         }),
       );
 
-      toast({ title: 'Webhook queued for resend' });
+      queued.flash();
     } catch {
-      toast({ title: 'Something went wrong' });
+      setResendError('Something went wrong');
     } finally {
       setIsResending(false);
     }
@@ -126,11 +130,18 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                   size="sm"
                   className={classes.resend}
                 >
-                  {!isResending && <ArrowClockwiseIcon size={14} className={classes.resendIcon} />}
-                  Resend
+                  {!isResending && queued.isOn && <CheckIcon size={14} className={classes.resendIcon} />}
+                  {!isResending && !queued.isOn && <ArrowClockwiseIcon size={14} className={classes.resendIcon} />}
+                  {queued.isOn ? 'Queued for resend' : 'Resend'}
                 </Button>
               )}
             </div>
+
+            {resendError && (
+              <Box mb="xs">
+                <ControlNote>{resendError}</ControlNote>
+              </Box>
+            )}
 
             <DetailsTable rows={generalWebhookDetails.map(({ header, value }) => [header, value])} />
           </div>
@@ -158,10 +169,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
 
             <div className={classes.codeBlock}>
               <div className={classes.copy}>
-                <CopyTextButton
-                  value={activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}
-                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                />
+                <CopyTextButton value={activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody} />
               </div>
               <pre className={classes.code}>
                 {activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}

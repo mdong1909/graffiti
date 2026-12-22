@@ -13,7 +13,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
@@ -63,8 +62,6 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { toast } = useToast();
-
   const form = useForm<TCreatePasskeyFormSchema>({
     resolver: zodResolver(ZCreatePasskeyFormSchema),
     defaultValues: {
@@ -93,11 +90,6 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
     }
 
     await onSuccess?.();
-
-    toast({
-      description: 'Successfully created passkey',
-      duration: 5000,
-    });
 
     setOpen(false);
   };

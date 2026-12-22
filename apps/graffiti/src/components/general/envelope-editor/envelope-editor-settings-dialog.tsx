@@ -39,6 +39,7 @@ import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminde
 import { Button } from '@graffiti/ui/primitives/button';
 import { CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
 import { Combobox } from '@graffiti/ui/primitives/combobox';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -63,7 +64,6 @@ import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { BellRingingIcon, EnvelopeIcon, GearIcon, InfoIcon, ShieldIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -156,8 +156,6 @@ type EnvelopeEditorSettingsDialogProps = {
 } & Omit<DialogProps, 'children'>;
 
 export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEditorSettingsDialogProps) => {
-  const { toast } = useToast();
-
   const { envelope, updateEnvelopeAsync, editorConfig } = useCurrentEnvelopeEditor();
 
   const { settings } = editorConfig;
@@ -166,6 +164,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EnvelopeEditorSettingsTabType>('general');
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const { documentAuthOption } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
@@ -229,6 +228,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
     const parsedGlobalAccessAuth = z.array(ZDocumentAccessAuthTypesSchema).safeParse(data.globalAccessAuth);
 
+    setSaveError(null);
+
     try {
       await updateEnvelopeAsync({
         data: {
@@ -256,22 +257,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       });
 
       setOpen(false);
-
-      toast({
-        title: 'Success',
-        description: 'Envelope updated',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       logger.error(error);
 
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to update the envelope. Please try again later.',
-        variant: 'destructive',
-      });
+      setSaveError('We encountered an unknown error while attempting to update the envelope. Please try again later.');
     }
   };
 
@@ -290,6 +281,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   useEffect(() => {
     form.reset(createDefaultValues());
     setActiveTab('general');
+    setSaveError(null);
   }, [open, form]);
 
   const selectedTab = tabs.find((tab) => tab.id === activeTab);
@@ -815,6 +807,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
               </fieldset>
 
               <div className={classes.footer}>
+                {saveError && (
+                  <div className={classes.footerNote}>
+                    <ControlNote>{saveError}</ControlNote>
+                  </div>
+                )}
+
                 <DialogClose asChild>
                   <Button variant="secondary" disabled={form.formState.isSubmitting}>
                     Cancel

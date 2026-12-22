@@ -21,7 +21,7 @@ export const BrandingPreferencesResetDialog = ({
     try {
       await onReset();
     } catch {
-      // The submit handler also shows its own error toast.
+      // The submit handler also shows its own error.
       return `The branding preferences weren't reset. Please try again.`;
     }
   };

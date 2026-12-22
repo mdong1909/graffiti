@@ -29,7 +29,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 /**
  * A minimal GIF, which is a real image in a format the editor does not accept.
@@ -49,8 +48,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  await surface.root.getByTestId('toast-close').click();
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: string) => {

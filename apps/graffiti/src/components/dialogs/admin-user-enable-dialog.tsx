@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -27,13 +27,15 @@ export type AdminUserEnableDialogProps = {
 };
 
 export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnableDialogProps) => {
-  const { toast } = useToast();
   const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const [isEnablingUser, startTransition] = useTransition();
 
   const onEnableAccount = async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.adminUser.enable({
@@ -43,12 +45,6 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
           view: AdminUserView,
         }),
       );
-
-      toast({
-        title: 'Account enabled',
-        description: 'The account has been enabled successfully.',
-        duration: 5000,
-      });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -57,12 +53,7 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
         .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to enable this user.')
         .otherwise(() => 'An error occurred while enabling the user.');
 
-      toast({
-        title: 'Error',
-        description: errorMessage,
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError(errorMessage);
     }
   };
 
@@ -71,7 +62,7 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
       <SettingsRow
         label="Enable Account"
         actions={
-          <Dialog>
+          <Dialog onOpenChange={() => setError(null)}>
             <DialogTrigger asChild>
               <Button>Enable Account</Button>
             </DialogTrigger>
@@ -87,6 +78,12 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <DialogFooter>
+                {error && (
+                  <div className={classes.grow}>
+                    <ControlNote>{error}</ControlNote>
+                  </div>
+                )}
+
                 <Button
                   onClick={() => startTransition(onEnableAccount)}
                   loading={isEnablingUser}

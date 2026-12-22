@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import {
@@ -13,7 +14,6 @@ import {
 import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
@@ -104,12 +104,13 @@ type AccountUnlinkDialogProps = {
 };
 
 const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDialogProps) => {
-  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
   const handleRevoke = async () => {
     setIsLoading(true);
+    setHasFailed(false);
 
     try {
       const { error } = await authClient.unlinkAccount({
@@ -121,18 +122,10 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
       }
 
       await onSuccess();
-
-      toast({
-        title: 'Account unlinked',
-      });
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Error',
-        description: 'Failed to unlink account',
-        variant: 'destructive',
-      });
+      setHasFailed(true);
     }
 
     setIsLoading(false);
@@ -158,6 +151,8 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
             login method from your account.
           </DialogDescription>
         </DialogHeader>
+
+        <ControlNote>{hasFailed && 'Failed to unlink account'}</ControlNote>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)}>

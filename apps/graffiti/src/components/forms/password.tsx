@@ -2,11 +2,13 @@ import { ZCurrentPasswordSchema, ZPasswordSchema } from '@graffiti/lib/types/aut
 import type { SessionState } from '@graffiti/lib/types/session-user';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Group } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
@@ -33,7 +35,7 @@ export type PasswordFormProps = {
 };
 
 export const PasswordForm = ({ className, user }: PasswordFormProps) => {
-  const { toast } = useToast();
+  const saved = useFlash();
 
   const [isTwoFactorDialogOpen, setIsTwoFactorDialogOpen] = useState(false);
 
@@ -84,25 +86,20 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
       if (isTwoFactorError(error.code)) {
         form.setError('totpCode', { message: errorMessage });
         form.setError('backupCode', { message: errorMessage });
+
+        return;
       }
 
-      toast({
-        title: 'An error occurred',
-        description: errorMessage,
-        variant: 'destructive',
-      });
+      // The note sits beside the form's own button, which the code dialog would cover.
+      setIsTwoFactorDialogOpen(false);
+      form.setError('root', { message: errorMessage });
 
       return;
     }
 
     form.reset();
     setIsTwoFactorDialogOpen(false);
-
-    toast({
-      title: 'Password updated',
-      description: 'Your password has been updated successfully.',
-      duration: 5000,
-    });
+    saved.flash();
   };
 
   return (
@@ -153,9 +150,12 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
           />
         </Fieldset>
 
-        <Group justify="flex-end" mt="md">
+        <Group justify="flex-end" gap="sm" wrap="nowrap" mt="md">
+          <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+
           <Button type="submit" loading={isSubmitting}>
-            {isSubmitting ? <>Updating password...</> : <>Update password</>}
+            {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+            {isSubmitting ? <>Updating password...</> : saved.isOn ? <>Password updated</> : <>Update password</>}
           </Button>
         </Group>
       </form>

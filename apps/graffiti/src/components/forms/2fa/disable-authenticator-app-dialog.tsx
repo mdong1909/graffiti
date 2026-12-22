@@ -11,7 +11,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
 import { useState } from 'react';
@@ -29,7 +28,6 @@ const ZDisable2FAForm = z.object({
 export type TDisable2FAForm = z.infer<typeof ZDisable2FAForm>;
 
 export const DisableAuthenticatorAppDialog = () => {
-  const { toast } = useToast();
   const { refreshSession } = useSession();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -57,21 +55,8 @@ export const DisableAuthenticatorAppDialog = () => {
         message: error.code === 'INVALID_PASSWORD' ? 'Password is incorrect.' : 'Unable to disable 2FA.',
       });
 
-      toast({
-        title: 'Unable to disable two-factor authentication',
-        description:
-          'We were unable to disable two-factor authentication for your account. Please ensure that you have entered your password correctly and try again.',
-        variant: 'destructive',
-      });
-
       return;
     }
-
-    toast({
-      title: 'Two-factor authentication disabled',
-      description:
-        'Two-factor authentication has been disabled for your account. You will no longer be required to enter a code from your authenticator app when signing in.',
-    });
 
     flushSync(() => {
       onCloseTwoFactorDisableDialog();

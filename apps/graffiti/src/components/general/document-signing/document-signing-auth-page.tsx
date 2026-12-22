@@ -1,7 +1,8 @@
 import { formatPath } from '@graffiti/lib/constants/app';
 import { Button } from '@graffiti/ui/primitives/button';
 import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Stack } from '@mantine/core';
 import { LockSimpleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { auth } from 'void/client';
@@ -12,13 +13,13 @@ export type DocumentSigningAuthPageViewProps = {
 };
 
 export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: DocumentSigningAuthPageViewProps) => {
-  const { toast } = useToast();
-
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   const handleChangeAccount = async (email?: string) => {
     try {
       setIsSigningOut(true);
+      setSignOutError(null);
 
       let redirectPath = formatPath('/signin');
 
@@ -30,12 +31,7 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
 
       window.location.assign(redirectPath);
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to log you out at this time.',
-        duration: 10_000,
-        variant: 'destructive',
-      });
+      setSignOutError('We were unable to log you out at this time.');
     }
 
     setIsSigningOut(false);
@@ -47,9 +43,13 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
       color="yellow"
       title="Authentication required"
       actions={
-        <Button type="button" size="sm" onClick={async () => handleChangeAccount(email)} loading={isSigningOut}>
-          {emailHasAccount ? <>Login</> : <>Sign up</>}
-        </Button>
+        <Stack gap={6} align="center">
+          <Button type="button" size="sm" onClick={async () => handleChangeAccount(email)} loading={isSigningOut}>
+            {emailHasAccount ? <>Login</> : <>Sign up</>}
+          </Button>
+
+          <ControlNote>{signOutError}</ControlNote>
+        </Stack>
       }
     >
       <p>

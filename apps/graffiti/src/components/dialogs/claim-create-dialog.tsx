@@ -1,6 +1,7 @@
 import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/team-claims';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient, useRefetch } from 'react-fate';
 
@@ -23,9 +23,8 @@ import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-fo
 import classes from './dialogs.module.css';
 
 export const ClaimCreateDialog = () => {
-  const { toast } = useToast();
-
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [isPending, setIsPending] = useState(false);
 
@@ -34,6 +33,7 @@ export const ClaimCreateDialog = () => {
 
   const createClaim = async (data: SubscriptionClaimFormValues) => {
     setIsPending(true);
+    setError(null);
 
     try {
       await unwrapMutation(
@@ -45,23 +45,24 @@ export const ClaimCreateDialog = () => {
 
       await refetchClaims();
 
-      toast({
-        title: 'Subscription claim created successfully.',
-      });
-
       setOpen(false);
     } catch {
-      toast({
-        title: 'Failed to create subscription claim.',
-        variant: 'destructive',
-      });
+      setError('Failed to create subscription claim.');
     } finally {
       setIsPending(false);
     }
   };
 
+  const onOpenChange = (next: boolean) => {
+    if (!next) {
+      setError(null);
+    }
+
+    setOpen(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         <Button className={classes.noShrink} variant="secondary">
           Create claim
@@ -81,7 +82,13 @@ export const ClaimCreateDialog = () => {
           onFormSubmit={createClaim}
           formSubmitTrigger={
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+              {error && (
+                <div className={classes.grow}>
+                  <ControlNote>{error}</ControlNote>
+                </div>
+              )}
+
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
                 Cancel
               </Button>
 

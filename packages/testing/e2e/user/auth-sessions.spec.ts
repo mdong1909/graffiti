@@ -3,7 +3,6 @@ import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
-import { expectTextToBeVisible } from '../fixtures/generic';
 
 test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
   const { user } = await seedUser();
@@ -44,7 +43,7 @@ test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
   await page.getByRole('button', { name: 'Revoke all sessions' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Revoke', exact: true }).click();
 
-  await expectTextToBeVisible(page, 'Sessions have been revoked');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   // Expect (1 sessions + 1 header) rows length
   await expect(page.getByRole('row')).toHaveCount(2);
@@ -60,7 +59,6 @@ test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
 
   // Find table row which does not have text 'Current' and click the button called Revoke within the row.
   await page.getByRole('row').filter({ hasNotText: 'Current' }).nth(1).getByRole('button', { name: 'Revoke' }).click();
-  await expectTextToBeVisible(page, 'Session revoked');
 
   // Expect (1 sessions + 1 header) rows length
   await expect(page.getByRole('row')).toHaveCount(2);

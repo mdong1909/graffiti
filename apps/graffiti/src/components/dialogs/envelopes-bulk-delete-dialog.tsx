@@ -1,5 +1,6 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
@@ -35,16 +36,34 @@ export const EnvelopesBulkDeleteDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkDeleteDialogProps) => {
-  const { toast } = useToast();
-
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
 
   const isDocument = envelopeType === EnvelopeType.DOCUMENT;
 
+  const [error, setError] = useState<string | null>(null);
+  const [partialResult, setPartialResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setError(null);
+      setPartialResult(null);
+    }
+  }, [open]);
+
+  const setIsOpen = (value: boolean) => {
+    if (!value && partialResult) {
+      onSuccess?.();
+    }
+
+    onOpenChange(value);
+  };
+
   const [runBulkDelete, isPending] = usePendingAction(async () => {
     let result: { count: number; failedIds: Array<string> };
+
+    setError(null);
 
     try {
       result = await unwrapMutation(
@@ -57,11 +76,7 @@ export const EnvelopesBulkDeleteDialog = ({
         }),
       );
     } catch {
-      toast({
-        title: 'Error',
-        description: 'An error occurred while deleting the items.',
-        variant: 'destructive',
-      });
+      setError('An error occurred while deleting the items.');
 
       return;
     }
@@ -69,18 +84,11 @@ export const EnvelopesBulkDeleteDialog = ({
     await refresh();
 
     if (result.failedIds.length > 0) {
-      toast({
-        title: isDocument ? 'Documents partially deleted' : 'Templates partially deleted',
-        description: `${result.count === 1 ? `${result.count} item deleted.` : `${result.count} items deleted.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} item could not be deleted.` : `${result.failedIds.length} items could not be deleted.`}`,
-        variant: 'destructive',
-      });
-    } else {
-      toast({
-        title: isDocument ? 'Documents deleted' : 'Templates deleted',
-        description:
-          result.count === 1 ? `${result.count} item has been deleted.` : `${result.count} items have been deleted.`,
-        variant: 'default',
-      });
+      setPartialResult(
+        `${result.count === 1 ? `${result.count} item deleted.` : `${result.count} items deleted.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} item could not be deleted.` : `${result.failedIds.length} items could not be deleted.`}`,
+      );
+
+      return;
     }
 
     onSuccess?.();
@@ -88,7 +96,7 @@ export const EnvelopesBulkDeleteDialog = ({
   });
 
   return (
-    <Dialog {...props} open={open} onOpenChange={onOpenChange}>
+    <Dialog {...props} open={open} onOpenChange={setIsOpen}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{isDocument ? <>Delete Documents</> : <>Delete Templates</>}</DialogTitle>
@@ -128,20 +136,40 @@ export const EnvelopesBulkDeleteDialog = ({
         </Notice>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Cancel
-          </Button>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
 
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              void runBulkDelete();
-            }}
-            loading={isPending}
-            variant="destructive"
-          >
-            Delete
-          </Button>
+          {partialResult ? (
+            <>
+              <div className={classes.grow}>
+                <ControlNote tone="warning">{partialResult}</ControlNote>
+              </div>
+
+              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>
+                Close
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)} disabled={isPending}>
+                Cancel
+              </Button>
+
+              <Button
+                onClick={(e) => {
+                  e.preventDefault();
+                  void runBulkDelete();
+                }}
+                loading={isPending}
+                variant="destructive"
+              >
+                Delete
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -8,7 +8,6 @@ import type { Page } from '../fixtures/test';
 
 import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 const TEST_ATTACHMENTS = {
   first: {
@@ -41,7 +40,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const openAttachmentsPopover = async (root: Page) => {
@@ -94,37 +93,40 @@ const assertAttachmentsInDatabase = async ({
   expectedAttachments: Array<{ label: string; url: string }>;
   deletedLabel?: string;
 }) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.externalId, externalId),
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
-      ),
-      orderBy: desc(envelopes.createdAt),
-      with: {
-        envelopeAttachments: {
-          orderBy: asc(envelopeAttachments.createdAt),
+  // The popover updates before the save lands, so read until the database catches up.
+  await expect(async () => {
+    const envelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: and(
+          eq(envelopes.externalId, externalId),
+          eq(envelopes.userId, surface.userId),
+          eq(envelopes.teamId, surface.teamId),
+          eq(envelopes.type, surface.envelopeType),
+        ),
+        orderBy: desc(envelopes.createdAt),
+        with: {
+          envelopeAttachments: {
+            orderBy: asc(envelopeAttachments.createdAt),
+          },
         },
-      },
-    }),
-    'envelope',
-  );
+      }),
+      'envelope',
+    );
 
-  expect(envelope.envelopeAttachments).toHaveLength(expectedAttachments.length);
+    expect(envelope.envelopeAttachments).toHaveLength(expectedAttachments.length);
 
-  for (const expected of expectedAttachments) {
-    const found = envelope.envelopeAttachments.find((a) => a.label === expected.label);
+    for (const expected of expectedAttachments) {
+      const found = envelope.envelopeAttachments.find((a) => a.label === expected.label);
 
-    expect(found).toBeDefined();
-    expect(found!.data).toBe(expected.url);
-    expect(found!.type).toBe('link');
-  }
+      expect(found).toBeDefined();
+      expect(found!.data).toBe(expected.url);
+      expect(found!.type).toBe('link');
+    }
 
-  if (deletedLabel) {
-    expect(envelope.envelopeAttachments.some((a) => a.label === deletedLabel)).toBe(false);
-  }
+    if (deletedLabel) {
+      expect(envelope.envelopeAttachments.some((a) => a.label === deletedLabel)).toBe(false);
+    }
+  }).toPass({ timeout: 10_000 });
 };
 
 const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<AttachmentFlowResult> => {
@@ -135,7 +137,6 @@ const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<Attac
 
   // Create first attachment.
   await addAttachment(surface.root, TEST_ATTACHMENTS.first);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
   await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.first);
   await assertAttachmentCount(surface.root, 1);
 
@@ -147,7 +148,6 @@ const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<Attac
 
   // Create second attachment.
   await addAttachment(surface.root, TEST_ATTACHMENTS.second);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
   await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.second);
   await assertAttachmentCount(surface.root, 2);
 
@@ -159,7 +159,6 @@ const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<Attac
 
   // Create third attachment.
   await addAttachment(surface.root, TEST_ATTACHMENTS.third);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
   await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.third);
   await assertAttachmentCount(surface.root, 3);
 
@@ -171,8 +170,6 @@ const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<Attac
 
   // Delete first attachment.
   await getAttachmentDeleteButtons(surface.root).first().click();
-  await expectToastTextToBeVisible(surface.root, 'Attachment removed successfully.');
-
   await expect(getAttachmentItems(surface.root)).toHaveCount(2);
   await assertAttachmentNotVisibleInPopover(surface.root, TEST_ATTACHMENTS.first.label);
   await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.second);

@@ -305,6 +305,17 @@ export const EnvelopeEditorFieldsPage = () => {
       <ContentSettingsFormProvider content={selectedContent ?? null}>
         <div className={classes.root}>
           <div className={classes.scroller} ref={scrollableContainerRef}>
+            {editorFields.validationNotice && (
+              <Notice
+                tone="info"
+                title={editorFields.validationNotice.title}
+                onDismiss={editorFields.dismissValidationNotice}
+                className={classes.validationNotice}
+              >
+                {editorFields.validationNotice.description}
+              </Notice>
+            )}
+
             {/* Horizontal envelope item selector */}
             <EnvelopeRendererFileSelector
               className={classes.fileSelector}

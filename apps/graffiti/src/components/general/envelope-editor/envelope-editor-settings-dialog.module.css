@@ -148,6 +148,12 @@
     padding: 1.5rem;
   }
 
+  .footerNote {
+    flex: 1;
+    align-self: center;
+    min-width: 0;
+  }
+
   @media (min-width: 768px) {
     .tabs {
       flex-direction: column;

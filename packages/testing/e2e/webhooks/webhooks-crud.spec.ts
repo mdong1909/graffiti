@@ -158,9 +158,7 @@ test('[WEBHOOKS]: delete webhook', async ({ page }) => {
   // Click delete button
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  // Wait for success toast
-  await expectTextToBeVisible(page, 'Webhook deleted');
-  await expectTextToBeVisible(page, 'The webhook has been successfully deleted.');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   // Verify webhook is removed from the list
   await expect(page.getByText(webhookUrl)).not.toBeVisible();
@@ -229,9 +227,8 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   // Submit the form
   await page.getByRole('button', { name: 'Update' }).click();
 
-  // Wait for success toast
-  await expectTextToBeVisible(page, 'Webhook updated');
-  await expectTextToBeVisible(page, 'The webhook has been updated successfully.');
+  // The Update button says it worked for a moment.
+  await expect(page.getByRole('button', { name: 'Updated' })).toBeVisible();
 
   // Verify changes are reflected in the list
   // The old URL should be gone and new URL should be visible

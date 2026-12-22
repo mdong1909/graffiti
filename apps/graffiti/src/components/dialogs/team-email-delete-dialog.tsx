@@ -4,7 +4,6 @@ import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useFateClient } from 'react-fate';
@@ -28,7 +27,6 @@ export const TeamEmailDeleteDialog = ({
   teamEmail,
   emailVerification,
 }: TeamEmailDeleteDialogProps) => {
-  const { toast } = useToast();
   const router = useRouter();
 
   const fate = useFateClient();
@@ -46,12 +44,6 @@ export const TeamEmailDeleteDialog = ({
     } catch {
       return 'Unable to remove team email at this time. Please try again.';
     }
-
-    toast({
-      title: 'Success',
-      description: 'Team email has been removed',
-      duration: 5000,
-    });
   };
 
   const deleteTeamEmailVerification = async () => {
@@ -67,12 +59,6 @@ export const TeamEmailDeleteDialog = ({
     } catch {
       return 'Unable to remove email verification at this time. Please try again.';
     }
-
-    toast({
-      title: 'Success',
-      description: 'Email verification has been removed',
-      duration: 5000,
-    });
   };
 
   const onRemove = async () => {

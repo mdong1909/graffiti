@@ -8,6 +8,13 @@
     min-height: 100vh;
   }
 
+  /* The wrapper holds a whole page, so its upload error sits centred above that page's content. */
+  .uploadError {
+    width: calc(100% - 2rem);
+    max-width: 48rem;
+    margin: 1rem auto 0;
+  }
+
   .dragOverlay {
     position: fixed;
     top: 0;

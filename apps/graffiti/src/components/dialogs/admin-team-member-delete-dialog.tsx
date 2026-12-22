@@ -3,7 +3,6 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
 import { useFateClient } from 'react-fate';
 
@@ -26,7 +25,6 @@ export const AdminTeamMemberDeleteDialog = ({
   memberName,
   memberEmail,
 }: AdminTeamMemberDeleteDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
 
   const deleteTeamMember = async () => {
@@ -47,12 +45,6 @@ export const AdminTeamMemberDeleteDialog = ({
 
       return `We couldn't remove this member. Please try again later.`;
     }
-
-    toast({
-      title: 'Success',
-      description: 'Member has been removed from the team.',
-      duration: 5000,
-    });
   };
 
   return (

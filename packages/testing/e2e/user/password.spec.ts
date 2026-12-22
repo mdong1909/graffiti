@@ -28,7 +28,7 @@ test('[USER] can reset password via forgot password', async ({ page }: { page: P
   await expect(page.getByRole('button', { name: 'Reset Password' })).toBeEnabled();
   await page.getByRole('button', { name: 'Reset Password' }).click();
 
-  await expect(page.locator('body')).toContainText('Reset email sent', {
+  await expect(page.locator('body')).toContainText('Email sent!', {
     timeout: 10_000,
   });
 
@@ -125,7 +125,7 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
   await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/forgot-password`);
   await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
   await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Reset email sent', {
+  await expect(page.locator('body')).toContainText('Email sent!', {
     timeout: 10_000,
   });
 

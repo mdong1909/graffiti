@@ -1,5 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Box } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -8,18 +9,19 @@ import { External2faEndpointTestView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
 /**
- * Sends a sample request to the external 2FA endpoint of the team and reports the answer in a toast.
+ * Sends a sample request to the external 2FA endpoint of the team. `result` holds how it went, for the caller to
+ * show beside the control that sent it.
  */
 export const useExternal2FAEndpointTest = () => {
-  const { toast } = useToast();
-
   const team = useCurrentTeam();
   const fate = useFateClient();
 
   const [isPending, setIsPending] = useState(false);
+  const [result, setResult] = useState<External2FAEndpointTestResult | null>(null);
 
   const sendTest = async () => {
     setIsPending(true);
+    setResult(null);
 
     try {
       const { success, responseCode } = await unwrapMutation(
@@ -32,27 +34,25 @@ export const useExternal2FAEndpointTest = () => {
       );
 
       if (success) {
-        toast({
-          title: 'Test request accepted',
-          description: `Your endpoint responded with ${responseCode}.`,
+        setResult({
+          tone: 'positive',
+          message: `Test request accepted. Your endpoint responded with ${responseCode}.`,
         });
 
         return;
       }
 
-      toast({
-        title: 'Test request failed',
-        description:
+      setResult({
+        tone: 'error',
+        message:
           responseCode === 0
-            ? 'No response within 5 seconds, or the connection failed.'
-            : `Your endpoint responded with ${responseCode}. Expected a 2xx status.`,
-        variant: 'destructive',
+            ? 'Test request failed. No response within 5 seconds, or the connection failed.'
+            : `Test request failed. Your endpoint responded with ${responseCode}. Expected a 2xx status.`,
       });
     } catch {
-      toast({
-        title: 'Test request failed',
-        description: 'We could not send the test request. Please try again later.',
-        variant: 'destructive',
+      setResult({
+        tone: 'error',
+        message: 'Test request failed. We could not send the test request. Please try again later.',
       });
     } finally {
       setIsPending(false);
@@ -62,15 +62,29 @@ export const useExternal2FAEndpointTest = () => {
   return {
     sendTest,
     isPending,
+    result,
   };
 };
 
 export const External2FAEndpointTestButton = () => {
-  const { sendTest, isPending } = useExternal2FAEndpointTest();
+  const { sendTest, isPending, result } = useExternal2FAEndpointTest();
 
   return (
-    <Button type="button" variant="outline" loading={isPending} onClick={sendTest}>
-      Send test
-    </Button>
+    <>
+      {result && (
+        <Box flex={1}>
+          <ControlNote tone={result.tone}>{result.message}</ControlNote>
+        </Box>
+      )}
+
+      <Button type="button" variant="outline" loading={isPending} onClick={sendTest}>
+        Send test
+      </Button>
+    </>
   );
+};
+
+type External2FAEndpointTestResult = {
+  tone: 'positive' | 'error';
+  message: string;
 };

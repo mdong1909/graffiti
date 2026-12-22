@@ -16,7 +16,7 @@ import {
   getRecipientEmailInputs,
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
+import { expectStatusTextToBeVisible } from '../fixtures/generic';
 
 /**
  * Place a field on the PDF canvas in the envelope editor.
@@ -79,8 +79,8 @@ test.describe('document editor', () => {
     // Click Send.
     await page.getByRole('button', { name: 'Send' }).click();
 
-    // Assert toast appears.
-    await expectToastTextToBeVisible(page, 'Envelope distributed');
+    // Sending opens the document's page.
+    await expect(page).toHaveURL((url) => url.pathname.endsWith(`/documents/${surface.envelopeId}`));
 
     // Assert the document status was changed in the database.
     const updatedEnvelope = assertFound(
@@ -145,8 +145,8 @@ test.describe('document editor', () => {
     // Click "Send reminder".
     await page.getByRole('button', { name: 'Send reminder' }).click();
 
-    // Assert toast appears.
-    await expectToastTextToBeVisible(page, 'Envelope resent');
+    // The dialog says the reminder went.
+    await expectStatusTextToBeVisible(page, 'Envelope resent');
 
     // Verify a resend audit log entry was created in the database.
     const auditLog = await db.query.documentAuditLogs.findFirst({
@@ -171,11 +171,8 @@ test.describe('document editor', () => {
     // Click "Duplicate".
     await page.getByRole('button', { name: 'Duplicate' }).click();
 
-    // Assert toast appears.
-    await expectToastTextToBeVisible(page, 'Document Duplicated');
-
     // The page should have navigated to the new document's edit page.
-    await expect(page).toHaveURL(/\/documents\/.*\/edit/);
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/edit') && !url.pathname.includes(surface.envelopeId));
 
     // Verify a new envelope was created in the database.
     const foundEnvelopes = await db.query.envelopes.findMany({
@@ -216,8 +213,7 @@ test.describe('document editor', () => {
 
     // Duplicate.
     await page.getByRole('button', { name: 'Duplicate' }).click();
-    await expectToastTextToBeVisible(page, 'Document Duplicated');
-    await expect(page).toHaveURL(/\/documents\/.*\/edit/);
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/edit') && !url.pathname.includes(document.id));
 
     // The duplicate should have neither recipients nor fields.
     const duplicate = assertFound(
@@ -262,8 +258,7 @@ test.describe('document editor', () => {
 
     // Duplicate.
     await page.getByRole('button', { name: 'Duplicate' }).click();
-    await expectToastTextToBeVisible(page, 'Document Duplicated');
-    await expect(page).toHaveURL(/\/documents\/.*\/edit/);
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/edit') && !url.pathname.includes(document.id));
 
     // The duplicate should keep the recipient but have no fields.
     const duplicate = assertFound(
@@ -309,9 +304,6 @@ test.describe('document editor', () => {
 
     // For DRAFT documents no confirmation input is needed, just click "Delete".
     await page.getByRole('button', { name: 'Delete' }).click();
-
-    // Assert toast appears.
-    await expectToastTextToBeVisible(page, 'Document deleted');
 
     // The page should navigate back to the documents list.
     await expect(page).toHaveURL(/\/documents$/);

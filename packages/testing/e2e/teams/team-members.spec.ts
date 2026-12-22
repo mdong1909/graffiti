@@ -35,7 +35,7 @@ test('[TEAMS]: can remove a team member', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Remove' }).click();
 
-  await expect(page.getByText('You have successfully removed this user from the team.').first()).toBeVisible();
+  await expect(memberRow).toHaveCount(0);
 
   await page.reload();
   await expect(
@@ -76,14 +76,13 @@ test('[TEAMS]: member invites', async ({ page }) => {
     .getByRole('button');
   await clickDropdownMenuItem(page, inviteActionBtn, 'Remove');
 
-  await expect(page.getByText('Invitation has been deleted').first()).toBeVisible();
   await expect(page.getByText(user3.email)).not.toBeVisible();
 
   await apiSignout({ page });
   await apiSignin({ page, email: user2.email, redirectPath: `/settings/teams` });
   await page.getByRole('button', { name: 'View invites' }).click();
   await page.getByRole('button', { name: 'Accept' }).click();
-  await expect(page.getByText('Invitation accepted').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pending invitations' })).toBeHidden();
 
   await apiSignout({ page });
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/settings/members` });
@@ -99,7 +98,7 @@ test('[TEAMS]: member invites', async ({ page }) => {
   await clickDropdownMenuItem(page, memberActionBtn, 'Remove');
 
   await page.getByRole('button', { name: 'Remove' }).click();
-  await expect(page.getByText('You have successfully removed').first()).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   await expect(page.getByText(user.email)).toBeVisible();
   await expect(page.getByText(user2.email)).not.toBeVisible();
@@ -135,6 +134,6 @@ test('[TEAMS]: leave team', async ({ page }) => {
     .click();
   await page.getByRole('button', { name: 'Leave' }).click();
 
-  await expect(page.getByText('You have successfully left this team').first()).toBeVisible();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.getByText('No results found').first()).toBeVisible();
 });

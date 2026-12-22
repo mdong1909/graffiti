@@ -49,7 +49,7 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
       return;
     }
 
-    // Failures surface through the autosave's toast.
+    // Failures surface through the autosave's sync-failed badge.
     void updateEnvelopeItemsAsync([{ envelopeItemId: prompt.envelopeItemId, title: prompt.newTitle }]);
 
     onClose();

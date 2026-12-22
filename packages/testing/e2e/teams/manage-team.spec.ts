@@ -13,7 +13,6 @@ import { envelopes, teams } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
-import { expectTextToBeVisible } from '../fixtures/generic';
 
 test('[TEAMS]: create team', async ({ page }) => {
   const { user } = await seedUser();
@@ -59,8 +58,8 @@ test('[TEAMS]: delete team', async ({ page }) => {
   await page.getByLabel(`Confirm by typing delete ${team.name}`).fill(`delete ${team.name}`);
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  // Your team has been successfully deleted
-  await expectTextToBeVisible(page, 'Your team has been successfully deleted');
+  // Deleting the team leaves its pages.
+  await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 });
 
 test('[TEAMS]: delete team without transferring documents', async ({ page }) => {
@@ -88,7 +87,7 @@ test('[TEAMS]: delete team without transferring documents', async ({ page }) => 
 
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  await expectTextToBeVisible(page, 'Your team has been successfully deleted');
+  await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 
   expect(
     await db.query.teams.findFirst({
@@ -121,7 +120,7 @@ test('[TEAMS]: delete team and transfer documents to another team', async ({ pag
 
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  await expectTextToBeVisible(page, 'Your team has been successfully deleted');
+  await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 
   expect(
     await db.query.teams.findFirst({

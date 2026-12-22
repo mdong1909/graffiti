@@ -4,7 +4,7 @@ import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts } from '../fixtures/documents';
-import { clickDropdownMenuItem, expectToastTextToBeVisible } from '../fixtures/generic';
+import { clickDropdownMenuItem } from '../fixtures/generic';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -163,7 +163,7 @@ test('[DOCUMENTS]: deleting draft documents should permanently remove it', async
   await expect(page.getByPlaceholder("Type 'delete' to confirm")).not.toBeVisible();
   await page.getByRole('button', { name: 'Delete' }).click();
 
-  await expectToastTextToBeVisible(page, 'Document deleted');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
 
   await expect(page.getByRole('row', { name: /Document 1 - Draft/ })).not.toBeVisible();
 

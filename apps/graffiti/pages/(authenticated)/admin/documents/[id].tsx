@@ -3,12 +3,12 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { EntityPage } from '@graffiti/ui/primitives/entity-page';
 import { Mark } from '@graffiti/ui/primitives/mark';
 import { Section } from '@graffiti/ui/primitives/section';
 import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
+import { Group, Text } from '@mantine/core';
 import {
   CalendarBlankIcon,
   CheckCircleIcon,
@@ -35,14 +35,16 @@ import { formatDate } from '@graffiti/lib/utils/format-date';
 import type { Props } from './[id].server';
 
 export default function AdminDocumentDetailsPage({ envelope }: Props) {
-  const { toast } = useToast();
   const fate = useFateClient();
 
   const [isResealDocumentLoading, setIsResealDocumentLoading] = useState(false);
   const [isDownloadAuditLogsLoading, setIsDownloadAuditLogsLoading] = useState(false);
+  const [resealResult, setResealResult] = useState<'started' | 'failed' | null>(null);
+  const [hasAuditLogsDownloadFailed, setHasAuditLogsDownloadFailed] = useState(false);
 
   const resealDocument = async () => {
     setIsResealDocumentLoading(true);
+    setResealResult(null);
 
     try {
       await unwrapMutation(
@@ -54,16 +56,9 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         }),
       );
 
-      toast({
-        title: 'Sealing job started',
-        description: 'The document is being sealed in the background',
-      });
+      setResealResult('started');
     } catch {
-      toast({
-        title: 'Error',
-        description: 'Failed to reseal document',
-        variant: 'destructive',
-      });
+      setResealResult('failed');
     } finally {
       setIsResealDocumentLoading(false);
     }
@@ -71,6 +66,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
 
   const onDownloadAuditLogsClick = async () => {
     setIsDownloadAuditLogsLoading(true);
+    setHasAuditLogsDownloadFailed(false);
 
     try {
       const response = await fetch(`/api/admin/envelopes/${encodeURIComponent(envelope.id)}/audit-log.pdf`);
@@ -84,11 +80,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         filename: `${envelope.title} - Audit Logs.pdf`,
       });
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Failed to download audit logs. Please try again later.',
-        variant: 'destructive',
-      });
+      setHasAuditLogsDownloadFailed(true);
     } finally {
       setIsDownloadAuditLogsLoading(false);
     }
@@ -147,20 +139,30 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
           label="Reseal document"
           description="Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous document. Every signer must have signed or rejected first."
           actions={
-            <Button
-              variant="outline"
-              size="sm"
-              loading={isResealDocumentLoading}
-              disabled={envelope.recipients.some(
-                (recipient) =>
-                  recipient.signingStatus !== SigningStatus.SIGNED &&
-                  recipient.signingStatus !== SigningStatus.REJECTED &&
-                  recipient.role !== RecipientRole.CC,
+            <Group gap="sm" wrap="nowrap">
+              {resealResult === 'failed' ? (
+                <ControlNote>Failed to reseal document</ControlNote>
+              ) : (
+                <ControlNote tone="positive">
+                  {resealResult === 'started' && 'The document is being sealed in the background'}
+                </ControlNote>
               )}
-              onClick={() => void resealDocument()}
-            >
-              Reseal document
-            </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                loading={isResealDocumentLoading}
+                disabled={envelope.recipients.some(
+                  (recipient) =>
+                    recipient.signingStatus !== SigningStatus.SIGNED &&
+                    recipient.signingStatus !== SigningStatus.REJECTED &&
+                    recipient.role !== RecipientRole.CC,
+                )}
+                onClick={() => void resealDocument()}
+              >
+                Reseal document
+              </Button>
+            </Group>
           }
         />
       </Section>
@@ -176,15 +178,21 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
       <Section
         title="Audit logs"
         action={
-          <Button
-            variant="outline"
-            size="sm"
-            loading={isDownloadAuditLogsLoading}
-            onClick={() => void onDownloadAuditLogsClick()}
-          >
-            {!isDownloadAuditLogsLoading && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
-            Download Audit Logs
-          </Button>
+          <Group gap="sm" wrap="nowrap">
+            <ControlNote>
+              {hasAuditLogsDownloadFailed && 'Failed to download audit logs. Please try again later.'}
+            </ControlNote>
+
+            <Button
+              variant="outline"
+              size="sm"
+              loading={isDownloadAuditLogsLoading}
+              onClick={() => void onDownloadAuditLogsClick()}
+            >
+              {!isDownloadAuditLogsLoading && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
+              Download Audit Logs
+            </Button>
+          </Group>
         }
       >
         <Accordion type="single" collapsible className={classes.auditAccordion}>

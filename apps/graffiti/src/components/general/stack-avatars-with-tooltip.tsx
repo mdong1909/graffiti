@@ -11,7 +11,6 @@ import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
 import { cn } from '@graffiti/ui/lib/utils';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import {
   CheckCircleIcon,
@@ -92,8 +91,6 @@ type RecipientRowProps = {
 };
 
 const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
-  const { toast } = useToast();
-
   const [, copy] = useCopyToClipboard();
 
   const [isCopied, setIsCopied] = useState(false);
@@ -111,11 +108,6 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
 
       clearTimeout(copiedTimeoutRef.current ?? undefined);
       copiedTimeoutRef.current = setTimeout(() => setIsCopied(false), COPIED_INDICATOR_DURATION_MS);
-
-      toast({
-        title: 'Copied to clipboard',
-        description: 'The signing link has been copied to your clipboard.',
-      });
     });
   };
 

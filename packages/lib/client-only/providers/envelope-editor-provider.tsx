@@ -9,7 +9,6 @@ import type { TUpdateEnvelopeRequest } from '@graffiti/lib/types/envelope/update
 import type { TUpdateEnvelopeItemsRequest } from '@graffiti/lib/types/envelope/update-envelope-items';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
@@ -182,7 +181,6 @@ export const EnvelopeEditorProvider = ({
   transport,
   onStepChange,
 }: EnvelopeEditorProviderProps) => {
-  const { toast } = useToast();
   /**
    * The envelope is kept in a ref-backed external store instead of useState so
    * that async consumers (debounced autosave callbacks, flushAutosave, resetForms)
@@ -341,14 +339,6 @@ export const EnvelopeEditorProvider = ({
       logger.error(error);
 
       setAutosaveError(true);
-
-      toast({
-        title: 'Save failed',
-        description:
-          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
-        variant: 'destructive',
-        duration: 7500,
-      });
     }
   }, 1000);
 
@@ -387,14 +377,6 @@ export const EnvelopeEditorProvider = ({
       logger.error(error);
 
       setAutosaveError(true);
-
-      toast({
-        title: 'Save failed',
-        description:
-          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
-        variant: 'destructive',
-        duration: 7500,
-      });
     }
   }, 2000);
 
@@ -441,14 +423,6 @@ export const EnvelopeEditorProvider = ({
       logger.error(error);
 
       setAutosaveError(true);
-
-      toast({
-        title: 'Save failed',
-        description:
-          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
-        variant: 'destructive',
-        duration: 7500,
-      });
     }
   }, 2000);
 
@@ -486,14 +460,6 @@ export const EnvelopeEditorProvider = ({
       logger.error(error);
 
       setAutosaveError(true);
-
-      toast({
-        title: 'Save failed',
-        description:
-          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
-        variant: 'destructive',
-        duration: 7500,
-      });
     }
   }, 1000);
 
@@ -523,14 +489,6 @@ export const EnvelopeEditorProvider = ({
       logger.error(error);
 
       setAutosaveError(true);
-
-      toast({
-        title: 'Save failed',
-        description:
-          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
-        variant: 'destructive',
-        duration: 7500,
-      });
     }
   }, 1000);
 

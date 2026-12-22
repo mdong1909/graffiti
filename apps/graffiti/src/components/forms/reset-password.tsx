@@ -2,8 +2,8 @@ import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
 import { useRouter } from '@void/react';
@@ -15,6 +15,7 @@ import classes from './form.module.css';
 
 import { authClient } from '../../client/auth-client';
 import { AuthErrorCode, getAuthErrorCode } from '../../client/auth-errors';
+import { PASSWORD_UPDATED_PARAM } from './signin';
 
 const ZResetPasswordFormSchema = z
   .object({
@@ -35,8 +36,6 @@ export type ResetPasswordFormProps = {
 
 export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) => {
   const router = useRouter();
-
-  const { toast } = useToast();
 
   const form = useForm<TResetPasswordFormSchema>({
     values: {
@@ -62,30 +61,28 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
           () => 'We encountered an unknown error while attempting to reset your password. Please try again later.',
         );
 
-      toast({
-        title: 'An error occurred',
-        description: errorMessage,
-        variant: 'destructive',
+      form.setError('root', {
+        message: errorMessage,
       });
 
       return;
     }
 
-    await router.visit('/signin');
+    await router.visit(`/signin?${PASSWORD_UPDATED_PARAM}=1`);
 
     form.reset();
-
-    toast({
-      title: 'Password updated',
-      description: 'Your password has been updated successfully.',
-      duration: 5000,
-    });
   };
 
   return (
     <Form {...form}>
       <form className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
+          {form.formState.errors.root && (
+            <Notice tone="danger" title="An error occurred">
+              {form.formState.errors.root.message}
+            </Notice>
+          )}
+
           <FormField
             control={form.control}
             name="password"

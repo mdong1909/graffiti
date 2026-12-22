@@ -1,7 +1,8 @@
 import { ONE_DAY, ONE_SECOND } from '@graffiti/lib/constants/time';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Stack } from '@mantine/core';
 import { WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { auth } from 'void/client';
@@ -15,10 +16,9 @@ export type VerifyEmailBannerProps = {
 const RESEND_CONFIRMATION_EMAIL_TIMEOUT = 20 * ONE_SECOND;
 
 export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
-  const { toast } = useToast();
-
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
 
@@ -28,26 +28,18 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
     }
 
     setIsPending(true);
+    setSendError(null);
 
     try {
       setIsButtonDisabled(true);
       await auth.sendVerificationEmail({ email, callbackURL: '/' });
-
-      toast({
-        title: 'Success',
-        description: 'Verification email sent successfully.',
-      });
 
       setIsOpen(false);
       setTimeout(() => setIsButtonDisabled(false), RESEND_CONFIRMATION_EMAIL_TIMEOUT);
     } catch {
       setIsButtonDisabled(false);
 
-      toast({
-        title: 'Error',
-        description: 'Something went wrong while sending the confirmation email.',
-        variant: 'destructive',
-      });
+      setSendError('Something went wrong while sending the confirmation email.');
     }
 
     setIsPending(false);
@@ -104,11 +96,13 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
             the email to verify your account.
           </DialogDescription>
 
-          <div>
+          <Stack gap={6} align="flex-start">
             <Button disabled={isButtonDisabled} loading={isPending} onClick={onResendConfirmationEmail}>
               {isPending ? <>Sending...</> : <>Resend Confirmation Email</>}
             </Button>
-          </div>
+
+            <ControlNote>{sendError}</ControlNote>
+          </Stack>
         </DialogContent>
       </Dialog>
     </>

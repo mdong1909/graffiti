@@ -1,12 +1,12 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
@@ -163,11 +163,12 @@ type SessionRevokeButtonProps = {
 };
 
 const SessionRevokeButton = ({ sessionToken, isCurrentSession, onSuccess }: SessionRevokeButtonProps) => {
-  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
   const handleRevoke = async () => {
     setIsLoading(true);
+    setHasFailed(false);
     try {
       const { error } = await authClient.revokeSession({
         token: sessionToken,
@@ -186,26 +187,22 @@ const SessionRevokeButton = ({ sessionToken, isCurrentSession, onSuccess }: Sess
       if (!isCurrentSession) {
         await onSuccess();
       }
-
-      toast({
-        title: 'Session revoked',
-      });
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Error',
-        description: 'Failed to revoke session',
-        variant: 'destructive',
-      });
+      setHasFailed(true);
     }
 
     setIsLoading(false);
   };
 
   return (
-    <Button variant="destructive" size="sm" onClick={handleRevoke} loading={isLoading}>
-      Revoke
-    </Button>
+    <Group gap="sm" justify="flex-end" wrap="nowrap">
+      <ControlNote>{hasFailed && 'Failed to revoke session'}</ControlNote>
+
+      <Button variant="destructive" size="sm" onClick={handleRevoke} loading={isLoading}>
+        Revoke
+      </Button>
+    </Group>
   );
 };

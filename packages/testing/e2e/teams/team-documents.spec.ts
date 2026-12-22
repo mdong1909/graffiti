@@ -8,7 +8,7 @@ import type { Page } from '../fixtures/test';
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
 import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
-import { clickDropdownMenuItem, expectToastTextToBeVisible } from '../fixtures/generic';
+import { clickDropdownMenuItem, expectStatusTextToBeVisible } from '../fixtures/generic';
 
 const openVisibilitySettings = async (page: Page) => {
   await getEnvelopeEditorSettingsTrigger(page).click();
@@ -215,7 +215,7 @@ test('[TEAMS]: resend pending team document', async ({ page }) => {
   await page.getByLabel('test.graffiti.test').first().click();
   await page.getByRole('button', { name: 'Send reminder' }).click();
 
-  await expectToastTextToBeVisible(page, 'Document resent');
+  await expectStatusTextToBeVisible(page, 'Document resent');
 });
 
 test('[TEAMS]: delete draft team document', async ({ page }) => {
@@ -670,7 +670,7 @@ test('[TEAMS]: check that ADMIN role can change document visibility', async ({ p
   await page.getByTestId('documentVisibilitySelectValue').click();
   await page.getByRole('option', { name: 'Admins only' }).click();
   await page.getByRole('button', { name: 'Update' }).click();
-  await expectToastTextToBeVisible(page, 'Envelope updated');
+  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 
   await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toContainText('Admins only');

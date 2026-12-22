@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { useState } from 'react';
@@ -55,14 +55,15 @@ type PendingTeamEmailVerificationProps = {
 };
 
 const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEmailVerificationProps) => {
-  const { toast } = useToast();
-
   const [isVerified, setIsVerified] = useState(false);
 
   const [isPending, setIsPending] = useState(false);
 
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
   const completeTeamEmailVerification = async () => {
     setIsPending(true);
+    setVerifyError(null);
 
     try {
       await postAppRoute('/api/team-email/verify', {
@@ -74,22 +75,12 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
-        toast({
-          title: 'Email already in use',
-          description: 'This email is already being used as a team email. Please contact your team for assistance.',
-          variant: 'destructive',
-          duration: 10_000,
-        });
+        setVerifyError('This email is already being used as a team email. Please contact your team for assistance.');
 
         return;
       }
 
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to verify this email at this time. Please try again later.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
+      setVerifyError('We were unable to verify this email at this time. Please try again later.');
     } finally {
       setIsPending(false);
     }
@@ -132,6 +123,8 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
       <Text c="dimmed" size="sm">
         Do not proceed if you are unsure about this request.
       </Text>
+
+      <ControlNote>{verifyError}</ControlNote>
     </AuthMessage>
   );
 };

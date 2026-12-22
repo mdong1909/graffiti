@@ -11,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
 import { LockIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
@@ -47,8 +46,6 @@ export const TeamMemberDeleteDialog = ({
   memberEmail,
   disableReason,
 }: TeamMemberDeleteDialogProps) => {
-  const { toast } = useToast();
-
   const fate = useFateClient();
 
   const triggerElement = trigger ?? <Button variant="secondary">Remove team member</Button>;
@@ -69,12 +66,6 @@ export const TeamMemberDeleteDialog = ({
     }
 
     notifyTeamDataChanged();
-
-    toast({
-      title: 'Success',
-      description: 'You have successfully removed this user from the team.',
-      duration: 5000,
-    });
   };
 
   if (disableReason) {

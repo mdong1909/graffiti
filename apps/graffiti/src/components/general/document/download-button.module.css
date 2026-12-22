@@ -1,4 +1,8 @@
 @layer app {
+  .root {
+    width: 100%;
+  }
+
   .button {
     width: 100%;
   }
@@ -8,7 +12,7 @@
   }
 
   @media (min-width: 640px) {
-    .button {
+    .root {
       width: auto;
     }
   }

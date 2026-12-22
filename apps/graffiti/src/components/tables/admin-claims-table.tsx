@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group, List, Skeleton, Text } from '@mantine/core';
 import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
@@ -107,7 +106,6 @@ const ClaimsDataTable = ({
   isLoading = false,
   onClaimsChange,
 }: ClaimsDataTableProps) => {
-  const { toast } = useToast();
   const updateSearchParams = useUpdateSearchParams();
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -123,9 +121,7 @@ const ClaimsDataTable = ({
         header: 'ID',
         accessorKey: 'id',
         maxSize: 50,
-        cell: ({ row }) => (
-          <CopyTextButton value={row.original.id} onCopySuccess={() => toast({ title: 'ID copied to clipboard' })} />
-        ),
+        cell: ({ row }) => <CopyTextButton value={row.original.id} />,
       },
       {
         header: 'Name',

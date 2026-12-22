@@ -5,6 +5,7 @@ import { ZDocumentAccessAuthSchema } from '@graffiti/lib/types/document-auth';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -16,9 +17,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Group, Paper, Stack, Text } from '@mantine/core';
+import { Box, Group, Paper, Stack, Text } from '@mantine/core';
 import { CheckCircleIcon, EyeIcon, FileTextIcon, SealCheckIcon, SignatureIcon } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
@@ -30,7 +30,7 @@ import { z } from 'zod';
 import { AccessAuth2FAForm } from '~/components/general/document-signing/access-auth-2fa-form';
 import { DocumentSigningDisclosure } from '~/components/general/document-signing/document-signing-disclosure';
 
-import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
+import { getSigningCompletionErrorMessage } from '~/utils/error-messages';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 
@@ -102,9 +102,8 @@ export const DocumentSigningCompleteDialog = ({
   children,
   onOpenChange,
 }: DocumentSigningCompleteDialogProps) => {
-  const { toast } = useToast();
-
   const [showDialog, setShowDialog] = useState(false);
+  const [completionError, setCompletionError] = useState<string | null>(null);
 
   const [showTwoFactorForm, setShowTwoFactorForm] = useState(false);
   const [twoFactorValidationError, setTwoFactorValidationError] = useState<string | null>(null);
@@ -142,6 +141,8 @@ export const DocumentSigningCompleteDialog = ({
     }
 
     if (open) {
+      setCompletionError(null);
+
       form.reset({
         name: defaultNextSigner?.name ?? '',
         email: defaultNextSigner?.email ?? '',
@@ -153,6 +154,8 @@ export const DocumentSigningCompleteDialog = ({
   };
 
   const onFormSubmit = async (data: TNextSignerFormSchema) => {
+    setCompletionError(null);
+
     try {
       let recipientOverridePayload: { name: string; email: string } | undefined;
 
@@ -202,17 +205,10 @@ export const DocumentSigningCompleteDialog = ({
         return;
       }
 
-      // This dialog owns the completion error toast for every signing surface
-      // so the user gets a specific, actionable message. Callers should run
-      // their own side effects and
-      // rethrow rather than toasting themselves.
-      const toastMessage = getSigningCompletionErrorMessage(err.code);
-
-      toast({
-        title: toastMessage.title,
-        description: toastMessage.description,
-        variant: 'destructive',
-      });
+      // This dialog owns the completion error for every signing surface so the
+      // user gets a specific, actionable message. Callers should run their own
+      // side effects and rethrow rather than reporting the error themselves.
+      setCompletionError(getSigningCompletionErrorMessage(err.code).description);
     }
   };
 
@@ -364,6 +360,12 @@ export const DocumentSigningCompleteDialog = ({
                   <DocumentSigningDisclosure />
 
                   <DialogFooter>
+                    {completionError && (
+                      <Box flex={1}>
+                        <ControlNote>{completionError}</ControlNote>
+                      </Box>
+                    )}
+
                     <Button
                       type="button"
                       variant="outline"

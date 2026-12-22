@@ -1,9 +1,9 @@
 import { DOCUMENT_TITLE_MAX_LENGTH } from '@graffiti/lib/types/envelope/envelope-schema';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { VisuallyHidden } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -31,14 +31,15 @@ export const EnvelopeRenameDialog = ({
   onSuccess,
   envelopeType = 'document',
 }: EnvelopeRenameDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
   const [title, setTitle] = useState(initialTitle);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setTitle(initialTitle);
+      setError(null);
     }
   }, [open, initialTitle]);
 
@@ -51,6 +52,8 @@ export const EnvelopeRenameDialog = ({
       onOpenChange(false);
       return;
     }
+
+    setError(null);
 
     try {
       await unwrapMutation(
@@ -66,24 +69,12 @@ export const EnvelopeRenameDialog = ({
         }),
       );
     } catch {
-      toast({
-        description: 'Something went wrong. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError('Something went wrong. Please try again.');
 
       return;
     }
 
     await onSuccess?.();
-
-    toast({
-      title: isTemplate ? 'Template Renamed' : 'Document Renamed',
-      description: isTemplate
-        ? 'Your template has been successfully renamed.'
-        : 'Your document has been successfully renamed.',
-      duration: 5000,
-    });
 
     onOpenChange(false);
   });
@@ -112,6 +103,12 @@ export const EnvelopeRenameDialog = ({
         </div>
 
         <DialogFooter>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
+
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

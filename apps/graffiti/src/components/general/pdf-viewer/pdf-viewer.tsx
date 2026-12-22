@@ -1,7 +1,6 @@
 import type { ImageLoadingState, PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_PAGE_CLASSNAME } from '@graffiti/lib/constants/pdf-viewer';
 import { cn } from '@graffiti/ui/lib/utils';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import pMap from 'p-map';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
@@ -83,7 +82,6 @@ export default function PDFViewer({
   customPageRenderer,
   ...props
 }: PDFViewerProps) {
-  const { toast } = useToast();
   const $el = useRef<HTMLDivElement>(null);
 
   const [loadingState, setLoadingState] = useState<LoadingState>('loading');
@@ -163,12 +161,6 @@ export default function PDFViewer({
 
         logger.error(error);
         setLoadingState('error');
-
-        toast({
-          title: 'Error',
-          description: 'An error occurred while loading the document.',
-          variant: 'destructive',
-        });
       }
     };
 

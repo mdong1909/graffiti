@@ -8,7 +8,6 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Skeleton, Stack } from '@mantine/core';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
@@ -39,8 +38,6 @@ const dateFormat: DateTimeFormatOptions = {
 };
 
 export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTableProps) => {
-  const { toast } = useToast();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -181,10 +178,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
           {selectedAuditLog && (
             <div className={classes.jsonBox}>
               <div className={classes.jsonCopy}>
-                <CopyTextButton
-                  value={JSON.stringify(selectedAuditLog, null, 2)}
-                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                />
+                <CopyTextButton value={JSON.stringify(selectedAuditLog, null, 2)} />
               </div>
 
               <pre className={classes.json}>{JSON.stringify(selectedAuditLog, null, 2)}</pre>

@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -8,8 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
+import { Box, Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -31,13 +31,13 @@ export type TeamEmailUsageProps = {
 export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) => {
   const [open, setOpen] = useState(false);
 
-  const { toast } = useToast();
-
   const fate = useFateClient();
   const [isDeletingTeamEmail, setIsDeletingTeamEmail] = useState(false);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
 
   const deleteTeamEmail = async () => {
     setIsDeletingTeamEmail(true);
+    setRevokeError(null);
 
     try {
       await unwrapMutation(
@@ -49,21 +49,11 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
         }),
       );
 
-      toast({
-        title: 'Success',
-        description: 'You have successfully revoked access.',
-        duration: 5000,
-      });
-
       onRevoked();
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description:
-          'We encountered an unknown error while attempting to revoke access. Please try again or contact support.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
+      setRevokeError(
+        'We encountered an unknown error while attempting to revoke access. Please try again or contact support.',
+      );
     } finally {
       setIsDeletingTeamEmail(false);
     }
@@ -91,6 +81,12 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
             </DialogHeader>
             <fieldset disabled={isDeletingTeamEmail}>
               <DialogFooter>
+                {revokeError && (
+                  <Box flex={1}>
+                    <ControlNote>{revokeError}</ControlNote>
+                  </Box>
+                )}
+
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

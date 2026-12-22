@@ -12,11 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { ListRow, ListRowMenuButton, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Stack } from '@mantine/core';
 import { ClockCounterClockwiseIcon, MagnifyingGlassIcon, TrashIcon } from '@phosphor-icons/react';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useFateClient, useRequest, useView } from 'react-fate';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
@@ -40,7 +40,7 @@ const TeamMemberInvitesTableContent = () => {
   const updateSearchParams = useUpdateSearchParams();
   const team = useCurrentTeam();
 
-  const { toast } = useToast();
+  const [feedback, setFeedback] = useState<{ tone: 'positive' | 'danger'; message: string } | null>(null);
 
   const fate = useFateClient();
 
@@ -55,6 +55,8 @@ const TeamMemberInvitesTableContent = () => {
   const invitesPage = useView(TeamMemberInvitesPageView, invitesPageRef);
 
   const resendTeamMemberInvite = async (input: { teamId: number; invitationId: string }) => {
+    setFeedback(null);
+
     try {
       await unwrapMutation(
         fate.mutations.team.resendInvite({
@@ -63,20 +65,21 @@ const TeamMemberInvitesTableContent = () => {
         }),
       );
 
-      toast({
-        title: 'Success',
-        description: 'Invitation has been resent',
+      setFeedback({
+        tone: 'positive',
+        message: 'Invitation has been resent',
       });
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to resend invitation. Please try again.',
-        variant: 'destructive',
+      setFeedback({
+        tone: 'danger',
+        message: 'Unable to resend invitation. Please try again.',
       });
     }
   };
 
   const deleteTeamMemberInvites = async (input: { teamId: number; invitationIds: Array<string> }) => {
+    setFeedback(null);
+
     try {
       await unwrapMutation(
         fate.mutations.team.deleteInvites({
@@ -85,17 +88,11 @@ const TeamMemberInvitesTableContent = () => {
         }),
       );
 
-      toast({
-        title: 'Success',
-        description: 'Invitation has been deleted',
-      });
-
       await refetch();
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to delete invitation. Please try again.',
-        variant: 'destructive',
+      setFeedback({
+        tone: 'danger',
+        message: 'Unable to delete invitation. Please try again.',
       });
     }
   };
@@ -116,6 +113,12 @@ const TeamMemberInvitesTableContent = () => {
 
   return (
     <Stack gap="xl">
+      {feedback && (
+        <Notice tone={feedback.tone} onDismiss={() => setFeedback(null)}>
+          {feedback.message}
+        </Notice>
+      )}
+
       {results.data.length === 0 ? (
         <EmptyNote icon={MagnifyingGlassIcon} bordered>
           No results found

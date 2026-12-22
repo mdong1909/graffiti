@@ -5,6 +5,7 @@ import {
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
@@ -18,9 +19,12 @@ import {
 import { Section } from '@graffiti/ui/primitives/section';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Group } from '@mantine/core';
+import { CheckIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
@@ -42,8 +46,10 @@ type AdminSiteBannerSectionProps = {
 export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) => {
   const nonce = useCspNonce();
 
-  const { toast } = useToast();
   const router = useRouter();
+  const updated = useFlash();
+
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const form = useForm<TBannerFormInput, unknown, TBannerFormSchema>({
     resolver: zodResolver(ZBannerFormSchema),
@@ -63,6 +69,8 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
   const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
   const onBannerUpdate = async ({ id, enabled, data }: TBannerFormSchema) => {
+    setUpdateError(null);
+
     try {
       await updateSiteSetting({
         id,
@@ -70,19 +78,11 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
         data,
       });
 
-      toast({
-        title: 'Banner Updated',
-        description: 'Your banner has been updated successfully.',
-        duration: 5000,
-      });
+      updated.flash();
 
       await router.refresh();
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        variant: 'destructive',
-        description: 'We encountered an unknown error while attempting to update the banner. Please try again later.',
-      });
+      setUpdateError('We encountered an unknown error while attempting to update the banner. Please try again later.');
     }
   };
 
@@ -171,9 +171,20 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
             />
           </fieldset>
 
-          <Button type="submit" loading={isUpdateSiteSettingLoading} className={classes.submit}>
-            Update Banner
-          </Button>
+          <Group gap="sm" justify="flex-end" wrap="nowrap" className={classes.submit}>
+            <ControlNote>{updateError}</ControlNote>
+
+            <Button type="submit" loading={isUpdateSiteSettingLoading}>
+              {updated.isOn ? (
+                <Group component="span" gap={6} wrap="nowrap">
+                  <CheckIcon size={16} />
+                  Banner updated
+                </Group>
+              ) : (
+                'Update Banner'
+              )}
+            </Button>
+          </Group>
         </Section>
       </form>
     </Form>

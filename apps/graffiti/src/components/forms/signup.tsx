@@ -8,16 +8,16 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Divider, Fieldset, Text } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { GoogleLogoIcon, IdentificationCardIcon } from '@phosphor-icons/react';
 import { Link, useRouter } from '@void/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { toHref } from '~/client/href';
@@ -76,13 +76,13 @@ export const SignUpForm = ({
   isOidcSignupEnabled,
   returnTo,
 }: SignUpFormProps) => {
-  const { toast } = useToast();
-
   const router = useRouter();
   const turnstileSiteKey = getConfig().VITE_TURNSTILE_SITE_KEY;
   const turnstileRef = useRef<TurnstileInstance>(null);
 
   const hasSocialAuthEnabled = isGoogleSignupEnabled || isMicrosoftSignupEnabled || isOidcSignupEnabled;
+
+  const [signUpError, setSignUpError] = useState<SignUpError | null>(null);
 
   const form = useForm<TSignUpFormSchema>({
     values: {
@@ -98,16 +98,17 @@ export const SignUpForm = ({
   const isSubmitting = form.formState.isSubmitting;
 
   const onFormSubmit = async ({ name, email, password, signature }: TSignUpFormSchema) => {
+    setSignUpError(null);
+
     let token: string | undefined;
 
     if (turnstileSiteKey) {
       token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
       if (!token) {
-        toast({
+        setSignUpError({
           title: 'Human verification required',
           description: 'Please complete the CAPTCHA challenge before signing in.',
-          variant: 'destructive',
         });
 
         return;
@@ -130,10 +131,9 @@ export const SignUpForm = ({
     });
 
     if (error) {
-      toast({
+      setSignUpError({
         title: 'An error occurred',
         description: SIGNUP_ERROR_MESSAGES[getAuthErrorCode(error)] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST,
-        variant: 'destructive',
       });
 
       turnstileRef.current?.reset();
@@ -142,24 +142,18 @@ export const SignUpForm = ({
     }
 
     await router.visit(toHref(returnTo ? returnTo : '/unverified-account'));
-
-    toast({
-      title: 'Registration Successful',
-      description:
-        'You have successfully registered. Please verify your account by clicking on the link you received in the email.',
-      duration: 5000,
-    });
   };
 
   const onSocialSignUpError = () => {
-    toast({
+    setSignUpError({
       title: 'An unknown error occurred',
       description: 'We encountered an unknown error while attempting to sign you Up. Please try again later.',
-      variant: 'destructive',
     });
   };
 
   const onSignUpWithGoogleClick = async () => {
+    setSignUpError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'google',
       callbackURL: returnTo || '/',
@@ -173,6 +167,8 @@ export const SignUpForm = ({
   };
 
   const onSignUpWithMicrosoftClick = async () => {
+    setSignUpError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'microsoft',
       callbackURL: returnTo || '/',
@@ -186,6 +182,8 @@ export const SignUpForm = ({
   };
 
   const onSignUpWithOIDCClick = async () => {
+    setSignUpError(null);
+
     const { error } = await authClient.signIn.social({
       provider: 'oidc',
       callbackURL: returnTo || '/',
@@ -245,6 +243,12 @@ export const SignUpForm = ({
         <Form {...form}>
           <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
             <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting}>
+              {signUpError && (
+                <Notice tone="danger" title={signUpError.title}>
+                  {signUpError.description}
+                </Notice>
+              )}
+
               <>
                 <FormField
                   control={form.control}
@@ -365,4 +369,9 @@ export const SignUpForm = ({
       </div>
     </div>
   );
+};
+
+type SignUpError = {
+  title: string;
+  description: string;
 };

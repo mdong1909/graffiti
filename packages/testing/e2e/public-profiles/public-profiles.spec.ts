@@ -24,7 +24,7 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Update' }).click();
 
-  await expect(page.getByRole('status').first()).toContainText('Your public profile has been updated.');
+  await expect(page.getByRole('status').getByText('Your public profile has been updated.')).toBeVisible();
 
   // Check that public profile is disabled.
   await page.goto(`${getAppUrl()}/p/${publicProfileUrl}`);

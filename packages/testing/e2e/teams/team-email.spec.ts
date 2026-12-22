@@ -26,9 +26,7 @@ test('[TEAMS]: send team email request', async ({ page }) => {
   await page.getByPlaceholder('example@example.com').fill('test@test.graffiti.test');
   await page.getByRole('button', { name: 'Add' }).click();
 
-  await expect(
-    page.getByRole('status').filter({ hasText: 'We have sent a confirmation email for verification.' }).first(),
-  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Team email' }).getByText('Awaiting email confirmation')).toBeVisible();
 });
 
 test('[TEAMS]: accept team email request', async ({ page }) => {
@@ -92,7 +90,7 @@ test('[TEAMS]: delete team email', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Remove' }).click();
 
-  await expect(page.getByText('Team email has been removed').first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Team email' }).getByText('No team email')).toBeVisible();
 });
 
 test('[TEAMS]: team email owner removes access', async ({ page }) => {
@@ -111,5 +109,5 @@ test('[TEAMS]: team email owner removes access', async ({ page }) => {
   await page.getByRole('button', { name: 'Revoke access' }).click();
   await page.getByRole('button', { name: 'Revoke' }).click();
 
-  await expect(page.getByText('You have successfully revoked').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Revoke access' })).toBeHidden();
 });

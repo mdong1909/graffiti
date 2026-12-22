@@ -1,6 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
 import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { CheckCircleIcon, FlagIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { reportSender } from '~/client/signing/sign-routes';
@@ -8,25 +8,22 @@ import { reportSender } from '~/client/signing/sign-routes';
 import type { Props } from './index.server';
 
 export default function ReportSenderPage({ token }: Props) {
-  const { toast } = useToast();
-
   const [isReported, setIsReported] = useState(false);
 
   const [isPending, setIsPending] = useState(false);
 
+  const [hasReportFailed, setHasReportFailed] = useState(false);
+
   const onReportClick = async () => {
     setIsPending(true);
+    setHasReportFailed(false);
 
     try {
       await reportSender(token);
 
       setIsReported(true);
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to report this sender at this time. Please try again later.',
-        variant: 'destructive',
-      });
+      setHasReportFailed(true);
     } finally {
       setIsPending(false);
     }
@@ -49,6 +46,11 @@ export default function ReportSenderPage({ token }: Props) {
         <Button type="button" size="sm" loading={isPending} onClick={() => void onReportClick()}>
           Report sender
         </Button>
+      }
+      footer={
+        hasReportFailed && (
+          <ControlNote>We were unable to report this sender at this time. Please try again later.</ControlNote>
+        )
       }
     >
       If you did not expect this email or believe it is spam, you can report the sender to our team for review.

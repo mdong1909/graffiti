@@ -1,6 +1,6 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Group, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { useState } from 'react';
@@ -81,11 +81,11 @@ const PendingInvitation = ({
   isSessionUserTheInvitedUser,
   actionIsDecline,
 }: PendingInvitationProps) => {
-  const { toast } = useToast();
   const { refreshSession } = useOptionalSession();
 
   const [result, setResult] = useState<InvitationResult>('idle');
   const [hasAcceptFailed, setHasAcceptFailed] = useState(false);
+  const [hasDeclineFailed, setHasDeclineFailed] = useState(false);
 
   const acceptInvitation = useAsyncAction(
     async (input: { token: string }) => await postTeamInviteAction(input, 'accept'),
@@ -110,12 +110,7 @@ const PendingInvitation = ({
         setResult('declined');
       },
       onError: () => {
-        toast({
-          title: 'Something went wrong',
-          description: 'Unable to decline this invitation at this time.',
-          variant: 'destructive',
-          duration: 10_000,
-        });
+        setHasDeclineFailed(true);
       },
     },
   );
@@ -179,7 +174,10 @@ const PendingInvitation = ({
         <Group gap="md">
           <Button
             variant="destructive"
-            onClick={async () => declineInvitation.mutateAsync({ token })}
+            onClick={async () => {
+              setHasDeclineFailed(false);
+              await declineInvitation.mutateAsync({ token });
+            }}
             loading={declineInvitation.isPending}
             disabled={isPending}
           >
@@ -208,6 +206,8 @@ const PendingInvitation = ({
           team administrator.
         </Text>
       )}
+
+      <ControlNote>{hasDeclineFailed && 'Unable to decline this invitation at this time.'}</ControlNote>
     </AuthMessage>
   );
 };

@@ -1,5 +1,4 @@
 import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useFateClient } from 'react-fate';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
@@ -12,7 +11,6 @@ export type External2FAEndpointDeleteDialogProps = {
 };
 
 export const External2FAEndpointDeleteDialog = ({ trigger, onDeleted }: External2FAEndpointDeleteDialogProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
   const fate = useFateClient();
 
@@ -31,10 +29,6 @@ export const External2FAEndpointDeleteDialog = ({ trigger, onDeleted }: External
     }
 
     onDeleted();
-
-    toast({
-      title: 'Endpoint deleted',
-    });
   };
 
   return (

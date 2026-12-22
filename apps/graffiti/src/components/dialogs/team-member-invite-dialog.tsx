@@ -10,6 +10,7 @@ import { zEmail } from '@graffiti/lib/utils/zod';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
@@ -24,7 +25,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
 import {
@@ -121,8 +121,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
   const [open, setOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [invitationType, setInvitationType] = useState<TabTypes>('INDIVIDUAL');
-
-  const { toast } = useToast();
+  const [csvError, setCsvError] = useState<string | null>(null);
 
   const team = useCurrentTeam();
 
@@ -174,18 +173,10 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
         invitations,
       });
 
-      toast({
-        title: 'Success',
-        description: 'Team invitations have been sent.',
-        duration: 5000,
-      });
-
       setOpen(false);
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to invite team members. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We encountered an unknown error while attempting to invite team members. Please try again later.',
       });
     }
   };
@@ -194,6 +185,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
     if (!open) {
       form.reset();
       setInvitationType('INDIVIDUAL');
+      setCsvError(null);
     }
   }, [open, form]);
 
@@ -203,6 +195,8 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
     }
 
     const csvFile = e.target.files[0];
+
+    setCsvError(null);
 
     Papa.parse(csvFile, {
       skipEmptyLines: true,
@@ -232,11 +226,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
         } catch (error) {
           logger.error(error);
 
-          toast({
-            title: 'Something went wrong',
-            description: 'Please check the CSV file and make sure it is according to our format',
-            variant: 'destructive',
-          });
+          setCsvError('Please check the CSV file and make sure it is according to our format');
         }
       },
     });
@@ -344,6 +334,12 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                   </Button>
 
                   <DialogFooter>
+                    {form.formState.errors.root?.message && (
+                      <div className={classes.grow}>
+                        <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                      </div>
+                    )}
+
                     <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                       Cancel
                     </Button>
@@ -373,6 +369,12 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
               </Card>
 
               <DialogFooter>
+                {csvError && (
+                  <div className={classes.grow}>
+                    <ControlNote>{csvError}</ControlNote>
+                  </div>
+                )}
+
                 <Button type="button" variant="secondary" onClick={downloadTemplate}>
                   <DownloadSimpleIcon size={16} className={styles.icon} />
                   Template

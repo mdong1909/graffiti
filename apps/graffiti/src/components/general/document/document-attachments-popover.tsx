@@ -2,10 +2,10 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { isHttpUrl, toSafeHref } from '@graffiti/lib/utils/is-http-url';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PaperclipIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
@@ -38,9 +38,9 @@ export const DocumentAttachmentsPopover = ({
   buttonClassName,
   buttonSize,
 }: DocumentAttachmentsPopoverProps) => {
-  const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
   const team = useCurrentTeam();
@@ -56,6 +56,8 @@ export const DocumentAttachmentsPopover = ({
   });
 
   const [onSubmit, isCreating] = usePendingAction(async (data: TAttachmentFormSchema) => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.envelopeAttachment.create({
@@ -76,23 +78,14 @@ export const DocumentAttachmentsPopover = ({
       form.reset();
 
       setIsAdding(false);
-
-      toast({
-        title: 'Success',
-        description: 'Attachment added successfully.',
-      });
     } catch (error_) {
-      const error = AppError.parseError(error_);
-
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
+      setError(AppError.parseError(error_).message);
     }
   });
 
   const onDeleteAttachment = async (id: string) => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.envelopeAttachment.delete({
@@ -105,19 +98,8 @@ export const DocumentAttachmentsPopover = ({
       );
 
       void reloadAttachments();
-
-      toast({
-        title: 'Success',
-        description: 'Attachment removed successfully.',
-      });
     } catch (error_) {
-      const error = AppError.parseError(error_);
-
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
+      setError(AppError.parseError(error_).message);
     }
   };
 
@@ -226,6 +208,8 @@ export const DocumentAttachmentsPopover = ({
               </form>
             </Form>
           )}
+
+          <ControlNote>{error}</ControlNote>
         </div>
       </PopoverContent>
     </Popover>

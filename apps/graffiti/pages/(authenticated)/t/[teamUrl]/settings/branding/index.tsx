@@ -1,7 +1,8 @@
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Box, Text } from '@mantine/core';
+import { useFlash } from '@graffiti/ui/primitives/use-flash';
+import { Box, Group, Text } from '@mantine/core';
 import { useState } from 'react';
 import type { FatePageMode } from 'void-fate/react';
 
@@ -27,7 +28,9 @@ export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
 const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
-  const { toast } = useToast();
+  const saved = useFlash(5000);
+
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [cssWarnings, setCssWarnings] = useState<Array<SanitizeBrandingCssWarning>>([]);
 
@@ -37,6 +40,8 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
   const onBrandingPreferencesFormSubmit = async (data: TBrandingPreferencesFormSchema) => {
     try {
+      setSaveError(null);
+
       const { brandingEnabled, brandingLogo, brandingUrl, brandingCompanyDetails, brandingColors, brandingCss } = data;
 
       // Upload (or clear) the logo through the dedicated, server-validated route.
@@ -66,28 +71,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       // The answer carries the persisted settings, so the form re-syncs with the sanitised CSS.
       const warnings = readCssWarnings(result.cssWarnings);
       setCssWarnings(warnings);
-
-      if (warnings.length > 0) {
-        toast({
-          title: 'Branding preferences updated with warnings',
-          description:
-            warnings.length === 1
-              ? `${warnings.length} CSS rule was dropped during sanitisation.`
-              : `${warnings.length} CSS rules were dropped during sanitisation.`,
-          duration: 8000,
-        });
-      } else {
-        toast({
-          title: 'Branding preferences updated',
-          description: 'Your branding preferences have been updated',
-        });
-      }
+      saved.flash();
     } catch (error) {
-      toast({
-        title: 'Something went wrong',
-        description: 'We were unable to update your branding preferences at this time, please try again later',
-        variant: 'destructive',
-      });
+      setSaveError('We were unable to update your branding preferences at this time, please try again later');
 
       // Rethrow so the form knows the save failed and keeps the unsaved changes.
       throw error;
@@ -107,6 +93,12 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         settings={teamSettings}
         onFormSubmit={onBrandingPreferencesFormSubmit}
       />
+
+      <Group justify="flex-end" mt="sm">
+        <ControlNote tone={saveError ? 'error' : 'positive'}>
+          {saveError ?? (saved.isOn && 'Your branding preferences have been updated')}
+        </ControlNote>
+      </Group>
 
       {cssWarnings.length > 0 && (
         <Box mt="lg">

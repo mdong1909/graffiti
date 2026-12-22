@@ -2,8 +2,10 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Stack } from '@mantine/core';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
 
 import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
@@ -17,10 +19,13 @@ export type DocumentAuditLogDownloadButtonProps = {
 };
 
 export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: DocumentAuditLogDownloadButtonProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
 
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
   const [onDownloadAuditLogsClick, isPending] = usePendingAction(async () => {
+    setDownloadError(null);
+
     try {
       const { blob, filename } = await fetchEnvelopePdf({
         teamId: team.id,
@@ -35,22 +40,18 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Something went wrong',
-        description: 'Sorry, we were unable to download the audit logs. Please try again later.',
-        variant: 'destructive',
-      });
+      setDownloadError('Sorry, we were unable to download the audit logs. Please try again later.');
     }
   });
 
   return (
-    <Button
-      className={cn(classes.button, className)}
-      loading={isPending}
-      onClick={() => void onDownloadAuditLogsClick()}
-    >
-      {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
-      Download Audit Logs
-    </Button>
+    <Stack gap={6} className={cn(classes.root, className)}>
+      <Button className={classes.button} loading={isPending} onClick={() => void onDownloadAuditLogsClick()}>
+        {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
+        Download Audit Logs
+      </Button>
+
+      <ControlNote>{downloadError}</ControlNote>
+    </Stack>
   );
 };

@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogClose,
@@ -12,7 +13,6 @@ import {
 import { Label } from '@graffiti/ui/primitives/label';
 import { Notice } from '@graffiti/ui/primitives/notice';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -31,15 +31,17 @@ export type EnvelopeCancelDialogProps = {
 };
 
 export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeCancelDialogProps) => {
-  const { toast } = useToast();
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
 
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const [cancelEnvelope, isPending] = usePendingAction(async () => {
+    setError(null);
+
     try {
       await unwrapMutation(
         fate.mutations.envelope.cancel({
@@ -52,21 +54,10 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
         }),
       );
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'This document could not be cancelled at this time. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
+      setError('This document could not be cancelled at this time. Please try again.');
 
       return;
     }
-
-    toast({
-      title: 'Document cancelled',
-      description: `"${title}" has been successfully cancelled`,
-      duration: 5000,
-    });
 
     await refresh();
 
@@ -78,6 +69,7 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
   useEffect(() => {
     if (open) {
       setReason('');
+      setError(null);
     }
   }, [open]);
 
@@ -116,6 +108,12 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
         </div>
 
         <DialogFooter>
+          {error && (
+            <div className={classes.grow}>
+              <ControlNote>{error}</ControlNote>
+            </div>
+          )}
+
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isPending}>
               Cancel

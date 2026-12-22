@@ -26,7 +26,6 @@ import {
   toggleSigningOrder,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 type RecipientFlowResult = {
   externalId: string;
@@ -60,7 +59,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
 };
 
 const navigateToAddFieldsAndBack = async (root: Page) => {

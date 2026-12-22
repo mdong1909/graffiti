@@ -16,9 +16,10 @@ import {
 import { canEditorRecipientBeModified, isAssistantLastSigner } from '@graffiti/lib/utils/recipients';
 import type { RecipientAutoCompleteOption } from '@graffiti/ui/components/recipient/recipient-autocomplete-input';
 import { Badge } from '@graffiti/ui/primitives/badge';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import type { BeforeCapture, DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
+import { Stack } from '@mantine/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -39,7 +40,6 @@ export type RecipientStepListProps = {
 };
 
 export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListProps) => {
-  const { toast } = useToast();
   const cspNonce = useCspNonce();
 
   const { envelope, editorRecipients, isCscMode } = useCurrentEnvelopeEditor();
@@ -53,6 +53,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
   const [draggingType, setDraggingType] = useState<DraggingType>(null);
   const [recipientSearchQuery, setRecipientSearchQuery] = useState('');
+  const [listError, setListError] = useState<string | null>(null);
 
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
@@ -86,22 +87,14 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   );
 
   const applySigners = useCallback(
-    (updatedSigners: Array<TEditorSigner>, options: { warnWhenAssistantLast?: boolean } = {}) => {
-      const { warnWhenAssistantLast = true } = options;
+    (updatedSigners: Array<TEditorSigner>) => {
+      setListError(null);
 
       updateEditorSigners(form, updatedSigners);
 
-      if (warnWhenAssistantLast && isAssistantLastSigner(updatedSigners)) {
-        toast({
-          title: 'Warning: Assistant as last signer',
-          description:
-            'Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.',
-        });
-      }
-
       void form.trigger('signers');
     },
-    [form, toast],
+    [form],
   );
 
   const handleRoleChange = useCallback(
@@ -115,11 +108,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
           shouldDirty: true,
         });
 
-        toast({
-          title: 'Signing order is enabled.',
-          description: 'You cannot add assistants when signing order is disabled.',
-          variant: 'destructive',
-        });
+        setListError('Signing order is enabled. You cannot add assistants when signing order is disabled.');
 
         return;
       }
@@ -132,9 +121,9 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
         canSignerBeModified,
       );
 
-      applySigners(updatedSigners, { warnWhenAssistantLast: role === RecipientRole.ASSISTANT });
+      applySigners(updatedSigners);
     },
-    [form, toast, canSignerBeModified, applySigners],
+    [form, canSignerBeModified, applySigners],
   );
 
   const handleRemove = useCallback(
@@ -146,11 +135,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
       }
 
       if (!canSignerBeModified(signer)) {
-        toast({
-          title: 'Cannot remove signer',
-          description: 'This signer has already signed the document.',
-          variant: 'destructive',
-        });
+        setListError('Cannot remove signer. This signer has already signed the document.');
 
         return;
       }
@@ -160,9 +145,9 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
         canSignerBeModified,
       );
 
-      applySigners(updatedSigners, { warnWhenAssistantLast: false });
+      applySigners(updatedSigners);
     },
-    [form, toast, canSignerBeModified, applySigners],
+    [form, canSignerBeModified, applySigners],
   );
 
   const handleUngroup = useCallback(
@@ -374,6 +359,19 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
             </div>
           )}
         </>
+      )}
+
+      {(listError || isAssistantLastSigner(watchedSigners)) && (
+        <Stack gap={4} mt="sm">
+          <ControlNote>{listError}</ControlNote>
+
+          {isAssistantLastSigner(watchedSigners) && (
+            <ControlNote tone="warning">
+              Having an assistant as the last signer means they will be unable to take any action as there are no
+              subsequent signers to assist.
+            </ControlNote>
+          )}
+        </Stack>
       )}
     </div>
   );

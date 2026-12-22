@@ -145,7 +145,7 @@ test('[USER] uploads and removes an avatar', async ({ page }) => {
   await page.locator('input[type="file"]').setInputFiles(AVATAR_PATH);
 
   expect((await uploaded).ok()).toBe(true);
-  await expect(page.getByText('Avatar Updated', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeVisible({ timeout: 20_000 });
 
   expect((await findUser(user.id)).avatarImageId).not.toBeNull();
 

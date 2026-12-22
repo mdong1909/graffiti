@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +20,6 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -46,7 +46,6 @@ export const External2FAEndpointCreateDialog = ({
   onOpenChange,
   onCreated,
 }: External2FAEndpointCreateDialogProps) => {
-  const { toast } = useToast();
   const team = useCurrentTeam();
   const fate = useFateClient();
 
@@ -82,10 +81,8 @@ export const External2FAEndpointCreateDialog = ({
         return;
       }
 
-      toast({
-        title: 'An error occurred',
-        description: 'We could not set up the endpoint. Please try again later.',
-        variant: 'destructive',
+      form.setError('root', {
+        message: 'We could not set up the endpoint. Please try again later.',
       });
     }
   };
@@ -158,6 +155,12 @@ export const External2FAEndpointCreateDialog = ({
                   />
 
                   <DialogFooter>
+                    {form.formState.errors.root?.message && (
+                      <div className={classes.grow}>
+                        <ControlNote>{form.formState.errors.root.message}</ControlNote>
+                      </div>
+                    )}
+
                     <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
                       Cancel
                     </Button>

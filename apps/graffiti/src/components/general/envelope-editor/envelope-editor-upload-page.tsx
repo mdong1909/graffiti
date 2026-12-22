@@ -6,11 +6,11 @@ import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
+import { ControlNote } from '@graffiti/ui/primitives/control-note';
 import { DocumentDropzone } from '@graffiti/ui/primitives/document-dropzone';
-import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { Loader, Text } from '@mantine/core';
+import { Box, Loader, Text } from '@mantine/core';
 import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
@@ -47,7 +47,6 @@ export const EnvelopeEditorUploadPage = () => {
   const cspNonce = useCspNonce();
 
   const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentTeam().teamClaim;
-  const { toast } = useToast();
   const {
     envelope,
     setLocalEnvelope,
@@ -65,6 +64,8 @@ export const EnvelopeEditorUploadPage = () => {
 
   const [pendingUploads, setPendingUploads] = useState<Array<PendingUpload>>([]);
   const [replacingItemIds, setReplacingItemIds] = useState<Array<string>>([]);
+  const [replaceFailedItemIds, setReplaceFailedItemIds] = useState<Array<string>>([]);
+  const [dropError, setDropError] = useState<string | null>(null);
 
   const sortedEnvelopeItems = useMemo(
     () => [...envelope.envelopeItems].sort((a, b) => a.order - b.order),
@@ -163,6 +164,8 @@ export const EnvelopeEditorUploadPage = () => {
   };
 
   const onFileDrop = async (files: Array<File>) => {
+    setDropError(null);
+
     const newUploads: Array<PendingUpload> = files.map((file) => ({
       id: nanoid(),
       title: file.name,
@@ -191,6 +194,7 @@ export const EnvelopeEditorUploadPage = () => {
 
   const onReplacePdf = async (envelopeItemId: string, file: File) => {
     setReplacingItemIds((prev) => [...prev, envelopeItemId]);
+    setReplaceFailedItemIds((prev) => prev.filter((id) => id !== envelopeItemId));
 
     try {
       const replacePromise = replaceEnvelopeItemPdf({
@@ -205,12 +209,7 @@ export const EnvelopeEditorUploadPage = () => {
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Replace failed',
-        description: 'Something went wrong while replacing the PDF',
-        duration: 5000,
-        variant: 'destructive',
-      });
+      setReplaceFailedItemIds((prev) => [...prev, envelopeItemId]);
     } finally {
       setReplacingItemIds((prev) => prev.filter((id) => id !== envelopeItemId));
     }
@@ -272,24 +271,16 @@ export const EnvelopeEditorUploadPage = () => {
     );
 
     if (maxItemsReached) {
-      toast({
-        title:
-          maximumEnvelopeItemCount === 1
-            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-        duration: 5000,
-        variant: 'destructive',
-      });
+      setDropError(
+        maximumEnvelopeItemCount === 1
+          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
+      );
 
       return;
     }
 
-    toast({
-      title: 'Upload failed',
-      description: buildDropzoneRejectionDescription(fileRejections),
-      duration: 5000,
-      variant: 'destructive',
-    });
+    setDropError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
 
   return (
@@ -315,6 +306,12 @@ export const EnvelopeEditorUploadPage = () => {
               maxFiles={maximumEnvelopeItemCount - localFiles.length}
               onDropRejected={onFileDropRejected}
             />
+          )}
+
+          {dropError && (
+            <Box mb="sm">
+              <ControlNote>{dropError}</ControlNote>
+            </Box>
           )}
 
           {/* Uploaded Files List */}
@@ -393,6 +390,11 @@ export const EnvelopeEditorUploadPage = () => {
                                     <>Something went wrong while uploading this file</>
                                   ) : null}
                                 </div>
+
+                                {localFile.envelopeItemId !== null &&
+                                  replaceFailedItemIds.includes(localFile.envelopeItemId) && (
+                                    <ControlNote>Something went wrong while replacing the PDF</ControlNote>
+                                  )}
                               </div>
                             </div>
                             <div className={classes.fileEnd}>
