@@ -2,7 +2,7 @@
 
 This document defines the writing conventions for Documenso documentation.
 
-Documentation lives in `apps/docs/` as MDX files and uses [Fumadocs](https://fumadocs.dev).
+Documentation lives in `apps/docs/content/docs/` as Markdown files and uses [VitePress](https://vitepress.dev).
 
 ## Core Principles
 
@@ -44,8 +44,8 @@ Tailor content to the audience:
 ## File Structure
 
 ```
-apps/docs/
-├── index.mdx              # Landing page with audience navigation
+apps/docs/content/docs/
+├── index.md               # Landing page with audience navigation
 ├── getting-started/       # Quick starts for each audience
 ├── users/                 # Application usage guides
 │   ├── documents/         # Creating and managing documents
@@ -65,18 +65,22 @@ apps/docs/
 └── migration/             # Migration guides
 ```
 
-Each directory has a `meta.json` controlling navigation order:
+Navigation order lives in `apps/docs/.vitepress/sidebar.ts`, one sidebar per section (users, developers, self-hosting, and `/docs/` for the resources). Add each new page there:
 
-```json
+```ts
 {
-  "title": "Section Title",
-  "pages": ["index", "page-one", "page-two"]
+  text: 'Section Title',
+  link: '/docs/users/section/',
+  items: [
+    { text: 'Page One', link: '/docs/users/section/page-one' },
+    { text: 'Page Two', link: '/docs/users/section/page-two' },
+  ],
 }
 ```
 
-Use `---Label---` for section dividers in `meta.json`.
+Link to a folder's `index.md` with a trailing slash (`/docs/users/teams/`). The build fails on dead links.
 
-## MDX Frontmatter
+## Frontmatter
 
 Every page needs frontmatter for search and SEO:
 
@@ -91,7 +95,7 @@ description: Add, remove, reorder, copy, and merge PDF pages.
 
 ### User Documentation
 
-```mdx
+```md
 ---
 title: Feature Name
 description: Brief description for SEO and previews.
@@ -116,7 +120,7 @@ Brief description of what this does and when to use it.
 
 ### Developer Documentation
 
-```mdx
+```md
 ---
 title: Feature Name
 description: Brief description for SEO and previews.
@@ -147,7 +151,7 @@ Content organized by task or concept.
 
 ### Self-Hosting Documentation
 
-```mdx
+```md
 ---
 title: Configuration Topic
 description: Brief description for SEO and previews.
@@ -251,15 +255,23 @@ For user documentation, use clear step-by-step instructions:
 
 ## Callouts
 
-Use Fumadocs callouts sparingly for important information:
+Use VitePress containers sparingly for important information:
 
-```mdx
-<Callout type="info">Informational note about behavior.</Callout>
+```md
+::: info
+Informational note about behavior.
+:::
 
-<Callout type="warn">Warning about potential issues or breaking changes.</Callout>
+::: warning
+Warning about potential issues or breaking changes.
+:::
 
-<Callout type="error">Critical warning about data loss or security.</Callout>
+::: danger
+Critical warning about data loss or security.
+:::
 ```
+
+Put the same command for several tools in a `::: code-group`, and collapsible detail in `::: details Title`. Number sequential steps by wrapping them in `<div class="steps">`, with each step in its own `<div class="step">` and blank lines around the Markdown inside.
 
 Reserve callouts for:
 

@@ -13,21 +13,19 @@ You are creating proper markdown documentation for a feature or guide in the Doc
 2. **Identify the audience** - Is this for Users, Developers, or Self-Hosters?
 3. **Read the source code** - Understand the feature, API, or configuration being documented.
 4. **Read existing docs** - Check `apps/docs/content/docs/` for documentation to update.
-5. **Write comprehensive documentation** - Create or update MDX docs following the patterns below.
-6. **Update navigation** - Add to the relevant `meta.json` if creating a new page.
+5. **Write comprehensive documentation** - Create or update Markdown docs following the patterns below.
+6. **Update navigation** - Add to `apps/docs/.vitepress/sidebar.ts` if creating a new page.
 
 ## Documentation Framework
 
-This project uses [Fumadocs](https://fumadocs.dev). All documentation lives in `apps/docs/content/docs/` as MDX files. The docs app is a Next.js app at `apps/docs/`.
+This project uses [VitePress](https://vitepress.dev). All documentation lives in `apps/docs/content/docs/` as Markdown files. The VitePress config is in `apps/docs/.vitepress/`.
 
 ## Documentation Structure
 
 ```
 apps/docs/content/docs/
-├── index.mdx              # Landing page with audience navigation
-├── meta.json              # Root navigation: guides + resources
+├── index.md               # Landing page with audience navigation
 ├── users/                 # Application usage guides
-│   ├── meta.json          # { "root": true, "pages": [...] }
 │   ├── getting-started/   # Account creation, first document
 │   ├── documents/         # Upload, recipients, fields, send
 │   │   └── advanced/      # AI detection, visibility, placeholders
@@ -37,7 +35,6 @@ apps/docs/content/docs/
 │   │   └── preferences/
 │   └── settings/          # Profile, security, API tokens
 ├── developers/            # API and integration docs
-│   ├── meta.json          # { "root": true, "pages": [...] }
 │   ├── getting-started/   # Authentication, first API call
 │   ├── api/               # Documents, recipients, fields, templates, teams
 │   ├── webhooks/          # Setup, events, verification
@@ -47,7 +44,6 @@ apps/docs/content/docs/
 │   ├── local-development/ # Quickstart, manual
 │   └── contributing/      # Contributing guide
 ├── self-hosting/          # Self-hosting documentation
-│   ├── meta.json          # { "root": true, "pages": [...] }
 │   ├── getting-started/   # Quick start, requirements, tips
 │   ├── deployment/        # Docker, docker-compose, Kubernetes, Railway
 │   ├── configuration/     # Environment, database, email, storage
@@ -70,123 +66,115 @@ apps/docs/content/docs/
 | **Concept**         | `apps/docs/content/docs/concepts/`               | Cross-audience concepts (document lifecycle, etc.) |
 | **Compliance**      | `apps/docs/content/docs/compliance/`             | Legal and regulatory documentation                 |
 
-### Navigation (meta.json)
+### Navigation (sidebar.ts)
 
-Each directory has a `meta.json` controlling navigation order:
+`apps/docs/.vitepress/sidebar.ts` sets the navigation order, with one sidebar per audience section (`/docs/users/`, `/docs/developers/`, `/docs/self-hosting/`) and one for `/docs/` that holds the Guides and Resources groups. Add each new page there:
 
-```json
+```ts
 {
-  "title": "Section Title",
-  "pages": ["getting-started", "documents", "templates"]
+  text: 'Documents',
+  link: '/docs/users/documents/',
+  items: [
+    { text: 'Upload Documents', link: '/docs/users/documents/upload' },
+    { text: 'Add Recipients', link: '/docs/users/documents/add-recipients' },
+  ],
 }
 ```
 
-Top-level audience sections use `"root": true`:
+Link to a folder's `index.md` with a trailing slash (`/docs/users/teams/`). `vitepress build` fails on dead links.
 
-```json
-{
-  "title": "Users",
-  "description": "Send and sign documents",
-  "root": true,
-  "pages": ["getting-started", "documents", "templates", "teams", "settings"]
-}
-```
+## Markdown File Format
 
-Root `meta.json` uses `---Label---` for section dividers:
+### Frontmatter and title
 
-```json
-{
-  "title": "Documentation",
-  "pages": [
-    "---Guides---",
-    "users",
-    "developers",
-    "self-hosting",
-    "---Resources---",
-    "concepts",
-    "compliance",
-    "policies"
-  ]
-}
-```
+Every page needs frontmatter, then the title as an `# H1` and the description as the first paragraph:
 
-## MDX File Format
-
-### Frontmatter
-
-Every page needs frontmatter:
-
-```yaml
+```md
 ---
 title: Upload Documents
-description: Upload documents to Documenso to prepare them for signing. Covers supported formats, file size limits, and upload methods.
+description: Upload documents to Documenso to prepare them for signing.
 ---
+
+# Upload Documents
+
+Upload documents to Documenso to prepare them for signing.
 ```
 
-### Fumadocs Components
+### VitePress Markdown
 
-Import components at the top of the file (after frontmatter):
-
-```mdx
-import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
-import { Callout } from 'fumadocs-ui/components/callout';
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
-
-;
-```
+Use plain Markdown and VitePress built-ins. No imports, JSX or custom components.
 
 Callouts (use sparingly for warnings, beta features, security):
 
-```mdx
-<Callout type="info">Informational note about behavior.</Callout>
+```md
+::: info
+Informational note about behavior.
+:::
 
-<Callout type="warn">Warning about potential issues or breaking changes.</Callout>
+::: warning
+Warning about potential issues or breaking changes.
+:::
 
-<Callout type="error">Critical warning about data loss or security.</Callout>
+::: danger
+Critical warning about data loss or security.
+:::
 ```
 
-Steps (for sequential UI instructions):
+Steps (for sequential UI instructions). Keep the blank lines around the Markdown inside each `div`:
 
-```mdx
-{/* prettier-ignore */}
-<Steps>
-  <Step>
-    ### Step title
+```md
+<div class="steps">
 
-    Step description.
+<div class="step">
 
-  </Step>
-  <Step>
-    ### Next step
+### Step title
 
-    Next description.
+Step description.
 
-  </Step>
-</Steps>
+</div>
+
+<div class="step">
+
+### Next step
+
+Next description.
+
+</div>
+
+</div>
 ```
 
-Tabs (for multiple approaches or platforms):
+Code groups (the same task in several tools or languages):
 
-````mdx
-<Tabs items={['cURL', 'JavaScript', 'Python']}>
-  <Tab value="cURL">```bash curl -X POST ... ```</Tab>
-  <Tab value="JavaScript">```typescript const response = await fetch(...) ```</Tab>
-</Tabs>
+````md
+::: code-group
+
+```bash [cURL]
+curl -X POST ...
+```
+
+```typescript [JavaScript]
+const response = await fetch(...);
+```
+
+:::
 ````
+
+Collapsible detail: `::: details Title` ... `:::`. When a container holds another container, give the outer one more colons (`::::`).
 
 ## Page Structure by Audience
 
 ### User Documentation
 
-```mdx
+```md
 ---
 title: Feature Name
 description: Brief description for SEO and previews.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-import { Step, Steps } from 'fumadocs-ui/components/steps';
+# Feature Name
+
+Brief description for SEO and previews.
 
 ## Limitations
 
@@ -197,21 +185,25 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 ## How to Do the Thing
 
-{/* prettier-ignore */}
-<Steps>
-  <Step>
-    ### Navigate to the page
+<div class="steps">
 
-    Open **Settings > Feature**.
+<div class="step">
 
-  </Step>
-  <Step>
-    ### Configure the setting
+### Navigate to the page
 
-    Fill in the required fields and click **Save**.
+Open **Settings > Feature**.
 
-  </Step>
-</Steps>
+</div>
+
+<div class="step">
+
+### Configure the setting
+
+Fill in the required fields and click **Save**.
+
+</div>
+
+</div>
 
 ---
 
@@ -222,19 +214,20 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 
 ### Developer Documentation
 
-````mdx
+````md
 ---
 title: Documents API
 description: Create, manage, and send documents for signing via the API.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+# Documents API
 
-<Callout type="warn">
-  This guide may not reflect the latest endpoints. For an always up-to-date reference, see the
-  [OpenAPI Reference](https://openapi.documenso.com).
-</Callout>
+Create, manage, and send documents for signing via the API.
+
+::: warning
+This guide may not reflect the latest endpoints. For an always up-to-date reference, see the
+[OpenAPI Reference](https://openapi.documenso.com).
+:::
 
 ## Overview
 
@@ -273,11 +266,15 @@ const response = await fetch('https://app.documenso.com/api/v2/document', {
 
 ### Self-Hosting Documentation
 
-```mdx
+```md
 ---
 title: Environment Variables
 description: Complete reference for all environment variables used to configure Documenso.
 ---
+
+# Environment Variables
+
+Complete reference for all environment variables used to configure Documenso.
 
 ## Required Variables
 
@@ -318,9 +315,9 @@ See [WRITING_STYLE.md](../../../WRITING_STYLE.md) for complete guidelines. Key p
 - **Tables**: Use Sharp-style nested parameter tables for API docs
 - **Callouts**: Use sparingly for warnings, beta features, security
 - **Cross-references**: Link related docs, add "See Also" sections
-- **Navigation**: Update `meta.json` when adding new pages
+- **Navigation**: Update `apps/docs/.vitepress/sidebar.ts` when adding new pages
 - **Limitations**: Explicitly list what is NOT supported
-- **Images**: Use `.webp` format, store in `apps/docs/public/`
+- **Images**: Use `.webp` format, store in `apps/docs/content/public/`
 
 ## Process
 
@@ -329,9 +326,9 @@ See [WRITING_STYLE.md](../../../WRITING_STYLE.md) for complete guidelines. Key p
 3. **Check existing docs** - Look in `apps/docs/content/docs/` for related pages
 4. **Draft the structure** - Outline sections before writing
 5. **Write content** - Fill in each section following audience-specific patterns
-6. **Update navigation** - Add to relevant `meta.json` if creating a new page
+6. **Update navigation** - Add to `apps/docs/.vitepress/sidebar.ts` if creating a new page
 7. **Add cross-references** - Link from related docs, add "See Also" section
 
 ## Begin
 
-Analyze the conversation context to determine the documentation scope, read the relevant source code, and create comprehensive MDX documentation in `apps/docs/content/docs/`.
+Analyze the conversation context to determine the documentation scope, read the relevant source code, and create comprehensive Markdown documentation in `apps/docs/content/docs/`.

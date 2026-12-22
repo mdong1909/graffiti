@@ -46,7 +46,7 @@ export default defineConfig({
     sortPackageJson: false,
     // Sort only within blank-line separated blocks so the existing import grouping is kept.
     sortImports: { partitionByNewline: true, newlinesBetween: false },
-    ignorePatterns: ['**/*.md', '**/*.mdx', '**/*.toml'],
+    ignorePatterns: ['**/*.md', '**/*.toml'],
   },
   lint: {
     extends: [cloudflare],

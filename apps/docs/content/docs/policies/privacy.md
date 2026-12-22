@@ -1,0 +1,10 @@
+---
+title: Privacy Policy
+description: How Documenso collects, uses, and protects your data.
+---
+
+# Privacy Policy
+
+How Documenso collects, uses, and protects your data.
+
+Our full Privacy Policy is available at [documenso.com/privacy](https://documenso.com/privacy).

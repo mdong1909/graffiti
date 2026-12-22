@@ -39,7 +39,7 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 | Folder          | Package           | What it is                                                                                     |
 | --------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `apps/graffiti` | `graffiti`        | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed       |
-| `apps/docs`     | `@documenso/docs` | The documentation site (Next.js and Fumadocs), inherited from Documenso and not yet rewritten |
+| `apps/docs`     | `@documenso/docs` | The documentation site (VitePress), inherited from Documenso and not yet rewritten             |
 
 ### Packages (`packages/`)
 
