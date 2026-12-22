@@ -6,7 +6,7 @@ status: approved, step 1 not started
 
 ## Goal
 
-Graffiti is a document signing app today. It becomes an app that a managing agent uses to run one estate with its management council, and signing becomes its first feature, `esignature`. This plan covers the feature-based repo structure, accounts and roles, and signing that is safe enough for a real contract. Later features get their own plans.
+Graffiti is a document signing app today. It becomes an app that a managing agent uses to run one estate with its management council, and signing becomes its first feature, `esignature`. The whole app's design is in [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md). This plan covers the feature-based repo structure, accounts and roles, and signing that is safe enough for a real contract. Later features get their own plans.
 
 **Done when** a vendor and two council members have signed a real housekeeping contract on their phones, on a deployed copy, and the final PDF, its history and its seal check out.
 
@@ -117,6 +117,7 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 - Refuse any new account without a pending invite for that email, whatever the login method. `assertSignupAllowed` in `auth/hooks.ts` is where sign-ups are already refused.
 - Let an invited person register from the invite link. Today accepting an invite needs an account that already exists.
 - Add a setup command that creates the estate and the first admin.
+- Make sure the estate can't be deleted with a person. `Team.ownerUserId` cascades and `deleteUser` tears down every team the user owns, which would now be the whole estate. End a membership instead of deleting it, and remove deleting your own account.
 - Tests: no invite, a declined or reused invite, a different email from the invited one, and the same through Google.
 
 **6. Three roles.**
@@ -135,6 +136,7 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 
 - Council members must be signed in as the person asked to sign, and confirm with a password or a passkey. This is set by the app from who the signer is, not chosen by the sender.
 - Vendors need only their link.
+- Link a council signer to their account on `Recipient`, which holds only an email today. Tasks need it later.
 - **Existing gap to fix:** `validateFieldAuth` checks the password or passkey only for `SIGNATURE` fields. A contract with only initials, a date or text completes with no confirmation. Check it on the server at completion (`complete-document-with-token.ts`).
 - Someone who signs in with Google may have no password, so they need a passkey. Prompt for one before they reach a contract.
 

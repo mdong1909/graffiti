@@ -139,7 +139,7 @@ Gravity follows the same rule, that unit tests stay in one process. It can still
 - **Concurrency.** PGlite runs a single connection, so tests that need real concurrency (row locks, two transactions racing) stay in E2E.
 - **Memory.** Each instance uses about 30–50 MB, so cap the number of Vitest workers.
 - **Raw SQL.** Some raw SQL or Postgres features may behave differently. The spike will show this.
-- **Production differences.** Production runs Postgres through Hyperdrive (see `steady-amber-orbit-void-cloud-migration.md`). PGlite tests check query logic, not Hyperdrive's pooling. E2E still covers the real connection path.
+- **Production differences.** Production runs Postgres through Hyperdrive (see `0013_steady-amber-orbit-void-cloud-migration.md`). PGlite tests check query logic, not Hyperdrive's pooling. E2E still covers the real connection path.
 
 **Done when:** every fate type and mutation has permission tests that run in milliseconds, and `e2e/api` is gone or nearly gone.
 

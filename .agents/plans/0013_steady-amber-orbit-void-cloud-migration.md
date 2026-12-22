@@ -476,7 +476,7 @@ Track P already made PDF rendering pure JS. This workstream moves what's left on
 Read: `guide/kv.md`.
 
 1. Site settings (banner and the like): a cache in `kv` with `ttl: 60`, deleted on every admin write.
-2. Rate limits: keep the bucketed Postgres limiter (`.agents/plans/smooth-coral-earth-database-rate-limiting.md`). Expose it as Hono middleware usable from `routes/api/*`. Bypass with `DANGEROUS_BYPASS_RATE_LIMITS` only in dev and test.
+2. Rate limits: keep the bucketed Postgres limiter (`.agents/plans/0006_smooth-coral-earth-database-rate-limiting.md`). Expose it as Hono middleware usable from `routes/api/*`. Bypass with `DANGEROUS_BYPASS_RATE_LIMITS` only in dev and test.
 3. Add KV only where a value is read far more than it's written and about 60 s of staleness is harmless. Never use it for counters or anything that needs read-your-write.
 
 ### P2-I Env cleanup
