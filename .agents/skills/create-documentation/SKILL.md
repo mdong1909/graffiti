@@ -5,8 +5,6 @@ description: Generate markdown documentation for a module or feature
 
 You are creating proper markdown documentation for a feature or guide in the Documenso documentation site.
 
-**Read [WRITING_STYLE.md](../../../WRITING_STYLE.md) first** for tone, formatting conventions, and anti-patterns to avoid.
-
 ## Your Task
 
 1. **Identify the scope** - Based on the conversation context, determine what feature or topic needs documentation. Ask the user if unclear.
@@ -307,8 +305,6 @@ Tailor content to the audience:
 - **Self-hosting docs**: Deployment guides, environment variables, Docker/non-Docker approaches, system requirements, troubleshooting
 
 ## Guidelines
-
-See [WRITING_STYLE.md](../../../WRITING_STYLE.md) for complete guidelines. Key points:
 
 - **Tone**: Direct, second-person, no emojis, no excessive personality
 - **Examples**: Progressive complexity, all must be valid TypeScript

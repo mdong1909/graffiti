@@ -3,7 +3,6 @@
 Graffiti is a document signing app: upload a PDF, place fields, send it to recipients, and get back a signed, sealed PDF with an audit trail. It is a fork of [Documenso](https://github.com/documenso/documenso), rebuilt as a [Void](https://void.cloud) app on Cloudflare Workers.
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code fits together
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, checks and how changes land
 - [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md): what the app protects and how
 - [`AGENTS.md`](AGENTS.md): rules for coding agents (and a good summary of the code style for people)
 
@@ -83,7 +82,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 | `pnpm run knip`      | Find unused files, exports and dependencies                |
 | `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000     |
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest, including schema changes and running a single E2E spec.
+[`AGENTS.md`](AGENTS.md) has the rest, including running a single E2E spec.
 
 ## Deployment
 

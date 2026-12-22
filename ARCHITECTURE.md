@@ -1,6 +1,6 @@
 # Graffiti Architecture
 
-How the Graffiti codebase fits together, for people and agents. Commands are in [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md); the app's own rules are in [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) and its protections in [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md).
+How the Graffiti codebase fits together, for people and agents. Commands are in [`AGENTS.md`](AGENTS.md); the app's own rules are in [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) and its protections in [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md).
 
 ## Overview
 

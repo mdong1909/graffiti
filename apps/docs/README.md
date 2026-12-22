@@ -2,7 +2,7 @@
 
 The Documenso documentation site, built with [VitePress](https://vitepress.dev/).
 
-Pages live under `content/docs/` as Markdown. See [WRITING_STYLE.md](../../WRITING_STYLE.md) for the documentation writing conventions.
+Pages live under `content/docs/` as Markdown.
 
 ```bash
 # From the monorepo root
