@@ -38,36 +38,58 @@ Don't reopen these without the owner.
 
 **Structure**
 
-14. One app, organised by feature. The feature is named `esignature`, in folders and in the URL.
+14. One app, organised by feature the way gravity is: each feature is a tool in `src/tools/<tool>/`. This one is named `esignature`, in folders and in the URL.
 15. Today's `Team` record stays underneath as the estate, hidden from users. Don't rip `teamId` out of the schema.
 
 ## Target structure
 
-Void needs `pages/`, `routes/`, `crons/`, `workflows/`, `middleware/` and `db/` at the app root, so those stay as thin entry points.
+This follows gravity's app (`apps/gravity` in the gravity repo, checked out beside this one). Gravity calls a feature a **tool**, and keeps all of a tool's code in one folder. Before steps 3, 4, 6 and 7, read its `apps/gravity/AGENTS.md`, its `gravity-tools` and `fate` skills, and `src/tools/emoji`, the tool it names as the one to copy. Follow its shape and write our own code. Never edit gravity.
 
 ```
 apps/graffiti/
-  pages/ routes/ crons/ workflows/ middleware/   thin entry points
-  db/schema/                                     every table; migrations stay in one place
+  pages/(tools)/esignature/    thin pages, served at /esignature
+  pages/(recipient)/sign/      vendor signing links, unchanged
+  routes/api/                  only what fate can't carry
+  crons/ workflows/            thin; call into a tool or src/server
+  middleware/
+  db/schema/                   every table; migrations stay in one place
   src/
-    core/                 estate, people, permissions, auth, files, email, jobs
-    features/
+    tools/
       esignature/
-        server/           queries and rules (document, envelope, recipient, field, pdf, sealing, ...)
-        data/             fate types and mutations
-        components/
-        client/
-        jobs/
-packages/                 code that knows nothing of the tables; import rules unchanged
+        tool.ts                defineTool(...): name, icon, address
+        views.ts               the fate views its pages read
+        fate.server.ts         its fate types
+        mutations.server.ts    its writes
+        editor/                the document editor
+        signing/               the signing screens and rules
+        documents/             envelopes, recipients, fields, sending
+        pdf/                   drawing, sealing, certificates
+        emails/                its email jobs
+    client/                    browser code every tool shares: layouts, sidebar, session, fate setup
+    server/                    Worker code every tool shares: auth, estate, people, email, jobs, storage
+      fate/policy.ts           who may see and change each type
+    shared/                    code that runs in both
+packages/                      unchanged; import rules stay in PACKAGE_IMPORTS
 ```
 
-Import rules, enforced by lint beside `PACKAGE_IMPORTS` in the root `vite.config.ts`:
+The folders inside `esignature` are a starting point. Gravity's tools are mostly flat, with a subfolder for a large part, and `esignature` has several large parts.
 
-- A feature may import `core` and `packages`.
-- `core` never imports a feature. The only exceptions are the central lists: the job registry and the fate `areas.ts`.
-- A feature never imports another feature's internals. When one needs another, it goes through a single public file in that feature.
+Gravity's rules to follow:
 
-Don't add folders for features that don't exist yet. `packages/signing` keeps its name: it only holds the PDF sealing transports.
+- A tool keeps its parts together, browser and server alike. A file that only runs in the Worker ends in `.server.ts`, and lint stops browser code importing one.
+- Code goes in `src/client`, `src/server` or `src/shared` only when more than one tool needs it, or it belongs to the app itself (accounts, the estate, settings).
+- Pages stay thin and import from those folders. One exported component per file.
+- `tool.ts` is the only place a tool is described. Navigation and the command menu read it, so nothing lists tools by hand.
+- One tool may import another's files directly, as in gravity.
+
+Where we differ from gravity, on purpose:
+
+- File names stay lowercase with dashes, as `AGENTS.md` says. Gravity names component files in PascalCase, and renaming everything would bury the moves.
+- `areas.ts` keeps its hand-written list, checked by `areas.test.ts`. Gravity generates its lists, which isn't worth it for one or two tools.
+- No live updates and no event log yet. They come with tasks and notifications.
+- No "coming soon" tools. A tool gets its folder when it's built.
+
+`packages/signing` keeps its name: it only holds the PDF sealing transports.
 
 ## Steps
 
@@ -83,9 +105,9 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 
 ### Reorganise, with no change in behaviour
 
-**3. Move server code** from `src/server/*` into `core` and `features/esignature`, and add the lint rules above. `fate generate` loads this code without the app's aliases, so server imports stay relative. Update `VOID_ADAPTERS` and the paths in `AGENTS.md`, `apps/graffiti/AGENTS.md`, `ARCHITECTURE.md` and `SECURITY.md`.
+**3. Move server code.** What only signing uses goes from `src/server/*` to `src/tools/esignature/`, renamed to `.server.ts`: `document`, `envelope*`, `recipient`, `field`, `pdf`, `signing`, `ai`, `share`, `folder`, `data-content`, `document-*`, their fate areas and their jobs. Accounts, the estate, email, storage, rate limits and the job runner stay in `src/server`. Add the lint rule that stops browser code importing `.server.ts` files. `fate generate` loads this code without the app's aliases, so server imports stay relative. Update `VOID_ADAPTERS` and the paths in `AGENTS.md`, `apps/graffiti/AGENTS.md`, `ARCHITECTURE.md` and `SECURITY.md`.
 
-**4. Move components and browser code** the same way (`src/components`, `src/client`, `src/utils`, `src/shared`). Most of `components/general` and `components/dialogs` is signing.
+**4. Move components and browser code.** Signing's parts of `src/components`, `src/client`, `src/utils` and `src/shared` go into `src/tools/esignature/`. What every tool shares goes into `src/client`, and `src/components`, `src/providers` and `src/utils` go away, since gravity has none of them.
 
 ### Accounts
 
@@ -99,12 +121,13 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 
 **6. Three roles.**
 
-- Replace the team roles with admin, agent and council. Team roles appear in about 100 files, so check named permissions (for example `esignature.send`) instead of role names, and let each feature declare its own.
+- Replace the team roles with admin, agent and council. Team roles appear in about 100 files, so check named permissions (for example `esignature.send`) instead of role names.
+- Put who may see and change each fate type in one file, `src/server/fate/policy.ts`, as gravity does. A test fails when a type has no rule there. API routes and jobs use the same rules.
 - Fold the separate site-admin role into admin, so there is one kind of admin.
 - Everyone in the estate sees every document, so remove the document visibility setting.
 - Tests: each role tries what it may not do, through `/fate` and the API routes as well as the screens.
 
-**7. Simpler addresses.** `/t/[teamUrl]/documents` becomes `/esignature`, other team pages lose `/t/[teamUrl]`, and the team switcher goes. About 24 app files and 46 test files build `/t/` links. Vendors' `/sign/[token]` links don't change.
+**7. Make it a tool, at a simpler address.** Add `tool.ts` with a `defineTool` and a small registry, and have the navigation and command menu read it. Pages move to `pages/(tools)/esignature/`, so `/t/[teamUrl]/documents` becomes `/esignature`, other team pages lose `/t/[teamUrl]`, and the team switcher goes. About 24 app files and 46 test files build `/t/` links. Vendors' `/sign/[token]` links don't change.
 
 ### Safe signing
 
@@ -135,9 +158,9 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 
 ## Decided for later, not in this plan
 
-In this order, each with its own plan:
+In this order, each with its own plan, and each a tool in `src/tools/`:
 
-1. **Tasks and notifications**, both shared by every feature. Tasks are what you must do: one person responsible, a history of changes, and closed by the real action (signing) rather than ticked off. Notifications are what happened, whether or not you're involved: a contract sent, signed, refused or completed. Email only when you must act, or when a contract is refused or completed. Until this lands, people rely on emails.
+1. **Tasks and notifications**, both shared by every feature. Tasks are what you must do: one person responsible, a history of changes, and closed by the real action (signing) rather than ticked off. Notifications are what happened, whether or not you're involved: a contract sent, signed, refused or completed. Email only when you must act, or when a contract is refused or completed. Gravity already splits it this way: a tool lists what is `waiting` on you beside the events it reports (its `gravity-tools` skill, "Notifications and the Inbox"), so start from that design. Until this lands, people rely on emails.
 2. **Document management.** Finished contracts are filed there automatically.
 3. **Attendance:** the agent's employees clocking in. How to check they were on site is still open.
 4. **Tenders:** vendors submit bids, the council votes, and the winner's contract goes to `esignature`.
