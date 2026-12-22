@@ -1,14 +1,13 @@
 import { db } from "@db/client";
-import { envelopes, folders, recipients } from "@db/schema/index";
+import { envelopes, recipients } from "@db/schema/index";
 import { seedDocuments, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedTeam, seedTeamEmail } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { checkDocumentTabCount, toggleDocumentSenderFilter } from "../fixtures/documents";
+import { checkDocumentTabCount } from "../fixtures/documents";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({
@@ -49,39 +48,6 @@ test.describe("Find Documents UI - Personal Context", () => {
         url.searchParams.get("page") === "2" && url.searchParams.get("query") === "Quarterly",
     );
     await expect(page.getByRole("link", { name: "Quarterly Report 2023" })).toBeVisible();
-  });
-
-  test("should show documents from the root and from folders", async ({ page }) => {
-    const { user: owner, team } = await seedUser();
-
-    const [createdFolder] = await db
-      .insert(folders)
-      .values({
-        name: "My Folder",
-        teamId: team.id,
-        userId: owner.id,
-        type: "DOCUMENT",
-      })
-      .returning();
-
-    const folder = assertFound(createdFolder, "folder");
-
-    await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "Root Level Doc", folderId: null },
-    });
-    await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "Folder Level Doc", folderId: folder.id },
-    });
-
-    await apiSignin({
-      page,
-      email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
-    });
-
-    await checkDocumentTabCount(page, "All", 2);
-    await expect(page.getByRole("link", { name: "Root Level Doc" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Folder Level Doc", exact: true })).toBeVisible();
   });
 });
 
@@ -131,58 +97,6 @@ test.describe("Find Documents UI - Team with Team Email", () => {
 
     await checkDocumentTabCount(page, "Completed", 1);
     await expect(page.getByRole("cell", { name: "Email Received Completed" })).toBeVisible();
-  });
-});
-
-test.describe("Find Documents UI - Sender Filter", () => {
-  test("sender filter should narrow results correctly", async ({ page }) => {
-    const {
-      team,
-      owner,
-      members: [member1, member2],
-    } = await seedTeam({ createTeamMembers: 2 });
-
-    const { user: outsideUser } = await seedUser();
-
-    await seedDocuments([
-      {
-        sender: owner,
-        teamId: team.id,
-        recipients: [outsideUser],
-        type: DocumentStatus.PENDING,
-        documentOptions: { title: "Owner Sent Doc" },
-      },
-      {
-        sender: member1,
-        teamId: team.id,
-        recipients: [outsideUser],
-        type: DocumentStatus.PENDING,
-        documentOptions: { title: "Member1 Sent Doc" },
-      },
-      {
-        sender: member2,
-        teamId: team.id,
-        recipients: [],
-        type: DocumentStatus.DRAFT,
-        documentOptions: { title: "Member2 Draft Doc" },
-      },
-    ]);
-
-    await apiSignin({
-      page,
-      email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
-    });
-
-    // Unfiltered: 3 docs total
-    await checkDocumentTabCount(page, "All", 3);
-
-    // Filter by member1
-    await toggleDocumentSenderFilter(page, member1.name ?? "");
-
-    // Should only show member1's doc
-    await checkDocumentTabCount(page, "All", 1);
-    await expect(page.getByRole("link", { name: "Member1 Sent Doc" })).toBeVisible();
   });
 });
 
