@@ -1,7 +1,9 @@
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -9,10 +11,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
-import { useState } from 'react';
+import { LockIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
@@ -46,17 +47,13 @@ export const TeamMemberDeleteDialog = ({
   memberEmail,
   disableReason,
 }: TeamMemberDeleteDialogProps) => {
-  const [open, setOpen] = useState(false);
-
   const { toast } = useToast();
 
   const fate = useFateClient();
 
-  const [isDeletingTeamMember, setIsDeletingTeamMember] = useState(false);
+  const triggerElement = trigger ?? <Button variant="secondary">Remove team member</Button>;
 
   const deleteTeamMember = async () => {
-    setIsDeletingTeamMember(true);
-
     try {
       await unwrapMutation(
         fate.mutations.team.deleteMembers({
@@ -67,86 +64,70 @@ export const TeamMemberDeleteDialog = ({
           view: TeamIdView,
         }),
       );
-
-      notifyTeamDataChanged();
-
-      toast({
-        title: 'Success',
-        description: 'You have successfully removed this user from the team.',
-        duration: 5000,
-      });
-
-      setOpen(false);
     } catch {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to remove this user. Please try again later.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
-    } finally {
-      setIsDeletingTeamMember(false);
+      return 'We encountered an unknown error while attempting to remove this user. Please try again later.';
     }
+
+    notifyTeamDataChanged();
+
+    toast({
+      title: 'Success',
+      description: 'You have successfully removed this user from the team.',
+      duration: 5000,
+    });
   };
 
-  return (
-    <Dialog open={open} onOpenChange={(value) => !isDeletingTeamMember && setOpen(value)}>
-      <DialogTrigger asChild>{trigger ?? <Button variant="secondary">Remove team member</Button>}</DialogTrigger>
+  if (disableReason) {
+    return (
+      <Dialog>
+        <DialogTrigger asChild>{triggerElement}</DialogTrigger>
 
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
+        <DialogContent position="center">
+          <DialogHeader icon={LockIcon}>
+            <DialogTitle>This member can't be removed</DialogTitle>
 
-          <DialogDescription className={classes.spaced}>
-            You are about to remove the following user from{' '}
-            <Text span fw={600}>
-              {teamName}
-            </Text>
-            .
-          </DialogDescription>
-        </DialogHeader>
+            <DialogDescription>
+              {match(disableReason)
+                .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
+                .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
+                .exhaustive()}
+            </DialogDescription>
+          </DialogHeader>
 
-        {disableReason ? (
-          <Notice tone="neutral">
-            {match(disableReason)
-              .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
-              .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
-              .exhaustive()}
-          </Notice>
-        ) : (
-          <Paper withBorder radius="lg" p="sm">
-            <AvatarWithText
-              avatarClass={classes.avatarLarge}
-              avatarFallback={memberName.slice(0, 1).toUpperCase()}
-              primaryText={
-                <Text span fw={600}>
-                  {memberName}
-                </Text>
-              }
-              secondaryText={memberEmail}
-            />
-          </Paper>
-        )}
-
-        <fieldset disabled={isDeletingTeamMember}>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Close
-            </Button>
-
-            {!disableReason && (
-              <Button
-                type="submit"
-                variant="destructive"
-                loading={isDeletingTeamMember}
-                onClick={() => void deleteTeamMember()}
-              >
-                Remove
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Close
               </Button>
-            )}
+            </DialogClose>
           </DialogFooter>
-        </fieldset>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <ConfirmDialog trigger={triggerElement} title="Remove team member?" action="Remove" onConfirm={deleteTeamMember}>
+      <p>
+        They will be removed from{' '}
+        <Text span fw={600}>
+          {teamName}
+        </Text>
+        .
+      </p>
+
+      <Paper withBorder radius="lg" p="sm">
+        <AvatarWithText
+          avatarClass={classes.avatarLarge}
+          avatarFallback={memberName.slice(0, 1).toUpperCase()}
+          primaryText={
+            <Text span fw={600}>
+              {memberName}
+            </Text>
+          }
+          secondaryText={memberEmail}
+        />
+      </Paper>
+    </ConfirmDialog>
   );
 };

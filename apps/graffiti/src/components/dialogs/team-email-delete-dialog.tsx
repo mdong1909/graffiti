@@ -3,19 +3,10 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
-import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
@@ -37,18 +28,12 @@ export const TeamEmailDeleteDialog = ({
   teamEmail,
   emailVerification,
 }: TeamEmailDeleteDialogProps) => {
-  const [open, setOpen] = useState(false);
-
   const { toast } = useToast();
   const router = useRouter();
 
   const fate = useFateClient();
-  const [isDeletingTeamEmail, setIsDeletingTeamEmail] = useState(false);
-  const [isDeletingTeamEmailVerification, setIsDeletingTeamEmailVerification] = useState(false);
 
   const deleteTeamEmail = async () => {
-    setIsDeletingTeamEmail(true);
-
     try {
       await unwrapMutation(
         fate.mutations.teamEmail.delete({
@@ -58,31 +43,18 @@ export const TeamEmailDeleteDialog = ({
           view: TeamEmailIdView,
         }),
       );
-
-      toast({
-        title: 'Success',
-        description: 'Team email has been removed',
-        duration: 5000,
-      });
-
-      return true;
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to remove team email at this time. Please try again.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
-
-      return false;
-    } finally {
-      setIsDeletingTeamEmail(false);
+      return 'Unable to remove team email at this time. Please try again.';
     }
+
+    toast({
+      title: 'Success',
+      description: 'Team email has been removed',
+      duration: 5000,
+    });
   };
 
   const deleteTeamEmailVerification = async () => {
-    setIsDeletingTeamEmailVerification(true);
-
     try {
       await unwrapMutation(
         fate.mutations.teamEmail.deleteVerification({
@@ -92,92 +64,69 @@ export const TeamEmailDeleteDialog = ({
           view: TeamIdView,
         }),
       );
-
-      toast({
-        title: 'Success',
-        description: 'Email verification has been removed',
-        duration: 5000,
-      });
-
-      return true;
     } catch {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to remove email verification at this time. Please try again.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
-
-      return false;
-    } finally {
-      setIsDeletingTeamEmailVerification(false);
+      return 'Unable to remove email verification at this time. Please try again.';
     }
+
+    toast({
+      title: 'Success',
+      description: 'Email verification has been removed',
+      duration: 5000,
+    });
   };
 
   const onRemove = async () => {
-    if (teamEmail && !(await deleteTeamEmail())) {
-      return;
+    if (teamEmail) {
+      const error = await deleteTeamEmail();
+
+      if (error) {
+        return error;
+      }
     }
 
-    if (emailVerification && !(await deleteTeamEmailVerification())) {
-      return;
+    if (emailVerification) {
+      const error = await deleteTeamEmailVerification();
+
+      if (error) {
+        return error;
+      }
     }
 
     await router.refresh();
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => setOpen(value)}>
-      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Remove team email</Button>}</DialogTrigger>
+    <ConfirmDialog
+      trigger={trigger ?? <Button variant="destructive">Remove team email</Button>}
+      title="Remove team email?"
+      action="Remove"
+      onConfirm={onRemove}
+    >
+      <p>
+        This email will be removed from{' '}
+        <Text span fw={600}>
+          {teamName}
+        </Text>
+        .
+      </p>
 
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
-
-          <DialogDescription className={classes.spaced}>
-            You are about to delete the following team email from{' '}
-            <Text span fw={600}>
-              {teamName}
+      <Paper withBorder radius="lg" p="sm">
+        <AvatarWithText
+          avatarClass={classes.avatarLarge}
+          avatarSrc={formatAvatarUrl(team.avatarImageId)}
+          avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
+          primaryText={
+            <Text span fw={600} size="sm">
+              {teamEmail?.name || emailVerification?.name}
             </Text>
-            .
-          </DialogDescription>
-        </DialogHeader>
-
-        <Paper withBorder radius="lg" p="sm">
-          <AvatarWithText
-            avatarClass={classes.avatarLarge}
-            avatarSrc={formatAvatarUrl(team.avatarImageId)}
-            avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
-            primaryText={
-              <Text span fw={600} size="sm">
-                {teamEmail?.name || emailVerification?.name}
-              </Text>
-            }
-            secondaryText={
-              <Text span size="sm">
-                {teamEmail?.email || emailVerification?.email}
-              </Text>
-            }
-          />
-        </Paper>
-
-        <fieldset disabled={isDeletingTeamEmail || isDeletingTeamEmailVerification}>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-
-            <Button
-              type="submit"
-              variant="destructive"
-              loading={isDeletingTeamEmail || isDeletingTeamEmailVerification}
-              onClick={async () => onRemove()}
-            >
-              Remove
-            </Button>
-          </DialogFooter>
-        </fieldset>
-      </DialogContent>
-    </Dialog>
+          }
+          secondaryText={
+            <Text span size="sm">
+              {teamEmail?.email || emailVerification?.email}
+            </Text>
+          }
+        />
+      </Paper>
+    </ConfirmDialog>
   );
 };

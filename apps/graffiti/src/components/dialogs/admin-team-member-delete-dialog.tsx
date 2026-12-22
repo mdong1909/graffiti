@@ -2,19 +2,9 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper, Text } from '@mantine/core';
-import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { AdminTeamView } from '~/client/admin/teams-views';
@@ -39,13 +29,7 @@ export const AdminTeamMemberDeleteDialog = ({
   const { toast } = useToast();
   const fate = useFateClient();
 
-  const [open, setOpen] = useState(false);
-
-  const [isPending, setIsPending] = useState(false);
-
   const deleteTeamMember = async () => {
-    setIsPending(true);
-
     try {
       await unwrapMutation(
         fate.mutations.adminTeamMember.delete({
@@ -56,80 +40,48 @@ export const AdminTeamMemberDeleteDialog = ({
           view: AdminTeamView,
         }),
       );
-
-      toast({
-        title: 'Success',
-        description: 'Member has been removed from the team.',
-        duration: 5000,
-      });
-
-      setOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       logger.error(error);
 
-      toast({
-        title: 'An error occurred',
-        description: `We couldn't remove this member. Please try again later.`,
-        variant: 'destructive',
-        duration: 10_000,
-      });
-    } finally {
-      setIsPending(false);
+      return `We couldn't remove this member. Please try again later.`;
     }
+
+    toast({
+      title: 'Success',
+      description: 'Member has been removed from the team.',
+      duration: 5000,
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
-      <DialogTrigger asChild>
-        <Button variant="destructive">Remove</Button>
-      </DialogTrigger>
+    <ConfirmDialog
+      trigger={<Button variant="destructive">Remove</Button>}
+      title="Remove team member?"
+      action="Remove"
+      onConfirm={deleteTeamMember}
+    >
+      <p>
+        They will be removed from{' '}
+        <Text span fw={600}>
+          {teamName}
+        </Text>
+        . This can't be undone.
+      </p>
 
-      <DialogContent>
-        <DialogHeader className={classes.headerLoose}>
-          <DialogTitle>Remove Team Member</DialogTitle>
-
-          <Notice tone="danger" className={classes.dangerSelection}>
-            This action is not reversible. Please be certain.
-          </Notice>
-        </DialogHeader>
-
-        <div>
-          <DialogDescription>
-            You are about to remove the following user from the team{' '}
+      <Paper withBorder radius="lg" p="sm">
+        <AvatarWithText
+          avatarClass={classes.avatarLarge}
+          avatarFallback={memberName.slice(0, 1).toUpperCase()}
+          primaryText={
             <Text span fw={600}>
-              {teamName}
+              {memberName}
             </Text>
-            :
-          </DialogDescription>
-
-          <Paper withBorder radius="lg" p="sm" className={classes.spaced}>
-            <AvatarWithText
-              avatarClass={classes.avatarLarge}
-              avatarFallback={memberName.slice(0, 1).toUpperCase()}
-              primaryText={
-                <Text span fw={600}>
-                  {memberName}
-                </Text>
-              }
-              secondaryText={memberEmail}
-            />
-          </Paper>
-        </div>
-
-        <fieldset disabled={isPending}>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-
-            <Button type="submit" variant="destructive" loading={isPending} onClick={deleteTeamMember}>
-              Remove member
-            </Button>
-          </DialogFooter>
-        </fieldset>
-      </DialogContent>
-    </Dialog>
+          }
+          secondaryText={memberEmail}
+        />
+      </Paper>
+    </ConfirmDialog>
   );
 };

@@ -1,6 +1,10 @@
 /*
  * Above Mantine's layer, so these beat its modal styles, and below the `app` layer, so a caller's
  * width or padding class still wins (`app.css` orders the layers).
+ *
+ * Gravity's dialog: a header with a bare icon, the title and a dimmed line under it; the body on
+ * the overlay's inset; and a footer that runs edge to edge under a border and stays in view while
+ * the body scrolls.
  */
 @layer ui {
   .inner[data-position='start'] {
@@ -15,57 +19,81 @@
     align-items: flex-end;
   }
 
-  .overlay {
-    background: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
-    backdrop-filter: blur(4px);
-  }
-
   .content {
     --modal-content-flex: 0 1 100%;
     max-width: 32rem;
     display: grid;
-    gap: 1rem;
-    padding: var(--gravity-modal-padding);
+    gap: 16px;
+    padding: 16px var(--gravity-overlay-padding) var(--gravity-overlay-padding);
+    border-radius: var(--mantine-radius-lg);
   }
 
   .close {
     position: absolute;
-    top: calc(var(--gravity-modal-padding) - 0.25rem);
-    right: calc(var(--gravity-modal-padding) - 0.25rem);
+    top: 14px;
+    right: 14px;
   }
 
   .header {
     display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 22px;
+    padding-right: 28px;
+    user-select: none;
   }
 
-  .footer {
+  .icon {
+    flex: none;
+    margin-block: 2px;
+    color: var(--mantine-color-text);
+  }
+
+  .heading {
     display: flex;
-    flex-direction: column-reverse;
-    gap: 0.5rem;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
 
   .title {
-    font-size: var(--mantine-font-size-lg);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin: 0;
+    font-size: var(--mantine-font-size-md);
+    font-weight: 600;
+    line-height: 20px;
+    overflow-wrap: anywhere;
   }
 
   .description {
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-sm);
+    line-height: 18px;
+    user-select: text;
+  }
+
+  /*
+   * Pulled out to the content's edges, past its padding, so the border runs edge to edge. Sticky
+   * against the modal's scrolling content, above switch thumbs and input icons (z-index 1).
+   */
+  .footer {
+    position: sticky;
+    z-index: 2;
+    bottom: calc(-1 * var(--gravity-overlay-padding));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 4px calc(-1 * var(--gravity-overlay-padding)) calc(-1 * var(--gravity-overlay-padding));
+    padding: 12px var(--gravity-overlay-padding);
+    border-top: 1px solid var(--mantine-color-default-border);
+    background: var(--mantine-color-body);
   }
 
   @media (min-width: 640px) {
     .inner[data-position] {
       align-items: center;
-    }
-
-    .footer {
-      flex-direction: row;
-      justify-content: flex-end;
     }
   }
 }

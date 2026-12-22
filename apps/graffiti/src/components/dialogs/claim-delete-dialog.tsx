@@ -1,7 +1,9 @@
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -9,14 +11,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useState } from 'react';
+import { Text } from '@mantine/core';
+import { LockIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
 
 import { AdminResultView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
 
 export type ClaimDeleteDialogProps = {
   claimId: string;
@@ -29,15 +30,9 @@ export type ClaimDeleteDialogProps = {
 export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, onSuccess }: ClaimDeleteDialogProps) => {
   const { toast } = useToast();
 
-  const [open, setOpen] = useState(false);
-
-  const [isPending, setIsPending] = useState(false);
-
   const fate = useFateClient();
 
   const deleteClaim = async () => {
-    setIsPending(true);
-
     try {
       await unwrapMutation(
         fate.mutations.subscriptionClaim.delete({
@@ -49,52 +44,52 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
       );
 
       await onSuccess?.();
-
-      toast({
-        title: 'Subscription claim deleted successfully.',
-      });
-
-      setOpen(false);
     } catch (error) {
       logger.error(error);
 
-      toast({
-        title: 'Failed to delete subscription claim.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsPending(false);
+      return 'Failed to delete subscription claim.';
     }
+
+    toast({
+      title: 'Subscription claim deleted successfully.',
+    });
   };
 
+  if (claimLocked) {
+    return (
+      <Dialog>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+
+        <DialogContent position="center">
+          <DialogHeader icon={LockIcon}>
+            <DialogTitle>This claim can't be deleted</DialogTitle>
+
+            <DialogDescription>
+              <Text span fw={600}>
+                {claimName}
+              </Text>{' '}
+              is locked.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Close
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
-    <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
-      <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
-        {trigger}
-      </DialogTrigger>
-
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete Subscription Claim</DialogTitle>
-          <DialogDescription>Are you sure you want to delete the following claim?</DialogDescription>
-        </DialogHeader>
-
-        <Notice tone="neutral" className={classes.emphasis}>
-          {claimLocked ? <>This claim is locked and cannot be deleted.</> : claimName}
-        </Notice>
-
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-
-          {!claimLocked && (
-            <Button type="submit" variant="destructive" loading={isPending} onClick={deleteClaim}>
-              Delete
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog trigger={trigger} title="Delete this claim?" action="Delete" onConfirm={deleteClaim}>
+      <Text span fw={600}>
+        {claimName}
+      </Text>{' '}
+      will be deleted.
+    </ConfirmDialog>
   );
 };

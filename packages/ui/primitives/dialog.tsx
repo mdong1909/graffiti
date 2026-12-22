@@ -1,4 +1,5 @@
 import { FocusTrap, Modal, Text } from '@mantine/core';
+import type { Icon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { Slot } from './slot';
 
@@ -235,13 +236,13 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
         classNames={{ inner: classes.inner }}
         attributes={{ inner: { 'data-position': position } }}
       >
-        <Modal.Overlay className={cn(classes.overlay, overlayClassName)} onClick={onOverlayClick} />
+        <Modal.Overlay className={overlayClassName} onClick={onOverlayClick} />
         <Modal.Content ref={setRefs} classNames={{ content: cn(classes.content, className) }} {...props}>
           {onOpenAutoFocus && <FocusTrap.InitialFocus data-dialog-initial-focus />}
 
           {children}
 
-          {!hideClose && <Modal.CloseButton data-testid="btn-dialog-close" className={classes.close} />}
+          {!hideClose && <Modal.CloseButton size="sm" data-testid="btn-dialog-close" className={classes.close} />}
         </Modal.Content>
       </Modal.Root>
     );
@@ -250,8 +251,17 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
 
 DialogContent.displayName = 'DialogContent';
 
-const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn(classes.header, className)} {...props} />
+type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement> & {
+  /** What the dialog is about, drawn bare before the title as gravity's dialogs do. */
+  icon?: Icon;
+};
+
+const DialogHeader = ({ className, icon: HeaderIcon, children, ...props }: DialogHeaderProps) => (
+  <div className={cn(classes.header, className)} {...props}>
+    {HeaderIcon && <HeaderIcon size={16} className={classes.icon} aria-hidden />}
+
+    <div className={classes.heading}>{children}</div>
+  </div>
 );
 
 DialogHeader.displayName = 'DialogHeader';

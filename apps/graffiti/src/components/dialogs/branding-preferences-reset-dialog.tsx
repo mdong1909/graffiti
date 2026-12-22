@@ -1,16 +1,7 @@
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useState } from 'react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import classes from './dialogs.module.css';
 
 export type BrandingPreferencesResetDialogProps = {
@@ -26,74 +17,48 @@ export const BrandingPreferencesResetDialog = ({
   onReset,
   trigger,
 }: BrandingPreferencesResetDialogProps) => {
-  const [open, setOpen] = useState(false);
-  const [isResetting, setIsResetting] = useState(false);
-
-  const isLoading = isSubmitting || isResetting;
-
-  const handleResetToDefaults = async () => {
-    setIsResetting(true);
-
+  const resetToDefaults = async () => {
     try {
       await onReset();
-      setOpen(false);
     } catch {
-      // The submit handler surfaces its own error toast. Keep the dialog open
-      // so the user can retry.
-    } finally {
-      setIsResetting(false);
+      // The submit handler also shows its own error toast.
+      return `The branding preferences weren't reset. Please try again.`;
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isLoading && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="destructive" type="button" size="sm" disabled={isLoading}>
+    <ConfirmDialog
+      trigger={
+        trigger ?? (
+          <Button variant="destructive" type="button" size="sm" disabled={isSubmitting}>
             Reset to defaults
           </Button>
-        )}
-      </DialogTrigger>
+        )
+      }
+      icon={ArrowCounterClockwiseIcon}
+      title="Reset branding preferences?"
+      action="Reset"
+      onConfirm={resetToDefaults}
+    >
+      <p>Every branding preference goes back to its default, and the change is saved straight away.</p>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Reset branding preferences</DialogTitle>
+      <Notice tone="warning">
+        <p>Once confirmed, the following will be reset:</p>
 
-          <DialogDescription>
-            This will reset all branding preferences to their default values and save the changes immediately.
-          </DialogDescription>
-        </DialogHeader>
+        <ul className={classes.list}>
+          <li>Custom branding enabled setting</li>
+          <li>Branding logo</li>
+          <li>Brand website and brand details</li>
+          <li>Brand colours, including background, foreground, primary, and border colours</li>
 
-        <Notice tone="warning">
-          <p>Once confirmed, the following will be reset:</p>
-
-          <ul className={classes.list}>
-            <li>Custom branding enabled setting</li>
-            <li>Branding logo</li>
-            <li>Brand website and brand details</li>
-            <li>Brand colours, including background, foreground, primary, and border colours</li>
-
-            {hasAdvancedBranding && (
-              <>
-                <li>Border radius</li>
-                <li>Custom CSS</li>
-              </>
-            )}
-          </ul>
-        </Notice>
-
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="secondary" disabled={isLoading}>
-              Cancel
-            </Button>
-          </DialogClose>
-
-          <Button type="button" variant="destructive" loading={isLoading} onClick={() => void handleResetToDefaults()}>
-            Reset to defaults
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          {hasAdvancedBranding && (
+            <>
+              <li>Border radius</li>
+              <li>Custom CSS</li>
+            </>
+          )}
+        </ul>
+      </Notice>
+    </ConfirmDialog>
   );
 };

@@ -1,16 +1,7 @@
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import { Notice } from '@graffiti/ui/primitives/notice';
-import { useState } from 'react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import classes from './dialogs.module.css';
 
 export type DocumentPreferencesResetDialogProps = {
@@ -26,70 +17,44 @@ export const DocumentPreferencesResetDialog = ({
   showAiFeatures = false,
   showDocumentVisibility = false,
 }: DocumentPreferencesResetDialogProps) => {
-  const [open, setOpen] = useState(false);
-  const [isResetting, setIsResetting] = useState(false);
-
-  const isLoading = isSubmitting || isResetting;
-
-  const handleResetToDefaults = async () => {
-    setIsResetting(true);
-
+  const resetToDefaults = async () => {
     try {
       await onReset();
-      setOpen(false);
     } catch {
-      // The submit handler surfaces its own error toast. Keep the dialog open
-      // so the user can retry.
-    } finally {
-      setIsResetting(false);
+      // The submit handler also shows its own error toast.
+      return `The document preferences weren't reset. Please try again.`;
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isLoading && setOpen(value)}>
-      <DialogTrigger asChild>
-        <Button variant="destructive" type="button" size="sm" disabled={isLoading}>
+    <ConfirmDialog
+      trigger={
+        <Button variant="destructive" type="button" size="sm" disabled={isSubmitting}>
           Reset to defaults
         </Button>
-      </DialogTrigger>
+      }
+      icon={ArrowCounterClockwiseIcon}
+      title="Reset document preferences?"
+      action="Reset"
+      onConfirm={resetToDefaults}
+    >
+      <p>Every document preference goes back to its default, and the change is saved straight away.</p>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Reset document preferences</DialogTitle>
+      <Notice tone="warning">
+        <p>Once confirmed, the following will be reset:</p>
 
-          <DialogDescription>
-            This will reset all document preferences to their default values and save the changes immediately.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Notice tone="warning">
-          <p>Once confirmed, the following will be reset:</p>
-
-          <ul className={classes.list}>
-            {showDocumentVisibility && <li>Default document visibility</li>}
-            <li>Default document language</li>
-            <li>Default date format</li>
-            <li>Default time zone</li>
-            <li>Default signature settings</li>
-            <li>Default recipients</li>
-            <li>Delegate document ownership</li>
-            <li>Allow document rejection</li>
-            {showAiFeatures && <li>AI features</li>}
-          </ul>
-        </Notice>
-
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="secondary" disabled={isLoading}>
-              Cancel
-            </Button>
-          </DialogClose>
-
-          <Button type="button" variant="destructive" loading={isLoading} onClick={() => void handleResetToDefaults()}>
-            Reset to defaults
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <ul className={classes.list}>
+          {showDocumentVisibility && <li>Default document visibility</li>}
+          <li>Default document language</li>
+          <li>Default date format</li>
+          <li>Default time zone</li>
+          <li>Default signature settings</li>
+          <li>Default recipients</li>
+          <li>Delegate document ownership</li>
+          <li>Allow document rejection</li>
+          {showAiFeatures && <li>AI features</li>}
+        </ul>
+      </Notice>
+    </ConfirmDialog>
   );
 };

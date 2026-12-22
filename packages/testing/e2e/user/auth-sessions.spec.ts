@@ -42,7 +42,7 @@ test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
 
   // Revoke all sessions
   await page.getByRole('button', { name: 'Revoke all sessions' }).click();
-  await page.getByRole('button', { name: 'Revoke all sessions' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Revoke', exact: true }).click();
 
   await expectTextToBeVisible(page, 'Sessions have been revoked');
 

@@ -4,21 +4,13 @@ import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Paper } from '@mantine/core';
-import { useState } from 'react';
+import { SignOutIcon } from '@phosphor-icons/react';
 import { useFateClient } from 'react-fate';
+
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useAsyncAction } from '~/client/fate/use-async-action';
 import { TeamIdView } from '~/client/team/views';
 import classes from './dialogs.module.css';
 
@@ -39,84 +31,55 @@ export const TeamLeaveDialog = ({
   role,
   onLeft,
 }: TeamLeaveDialogProps) => {
-  const [open, setOpen] = useState(false);
-
   const { toast } = useToast();
 
   const fate = useFateClient();
   const { refreshSession } = useSession();
 
-  const { mutateAsync: leaveTeam, isPending: isLeavingTeam } = useAsyncAction(
-    async (input: { teamId: number }) =>
+  const leaveTeam = async () => {
+    try {
       await unwrapMutation(
         fate.mutations.team.leave({
-          input,
+          input: {
+            teamId,
+          },
           view: TeamIdView,
         }),
-      ),
-    {
-      onSuccess: async () => {
-        onLeft?.();
+      );
+    } catch {
+      return 'We encountered an unknown error while attempting to leave this team. Please try again later.';
+    }
 
-        await refreshSession();
+    onLeft?.();
 
-        toast({
-          title: 'Success',
-          description: 'You have successfully left this team.',
-          duration: 5000,
-        });
+    await refreshSession();
 
-        setOpen(false);
-      },
-      onError: () => {
-        toast({
-          title: 'An unknown error occurred',
-          description: 'We encountered an unknown error while attempting to leave this team. Please try again later.',
-          variant: 'destructive',
-          duration: 10_000,
-        });
-      },
-    },
-  );
+    toast({
+      title: 'Success',
+      description: 'You have successfully left this team.',
+      duration: 5000,
+    });
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isLeavingTeam && setOpen(value)}>
-      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Leave team</Button>}</DialogTrigger>
+    <ConfirmDialog
+      trigger={trigger ?? <Button variant="destructive">Leave team</Button>}
+      icon={SignOutIcon}
+      title="Leave team?"
+      action="Leave"
+      onConfirm={leaveTeam}
+    >
+      <p>You are about to leave the following team.</p>
 
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
-
-          <DialogDescription className={classes.spaced}>You are about to leave the following team.</DialogDescription>
-        </DialogHeader>
-
-        <Paper withBorder radius="lg" p="sm">
-          <AvatarWithText
-            avatarClass={classes.avatarLarge}
-            avatarSrc={formatAvatarUrl(teamAvatarImageId)}
-            avatarFallback={teamName.slice(0, 1).toUpperCase()}
-            primaryText={teamName}
-            secondaryText={TEAM_MEMBER_ROLE_MAP[role]}
-          />
-        </Paper>
-
-        <fieldset disabled={isLeavingTeam}>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-
-            <Button
-              type="submit"
-              variant="destructive"
-              loading={isLeavingTeam}
-              onClick={async () => leaveTeam({ teamId })}
-            >
-              Leave
-            </Button>
-          </DialogFooter>
-        </fieldset>
-      </DialogContent>
-    </Dialog>
+      <Paper withBorder radius="lg" p="sm">
+        <AvatarWithText
+          avatarClass={classes.avatarLarge}
+          avatarSrc={formatAvatarUrl(teamAvatarImageId)}
+          avatarFallback={teamName.slice(0, 1).toUpperCase()}
+          primaryText={teamName}
+          secondaryText={TEAM_MEMBER_ROLE_MAP[role]}
+        />
+      </Paper>
+    </ConfirmDialog>
   );
 };
