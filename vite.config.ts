@@ -1,5 +1,6 @@
 import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
+import type { OxlintOverride } from "vite-plus/lint";
 
 const CHILD_PROCESS_PATHS = [
   { name: "node:child_process", message: "No child processes." },
@@ -84,7 +85,7 @@ const VOID_ADAPTERS = [
 
 export default defineConfig({
   staged: {
-    "*.{ts,tsx,cts,mts,js,jsx,cjs,mjs,json,css}": "vp check --fix",
+    "*.{ts,tsx,cts,mts,js,jsx,cjs,mjs,json,css}": "vp check --fix --continue-on-error",
   },
   // Gravity's format: Oxfmt's defaults, leaving generated files alone.
   fmt: {
@@ -144,7 +145,7 @@ export default defineConfig({
       },
       // Konva draws the editor in the browser, the shared field and content renderers, and the PDF
       // backend, which gives it @graffiti/pdf-canvas to draw on instead of a browser canvas.
-      ...Object.entries(PACKAGE_IMPORTS).map(([name, allowed]) => ({
+      ...Object.entries(PACKAGE_IMPORTS).map(([name, allowed]): OxlintOverride => ({
         files: [`packages/${name}/**`],
         rules: {
           "no-restricted-imports": [
@@ -334,7 +335,7 @@ export default defineConfig({
         },
       },
     ],
-    // Type errors are checked by each package's typecheck script, which runs framework type generation first.
-    options: { typeCheck: false },
+    // The app's types come from `pnpm run typegen`, so run that first on a fresh checkout.
+    options: { typeCheck: true },
   },
 });

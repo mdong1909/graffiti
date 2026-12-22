@@ -11,6 +11,9 @@ export const testConfig = (): UserConfig => ({
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["**/node_modules/**"],
     environment: "node",
+    // Prints only failures and the totals. Naming a reporter drops Vitest's defaults, which annotate
+    // failures on GitHub, so that one is added back there.
+    reporters: process.env.GITHUB_ACTIONS === "true" ? ["agent", "github-actions"] : ["agent"],
     // A package with no tests yet still passes the root `pnpm test`.
     passWithNoTests: true,
     setupFiles: [fileURLToPath(new URL("./setup.ts", import.meta.url))],

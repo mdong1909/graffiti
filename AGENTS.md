@@ -25,18 +25,19 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
 - `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
-- `pnpm run lint` (or `vp check`) - Check formatting and lint with Vite+. On a fresh checkout run `pnpm run typegen` first: type-aware lint reads the generated route types
-- `pnpm run lint:fix` (or `vp check --fix`) - Format and auto-fix lint issues
+- `pnpm run check:fix` (or `vp check --fix --continue-on-error`) - Format, auto-fix lint issues and type-check the app and every package. Use this to verify changes locally: it reports every remaining format, lint and type error in one run
+- `pnpm run check` (or `vp check --continue-on-error`) - The same check without fixing anything (what CI runs)
+- `pnpm run typegen` - Generate the Void and fate types the check reads. Run it on a fresh checkout and after changing routes, pages, the schema or fate types
 - `pnpm run format` - Format code with Oxfmt (`vp fmt`)
 - `pnpm run knip` - Find unused files, exports and dependencies (CI runs it). Run `pnpm run typegen` first on a fresh checkout, or knip cannot resolve the app's `~/*` alias
-- `pnpm test` - Run every package's unit tests (Vitest). Inside one package or app, `vp test run` runs only its tests
-- `pnpm run typecheck` - Type-check the app and every package (what CI runs)
+- `pnpm test` - Run every package's unit tests (Vitest). Inside one package or app, `vp test run` runs only its tests. Vitest's `agent` reporter prints only failures and the totals
+- `pnpm run typecheck` - Type-check only, regenerating the app's types first. `pnpm run check:fix` already covers it
 - `pnpm run build` - Build all packages (`vp build` in the app)
 - `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000. A dev server already running on port 3000 is reused as it is
 - `CI=true pnpm --filter @graffiti/testing run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
 - `pnpm --filter @graffiti/testing run test-ui:dev` - Run E2E tests with the Playwright UI
 
-**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter graffiti run typecheck` for the app (it runs `void prepare` first) or `pnpm exec tsrs --noEmit` inside other packages.
+**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm run check:fix` instead.
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 
@@ -58,7 +59,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
 - Keep the subject under 72 characters, lowercase after the colon, with no trailing period
 - Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
-- The pre-commit hook (`.vite-hooks/pre-commit`, installed by `pnpm install`) runs `vp staged`, which runs `vp check --fix` on the staged files
+- The pre-commit hook (`.vite-hooks/pre-commit`, installed by `pnpm install`) runs `vp staged`, which runs `vp check --fix --continue-on-error` on the staged files, so type errors in them block the commit
 
 ## Error Handling & Validation
 

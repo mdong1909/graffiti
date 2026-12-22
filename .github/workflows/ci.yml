@@ -25,14 +25,18 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Type-aware lint and knip read Void's generated types, which are gitignored.
+      # The type check and knip read Void's generated types, which are gitignored.
       # Without them knip cannot resolve the app's `~/*` alias.
-      - run: pnpm run typegen
-      - run: pnpm run lint
-      - run: pnpm run typecheck
-      - run: pnpm run knip
-      - run: pnpm test
-      - run: pnpm --filter graffiti exec vp build
+      - id: typegen
+        run: pnpm run typegen
+      # The steps below run even when an earlier one fails, so one run reports every problem.
+      - run: pnpm run check
+      - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
+        run: pnpm run knip
+      - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
+        run: pnpm test
+      - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
+        run: pnpm --filter graffiti exec vp build
 
   e2e:
     # One `vp dev` on a 4-vCPU runner slows to seconds per request under the whole suite, so each

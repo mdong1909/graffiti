@@ -567,7 +567,7 @@ const isFieldSelectedAt = async (canvas: Locator, position: TCanvasPosition) =>
   await canvas.evaluate((canvasElement, { x, y }) => {
     const konva = (window as unknown as { Konva: typeof Konva }).Konva;
     const stage = konva.stages.find((stage) => stage.container().contains(canvasElement));
-    const transformer = stage?.findOne("Transformer") as Konva.Transformer | undefined;
+    const transformer = stage?.findOne<Konva.Transformer>("Transformer");
 
     return (transformer?.nodes() ?? []).some((node) => {
       const rect = node.getClientRect({ skipStroke: true });

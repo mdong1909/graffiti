@@ -155,8 +155,7 @@ pnpm run dx          # install, start Postgres (Docker, port 54320), reset and s
 pnpm run dev         # vp dev in apps/graffiti
 pnpm run db:seed     # reset, migrate and seed the local database again
 pnpm run db:studio   # Drizzle Studio on the local database
-pnpm run typecheck
-pnpm run lint
+pnpm run check:fix   # format, lint and type-check, fixing what it can
 pnpm test            # unit tests
 pnpm run test:e2e    # Playwright against vp dev on port 3000
 ```
