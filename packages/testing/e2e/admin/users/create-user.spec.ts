@@ -50,7 +50,7 @@ test('[ADMIN][CREATE_USER]: admin can create a new user via the dialog', async (
   await expect(page).toHaveURL(/\/admin\/users\/\d+$/, { timeout: 10_000 });
 
   // The user-detail page renders the user's name in the heading.
-  await expect(page.getByRole('heading', { name: `Manage ${newUserName}'s profile` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: newUserName })).toBeVisible();
 
   // The user exists in the database.
   const created = await db.query.users.findFirst({

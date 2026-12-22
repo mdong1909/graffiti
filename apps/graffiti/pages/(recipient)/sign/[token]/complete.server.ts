@@ -4,7 +4,6 @@ import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/
 import { isRecipientAuthorized } from '@graffiti/lib/server-only/document/is-recipient-authorized';
 import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { getRecipientSignatures } from '@graffiti/lib/server-only/recipient/get-recipient-signatures';
 import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { defineHandler } from 'void';
 import type { InferProps } from 'void';
@@ -57,7 +56,6 @@ export const loader = defineHandler(async (c) => {
     } as const;
   }
 
-  const signatures = await getRecipientSignatures({ recipientId: recipient.id });
   const isExistingUser = await getUserByEmail({ email: recipient.email })
     .then((u) => !!u)
     .catch(() => false);
@@ -72,7 +70,6 @@ export const loader = defineHandler(async (c) => {
     canSignUp: !isExistingUser,
     recipientName,
     recipientEmail: recipient.email,
-    signatures,
     document,
     recipient,
     returnToHomePath,

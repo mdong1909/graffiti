@@ -69,4 +69,6 @@
 :root {
   --font-signature: 'Caveat';
   --font-noto: 'Noto Sans', 'Noto Sans Korean', 'Noto Sans Japanese', 'Noto Sans Chinese';
+  /* The app header's height, which sticky columns keep clear of. */
+  --gravity-header-height: 4rem;
 }

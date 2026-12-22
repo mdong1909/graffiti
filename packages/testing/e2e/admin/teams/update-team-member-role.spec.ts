@@ -52,7 +52,7 @@ test('[ADMIN]: promote member to owner', async ({ page }) => {
   await waitForTeamPage(page);
 
   // Verify we're on the admin team page
-  await expect(page.getByText(`Manage team`)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: team.name })).toBeVisible();
 
   await expect(page.getByLabel('Team Name')).toHaveValue(team.name);
 

@@ -1,12 +1,10 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { CircleNotchIcon, WarningIcon } from '@phosphor-icons/react';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
+import { SignatureIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { signEnvelopeWithCsc } from '~/client/signing/sign-routes';
-
-import classes from './signing-status.module.css';
 
 export type CscRecipientSigningInProgressPageProps = {
   sessionId: string;
@@ -59,41 +57,33 @@ export const CscRecipientSigningInProgressPage = ({
 
   const retryUrl = `/api/csc/oauth/authorize?scope=credential&session=${encodeURIComponent(sessionId)}`;
 
-  return (
-    <div className={classes.page}>
-      {error ? (
-        <>
-          <WarningIcon size={24} weight="fill" className={cn(classes.iconLarge, classes.danger)} />
-
-          <h2 className={cn(classes.title, classes.mt6)}>Signing failed</h2>
-
-          <p className={classes.description}>
-            {error === AppErrorCode.CSC_TSP_TIMEOUT ? (
-              <>The signing provider did not respond in time. Please retry.</>
-            ) : error === AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN ? (
-              <>
-                Your signing authorisation expired before the signature could be applied. Please reauthorise to retry.
-              </>
-            ) : (
-              <>Something went wrong while applying your signature. Please retry.</>
-            )}
-          </p>
-
-          <Button asChild className={classes.mt8}>
+  if (error) {
+    return (
+      <StatusPage
+        icon={WarningCircleIcon}
+        color="red"
+        role="alert"
+        title="Signing failed"
+        actions={
+          <Button size="sm" asChild>
             <a href={retryUrl}>Reauthorise and retry</a>
           </Button>
-        </>
-      ) : (
-        <>
-          <CircleNotchIcon size={24} className={cn(classes.iconLarge, classes.spin, classes.accent)} />
+        }
+      >
+        {error === AppErrorCode.CSC_TSP_TIMEOUT ? (
+          <>The signing provider did not respond in time. Please retry.</>
+        ) : error === AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN ? (
+          <>Your signing authorisation expired before the signature could be applied. Please reauthorise to retry.</>
+        ) : (
+          <>Something went wrong while applying your signature. Please retry.</>
+        )}
+      </StatusPage>
+    );
+  }
 
-          <h2 className={cn(classes.title, classes.mt6)}>Applying your signature</h2>
-
-          <p className={classes.description}>
-            Please don't close this tab. The signing provider is finalising your signature.
-          </p>
-        </>
-      )}
-    </div>
+  return (
+    <StatusPage icon={SignatureIcon} color="blue" isRunning role="status" title="Applying your signature">
+      Please don't close this tab. The signing provider is finalising your signature.
+    </StatusPage>
   );
 };

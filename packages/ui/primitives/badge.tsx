@@ -7,6 +7,8 @@ import { POSITIVE_COLOR } from '../gravity/base/color';
 export type BadgeProps = React.HTMLAttributes<HTMLDivElement> & {
   variant?: 'neutral' | 'destructive' | 'warning' | 'default' | 'secondary' | 'orange' | null;
   size?: 'small' | 'default' | 'large' | null;
+  /** A 12px icon before the label. */
+  leftSection?: React.ReactNode;
 };
 
 // Gravity's badge: a short sentence-case label in its tone's tint. graffiti's variants are tones.

@@ -1,56 +1,27 @@
 @layer app {
-  .authPage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 28rem;
-    height: 70vh;
-    margin: 0 auto;
-  }
-
   .fullWidth {
     width: 100%;
   }
 
-  .completeDescription {
-    max-width: 50ch;
+  .titleIcon {
+    flex: none;
     color: var(--mantine-color-dimmed);
-  }
-
-  .documentTitleBox {
-    padding: 1rem;
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
-    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
-    text-align: center;
   }
 
   .fieldRow {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-bottom: 1rem;
   }
 
   .grow {
     flex: 1;
   }
 
-  .footerSpaced {
-    margin-top: 1rem;
-  }
-
   @media (min-width: 768px) {
     .fieldRow {
       flex-direction: row;
     }
-  }
-
-  .authButton {
-    width: 100%;
-    margin-top: 1rem;
   }
 
   .disclosure {
@@ -134,12 +105,6 @@
   .selectMuted button {
     background-color: var(--mantine-color-body);
     color: var(--mantine-color-dimmed);
-  }
-
-  .resetFieldset {
-    margin: 0;
-    padding: 0;
-    border: none;
   }
 
   .stackFieldset {

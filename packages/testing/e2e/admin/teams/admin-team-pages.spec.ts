@@ -25,7 +25,7 @@ test('[ADMIN][TEAM]: the team page lists the team members', async ({ page }) => 
     redirectPath: `/admin/teams/${team.id}`,
   });
 
-  await expect(page.getByRole('heading', { name: 'Manage team' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: team.name })).toBeVisible();
   await expect(page.getByRole('row', { name: member.email })).toBeVisible();
 });
 

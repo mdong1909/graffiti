@@ -1,11 +1,10 @@
 import { formatPath } from '@graffiti/lib/constants/app';
 import { Button } from '@graffiti/ui/primitives/button';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text, Title } from '@mantine/core';
+import { LockSimpleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { auth } from 'void/client';
-
-import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthPageViewProps = {
   email?: string;
@@ -43,29 +42,25 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
   };
 
   return (
-    <div className={classes.authPage}>
-      <div className={classes.fullWidth}>
-        <Title order={1}>Authentication required</Title>
-
-        <Text c="dimmed" size="sm" mt="xs">
-          {email ? (
-            <>
-              You need to be logged in as <strong>{email}</strong> to view this page.
-            </>
-          ) : (
-            <>You need to be logged in to view this page.</>
-          )}
-        </Text>
-
-        <Button
-          className={classes.authButton}
-          type="submit"
-          onClick={async () => handleChangeAccount(email)}
-          loading={isSigningOut}
-        >
+    <StatusPage
+      icon={LockSimpleIcon}
+      color="yellow"
+      title="Authentication required"
+      actions={
+        <Button type="button" size="sm" onClick={async () => handleChangeAccount(email)} loading={isSigningOut}>
           {emailHasAccount ? <>Login</> : <>Sign up</>}
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <p>
+        {email ? (
+          <>
+            You need to be logged in as <strong>{email}</strong> to view this page.
+          </>
+        ) : (
+          <>You need to be logged in to view this page.</>
+        )}
+      </p>
+    </StatusPage>
   );
 };

@@ -1,5 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
-import { Box, Center, Text, Title } from '@mantine/core';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
+import { HourglassMediumIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { toHref } from '~/client/href';
 
@@ -15,34 +16,26 @@ export default function WaitingForTurnToSignPage(props: Props) {
   return (
     <>
       <RecipientBranding branding={branding} cspNonce={cspNonce} />
-      <Center pos="relative" py={48} px="md">
-        <Box w="100%" maw="28rem" ta="center">
-          <Title order={2} fz={30} fw={700}>
-            Waiting for Your Turn
-          </Title>
 
-          <Text c="dimmed" size="sm" mt="xs">
-            It's currently not your turn to sign. You will receive an email with instructions once it's your turn to
-            sign the document.
-          </Text>
-
-          <Text c="dimmed" size="sm" mt="md">
-            Please check your email for updates.
-          </Text>
-
-          <Box mt="md">
-            {documentPathForEditing ? (
-              <Button variant="link" asChild>
-                <Link href={toHref(documentPathForEditing)}>Were you trying to edit this document instead?</Link>
-              </Button>
-            ) : (
-              <Button variant="link" asChild>
-                <Link href="/">Return Home</Link>
-              </Button>
-            )}
-          </Box>
-        </Box>
-      </Center>
+      <StatusPage
+        icon={HourglassMediumIcon}
+        color="blue"
+        title="Waiting for Your Turn"
+        actions={
+          documentPathForEditing ? (
+            <Button size="sm" variant="ghost" asChild>
+              <Link href={toHref(documentPathForEditing)}>Were you trying to edit this document instead?</Link>
+            </Button>
+          ) : (
+            <Button size="sm" variant="ghost" asChild>
+              <Link href="/">Return Home</Link>
+            </Button>
+          )
+        }
+      >
+        It's currently not your turn to sign. You will receive an email with instructions once it's your turn to sign
+        the document, so please check your email for updates.
+      </StatusPage>
     </>
   );
 }

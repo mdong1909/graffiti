@@ -1,8 +1,4 @@
 @layer app {
-  .triggerIcon {
-    color: var(--mantine-color-dimmed);
-  }
-
   .content {
     width: 13rem;
   }

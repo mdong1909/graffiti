@@ -18,7 +18,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
+import { Group, Paper, Stack, Text } from '@mantine/core';
+import { CheckCircleIcon, EyeIcon, FileTextIcon, SealCheckIcon, SignatureIcon } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -245,30 +247,28 @@ export const DocumentSigningCompleteDialog = ({
       </DialogTrigger>
 
       <DialogContent position={position}>
-        <DialogHeader>
+        <DialogHeader icon={ROLE_ICONS[recipient.role]}>
           <DialogTitle>Are you sure?</DialogTitle>
           <DialogDescription>
-            <div className={classes.completeDescription}>
-              {match(recipient.role)
-                .with(RecipientRole.VIEWER, () => <span>You are about to complete viewing the following document</span>)
-                .with(RecipientRole.SIGNER, () => <span>You are about to complete signing the following document</span>)
-                .with(RecipientRole.APPROVER, () => (
-                  <span>You are about to complete approving the following document</span>
-                ))
-                .with(RecipientRole.ASSISTANT, () => (
-                  <span>You are about to complete assisting the following document</span>
-                ))
-                .with(RecipientRole.CC, () => null)
-                .exhaustive()}
-            </div>
+            {match(recipient.role)
+              .with(RecipientRole.VIEWER, () => <>You are about to complete viewing the following document</>)
+              .with(RecipientRole.SIGNER, () => <>You are about to complete signing the following document</>)
+              .with(RecipientRole.APPROVER, () => <>You are about to complete approving the following document</>)
+              .with(RecipientRole.ASSISTANT, () => <>You are about to complete assisting the following document</>)
+              .with(RecipientRole.CC, () => null)
+              .exhaustive()}
           </DialogDescription>
         </DialogHeader>
 
-        <div className={classes.documentTitleBox}>
-          <Text c="dimmed" size="sm" fw={500}>
-            {documentTitle}
-          </Text>
-        </div>
+        <Paper withBorder radius="md" px="sm" py={8}>
+          <Group gap="xs" wrap="nowrap">
+            <FileTextIcon size={16} className={classes.titleIcon} aria-hidden />
+
+            <Text size="sm" fw={500} truncate title={documentTitle}>
+              {documentTitle}
+            </Text>
+          </Group>
+        </Paper>
 
         {match({ hasChildren: Boolean(children), showTwoFactorForm })
           .with({ hasChildren: true }, () => children)
@@ -280,7 +280,7 @@ export const DocumentSigningCompleteDialog = ({
             />
           ))
           .otherwise(() => (
-            <fieldset disabled={form.formState.isSubmitting} className={classes.resetFieldset}>
+            <fieldset disabled={form.formState.isSubmitting} className={classes.stackFieldset}>
               {recipientPayload && !recipientPayload.email && (
                 <Form {...recipientForm}>
                   <div className={classes.fieldRow}>
@@ -322,7 +322,7 @@ export const DocumentSigningCompleteDialog = ({
               )}
 
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onFormSubmit)}>
+                <Stack component="form" gap="md" onSubmit={form.handleSubmit(onFormSubmit)}>
                   {canDictateNextSigner && (
                     <div className={classes.fieldRow}>
                       <FormField
@@ -363,10 +363,10 @@ export const DocumentSigningCompleteDialog = ({
 
                   <DocumentSigningDisclosure />
 
-                  <DialogFooter className={classes.footerSpaced}>
+                  <DialogFooter>
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant="outline"
                       onClick={() => setShowDialog(false)}
                       disabled={form.formState.isSubmitting}
                     >
@@ -383,11 +383,19 @@ export const DocumentSigningCompleteDialog = ({
                         .exhaustive()}
                     </Button>
                   </DialogFooter>
-                </form>
+                </Stack>
               </Form>
             </fieldset>
           ))}
       </DialogContent>
     </Dialog>
   );
+};
+
+const ROLE_ICONS: Record<RecipientRole, Icon> = {
+  [RecipientRole.SIGNER]: SignatureIcon,
+  [RecipientRole.APPROVER]: SealCheckIcon,
+  [RecipientRole.VIEWER]: EyeIcon,
+  [RecipientRole.ASSISTANT]: CheckCircleIcon,
+  [RecipientRole.CC]: CheckCircleIcon,
 };

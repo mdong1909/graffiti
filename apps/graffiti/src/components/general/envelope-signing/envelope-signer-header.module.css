@@ -1,9 +1,12 @@
 @layer app {
   .header {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
     max-width: 100vw;
-    padding: 0.75rem 1rem;
+    min-height: 52px;
+    padding: 8px 16px;
     border-bottom: 1px solid var(--mantine-color-default-border);
     background-color: var(--mantine-color-body);
   }
@@ -41,7 +44,7 @@
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: var(--mantine-font-size-md);
+    font-size: var(--mantine-font-size-sm);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -49,19 +52,23 @@
 
   .divider {
     display: none;
-    height: 1.5rem;
+    height: 20px;
   }
 
   .titleGroup {
     display: none;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
+    min-width: 0;
   }
 
   .title {
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
     font-size: var(--mantine-font-size-sm);
-    font-weight: 500;
+    font-weight: 600;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -73,9 +80,10 @@
 
   .remaining {
     flex-shrink: 0;
-    margin: 0 0.5rem 0 0;
+    margin: 0 4px 0 0;
     color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-sm);
+    font-size: var(--mantine-font-size-xs);
+    font-variant-numeric: tabular-nums;
   }
 
   .mobileActions {
@@ -83,18 +91,17 @@
   }
 
   .menuIcon {
-    width: 1rem;
-    height: 1rem;
-    margin-right: 0.5rem;
+    flex: none;
+    margin-right: 8px;
   }
 
   @media (min-width: 768px) {
     .header {
-      padding: 0.75rem 1.5rem;
+      padding: 8px 20px;
     }
 
     .brand {
-      flex: none;
+      flex: 1;
       width: auto;
     }
 

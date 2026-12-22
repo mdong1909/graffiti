@@ -1,10 +1,8 @@
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { WarningIcon } from '@phosphor-icons/react';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
+import { WarningCircleIcon } from '@phosphor-icons/react';
 import { match } from 'ts-pattern';
-
-import classes from './signing-status.module.css';
 
 export type CscRecipientBlockedPageProps = {
   code: string;
@@ -27,17 +25,19 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
   const { title, description } = getCscRecipientBlockedCopy(code);
 
   return (
-    <div className={classes.page}>
-      <WarningIcon size={24} weight="fill" className={cn(classes.iconLarge, classes.danger)} />
-
-      <h2 className={cn(classes.title, classes.mt6)}>{title}</h2>
-
-      <p className={classes.description}>{description}</p>
-
-      <Button asChild className={classes.mt8}>
-        <a href={retryUrl}>Try again</a>
-      </Button>
-    </div>
+    <StatusPage
+      icon={WarningCircleIcon}
+      color="red"
+      role="alert"
+      title={title}
+      actions={
+        <Button size="sm" asChild>
+          <a href={retryUrl}>Try again</a>
+        </Button>
+      }
+    >
+      {description}
+    </StatusPage>
   );
 };
 

@@ -13,6 +13,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
+import { EntityPage } from '@graffiti/ui/primitives/entity-page';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
@@ -24,13 +25,23 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { Mark } from '@graffiti/ui/primitives/mark';
+import { Section } from '@graffiti/ui/primitives/section';
 import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Group, Stack, Text } from '@mantine/core';
-import { CopyIcon, InfoIcon } from '@phosphor-icons/react';
+import { ActionIcon, Box, Group, Stack, Text } from '@mantine/core';
+import {
+  CalendarBlankIcon,
+  CopyIcon,
+  EnvelopeSimpleIcon,
+  HashIcon,
+  IdentificationCardIcon,
+  InfoIcon,
+  UserIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { useMemo } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
@@ -60,7 +71,6 @@ import { AdminTeamMemberUpdateDialog } from '~/components/dialogs/admin-team-mem
 import { AdminGlobalSettingsSection } from '~/components/general/admin-global-settings-section';
 import { ClaimLimitFields } from '~/components/general/claim-limit-fields';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { SettingsHeader } from '~/components/general/settings-header';
 import { TeamUsagePanel } from '~/components/general/team-usage-panel';
 import classes from '~/components/pages/admin/admin-pages.module.css';
 
@@ -225,98 +235,119 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
   }
 
   return (
-    <div>
-      <SettingsHeader hideDivider title="Manage team" subtitle={`Manage the ${team.name} team`}>
-        <Button variant="outline" asChild>
+    <EntityPage
+      mark={<Mark size="lg" color="blue" icon={team.type === TeamType.PERSONAL ? UserIcon : UsersThreeIcon} />}
+      title={team.name}
+      handle={`/t/${team.url}`}
+      facts={[
+        [
+          {
+            label: 'Team ID',
+            icon: HashIcon,
+            value: (
+              <>
+                <span className={classes.selectable}>{team.id}</span>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label="Copy team ID"
+                  title="Copy team ID"
+                  onClick={() => void onCopyToClipboard(String(team.id))}
+                >
+                  <CopyIcon size={14} />
+                </ActionIcon>
+              </>
+            ),
+          },
+          {
+            label: 'Type',
+            icon: UsersThreeIcon,
+            value: team.type === TeamType.PERSONAL ? 'Personal' : 'Team',
+          },
+          {
+            label: 'Created',
+            icon: CalendarBlankIcon,
+            value: formatDate(team.createdAt),
+          },
+        ],
+        [
+          team.teamEmail && {
+            label: 'Team email',
+            icon: EnvelopeSimpleIcon,
+            value: <span className={classes.selectable}>{team.teamEmail}</span>,
+          },
+          team.teamEmail && {
+            label: 'Team email name',
+            icon: IdentificationCardIcon,
+            value: team.teamEmailName,
+          },
+        ],
+      ]}
+      actions={
+        <Button variant="outline" size="sm" asChild>
           <Link href={`/admin/team-insights/${team.id}`}>View insights</Link>
         </Button>
-      </SettingsHeader>
+      }
+    >
+      <Section title="Name and URL">
+        <GenericTeamAdminForm team={team} />
+      </Section>
 
-      <Sections>
-        <Section title="Details" description="Key identifiers for this team." card>
-          <SettingsRow
-            label="Team ID"
-            value={<span className={classes.selectable}>{team.id}</span>}
-            actions={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className={classes.copyButton}
-                onClick={() => void onCopyToClipboard(String(team.id))}
-                title="Copy team ID"
-              >
-                <CopyIcon size={16} />
-              </Button>
-            }
-          />
-          <SettingsRow label="Type" value={team.type === TeamType.PERSONAL ? 'Personal' : 'Team'} />
-          <SettingsRow label="Created" value={formatDate(team.createdAt)} />
-          {team.teamEmail && (
-            <SettingsRow label="Team email" value={<span className={classes.selectable}>{team.teamEmail}</span>} />
-          )}
-          {team.teamEmail && <SettingsRow label="Team email name" value={team.teamEmailName} />}
-        </Section>
+      <Section title="Usage" description="Current usage against team limits.">
+        <TeamUsagePanel
+          teamId={team.id}
+          monthlyStats={team.monthlyStats}
+          teamClaim={team.teamClaim}
+          capacityUsage={{
+            members: members.length,
+          }}
+        />
+      </Section>
 
-        <Section title="Name and URL">
-          <GenericTeamAdminForm team={team} />
-        </Section>
+      <Section title="Global settings" description="Default settings applied to this team.">
+        <Box className={classes.panel}>
+          <Accordion type="single" collapsible>
+            <AccordionItem value="global-settings" className={classes.accordionItem}>
+              <AccordionTrigger className={classes.accordionControl}>
+                <Text component="span" fw={500} size="sm">
+                  Show settings
+                </Text>
+              </AccordionTrigger>
+              <AccordionContent>
+                <Box mt="md">
+                  <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
+                </Box>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Box>
+      </Section>
 
-        <Section title="Usage" description="Current usage against team limits.">
-          <TeamUsagePanel
-            teamId={team.id}
-            monthlyStats={team.monthlyStats}
-            teamClaim={team.teamClaim}
-            capacityUsage={{
-              members: members.length,
-            }}
-          />
-        </Section>
+      <TeamAdminForm team={team} />
 
-        <Section title="Global settings" description="Default settings applied to this team.">
-          <Box className={classes.panel}>
-            <Accordion type="single" collapsible>
-              <AccordionItem value="global-settings" className={classes.accordionItem}>
-                <AccordionTrigger className={classes.accordionControl}>
-                  <Text component="span" fw={500} size="sm">
-                    Show settings
-                  </Text>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <Box mt="md">
-                    <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
-                  </Box>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </Box>
-        </Section>
+      <Section title="Members" description="People with access to this team.">
+        <DataTable columns={membersColumns} data={[...members]} />
+      </Section>
 
-        <TeamAdminForm team={team} />
+      <Section title="Pending invites" description="Invites to this team that have not been answered yet.">
+        <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
+      </Section>
 
-        <Section title="Members" description="People with access to this team.">
-          <DataTable columns={membersColumns} data={[...members]} />
-        </Section>
-
-        <Section title="Pending invites" description="Invites to this team that have not been answered yet.">
-          <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
-        </Section>
-
-        <Section title="Team" card>
-          <SettingsRow
-            tone="danger"
-            label="Delete team"
-            description={
-              <>
-                Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
-                deleted-account service account.
-              </>
-            }
-            actions={<AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />}
-          />
-        </Section>
-      </Sections>
-    </div>
+      <Section title="Team" card>
+        <SettingsRow
+          tone="danger"
+          label="Delete team"
+          description={
+            <>
+              Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
+              deleted-account service account.
+            </>
+          }
+          actions={<AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />}
+        />
+      </Section>
+    </EntityPage>
   );
 };
 

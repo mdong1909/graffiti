@@ -24,7 +24,7 @@ test('[ADMIN]: update envelope content claims for a team', async ({ page }) => {
 
   await waitForTeamPage(page);
 
-  await expect(page.getByText('Manage team')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: team.name })).toBeVisible();
 
   const contentCountInput = page.getByLabel('Envelope Content Count', { exact: true });
   const imageCountInput = page.getByLabel('Envelope Content Image Count', { exact: true });

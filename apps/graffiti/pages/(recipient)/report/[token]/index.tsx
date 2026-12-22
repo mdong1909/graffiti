@@ -1,9 +1,9 @@
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { CheckCircleIcon, FlagIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { reportSender } from '~/client/signing/sign-routes';
-import classes from '~/components/general/document-signing/signing-status.module.css';
 
 import type { Props } from './index.server';
 
@@ -34,27 +34,24 @@ export default function ReportSenderPage({ token }: Props) {
 
   if (isReported) {
     return (
-      <div className={classes.page}>
-        <h1 className={classes.title}>Sender reported</h1>
-
-        <p className={cn(classes.text, classes.reportText, classes.mt4)}>
-          Thank you for letting us know, we have flagged this sender for review.{' '}
-        </p>
-      </div>
+      <StatusPage icon={CheckCircleIcon} color="positive" role="status" title="Sender reported">
+        Thank you for letting us know, we have flagged this sender for review.
+      </StatusPage>
     );
   }
 
   return (
-    <div className={classes.page}>
-      <h1 className={classes.title}>Report this sender?</h1>
-
-      <p className={cn(classes.text, classes.reportText, classes.mt4)}>
-        If you did not expect this email or believe it is spam, you can report the sender to our team for review.
-      </p>
-
-      <Button className={classes.mt6} loading={isPending} onClick={() => void onReportClick()}>
-        Report sender
-      </Button>
-    </div>
+    <StatusPage
+      icon={FlagIcon}
+      color="red"
+      title="Report this sender?"
+      actions={
+        <Button type="button" size="sm" loading={isPending} onClick={() => void onReportClick()}>
+          Report sender
+        </Button>
+      }
+    >
+      If you did not expect this email or believe it is spam, you can report the sender to our team for review.
+    </StatusPage>
   );
 }

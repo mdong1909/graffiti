@@ -82,13 +82,6 @@
     width: 200px;
   }
 
-  .copyButton {
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-  }
-
   .ownerAvatar {
     --avatar-size: 3rem;
 

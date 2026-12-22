@@ -10,6 +10,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { ActionIcon } from '@mantine/core';
 import {
   CircleNotchIcon,
   ClockCounterClockwiseIcon,
@@ -68,8 +69,15 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger data-testid="document-page-view-action-btn">
-        <DotsThreeIcon size={20} className={classes.triggerIcon} />
+      <DropdownMenuTrigger asChild>
+        <ActionIcon
+          variant="default"
+          size="input-sm"
+          aria-label="More actions"
+          data-testid="document-page-view-action-btn"
+        >
+          <DotsThreeIcon size={18} weight="bold" />
+        </ActionIcon>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={classes.content} align="end" forceMount>

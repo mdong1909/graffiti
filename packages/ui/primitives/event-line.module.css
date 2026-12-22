@@ -1,0 +1,48 @@
+@layer ui {
+  /* On a phone a line has room for a few words, so the sentence wraps to a second line rather than cutting off. */
+  .line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    font-size: var(--mantine-font-size-sm);
+    line-height: 20px;
+  }
+
+  .mark {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .sentence {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .time {
+    flex: none;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  @media (min-width: 640px) {
+    .line {
+      align-items: center;
+    }
+
+    .sentence {
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}

@@ -4,7 +4,7 @@ import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@graffiti/
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Group, Stack, Text } from '@mantine/core';
-import { CaretLeftIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { match, P } from 'ts-pattern';
 
@@ -83,7 +83,7 @@ export const DocumentSigningAuthDialog = ({
   return (
     <Dialog open={open} onOpenChange={handleOnOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={selectedAuthType && validAuthTypes.length > 1 ? undefined : LockSimpleIcon}>
           <DialogTitle>
             {selectedAuthType && validAuthTypes.length > 1 && (
               <Group gap="xs" wrap="nowrap" component="span">
@@ -93,8 +93,9 @@ export const DocumentSigningAuthDialog = ({
                   size="sm"
                   onClick={handleBackToChooser}
                   className={classes.iconButton}
+                  aria-label="Back"
                 >
-                  <CaretLeftIcon size={24} className={classes.icon} />
+                  <CaretLeftIcon size={14} />
                 </Button>
                 <span>{title || <>Sign field</>}</span>
               </Group>

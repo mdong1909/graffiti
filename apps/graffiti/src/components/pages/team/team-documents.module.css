@@ -106,64 +106,8 @@
     color: var(--mantine-color-dimmed);
   }
 
-  .recipientsIcon {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-right: 0.5rem;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2rem;
-    width: 100%;
+  .entityPage {
     margin-top: 1.5rem;
-  }
-
-  .viewer,
-  .sidebar {
-    grid-column: span 12 / span 12;
-  }
-
-  .viewer {
-    position: relative;
-  }
-
-  .sidebarOffset {
-    margin-top: 5rem;
-  }
-
-  @media (min-width: 1024px) {
-    .viewer,
-    .sidebar {
-      grid-column: span 6 / span 6;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .viewer {
-      grid-column: span 7 / span 7;
-    }
-
-    .sidebar {
-      grid-column: span 5 / span 5;
-    }
-  }
-
-  .statusCard {
-    display: flex;
-    flex-direction: column;
-    padding-top: 1.5rem;
-    padding-bottom: 1rem;
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
-    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
-  }
-
-  .statusCardFooter {
-    margin-top: 1rem;
-    padding: 1rem 1rem 0;
-    border-top: 1px solid var(--mantine-color-default-border);
   }
 
   .fileSelector {

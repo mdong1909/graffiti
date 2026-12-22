@@ -1,14 +1,18 @@
 import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
+import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { EntityPage } from '@graffiti/ui/primitives/entity-page';
 import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { Mark } from '@graffiti/ui/primitives/mark';
+import { Section } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Stack } from '@mantine/core';
+import { EnvelopeSimpleIcon, HashIcon, LockKeyIcon, ShieldIcon, UserIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { Suspense } from 'react';
 import { useFateClient, useView } from 'react-fate';
@@ -28,7 +32,6 @@ import { AdminUserDisableDialog } from '~/components/dialogs/admin-user-disable-
 import { AdminUserEnableDialog } from '~/components/dialogs/admin-user-enable-dialog';
 import { AdminUserResetTwoFactorDialog } from '~/components/dialogs/admin-user-reset-two-factor-dialog';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminUserTeamsTable, AdminUserTeamsTableSkeleton } from '~/components/tables/admin-user-teams-table';
 import classes from '~/components/pages/admin/admin-pages.module.css';
 
@@ -76,7 +79,7 @@ const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode 
   return <AdminUserPage user={user} />;
 };
 
-const AdminUserPage = ({ user }: { user: TAdminUser }) => {
+const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean } }) => {
   const { toast } = useToast();
   const fate = useFateClient();
 
@@ -117,118 +120,146 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
     }
   };
 
+  const isUserAdmin = isAdmin(user);
+
   return (
-    <div>
-      <SettingsHeader
-        hideDivider
-        title={<>Manage {user?.name}'s profile</>}
-        subtitle="Update the user's details and roles"
-      />
-
-      <Sections>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <Stack component="fieldset" w="100%" gap="var(--gravity-section-gap)" className={classes.fieldset}>
-              <Section title="Details">
-                <Stack gap="md">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Name</FormLabel>
-                        <FormControl>
-                          <Input type="text" {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input type="text" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </Stack>
-              </Section>
-
-              <Section title="Access" card>
+    <EntityPage
+      mark={<Mark size="lg" color={user.banned ? 'gray' : 'blue'} icon={UserIcon} />}
+      title={user.name || user.email}
+      handle={user.name ? user.email : undefined}
+      badge={
+        (isUserAdmin || user.banned) && (
+          <>
+            {isUserAdmin && <Badge variant="secondary">Admin</Badge>}
+            {user.banned && <Badge variant="destructive">Disabled</Badge>}
+          </>
+        )
+      }
+      facts={[
+        [
+          {
+            label: 'User ID',
+            icon: HashIcon,
+            value: user.id,
+          },
+          {
+            label: 'Role',
+            icon: ShieldIcon,
+            value: isUserAdmin ? 'Admin' : 'User',
+          },
+        ],
+        [
+          {
+            label: 'Email verified',
+            icon: EnvelopeSimpleIcon,
+            value: user.emailVerified ? 'Yes' : 'No',
+          },
+          {
+            label: 'Two-factor',
+            icon: LockKeyIcon,
+            value: user.twoFactorEnabled ? 'On' : 'Off',
+          },
+        ],
+      ]}
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <Stack component="fieldset" w="100%" gap="var(--gravity-section-gap)" className={classes.fieldset}>
+            <Section title="Details">
+              <Stack gap="md">
                 <FormField
                   control={form.control}
-                  name="role"
-                  render={({ field, fieldState }) => (
-                    <FormRow
-                      label="Role"
-                      description="Admins can open this panel and manage every user, team and document."
-                      error={fieldState.error?.message}
-                    >
-                      {({ labelId, descriptionId }) => (
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <SelectTrigger
-                            aria-labelledby={labelId}
-                            aria-describedby={descriptionId}
-                            aria-invalid={!!fieldState.error}
-                            className={classes.roleSelect}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value={USER_ROLE}>User</SelectItem>
-                            <SelectItem value={ADMIN_ROLE}>Admin</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </FormRow>
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} value={field.value ?? ''} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
                 />
-              </Section>
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </Stack>
+            </Section>
 
-              <Box>
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Update user
-                </Button>
-              </Box>
-            </Stack>
-          </form>
-        </Form>
+            <Section title="Access" card>
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Role"
+                    description="Admins can open this panel and manage every user, team and document."
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger
+                          aria-labelledby={labelId}
+                          aria-describedby={descriptionId}
+                          aria-invalid={!!fieldState.error}
+                          className={classes.roleSelect}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={USER_ROLE}>User</SelectItem>
+                          <SelectItem value={ADMIN_ROLE}>Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </FormRow>
+                )}
+              />
+            </Section>
 
-        <Section
-          title="Teams"
-          description="Teams that this user is a member of and their roles."
-          action={
-            <AdminTeamCreateDialog
-              ownerUserId={user.id}
-              trigger={
-                <Button variant="outline" size="sm">
-                  Create Team
-                </Button>
-              }
-            />
-          }
-        >
-          <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
-            <AdminUserTeamsTable userId={user.id} />
-          </Suspense>
-        </Section>
+            <Box>
+              <Button type="submit" loading={form.formState.isSubmitting}>
+                Update user
+              </Button>
+            </Box>
+          </Stack>
+        </form>
+      </Form>
 
-        <Section title="Account" card>
-          {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
-          {user.banned ? (
-            <AdminUserEnableDialog userToEnable={user} />
-          ) : (
-            <AdminUserDisableDialog userToDisable={user} />
-          )}
-          <AdminUserDeleteDialog user={user} />
-        </Section>
-      </Sections>
-    </div>
+      <Section
+        title="Teams"
+        description="Teams that this user is a member of and their roles."
+        action={
+          <AdminTeamCreateDialog
+            ownerUserId={user.id}
+            trigger={
+              <Button variant="outline" size="sm">
+                Create Team
+              </Button>
+            }
+          />
+        }
+      >
+        <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
+          <AdminUserTeamsTable userId={user.id} />
+        </Suspense>
+      </Section>
+
+      <Section title="Account" card>
+        {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
+        {user.banned ? <AdminUserEnableDialog userToEnable={user} /> : <AdminUserDisableDialog userToDisable={user} />}
+        <AdminUserDeleteDialog user={user} />
+      </Section>
+    </EntityPage>
   );
 };

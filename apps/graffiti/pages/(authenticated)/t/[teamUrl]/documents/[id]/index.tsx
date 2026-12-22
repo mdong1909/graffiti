@@ -9,8 +9,11 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
-import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core';
-import { CaretLeftIcon, UsersIcon } from '@phosphor-icons/react';
+import { EntityPage } from '@graffiti/ui/primitives/entity-page';
+import { Mark } from '@graffiti/ui/primitives/mark';
+import { Section } from '@graffiti/ui/primitives/section';
+import { Anchor } from '@mantine/core';
+import { CaretLeftIcon, FileTextIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { useCallback, useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
@@ -21,6 +24,7 @@ import type { FatePageMode } from 'void-fate/react';
 import { DocumentRendererView, documentRendererRequest } from '~/client/envelope/editor-views';
 import { EnvelopeScreenRefreshProvider } from '~/client/envelope/envelope-screen-refresh';
 import { toDocumentPageEnvelope } from '~/client/envelope/records';
+import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import {
   DocumentPageEnvelopeView,
   EnvelopeItemListView,
@@ -35,19 +39,18 @@ import classes from '~/components/pages/team/team-documents.module.css';
 
 import { DocumentPageViewButton } from '../../../../../../src/components/general/document/document-page-view-button';
 import { DocumentPageViewDropdown } from '../../../../../../src/components/general/document/document-page-view-dropdown';
-import { DocumentPageViewInformation } from '../../../../../../src/components/general/document/document-page-view-information';
+import { useDocumentPageViewFacts } from '../../../../../../src/components/general/document/document-page-view-information';
 import { DocumentPageViewRecentActivity } from '../../../../../../src/components/general/document/document-page-view-recent-activity';
 import { DocumentPageViewRecipients } from '../../../../../../src/components/general/document/document-page-view-recipients';
 import { DocumentRecipientLinkCopyDialog } from '../../../../../../src/components/general/document/document-recipient-link-copy-dialog';
 import {
-  DocumentStatus as DocumentStatusComponent,
-  FRIENDLY_STATUS_MAP,
+  DOCUMENT_STATUS_MARK_COLORS,
+  DocumentStatusBadge,
 } from '../../../../../../src/components/general/document/document-status';
 import { EnvelopeRendererFileSelector } from '../../../../../../src/components/general/envelope-editor/envelope-file-selector';
 import { EnvelopeGenericPageRenderer } from '../../../../../../src/components/general/envelope-editor/envelope-generic-page-renderer';
 import { GenericErrorLayout } from '../../../../../../src/components/general/generic-error-layout';
 import { EnvelopePdfViewer } from '../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer';
-import { StackAvatarsWithTooltip } from '../../../../../../src/components/general/stack-avatars-with-tooltip';
 import { useCurrentTeam } from '../../../../../../src/providers/team';
 
 import type { Props } from './index.server';
@@ -105,110 +108,89 @@ const DocumentPageContent = ({
     return <DocumentNotFound teamUrl={team.url} />;
   }
 
+  return (
+    <EnvelopeScreenRefreshProvider refresh={refetch}>
+      <DocumentPageView envelope={envelope} teamUrl={teamUrl} envelopeId={envelopeId} userId={user.id} />
+    </EnvelopeScreenRefreshProvider>
+  );
+};
+
+const DocumentPageView = ({
+  envelope,
+  teamUrl,
+  envelopeId,
+  userId,
+}: {
+  envelope: TDocumentPageEnvelope;
+  teamUrl: string;
+  envelopeId: string;
+  userId: number;
+}) => {
+  const team = useCurrentTeam();
+  const facts = useDocumentPageViewFacts(envelope, userId);
+
   const documentRootPath = formatDocumentsPath(team.url);
 
   const isMultiEnvelopeItem = envelope.envelopeItems.length > 1;
 
   return (
-    <EnvelopeScreenRefreshProvider refresh={refetch}>
-      <div className={cn(classes.page, classes.detailPage)}>
-        {envelope.status === DocumentStatus.PENDING && (
-          <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
-        )}
+    <div className={cn(classes.page, classes.detailPage)}>
+      {envelope.status === DocumentStatus.PENDING && (
+        <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
+      )}
 
-        <Anchor
-          c="accent"
-          className={classes.backLink}
-          renderRoot={(props) => <Link href={toHref(documentRootPath)} {...props} />}
-        >
-          <CaretLeftIcon size={24} className={classes.backIcon} />
-          Documents
-        </Anchor>
+      <Anchor
+        c="accent"
+        className={classes.backLink}
+        renderRoot={(props) => <Link href={toHref(documentRootPath)} {...props} />}
+      >
+        <CaretLeftIcon size={24} className={classes.backIcon} />
+        Documents
+      </Anchor>
 
-        <Group justify="space-between" gap="md" wrap="nowrap">
-          <Box miw={0}>
-            <h1 className={classes.title} title={envelope.title}>
-              {envelope.title}
-            </h1>
+      <EntityPage
+        className={classes.entityPage}
+        mark={<Mark size="lg" color={DOCUMENT_STATUS_MARK_COLORS[envelope.status]} icon={FileTextIcon} />}
+        title={envelope.title}
+        badge={
+          <>
+            <DocumentStatusBadge status={envelope.status} />
 
-            <Group mt={10} gap="lg">
-              <DocumentStatusComponent inheritColor status={envelope.status} className={classes.dimmed} />
+            {envelope.deletedAt && <Badge variant="destructive">Document deleted</Badge>}
+          </>
+        }
+        about={match(envelope.status)
+          .with(DocumentStatus.COMPLETED, () => 'This document has been signed by all recipients')
+          .with(DocumentStatus.REJECTED, () => 'This document has been rejected by a recipient')
+          .with(DocumentStatus.CANCELLED, () => 'This document has been cancelled')
+          .with(DocumentStatus.DRAFT, () => 'This document is currently a draft and has not been sent')
+          .with(DocumentStatus.PENDING, () => {
+            const pendingRecipients = envelope.recipients.filter(
+              (recipient) => recipient.signingStatus === 'NOT_SIGNED',
+            );
 
-              {envelope.recipients.length > 0 && (
-                <Group gap={0} c="dimmed">
-                  <UsersIcon size={24} className={classes.recipientsIcon} />
+            return pendingRecipients.length === 1
+              ? 'Waiting on 1 recipient'
+              : `Waiting on ${pendingRecipients.length} recipients`;
+          })
+          .exhaustive()}
+        facts={facts}
+        actions={
+          <>
+            <DocumentPageViewButton envelope={envelope} />
+            <DocumentPageViewDropdown envelope={envelope} />
+          </>
+        }
+      >
+        <Section>
+          <DocumentPageRenderer teamUrl={teamUrl} envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
+        </Section>
 
-                  <StackAvatarsWithTooltip
-                    recipients={envelope.recipients}
-                    documentStatus={envelope.status}
-                    position="bottom"
-                  >
-                    <span>
-                      {envelope.recipients.length === 1
-                        ? `${envelope.recipients.length} Recipient`
-                        : `${envelope.recipients.length} Recipients`}
-                    </span>
-                  </StackAvatarsWithTooltip>
-                </Group>
-              )}
+        <DocumentPageViewRecipients envelope={envelope} documentRootPath={documentRootPath} />
 
-              {envelope.deletedAt && <Badge variant="destructive">Document deleted</Badge>}
-            </Group>
-          </Box>
-        </Group>
-
-        <div className={classes.grid}>
-          <div className={classes.viewer}>
-            <DocumentPageRenderer teamUrl={teamUrl} envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
-          </div>
-
-          <div className={cn(classes.sidebar, isMultiEnvelopeItem && classes.sidebarOffset)}>
-            <Stack gap="lg">
-              <section className={classes.statusCard}>
-                <Group justify="space-between" px="md">
-                  <Title order={3} fz="1.5rem" fw={600}>
-                    {FRIENDLY_STATUS_MAP[envelope.status].labelExtended}
-                  </Title>
-
-                  <DocumentPageViewDropdown envelope={envelope} />
-                </Group>
-
-                <Text mt="xs" px="md" c="dimmed" size="sm">
-                  {match(envelope.status)
-                    .with(DocumentStatus.COMPLETED, () => <>This document has been signed by all recipients</>)
-                    .with(DocumentStatus.REJECTED, () => <>This document has been rejected by a recipient</>)
-                    .with(DocumentStatus.CANCELLED, () => <>This document has been cancelled</>)
-                    .with(DocumentStatus.DRAFT, () => <>This document is currently a draft and has not been sent</>)
-                    .with(DocumentStatus.PENDING, () => {
-                      const pendingRecipients = envelope.recipients.filter(
-                        (recipient) => recipient.signingStatus === 'NOT_SIGNED',
-                      );
-
-                      return pendingRecipients.length === 1
-                        ? 'Waiting on 1 recipient'
-                        : `Waiting on ${pendingRecipients.length} recipients`;
-                    })
-                    .exhaustive()}
-                </Text>
-
-                <div className={classes.statusCardFooter}>
-                  <DocumentPageViewButton envelope={envelope} />
-                </div>
-              </section>
-
-              {/* Document information section. */}
-              <DocumentPageViewInformation envelope={envelope} userId={user.id} />
-
-              {/* Recipients section. */}
-              <DocumentPageViewRecipients envelope={envelope} documentRootPath={documentRootPath} />
-
-              {/* Recent activity section. */}
-              <DocumentPageViewRecentActivity envelopeId={envelope.id} userId={user.id} />
-            </Stack>
-          </div>
-        </div>
-      </div>
-    </EnvelopeScreenRefreshProvider>
+        <DocumentPageViewRecentActivity envelopeId={envelope.id} userId={userId} />
+      </EntityPage>
+    </div>
   );
 };
 

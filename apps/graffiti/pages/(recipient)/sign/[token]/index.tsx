@@ -1,10 +1,10 @@
-import signingCelebration from '@graffiti/assets/images/signing-celebration.png';
 import { DocumentStatus } from '@graffiti/db/enums';
 import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { SigningCard3D } from '@graffiti/ui/components/signing-card';
-import { cn } from '@graffiti/ui/lib/utils';
-import { ClockIcon } from '@phosphor-icons/react';
+import { Button } from '@graffiti/ui/primitives/button';
+import { StatusPage } from '@graffiti/ui/primitives/centered-page';
+import { Anchor, Text } from '@mantine/core';
+import { FileXIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 
 import { CscRecipientBlockedPage } from '~/components/general/document-signing/csc-recipient-blocked-page';
@@ -14,9 +14,9 @@ import { DocumentSigningAuthProvider } from '~/components/general/document-signi
 import { DocumentSigningPageViewV2 } from '~/components/general/document-signing/document-signing-page-view-v2';
 import { DocumentSigningSenderDisabledPage } from '~/components/general/document-signing/document-signing-sender-disabled-page';
 import { EnvelopeSigningProvider } from '~/components/general/document-signing/envelope-signing-provider';
+import { SigningDocumentName } from '~/components/general/document-signing/signing-document-name';
 import { RecipientBranding } from '~/components/general/recipient-branding';
 import { useCspNonce } from '~/utils/nonce';
-import classes from '~/components/general/document-signing/signing-status.module.css';
 
 import type { Props } from './index.server';
 
@@ -58,44 +58,35 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
     );
   }
 
-  const { envelope, recipientSignature, recipient } = data.envelopeForSigning;
+  const { envelope, recipient } = data.envelopeForSigning;
 
   if (envelope.deletedAt || envelope.status === DocumentStatus.REJECTED) {
     return (
-      <div className={classes.page}>
-        <SigningCard3D
-          name={recipient.name}
-          signature={recipientSignature || undefined}
-          signingCelebrationImage={signingCelebration}
-        />
-
-        <div className={classes.cancelled}>
-          <div className={classes.cancelledStatus}>
-            <ClockIcon size={24} weight="duotone" className={classes.cancelledIcon} />
-            <span>Document Cancelled</span>
-          </div>
-
-          <h2 className={cn(classes.title, classes.mt6)}>
-            <span className={classes.cancelledTitle}>"{envelope.title}"</span> is no longer available to sign
-          </h2>
-
-          <p className={classes.description}>This document has been cancelled by the owner.</p>
-
-          {user ? (
-            <Link href="/" className={cn(classes.link, classes.mt36)}>
-              Go Back Home
-            </Link>
-          ) : (
-            <p className={cn(classes.faintText, classes.mt36)}>
+      <StatusPage
+        icon={FileXIcon}
+        eyebrow={<SigningDocumentName title={envelope.title} />}
+        title="Document Cancelled"
+        actions={
+          user && (
+            <Button size="sm" asChild>
+              <Link href="/">Go Back Home</Link>
+            </Button>
+          )
+        }
+        footer={
+          !user && (
+            <Text size="xs" c="dimmed">
               Want to send slick signing links like this one?{' '}
-              <Link href="/" className={classes.link}>
+              <Anchor component={Link} href="/" inherit>
                 Check out Graffiti
-              </Link>
+              </Anchor>
               .
-            </p>
-          )}
-        </div>
-      </div>
+            </Text>
+          )
+        }
+      >
+        This document has been cancelled by the owner and is no longer available to sign.
+      </StatusPage>
     );
   }
 

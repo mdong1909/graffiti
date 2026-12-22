@@ -4,7 +4,8 @@ import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i1
 import { getRemainingFields } from '@graffiti/lib/utils/signing-items';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Separator } from '@graffiti/ui/primitives/separator';
+import { Section } from '@graffiti/ui/primitives/section';
+import { Stack } from '@mantine/core';
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
@@ -13,7 +14,6 @@ import {
   SidebarSimpleIcon,
 } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
@@ -36,6 +36,7 @@ import { EnvelopeSignerHeader } from '../envelope-signing/envelope-signer-header
 import { EnvelopeSignerRejectDialog } from '../envelope-signing/envelope-signing-reject-dialog';
 import { DocumentSigningMobileWidget } from './document-signing-mobile-widget';
 import { useRequiredEnvelopeSigningContext } from './envelope-signing-provider';
+import { SigningProgress } from './signing-progress';
 
 import classes from './document-signing-page-view.module.css';
 
@@ -95,105 +96,82 @@ export const DocumentSigningPageViewV2 = () => {
                 aria-label="Expand sidebar"
                 onClick={() => setIsSidebarCollapsed(false)}
               >
-                <SidebarSimpleIcon size={24} className={classes.icon} />
+                <SidebarSimpleIcon size={18} />
               </Button>
             </div>
           )}
 
           <div className={cn(classes.sidebarBody, isSidebarCollapsed && classes.sidebarBodyHidden)}>
-            <div className={classes.section}>
-              <h3 className={classes.heading}>
-                {match(recipient.role)
-                  .with(RecipientRole.VIEWER, () => <>View Document</>)
-                  .with(RecipientRole.SIGNER, () => <>Sign Document</>)
-                  .with(RecipientRole.APPROVER, () => <>Approve Document</>)
-                  .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
-                  .otherwise(() => null)}
-
-                <div className={classes.headingActions}>
-                  <span className={classes.remaining}>
-                    {recipientFieldsRemaining.length === 1
-                      ? '1 Field Remaining'
-                      : `${recipientFieldsRemaining.length} Fields Remaining`}
-                  </span>
-
-                  <Button
-                    variant="ghost"
-                    className={classes.iconButton}
-                    aria-label="Collapse sidebar"
-                    onClick={() => setIsSidebarCollapsed(true)}
-                  >
-                    <SidebarSimpleIcon size={24} className={classes.icon} />
-                  </Button>
-                </div>
-              </h3>
-
-              <div className={classes.progress}>
-                <motion.div
-                  layout="size"
-                  layoutId="document-flow-container-step"
-                  className={classes.progressBar}
-                  style={{
-                    width: `${requiredRecipientFields.length === 0 ? 100 : 100 - (100 / requiredRecipientFields.length) * (recipientFieldsRemaining.length ?? 0)}%`,
-                  }}
-                />
-              </div>
+            <Section
+              title={match(recipient.role)
+                .with(RecipientRole.VIEWER, () => <>View Document</>)
+                .with(RecipientRole.SIGNER, () => <>Sign Document</>)
+                .with(RecipientRole.APPROVER, () => <>Approve Document</>)
+                .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
+                .otherwise(() => null)}
+              action={
+                <Button
+                  variant="ghost"
+                  className={classes.iconButton}
+                  aria-label="Collapse sidebar"
+                  onClick={() => setIsSidebarCollapsed(true)}
+                >
+                  <SidebarSimpleIcon size={18} />
+                </Button>
+              }
+              className={classes.section}
+            >
+              <SigningProgress remaining={recipientFieldsRemaining.length} required={requiredRecipientFields.length} />
 
               <div className={cn('embed--DocumentWidgetContent', classes.widgetContent)}>
                 <EnvelopeSignerForm />
               </div>
-            </div>
+            </Section>
 
-            <Separator className={classes.separator} />
+            <Section title="Actions" className={cn('embed--Actions', classes.actions)}>
+              <Stack gap={2}>
+                <DocumentSigningAttachmentsPopover
+                  envelopeId={envelope.id}
+                  token={recipient.token}
+                  trigger={
+                    <Button variant="ghost" size="sm" className={classes.actionButton}>
+                      <PaperclipIcon size={16} />
+                      Attachments
+                    </Button>
+                  }
+                />
 
-            {/* Quick Actions. */}
-            <div className={cn('embed--Actions', classes.actions)}>
-              <h4 className={classes.actionsHeading}>Actions</h4>
+                <EnvelopeDownloadDialog
+                  envelopeId={envelope.id}
+                  envelopeStatus={envelope.status}
+                  envelopeItems={envelope.envelopeItems}
+                  token={recipient.token}
+                  trigger={
+                    <Button variant="ghost" size="sm" className={classes.actionButton}>
+                      <CloudArrowDownIcon size={16} />
+                      Download PDF
+                    </Button>
+                  }
+                />
 
-              <DocumentSigningAttachmentsPopover
-                envelopeId={envelope.id}
-                token={recipient.token}
-                trigger={
-                  <Button variant="ghost" size="sm" className={classes.actionButton}>
-                    <PaperclipIcon size={24} className={classes.actionIcon} />
-                    Attachments
-                  </Button>
-                }
-              />
-
-              <EnvelopeDownloadDialog
-                envelopeId={envelope.id}
-                envelopeStatus={envelope.status}
-                envelopeItems={envelope.envelopeItems}
-                token={recipient.token}
-                trigger={
-                  <Button variant="ghost" size="sm" className={classes.actionButton}>
-                    <CloudArrowDownIcon size={24} className={classes.actionIcon} />
-                    Download PDF
-                  </Button>
-                }
-              />
-
-              <EnvelopeSignerRejectDialog
-                trigger={
-                  <Button variant="ghost" size="sm" className={cn(classes.actionButton, classes.rejectButton)}>
-                    <ProhibitIcon size={24} className={classes.actionIcon} />
-                    Reject Document
-                  </Button>
-                }
-              />
-            </div>
+                <EnvelopeSignerRejectDialog
+                  trigger={
+                    <Button variant="ghost" size="sm" className={classes.actionButton} data-danger>
+                      <ProhibitIcon size={16} />
+                      Reject Document
+                    </Button>
+                  }
+                />
+              </Stack>
+            </Section>
 
             <div className={cn('embed--DocumentWidgetFooter', classes.sidebarFooter)}>
-              {/* Footer of left sidebar. */}
-              <div className={classes.section}>
-                <Button asChild variant="ghost" className={classes.actionButton}>
-                  <Link href="/">
-                    <ArrowLeftIcon size={24} className={classes.actionIcon} />
-                    Return
-                  </Link>
-                </Button>
-              </div>
+              <Button asChild variant="ghost" size="sm" className={classes.actionButton}>
+                <Link href="/">
+                  <ArrowLeftIcon size={16} />
+                  Return
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

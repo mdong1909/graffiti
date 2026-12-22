@@ -4,21 +4,25 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { formatSigningLink, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { cn } from '@graffiti/ui/lib/utils';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
+import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
 import { Badge } from '@graffiti/ui/primitives/badge';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
+import { ListRow, RowList } from '@graffiti/ui/primitives/row-list';
+import { Section } from '@graffiti/ui/primitives/section';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ActionIcon } from '@mantine/core';
 import {
   CheckIcon,
   ClockIcon,
   EnvelopeIcon,
   EnvelopeOpenIcon,
-  PenIcon,
+  PencilSimpleIcon,
   PlusIcon,
   SignatureIcon,
   UserIcon,
+  UsersIcon,
   WarningIcon,
 } from '@phosphor-icons/react';
 import { Link } from '@void/react';
@@ -29,7 +33,6 @@ import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 import { useSearchParams } from '../../../../src/client/use-search-params';
 
-import cardClasses from './document-page-view-card.module.css';
 import classes from './document-page-view-recipients.module.css';
 
 export type DocumentPageViewRecipientsProps = {
@@ -59,129 +62,46 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
   }, [searchParams, setSearchParams]);
 
   return (
-    <section className={cardClasses.card}>
-      <div className={cardClasses.header}>
-        <h1 className={cardClasses.title}>Recipients</h1>
-
-        {!isDocumentCompleted(envelope.status) && (
-          <Link
-            href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)}
+    <Section
+      title="Recipients"
+      action={
+        !isDocumentCompleted(envelope.status) && (
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label="Modify recipients"
             title="Modify recipients"
-            className={classes.editLink}
+            renderRoot={(props) => (
+              <Link href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)} {...props} />
+            )}
           >
-            {recipients.length === 0 ? <PlusIcon size={16} /> : <PenIcon size={12} weight="bold" />}
-          </Link>
-        )}
-      </div>
-
-      <ul className={cn(cardClasses.list, classes.list)}>
-        {recipients.length === 0 && <li className={classes.empty}>No recipients</li>}
-
-        {recipients.map((recipient, i) => (
-          <li key={recipient.id} className={cardClasses.row}>
-            <AvatarWithText
-              avatarFallback={recipient.email.slice(0, 1).toUpperCase()}
-              primaryText={<p className={classes.email}>{recipient.email}</p>}
-              secondaryText={<p className={classes.role}>{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>}
-            />
-
-            <div className={classes.status}>
-              {envelope.status !== DocumentStatus.DRAFT && recipient.signingStatus === SigningStatus.SIGNED && (
-                <Badge variant="default">
-                  {match(recipient.role)
-                    .with(RecipientRole.APPROVER, () => (
-                      <>
-                        <CheckIcon size={12} weight="bold" className={classes.badgeIcon} />
-                        Approved
-                      </>
-                    ))
-                    .with(RecipientRole.CC, () =>
-                      envelope.status === DocumentStatus.COMPLETED ? (
-                        <>
-                          <EnvelopeIcon size={12} weight="bold" className={classes.badgeIcon} />
-                          Sent
-                        </>
-                      ) : (
-                        <>
-                          <CheckIcon size={12} weight="bold" className={classes.badgeIcon} />
-                          Ready
-                        </>
-                      ),
-                    )
-
-                    .with(RecipientRole.SIGNER, () => (
-                      <>
-                        <SignatureIcon size={12} weight="bold" className={classes.badgeIcon} />
-                        Signed
-                      </>
-                    ))
-                    .with(RecipientRole.VIEWER, () => (
-                      <>
-                        <EnvelopeOpenIcon size={12} weight="bold" className={classes.badgeIcon} />
-                        Viewed
-                      </>
-                    ))
-                    .with(RecipientRole.ASSISTANT, () => (
-                      <>
-                        <UserIcon size={12} weight="bold" className={classes.badgeIcon} />
-                        Assisted
-                      </>
-                    ))
-                    .exhaustive()}
-                </Badge>
-              )}
-
-              {envelope.status !== DocumentStatus.DRAFT &&
-                recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-                isRecipientExpired(recipient) && (
-                  <Badge variant="destructive">
-                    <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
-                    Expired
-                  </Badge>
-                )}
-
-              {envelope.status !== DocumentStatus.DRAFT &&
-                recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-                !isRecipientExpired(recipient) &&
-                (recipient.expiresAt ? (
-                  <PopoverHover
-                    trigger={
-                      <Badge variant="secondary">
-                        <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
-                        Pending
-                      </Badge>
-                    }
-                  >
-                    <p className={classes.expires}>
-                      Expires {recipient.expiresAt ? formatDate(recipient.expiresAt, DateTime.DATETIME_MED) : 'N/A'}
-                    </p>
-                  </PopoverHover>
-                ) : (
-                  <Badge variant="secondary">
-                    <ClockIcon size={12} weight="bold" className={classes.badgeIcon} />
-                    Pending
-                  </Badge>
-                ))}
-
-              {envelope.status !== DocumentStatus.DRAFT && recipient.signingStatus === SigningStatus.REJECTED && (
-                <PopoverHover
-                  trigger={
-                    <Badge variant="destructive">
-                      <WarningIcon size={12} weight="bold" className={classes.badgeIcon} />
-                      Rejected
-                    </Badge>
-                  }
-                >
-                  <p className={classes.rejectionTitle}>Reason for rejection:</p>
-
-                  <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>
-                </PopoverHover>
-              )}
-
-              {envelope.status === DocumentStatus.PENDING &&
+            {recipients.length === 0 ? <PlusIcon size={16} /> : <PencilSimpleIcon size={16} />}
+          </ActionIcon>
+        )
+      }
+    >
+      {recipients.length === 0 ? (
+        <EmptyNote icon={UsersIcon} bordered>
+          No recipients
+        </EmptyNote>
+      ) : (
+        <RowList bordered>
+          {recipients.map((recipient, i) => (
+            <ListRow
+              key={recipient.id}
+              mark={
+                <Avatar size={28}>
+                  <AvatarFallback>{recipient.email.slice(0, 1).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              }
+              title={recipient.email}
+              summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
+              status={<RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />}
+              end={
+                envelope.status === DocumentStatus.PENDING &&
                 recipient.signingStatus === SigningStatus.NOT_SIGNED &&
                 recipient.role !== RecipientRole.CC &&
-                !isRecipientExpired(recipient) && (
+                !isRecipientExpired(recipient) ? (
                   <TooltipProvider>
                     <Tooltip open={shouldHighlightCopyButtons && i === 0}>
                       <TooltipTrigger asChild>
@@ -205,11 +125,83 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                       <TooltipContent sideOffset={2}>Copy Signing Links</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
-                )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+                ) : undefined
+              }
+            />
+          ))}
+        </RowList>
+      )}
+    </Section>
+  );
+};
+
+type RecipientStatusBadgeProps = {
+  envelopeStatus: TDocumentPageEnvelope['status'];
+  recipient: TDocumentPageEnvelope['recipients'][number];
+};
+
+const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadgeProps) => {
+  if (envelopeStatus === DocumentStatus.DRAFT) {
+    return null;
+  }
+
+  if (recipient.signingStatus === SigningStatus.SIGNED) {
+    const { icon: SignedIcon, label } = match(recipient.role)
+      .with(RecipientRole.APPROVER, () => ({ icon: CheckIcon, label: 'Approved' }))
+      .with(RecipientRole.CC, () =>
+        envelopeStatus === DocumentStatus.COMPLETED
+          ? { icon: EnvelopeIcon, label: 'Sent' }
+          : { icon: CheckIcon, label: 'Ready' },
+      )
+      .with(RecipientRole.SIGNER, () => ({ icon: SignatureIcon, label: 'Signed' }))
+      .with(RecipientRole.VIEWER, () => ({ icon: EnvelopeOpenIcon, label: 'Viewed' }))
+      .with(RecipientRole.ASSISTANT, () => ({ icon: UserIcon, label: 'Assisted' }))
+      .exhaustive();
+
+    return (
+      <Badge variant="default" leftSection={<SignedIcon size={12} weight="bold" />}>
+        {label}
+      </Badge>
+    );
+  }
+
+  if (recipient.signingStatus === SigningStatus.REJECTED) {
+    return (
+      <PopoverHover
+        trigger={
+          <Badge variant="destructive" leftSection={<WarningIcon size={12} weight="bold" />}>
+            Rejected
+          </Badge>
+        }
+      >
+        <p className={classes.rejectionTitle}>Reason for rejection:</p>
+
+        <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>
+      </PopoverHover>
+    );
+  }
+
+  if (isRecipientExpired(recipient)) {
+    return (
+      <Badge variant="destructive" leftSection={<ClockIcon size={12} weight="bold" />}>
+        Expired
+      </Badge>
+    );
+  }
+
+  const pending = (
+    <Badge variant="secondary" leftSection={<ClockIcon size={12} weight="bold" />}>
+      Pending
+    </Badge>
+  );
+
+  if (!recipient.expiresAt) {
+    return pending;
+  }
+
+  return (
+    <PopoverHover trigger={pending}>
+      <p className={classes.expires}>Expires {formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}</p>
+    </PopoverHover>
   );
 };

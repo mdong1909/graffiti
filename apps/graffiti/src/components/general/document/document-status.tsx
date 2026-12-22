@@ -1,5 +1,9 @@
+import type { DocumentStatus as DocumentStatusValue } from '@graffiti/db/enums';
 import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { cn } from '@graffiti/ui/lib/utils';
+import { Badge } from '@graffiti/ui/primitives/badge';
+import type { BadgeProps } from '@graffiti/ui/primitives/badge';
+import type { MarkColor } from '@graffiti/ui/primitives/mark';
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -75,4 +79,26 @@ export const DocumentStatus = ({ className, status, inheritColor, ...props }: Do
       {label}
     </span>
   );
+};
+
+/** A document's status as a badge, in its status's tone. */
+export const DocumentStatusBadge = ({ status }: { status: DocumentStatusValue }) => (
+  <Badge variant={STATUS_BADGE_VARIANTS[status]}>{FRIENDLY_STATUS_MAP[status].label}</Badge>
+);
+
+/** The tint of a document's mark, by its status. */
+export const DOCUMENT_STATUS_MARK_COLORS: Record<DocumentStatusValue, MarkColor> = {
+  DRAFT: 'gray',
+  PENDING: 'blue',
+  COMPLETED: 'positive',
+  REJECTED: 'red',
+  CANCELLED: 'gray',
+};
+
+const STATUS_BADGE_VARIANTS: Record<DocumentStatusValue, BadgeProps['variant']> = {
+  DRAFT: 'neutral',
+  PENDING: 'secondary',
+  COMPLETED: 'default',
+  REJECTED: 'destructive',
+  CANCELLED: 'neutral',
 };

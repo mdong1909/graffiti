@@ -1,0 +1,95 @@
+@layer ui {
+  /* A container, so the columns stack whenever the page itself is narrow, whatever the sidebar leaves it. */
+  .layout {
+    container: entity-page / inline-size;
+    width: 100%;
+  }
+
+  .columns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gravity-section-gap);
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  /* Flex, so a mark that's a button leaves no line's gap under it. */
+  .mark {
+    display: flex;
+    flex: none;
+  }
+
+  /* Centred on its mark, or level with the mark's top once it's taller. */
+  .name {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: center;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .title {
+    font-size: 20px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .handle {
+    overflow-wrap: anywhere;
+  }
+
+  .about {
+    overflow-wrap: anywhere;
+  }
+
+  /* The facts sit under a rule, the grid's own top border, so a page with none drops both. */
+  .facts {
+    padding-top: 16px;
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @container entity-page (min-width: 640px) {
+    .columns {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      column-gap: 56px;
+      /* A column as tall as the row couldn't stick. */
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: calc(var(--gravity-header-height, 0px) + var(--mantine-spacing-xl));
+    }
+  }
+}

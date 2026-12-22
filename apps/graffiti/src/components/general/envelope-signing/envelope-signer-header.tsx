@@ -18,6 +18,7 @@ import { BrandingLogo } from '~/components/general/branding-logo';
 
 import { BrandingLogoIcon } from '../branding-logo-icon';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import { formatFieldsRemaining } from '../document-signing/signing-progress';
 import { EnvelopeSignerCompleteDialog } from './envelope-signing-complete-dialog';
 import { EnvelopeSignerRejectDialog } from './envelope-signing-reject-dialog';
 import classes from './envelope-signer-header.module.css';
@@ -53,7 +54,7 @@ export const EnvelopeSignerHeader = () => {
         <div className={classes.titleGroup}>
           <h1 className={classes.title}>{envelope.title}</h1>
 
-          <Badge>
+          <Badge variant="neutral">
             {match(recipient.role)
               .with(RecipientRole.VIEWER, () => <>Viewer</>)
               .with(RecipientRole.SIGNER, () => <>Signer</>)
@@ -66,11 +67,7 @@ export const EnvelopeSignerHeader = () => {
 
       {/* Right side - Desktop content */}
       <div className={classes.desktopActions}>
-        <p className={classes.remaining}>
-          {recipientFieldsRemaining.length === 1
-            ? '1 Field Remaining'
-            : `${recipientFieldsRemaining.length} Fields Remaining`}
-        </p>
+        <p className={classes.remaining}>{formatFieldsRemaining(recipientFieldsRemaining.length)}</p>
 
         <EnvelopeSignerCompleteDialog />
       </div>
@@ -103,7 +100,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <CloudArrowDownIcon size={24} className={classes.menuIcon} />
+                <CloudArrowDownIcon size={14} className={classes.menuIcon} />
                 Download PDF
               </div>
             </DropdownMenuItem>
@@ -114,7 +111,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <ProhibitIcon size={24} className={classes.menuIcon} />
+                <ProhibitIcon size={14} className={classes.menuIcon} />
                 Reject
               </div>
             </DropdownMenuItem>

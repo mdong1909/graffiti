@@ -1,7 +1,10 @@
 @layer app {
   .root {
+    display: flex;
+    flex-direction: column;
     width: 100vw;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     background-color: var(--mantine-color-gray-0);
   }
 
@@ -11,8 +14,9 @@
 
   .main {
     display: flex;
+    flex: 1;
     width: 100vw;
-    height: calc(100vh - 4rem);
+    min-height: 0;
   }
 
   .sidebar {
@@ -32,35 +36,23 @@
   .expandRow {
     display: flex;
     justify-content: center;
-    padding-top: 1rem;
+    padding-top: 12px;
   }
 
   .iconButton {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 28px;
+    height: 28px;
     min-width: 0;
     padding: 0;
-  }
-
-  .icon {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .actionIcon {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin-right: 0.5rem;
   }
 
   .sidebarBody {
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 1rem 0;
-    overflow: hidden;
+    gap: var(--gravity-section-gap);
+    padding: 16px 0 12px;
+    overflow: hidden auto;
   }
 
   .sidebarBodyHidden {
@@ -69,90 +61,46 @@
   }
 
   .section {
-    padding: 0 1rem;
-  }
-
-  .heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin: 0;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
-  }
-
-  .headingActions {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-left: 0.5rem;
-  }
-
-  .remaining {
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-xs);
-    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
-    font-weight: 400;
-  }
-
-  .progress {
-    position: relative;
-    height: 4px;
-    margin: 1rem 0;
-    border-radius: var(--mantine-radius-md);
-    background-color: var(--mantine-color-default-hover);
-  }
-
-  .progressBar {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    background-color: var(--mantine-primary-color-filled);
+    padding: 0 16px;
   }
 
   .widgetContent {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: 12px;
+    margin-top: 8px;
   }
 
-  .separator {
-    margin: 1.5rem 0;
-  }
-
+  /* The quick actions sit flush with the section's heading, as gravity's quiet rows do. */
   .actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0 1rem;
+    padding: 0 8px;
   }
 
-  .actionsHeading {
-    margin: 0;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
+  .actions > :first-child {
+    padding: 0 8px;
   }
 
   .actionButton {
     justify-content: flex-start;
     width: 100%;
+    font-weight: 400;
   }
 
   .actionButton :global(.mantine-Button-inner) {
     justify-content: flex-start;
   }
 
-  .rejectButton:hover {
+  .actionButton :global(.mantine-Button-label) {
+    gap: 8px;
+  }
+
+  .actionButton[data-danger]:hover {
     color: var(--mantine-color-red-text);
   }
 
   .sidebarFooter {
     margin-top: auto;
+    padding: 0 8px;
   }
 
   .documentContainer {

@@ -1,17 +1,25 @@
 @layer app {
+  /* A column, so a centered page fills the space under the header. */
   .root {
+    display: flex;
+    flex-direction: column;
     min-height: 100vh;
+    min-height: 100svh;
   }
 
   .main {
-    margin: 2rem 0;
-    padding: 0 1rem;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .main[data-padded] {
+    padding: 2rem 1rem;
   }
 
   @media (min-width: 768px) {
-    .main {
-      margin: 3rem 0;
-      padding: 0 2rem;
+    .main[data-padded] {
+      padding: 3rem 2rem;
     }
   }
 }

@@ -1,10 +1,24 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
+import { Button } from '@graffiti/ui/primitives/button';
 import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { EventLine } from '@graffiti/ui/primitives/event-line';
+import { Mark } from '@graffiti/ui/primitives/mark';
+import type { MarkColor } from '@graffiti/ui/primitives/mark';
+import { Notice } from '@graffiti/ui/primitives/notice';
+import { Section } from '@graffiti/ui/primitives/section';
 import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
-import { Box } from '@mantine/core';
-import { CheckIcon, ChecksIcon, ClockCounterClockwiseIcon, EnvelopeOpenIcon, WarningIcon } from '@phosphor-icons/react';
+import { Anchor, Box } from '@mantine/core';
+import {
+  CheckIcon,
+  ChecksIcon,
+  ClockCounterClockwiseIcon,
+  DotOutlineIcon,
+  EnvelopeOpenIcon,
+  WarningIcon,
+} from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
@@ -21,7 +35,6 @@ import {
 } from '~/client/envelope/views';
 import { useCurrentTeam } from '~/providers/team';
 
-import cardClasses from './document-page-view-card.module.css';
 import classes from './document-page-view-recent-activity.module.css';
 
 export type DocumentPageViewRecentActivityProps = {
@@ -105,44 +118,34 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
   const hasNoActivity = pages.length === 1 && firstPage?.count === 0;
 
   return (
-    <section className={cardClasses.card}>
-      <div className={cardClasses.header} data-bordered>
-        <h1 className={cardClasses.title}>Recent activity</h1>
-
-        {/* Can add dropdown menu here for additional options. */}
-      </div>
-
+    <Section title="Recent activity">
       {isLoading && (
-        <Box p="md" aria-busy>
-          <SkeletonRows count={3} avatar={24} lines={['80%']} />
+        <Box aria-busy>
+          <SkeletonRows count={3} avatar={20} lines={['80%']} />
         </Box>
       )}
 
       {isLoadingError && (
-        <div className={classes.state}>
-          <p className={classes.errorText}>Unable to load document history</p>
-          <button type="button" onClick={async () => refetch()} className={classes.retry}>
-            Click here to retry
-          </button>
-        </div>
+        <Notice
+          tone="danger"
+          action={
+            <Button variant="outline" size="sm" type="button" onClick={async () => refetch()}>
+              Try again
+            </Button>
+          }
+        >
+          Unable to load document history
+        </Notice>
       )}
 
       <AnimateGenericFadeInOut>
         {data && (
           <ul role="list" className={classes.timeline}>
             {hasNextPage && (
-              <li className={classes.entry}>
-                <div className={classes.line}>
-                  <div className={classes.lineRule} />
-                </div>
-
-                <div className={classes.marker}>
-                  <div className={classes.dot} />
-                </div>
-
-                <button type="button" onClick={async () => fetchNextPage()} className={classes.loadMore}>
+              <li>
+                <Anchor component="button" type="button" size="xs" c="dimmed" onClick={async () => fetchNextPage()}>
                   {isFetchingNextPage ? 'Loading...' : 'Load older activity'}
-                </button>
+                </Anchor>
               </li>
             )}
 
@@ -155,31 +158,18 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
             )}
 
             {pages.map((page, pageIndex) => (
-              <RecentActivityPage
-                key={pageIndex}
-                page={page}
-                isLastPage={pageIndex === pages.length - 1}
-                userId={userId}
-              />
+              <RecentActivityPage key={pageIndex} page={page} userId={userId} />
             ))}
           </ul>
         )}
       </AnimateGenericFadeInOut>
-    </section>
+    </Section>
   );
 };
 
 type AuditLogsPageRef = ViewRef<'DocumentAuditLogsPage'>;
 
-const RecentActivityPage = ({
-  page,
-  isLastPage,
-  userId,
-}: {
-  page: AuditLogsPageRef;
-  isLastPage: boolean;
-  userId: number;
-}) => {
+const RecentActivityPage = ({ page, userId }: { page: AuditLogsPageRef; userId: number }) => {
   const auditLogsPage = useView(DocumentAuditLogsPageView, page);
   const [items = []] = useListView(DocumentAuditLogListView, auditLogsPage?.logs);
   const logs = useViews(
@@ -191,49 +181,34 @@ const RecentActivityPage = ({
 
   return (
     <>
-      {documentAuditLogs.map((auditLog, auditLogIndex) => (
-        <li key={auditLog.id} className={classes.entry}>
-          <div
-            className={classes.line}
-            data-last={(isLastPage && auditLogIndex === documentAuditLogs.length - 1) || undefined}
-          >
-            <div className={classes.lineRule} />
-          </div>
+      {documentAuditLogs.map((auditLog) => {
+        const { description } = formatDocumentAuditLogAction(auditLog, userId);
+        const { color, icon } = activityMark(auditLog.type);
 
-          <div className={classes.marker} data-faded>
-            {match(auditLog.type)
-              .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => (
-                <div className={classes.iconRing}>
-                  <ChecksIcon size={12} weight="bold" aria-hidden="true" />
-                </div>
-              ))
-              .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => (
-                <div className={classes.iconRing}>
-                  <CheckIcon size={12} weight="bold" aria-hidden="true" />
-                </div>
-              ))
-              .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => (
-                <div className={classes.iconRing}>
-                  <WarningIcon size={12} weight="bold" aria-hidden="true" />
-                </div>
-              ))
-              .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => (
-                <div className={classes.iconRing}>
-                  <EnvelopeOpenIcon size={12} weight="bold" aria-hidden="true" />
-                </div>
-              ))
-              .otherwise(() => (
-                <div className={classes.dot} />
-              ))}
-          </div>
-
-          <p className={classes.description} title={formatDocumentAuditLogAction(auditLog, userId).description}>
-            {formatDocumentAuditLogAction(auditLog, userId).description}
-          </p>
-
-          <time className={classes.time}>{DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: 'short' })}</time>
-        </li>
-      ))}
+        return (
+          <li key={auditLog.id}>
+            <EventLine
+              mark={<Mark size="xs" color={color} icon={icon} />}
+              title={description}
+              time={
+                <time dateTime={auditLog.createdAt.toISOString()}>
+                  {DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: 'short' })}
+                </time>
+              }
+            >
+              {description}
+            </EventLine>
+          </li>
+        );
+      })}
     </>
   );
 };
+
+const activityMark = (type: string): { color: MarkColor; icon: Icon } =>
+  match(type)
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => ({ color: 'positive' as const, icon: ChecksIcon }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => ({ color: 'positive' as const, icon: CheckIcon }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => ({ color: 'red' as const, icon: WarningIcon }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => ({ color: 'blue' as const, icon: EnvelopeOpenIcon }))
+    .otherwise(() => ({ color: 'gray' as const, icon: DotOutlineIcon }));

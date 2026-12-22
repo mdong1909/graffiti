@@ -1,5 +1,4 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { cn } from '@graffiti/ui/lib/utils';
 import { useHead, useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
@@ -36,7 +35,9 @@ export default function RecipientLayout({ children }: { children: ReactNode }) {
     <div className={classes.root}>
       {!hideHeader && sessionData?.user && <AuthenticatedHeader />}
 
-      <main className={cn(!hideHeader && classes.main)}>{children}</main>
+      <main className={classes.main} data-padded={!hideHeader || undefined}>
+        {children}
+      </main>
     </div>
   );
 }

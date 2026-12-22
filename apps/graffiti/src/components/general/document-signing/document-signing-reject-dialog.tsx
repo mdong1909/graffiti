@@ -8,11 +8,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Stack } from '@mantine/core';
+import { ProhibitIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -96,12 +97,12 @@ export function DocumentSigningRejectDialog({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{trigger ?? <Button variant="outline">Reject Document</Button>}</DialogTrigger>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Reject Document</DialogTitle>
+      <DialogContent position="center">
+        <DialogHeader icon={ProhibitIcon}>
+          <DialogTitle>Reject this document?</DialogTitle>
 
           <DialogDescription>
-            Are you sure you want to reject this document? This action cannot be undone.
+            The document owner will be told, along with any reason you give. This can't be undone.
           </DialogDescription>
         </DialogHeader>
 
@@ -112,11 +113,13 @@ export function DocumentSigningRejectDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
+                  <FormLabel>Reason</FormLabel>
+
                   <FormControl>
                     <Textarea
                       {...field}
                       rows={4}
-                      placeholder="Please provide a reason for rejecting this document"
+                      placeholder="Why are you rejecting this document?"
                       disabled={form.formState.isSubmitting}
                     />
                   </FormControl>
@@ -128,7 +131,7 @@ export function DocumentSigningRejectDialog({
             <DialogFooter>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => setIsOpen(false)}
                 disabled={form.formState.isSubmitting}
               >
@@ -141,7 +144,7 @@ export function DocumentSigningRejectDialog({
                 loading={form.formState.isSubmitting}
                 disabled={!form.formState.isValid}
               >
-                Reject Document
+                Reject
               </Button>
             </DialogFooter>
           </Stack>
