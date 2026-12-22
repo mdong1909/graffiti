@@ -70,6 +70,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@graffiti/testing": "workspace:*",
     "@napi-rs/canvas": "^0.1.83",
     "@types/content-disposition": "^0.5.9",

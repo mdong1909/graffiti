@@ -81,6 +81,8 @@ const VOID_ADAPTERS = [
   "apps/graffiti/src/server/site-settings-cache.ts",
   "apps/graffiti/src/tools/esignature/ai/stream-detection.server.ts",
   "apps/graffiti/src/tools/esignature/signing/sign-token-route.server.ts",
+  // Signs a unit test in, where Void's auth middleware does it in the Worker.
+  "apps/graffiti/src/server/fate/call-fate-as.ts",
 ];
 
 // A tool keeps its browser and Worker code in one folder, so the file name says which is which.

@@ -94,7 +94,8 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## Tests
 
 - Unit tests sit beside the code (`src/server/sections.test.ts`) and run with `vp test run` here.
-- Anything that needs the database, the Worker or a browser is a Playwright spec in `packages/testing/e2e`.
+- Code that queries the database is a unit test too, on in-process Postgres: `createTestDb()` in `db/testing/test-db.ts`.
+- Anything that needs the Worker, a browser or several database connections at once is a Playwright spec in `packages/testing/e2e`.
 
 ## Read before working on
 
