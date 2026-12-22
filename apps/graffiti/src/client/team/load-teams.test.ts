@@ -12,7 +12,7 @@ describe("parseTeamsSession", () => {
           url: "sales",
           avatarImageId: null,
           ownerUserId: 1,
-          currentTeamRole: "MEMBER",
+          currentTeamRole: "COUNCIL",
           createdAt: "2026-01-02T03:04:05.000Z",
           updatedAt: "2026-02-03T04:05:06.000Z",
           teamEmail: null,

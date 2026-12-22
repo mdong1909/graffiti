@@ -54,7 +54,7 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
     const invite = await seedInvite({
       email: email.toUpperCase(),
       teamId: team.id,
-      role: TeamMemberRole.MANAGER,
+      role: TeamMemberRole.AGENT,
     });
 
     const api = await newAnonymousApi();
@@ -72,7 +72,7 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
       teamMembers: [
         {
           teamId: team.id,
-          role: TeamMemberRole.MANAGER,
+          role: TeamMemberRole.AGENT,
           endedAt: null,
         },
       ],
@@ -300,7 +300,7 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     const invite = await seedInvite({
       email: `${email[0].toUpperCase()}${email.slice(1)}`,
       teamId: team.id,
-      role: TeamMemberRole.MANAGER,
+      role: TeamMemberRole.AGENT,
     });
 
     const api = await newAnonymousApi();
@@ -314,7 +314,7 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
       teamMembers: [
         {
           teamId: team.id,
-          role: TeamMemberRole.MANAGER,
+          role: TeamMemberRole.AGENT,
         },
       ],
     });

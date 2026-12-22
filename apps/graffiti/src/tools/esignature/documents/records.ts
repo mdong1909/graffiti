@@ -1,7 +1,6 @@
 import type {
   DocumentSource,
   DocumentStatus,
-  DocumentVisibility,
   EnvelopeType,
   ReadStatus,
   RecipientRole,
@@ -93,7 +92,6 @@ export type DocumentRowData = {
   teamUrl: string;
   title: string;
   status: DocumentStatus;
-  visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
@@ -115,7 +113,6 @@ export type TDocumentRow = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
@@ -141,7 +138,6 @@ export const toDocumentRow = (row: DocumentRowData): TDocumentRow => ({
   teamId: row.teamId,
   title: row.title,
   status: row.status,
-  visibility: row.visibility,
   source: row.source,
   externalId: row.externalId,
   folderId: row.folderId,

@@ -33,7 +33,6 @@ const row = (overrides: Partial<DocumentRowData> = {}): DocumentRowData => ({
   teamUrl: "acme",
   title: "Contract",
   status: "PENDING",
-  visibility: "EVERYONE",
   source: "DOCUMENT",
   externalId: null,
   folderId: null,

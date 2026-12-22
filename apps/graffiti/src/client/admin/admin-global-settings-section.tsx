@@ -1,4 +1,3 @@
-import { DOCUMENT_VISIBILITY } from "@graffiti/shared/constants/document-visibility.ts";
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { ZDocumentEmailSettingsSchema } from "@graffiti/shared/types/document-email.ts";
 import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
@@ -28,8 +27,6 @@ const booleanLabel = (value: boolean) => (value ? "Enabled" : "Disabled");
 
 const textValue = (value: string | null) => (value && value.trim() !== "" ? value : notSet);
 
-const visibilityValue = (value: string) => DOCUMENT_VISIBILITY[value]?.value ?? notSet;
-
 export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSectionProps) => {
   const parsedEmailSettings = ZDocumentEmailSettingsSchema.safeParse(
     settings.emailDocumentSettings,
@@ -39,10 +36,6 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
     <FactGrid
       groups={[
         [
-          {
-            label: "Document visibility",
-            value: visibilityValue(settings.documentVisibility),
-          },
           {
             label: "Document timezone",
             value: textValue(settings.documentTimezone),

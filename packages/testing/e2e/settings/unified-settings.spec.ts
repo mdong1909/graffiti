@@ -110,7 +110,7 @@ test.describe("Unified Settings", () => {
   test("account settings keep the team the user was working in", async ({ page }) => {
     const { team: otherTeam } = await seedTeam();
 
-    const user = await seedTeamMember({ teamId: otherTeam.id, role: TeamMemberRole.MANAGER });
+    const user = await seedTeamMember({ teamId: otherTeam.id, role: TeamMemberRole.ADMIN });
     const ownedTeam = await seedTeamForOwner({ ownerUserId: user.id });
 
     await db
@@ -220,7 +220,7 @@ test.describe("Unified Settings", () => {
   test("team member without manage permission is rejected from team settings", async ({ page }) => {
     const { team } = await seedTeam();
 
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
     await apiSignin({ page, email: member.email, redirectPath: null });
     await page.goto(`/t/${team.url}/settings/general`);

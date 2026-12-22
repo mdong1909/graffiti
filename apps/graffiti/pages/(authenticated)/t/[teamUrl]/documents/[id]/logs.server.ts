@@ -40,6 +40,7 @@ export const loader = defineHandler(async (c) => {
     type: EnvelopeType.DOCUMENT,
     userId: user.id,
     teamId: team.id,
+    permission: "esignature.view",
   }).catch(() => null);
 
   if (!envelope) {

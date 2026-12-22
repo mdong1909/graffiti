@@ -1,4 +1,3 @@
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
@@ -10,7 +9,7 @@ import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import pMap from "p-map";
 import { z } from "zod";
 
@@ -370,6 +369,7 @@ export const envelopeMutations = {
         userId: viewer.id,
         teamId,
         type: envelopeType,
+        permission: "esignature.send",
       });
 
       if (folderId) {
@@ -379,7 +379,6 @@ export const envelopeMutations = {
             eq(folders.id, folderId),
             eq(folders.teamId, team.id),
             eq(folders.type, envelopeType),
-            inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
           ),
         });
 
@@ -590,6 +589,7 @@ const runOnDocuments = async ({
     userId: viewer.id,
     teamId,
     type: EnvelopeType.DOCUMENT,
+    permission: "esignature.send",
   });
 
   const reachable = await db.query.envelopes.findMany({

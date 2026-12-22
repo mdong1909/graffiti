@@ -1,10 +1,9 @@
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
-import { ADMIN_ROLE, isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { EntityPage } from "@graffiti/ui/primitives/entity-page";
-import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -16,13 +15,6 @@ import {
 import { Input } from "@graffiti/ui/primitives/input";
 import { Mark } from "@graffiti/ui/primitives/mark";
 import { Section } from "@graffiti/ui/primitives/section";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Group, Stack } from "@mantine/core";
@@ -58,8 +50,6 @@ import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
 import type { Props } from "./[id].server";
 
 import classes from "~/client/admin/admin-pages.module.css";
-
-const USER_ROLE = "user";
 
 const ZUserFormSchema = ZUpdateUserRequestSchema.omit({ id: true });
 
@@ -110,20 +100,16 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
     resolver: zodResolver(ZUserFormSchema),
     values: {
       name: user?.name ?? "",
-      email: user?.email ?? "",
-      role: isAdmin(user) ? ADMIN_ROLE : USER_ROLE,
     },
   });
 
-  const onSubmit = async ({ name, email, role }: TUserFormSchema) => {
+  const onSubmit = async ({ name }: TUserFormSchema) => {
     try {
       await unwrapMutation(
         fate.mutations.adminUser.update({
           input: {
             id: user.id,
             name,
-            email,
-            role,
           },
           view: AdminUserView,
         }),
@@ -137,17 +123,15 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
     }
   };
 
-  const isUserAdmin = isAdmin(user);
-
   return (
     <EntityPage
       mark={<Mark size="lg" color={user.banned ? "gray" : "blue"} icon={UserIcon} />}
       title={user.name || user.email}
       handle={user.name ? user.email : undefined}
       badge={
-        (isUserAdmin || user.banned) && (
+        (user.role || user.banned) && (
           <>
-            {isUserAdmin && <Badge variant="secondary">Admin</Badge>}
+            {user.role && <Badge variant="secondary">{TEAM_MEMBER_ROLE_MAP[user.role]}</Badge>}
             {user.banned && <Badge variant="destructive">Disabled</Badge>}
           </>
         )
@@ -162,7 +146,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
           {
             label: "Role",
             icon: ShieldIcon,
-            value: isUserAdmin ? "Admin" : "User",
+            value: user.role ? TEAM_MEMBER_ROLE_MAP[user.role] : "None",
           },
         ],
         [
@@ -202,51 +186,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </Stack>
-            </Section>
-
-            <Section title="Access" card>
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field, fieldState }) => (
-                  <FormRow
-                    label="Role"
-                    description="Admins can open this panel and manage every user, team and document."
-                    error={fieldState.error?.message}
-                  >
-                    {({ labelId, descriptionId }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger
-                          aria-labelledby={labelId}
-                          aria-describedby={descriptionId}
-                          aria-invalid={!!fieldState.error}
-                          className={classes.roleSelect}
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={USER_ROLE}>User</SelectItem>
-                          <SelectItem value={ADMIN_ROLE}>Admin</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </FormRow>
-                )}
-              />
             </Section>
 
             <Group gap="sm" wrap="nowrap">

@@ -9,24 +9,15 @@ Invite and remove team members, change their roles, and transfer team ownership.
 
 ## Team Roles
 
-Every team member has one of three roles. The person who created the team is also its **owner**.
+Every team member has one of three roles. One of the admins is also the team's **owner**.
 
-| Role        | Manage Settings | Manage Members | Billing | Delete Team |
-| ----------- | --------------- | -------------- | ------- | ----------- |
-| **Owner**   | Yes             | Yes            | Yes     | Yes         |
-| **Admin**   | Yes             | Yes            | Yes     | Yes         |
-| **Manager** | Yes             | Yes            | No      | No          |
-| **Member**  | No              | No             | No      | No          |
+| Role               | See documents | Create and send documents | Manage settings | Manage members |
+| ------------------ | ------------- | ------------------------- | --------------- | -------------- |
+| **Admin**          | Yes           | Yes                       | Yes             | Yes            |
+| **Agent**          | Yes           | Yes                       | No              | No             |
+| **Council member** | Yes           | No                        | No              | No             |
 
-Members can access team documents and templates shared with everyone in the team. See [Document Visibility](#document-visibility).
-
-### Role hierarchy
-
-Higher roles can manage users at or below their level:
-
-- Admins can invite, update, or remove **Admins**, **Managers**, and **Members**
-- Managers can invite, update, or remove **Managers** and **Members**
-- Members cannot manage other team members
+Everyone in the team sees every document, drafts included. A council member signs a document from their own signing link when someone asks them to.
 
 ## Inviting Members
 
@@ -63,8 +54,8 @@ You can invite multiple members at once by uploading a CSV file. The CSV should 
 | Email address       | Role    |
 | ------------------- | ------- |
 | admin@example.com   | Admin   |
-| manager@example.com | Manager |
-| member@example.com  | Member  |
+| agent@example.com   | Agent   |
+| council@example.com | Council |
 
 ## Accepting Invitations
 
@@ -118,9 +109,8 @@ Choose the new role and click **Update**.
 
 </div>
 
-::: warning
-You can only change roles for members at or below your own role level. For example, managers
-cannot change an admin's role.
+::: info
+Only admins can change roles, and the owner's role cannot be changed.
 :::
 
 ## Removing Members
@@ -189,12 +179,12 @@ Select **Owner** from the role dropdown and click **Update**.
 
 After the transfer:
 
-- The new owner is promoted to Admin if they previously held a lower role (Manager or Member).
+- The new owner is promoted to Admin if they previously held another role.
 - The previous owner keeps their Admin role and remains a member of the team.
 - Only one user can be the owner at a time.
 
 ::: warning
-The current owner cannot be demoted below Admin. Transfer ownership to another member first.
+The current owner's role cannot be changed. Transfer ownership to another member first.
 :::
 
 ## Member Limits
@@ -208,18 +198,6 @@ Member limits depend on the team's plan. The Teams plan includes 5 members, with
 | **Enterprise** | Custom           | Per agreement      |
 
 When you invite new members on a seat-based plan, the team's billing adjusts automatically. Check the team's [billing](/docs/users/teams/billing) settings to see your current member count and limits.
-
-## Document Visibility
-
-Team documents have visibility settings that control which roles can access them:
-
-| Visibility            | Who can see         |
-| --------------------- | ------------------- |
-| **Admin only**        | Only team admins    |
-| **Manager and above** | Admins and managers |
-| **Everyone**          | All team members    |
-
-Admins can set default visibility for new documents in the team's [document preferences](/docs/users/teams/preferences/document).
 
 ---
 

@@ -1,14 +1,9 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import {
-  DocumentStatus,
-  DocumentVisibility,
-  EnvelopeType,
-  TeamMemberRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
-import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
 import {
@@ -59,10 +54,9 @@ export const searchDocumentsWithKeyword = async ({
     });
   }
 
-  const teamRoleByTeamId = new Map(
-    memberships.map((membership) => [membership.teamId, membership.role]),
-  );
-  const teamIds = [...teamRoleByTeamId.keys()];
+  const teamIds = memberships
+    .filter((membership) => hasPermission(membership.role, "esignature.view"))
+    .map((membership) => membership.teamId);
 
   // The term is matched literally, so the LIKE wildcards are escaped.
   const likeTerm = `%${query.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
@@ -74,8 +68,6 @@ export const searchDocumentsWithKeyword = async ({
   );
 
   const filters: Array<SQL | undefined> = [
-    // Documents owned by the user matching title, externalId, or recipient email.
-    and(eq(envelopesTable.userId, userId), isNull(envelopesTable.deletedAt), matchesQuery),
     // Documents where the user is a recipient (completed or pending).
     and(
       inArray(envelopesTable.status, [DocumentStatus.COMPLETED, DocumentStatus.PENDING]),
@@ -99,7 +91,6 @@ export const searchDocumentsWithKeyword = async ({
       userId: true,
       teamId: true,
       title: true,
-      visibility: true,
       status: true,
     },
     with: {
@@ -116,32 +107,10 @@ export const searchDocumentsWithKeyword = async ({
       },
     },
     orderBy: desc(envelopesTable.createdAt),
-    // Over-fetch to compensate for post-query visibility filtering on team documents.
-    limit: limit * 3,
+    limit,
   });
 
-  const canViewInTeam = (envelope: (typeof envelopes)[number]) => {
-    if (envelope.userId === user.id) {
-      return true;
-    }
-
-    const teamMemberRole = teamRoleByTeamId.get(envelope.teamId);
-
-    if (!teamMemberRole) {
-      return false;
-    }
-
-    return match([envelope.visibility, teamMemberRole])
-      .with([DocumentVisibility.EVERYONE, TeamMemberRole.ADMIN], () => true)
-      .with([DocumentVisibility.EVERYONE, TeamMemberRole.MANAGER], () => true)
-      .with([DocumentVisibility.EVERYONE, TeamMemberRole.MEMBER], () => true)
-      .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.ADMIN], () => true)
-      .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.MANAGER], () => true)
-      .with([DocumentVisibility.ADMIN, TeamMemberRole.ADMIN], () => true)
-      .otherwise(() => false);
-  };
-
-  // A recipient outside the team, or one whose role cannot see the document, reaches it through their own
+  // A recipient outside the team reaches it through their own
   // signing link instead of the team's documents page.
   const getSigningToken = (envelope: (typeof envelopes)[number]) => {
     if (
@@ -156,7 +125,7 @@ export const searchDocumentsWithKeyword = async ({
 
   const results = envelopes
     .flatMap((envelope) => {
-      if (canViewInTeam(envelope)) {
+      if (teamIds.includes(envelope.teamId)) {
         return [
           {
             envelope,
@@ -178,7 +147,6 @@ export const searchDocumentsWithKeyword = async ({
         },
       ];
     })
-    .slice(0, limit)
     .map(({ envelope, path }) => ({
       title: envelope.title,
       path,

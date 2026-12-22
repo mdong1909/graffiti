@@ -206,25 +206,24 @@ The legacy reference remains here to support migrations.
 
 A template object contains the following properties:
 
-| Property            | Type           | Description                                            |
-| ------------------- | -------------- | ------------------------------------------------------ |
-| `id`                | number         | Unique template identifier                             |
-| `envelopeId`        | string         | Associated envelope ID                                 |
-| `type`              | string         | Template type: `PRIVATE` or `PUBLIC`                   |
-| `visibility`        | string         | Who can view: `EVERYONE`, `ADMIN`, `MANAGER_AND_ABOVE` |
-| `title`             | string         | Template title                                         |
-| `externalId`        | string \| null | Your custom identifier                                 |
-| `publicTitle`       | string \| null | Public-facing title (for public templates)             |
-| `publicDescription` | string \| null | Public-facing description (for public templates)       |
-| `userId`            | number         | Owner's user ID                                        |
-| `teamId`            | number \| null | Team ID if team-owned                                  |
-| `folderId`          | string \| null | Folder containing the template                         |
-| `createdAt`         | string         | ISO 8601 timestamp                                     |
-| `updatedAt`         | string         | ISO 8601 timestamp                                     |
-| `recipients`        | array          | Predefined recipients with roles and fields            |
-| `fields`            | array          | Signature and form fields on the template              |
-| `templateMeta`      | object         | Email settings, signing options, redirect URL          |
-| `directLink`        | object \| null | Direct link configuration if enabled                   |
+| Property            | Type           | Description                                      |
+| ------------------- | -------------- | ------------------------------------------------ |
+| `id`                | number         | Unique template identifier                       |
+| `envelopeId`        | string         | Associated envelope ID                           |
+| `type`              | string         | Template type: `PRIVATE` or `PUBLIC`             |
+| `title`             | string         | Template title                                   |
+| `externalId`        | string \| null | Your custom identifier                           |
+| `publicTitle`       | string \| null | Public-facing title (for public templates)       |
+| `publicDescription` | string \| null | Public-facing description (for public templates) |
+| `userId`            | number         | Owner's user ID                                  |
+| `teamId`            | number \| null | Team ID if team-owned                            |
+| `folderId`          | string \| null | Folder containing the template                   |
+| `createdAt`         | string         | ISO 8601 timestamp                               |
+| `updatedAt`         | string         | ISO 8601 timestamp                               |
+| `recipients`        | array          | Predefined recipients with roles and fields      |
+| `fields`            | array          | Signature and form fields on the template        |
+| `templateMeta`      | object         | Email settings, signing options, redirect URL    |
+| `directLink`        | object \| null | Direct link configuration if enabled             |
 
 ### Example Template Object
 
@@ -233,7 +232,6 @@ A template object contains the following properties:
   "id": 123,
   "envelopeId": "envelope_abc123xyz",
   "type": "PRIVATE",
-  "visibility": "EVERYONE",
   "title": "Employment Contract",
   "externalId": "template-emp-001",
   "publicTitle": null,
@@ -808,8 +806,7 @@ curl -X POST "https://app.documenso.com/api/v2/template/update" \
   -d '{
     "templateId": 123,
     "data": {
-      "title": "Updated Employment Contract",
-      "visibility": "ADMIN"
+      "title": "Updated Employment Contract"
     },
     "meta": {
       "subject": "Updated: Your Employment Contract",
@@ -829,7 +826,6 @@ const response = await fetch(`${BASE_URL}/template/update`, {
     templateId: 123,
     data: {
       title: "Updated Employment Contract",
-      visibility: "ADMIN",
     },
     meta: {
       subject: "Updated: Your Employment Contract",

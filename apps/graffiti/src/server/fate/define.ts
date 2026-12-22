@@ -12,6 +12,7 @@ import type { z } from "zod";
 import { requireViewer } from "./context";
 import type { FateContext } from "./context";
 import { withAppErrors } from "./errors";
+import { enforcePolicy, MUTATION_POLICY, TYPE_POLICY } from "./policy";
 
 type DataViewOf<Item extends FateRecord> = SourceDefinition<Item>["view"];
 
@@ -68,7 +69,8 @@ export const fateType = <Item extends FateRecord>({
 });
 
 /**
- * The sources, registry, roots and root queries `createFateServer` takes, from every area's fate types.
+ * The sources, registry, roots and root queries `createFateServer` takes, from every area's fate types. Each type is
+ * read only by whom `TYPE_POLICY` allows; fate gives every type a by-id root, so the check sits on both ways in.
  */
 export const fateTypeServer = (types: ReadonlyArray<FateType>) => {
   const registry: SourceRegistry<FateContext> = new Map();
@@ -86,7 +88,13 @@ export const fateTypeServer = (types: ReadonlyArray<FateType>) => {
 
     sourceForType.set(type.name, type.source);
     registry.set(type.source, {
-      byIds: type.byIds,
+      byIds: async (options) => {
+        await withAppErrors(async () => {
+          await enforcePolicy(options.ctx, TYPE_POLICY[type.name]);
+        });
+
+        return await type.byIds(options);
+      },
     });
 
     if (!type.root) {
@@ -102,7 +110,11 @@ export const fateTypeServer = (types: ReadonlyArray<FateType>) => {
     roots[type.root.name] = type.source.view;
     queries[type.root.name] = {
       resolve: async ({ ctx, input, select }) => {
-        const recordId = await withAppErrors(async () => await id(ctx, input.args));
+        const recordId = await withAppErrors(async () => {
+          await enforcePolicy(ctx, TYPE_POLICY[type.name]);
+
+          return await id(ctx, input.args);
+        });
 
         if (recordId === null) {
           return null;
@@ -208,6 +220,34 @@ export const viewerMutation = <const Type extends string, Schema extends z.ZodTy
         }),
     ),
 });
+
+/**
+ * Every area's mutations, each run only by whom `MUTATION_POLICY` allows.
+ */
+export const withMutationPolicy = <Mutations extends Record<string, AnyMutation>>(
+  mutations: Mutations,
+): Mutations =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `fromEntries` loses the names; each mutation keeps its type.
+  Object.fromEntries(
+    Object.entries(mutations).map(([name, mutation]) => [
+      name,
+      {
+        ...mutation,
+        resolve: async (options: { ctx: FateContext }) => {
+          await withAppErrors(async () => {
+            await enforcePolicy(options.ctx, MUTATION_POLICY[name]);
+          });
+
+          return await mutation.resolve(options);
+        },
+      },
+    ]),
+  ) as Mutations;
+
+type AnyMutation = {
+  // oxlint-disable-next-line typescript/no-explicit-any -- Each mutation takes its own input, and this only passes it on.
+  resolve: (options: any) => Promise<object | null | void>;
+};
 
 type RootQueryOptions = {
   ctx: FateContext;

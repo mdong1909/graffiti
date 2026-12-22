@@ -1,10 +1,10 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import {
   findActiveSettingsNav,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
 } from "@graffiti/shared/utils/settings-nav.ts";
 import type { UnifiedSettingsScope } from "@graffiti/shared/utils/settings-nav.ts";
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { useSession } from "@graffiti/ui/providers/session";
 import { Link, useRouter } from "@void/react";
@@ -43,9 +43,7 @@ export const UnifiedSettingsLayout = ({
 
   const team = useOptionalCurrentTeam();
 
-  const manageableTeams = teams.filter((t) =>
-    canExecuteTeamAction("MANAGE_TEAM", t.currentTeamRole),
-  );
+  const manageableTeams = teams.filter((t) => hasPermission(t.currentTeamRole, "estate.manage"));
 
   const teamForSidebar =
     team ?? manageableTeams.find((t) => t.url === preferredTeamUrl) ?? manageableTeams[0] ?? null;
@@ -78,7 +76,7 @@ export const UnifiedSettingsLayout = ({
   // latter falls back to any manageable team, and `useOptionalCurrentTeam()` resolves for any
   // member regardless of role, which would let a plain member through the team guard.
   const canManageCurrentTeam =
-    team !== null && canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole);
+    team !== null && hasPermission(team.currentTeamRole, "estate.manage");
 
   // Account pages are available to every user. The team scope requires the manage permission.
   const isAuthorised = match(activeScope)

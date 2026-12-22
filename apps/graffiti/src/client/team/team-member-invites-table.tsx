@@ -1,7 +1,6 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
@@ -172,19 +171,17 @@ const TeamMemberInvitesTableContent = () => {
                       Resend
                     </DropdownMenuItem>
 
-                    {isTeamRoleWithinUserHierarchy(team.currentTeamRole, invite.role) && (
-                      <DropdownMenuItem
-                        onClick={async () =>
-                          deleteTeamMemberInvites({
-                            teamId: team.id,
-                            invitationIds: [invite.id],
-                          })
-                        }
-                      >
-                        <TrashIcon size={14} className={classes.itemIcon} />
-                        Remove
-                      </DropdownMenuItem>
-                    )}
+                    <DropdownMenuItem
+                      onClick={async () =>
+                        deleteTeamMemberInvites({
+                          teamId: team.id,
+                          invitationIds: [invite.id],
+                        })
+                      }
+                    >
+                      <TrashIcon size={14} className={classes.itemIcon} />
+                      Remove
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               }

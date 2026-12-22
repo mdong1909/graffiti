@@ -9,7 +9,7 @@ import classes from "../../../../client/ui/tables.module.css";
 export type EnvelopesTableBulkActionBarProps = {
   selectedCount: number;
   onDownloadClick?: () => void;
-  onDeleteClick: () => void;
+  onDeleteClick?: () => void;
   onCancelClick?: () => void;
   onClearSelection: () => void;
 };
@@ -84,16 +84,18 @@ export const EnvelopesTableBulkActionBar = ({
         </Button>
       )}
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onDeleteClick}
-        className={cn(classes.bulkButton, classes.bulkDelete)}
-      >
-        <TrashIcon size={16} className={classes.bulkIcon} />
-        Delete
-      </Button>
+      {onDeleteClick && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onDeleteClick}
+          className={cn(classes.bulkButton, classes.bulkDelete)}
+        >
+          <TrashIcon size={16} className={classes.bulkIcon} />
+          Delete
+        </Button>
+      )}
 
       <div className={classes.bulkDivider} />
 

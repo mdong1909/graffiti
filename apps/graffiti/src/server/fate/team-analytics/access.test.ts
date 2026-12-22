@@ -8,7 +8,7 @@ import { seedBlankDocument } from "../../../../db/seed/documents";
 import { seedTeamForOwner, seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
-import { callFateAs, callFateBatchAs } from "../call-fate-as";
+import { callFateAs, callFateBatchAs, refusalCodeOf } from "../call-fate-as";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -41,11 +41,11 @@ const teamAnalytics = (
 const seedAnalytics = async () => {
   const { user: owner, team: siblingTeam } = await seedUser();
   const team = await seedTeamForOwner({ ownerUserId: owner.id });
-  const manager = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
   const { user: recipient } = await seedUser();
   const { user: outsider, team: outsiderTeam } = await seedUser();
 
-  const document = await seedBlankDocument(manager, team.id, {
+  const document = await seedBlankDocument(agent, team.id, {
     createDocumentOptions: {
       status: DocumentStatus.PENDING,
     },
@@ -69,7 +69,7 @@ const seedAnalytics = async () => {
     owner,
     siblingTeam,
     team,
-    manager,
+    agent,
     recipient,
     outsider,
     outsiderTeam,
@@ -77,16 +77,19 @@ const seedAnalytics = async () => {
 };
 
 describe("teamAnalytics", () => {
-  it("shows a team's analytics to its admins and managers", async () => {
-    const { owner, manager, team } = await seedAnalytics();
+  it("shows a team's analytics to its admins only", async () => {
+    const { owner, agent, team } = await seedAnalytics();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
-    for (const viewer of [owner, manager]) {
-      const result = await callFateAs(viewer.id, teamAnalytics(team.id));
+    expect(await callFateAs(owner.id, teamAnalytics(team.id))).toMatchObject({
+      ok: true,
+      data: { memberActivity: expect.stringContaining(agent.email) },
+    });
 
-      expect(result).toMatchObject({
-        ok: true,
-        data: { memberActivity: expect.stringContaining(manager.email) },
-      });
+    for (const viewer of [agent, council]) {
+      expect(refusalCodeOf(await callFateAs(viewer.id, teamAnalytics(team.id)))).toBe(
+        "UNAUTHORIZED",
+      );
     }
   });
 
@@ -99,23 +102,15 @@ describe("teamAnalytics", () => {
     });
   });
 
-  it("answers everyone else as if the team didn't exist", async () => {
+  it("answers an admin of another team as if the team didn't exist", async () => {
     const { team, siblingTeam, recipient, outsider } = await seedAnalytics();
 
     const callers = {
       outsider,
       recipient,
-      "member below manager": await seedTeamMember({
-        teamId: team.id,
-        role: TeamMemberRole.MEMBER,
-      }),
       "admin of the owner's other team": await seedTeamMember({
         teamId: siblingTeam.id,
         role: TeamMemberRole.ADMIN,
-      }),
-      "member of the owner's other team": await seedTeamMember({
-        teamId: siblingTeam.id,
-        role: TeamMemberRole.MEMBER,
       }),
     };
 

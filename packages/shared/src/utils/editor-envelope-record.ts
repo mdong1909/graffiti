@@ -96,7 +96,6 @@ export type EditorEnvelopeRecordData = {
   templateType: string;
   title: string;
   status: string;
-  visibility: string;
   source: string;
   externalId: string | null;
   folderId: string | null;
@@ -137,7 +136,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     templateType: record.templateType,
     status: record.status,
     source: record.source,
-    visibility: record.visibility,
     externalId: record.externalId,
     completedAt: toDate(record.completedAt),
     deletedAt: toDate(record.deletedAt),

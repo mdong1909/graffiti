@@ -1,7 +1,6 @@
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import type { DocumentVisibility, TemplateType } from "@graffiti/shared/records/enums.ts";
+import type { TemplateType } from "@graffiti/shared/records/enums.ts";
 import { DocumentStatus, EnvelopeType, FolderType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
@@ -18,8 +17,7 @@ import {
   extractDocumentAuthMethods,
 } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import { canAccessTeamDocument } from "@graffiti/shared/utils/teams.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
@@ -36,7 +34,6 @@ export type UpdateEnvelopeOptions = {
     title?: string;
     folderId?: string | null;
     externalId?: string | null;
-    visibility?: DocumentVisibility;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     globalActionAuth?: Array<TDocumentActionAuthTypes>;
     publicTitle?: string;
@@ -60,6 +57,7 @@ export const updateEnvelope = async ({
     type: null, // Allow updating both documents and templates.
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -105,19 +103,6 @@ export const updateEnvelope = async ({
     return envelope;
   }
 
-  const isEnvelopeOwner = envelope.userId === userId;
-
-  // Validate whether the new visibility setting is allowed for the current user.
-  if (
-    !isEnvelopeOwner &&
-    data?.visibility &&
-    !canAccessTeamDocument(team.currentTeamRole, data.visibility)
-  ) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "You do not have permission to update the envelope visibility",
-    });
-  }
-
   const { documentAuthOption } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
   });
@@ -147,7 +132,6 @@ export const updateEnvelope = async ({
           folders.type,
           envelope.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
         ),
-        inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
       ),
     });
 
@@ -166,8 +150,6 @@ export const updateEnvelope = async ({
   const isGlobalActionSame =
     documentGlobalActionAuth === undefined ||
     isDeepEqual(documentGlobalActionAuth, newGlobalActionAuth);
-  const isDocumentVisibilitySame =
-    data.visibility === undefined || data.visibility === envelope.visibility;
 
   const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
@@ -237,20 +219,6 @@ export const updateEnvelope = async ({
     );
   }
 
-  if (!isDocumentVisibilitySame) {
-    auditLogs.push(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VISIBILITY_UPDATED,
-        envelopeId: envelope.id,
-        metadata: requestMetadata,
-        data: {
-          from: envelope.visibility,
-          to: data.visibility || "",
-        },
-      }),
-    );
-  }
-
   // Todo: Decide if we want to log moving the document around.
   // if (!isFolderSame) {
   //   auditLogs.push(
@@ -288,7 +256,6 @@ export const updateEnvelope = async ({
       .set({
         title: data.title,
         externalId: data.externalId,
-        visibility: data.visibility,
         templateType: data.templateType,
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,

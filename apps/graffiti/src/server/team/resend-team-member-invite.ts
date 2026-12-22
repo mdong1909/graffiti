@@ -1,14 +1,11 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db } from "../../../db/client";
 import { teamMemberInvites } from "../../../db/schema/index";
 import { sendTeamMemberInviteEmail } from "./create-team-member-invites";
-import { getMemberRoles } from "./get-member-roles";
 import { getInviteExpiry } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
 
@@ -30,7 +27,7 @@ type ResendTeamMemberInviteOptions = {
 
 /**
  * Sends a pending or expired invite again with a new link that works for another week, and stops the old link. For
- * the team's managers, and never for a role above the caller's.
+ * someone who may manage people in the team.
  */
 export const resendTeamMemberInvite = async ({
   userId,
@@ -43,7 +40,7 @@ export const resendTeamMemberInvite = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "people.manage",
       }),
     with: {
       invites: {
@@ -66,20 +63,6 @@ export const resendTeamMemberInvite = async ({
   if (!invitation) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "Invitation does not exist",
-    });
-  }
-
-  const { teamRole: currentTeamRole } = await getMemberRoles({
-    teamId: team.id,
-    reference: {
-      type: "User",
-      id: userId,
-    },
-  });
-
-  if (!isTeamRoleWithinUserHierarchy(currentTeamRole, invitation.role)) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "You cannot resend an invite for a member with a higher role",
     });
   }
 

@@ -14,7 +14,7 @@ export const newAnonymousApi = async () =>
 
 /** Signs in a fresh platform admin, for the `admin.*` procedures. */
 export const newAdminApi = async () => {
-  const { user } = await seedUser({ isAdmin: true });
+  const { user } = await seedUser();
 
   return await apiSignInAs(user);
 };

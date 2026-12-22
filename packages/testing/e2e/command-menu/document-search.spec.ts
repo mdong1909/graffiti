@@ -1,5 +1,5 @@
 import { seedPendingDocument } from "@db/seed/documents";
-import { seedUser } from "@db/seed/users";
+import { seedNonAdmin } from "@db/seed/teams";
 
 import { apiSignin } from "../fixtures/authentication";
 import { openCommandMenu } from "../fixtures/command-menu";
@@ -8,8 +8,8 @@ import { expect, test } from "../fixtures/test";
 const COMMAND_MENU_PLACEHOLDER = "Type a command or search...";
 
 test("[COMMAND_MENU]: should see sent documents", async ({ page }) => {
-  const { user, team } = await seedUser();
-  const { user: recipient } = await seedUser();
+  const { user, team } = await seedNonAdmin();
+  const { user: recipient } = await seedNonAdmin();
   const document = await seedPendingDocument(user, team.id, [recipient]);
 
   await apiSignin({
@@ -24,8 +24,8 @@ test("[COMMAND_MENU]: should see sent documents", async ({ page }) => {
 });
 
 test("[COMMAND_MENU]: should see received documents", async ({ page }) => {
-  const { user, team } = await seedUser();
-  const { user: recipient } = await seedUser();
+  const { user, team } = await seedNonAdmin();
+  const { user: recipient } = await seedNonAdmin();
   const document = await seedPendingDocument(user, team.id, [recipient]);
 
   await apiSignin({
@@ -40,8 +40,8 @@ test("[COMMAND_MENU]: should see received documents", async ({ page }) => {
 });
 
 test("[COMMAND_MENU]: should be able to search by recipient", async ({ page }) => {
-  const { user, team } = await seedUser();
-  const { user: recipient } = await seedUser();
+  const { user, team } = await seedNonAdmin();
+  const { user: recipient } = await seedNonAdmin();
   const document = await seedPendingDocument(user, team.id, [recipient]);
 
   await apiSignin({

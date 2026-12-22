@@ -1,7 +1,6 @@
 import { sendMail } from "@graffiti/email/mailer";
 import { ConfirmTeamEmailTemplate } from "@graffiti/email/templates/confirm-team-email";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { Team } from "@graffiti/shared/records/rows.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -34,7 +33,7 @@ export const createTeamEmailVerification = async ({
         buildTeamAccessCondition(team, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+          permission: "estate.manage",
         }),
       with: {
         teamEmail: true,

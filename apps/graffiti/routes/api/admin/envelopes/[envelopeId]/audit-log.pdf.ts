@@ -1,6 +1,5 @@
 import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import contentDisposition from "content-disposition";
 import { defineHandler } from "void";
 
@@ -8,6 +7,7 @@ import { adminGenerateAuditLogPdf } from "~/server/admin/admin-generate-audit-lo
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 import { getOptionalSessionState } from "~/server/require-session";
+import { hasActivePermission } from "~/server/team/get-active-roles";
 import { assertUserNotDisabled } from "~/server/user/assert-user-not-disabled";
 
 /**
@@ -23,7 +23,7 @@ export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c
   try {
     assertUserNotDisabled(session.user);
 
-    if (!isAdmin(session.user)) {
+    if (!(await hasActivePermission(session.user.id, "site.manage"))) {
       return c.json({ error: "Not authorized to perform this action." }, 401);
     }
 

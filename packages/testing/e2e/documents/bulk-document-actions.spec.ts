@@ -3,14 +3,14 @@ import fs from "node:fs";
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
-import { seedTeam, seedTeamForOwner, seedTeamMember } from "@db/seed/teams";
+import { seedTeamForOwner } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { unzipSync } from "fflate";
 
-import { apiSignin, apiSignout } from "../fixtures/authentication";
+import { apiSignin } from "../fixtures/authentication";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -363,49 +363,4 @@ test("[BULK_ACTIONS]: bulk cancel only affects pending documents", async ({ page
     "envelope",
   );
   expect(completedEnvelope.status).toBe(DocumentStatus.COMPLETED);
-});
-
-test("[BULK_ACTIONS]: a MEMBER cannot bulk cancel documents they do not own", async ({ page }) => {
-  const { team, owner } = await seedTeam();
-
-  const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  const { user: recipient } = await seedUser();
-
-  const ownerDocument = await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: "Member Cannot Cancel This", visibility: "EVERYONE" },
-  });
-
-  await apiSignin({
-    page,
-    email: memberUser.email,
-    redirectPath: `/t/${team.url}/documents?status=PENDING`,
-  });
-
-  await page.locator("tr", { hasText: "Member Cannot Cancel This" }).getByRole("checkbox").click();
-  await expect(page.getByText("1 selected")).toBeVisible();
-
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Cancel documents" }).click();
-
-  // The server rejects the cancellation for a document the MEMBER does not own,
-  // so it reports zero cancelled (a partial result with the document in failedIds).
-  await expectStatusTextToBeVisible(page, "could not be cancelled");
-
-  // The document remains pending.
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, ownerDocument.id),
-      columns: {
-        status: true,
-      },
-    }),
-    "envelope",
-  );
-  expect(envelope.status).toBe(DocumentStatus.PENDING);
-
-  await apiSignout({ page });
 });

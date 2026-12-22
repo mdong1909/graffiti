@@ -49,6 +49,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       type: null,
       userId: user.id,
       teamId,
+      permission: "esignature.send",
     });
 
     const envelope = await db.query.envelopes.findFirst({

@@ -1,17 +1,16 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { DocumentSource } from "@graffiti/shared/records/enums.ts";
 import {
   DocumentStatus,
-  DocumentVisibility,
   EnvelopeType,
   RecipientRole,
   SigningStatus,
-  TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { Envelope, Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
-import { maskRecipientTokensForDocument } from "@graffiti/shared/utils/mask-recipient-tokens-for-document.ts";
+import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import type { SQL } from "drizzle-orm";
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm";
 import { DateTime } from "luxon";
@@ -281,29 +280,9 @@ export const findDocuments = async ({
   // ─── Team path filters ───────────────────────────────────────────────
 
   const buildTeamCondition = (
-    teamData: Team & { teamEmail: TeamEmail | null; currentTeamRole: TeamMemberRole },
+    teamData: Team & { teamEmail: TeamEmail | null },
   ): SQL | null | undefined => {
     const teamEmail = teamData.teamEmail?.email ?? null;
-
-    const allowedVisibilities = match(teamData.currentTeamRole)
-      .with(TeamMemberRole.ADMIN, () => [
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-        DocumentVisibility.ADMIN,
-      ])
-      .with(TeamMemberRole.MANAGER, () => [
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-      ])
-      .otherwise(() => [DocumentVisibility.EVERYONE]);
-
-    // Visibility: meets role threshold OR directly involved
-    const visibilityFilter = () =>
-      or(
-        inArray(envelopes.visibility, allowedVisibilities),
-        eq(envelopes.userId, user.id),
-        recipientExists(user.email),
-      );
 
     // Deleted filter for team path
     const teamDeletedFilter = () => {
@@ -326,7 +305,6 @@ export const findDocuments = async ({
       .with(ExtendedDocumentStatus.ALL, () =>
         and(
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [
             senderEmailIs(email),
             and(ne(envelopes.status, DocumentStatus.DRAFT), recipientExists(email)),
@@ -340,7 +318,6 @@ export const findDocuments = async ({
 
         return and(
           ne(envelopes.status, DocumentStatus.DRAFT),
-          visibilityFilter(),
           // Single EXISTS check: the team-email recipient must be NOT_SIGNED,
           // non-CC, and not soft-deleted. Replaces teamDeletedFilter + separate
           // recipientExists, eliminating a hashed SubPlan (~79k rows).
@@ -358,7 +335,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.DRAFT),
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [senderEmailIs(email)]),
         ),
       )
@@ -366,7 +342,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.PENDING),
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [
             senderEmailIs(email),
             recipientExists(
@@ -383,7 +358,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.COMPLETED),
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
         ),
       )
@@ -391,7 +365,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.REJECTED),
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [
             senderEmailIs(email),
             recipientExists(email, eq(recipients.signingStatus, SigningStatus.REJECTED)),
@@ -402,7 +375,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.CANCELLED),
           teamDeletedFilter(),
-          visibilityFilter(),
           accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
         ),
       )
@@ -410,7 +382,6 @@ export const findDocuments = async ({
         and(
           eq(envelopes.status, DocumentStatus.PENDING),
           teamDeletedFilter(),
-          visibilityFilter(),
           hasExpiredRecipient(),
           accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
         ),
@@ -493,7 +464,15 @@ export const findDocuments = async ({
   const idOrder = new Map(ids.map((id, index) => [id, index]));
   data.sort((a, b) => (idOrder.get(a.id) ?? 0) - (idOrder.get(b.id) ?? 0));
 
-  const maskedData = data.map((document) => maskRecipientTokensForDocument({ document, user }));
+  const canSend = team !== null && hasPermission(team.currentTeamRole, "esignature.send");
+
+  const maskedData = data.map((document) => ({
+    ...document,
+    recipients: maskSigningTokens(document.recipients, {
+      userEmail: user.email,
+      canSend,
+    }),
+  }));
 
   return {
     data: maskedData,

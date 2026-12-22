@@ -59,7 +59,7 @@ const seedDocument = async (
 };
 
 const deleteRecipient = async (id: number, reason = "Removed at the request of the sender") => {
-  const { user: admin } = await seedUser({ isAdmin: true });
+  const { user: admin } = await seedUser();
   const result = await callFateAs(admin.id, {
     kind: "mutation",
     name: "adminRecipient.delete",
@@ -247,7 +247,7 @@ describe("adminRecipient.delete", () => {
 
 describe("adminRecipient.update", () => {
   it("gives a CC who becomes a signer the next place in the signing order", async () => {
-    const { user: admin } = await seedUser({ isAdmin: true });
+    const { user: admin } = await seedUser();
     const { user: owner, team } = await seedUser();
     const document = await seedPendingDocumentWithFullFields({
       owner,

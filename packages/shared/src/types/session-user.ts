@@ -10,10 +10,6 @@ export type SessionUser = {
   emailVerified: boolean;
   avatarImageId: string | null;
   twoFactorEnabled: boolean;
-  /**
-   * Better Auth's admin plugin keeps a user's roles as one comma-separated string.
-   */
-  role: string;
   signature: string | null;
   banned: boolean;
 };

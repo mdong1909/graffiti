@@ -3,6 +3,7 @@ import type {
   ApiRequestMetadata,
   RequestMetadata,
 } from "@graffiti/shared/extract-request-metadata.ts";
+import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { SessionState, SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 
@@ -14,6 +15,11 @@ export type FateContext = {
    * The signed-in user, or null when signed out.
    */
   viewer: SessionUser | null;
+
+  /**
+   * The roles the viewer holds now, read once per request and only when a rule in `policy.ts` needs them.
+   */
+  getRoles: () => Promise<Array<TeamMemberRole>>;
 
   /**
    * What the library's writes put in audit logs, as tRPC's `ctx.metadata`.
@@ -28,9 +34,11 @@ export type FateContext = {
 export const createFateContext = ({
   sessionState,
   requestMetadata,
+  loadRoles,
 }: {
   sessionState: SessionState | null;
   requestMetadata: RequestMetadata;
+  loadRoles: (userId: number) => Promise<Array<TeamMemberRole>>;
 }): FateContext => {
   const viewer = sessionState?.user ?? null;
 
@@ -42,8 +50,19 @@ export const createFateContext = ({
     }
   }
 
+  let roles: Promise<Array<TeamMemberRole>> | null = null;
+
   return {
     viewer,
+    getRoles: async () => {
+      if (!viewer) {
+        return [];
+      }
+
+      roles ??= loadRoles(viewer.id);
+
+      return await roles;
+    },
     metadata: {
       requestMetadata,
       source: "app",

@@ -6,14 +6,14 @@ import {
   teamStatsRequest,
 } from "../../../../src/client/admin/teams-views";
 import { loadFatePage } from "../../../../src/server/fate/page-reads";
-import { requireAdmin } from "../../../../src/server/require-admin";
+import { requirePermission } from "../../../../src/server/require-permission";
 
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({ title: "Team Stats" }));
 
 export const loader = defineHandler(async (c) => {
-  requireAdmin(c);
+  await requirePermission(c, "site.manage");
 
   const filters = parseTeamStatsSearchParams(new URL(c.req.url).searchParams);
 

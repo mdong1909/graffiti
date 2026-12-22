@@ -1,4 +1,3 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, ne } from "drizzle-orm";
@@ -43,7 +42,7 @@ export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): P
         buildTeamAccessCondition(teams, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+          permission: "estate.manage",
         }),
       )
       .returning({ id: teams.id });

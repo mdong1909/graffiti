@@ -18,7 +18,7 @@ Security practices for Documenso Cloud and self-hosted deployments, along with o
 :::
 
 ::: details Access Controls
-- **Role-based access**: Teams support member, manager, and admin roles with distinct
+- **Role-based access**: Teams support admin, agent and council member roles with distinct
   permissions - **API token scoping**: API tokens can be scoped to specific teams and set with
   expiration dates - **Session management**: Users can view and revoke active sessions - **Audit
   logging**: Document actions are logged with timestamps and IP addresses

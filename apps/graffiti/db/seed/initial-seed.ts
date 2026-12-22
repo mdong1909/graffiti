@@ -314,13 +314,18 @@ export const seedDatabase = async () => {
       }),
   );
 
-  const [member] = await seedTeamMembers({
+  const [agent] = await seedTeamMembers({
     teamId: estate.id,
     members: [
       {
         name: "Example User",
         email: "example@graffiti.test",
-        role: TeamMemberRole.MEMBER,
+        role: TeamMemberRole.AGENT,
+      },
+      {
+        name: "Council User",
+        email: "council@graffiti.test",
+        role: TeamMemberRole.COUNCIL,
       },
     ],
   });
@@ -331,7 +336,7 @@ export const seedDatabase = async () => {
   };
 
   const exampleUser = {
-    user: member,
+    user: agent,
     team: estate,
   };
 

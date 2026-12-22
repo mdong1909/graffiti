@@ -12,7 +12,7 @@ import {
 
 import type * as JsonTypes from "../json-types";
 import { users } from "./auth-tables";
-import { documentVisibilityEnum, teamMemberInviteStatusEnum, teamMemberRoleEnum } from "./enums";
+import { teamMemberInviteStatusEnum, teamMemberRoleEnum } from "./enums";
 import { avatarImages } from "./users";
 
 export const teams = pgTable(
@@ -106,7 +106,6 @@ export const teamEmailVerifications = pgTable("TeamEmailVerification", {
 
 export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   id: text().primaryKey(),
-  documentVisibility: documentVisibilityEnum().notNull().default("EVERYONE"),
   documentLanguage: text().notNull().default("en"),
   includeSenderDetails: boolean().notNull().default(true),
   includeSigningCertificate: boolean().notNull().default(true),

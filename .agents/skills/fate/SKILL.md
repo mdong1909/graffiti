@@ -7,7 +7,7 @@ description: How Graffiti's pages read and write data through fate (`/fate`) —
 
 Graffiti's pages read and write data through [fate](https://fate.technology) at `/fate`. fate's own docs are in `node_modules/@nkzw/fate/docs/` (start with `guide/core-concepts.md`, `integrations/server.md` and `integrations/void.md`). tRPC stays only for areas that have not moved yet. Team email (`apps/graffiti/src/server/fate/team-email/`) is the reference area: copy its shape.
 
-Two owner decisions bound everything here: there is **no fate access layer** (resolvers call the library and keep today's checks), and there are **no live updates** (no `/fate-live`, no publishing, no browser persistence).
+Two rules bound everything here. **Every type and mutation has a rule in `src/server/fate/policy.ts`** (a permission, or `own`), checked before it runs, and the library function it calls checks the same permission for the record's team. There are **no live updates** (no `/fate-live`, no publishing, no browser persistence).
 
 ## Where things live (`apps/graffiti`)
 
@@ -31,8 +31,8 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 - **A root** (`root: { name, id(ctx, args) }`) turns arguments into one id (`team({ url })` → the team's id). Return `null` for none; the page gets `null`. Every registered type also gets a by-id root named after it (`teamMember`, `teamMembersPage`) unless a root has that name.
 - **Nested data** is embedded in the record: a list field is an array of child records declared with `list(childView)`, a single record with `reference(view, { from: 'fooId' })`. Load a costly list only when selected: `hasNestedSelection(plan.selectedPaths, 'members')`.
 - **Record values**: dates as ISO strings; JSON columns as JSON text (fate reads an array of objects in a record as a list of records and refuses it for having no `id`); a paged table as its own type keyed by its filters (`team/args-record-id.ts`).
-- **Mutations** go in the area's `mutations.ts` (`mutations.server.ts` in a tool) as `export const <area>Mutations = { '<type>.<verb>': viewerMutation({ type, input, resolve }) }`. `input` is a Zod schema named `Z[Name]InputSchema`; anything the tRPC procedure read from a header (the team id) is an input field. `resolve` calls the library function with its checks unchanged and returns `readRecord(ctx, view, record, selection)`. A result that is not a stored record gets its own data view and is not registered as a type.
-- **Register** the area in `areas.ts`: import its default types into `AREA_TYPES`, spread its mutations into `AREA_MUTATIONS`, and `export *` both files. fate's generator runs `server.ts` in Node, where `import.meta.glob` does not exist, so registration is by hand; `areas.test.ts` fails until it is done.
+- **Mutations** go in the area's `mutations.ts` (`mutations.server.ts` in a tool) as `export const <area>Mutations = { '<type>.<verb>': viewerMutation({ type, input, resolve }) }`. `input` is a Zod schema named `Z[Name]InputSchema`; anything the tRPC procedure read from a header (the team id) is an input field. `resolve` calls the library function, which checks the permission for the record's team, and returns `readRecord(ctx, view, record, selection)`. A result that is not a stored record gets its own data view and is not registered as a type.
+- **Register** the area in `areas.ts`: import its default types into `AREA_TYPES`, spread its mutations into `AREA_MUTATIONS`, and `export *` both files. fate's generator runs `server.ts` in Node, where `import.meta.glob` does not exist, so registration is by hand; `areas.test.ts` fails until it is done. Then give each new type and mutation its rule in `policy.ts`; `policy.test.ts` fails until you do, and without one everyone is refused.
 
 ## Client
 
@@ -52,7 +52,7 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 
 - `packages/testing/e2e/fixtures/fate.ts`: `callFate(pageOrApi, { kind: 'query', name, args, select })` or `{ kind: 'mutation', name, input, select }`, with the page's cookies and the app origin. `select` is dotted paths; a list's `items.node` is left out (`members.email`, not `members.items.node.email`).
 - The answer is `{ ok: true, data }` or `{ ok: false, error: { code, message, issues } }`; a root the viewer may not read is `{ ok: true, data: null }`. `AppError.parseFromJSON(error.issues?.appError)` gives the library's code. A signed-out call is `UNAUTHORIZED` at HTTP 200.
-- Cover the adversarial path for every moved area: signed out, another team's record, a member without the role.
+- Cover the adversarial path for every moved area: signed out, another team's record, a role without the permission, a membership that ended. `api/roles/role-access.spec.ts` lists the refused calls per role; add new mutations there.
 
 ## Traps
 

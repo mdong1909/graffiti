@@ -9,7 +9,7 @@ type NotifyMemberJoinedOptions = {
 };
 
 /**
- * Tells the team's managers that someone joined. It never throws: the membership is already saved, so a failure here
+ * Tells the team's admins that someone joined. It never throws: the membership is already saved, so a failure here
  * must not look like a failed join, which would undo the account.
  */
 export const notifyMemberJoined = async ({

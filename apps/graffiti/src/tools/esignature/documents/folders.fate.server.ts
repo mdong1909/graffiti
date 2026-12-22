@@ -17,7 +17,6 @@ export type FolderRecord = {
   teamId: number | null;
   parentId: string | null;
   pinned: boolean;
-  visibility: string;
   type: string;
   createdAt: string;
   updatedAt: string;
@@ -37,7 +36,6 @@ export const folderDataView = dataView<FolderRecord>("Folder")({
   teamId: true,
   parentId: true,
   pinned: true,
-  visibility: true,
   type: true,
   createdAt: true,
   updatedAt: true,
@@ -155,7 +153,6 @@ const toFolderRecord = (folder: {
   teamId: number | null;
   parentId: string | null;
   pinned: boolean;
-  visibility: string;
   type: string;
   createdAt: Date;
   updatedAt: Date;
@@ -166,7 +163,6 @@ const toFolderRecord = (folder: {
   teamId: folder.teamId,
   parentId: folder.parentId,
   pinned: folder.pinned,
-  visibility: folder.visibility,
   type: folder.type,
   createdAt: folder.createdAt.toISOString(),
   updatedAt: folder.updatedAt.toISOString(),

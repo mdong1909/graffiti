@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
@@ -11,6 +11,7 @@ import {
   users,
 } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
+import { seedNonAdmin } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -29,11 +30,11 @@ afterAll(async () => {
 });
 
 const seedTarget = async () => {
-  const { user, team } = await seedUser();
+  const { user, team } = await seedNonAdmin();
   const document = await seedPendingDocument(user, team.id, ["recipient@test.graffiti.test"]);
   const member = assertFound(
     await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.teamId, team.id),
+      where: and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, user.id)),
     }),
     "team member",
   );
@@ -75,7 +76,7 @@ const adminChanges = ({ user, team, member, document, recipient }: Target) => [
   { name: "adminTeamMember.promoteToOwner", input: { teamId: team.id, userId: user.id } },
   {
     name: "adminTeamMember.updateRole",
-    input: { teamId: team.id, userId: user.id, role: "MEMBER" },
+    input: { teamId: team.id, userId: user.id, role: "COUNCIL" },
   },
   { name: "adminTeamMember.delete", input: { teamId: team.id, memberId: member.id } },
   { name: "adminUser.update", input: { id: user.id, name: "Taken over" } },
@@ -156,7 +157,7 @@ describe("admin access through fate", () => {
 
   it("refuses a non-admin everywhere and changes nothing", async () => {
     const target = await seedTarget();
-    const { user: nonAdmin } = await seedUser({ isAdmin: false });
+    const { user: nonAdmin } = await seedNonAdmin();
     const before = await readTarget(target);
 
     expect(await findAllowed(nonAdmin.id, target)).toEqual([]);
@@ -173,7 +174,7 @@ describe("admin access through fate", () => {
 
   it("lets an admin read every root", async () => {
     const target = await seedTarget();
-    const { user: admin } = await seedUser({ isAdmin: true });
+    const { user: admin } = await seedUser();
 
     for (const query of adminQueries(target)) {
       expect(await callFateAs(admin.id, { kind: "query", ...query }), query.name).toMatchObject({

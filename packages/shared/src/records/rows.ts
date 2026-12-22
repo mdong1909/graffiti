@@ -15,7 +15,6 @@ import {
   DocumentSigningOrder,
   DocumentSource,
   DocumentStatus,
-  DocumentVisibility,
   EnvelopeType,
   FieldType,
   ReadStatus,
@@ -82,7 +81,6 @@ export const TeamEmailSchema = z.object({
 
 const TeamGlobalSettingsSchema = z.object({
   id: z.string(),
-  documentVisibility: z.nativeEnum(DocumentVisibility),
   documentLanguage: z.string(),
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
@@ -117,7 +115,6 @@ export const EnvelopeSchema = z.object({
   signatureLevel: ZSignatureLevelSchema,
   authOptions: ZDocumentAuthOptionsSchema.nullable(),
   formValues: ZDocumentFormValuesSchema.nullable(),
-  visibility: z.nativeEnum(DocumentVisibility),
   templateType: z.nativeEnum(TemplateType),
   publicTitle: z.string(),
   publicDescription: z.string(),
@@ -254,8 +251,4 @@ export type DocumentAuditLog = {
   userId: number | null;
   userAgent: string | null;
   ipAddress: string | null;
-};
-
-export type EnvelopeWithRecipients = Envelope & {
-  recipients: Array<Recipient>;
 };

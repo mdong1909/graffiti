@@ -15,7 +15,7 @@ import { expect, test } from "../../../fixtures/test";
 test("[ADMIN][FATE][DELETE_RECIPIENT]: document is sealed when every remaining signer has already signed", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: owner, team } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, [

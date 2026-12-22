@@ -46,7 +46,7 @@ export const deleteDocument = async ({
 
   // Note: This is an unsafe request. It is used purely to resolve the recipient
   // self-hide path below. The authoritative delete authorization is performed
-  // via the visibility-aware `getEnvelopeWhere` helper.
+  // by `getEnvelopeWhere`.
   const envelope = await db.query.envelopes.findFirst({
     where: unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
     with: {
@@ -61,16 +61,13 @@ export const deleteDocument = async ({
     });
   }
 
-  // Determine whether the user has authorized delete access using the
-  // visibility-aware helper. This enforces ownership OR (team membership AND
-  // the document's visibility is permitted for the member's role) OR team-email
-  // access. A bare team member without sufficient visibility will resolve to
-  // null here and therefore must not be able to delete the document.
+  // Anyone else who was asked to sign may only hide their own copy.
   const hasDeleteAccess = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type: EnvelopeType.DOCUMENT,
+    permission: "esignature.send",
   })
     .then(({ envelopeWhere }) =>
       db.query.envelopes.findFirst({

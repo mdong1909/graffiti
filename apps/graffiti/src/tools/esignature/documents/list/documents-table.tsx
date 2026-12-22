@@ -1,4 +1,5 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { findRecipientByEmail } from "@graffiti/shared/utils/recipients.ts";
@@ -58,7 +59,9 @@ export const DocumentsTable = ({
   // The session reload hands back a new team object. Keyed on the object, the columns would be rebuilt,
   // every cell would remount as a new component, and an open row menu would close under the user.
   const teamUrl = team?.url;
-  const teamEmail = team?.teamEmail?.email;
+  const teamEmail = hasPermission(team.currentTeamRole, "esignature.send")
+    ? team.teamEmail?.email
+    : undefined;
   const [isPending, startTransition] = useTransition();
 
   const [, setSearchParams] = useDocumentsSearchParams();

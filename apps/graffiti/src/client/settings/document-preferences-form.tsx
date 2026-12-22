@@ -8,7 +8,6 @@ import {
   DocumentSignatureType,
 } from "@graffiti/shared/constants/document.ts";
 import { TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
-import { DocumentVisibility } from "@graffiti/shared/records/enums.ts";
 import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import type { TDefaultRecipients } from "@graffiti/shared/types/default-recipients.ts";
@@ -61,7 +60,6 @@ import preferencesClasses from "./preferences-form.module.css";
  * it to be dynamic.
  */
 export type TDocumentPreferencesFormSchema = {
-  documentVisibility: DocumentVisibility;
   documentTimezone: string | null;
   documentDateFormat: TDocumentMetaDateFormat;
   signatureTypes: Array<DocumentSignatureType>;
@@ -73,7 +71,6 @@ export type TDocumentPreferencesFormSchema = {
 
 type SettingsSubset = Pick<
   TeamGlobalSettings,
-  | "documentVisibility"
   | "documentTimezone"
   | "documentDateFormat"
   | "typedSignatureEnabled"
@@ -98,7 +95,6 @@ const getDocumentPreferencesFormValues = (
   );
 
   return {
-    documentVisibility: settings.documentVisibility,
     documentTimezone: settings.documentTimezone,
     documentDateFormat: parsedDocumentDateFormat.success
       ? parsedDocumentDateFormat.data
@@ -122,7 +118,6 @@ export const DocumentPreferencesForm = ({
   const isAiFeaturesConfigured = IS_AI_FEATURES_CONFIGURED();
 
   const ZDocumentPreferencesFormSchema = z.object({
-    documentVisibility: z.nativeEnum(DocumentVisibility),
     documentTimezone: z.string().nullable(),
     documentDateFormat: ZDocumentMetaDateFormatSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
@@ -184,51 +179,6 @@ export const DocumentPreferencesForm = ({
         >
           <Sections>
             <Section title="Documents" card>
-              <FormField
-                control={form.control}
-                name="documentVisibility"
-                render={({ field, fieldState }) => (
-                  <FormRow
-                    label="Default Document Visibility"
-                    description="Controls the default visibility of an uploaded document."
-                    error={fieldState.error?.message}
-                  >
-                    {({ labelId, descriptionId }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Select
-                            {...field}
-                            aria-describedby={descriptionId}
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
-                            <SelectTrigger
-                              aria-labelledby={labelId}
-                              className={preferencesClasses.select}
-                              data-testid="document-visibility-trigger"
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-
-                            <SelectContent>
-                              <SelectItem value={DocumentVisibility.EVERYONE}>
-                                Everyone can access and view the document
-                              </SelectItem>
-                              <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
-                                Only managers and above can access and view the document
-                              </SelectItem>
-                              <SelectItem value={DocumentVisibility.ADMIN}>
-                                Only admins can access and view the document
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  </FormRow>
-                )}
-              />
-
               <FormField
                 control={form.control}
                 name="documentDateFormat"

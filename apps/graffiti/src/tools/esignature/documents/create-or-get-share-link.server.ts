@@ -46,10 +46,7 @@ export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSha
         .then((recipient) => recipient?.email);
     })
     .with({ userId: P.number }, async ({ userId }) => {
-      // Ensure the authenticated user actually has visibility-aware access to the
-      // envelope before allowing them to create a share link. The share route does
-      // not carry a teamId, so we derive it from the envelope and reuse the canonical
-      // visibility check (owner OR team member with sufficient visibility).
+      // The share route carries no team id, so the envelope's own team is the one checked.
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
           type: "envelopeId",
@@ -58,6 +55,7 @@ export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSha
         userId,
         teamId: envelope.teamId,
         type: EnvelopeType.DOCUMENT,
+        permission: "esignature.send",
       });
 
       const accessibleEnvelope = await db.query.envelopes.findFirst({

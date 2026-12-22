@@ -1,11 +1,11 @@
 import { ZAdminSearchRequestSchema } from "@graffiti/shared/types/admin/admin-search.ts";
 import type { TAdminSearchResponse } from "@graffiti/shared/types/admin/admin-search.ts";
-import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { defineHandler } from "void";
 import { getSession } from "void/auth";
 
 import { adminGlobalSearch } from "~/server/admin/admin-global-search";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
+import { hasActivePermission } from "~/server/team/get-active-roles";
 
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { toSessionState } from "../../../src/shared/session-state";
@@ -36,7 +36,7 @@ export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c
     );
   }
 
-  if (!isAdmin(user)) {
+  if (!(await hasActivePermission(user.id, "site.manage"))) {
     return c.json(
       {
         message: "Not authorized to perform this action.",

@@ -22,7 +22,7 @@ test.describe.configure({ mode: "parallel" });
 
 test("[END_MEMBERSHIP]: keeps the person's name on finished work and hands open work to the owner", async () => {
   const { user: owner, team } = await seedUser();
-  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
   const signer = "signer@test.graffiti.test";
 
   const completed = await seedCompletedDocument(member, team.id, [signer]);
@@ -68,7 +68,7 @@ test("[END_MEMBERSHIP]: keeps the person's name on finished work and hands open 
 
 test("[END_MEMBERSHIP]: someone switched off cannot get back in with a password, a provider or a new invite", async () => {
   const { team } = await seedUser();
-  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
   const admin = await newAdminApi();
 
   expect((await setDisabled(admin, member.id, true)).ok).toBe(true);
@@ -92,21 +92,21 @@ test("[END_MEMBERSHIP]: someone switched off cannot get back in with a password,
 
 test("[END_MEMBERSHIP]: an admin can switch the account on again with the role it had", async () => {
   const { team } = await seedUser();
-  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
+  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
   const admin = await newAdminApi();
 
   await setDisabled(admin, member.id, true);
 
   expect((await setDisabled(admin, member.id, false)).ok).toBe(true);
   expect(await getMember(member.id)).toMatchObject({
-    role: TeamMemberRole.MANAGER,
+    role: TeamMemberRole.AGENT,
     endedAt: null,
   });
   expect((await signInWithPassword(await newAnonymousApi(), member.email)).ok()).toBe(true);
 });
 
 test("[END_MEMBERSHIP]: the owner cannot be removed, switched off or deleted by anyone", async () => {
-  const { user: owner, team } = await seedUser({ isAdmin: true });
+  const { user: owner, team } = await seedUser();
   const { id: memberId } = await getMember(owner.id);
   const admin = await newAdminApi();
   const ownerApi = await apiSignInAs(owner);
@@ -204,24 +204,19 @@ test("[END_MEMBERSHIP]: the database refuses to delete the owner, so the estate 
   ).toBeDefined();
 });
 
-test("[END_MEMBERSHIP]: a manager cannot switch off someone who runs the admin panel, or themselves", async () => {
+test("[END_MEMBERSHIP]: only an admin can end a membership, and not their own", async () => {
   const { team } = await seedUser();
-  const manager = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
-  const siteAdmin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+  const admin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
-  await db
-    .update(users)
-    .set({
-      role: "admin",
-    })
-    .where(eq(users.id, siteAdmin.id));
-
-  const api = await apiSignInAs(manager);
-
-  for (const target of [siteAdmin, manager]) {
+  for (const { viewer, target } of [
+    { viewer: agent, target: admin },
+    { viewer: agent, target: agent },
+    { viewer: admin, target: admin },
+  ]) {
     const { id: memberId } = await getMember(target.id);
 
-    const result = await callFate(api, {
+    const result = await callFate(await apiSignInAs(viewer), {
       kind: "mutation",
       name: "team.deleteMembers",
       input: {

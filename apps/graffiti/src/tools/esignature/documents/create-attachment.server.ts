@@ -26,6 +26,7 @@ export const createAttachment = async ({
     userId,
     teamId,
     type: null,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({

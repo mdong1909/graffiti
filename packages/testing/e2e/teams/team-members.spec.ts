@@ -12,7 +12,7 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
   const member = await seedTeamMember({
     teamId: team.id,
     name: "Direct Member",
-    role: TeamMemberRole.MEMBER,
+    role: TeamMemberRole.COUNCIL,
   });
 
   await apiSignin({

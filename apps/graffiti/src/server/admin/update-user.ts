@@ -7,34 +7,27 @@ import { users } from "../../../db/schema/index";
 export type UpdateUserOptions = {
   id: number;
   name: string | null | undefined;
-  email: string | undefined;
-  role: string | null | undefined;
 };
 
-export const updateUser = async ({ id, name, email, role }: UpdateUserOptions) => {
-  const user = await db.query.users.findFirst({
-    where: eq(users.id, id),
-    columns: {
-      email: true,
-    },
-  });
+/**
+ * Changes a person's name. Their email is not editable: it was proved when they took up their invite, and changing it
+ * would hand the account to an address nobody invited. Their role is changed on their membership.
+ */
+export const updateUser = async ({ id, name }: UpdateUserOptions) => {
+  const [user] = await db
+    .update(users)
+    .set({
+      name: name ?? undefined,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, id))
+    .returning({
+      id: users.id,
+    });
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "User not found",
     });
   }
-
-  // The admin form resubmits the stored email on every save. Leave it untouched when unchanged
-  // so a legacy mixed-case account that has a lowercase twin can still have its name or roles edited.
-  const hasEmailChanged = email !== undefined && email !== user.email;
-
-  await db
-    .update(users)
-    .set({
-      name: name ?? undefined,
-      email: hasEmailChanged ? email.toLowerCase() : undefined,
-      role: role ?? undefined,
-    })
-    .where(eq(users.id, id));
 };

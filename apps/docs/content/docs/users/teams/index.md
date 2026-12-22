@@ -10,7 +10,7 @@ Collaborate with your team using shared documents, templates, and roles.
 ## Team Features
 
 - **Shared documents**: Team members can access and manage the team's documents and templates
-- **Role-based access**: Control what each member can do with the Admin, Manager, and Member roles
+- **Role-based access**: Control what each member can do with the Admin, Agent and Council member roles
 - **Personal team**: Every account starts with its own team for private work
 - **Per-team plan**: Each team has its own plan, limits, and usage
 

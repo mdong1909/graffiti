@@ -1,5 +1,5 @@
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
-import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
 import { view } from "react-fate";
 
 import type {
@@ -31,7 +31,7 @@ export type TAdminUser = {
   id: number;
   name: string;
   email: string;
-  role: string | null;
+  role: TeamMemberRole | null;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
 };
@@ -78,7 +78,7 @@ export const AdminUsersPageView = view<AdminUsersPage>()({
 
 export type TAdminUsersFilters = {
   query?: string;
-  role?: string;
+  role?: TeamMemberRole;
   page?: number;
   perPage?: number;
 };
@@ -154,7 +154,7 @@ export const adminUserTeamsRequest = ({
  */
 export const ADMIN_USERS_URL_FILTERS = {
   query: urlString,
-  role: urlLiteral<typeof ADMIN_ROLE>([ADMIN_ROLE]),
+  role: urlLiteral(Object.values(TeamMemberRole)),
   page: urlInteger,
   perPage: urlInteger,
 };

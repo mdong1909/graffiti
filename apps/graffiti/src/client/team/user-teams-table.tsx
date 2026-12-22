@@ -1,8 +1,8 @@
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
@@ -104,7 +104,7 @@ const UserTeamsList = ({
                 team.ownerUserId === user.id ? "Owner" : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]
               }
               end={
-                canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
+                hasPermission(team.currentTeamRole, "estate.manage") && (
                   <Button variant="outline" size="sm" asChild>
                     <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
                   </Button>

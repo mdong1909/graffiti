@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
@@ -34,6 +35,7 @@ import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
@@ -51,6 +53,9 @@ export const DocumentPageViewRecipients = ({
   documentRootPath,
 }: DocumentPageViewRecipientsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const team = useCurrentTeam();
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
   const recipients = envelope.recipients;
   const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
@@ -78,6 +83,7 @@ export const DocumentPageViewRecipients = ({
     <Section
       title="Recipients"
       action={
+        canSend &&
         !isDocumentCompleted(envelope.status) && (
           <ActionIcon
             variant="subtle"
@@ -116,6 +122,7 @@ export const DocumentPageViewRecipients = ({
                 <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
               }
               end={
+                recipient.token !== "" &&
                 envelope.status === DocumentStatus.PENDING &&
                 recipient.signingStatus === SigningStatus.NOT_SIGNED &&
                 recipient.role !== RecipientRole.CC &&

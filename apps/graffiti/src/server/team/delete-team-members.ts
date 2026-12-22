@@ -1,8 +1,5 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TDeleteTeamMembersRequest } from "@graffiti/shared/types/team/delete-team-members.types.ts";
-import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
@@ -15,8 +12,8 @@ export type DeleteTeamMembersOptions = TDeleteTeamMembersRequest & {
 };
 
 /**
- * Ends members' memberships, for the team's managers, refusing all of them if one is the owner, runs the admin
- * panel, or has a role above the caller's.
+ * Ends members' memberships, for someone who may manage people in the team, refusing all of them if one is the owner
+ * or the caller.
  */
 export const deleteTeamMembers = async ({
   userId,
@@ -28,7 +25,7 @@ export const deleteTeamMembers = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "people.manage",
       }),
     columns: {
       id: true,
@@ -37,24 +34,11 @@ export const deleteTeamMembers = async ({
     with: {
       members: {
         where: isActiveMember(teamMembers),
-        with: {
-          user: {
-            columns: {
-              role: true,
-            },
-          },
-        },
       },
     },
   });
 
   if (!team) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED);
-  }
-
-  const currentMember = team.members.find((member) => member.userId === userId);
-
-  if (!currentMember) {
     throw new AppError(AppErrorCode.UNAUTHORIZED);
   }
 
@@ -71,19 +55,6 @@ export const deleteTeamMembers = async ({
     if (member.userId === team.ownerUserId) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: "Cannot remove the team owner",
-      });
-    }
-
-    if (!isTeamRoleWithinUserHierarchy(currentMember.role, member.role)) {
-      throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: "Cannot remove a member with a higher role",
-      });
-    }
-
-    // Ending a membership switches off the account, and only an admin may do that to another admin.
-    if (isAdmin(member.user) && !isAdmin(currentMember.user)) {
-      throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: "Cannot remove an admin",
       });
     }
   }

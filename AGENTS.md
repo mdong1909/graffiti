@@ -88,7 +88,8 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 - Pages read and write data through fate (`apps/graffiti/src/server/fate`, served at `/fate`). Follow `.agents/skills/fate/SKILL.md` and the "Data through fate" section of `apps/graffiti/AGENTS.md`
 - Add a route under `apps/graffiti/routes` only for what fate cannot carry: files and images, uploads, OAuth callbacks, cron triggers and the public API
-- A fate type's `byIds` and each mutation call the same server function tRPC called and keep its inline checks as they are. There is no fate access layer yet
+- Give every fate type and mutation a rule in `apps/graffiti/src/server/fate/policy.ts`; a test fails without one. Its `byIds` or `resolve` calls a server function, which checks the same permission for the record's team
+- Check a named permission (`packages/shared/src/constants/permissions.ts`), never a role name
 - Mutation input schemas are `Z[Name]InputSchema` in the area's mutations file (`mutations.ts`, or `mutations.server.ts` in a tool); mutation names are `<type>.<verb>` (`team.create`, `team.update`, `team.delete`)
 
 ## Text & Pages

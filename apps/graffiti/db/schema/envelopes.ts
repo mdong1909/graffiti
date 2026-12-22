@@ -20,7 +20,6 @@ import {
   documentSigningOrderEnum,
   documentSourceEnum,
   documentStatusEnum,
-  documentVisibilityEnum,
   envelopeTypeEnum,
   folderTypeEnum,
   templateTypeEnum,
@@ -51,7 +50,6 @@ export const folders = pgTable(
       .defaultNow()
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date()),
-    visibility: documentVisibilityEnum().notNull().default("EVERYONE"),
     type: folderTypeEnum().notNull(),
   },
   (t) => [
@@ -82,7 +80,6 @@ export const envelopes = pgTable(
     signatureLevel: text().notNull(),
     authOptions: jsonb().$type<JsonTypes.DocumentAuthOptions>(),
     formValues: jsonb().$type<JsonTypes.DocumentFormValues>(),
-    visibility: documentVisibilityEnum().notNull().default("EVERYONE"),
     templateType: templateTypeEnum().notNull().default("PRIVATE"),
     publicTitle: text().notNull().default(""),
     publicDescription: text().notNull().default(""),

@@ -5,14 +5,14 @@ import { defineHandler, defineHead } from "void";
 
 import { getSiteSettings } from "~/server/site-settings/get-site-settings";
 
-import { requireAdmin } from "../../../src/server/require-admin";
+import { requirePermission } from "../../../src/server/require-permission";
 
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({ title: "Site Settings" }));
 
 export const loader = defineHandler(async (c) => {
-  requireAdmin(c);
+  await requirePermission(c, "site.manage");
 
   const settings = await getSiteSettings();
 

@@ -48,6 +48,7 @@ export const loader = defineHandler(async (c) => {
       type: EnvelopeType.DOCUMENT,
       userId: user.id,
       teamId: document.teamId ?? undefined,
+      permission: "esignature.view",
     })
       .then((envelope) => !!envelope)
       .catch(() => false);

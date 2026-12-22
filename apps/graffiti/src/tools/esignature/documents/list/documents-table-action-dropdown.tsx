@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import {
   DocumentStatus,
   EnvelopeType,
@@ -7,7 +8,7 @@ import {
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { formatDocumentsPath, isMemberManagerOrAbove } from "@graffiti/shared/utils/teams.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -62,10 +63,12 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
 
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+
   const recipient = findRecipientByEmail({
     recipients: row.recipients,
     userEmail: user.email,
-    teamEmail: team.teamEmail?.email,
+    teamEmail: canSend ? team.teamEmail?.email : undefined,
   });
 
   const isOwner = row.user.id === user.id;
@@ -77,13 +80,11 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
     recipient?.signingStatus === SigningStatus.NOT_SIGNED && isRecipientExpired(recipient);
   // const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isCurrentTeamDocument = team && row.team?.url === team.url;
-  const canManageDocument = Boolean(isOwner || isCurrentTeamDocument);
+  const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
+  // Hiding a document only takes it out of someone's own list, and the estate's documents are in everyone's.
+  const canRemoveDocument = canManageDocument || (!isCurrentTeamDocument && recipient);
 
-  // Cancelling a document is restricted server-side to the document owner or a
-  // privileged team member (ADMIN/MANAGER). Mirror that here so plain MEMBERs
-  // don't see a Cancel action that would fail on the server.
-  const isPrivilegedTeamMember = isMemberManagerOrAbove(team.currentTeamRole);
-  const canCancelDocument = isOwner || isPrivilegedTeamMember;
+  const canShare = canSend || recipient !== undefined;
 
   const { canTitleBeChanged } = getEnvelopeItemPermissions(
     {
@@ -137,12 +138,14 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             </DropdownMenuItem>
           )}
 
-        <DropdownMenuItem disabled={!canManageDocument || isComplete} asChild>
-          <Link href={toHref(formatPath)}>
-            <PencilSimpleIcon size={16} className={classes.itemIcon} />
-            Edit
-          </Link>
-        </DropdownMenuItem>
+        {canManageDocument && (
+          <DropdownMenuItem disabled={isComplete} asChild>
+            <Link href={toHref(formatPath)}>
+              <PencilSimpleIcon size={16} className={classes.itemIcon} />
+              Edit
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
@@ -154,7 +157,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
         <EnvelopeDownloadDialog
           envelopeId={row.envelopeId}
           envelopeStatus={row.status}
-          token={canManageDocument ? undefined : recipient?.token}
+          token={isCurrentTeamDocument ? undefined : recipient?.token}
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
@@ -165,20 +168,22 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           }
         />
 
-        <EnvelopeDuplicateDialog
-          envelopeId={row.envelopeId}
-          envelopeType={EnvelopeType.DOCUMENT}
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <CopyIcon size={16} className={classes.itemIcon} />
-                Duplicate
-              </div>
-            </DropdownMenuItem>
-          }
-        />
+        {canSend && (
+          <EnvelopeDuplicateDialog
+            envelopeId={row.envelopeId}
+            envelopeType={EnvelopeType.DOCUMENT}
+            trigger={
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+                <div>
+                  <CopyIcon size={16} className={classes.itemIcon} />
+                  Duplicate
+                </div>
+              </DropdownMenuItem>
+            }
+          />
+        )}
 
-        {canCancelDocument && isPending && (
+        {canManageDocument && isPending && (
           <EnvelopeCancelDialog
             id={row.envelopeId}
             title={row.title}
@@ -197,24 +202,26 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           />
         )}
 
-        <EnvelopeDeleteDialog
-          id={row.envelopeId}
-          type={EnvelopeType.DOCUMENT}
-          status={row.status}
-          title={row.title}
-          canManageDocument={canManageDocument}
-          onDelete={refresh}
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <TrashIcon size={16} className={classes.itemIcon} />
-                {canManageDocument ? "Delete" : "Hide"}
-              </div>
-            </DropdownMenuItem>
-          }
-        />
+        {canRemoveDocument && (
+          <EnvelopeDeleteDialog
+            id={row.envelopeId}
+            type={EnvelopeType.DOCUMENT}
+            status={row.status}
+            title={row.title}
+            canManageDocument={canManageDocument}
+            onDelete={refresh}
+            trigger={
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+                <div>
+                  <TrashIcon size={16} className={classes.itemIcon} />
+                  {canManageDocument ? "Delete" : "Hide"}
+                </div>
+              </DropdownMenuItem>
+            }
+          />
+        )}
 
-        <DropdownMenuLabel>Share</DropdownMenuLabel>
+        {canShare && <DropdownMenuLabel>Share</DropdownMenuLabel>}
 
         {canManageDocument && (
           <DocumentRecipientLinkCopyDialog
@@ -250,22 +257,24 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           />
         )}
 
-        <DocumentShareButton
-          envelopeId={row.envelopeId}
-          token={isOwner ? undefined : recipient?.token}
-          trigger={({ loading, disabled }) => (
-            <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
-              <Group gap={0} wrap="nowrap">
-                {loading ? (
-                  <CircleNotchIcon size={16} className={classes.itemIcon} />
-                ) : (
-                  <ShareIcon size={16} className={classes.itemIcon} />
-                )}
-                Share Signing Card
-              </Group>
-            </DropdownMenuItem>
-          )}
-        />
+        {canShare && (
+          <DocumentShareButton
+            envelopeId={row.envelopeId}
+            token={canSend ? undefined : recipient?.token}
+            trigger={({ loading, disabled }) => (
+              <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
+                <Group gap={0} wrap="nowrap">
+                  {loading ? (
+                    <CircleNotchIcon size={16} className={classes.itemIcon} />
+                  ) : (
+                    <ShareIcon size={16} className={classes.itemIcon} />
+                  )}
+                  Share Signing Card
+                </Group>
+              </DropdownMenuItem>
+            )}
+          />
+        )}
       </DropdownMenuContent>
 
       <EnvelopeRenameDialog

@@ -36,6 +36,7 @@ export const generateEnvelopeAuditLogPdf = async ({
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
+    permission: "esignature.view",
   }).catch(() => null);
 
   if (!envelope) {
@@ -80,6 +81,7 @@ export const generateEnvelopeCertificatePdf = async ({
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
+    permission: "esignature.view",
   });
 
   const envelope = await db.query.envelopes.findFirst({

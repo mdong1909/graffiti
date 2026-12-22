@@ -101,7 +101,7 @@ describe("team access through fate", () => {
   it("keeps a user of another team from changing the settings, members, name or invites", async () => {
     const { team } = await seedTeam();
     const { user: outsider } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
     const memberId = assertFound(await findMemberId(team.id, member.id), "team member");
 
     const removal = await callFateAs(outsider.id, {
@@ -154,9 +154,9 @@ describe("team access through fate", () => {
     expect(storedTeam).toMatchObject({ name: team.name, invites: [] });
   });
 
-  it("lets a member below manager read the members but not the invites or change settings", async () => {
+  it("lets a council member read the members but not the invites or change settings", async () => {
     const { team, owner } = await seedTeam();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
     const update = await updateTeamSettings(member.id, team.id);
     const invites = await callFateAs(member.id, {
@@ -171,7 +171,7 @@ describe("team access through fate", () => {
     expect(JSON.stringify(await readTeamMembers(member.id, team.id))).toContain(owner.email);
     expect(refusalCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
     expect(await findIncludeAuditLog(team.id)).toBe(false);
-    expect(invites).toEqual({ ok: true, data: null });
+    expect(refusalCodeOf(invites)).toBe(AppErrorCode.UNAUTHORIZED);
   });
 
   it("lists only the invites sent to the viewer", async () => {

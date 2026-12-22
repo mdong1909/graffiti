@@ -59,7 +59,6 @@ const EDITOR_ENVELOPE_SELECT = [
   "templateType",
   "title",
   "status",
-  "visibility",
   "source",
   "externalId",
   "folderId",

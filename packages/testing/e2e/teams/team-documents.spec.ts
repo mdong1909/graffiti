@@ -1,6 +1,4 @@
-import { seedBlankDocument, seedTeamDocuments } from "@db/seed/documents";
-import { seedTeam, seedTeamMember } from "@db/seed/teams";
-import { DocumentVisibility, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { seedTeamDocuments } from "@db/seed/documents";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
@@ -8,16 +6,8 @@ import {
   checkDocumentTabCount,
   toggleDocumentSenderFilter,
 } from "../fixtures/documents";
-import { getEnvelopeEditorSettingsTrigger } from "../fixtures/envelope-editor";
 import { clickDropdownMenuItem, expectStatusTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
-
-const openVisibilitySettings = async (page: Page) => {
-  await getEnvelopeEditorSettingsTrigger(page).click();
-  await expect(page.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-  await page.getByRole("button", { name: "Security" }).click();
-};
 
 test("[TEAMS]: check team documents count", async ({ page }) => {
   const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
@@ -95,145 +85,4 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
 
     await apiSignout({ page });
   }
-});
-
-test("[TEAMS]: check that ADMIN role can change document visibility", async ({ page }) => {
-  const { team } = await seedTeam();
-
-  const adminUser = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.ADMIN,
-  });
-
-  const document = await seedBlankDocument(adminUser, team.id, {
-    createDocumentOptions: {
-      visibility: DocumentVisibility.MANAGER_AND_ABOVE,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: adminUser.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
-  });
-
-  await openVisibilitySettings(page);
-  await page.getByTestId("documentVisibilitySelectValue").click();
-  await page.getByRole("option", { name: "Admins only" }).click();
-  await page.getByRole("button", { name: "Update" }).click();
-  await expect(page.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-
-  await openVisibilitySettings(page);
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toContainText("Admins only");
-});
-
-test("[TEAMS]: check that MEMBER role cannot make EVERYONE documents stricter", async ({
-  page,
-}) => {
-  const { team } = await seedTeam();
-
-  const teamMember = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.MEMBER,
-  });
-
-  const document = await seedBlankDocument(teamMember, team.id, {
-    createDocumentOptions: {
-      visibility: DocumentVisibility.EVERYONE,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: teamMember.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
-  });
-
-  await openVisibilitySettings(page);
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toHaveText("Everyone");
-
-  await page.getByTestId("documentVisibilitySelectValue").click();
-  await expect(page.getByRole("option", { name: "Managers and above" })).toBeDisabled();
-  await expect(page.getByRole("option", { name: "Admins only" })).toBeDisabled();
-});
-
-test("[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_ABOVE documents", async ({
-  page,
-}) => {
-  const { team } = await seedTeam();
-
-  const teamMember = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.MEMBER,
-  });
-
-  const document = await seedBlankDocument(teamMember, team.id, {
-    createDocumentOptions: {
-      visibility: DocumentVisibility.MANAGER_AND_ABOVE,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: teamMember.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
-  });
-
-  await openVisibilitySettings(page);
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toHaveText("Managers and above");
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toBeDisabled();
-});
-
-test("[TEAMS]: check that MEMBER role cannot change visibility of ADMIN documents", async ({
-  page,
-}) => {
-  const { team } = await seedTeam();
-
-  const teamMember = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.MEMBER,
-  });
-
-  const document = await seedBlankDocument(teamMember, team.id, {
-    createDocumentOptions: {
-      visibility: DocumentVisibility.ADMIN,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: teamMember.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
-  });
-
-  await openVisibilitySettings(page);
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toHaveText("Admins only");
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toBeDisabled();
-});
-
-test("[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documents", async ({
-  page,
-}) => {
-  const { team } = await seedTeam();
-
-  const teamManager = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.MANAGER,
-  });
-
-  const document = await seedBlankDocument(teamManager, team.id, {
-    createDocumentOptions: {
-      visibility: DocumentVisibility.ADMIN,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: teamManager.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
-  });
-
-  await openVisibilitySettings(page);
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toHaveText("Admins only");
-  await expect(page.getByTestId("documentVisibilitySelectValue")).toBeDisabled();
 });

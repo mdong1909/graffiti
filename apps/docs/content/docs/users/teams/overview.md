@@ -13,11 +13,11 @@ A team is the workspace where documents and templates live. Everything you send,
 
 Each team has its own:
 
-| Part         | Description                                                        |
-| ------------ | ------------------------------------------------------------------ |
-| **Members**  | People you invite, each with an Admin, Manager, or Member role.    |
-| **Settings** | Document and email preferences that apply to the team's documents. |
-| **Plan**     | The features, limits, and monthly usage that apply to the team.    |
+| Part         | Description                                                          |
+| ------------ | -------------------------------------------------------------------- |
+| **Members**  | People you invite, each with an Admin, Agent or Council member role. |
+| **Settings** | Document and email preferences that apply to the team's documents.   |
+| **Plan**     | The features, limits, and monthly usage that apply to the team.      |
 
 ## Personal and Shared Teams
 

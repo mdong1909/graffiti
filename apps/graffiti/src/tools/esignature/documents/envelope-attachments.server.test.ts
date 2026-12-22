@@ -1,4 +1,4 @@
-import { DocumentVisibility, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -63,12 +63,10 @@ describe("envelope attachments", () => {
     expect(await findAttachments(id)).toMatchObject([{ data: "https://example.com/a.pdf" }]);
   });
 
-  it("can't be read, added or deleted by a member who can't see the document", async () => {
+  it("can be read but not added or deleted by a council member", async () => {
     const { user: owner, team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-    const { id } = await seedBlankDocument(owner, team.id, {
-      createDocumentOptions: { visibility: DocumentVisibility.ADMIN },
-    });
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const { id } = await seedBlankDocument(owner, team.id);
 
     await createAttachment(owner.id, team.id, id, "https://example.com/original");
 
@@ -86,9 +84,9 @@ describe("envelope attachments", () => {
       });
 
     expect(JSON.stringify(await read(owner.id))).toContain("https://example.com/original");
-    expect(await read(member.id)).toEqual({ ok: true, data: null });
+    expect(JSON.stringify(await read(council.id))).toContain("https://example.com/original");
 
-    const deleted = await callFateAs(member.id, {
+    const deleted = await callFateAs(council.id, {
       kind: "mutation",
       name: "envelopeAttachment.delete",
       input: {
@@ -98,10 +96,10 @@ describe("envelope attachments", () => {
       select: ["id"],
     });
 
-    expect(refusalCodeOf(deleted)).toBe("NOT_FOUND");
+    expect(refusalCodeOf(deleted)).toBe("UNAUTHORIZED");
     expect(
-      refusalCodeOf(await createAttachment(member.id, team.id, id, "https://example.com/new")),
-    ).toBe("NOT_FOUND");
+      refusalCodeOf(await createAttachment(council.id, team.id, id, "https://example.com/new")),
+    ).toBe("UNAUTHORIZED");
     expect(await findAttachments(id)).toEqual(before);
   });
 });

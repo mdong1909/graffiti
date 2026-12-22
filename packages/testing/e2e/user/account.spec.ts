@@ -197,7 +197,7 @@ test("[USER] cannot set the avatar of a team they do not manage", async () => {
   const { team } = await seedTeam();
   const member = await seedTeamMember({
     teamId: team.id,
-    role: TeamMemberRole.MEMBER,
+    role: TeamMemberRole.COUNCIL,
   });
   const { user: outsider } = await seedUser();
 

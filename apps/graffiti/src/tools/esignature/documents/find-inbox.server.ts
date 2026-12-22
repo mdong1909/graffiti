@@ -2,6 +2,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Envelope } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
+import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import { and, asc, desc, eq, ilike, inArray, isNull, ne, notInArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -112,14 +113,12 @@ export const findInbox = async ({
     db.$count(envelopes, whereClause),
   ]);
 
-  // Not using the maskRecipientTokensForDocument helper here because it needs a
-  // rework due to recipients vs Recipient.
   const maskedData = data.map((document) => ({
     ...document,
-    recipients: document.recipients.map((recipient) => ({
-      ...recipient,
-      token: recipient.email === user.email ? recipient.token : "",
-    })),
+    recipients: maskSigningTokens(document.recipients, {
+      userEmail: user.email,
+      canSend: false,
+    }),
   }));
 
   return {

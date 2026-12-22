@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -28,7 +28,7 @@ export const AiFeaturesEnableDialog = ({
 }: AiFeaturesEnableDialogProps) => {
   const team = useCurrentTeam();
 
-  const canEnableAiFeatures = team.currentTeamRole === TeamMemberRole.ADMIN;
+  const canEnableAiFeatures = hasPermission(team.currentTeamRole, "estate.manage");
 
   const [error, setError] = useState<string | null>(null);
 

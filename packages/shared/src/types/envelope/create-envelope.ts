@@ -23,11 +23,7 @@ import {
   ZFieldPageNumberSchema,
 } from "../field.ts";
 import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from "../recipient.ts";
-import {
-  ZDocumentExternalIdSchema,
-  ZDocumentTitleSchema,
-  ZDocumentVisibilitySchema,
-} from "./envelope-schema.ts";
+import { ZDocumentExternalIdSchema, ZDocumentTitleSchema } from "./envelope-schema.ts";
 
 const ZCreateEnvelopeRecipientSchema = z.object({
   email: ZRecipientEmailSchema,
@@ -48,7 +44,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
     .describe("The email of the user who will own the document.")
     .optional(),
   externalId: ZDocumentExternalIdSchema.optional(),
-  visibility: ZDocumentVisibilitySchema.optional(),
   globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
   globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),

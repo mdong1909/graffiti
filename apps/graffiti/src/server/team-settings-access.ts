@@ -1,5 +1,5 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { HTTPException } from "hono/http-exception";
 
 import { requireSession } from "./require-session";
@@ -37,7 +37,7 @@ export const resolveTeamSettingsAccess = async <T extends TeamWithRole>({
     teamUrl,
   }).catch(() => null);
 
-  if (!team || !canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole)) {
+  if (!team || !hasPermission(team.currentTeamRole, "estate.manage")) {
     return { isAllowed: false };
   }
 

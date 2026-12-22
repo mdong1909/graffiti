@@ -56,6 +56,7 @@ export const duplicateEnvelope = async ({
     type: null,
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -70,7 +71,6 @@ export const duplicateEnvelope = async ({
       publicTitle: true,
       publicDescription: true,
       authOptions: true,
-      visibility: true,
       teamId: true,
     },
     with: {
@@ -144,7 +144,6 @@ export const duplicateEnvelope = async ({
       title: `${envelope.title} (copy)`,
       documentMetaId: createdDocumentMeta.id,
       authOptions: envelope.authOptions || undefined,
-      visibility: envelope.visibility,
       templateType: envelope.templateType ?? undefined,
       publicTitle: envelope.publicTitle ?? undefined,
       publicDescription: envelope.publicDescription ?? undefined,

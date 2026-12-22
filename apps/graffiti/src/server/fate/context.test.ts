@@ -21,7 +21,6 @@ const sessionFor = ({ banned = false }: { banned?: boolean } = {}): SessionState
     emailVerified: true,
     avatarImageId: null,
     twoFactorEnabled: false,
-    role: "user",
     signature: null,
     banned,
   },
@@ -31,6 +30,7 @@ const createBannedContext = () =>
   createFateContext({
     sessionState: sessionFor({ banned: true }),
     requestMetadata: REQUEST_METADATA,
+    loadRoles: async () => [],
   });
 
 describe("createFateContext", () => {
@@ -52,6 +52,7 @@ describe("createFateContext", () => {
     const ctx = createFateContext({
       sessionState: sessionFor(),
       requestMetadata: REQUEST_METADATA,
+      loadRoles: async () => [],
     });
 
     expect(ctx.metadata).toEqual({
@@ -72,6 +73,7 @@ describe("requireViewer", () => {
     const ctx = createFateContext({
       sessionState: null,
       requestMetadata: REQUEST_METADATA,
+      loadRoles: async () => [],
     });
 
     expect(() => requireViewer(ctx)).toThrow(

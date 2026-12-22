@@ -1,9 +1,9 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type {
   TAdminSearchResponse,
   TAdminSearchResultType,
 } from "@graffiti/shared/types/admin/admin-search.ts";
 import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from "@graffiti/shared/types/admin/admin-search.ts";
-import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { useSession } from "@graffiti/ui/providers/session";
 import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
@@ -59,9 +59,9 @@ export type UseAdminSearchCategoriesOptions = {
  * search route is additionally guarded server side.
  */
 export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategoriesOptions) => {
-  const { user } = useSession();
+  const { teams } = useSession();
 
-  const isUserAdmin = isAdmin(user);
+  const isUserAdmin = teams.some((team) => hasPermission(team.currentTeamRole, "site.manage"));
 
   // Admin searches hit every resource table, so require a longer query unless
   // it is a number, which could be a resource ID of any length. Queries over

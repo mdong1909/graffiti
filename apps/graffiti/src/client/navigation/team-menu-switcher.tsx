@@ -1,8 +1,7 @@
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -26,12 +25,12 @@ export const TeamMenuSwitcher = () => {
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const isUserAdmin = isAdmin(user);
+  const isUserAdmin = teams.some((team) => hasPermission(team.currentTeamRole, "site.manage"));
 
   const currentTeam = useOptionalCurrentTeam();
 
   const canAccessTeamSettings =
-    currentTeam && canExecuteTeamAction("MANAGE_TEAM", currentTeam.currentTeamRole);
+    currentTeam && hasPermission(currentTeam.currentTeamRole, "estate.manage");
 
   const formatAvatarFallback = (name?: string) => {
     if (name !== undefined) {
@@ -47,7 +46,7 @@ export const TeamMenuSwitcher = () => {
         avatarSrc: formatAvatarUrl(currentTeam.avatarImageId),
         avatarFallback: formatAvatarFallback(currentTeam.name),
         primaryText: currentTeam.name,
-        secondaryText: EXTENDED_TEAM_MEMBER_ROLE_MAP[currentTeam.currentTeamRole],
+        secondaryText: TEAM_MEMBER_ROLE_MAP[currentTeam.currentTeamRole],
       };
     }
 
@@ -101,7 +100,7 @@ export const TeamMenuSwitcher = () => {
                     </Link>
                   </DropdownMenuItem>
 
-                  {canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
+                  {hasPermission(team.currentTeamRole, "estate.manage") && (
                     <div className={classes.settingsLinkWrapper}>
                       <Link
                         href={`/t/${team.url}/settings/general`}

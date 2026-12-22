@@ -13,8 +13,8 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 
+import { hasPermission } from "../constants/permissions.ts";
 import type { TeamMemberRole } from "../records/enums.ts";
-import { canExecuteTeamAction } from "./teams.ts";
 
 export type SettingsNavScope = "team" | "account" | "admin";
 
@@ -66,7 +66,7 @@ export type GetSettingsNavGroupsArgs = {
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const canManageTeam = team !== null && canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole);
+  const canManageTeam = team !== null && hasPermission(team.currentTeamRole, "estate.manage");
 
   const teamGroup: SettingsNavGroup | null =
     canManageTeam && team

@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../db/client";
 import { teamMembers, teams } from "../../../db/schema/index";
 import { isActiveMember } from "../team/active-member";
+import { setMemberRole } from "../team/set-member-role";
 
 type AdminUpdateTeamMemberRoleOptions = {
   teamId: number;
@@ -14,7 +15,7 @@ type AdminUpdateTeamMemberRoleOptions = {
 };
 
 /**
- * Updates a team member's role as an admin, bypassing the usual role hierarchy. `OWNER` transfers ownership and
+ * Updates a team member's role as an admin. `OWNER` transfers ownership and
  * makes the member an admin.
  */
 export const adminUpdateTeamMemberRole = async ({
@@ -57,7 +58,7 @@ export const adminUpdateTeamMemberRole = async ({
     }
 
     await db.transaction(async (tx) => {
-      // This update takes the team's lock, which `endMemberships` also takes, so the check below cannot go stale.
+      // This update takes the team's lock, which `endMemberships` and `setMemberRole` also take, so the check below cannot go stale.
       await tx
         .update(teams)
         .set({
@@ -83,22 +84,11 @@ export const adminUpdateTeamMemberRole = async ({
     return;
   }
 
-  if (member.role === role) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "User already has this role",
-    });
-  }
-
-  if (userId === team.ownerUserId && role !== TeamMemberRole.ADMIN) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Team owner must be an admin. Transfer ownership first.",
-    });
-  }
-
-  await db
-    .update(teamMembers)
-    .set({
-      role,
-    })
-    .where(and(eq(teamMembers.id, member.id), eq(teamMembers.teamId, team.id)));
+  await setMemberRole({
+    teamId: team.id,
+    member: {
+      userId,
+    },
+    role,
+  });
 };

@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { DocumentVisibility } from "../../records/enums.ts";
-
 export const DOCUMENT_TITLE_MAX_LENGTH = 255;
 
 export const ZDocumentTitleSchema = z
@@ -16,7 +14,3 @@ export const ZDocumentExternalIdSchema = z
   .trim()
   .max(255)
   .describe("The external ID of the document.");
-
-export const ZDocumentVisibilitySchema = z
-  .nativeEnum(DocumentVisibility)
-  .describe("The visibility of the document.");

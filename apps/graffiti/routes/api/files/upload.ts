@@ -3,12 +3,17 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { defineHandler } from "void";
 import { requireAuth } from "void/auth";
 
+import { hasActivePermission } from "~/server/team/get-active-roles";
 import { putFileServerSide } from "~/server/upload/put-file";
 
 const PDF_MAGIC = "%PDF-";
 
 export const POST = defineHandler(async (c) => {
-  requireAuth(c);
+  const user = requireAuth(c);
+
+  if (!(await hasActivePermission(Number(user.id), "esignature.send"))) {
+    return c.json({ error: "Not authorized to perform this action." }, 403);
+  }
 
   const maxBytes = getDocumentUploadSizeLimit() * 1024 * 1024;
 

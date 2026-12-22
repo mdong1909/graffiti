@@ -16,7 +16,7 @@ import { readRecord, viewerMutation } from "../define";
 import { readTeamId } from "../team/mutations";
 
 /**
- * A team email a write touched, by its team's id alone. Deleting one is allowed both to the team's managers and to
+ * A team email a write touched, by its team's id alone. Deleting one is allowed both to the team's admins and to
  * the person whose address it is, who may not belong to the team.
  */
 const teamEmailIdDataView = dataView<{ id: number }>("TeamEmail")({

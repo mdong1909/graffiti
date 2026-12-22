@@ -21,7 +21,7 @@ Before setting up email domains, ensure you have:
 
 - An Enterprise subscription
 - Access to your domain's DNS settings
-- The Admin or Manager role in your Documenso team
+- The Admin role in your Documenso team
 
 <div class="steps">
 

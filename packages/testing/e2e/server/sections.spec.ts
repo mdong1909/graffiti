@@ -1,3 +1,4 @@
+import { seedNonAdmin } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -18,8 +19,8 @@ test("[SECTIONS]: a signed-out visitor to a guarded page is sent to sign in", as
   }
 });
 
-test("[SECTIONS]: an ordinary user is turned away from the admin section", async ({ page }) => {
-  const { user } = await seedUser();
+test("[SECTIONS]: an agent is turned away from the admin section", async ({ page }) => {
+  const { user } = await seedNonAdmin();
 
   await apiSignin({ page, email: user.email, redirectPath: null });
 
@@ -29,7 +30,7 @@ test("[SECTIONS]: an ordinary user is turned away from the admin section", async
 });
 
 test("[SECTIONS]: an admin reaches the admin section", async ({ page }) => {
-  const { user } = await seedUser({ isAdmin: true });
+  const { user } = await seedUser();
 
   await apiSignin({ page, email: user.email, redirectPath: null });
 

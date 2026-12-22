@@ -1,9 +1,10 @@
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq, exists, ilike, ne, or } from "drizzle-orm";
+import { and, desc, eq, ilike, ne, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
 import { isActiveMember } from "../../../server/team/active-member";
+import { buildTeamAccessCondition } from "../../../server/team/team-access";
 
 export type GetRecipientSuggestionsOptions = {
   userId: number;
@@ -16,6 +17,22 @@ export const getRecipientSuggestions = async ({
   teamId,
   query,
 }: GetRecipientSuggestionsOptions) => {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        permission: "esignature.send",
+      }),
+    columns: {
+      id: true,
+    },
+  });
+
+  if (!team) {
+    return [];
+  }
+
   const trimmedQuery = query.trim();
 
   const recipientNameEmailFilter = trimmedQuery
@@ -38,18 +55,6 @@ export const getRecipientSuggestions = async ({
       and(
         eq(envelopes.type, EnvelopeType.DOCUMENT),
         eq(envelopes.teamId, teamId),
-        exists(
-          db
-            .select({ id: teamMembers.id })
-            .from(teamMembers)
-            .where(
-              and(
-                eq(teamMembers.teamId, teamId),
-                eq(teamMembers.userId, userId),
-                isActiveMember(teamMembers),
-              ),
-            ),
-        ),
         recipientNameEmailFilter,
       ),
     )
@@ -65,36 +70,34 @@ export const getRecipientSuggestions = async ({
     .orderBy(desc(latestPerEmail.createdAt), latestPerEmail.email)
     .limit(5);
 
-  if (teamId) {
-    const otherTeamMembers = await db
-      .select({
-        email: users.email,
-        name: users.name,
-      })
-      .from(teamMembers)
-      .innerJoin(users, eq(users.id, teamMembers.userId))
-      .where(
-        and(
-          eq(teamMembers.teamId, teamId),
-          isActiveMember(teamMembers),
-          userNameEmailFilter,
-          ne(users.id, userId),
-        ),
-      )
-      .limit(5);
+  const otherTeamMembers = await db
+    .select({
+      email: users.email,
+      name: users.name,
+    })
+    .from(teamMembers)
+    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .where(
+      and(
+        eq(teamMembers.teamId, teamId),
+        isActiveMember(teamMembers),
+        userNameEmailFilter,
+        ne(users.id, userId),
+      ),
+    )
+    .limit(5);
 
-    const uniqueTeamMember = otherTeamMembers.find(
-      (member) => !recentRecipients.some((r) => r.email === member.email),
-    );
+  const uniqueTeamMember = otherTeamMembers.find(
+    (member) => !recentRecipients.some((r) => r.email === member.email),
+  );
 
-    if (uniqueTeamMember) {
-      const teamMemberSuggestion = {
-        email: uniqueTeamMember.email,
-        name: uniqueTeamMember.name,
-      };
+  if (uniqueTeamMember) {
+    const teamMemberSuggestion = {
+      email: uniqueTeamMember.email,
+      name: uniqueTeamMember.name,
+    };
 
-      return [...recentRecipients.slice(0, 4), teamMemberSuggestion];
-    }
+    return [...recentRecipients.slice(0, 4), teamMemberSuggestion];
   }
 
   return recentRecipients;

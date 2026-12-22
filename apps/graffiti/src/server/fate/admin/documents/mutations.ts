@@ -12,8 +12,7 @@ import { adminSuperDeleteDocument } from "../../../admin/admin-super-delete-docu
 import { unsafeGetEntireEnvelope } from "../../../admin/get-entire-document";
 import { updateRecipient } from "../../../admin/update-recipient";
 import { jobs } from "../../../jobs/client";
-import { readRecord } from "../../define";
-import { adminMutation } from "../guard";
+import { readRecord, viewerMutation } from "../../define";
 import { adminResultDataView } from "../result";
 
 export const ZAdminDeleteDocumentInputSchema = z.object({
@@ -26,7 +25,7 @@ export const ZAdminResealDocumentInputSchema = z.object({
 });
 
 export const adminDocumentMutations = {
-  "adminDocument.delete": adminMutation({
+  "adminDocument.delete": viewerMutation({
     type: "AdminResult",
     input: ZAdminDeleteDocumentInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -53,7 +52,7 @@ export const adminDocumentMutations = {
     },
   }),
 
-  "adminDocument.reseal": adminMutation({
+  "adminDocument.reseal": viewerMutation({
     type: "AdminResult",
     input: ZAdminResealDocumentInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -88,7 +87,7 @@ export const adminDocumentMutations = {
     },
   }),
 
-  "adminRecipient.update": adminMutation({
+  "adminRecipient.update": viewerMutation({
     type: "AdminResult",
     input: ZAdminUpdateRecipientSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -112,7 +111,7 @@ export const adminDocumentMutations = {
     },
   }),
 
-  "adminRecipient.delete": adminMutation({
+  "adminRecipient.delete": viewerMutation({
     type: "AdminResult",
     input: ZAdminDeleteRecipientSchema,
     resolve: async ({ ctx, input, selection }) => {

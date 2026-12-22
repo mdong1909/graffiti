@@ -1,9 +1,9 @@
 import { defineHandler } from "void";
 
-import { requireAdmin } from "../../../src/server/require-admin";
+import { requirePermission } from "../../../src/server/require-permission";
 
-export const loader = defineHandler((c) => {
-  requireAdmin(c);
+export const loader = defineHandler(async (c) => {
+  await requirePermission(c, "site.manage");
 
   return c.redirect("/admin/stats");
 });

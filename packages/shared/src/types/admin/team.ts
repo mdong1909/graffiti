@@ -20,8 +20,8 @@ export type TAdminTeamData = z.infer<typeof ZAdminTeamDataSchema>;
 export const ZAdminTeamRoleSelectionSchema = z.enum([
   "OWNER",
   TeamMemberRole.ADMIN,
-  TeamMemberRole.MANAGER,
-  TeamMemberRole.MEMBER,
+  TeamMemberRole.AGENT,
+  TeamMemberRole.COUNCIL,
 ]);
 
 export type TAdminTeamRoleSelection = z.infer<typeof ZAdminTeamRoleSelectionSchema>;

@@ -9,29 +9,27 @@ import { expect, test } from "../../fixtures/test";
 
 test("[ADMIN]: promote member to owner", async ({ page }) => {
   // Create an admin user who can access the admin panel
-  const { user: adminUser } = await seedUser({
-    isAdmin: true,
-  });
+  const { user: adminUser } = await seedUser({});
 
   // Create a team owner
   const { user: ownerUser, team } = await seedUser();
 
   // Create team members with different roles
   const memberEmail = `member-${nanoid()}@test.graffiti.test`;
-  const managerEmail = `manager-${nanoid()}@test.graffiti.test`;
+  const agentEmail = `agent-${nanoid()}@test.graffiti.test`;
   const adminMemberEmail = `admin-member-${nanoid()}@test.graffiti.test`;
 
-  const [memberUser, managerUser, adminMemberUser] = await seedTeamMembers({
+  const [memberUser, agentUser, adminMemberUser] = await seedTeamMembers({
     members: [
       {
         email: memberEmail,
         name: "Test Member",
-        role: "MEMBER",
+        role: "COUNCIL",
       },
       {
-        email: managerEmail,
-        name: "Test Manager",
-        role: "MANAGER",
+        email: agentEmail,
+        name: "Test Agent",
+        role: "AGENT",
       },
       {
         email: adminMemberEmail,
@@ -64,9 +62,9 @@ test("[ADMIN]: promote member to owner", async ({ page }) => {
 
   await expect(page.getByRole("row", { name: memberUser.email })).toBeVisible();
   await expect(page.getByRole("row", { name: adminMemberUser.email })).toBeVisible();
-  await expect(page.getByRole("row", { name: managerUser.email })).toBeVisible();
+  await expect(page.getByRole("row", { name: agentUser.email })).toBeVisible();
 
-  // Test promoting a MEMBER to owner
+  // Test promoting a council member to owner
   const memberRow = page.getByRole("row", { name: memberUser.email });
 
   // Find and click the "Update role" button for the member
@@ -122,9 +120,7 @@ test("[ADMIN]: promote member to owner", async ({ page }) => {
 
 test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   // Create an admin user
-  const { user: adminUser } = await seedUser({
-    isAdmin: true,
-  });
+  const { user: adminUser } = await seedUser({});
 
   // Create a team with multiple members
   const { team } = await seedUser();
@@ -137,12 +133,12 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
       {
         email: member1Email,
         name: "Test Member 1",
-        role: "MEMBER",
+        role: "COUNCIL",
       },
       {
         email: member2Email,
         name: "Test Member 2",
-        role: "MANAGER",
+        role: "AGENT",
       },
     ],
     teamId: team.id,
@@ -229,9 +225,7 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
 
 test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   // Create admin user
-  const { user: adminUser } = await seedUser({
-    isAdmin: true,
-  });
+  const { user: adminUser } = await seedUser({});
 
   // Create a team with owner and member
   const { user: originalOwner, team } = await seedUser();
@@ -243,7 +237,7 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
       {
         email: memberEmail,
         name: "Test Member",
-        role: "MEMBER",
+        role: "COUNCIL",
       },
     ],
     teamId: team.id,

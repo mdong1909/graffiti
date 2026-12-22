@@ -19,7 +19,6 @@ Each team has its own document preferences. To access them, navigate to the team
 
 | Setting                             | Description                                                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Default Document Visibility**     | Default visibility for documents created by team members. See [document visibility](/docs/users/documents/advanced/document-visibility).                                                    |
 | **Default Date Format**             | Date format used for date fields and signing.                                                                                                                                               |
 | **Default Time Zone**               | Timezone used for date fields and signing.                                                                                                                                                  |
 | **Default Signature Settings**      | Which signature types (typed, drawn, uploaded) recipients can use when signing.                                                                                                             |
@@ -32,10 +31,9 @@ Each team has its own document preferences. To access them, navigate to the team
 | **Allow Document Rejection**        | By default, recipients can reject documents from the signing page. Changes to this preference apply only to new documents and templates.                                                    |
 | **AI Features**                     | Enable AI-powered features such as automatic recipient detection. Only shown if AI features are configured on the instance.                                                                 |
 
-To override the visibility, allowed signature types, or rejection setting for one document, open **Document Settings** in the editor.
+To override the allowed signature types, or rejection setting for one document, open **Document Settings** in the editor.
 
 ## See Also
 
-- [Document Visibility](/docs/users/documents/advanced/document-visibility) - Control who can access documents
 - [Email Preferences](/docs/users/teams/preferences/email) - Configure email notification settings
 - [Send Documents](/docs/users/documents/send) - Send documents for signing

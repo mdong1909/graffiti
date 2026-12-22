@@ -1,8 +1,7 @@
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TFolderType } from "@graffiti/shared/types/folder-type.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, folders } from "../../../../db/schema/index";
@@ -23,11 +22,6 @@ export const findFoldersInternal = async ({
 }: FindFoldersInternalOptions) => {
   const team = await getTeamById({ userId, teamId });
 
-  const visibilityFilter = inArray(
-    folders.visibility,
-    TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
-  );
-
   // An undefined parent ID does not filter, while null selects the root folders.
   const parentFilter =
     parentId === undefined
@@ -36,13 +30,7 @@ export const findFoldersInternal = async ({
         ? isNull(folders.parentId)
         : eq(folders.parentId, parentId);
 
-  const whereClause = and(
-    parentFilter,
-    or(
-      and(eq(folders.teamId, teamId), visibilityFilter),
-      and(eq(folders.userId, userId), eq(folders.teamId, teamId)),
-    ),
-  );
+  const whereClause = and(parentFilter, eq(folders.teamId, team.id));
 
   try {
     const foundFolders = await db.query.folders.findMany({
@@ -55,11 +43,7 @@ export const findFoldersInternal = async ({
         try {
           const [subfolders, documentCount, templateCount, subfolderCount] = await Promise.all([
             db.query.folders.findMany({
-              where: and(
-                eq(folders.parentId, folder.id),
-                eq(folders.teamId, teamId),
-                visibilityFilter,
-              ),
+              where: and(eq(folders.parentId, folder.id), eq(folders.teamId, team.id)),
               orderBy: desc(folders.createdAt),
             }),
             db.$count(
@@ -78,10 +62,7 @@ export const findFoldersInternal = async ({
                 isNull(envelopes.deletedAt),
               ),
             ),
-            db.$count(
-              folders,
-              and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter),
-            ),
+            db.$count(folders, and(eq(folders.parentId, folder.id), eq(folders.teamId, team.id))),
           ]);
 
           const subfoldersWithEmptySubfolders = subfolders.map((subfolder) => ({

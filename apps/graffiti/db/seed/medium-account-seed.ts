@@ -37,7 +37,7 @@ export const seedDatabase = async () => {
       {
         name: "Medium Account",
         email: MEDIUM_ACCOUNT_EMAIL,
-        role: TeamMemberRole.MEMBER,
+        role: TeamMemberRole.AGENT,
       },
     ],
   });

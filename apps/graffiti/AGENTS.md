@@ -37,7 +37,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 - Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`) and `(share)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
-- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
+- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `await requirePermission(c, "site.manage")` (`src/server/require-permission.ts`). `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
@@ -46,7 +46,8 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 Pages read and write data through [fate](https://fate.technology) at `/fate` (`routes/fate.ts`). The `fate` skill (`.agents/skills/fate/SKILL.md`) is the recipe; the rules:
 
 - **Data goes through fate, not routes.** A route under `routes/api` is only for what fate cannot carry: file and image responses, uploads, OAuth callbacks, cron triggers, and the public API. A page never fetches its own JSON route.
-- **Resolvers and mutations call the area's library code and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called before it, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
+- **Every type and mutation needs a rule in `src/server/fate/policy.ts`**: a permission, or `own` when it answers only for the person asking. `policy.test.ts` fails when one is missing, and at run time a missing rule refuses everyone.
+- **Resolvers and mutations still call the area's library code, which checks the record.** The rule says the viewer's role may do this kind of thing; the library function checks the same permission in the record's own team. A record the viewer may not see is left out of `byIds` (null for a root), and a refusal is an `AppError`.
 - **An area is a folder** in `src/server/fate/` with `types.ts` (data views, `Entity` types, `fateType(...)`s, default-exporting its types) and, when it writes, `mutations.ts` (an `<area>Mutations` object of `viewerMutation(...)`s). A tool's are `fate.server.ts` and `mutations.server.ts` in the folder they belong to, or `<name>.fate.server.ts` when a folder has several. List both in `areas.ts`; `areas.test.ts` fails until you do, because fate's generator cannot follow `import.meta.glob`.
 - **A page loader prefetches** with `loadFatePage(c, (fate) => fate.request(...))` (`src/server/fate/page-reads.ts`) after its session and team checks, and the page renders `<AppFatePage>` (`src/client/fate/app-fate-page.tsx`) with `usePageRequest` inside. A client navigation skips the server read and fetches in the browser.
 - **A mutation's errors** arrive as `AppError`s: wrap the call in `unwrapMutation(...)` (`src/client/fate/unwrap-mutation.ts`) and read the code with `AppError.parseError(error)`.
@@ -54,7 +55,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 ## API routes (`routes/api`)
 
-- **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
+- **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth` and check a permission (`hasActivePermission`, or the library function the route calls), or check the token the route takes (a recipient token, a file token), before anything else.
 - A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
 - Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `src/server/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
@@ -82,6 +83,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Our code queries them through the mirrors in `db/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth/auth-client.ts` (Void's client plus the two-factor and passkey plugins).
 
+- **Ask for a permission, never a role.** `packages/shared/src/constants/permissions.ts` lists the permissions and which role holds them. Use `hasPermission(team.currentTeamRole, …)` when you have the team, and `hasActivePermission(userId, …)` when you don't. `user.role` belongs to Better Auth's admin plugin and means nothing here.
 - Accounts are by invite only ([`SECURITY.md`](SECURITY.md) has the rules). A new way to sign in must reach `user.create` through Better Auth, so the hooks check it. Nothing else inserts a user except `registerFromInvite` and `db/estate.ts`.
 - A person is never deleted: `endMemberships` (`src/server/team/`) switches the account off and keeps their name on past work. Filter members with `isActiveMember` wherever a query lists or trusts a membership.
 

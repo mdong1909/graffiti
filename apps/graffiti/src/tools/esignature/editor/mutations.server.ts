@@ -261,6 +261,7 @@ export const envelopeEditorMutations = {
         type: null,
         userId: viewer.id,
         teamId,
+        permission: "esignature.send",
       });
 
       const envelope = await db.query.envelopes.findFirst({
@@ -345,6 +346,7 @@ export const envelopeEditorMutations = {
         type: null,
         userId: viewer.id,
         teamId,
+        permission: "esignature.send",
       });
 
       const envelope = await db.query.envelopes.findFirst({

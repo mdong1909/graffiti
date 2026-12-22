@@ -1,8 +1,4 @@
-import {
-  DocumentStatus,
-  DocumentVisibility,
-  TeamMemberRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -26,16 +22,15 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const seedDocument = async (visibility: DocumentVisibility, status: DocumentStatus) => {
+const seedDocument = async (status: DocumentStatus) => {
   const { user: owner, team } = await seedUser();
   const { id } = await seedBlankDocument(owner, team.id, {
     createDocumentOptions: {
-      visibility,
       status,
     },
   });
 
-  return { owner, team, id };
+  return { team, id };
 };
 
 const findEnvelope = async (id: string) =>
@@ -81,37 +76,36 @@ const renameEnvelope = async (userId: number, teamId: number, envelopeId: string
   });
 
 describe("envelope.delete", () => {
-  it("refuses a member who can't see the document, but not its owner", async () => {
-    const { owner, team, id } = await seedDocument(DocumentVisibility.ADMIN, DocumentStatus.DRAFT);
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
+  it("refuses a council member, but not an agent who didn't create it", async () => {
+    const { team, id } = await seedDocument(DocumentStatus.DRAFT);
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
-    expect(refusalCodeOf(await deleteEnvelope(member.id, team.id, id))).toBe("UNAUTHORIZED");
+    expect(refusalCodeOf(await deleteEnvelope(council.id, team.id, id))).toBe("UNAUTHORIZED");
     expect(await findEnvelope(id)).toBeDefined();
 
-    expect(await deleteEnvelope(owner.id, team.id, id)).toMatchObject({ ok: true });
+    expect(await deleteEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
     expect(await findEnvelope(id)).toBeUndefined();
   });
 });
 
 describe("envelope.cancel", () => {
-  it("refuses a manager who can't see the document, but not its owner", async () => {
-    const { owner, team, id } = await seedDocument(
-      DocumentVisibility.ADMIN,
-      DocumentStatus.PENDING,
-    );
-    const manager = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
+  it("refuses a council member, but not an agent who didn't create it", async () => {
+    const { team, id } = await seedDocument(DocumentStatus.PENDING);
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
-    expect(refusalCodeOf(await cancelEnvelope(manager.id, team.id, id))).toBe("NOT_FOUND");
+    expect(refusalCodeOf(await cancelEnvelope(council.id, team.id, id))).toBe("UNAUTHORIZED");
     expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.PENDING });
 
-    expect(await cancelEnvelope(owner.id, team.id, id)).toMatchObject({ ok: true });
+    expect(await cancelEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
     expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
   });
 });
 
 describe("envelope mutations", () => {
   it("refuse someone from another team, whichever team they name", async () => {
-    const { team, id } = await seedDocument(DocumentVisibility.EVERYONE, DocumentStatus.PENDING);
+    const { team, id } = await seedDocument(DocumentStatus.PENDING);
     const { user: outsider, team: outsiderTeam } = await seedUser();
     const before = await findEnvelope(id);
 

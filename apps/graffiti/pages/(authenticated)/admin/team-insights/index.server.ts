@@ -7,7 +7,7 @@ import { defineHandler, defineHead } from "void";
 import { getTeamInsights } from "~/server/admin/get-signing-volume";
 
 import type { TeamOverview } from "../../../../src/client/admin/admin-team-overview-table";
-import { requireAdmin } from "../../../../src/server/require-admin";
+import { requirePermission } from "../../../../src/server/require-permission";
 
 export type Props = InferProps<typeof loader>;
 
@@ -19,7 +19,7 @@ const isSortBy = (value: string): value is "name" | "createdAt" | "signingVolume
 const isSortOrder = (value: string): value is "asc" | "desc" => value === "asc" || value === "desc";
 
 export const loader = defineHandler(async (c) => {
-  requireAdmin(c);
+  await requirePermission(c, "site.manage");
 
   const query = new URL(c.req.url).searchParams;
 

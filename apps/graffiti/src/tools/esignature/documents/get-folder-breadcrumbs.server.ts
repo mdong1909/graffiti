@@ -1,8 +1,5 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { DocumentVisibility } from "@graffiti/shared/types/document-visibility.ts";
 import type { TFolderType } from "@graffiti/shared/types/folder-type.ts";
-import { and, eq, inArray, or } from "drizzle-orm";
-import { match } from "ts-pattern";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { folders } from "../../../../db/schema/index";
@@ -23,30 +20,11 @@ export const getFolderBreadcrumbs = async ({
 }: GetFolderBreadcrumbsOptions) => {
   const team = await getTeamById({ userId, teamId });
 
-  const visibilityFilters = match(team.currentTeamRole)
-    .with(TeamMemberRole.ADMIN, () =>
-      inArray(folders.visibility, [
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-        DocumentVisibility.ADMIN,
-      ]),
-    )
-    .with(TeamMemberRole.MANAGER, () =>
-      inArray(folders.visibility, [
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-      ]),
-    )
-    .otherwise(() => eq(folders.visibility, DocumentVisibility.EVERYONE));
-
   const whereClause = (folderId: string) =>
     and(
       eq(folders.id, folderId),
       type ? eq(folders.type, type) : undefined,
-      or(
-        and(eq(folders.teamId, teamId), visibilityFilters),
-        and(eq(folders.userId, userId), eq(folders.teamId, teamId)),
-      ),
+      eq(folders.teamId, team.id),
     );
 
   const breadcrumbs = [];

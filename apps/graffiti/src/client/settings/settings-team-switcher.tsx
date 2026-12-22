@@ -1,8 +1,8 @@
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { getSettingsNavGroups } from "@graffiti/shared/utils/settings-nav.ts";
 import { computeSwitcherContinuityPath } from "@graffiti/shared/utils/settings-switcher.ts";
-import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Input } from "@graffiti/ui/primitives/input";
@@ -31,7 +31,7 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
   const [query, setQuery] = useState("");
 
   const manageableTeams = useMemo(
-    () => teams.filter((team) => canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole)),
+    () => teams.filter((team) => hasPermission(team.currentTeamRole, "estate.manage")),
     [teams],
   );
 
@@ -142,7 +142,7 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
                         {team.name}
                       </span>
                     }
-                    secondaryText={EXTENDED_TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
+                    secondaryText={TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
                   />
                 </button>
               </li>

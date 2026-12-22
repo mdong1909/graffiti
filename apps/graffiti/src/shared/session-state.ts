@@ -16,7 +16,6 @@ type AuthStateLike = {
     emailVerified: boolean;
     avatarImageId?: string | null;
     twoFactorEnabled?: boolean | null;
-    role?: string | null;
     signature?: string | null;
     banned?: boolean | null;
   };
@@ -44,7 +43,6 @@ export const toSessionState = (state: AuthStateLike | null): SessionState | null
       emailVerified: user.emailVerified,
       avatarImageId: user.avatarImageId ?? null,
       twoFactorEnabled: user.twoFactorEnabled ?? false,
-      role: user.role ?? "",
       signature: user.signature ?? null,
       banned: user.banned ?? false,
     },

@@ -38,7 +38,6 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       setSaveError(null);
 
       const {
-        documentVisibility,
         documentTimezone,
         documentDateFormat,
         signatureTypes,
@@ -51,7 +50,6 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       await updateTeamSettings({
         teamId: team.id,
         data: {
-          documentVisibility,
           documentTimezone,
           documentDateFormat,
           defaultRecipients,

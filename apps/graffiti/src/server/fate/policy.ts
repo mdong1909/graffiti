@@ -1,0 +1,147 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { Permission } from "@graffiti/shared/constants/permissions.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+
+import { requireViewer } from "./context";
+import type { FateContext } from "./context";
+
+/**
+ * A permission from `ROLE_PERMISSIONS`, or `own` when any signed-in person may ask and the type or mutation itself
+ * answers only for them: their account, their invites, the documents they were asked to sign.
+ */
+export type PolicyRule = Permission | "own";
+
+/**
+ * Who may read each fate type. `define.ts` checks the rule before a type loads anything. The type's own code still
+ * decides which records, so a team's id in a request reaches only a team the viewer belongs to.
+ */
+export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
+  Envelope: "esignature.view",
+  Recipient: "esignature.view",
+  EnvelopeItem: "esignature.view",
+  EnvelopeAttachment: "esignature.view",
+  Field: "esignature.view",
+  FieldSignature: "esignature.view",
+  EnvelopeContent: "esignature.view",
+  DocumentRow: "esignature.view",
+  DocumentsPage: "esignature.view",
+  DocumentAuditLog: "esignature.view",
+  DocumentAuditLogsPage: "esignature.view",
+  Folder: "esignature.view",
+  TeamFolders: "esignature.view",
+  RecipientSuggestions: "esignature.send",
+  InboxPage: "own",
+  InboxCount: "own",
+
+  Team: "estate.view",
+  TeamMember: "estate.view",
+  TeamMembersPage: "estate.view",
+  TeamMemberInvite: "people.manage",
+  TeamMemberInvitesPage: "people.manage",
+  TeamAnalytics: "estate.analytics",
+  TeamSummary: "own",
+  TeamsPage: "own",
+  InvitingTeam: "own",
+  TeamInvitation: "own",
+  TeamInvitations: "own",
+  TeamEmail: "own",
+
+  Viewer: "own",
+  SecurityAuditLog: "own",
+  SecurityAuditLogsPage: "own",
+
+  AdminUser: "site.manage",
+  AdminUserRow: "site.manage",
+  AdminUsersPage: "site.manage",
+  AdminUserTeam: "site.manage",
+  AdminUserTeamsPage: "site.manage",
+  AdminTeam: "site.manage",
+  AdminTeamRow: "site.manage",
+  AdminTeamsPage: "site.manage",
+  AdminTeamMember: "site.manage",
+  AdminTeamInvite: "site.manage",
+  AdminDocument: "site.manage",
+  AdminDocumentsPage: "site.manage",
+  AdminUnsealedDocument: "site.manage",
+  AdminUnsealedDocumentsPage: "site.manage",
+  AdminDocumentAuditLog: "site.manage",
+  AdminDocumentAuditLogsPage: "site.manage",
+  TeamStat: "site.manage",
+  TeamStatsPage: "site.manage",
+};
+
+/**
+ * Who may run each mutation. `server.ts` checks the rule before the mutation runs, and the function it calls checks
+ * the same permission again for the team the record is in.
+ */
+export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
+  "envelope.update": "esignature.send",
+  "envelope.updateItems": "esignature.send",
+  "envelope.setRecipients": "esignature.send",
+  "envelope.setFields": "esignature.send",
+  "envelope.setContents": "esignature.send",
+  "envelope.distribute": "esignature.send",
+  "envelope.redistribute": "esignature.send",
+  "envelope.duplicate": "esignature.send",
+  "envelope.cancel": "esignature.send",
+  "envelope.bulkCancel": "esignature.send",
+  "envelope.bulkDelete": "esignature.send",
+  "envelope.bulkMove": "esignature.send",
+  "envelopeItem.delete": "esignature.send",
+  "envelopeAttachment.create": "esignature.send",
+  "envelopeAttachment.delete": "esignature.send",
+  "envelope.createShareLink": "esignature.send",
+  // Someone who was asked to sign may hide their own copy, whatever their role. `deleteDocument` asks for
+  // `esignature.send` to do more than that.
+  "envelope.delete": "own",
+
+  "team.update": "estate.manage",
+  "team.updateSettings": "estate.manage",
+  "team.inviteMembers": "people.manage",
+  "team.resendInvite": "people.manage",
+  "team.deleteInvites": "people.manage",
+  "team.updateMember": "people.manage",
+  "team.deleteMembers": "people.manage",
+  "teamEmail.update": "estate.manage",
+  "teamEmail.sendVerification": "estate.manage",
+  "teamEmail.resendVerification": "estate.manage",
+  "teamEmail.deleteVerification": "estate.manage",
+  // The person whose address it is may take it back; `deleteTeamEmail` asks anyone else for `estate.manage`.
+  "teamEmail.delete": "own",
+
+  "viewer.updateProfile": "own",
+
+  "adminUser.update": "people.manage",
+  "adminUser.enable": "people.manage",
+  "adminUser.disable": "people.manage",
+  "adminUser.resetTwoFactor": "people.manage",
+  "adminTeamMember.promoteToOwner": "people.manage",
+  "adminTeamMember.updateRole": "people.manage",
+  "adminTeamMember.delete": "people.manage",
+  "adminTeam.update": "estate.manage",
+  "adminTeam.resetMonthlyStat": "site.manage",
+  "adminDocument.delete": "site.manage",
+  "adminDocument.reseal": "site.manage",
+  "adminRecipient.update": "site.manage",
+  "adminRecipient.delete": "site.manage",
+  "siteSetting.update": "site.manage",
+};
+
+/**
+ * Refuses the viewer unless a role they hold now satisfies `rule`. A missing rule refuses everyone.
+ */
+export const enforcePolicy = async (ctx: FateContext | undefined, rule: PolicyRule | undefined) => {
+  requireViewer(ctx);
+
+  if (rule === "own") {
+    return;
+  }
+
+  const roles = (await ctx?.getRoles()) ?? [];
+
+  if (!rule || !roles.some((role) => hasPermission(role, rule))) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: "Not authorized to perform this action.",
+    });
+  }
+};

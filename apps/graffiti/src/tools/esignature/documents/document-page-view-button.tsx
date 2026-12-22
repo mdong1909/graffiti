@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
@@ -13,6 +14,7 @@ import {
 import { Link } from "@void/react";
 import { match } from "ts-pattern";
 
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
@@ -26,6 +28,7 @@ export type DocumentPageViewButtonProps = {
 
 export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps) => {
   const { user } = useSession();
+  const team = useCurrentTeam();
 
   const recipient = envelope.recipients.find((recipient) => recipient.email === user.email);
 
@@ -40,6 +43,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
   const formatPath = `${documentsPath}/${envelope.id}/edit`;
 
   return match({
+    canSend: hasPermission(team.currentTeamRole, "esignature.send"),
     isRecipient,
     isPending,
     isComplete,
@@ -71,7 +75,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         </a>
       </Button>
     ))
-    .with({ isComplete: false }, () => (
+    .with({ canSend: true, isComplete: false }, () => (
       <Button className={classes.button} asChild>
         <Link href={toHref(formatPath)}>Edit</Link>
       </Button>

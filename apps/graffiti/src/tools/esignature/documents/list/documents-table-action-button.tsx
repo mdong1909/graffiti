@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
@@ -31,10 +32,12 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
 
   const team = useCurrentTeam();
 
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+
   const recipient = findRecipientByEmail({
     recipients: row.recipients,
     userEmail: user.email,
-    teamEmail: team.teamEmail?.email,
+    teamEmail: canSend ? team.teamEmail?.email : undefined,
   });
 
   const isOwner = row.user.id === user.id;
@@ -56,6 +59,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
   }
 
   return match({
+    canSend,
     isOwner,
     isRecipient,
     isDraft,
@@ -66,7 +70,9 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     isCurrentTeamDocument,
   })
     .with(
-      isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true },
+      isOwner
+        ? { canSend: true, isDraft: true, isOwner: true }
+        : { canSend: true, isDraft: true, isCurrentTeamDocument: true },
       () => (
         <Button className={classes.actionButton} asChild>
           <Link href={toHref(formatPath)}>

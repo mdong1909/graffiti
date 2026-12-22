@@ -16,7 +16,6 @@ export const getUserById = async ({ id }: GetUserByIdOptions) => {
       name: true,
       email: true,
       emailVerified: true,
-      role: true,
       banned: true,
       twoFactorEnabled: true,
       signature: true,

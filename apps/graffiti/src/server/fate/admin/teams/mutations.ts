@@ -10,9 +10,8 @@ import { adminUpdateTeam } from "../../../admin/admin-update-team";
 import { adminUpdateTeamMemberRole } from "../../../admin/admin-update-team-member-role";
 import { resetTeamMonthlyStat } from "../../../admin/reset-team-monthly-stat";
 import type { FateContext } from "../../context";
-import { readRecord } from "../../define";
+import { readRecord, viewerMutation } from "../../define";
 import type { FateSelection } from "../../define";
-import { adminMutation } from "../guard";
 import { adminTeamDataView, loadAdminTeamRecord } from "./types";
 
 export const ZUpdateAdminTeamInputSchema = z.object({
@@ -42,7 +41,7 @@ export const ZDeleteAdminTeamMemberInputSchema = z.object({
 });
 
 export const adminTeamMutations = {
-  "adminTeam.update": adminMutation({
+  "adminTeam.update": viewerMutation({
     type: "AdminTeam",
     input: ZUpdateAdminTeamInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -57,7 +56,7 @@ export const adminTeamMutations = {
     },
   }),
 
-  "adminTeam.resetMonthlyStat": adminMutation({
+  "adminTeam.resetMonthlyStat": viewerMutation({
     type: "AdminTeam",
     input: ZResetTeamMonthlyStatInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -72,7 +71,7 @@ export const adminTeamMutations = {
     },
   }),
 
-  "adminTeamMember.promoteToOwner": adminMutation({
+  "adminTeamMember.promoteToOwner": viewerMutation({
     type: "AdminTeam",
     input: ZPromoteMemberToOwnerInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -88,7 +87,7 @@ export const adminTeamMutations = {
     },
   }),
 
-  "adminTeamMember.updateRole": adminMutation({
+  "adminTeamMember.updateRole": viewerMutation({
     type: "AdminTeam",
     input: ZUpdateAdminTeamMemberRoleInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -104,7 +103,7 @@ export const adminTeamMutations = {
     },
   }),
 
-  "adminTeamMember.delete": adminMutation({
+  "adminTeamMember.delete": viewerMutation({
     type: "AdminTeam",
     input: ZDeleteAdminTeamMemberInputSchema,
     resolve: async ({ ctx, input, selection }) => {

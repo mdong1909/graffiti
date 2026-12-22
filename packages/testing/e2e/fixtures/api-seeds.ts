@@ -105,7 +105,6 @@ export type ApiSeedEnvelopeOptions = {
   title?: string;
   type?: "DOCUMENT";
   externalId?: string;
-  visibility?: string;
   globalAccessAuth?: Array<string>;
   globalActionAuth?: Array<string>;
   folderId?: string;
@@ -230,7 +229,6 @@ export const apiCreateEnvelope = async (
     title = "[TEST] API Seeded Envelope",
     type = "DOCUMENT",
     externalId,
-    visibility,
     globalAccessAuth,
     globalActionAuth,
     folderId,
@@ -249,10 +247,6 @@ export const apiCreateEnvelope = async (
 
   if (externalId !== undefined) {
     payload.externalId = externalId;
-  }
-
-  if (visibility !== undefined) {
-    payload.visibility = visibility;
   }
 
   if (globalAccessAuth !== undefined) {
@@ -614,8 +608,6 @@ export type ApiSeedDocumentOptions = {
   >;
   /** External ID for the envelope. */
   externalId?: string;
-  /** Document visibility setting. */
-  visibility?: string;
   /** Global access auth requirements. */
   globalAccessAuth?: Array<string>;
   /** Global action auth requirements. */
@@ -654,7 +646,6 @@ export const apiSeedDraftDocument = async (
     title: options.title ?? "[TEST] API Document - Draft",
     type: "DOCUMENT",
     externalId: options.externalId,
-    visibility: options.visibility,
     globalAccessAuth: options.globalAccessAuth,
     globalActionAuth: options.globalActionAuth,
     folderId: options.folderId,
@@ -757,7 +748,6 @@ export const apiSeedPendingDocument = async (
     title: options.title ?? "[TEST] API Document - Pending",
     type: "DOCUMENT",
     externalId: options.externalId,
-    visibility: options.visibility,
     globalAccessAuth: options.globalAccessAuth,
     globalActionAuth: options.globalActionAuth,
     folderId: options.folderId,

@@ -1,9 +1,8 @@
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
@@ -92,7 +91,6 @@ const TeamMembersTableContent = () => {
     totalPages: membersPage?.totalPages ?? 1,
   };
 
-  // The owner cannot be removed, and nobody can act on a role above their own.
   const getDeleteDisableReason = (member: TeamMemberRow): TeamMemberDeleteDisableReason | null => {
     if (team.ownerUserId === member.userId) {
       return "TEAM_OWNER";
@@ -100,10 +98,6 @@ const TeamMembersTableContent = () => {
 
     if (user.id === member.userId) {
       return "SELF";
-    }
-
-    if (!isTeamRoleWithinUserHierarchy(team.currentTeamRole, member.teamRole)) {
-      return "HIGHER_ROLE";
     }
 
     return null;
@@ -134,15 +128,12 @@ const TeamMembersTableContent = () => {
               }
               title={member.name || member.email}
               summary={member.name ? member.email : undefined}
-              time={EXTENDED_TEAM_MEMBER_ROLE_MAP[member.teamRole]}
+              time={TEAM_MEMBER_ROLE_MAP[member.teamRole]}
               end={
                 <TeamMemberActions
                   member={member}
                   deleteDisableReason={getDeleteDisableReason(member)}
-                  isUpdateDisabled={
-                    team.ownerUserId === member.userId ||
-                    !isTeamRoleWithinUserHierarchy(team.currentTeamRole, member.teamRole)
-                  }
+                  isUpdateDisabled={team.ownerUserId === member.userId}
                 />
               }
             />
@@ -184,7 +175,6 @@ const TeamMemberActions = ({
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
         <TeamMemberUpdateDialog
-          currentUserTeamRole={team.currentTeamRole}
           teamId={team.id}
           memberId={member.id}
           memberName={member.name ?? ""}

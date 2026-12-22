@@ -66,6 +66,7 @@ export const setEnvelopeContents = async ({
     type: null,
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({

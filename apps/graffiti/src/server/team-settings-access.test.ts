@@ -8,21 +8,21 @@ const buildTeam = (currentTeamRole: TeamMemberRole) => {
 };
 
 describe("resolveTeamSettingsAccess", () => {
-  it("allows a team manager", async () => {
+  it("allows an admin", async () => {
     const access = await resolveTeamSettingsAccess({
       userId: 1,
       teamUrl: "acme",
-      findTeam: async () => buildTeam(TeamMemberRole.MANAGER),
+      findTeam: async () => buildTeam(TeamMemberRole.ADMIN),
     });
 
     expect(access.isAllowed).toBe(true);
   });
 
-  it("denies a plain team member", async () => {
+  it("denies an agent", async () => {
     const access = await resolveTeamSettingsAccess({
       userId: 1,
       teamUrl: "acme",
-      findTeam: async () => buildTeam(TeamMemberRole.MEMBER),
+      findTeam: async () => buildTeam(TeamMemberRole.AGENT),
     });
 
     expect(access).toEqual({ isAllowed: false });

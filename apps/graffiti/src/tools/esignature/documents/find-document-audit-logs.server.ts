@@ -46,6 +46,7 @@ export const findDocumentAuditLogs = async ({
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
+    permission: "esignature.view",
   });
 
   const envelope = await db.query.envelopes.findFirst({

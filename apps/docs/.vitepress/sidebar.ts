@@ -74,10 +74,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
               link: "/docs/users/documents/advanced/default-recipients",
             },
             {
-              text: "Document Visibility",
-              link: "/docs/users/documents/advanced/document-visibility",
-            },
-            {
               text: "Recipient Expiration",
               link: "/docs/users/documents/advanced/recipient-expiration",
             },

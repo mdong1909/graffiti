@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../../db/client";
 import { users } from "../../../../../db/schema/index";
+import { seedNonAdmin } from "../../../../../db/seed/teams";
 import { seedUser } from "../../../../../db/seed/users";
 import { createTestDb } from "../../../../../db/testing/test-db";
 import { callFateAs } from "../../call-fate-as";
@@ -17,27 +18,12 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const updateUser = async (input: { id: number; name?: string; email: string }) => {
-  const { user: admin } = await seedUser({ isAdmin: true });
-  const result = await callFateAs(admin.id, {
-    kind: "mutation",
-    name: "adminUser.update",
-    input,
-    select: ["id"],
-  });
-
-  expect(result).toMatchObject({ ok: true });
-
-  return await db.query.users.findFirst({
-    where: eq(users.id, input.id),
-  });
-};
-
 describe("adminUser.update", () => {
-  it("keeps the casing of an unchanged mixed-case email whose lowercase form is taken", async () => {
-    const { user } = await seedUser();
+  it("changes a person's name but never their email or role, whatever is sent", async () => {
+    const { user: admin } = await seedUser();
+    const { user } = await seedNonAdmin();
 
-    await seedUser({ email: "sam.lee@test.graffiti.test" });
+    // Identity providers used to store mixed-case emails, which a rename must leave alone.
     await db
       .update(users)
       .set({
@@ -45,16 +31,24 @@ describe("adminUser.update", () => {
       })
       .where(eq(users.id, user.id));
 
-    expect(
-      await updateUser({ id: user.id, name: "Renamed", email: "Sam.Lee@Test.Graffiti.test" }),
-    ).toMatchObject({ name: "Renamed", email: "Sam.Lee@Test.Graffiti.test" });
-  });
+    const result = await callFateAs(admin.id, {
+      kind: "mutation",
+      name: "adminUser.update",
+      input: {
+        id: user.id,
+        name: "Renamed",
+        email: "somebody-else@test.graffiti.test",
+        role: "admin",
+        roles: ["admin"],
+      },
+      select: ["id"],
+    });
 
-  it("stores a new email in lowercase", async () => {
-    const { user } = await seedUser();
-
+    expect(result).toMatchObject({ ok: true });
     expect(
-      await updateUser({ id: user.id, email: "New.Address@Test.Graffiti.test" }),
-    ).toMatchObject({ email: "new.address@test.graffiti.test" });
+      await db.query.users.findFirst({
+        where: eq(users.id, user.id),
+      }),
+    ).toMatchObject({ name: "Renamed", email: "Sam.Lee@Test.Graffiti.test", role: "user" });
   });
 });

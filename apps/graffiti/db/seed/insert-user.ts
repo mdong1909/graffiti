@@ -9,7 +9,6 @@ type InsertSeedUserOptions = {
   email: string;
   password: string;
   isEmailVerified?: boolean;
-  isAdmin?: boolean;
 };
 
 const passwordHashes = new Map<string, string>();
@@ -50,7 +49,6 @@ export const insertSeedUser = async ({
   email,
   password,
   isEmailVerified = true,
-  isAdmin = false,
 }: InsertSeedUserOptions) => {
   const now = new Date();
 
@@ -61,7 +59,7 @@ export const insertSeedUser = async ({
         name,
         email: email.toLowerCase(),
         emailVerified: isEmailVerified,
-        role: isAdmin ? "admin" : "user",
+        role: "user",
         createdAt: now,
         updatedAt: now,
         lastSignedIn: now,

@@ -1,14 +1,12 @@
 import { sendMail } from "@graffiti/email/mailer";
 import { TeamInviteEmailTemplate } from "@graffiti/email/templates/team-invite";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import type { Team } from "@graffiti/shared/records/rows.ts";
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { createElement } from "react";
@@ -16,7 +14,6 @@ import { createElement } from "react";
 import { db } from "../../../db/client";
 import { teamMemberInvites } from "../../../db/schema/index";
 import { getEmailContext } from "../email/get-email-context";
-import { getMemberRoles } from "./get-member-roles";
 import { getInviteExpiry, isPendingInvite } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
 
@@ -28,8 +25,8 @@ export type CreateTeamMemberInvitesOptions = {
 };
 
 /**
- * Invites people by email to join a team, skipping current members and pending invites. Only managers may, and
- * never to a role above their own.
+ * Invites people by email to join a team, skipping current members and pending invites. For someone who
+ * may manage people in the team, who may give any role.
  */
 export const createTeamMemberInvites = async ({
   userId,
@@ -42,7 +39,7 @@ export const createTeamMemberInvites = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "people.manage",
       }),
     with: {
       members: {
@@ -68,14 +65,6 @@ export const createTeamMemberInvites = async ({
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const { teamRole: currentTeamRole } = await getMemberRoles({
-    teamId: team.id,
-    reference: {
-      type: "User",
-      id: userId,
-    },
-  });
-
   const teamMemberEmails = new Set(team.members.map((member) => member.user.email.toLowerCase()));
   const teamMemberInviteEmails = new Set(team.invites.map((invite) => invite.email.toLowerCase()));
 
@@ -98,16 +87,6 @@ export const createTeamMemberInvites = async ({
     (invitation) =>
       !teamMemberEmails.has(invitation.email) && !teamMemberInviteEmails.has(invitation.email),
   );
-
-  const unauthorizedRoleAccess = usersToInvite.some(
-    ({ role }) => !isTeamRoleWithinUserHierarchy(currentTeamRole, role),
-  );
-
-  if (unauthorizedRoleAccess) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "User does not have permission to set high level roles",
-    });
-  }
 
   const invitesToCreate: Array<typeof teamMemberInvites.$inferInsert> = usersToInvite.map(
     ({ email, role }) => ({

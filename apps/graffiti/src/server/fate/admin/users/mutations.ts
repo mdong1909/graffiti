@@ -9,10 +9,9 @@ import { upsertSiteSetting } from "../../../site-settings/upsert-site-setting";
 import { endMemberships } from "../../../team/end-memberships";
 import { restoreMembership } from "../../../team/restore-membership";
 import { getUserById } from "../../../user/get-user-by-id";
-import { readRecord } from "../../define";
-import { adminMutation } from "../guard";
+import { readRecord, viewerMutation } from "../../define";
 import { adminResultDataView } from "../result";
-import { adminUserDataView } from "./types";
+import { adminUserDataView, loadAdminUserRecord } from "./types";
 
 const ZAdminUserIdInputSchema = z.object({
   id: z.number().min(1),
@@ -23,24 +22,22 @@ const ZResetTwoFactorInputSchema = z.object({
 });
 
 export const adminUserMutations = {
-  "adminUser.update": adminMutation({
+  "adminUser.update": viewerMutation({
     type: "AdminUser",
     input: ZUpdateUserRequestSchema,
     resolve: async ({ ctx, input, selection }) => {
-      const { id, name, email, role } = input;
+      const { id, name } = input;
 
       await updateUser({
         id,
         name,
-        email,
-        role,
       });
 
-      return await readRecord(ctx, adminUserDataView, await getUserById({ id }), selection);
+      return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(id), selection);
     },
   }),
 
-  "adminUser.enable": adminMutation({
+  "adminUser.enable": viewerMutation({
     type: "AdminUser",
     input: ZAdminUserIdInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -50,11 +47,11 @@ export const adminUserMutations = {
 
       await restoreMembership({ userId: id });
 
-      return await readRecord(ctx, adminUserDataView, await getUserById({ id }), selection);
+      return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(id), selection);
     },
   }),
 
-  "adminUser.disable": adminMutation({
+  "adminUser.disable": viewerMutation({
     type: "AdminUser",
     input: ZAdminUserIdInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
@@ -70,11 +67,11 @@ export const adminUserMutations = {
 
       await endMemberships({ userIds: [id] });
 
-      return await readRecord(ctx, adminUserDataView, await getUserById({ id }), selection);
+      return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(id), selection);
     },
   }),
 
-  "adminUser.resetTwoFactor": adminMutation({
+  "adminUser.resetTwoFactor": viewerMutation({
     type: "AdminUser",
     input: ZResetTwoFactorInputSchema,
     resolve: async ({ ctx, input, selection }) => {
@@ -82,11 +79,11 @@ export const adminUserMutations = {
 
       await resetTwoFactor({ userId });
 
-      return await readRecord(ctx, adminUserDataView, await getUserById({ id: userId }), selection);
+      return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(userId), selection);
     },
   }),
 
-  "siteSetting.update": adminMutation({
+  "siteSetting.update": viewerMutation({
     type: "AdminResult",
     input: ZSiteSettingSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {

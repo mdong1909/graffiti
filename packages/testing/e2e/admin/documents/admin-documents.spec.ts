@@ -17,7 +17,7 @@ test("[ADMIN][DOCUMENTS]: an admin finds a document by title and reads its audit
 }) => {
   const title = `admin-documents-${nanoid()}`;
 
-  const { user: admin } = await seedUser({ isAdmin: true });
+  const { user: admin } = await seedUser();
   const { user: owner, team } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, ["recipient@test.graffiti.test"], {
@@ -59,7 +59,7 @@ test("[ADMIN][DOCUMENTS]: an admin finds a document by title and reads its audit
 });
 
 test("[ADMIN][DOCUMENTS]: an admin opens the unsealed documents list", async ({ page }) => {
-  const { user: admin } = await seedUser({ isAdmin: true });
+  const { user: admin } = await seedUser();
 
   await apiSignin({
     page,

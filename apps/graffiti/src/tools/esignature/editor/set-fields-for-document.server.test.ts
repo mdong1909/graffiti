@@ -1,10 +1,7 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { DocumentVisibility, FieldType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { FieldType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { db } from "../../../../db/client";
-import { envelopes } from "../../../../db/schema/index";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -83,20 +80,13 @@ const addFields = async (document: EditorDocument, added: Array<FieldInput>) =>
 
 describe("envelope.setFields", () => {
   describe("access", () => {
-    it("refuses a signed-out caller, an outsider and a member who can't see the document", async () => {
+    it("refuses a signed-out caller, an outsider and a council member, who may only read", async () => {
       const document = await seedEditorDocument();
       const { user: outsider, team: outsiderTeam } = await seedUser();
-      const member = await seedTeamMember({
+      const council = await seedTeamMember({
         teamId: document.team.id,
-        role: TeamMemberRole.MEMBER,
+        role: TeamMemberRole.COUNCIL,
       });
-
-      await db
-        .update(envelopes)
-        .set({
-          visibility: DocumentVisibility.ADMIN,
-        })
-        .where(eq(envelopes.id, document.envelopeId));
 
       const before = await findFields(document.envelopeId);
 
@@ -105,7 +95,7 @@ describe("envelope.setFields", () => {
       expect((await saveFields({ ...document, team: outsiderTeam }, [], outsider.id)).ok).toBe(
         false,
       );
-      expect((await saveFields(document, [], member.id)).ok).toBe(false);
+      expect((await saveFields(document, [], council.id)).ok).toBe(false);
       expect(await findFields(document.envelopeId)).toEqual(before);
 
       const readEnvelope = async (userId: number | null, teamUrl: string) =>
@@ -127,7 +117,9 @@ describe("envelope.setFields", () => {
       expect(refusalCodeOf(await readEnvelope(null, document.team.url))).toBe("UNAUTHORIZED");
       expect(await readEnvelope(outsider.id, document.team.url)).toEqual(nothing);
       expect(await readEnvelope(outsider.id, outsiderTeam.url)).toEqual(nothing);
-      expect(await readEnvelope(member.id, document.team.url)).toEqual(nothing);
+      expect(await readEnvelope(council.id, document.team.url)).toMatchObject({
+        data: { envelopeId: document.envelopeId },
+      });
     });
   });
 

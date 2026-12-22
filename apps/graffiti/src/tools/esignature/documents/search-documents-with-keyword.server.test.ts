@@ -1,8 +1,4 @@
-import {
-  DocumentStatus,
-  DocumentVisibility,
-  TeamMemberRole,
-} from "@graffiti/shared/records/enums.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -10,7 +6,7 @@ import { db } from "../../../../db/client";
 import { envelopes } from "../../../../db/schema/index";
 import {
   seedBlankDocument,
-  seedDocuments,
+  seedDraftDocument,
   seedPendingDocument,
 } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
@@ -32,41 +28,22 @@ const searchTitles = async (userId: number, query: string) =>
   (await searchDocumentsWithKeyword({ userId, query })).map(({ title }) => title).sort();
 
 describe("searchDocumentsWithKeyword", () => {
-  it("finds a team's documents each role may see, by title or recipient email", async () => {
+  it("finds every document of the team for each role, by title or recipient email", async () => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
-    await seedDocuments(
-      [
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-        DocumentVisibility.ADMIN,
-      ].map((visibility) => ({
-        sender: owner,
-        teamId: team.id,
-        recipients: [recipient],
-        type: DocumentStatus.COMPLETED,
-        documentOptions: {
-          visibility,
-          title: `Lease ${visibility}`,
-        },
-      })),
-    );
+    await seedPendingDocument(owner, team.id, [recipient], {
+      createDocumentOptions: { title: "Lease pending" },
+    });
+    await seedDraftDocument(owner, team.id, [recipient], {
+      createDocumentOptions: { title: "Lease draft" },
+    });
 
-    const visibleTitles = [
-      { role: TeamMemberRole.MEMBER, titles: ["Lease EVERYONE"] },
-      { role: TeamMemberRole.MANAGER, titles: ["Lease EVERYONE", "Lease MANAGER_AND_ABOVE"] },
-      {
-        role: TeamMemberRole.ADMIN,
-        titles: ["Lease ADMIN", "Lease EVERYONE", "Lease MANAGER_AND_ABOVE"],
-      },
-    ];
-
-    for (const { role, titles } of visibleTitles) {
+    for (const role of [TeamMemberRole.ADMIN, TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
       const { id } = await seedTeamMember({ teamId: team.id, role });
 
-      expect(await searchTitles(id, "lease")).toEqual(titles);
-      expect(await searchTitles(id, recipient.email)).toEqual(titles);
+      expect(await searchTitles(id, "lease")).toEqual(["Lease draft", "Lease pending"]);
+      expect(await searchTitles(id, recipient.email)).toEqual(["Lease draft", "Lease pending"]);
     }
   });
 

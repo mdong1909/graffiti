@@ -33,7 +33,7 @@ const ZFoundDocuments = z.object({
 });
 
 const findDocuments = async (query: string) => {
-  const { user: admin } = await seedUser({ isAdmin: true });
+  const { user: admin } = await seedUser();
 
   const { data } = ZFoundDocuments.parse(
     await callFateAs(admin.id, {

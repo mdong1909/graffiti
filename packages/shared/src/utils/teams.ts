@@ -2,13 +2,6 @@ import { getAppUrl } from "../constants/app.ts";
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "../constants/date-formats.ts";
 import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from "../constants/envelope-expiration.ts";
 import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from "../constants/envelope-reminder.ts";
-import type { TEAM_MEMBER_ROLE_MAP } from "../constants/teams-translations.ts";
-import {
-  TEAM_DOCUMENT_VISIBILITY_MAP,
-  TEAM_MEMBER_ROLE_HIERARCHY,
-  TEAM_MEMBER_ROLE_PERMISSIONS_MAP,
-} from "../constants/teams.ts";
-import { DocumentVisibility, TeamMemberRole } from "../records/enums.ts";
 import type { TeamGlobalSettings } from "../records/rows.ts";
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "../types/document-email.ts";
 
@@ -33,46 +26,6 @@ export const formatDocumentsPath = (teamUrl: string) => {
 
 export const formatTemplatesPath = (teamUrl: string) => {
   return `/t/${teamUrl}/templates`;
-};
-
-/**
- * Determines whether a team member can execute a given action.
- *
- * @param action The action the user is trying to execute.
- * @param role The current role of the user.
- * @returns Whether the user can execute the action.
- */
-export const canExecuteTeamAction = (
-  action: keyof typeof TEAM_MEMBER_ROLE_PERMISSIONS_MAP,
-  role: keyof typeof TEAM_MEMBER_ROLE_MAP,
-) => {
-  return TEAM_MEMBER_ROLE_PERMISSIONS_MAP[action].some((i) => i === role);
-};
-
-/**
- * Determines whether a team role can access the visibility of a document.
- *
- * @param action The action the user is trying to execute.
- * @param role The current role of the user.
- * @returns Whether the user can execute the action.
- */
-export const canAccessTeamDocument = (role: TeamMemberRole, visibility: DocumentVisibility) => {
-  return TEAM_DOCUMENT_VISIBILITY_MAP[role].some((i) => i === visibility);
-};
-
-/**
- * Compares the provided `currentUserRole` with the provided `roleToCheck` to determine
- * whether the `currentUserRole` has permission to modify the `roleToCheck`.
- *
- * @param currentUserRole Role of the current user
- * @param roleToCheck Role of another user to see if the current user can modify
- * @returns True if the current user can modify the other user, false otherwise
- */
-export const isTeamRoleWithinUserHierarchy = (
-  currentUserRole: keyof typeof TEAM_MEMBER_ROLE_MAP,
-  roleToCheck: keyof typeof TEAM_MEMBER_ROLE_MAP,
-) => {
-  return TEAM_MEMBER_ROLE_HIERARCHY[currentUserRole].some((i) => i === roleToCheck);
 };
 
 export const extractTeamSignatureSettings = (
@@ -105,7 +58,6 @@ export const extractTeamSignatureSettings = (
 
 export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> => {
   return {
-    documentVisibility: DocumentVisibility.EVERYONE,
     documentLanguage: "en",
     // Null means the signer's local timezone.
     documentTimezone: null,
@@ -132,8 +84,4 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> =>
 
     aiFeaturesEnabled: false,
   };
-};
-
-export const isMemberManagerOrAbove = (role: TeamMemberRole) => {
-  return role === TeamMemberRole.ADMIN || role === TeamMemberRole.MANAGER;
 };

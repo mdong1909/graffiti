@@ -1,0 +1,43 @@
+import { TeamMemberRole } from "../records/enums.ts";
+
+/**
+ * What a member of the estate can be allowed to do. Code asks for one of these, never for a role.
+ */
+export type Permission =
+  /** See every document, drafts included, with its files and history. */
+  | "esignature.view"
+  /** Create, edit, send, cancel and delete documents, and read the signing links of the people asked to sign. */
+  | "esignature.send"
+  /** See the estate and who belongs to it. */
+  | "estate.view"
+  /** Change the estate's name, picture, email and settings. */
+  | "estate.manage"
+  /** Read how much each person sends. */
+  | "estate.analytics"
+  /** Invite people, change roles and end memberships. */
+  | "people.manage"
+  /** Open the admin pages and use what is on them. */
+  | "site.manage";
+
+const ROLE_PERMISSIONS = {
+  [TeamMemberRole.ADMIN]: [
+    "esignature.view",
+    "esignature.send",
+    "estate.view",
+    "estate.manage",
+    "estate.analytics",
+    "people.manage",
+    "site.manage",
+  ],
+  [TeamMemberRole.AGENT]: ["esignature.view", "esignature.send", "estate.view"],
+  [TeamMemberRole.COUNCIL]: ["esignature.view", "estate.view"],
+} satisfies Record<TeamMemberRole, Array<Permission>>;
+
+export const hasPermission = (role: TeamMemberRole, permission: Permission) => {
+  const permissions: Array<Permission> = ROLE_PERMISSIONS[role];
+
+  return permissions.includes(permission);
+};
+
+export const getRolesWithPermission = (permission: Permission) =>
+  Object.values(TeamMemberRole).filter((role) => hasPermission(role, permission));

@@ -12,7 +12,7 @@ import { expect, test } from "../../fixtures/test";
 test.describe.configure({ mode: "parallel" });
 
 test("[ADMIN][TEAM]: the team page lists the team members", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { team } = await seedTeam();
   const member = await seedTeamMember({
     teamId: team.id,
@@ -32,14 +32,14 @@ test("[ADMIN][TEAM]: the team page lists the team members", async ({ page }) => 
 test("[ADMIN][TEAM]: removing a member takes them off the table without a reload", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { team } = await seedUser();
   const [member] = await seedTeamMembers({
     members: [
       {
         email: `removable-${nanoid()}@test.graffiti.test`,
         name: "Removable Member",
-        role: "MEMBER",
+        role: "COUNCIL",
       },
     ],
     teamId: team.id,
@@ -66,7 +66,7 @@ test("[ADMIN][TEAM]: removing a member takes them off the table without a reload
 });
 
 test("[ADMIN][TEAM]: an unknown team id shows the not-found page", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await apiSignin({
     page,
@@ -78,7 +78,7 @@ test("[ADMIN][TEAM]: an unknown team id shows the not-found page", async ({ page
 });
 
 test("[ADMIN][TEAM_STATS]: the stats page finds a team by id", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { team } = await seedUser();
 
   await db.insert(teamMonthlyStats).values({

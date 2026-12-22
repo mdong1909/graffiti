@@ -1,0 +1,99 @@
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { describe, expect, it } from "vite-plus/test";
+
+import { AREA_MUTATIONS, AREA_TYPES } from "./areas";
+import { createFateContext } from "./context";
+import { withMutationPolicy } from "./define";
+import { enforcePolicy, MUTATION_POLICY, TYPE_POLICY } from "./policy";
+import type { PolicyRule } from "./policy";
+
+const contextFor = (roles: Array<TeamMemberRole> | null) =>
+  createFateContext({
+    sessionState: roles && {
+      session: {
+        id: 1,
+        expiresAt: new Date("2027-01-01T00:00:00.000Z"),
+      },
+      user: {
+        id: 7,
+        name: "Ada",
+        email: "ada@example.com",
+        emailVerified: true,
+        avatarImageId: null,
+        twoFactorEnabled: false,
+        signature: null,
+        banned: false,
+      },
+    },
+    requestMetadata: {},
+    loadRoles: async () => roles ?? [],
+  });
+
+const isAllowed = async (roles: Array<TeamMemberRole> | null, rule: PolicyRule | undefined) =>
+  await enforcePolicy(contextFor(roles), rule).then(
+    () => true,
+    () => false,
+  );
+
+describe("TYPE_POLICY", () => {
+  it("has one rule for every fate type and none for a type that is gone", () => {
+    const types = AREA_TYPES.map((type) => type.name);
+
+    expect(new Set(Object.keys(TYPE_POLICY))).toEqual(new Set(types));
+  });
+
+  it("keeps everything named after the admin pages to admins", () => {
+    for (const [name, rule] of Object.entries(TYPE_POLICY)) {
+      if (name.startsWith("Admin")) {
+        expect(rule, name).toBe("site.manage");
+      }
+    }
+  });
+});
+
+describe("MUTATION_POLICY", () => {
+  it("has one rule for every mutation and none for a mutation that is gone", () => {
+    expect(new Set(Object.keys(MUTATION_POLICY))).toEqual(new Set(Object.keys(AREA_MUTATIONS)));
+  });
+});
+
+describe("enforcePolicy", () => {
+  it("allows a role that holds the permission and refuses one that does not", async () => {
+    expect(await isAllowed([TeamMemberRole.AGENT], "esignature.send")).toBe(true);
+    expect(await isAllowed([TeamMemberRole.COUNCIL], "esignature.send")).toBe(false);
+    expect(await isAllowed([TeamMemberRole.COUNCIL], "esignature.view")).toBe(true);
+    expect(await isAllowed([TeamMemberRole.AGENT], "people.manage")).toBe(false);
+  });
+
+  it("leaves someone whose membership ended only their own records", async () => {
+    expect(await isAllowed([], "esignature.view")).toBe(false);
+    expect(await isAllowed([], "own")).toBe(true);
+  });
+
+  it("refuses a signed-out request, and everyone when there is no rule", async () => {
+    expect(await isAllowed(null, "own")).toBe(false);
+    expect(await isAllowed([TeamMemberRole.ADMIN], undefined)).toBe(false);
+  });
+});
+
+describe("withMutationPolicy", () => {
+  it("stops a refused mutation before it writes", async () => {
+    const written: Array<string> = [];
+
+    const { "team.update": update } = withMutationPolicy({
+      "team.update": {
+        resolve: async (_options: { ctx: ReturnType<typeof contextFor> }) => {
+          written.push("team");
+        },
+      },
+    });
+
+    await expect(update.resolve({ ctx: contextFor([TeamMemberRole.AGENT]) })).rejects.toThrow(
+      "Not authorized to perform this action.",
+    );
+    expect(written).toEqual([]);
+
+    await update.resolve({ ctx: contextFor([TeamMemberRole.ADMIN]) });
+    expect(written).toEqual(["team"]);
+  });
+});

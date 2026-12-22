@@ -1,6 +1,5 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
-import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/shared/constants/teams.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
@@ -116,8 +115,8 @@ const ZImportTeamMemberSchema = z.array(
 const downloadTemplate = () => {
   const data = [
     { email: "admin@example.com", role: "Admin" },
-    { email: "manager@example.com", role: "Manager" },
-    { email: "member@example.com", role: "Member" },
+    { email: "agent@example.com", role: "Agent" },
+    { email: "council@example.com", role: "Council" },
   ];
 
   const csvContent =
@@ -147,7 +146,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
       invitations: [
         {
           email: "",
-          role: TeamMemberRole.MEMBER,
+          role: TeamMemberRole.COUNCIL,
         },
       ],
     },
@@ -178,7 +177,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
   const onAddTeamMemberInvite = () => {
     appendTeamMemberInvite({
       email: "",
-      role: TeamMemberRole.MEMBER,
+      role: TeamMemberRole.COUNCIL,
     });
   };
 
@@ -320,13 +319,11 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                                   </SelectTrigger>
 
                                   <SelectContent position="popper">
-                                    {TEAM_MEMBER_ROLE_HIERARCHY[team.currentTeamRole].map(
-                                      (role) => (
-                                        <SelectItem key={role} value={role}>
-                                          {TEAM_MEMBER_ROLE_MAP[role] ?? role}
-                                        </SelectItem>
-                                      ),
-                                    )}
+                                    {Object.values(TeamMemberRole).map((role) => (
+                                      <SelectItem key={role} value={role}>
+                                        {TEAM_MEMBER_ROLE_MAP[role]}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
                               </FormControl>

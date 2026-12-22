@@ -28,7 +28,7 @@ type SeedTeamOptions = {
 };
 
 /**
- * A team owned by a new user named "Owner", with `createTeamMembers` extra users as MEMBERs.
+ * A team owned by a new user named "Owner", with `createTeamMembers` extra users as agents.
  * `members` lists those extra users in the order they were made; the owner is not in it.
  */
 export const seedTeam = async ({
@@ -47,7 +47,7 @@ export const seedTeam = async ({
     members: Array.from({ length: createTeamMembers }).map((_, i) => ({
       name: `${teamUrl}-member-${i + 1}`,
       email: `${teamUrl}-member-${i + 1}@${EMAIL_DOMAIN}`,
-      role: TeamMemberRole.MEMBER,
+      role: TeamMemberRole.AGENT,
     })),
   });
 
@@ -185,7 +185,7 @@ type SeedInviteOptions = {
 export const seedInvite = async ({
   email,
   teamId,
-  role = TeamMemberRole.MEMBER,
+  role = TeamMemberRole.COUNCIL,
   status,
   expiresAt = new Date(Date.now() + 60 * 60 * 1000),
 }: SeedInviteOptions) => {
@@ -252,4 +252,18 @@ export const unseedTeamEmailVerification = async ({ teamId }: { teamId: number }
     .returning();
 
   return assertFound(verification, "team email verification");
+};
+
+/**
+ * A new user who runs nothing: a member of someone else's team. `seedUser` makes the owner of a team, who is an
+ * admin.
+ */
+export const seedNonAdmin = async (role: TeamMemberRole = TeamMemberRole.AGENT) => {
+  const { team } = await seedUser();
+  const user = await seedTeamMember({ teamId: team.id, role });
+
+  return {
+    user,
+    team,
+  };
 };

@@ -1,4 +1,5 @@
 import { seedPendingDocument } from "@db/seed/documents";
+import { seedNonAdmin } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import type { APIRequestContext } from "@playwright/test";
 
@@ -33,7 +34,7 @@ test("[ADMIN][AUDIT_LOG]: a signed-out caller is refused the download", async ()
 
 test("[ADMIN][AUDIT_LOG]: a signed-in non-admin is refused the download", async ({ page }) => {
   const document = await seedDocument();
-  const { user: nonAdmin } = await seedUser({ isAdmin: false });
+  const { user: nonAdmin } = await seedNonAdmin();
 
   await apiSignin({ page, email: nonAdmin.email, redirectPath: null });
 
@@ -44,7 +45,7 @@ test("[ADMIN][AUDIT_LOG]: an admin downloads any document audit log as a PDF fil
   page,
 }) => {
   const document = await seedDocument();
-  const { user: admin } = await seedUser({ isAdmin: true });
+  const { user: admin } = await seedUser();
 
   await apiSignin({ page, email: admin.email, redirectPath: null });
 

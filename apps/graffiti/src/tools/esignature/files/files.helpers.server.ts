@@ -1,5 +1,6 @@
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
@@ -231,7 +232,7 @@ type CheckEnvelopeFileAccessOptions = {
 };
 
 /**
- * Whether the user belongs to the team that owns the envelope.
+ * Whether the user may see the documents of the team that owns the envelope.
  */
 export const checkEnvelopeFileAccess = async ({
   userId,
@@ -239,5 +240,5 @@ export const checkEnvelopeFileAccess = async ({
 }: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
   const team = await getTeamById({ userId, teamId }).catch(() => null);
 
-  return team !== null;
+  return team !== null && hasPermission(team.currentTeamRole, "esignature.view");
 };

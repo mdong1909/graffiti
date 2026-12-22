@@ -2,6 +2,7 @@ import type { RunModel } from "@graffiti/server/ai/model.ts";
 import { parseGeminiResponse } from "@graffiti/server/ai/model.ts";
 import type { PageImage } from "@graffiti/shared/ai/page-images.ts";
 import { MAX_PAGE_IMAGES, PAGE_IMAGE_MIME_TYPE } from "@graffiti/shared/ai/page-images.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { CloudContext } from "void";
 import { ai } from "void/ai";
@@ -122,7 +123,7 @@ export const streamDetection = async <TSchema extends z.ZodType<DetectRequest>, 
       teamId: payload.teamId,
     }).catch(() => null);
 
-    if (!team) {
+    if (!team || !hasPermission(team.currentTeamRole, "esignature.send")) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: "You do not have access to this team",
       });

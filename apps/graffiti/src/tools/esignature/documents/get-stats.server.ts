@@ -1,12 +1,9 @@
 import { STATS_COUNT_CAP } from "@graffiti/shared/constants/document.ts";
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   DocumentStatus,
   EnvelopeType,
   RecipientRole,
   SigningStatus,
-  TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { SQL } from "drizzle-orm";
@@ -14,7 +11,7 @@ import { and, count, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm
 import { DateTime } from "luxon";
 
 import { db } from "../../../../db/client";
-import { envelopes, recipients, users } from "../../../../db/schema/index";
+import { envelopes, recipients } from "../../../../db/schema/index";
 import { getTeamById } from "../../../server/team/get-team";
 import type { PeriodSelectorValue } from "./find-documents.server";
 import { hasExpiredRecipient, recipientExists, senderEmailIs } from "./query-helpers.server";
@@ -60,22 +57,9 @@ export const getStats = async ({
   includeAllFolders = false,
   senderIds,
 }: GetStatsInput) => {
-  const user = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-    columns: { id: true, email: true },
-  });
-
-  if (!user) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "User not found",
-    });
-  }
-
   const team = await getTeamById({ userId, teamId });
 
   const teamEmail = team.teamEmail?.email ?? null;
-  const currentTeamRole = team.currentTeamRole ?? TeamMemberRole.MEMBER;
-  const allowedVisibilities = TEAM_DOCUMENT_VISIBILITY_MAP[currentTeamRole];
 
   const searchQuery = search.trim();
   const hasSearch = searchQuery.length > 0;
@@ -132,13 +116,6 @@ export const getStats = async ({
 
   // ─── Shared filter helpers ───────────────────────────────────────────
 
-  const visibilityFilter = () =>
-    or(
-      inArray(envelopes.visibility, allowedVisibilities),
-      eq(envelopes.userId, user.id),
-      recipientExists(user.email),
-    );
-
   const teamDeletedFilter = () => {
     const branches = [and(eq(envelopes.teamId, team.id), isNull(envelopes.deletedAt))];
 
@@ -164,7 +141,6 @@ export const getStats = async ({
   const draftCondition = forStatus(
     eq(envelopes.status, DocumentStatus.DRAFT),
     teamDeletedFilter(),
-    visibilityFilter(),
     accessCondition((email) => [senderEmailIs(email)]),
   );
 
@@ -172,7 +148,6 @@ export const getStats = async ({
   const pendingCondition = forStatus(
     eq(envelopes.status, DocumentStatus.PENDING),
     teamDeletedFilter(),
-    visibilityFilter(),
     accessCondition((email) => [
       senderEmailIs(email),
       recipientExists(
@@ -189,7 +164,6 @@ export const getStats = async ({
   const completedCondition = forStatus(
     eq(envelopes.status, DocumentStatus.COMPLETED),
     teamDeletedFilter(),
-    visibilityFilter(),
     accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
   );
 
@@ -197,7 +171,6 @@ export const getStats = async ({
   const rejectedCondition = forStatus(
     eq(envelopes.status, DocumentStatus.REJECTED),
     teamDeletedFilter(),
-    visibilityFilter(),
     accessCondition((email) => [
       senderEmailIs(email),
       recipientExists(email, eq(recipients.signingStatus, SigningStatus.REJECTED)),
@@ -208,7 +181,6 @@ export const getStats = async ({
   const cancelledCondition = forStatus(
     eq(envelopes.status, DocumentStatus.CANCELLED),
     teamDeletedFilter(),
-    visibilityFilter(),
     accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
   );
 
@@ -217,7 +189,6 @@ export const getStats = async ({
   const expiredCondition = forStatus(
     eq(envelopes.status, DocumentStatus.PENDING),
     teamDeletedFilter(),
-    visibilityFilter(),
     hasExpiredRecipient(),
     accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
   );
@@ -227,7 +198,6 @@ export const getStats = async ({
   const inboxCondition = teamEmail
     ? forStatus(
         ne(envelopes.status, DocumentStatus.DRAFT),
-        visibilityFilter(),
         recipientExists(
           teamEmail,
           and(

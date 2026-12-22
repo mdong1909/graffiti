@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
-import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -180,40 +180,7 @@ test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
   await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
 });
 
-// ─── Visibility: a cancelled document must respect team document visibility ───
-
-// ─── UI gating: only privileged members see the Cancel action ────────────────
-
-test("[DOCUMENTS]: a MEMBER does not see the Cancel action on a pending document", async ({
-  page,
-}) => {
-  const { team, owner } = await seedTeam();
-
-  const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  const { user: recipient } = await seedUser();
-
-  await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: "Member Gating Pending Document", visibility: "EVERYONE" },
-  });
-
-  await apiSignin({
-    page,
-    email: memberUser.email,
-    redirectPath: `/t/${team.url}/documents?status=PENDING`,
-  });
-
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Member Gating Pending Document" })
-    .getByTestId("document-table-action-btn");
-  await openDropdownMenu(page, documentActionBtn);
-
-  // The dropdown must render (Edit is always there) but Cancel must be absent.
-  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Cancel" })).not.toBeVisible();
-});
-
-test("[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document they do not own", async ({
+test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({
   page,
 }) => {
   const { team, owner } = await seedTeam();
@@ -223,7 +190,7 @@ test("[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
   const { user: recipient } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: "Admin Cancellable Document", visibility: "EVERYONE" },
+    createDocumentOptions: { title: "Admin Cancellable Document" },
   });
 
   await apiSignin({

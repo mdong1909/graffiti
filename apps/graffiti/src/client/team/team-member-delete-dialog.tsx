@@ -26,7 +26,7 @@ import classes from "../ui/dialogs.module.css";
  * The reason a team member cannot be removed from the team. When set, the delete
  * dialog explains the reason instead of offering a confirm button.
  */
-export type TeamMemberDeleteDisableReason = "TEAM_OWNER" | "SELF" | "HIGHER_ROLE";
+export type TeamMemberDeleteDisableReason = "TEAM_OWNER" | "SELF";
 
 export type TeamMemberDeleteDialogProps = {
   teamId: number;
@@ -82,9 +82,6 @@ export const TeamMemberDeleteDialog = ({
               {match(disableReason)
                 .with("TEAM_OWNER", () => <>You cannot remove the team owner.</>)
                 .with("SELF", () => <>You cannot end your own membership.</>)
-                .with("HIGHER_ROLE", () => (
-                  <>You cannot remove a member with a role higher than your own.</>
-                ))
                 .exhaustive()}
             </DialogDescription>
           </DialogHeader>

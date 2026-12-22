@@ -14,7 +14,6 @@ type SeedUserOptions = {
   verified?: boolean;
   setTeamEmailAsOwner?: boolean;
   teamEmail?: string;
-  isAdmin?: boolean;
 };
 
 const nanoid = customAlphabet("1234567890abcdef", 10);
@@ -28,7 +27,6 @@ export const seedUser = async ({
   verified = true,
   setTeamEmailAsOwner = false,
   teamEmail = "",
-  isAdmin = false,
 }: SeedUserOptions = {}) => {
   if (!email) {
     email = `${nanoid()}@test.graffiti.test`;
@@ -39,7 +37,6 @@ export const seedUser = async ({
     email,
     password,
     isEmailVerified: verified,
-    isAdmin,
   });
 
   const insertedTeam = await insertSeedTeam({

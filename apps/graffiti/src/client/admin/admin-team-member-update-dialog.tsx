@@ -1,3 +1,4 @@
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -52,7 +53,7 @@ export type AdminTeamMemberUpdateDialogProps = {
 } & Omit<DialogProps, "children">;
 
 const ZUpdateTeamMemberFormSchema = z.object({
-  role: z.enum(["OWNER", "ADMIN", "MANAGER", "MEMBER"]),
+  role: z.enum(["OWNER", ...Object.values(TeamMemberRole)]),
 });
 
 type TUpdateTeamMemberFormSchema = z.infer<typeof ZUpdateTeamMemberFormSchema>;
@@ -152,9 +153,11 @@ export const AdminTeamMemberUpdateDialog = ({
 
                         <SelectContent className={classes.fullWidth} position="popper">
                           <SelectItem value="OWNER">Owner</SelectItem>
-                          <SelectItem value={TeamMemberRole.ADMIN}>Admin</SelectItem>
-                          <SelectItem value={TeamMemberRole.MANAGER}>Manager</SelectItem>
-                          <SelectItem value={TeamMemberRole.MEMBER}>Member</SelectItem>
+                          {Object.values(TeamMemberRole).map((role) => (
+                            <SelectItem key={role} value={role}>
+                              {TEAM_MEMBER_ROLE_MAP[role]}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </FormControl>

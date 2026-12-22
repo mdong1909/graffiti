@@ -262,7 +262,7 @@ export const teamMemberInviteType = fateType<TeamMemberInviteRecord>({
 });
 
 /**
- * For the team's managers.
+ * For the team's admins.
  */
 export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
   view: teamMemberInvitesPageDataView,

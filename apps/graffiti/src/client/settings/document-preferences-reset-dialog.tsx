@@ -9,14 +9,12 @@ export type DocumentPreferencesResetDialogProps = {
   isSubmitting: boolean;
   onReset: () => Promise<void>;
   showAiFeatures?: boolean;
-  showDocumentVisibility?: boolean;
 };
 
 export const DocumentPreferencesResetDialog = ({
   isSubmitting,
   onReset,
   showAiFeatures = false,
-  showDocumentVisibility = false,
 }: DocumentPreferencesResetDialogProps) => {
   const resetToDefaults = async () => {
     try {
@@ -47,7 +45,6 @@ export const DocumentPreferencesResetDialog = ({
         <p>Once confirmed, the following will be reset:</p>
 
         <ul className={classes.list}>
-          {showDocumentVisibility && <li>Default document visibility</li>}
           <li>Default document language</li>
           <li>Default date format</li>
           <li>Default time zone</li>

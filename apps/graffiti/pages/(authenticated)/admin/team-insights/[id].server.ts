@@ -7,14 +7,14 @@ import { defineHandler, defineHead } from "void";
 import { getAdminTeam } from "~/server/admin/get-admin-team";
 import { getTeamDetailedInsights } from "~/server/admin/get-team-detailed-insights";
 
-import { requireAdmin } from "../../../../src/server/require-admin";
+import { requirePermission } from "../../../../src/server/require-permission";
 
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({ title: "Team Insights" }));
 
 export const loader = defineHandler(async (c) => {
-  requireAdmin(c);
+  await requirePermission(c, "site.manage");
 
   const teamId = Number(c.req.param("id"));
 

@@ -8,8 +8,8 @@ import { adminFindDocumentAuditLogs } from "../../../admin/admin-find-document-a
 import { adminFindDocuments } from "../../../admin/admin-find-documents";
 import { adminFindUnsealedDocuments } from "../../../admin/admin-find-unsealed-documents";
 import type { AdminUnsealedDocument as AdminUnsealedDocumentRow } from "../../../admin/admin-find-unsealed-documents";
+import { fateType } from "../../define";
 import { nullWhenNotFound } from "../../errors";
-import { adminType } from "../guard";
 import { createPageId } from "../page-id";
 
 const documentsPageId = createPageId(
@@ -193,12 +193,12 @@ export type AdminDocumentAuditLogsPage = Entity<
   { auditLogs: Array<AdminDocumentAuditLog> }
 >;
 
-export const adminDocumentType = adminType<AdminDocumentRecord>({
+export const adminDocumentType = fateType<AdminDocumentRecord>({
   view: adminDocumentDataView,
   byIds: async () => [],
 });
 
-export const adminDocumentsPageType = adminType<AdminDocumentsPageRecord>({
+export const adminDocumentsPageType = fateType<AdminDocumentsPageRecord>({
   view: adminDocumentsPageDataView,
   byIds: async ({ ids }) =>
     await Promise.all(
@@ -233,12 +233,12 @@ export const adminDocumentsPageType = adminType<AdminDocumentsPageRecord>({
   },
 });
 
-export const adminUnsealedDocumentType = adminType<AdminUnsealedDocumentRecord>({
+export const adminUnsealedDocumentType = fateType<AdminUnsealedDocumentRecord>({
   view: adminUnsealedDocumentDataView,
   byIds: async () => [],
 });
 
-export const adminUnsealedDocumentsPageType = adminType<AdminUnsealedDocumentsPageRecord>({
+export const adminUnsealedDocumentsPageType = fateType<AdminUnsealedDocumentsPageRecord>({
   view: adminUnsealedDocumentsPageDataView,
   byIds: async ({ ids }) =>
     await Promise.all(
@@ -264,12 +264,12 @@ export const adminUnsealedDocumentsPageType = adminType<AdminUnsealedDocumentsPa
   },
 });
 
-export const adminDocumentAuditLogType = adminType<AdminDocumentAuditLogRecord>({
+export const adminDocumentAuditLogType = fateType<AdminDocumentAuditLogRecord>({
   view: adminDocumentAuditLogDataView,
   byIds: async () => [],
 });
 
-export const adminDocumentAuditLogsPageType = adminType<AdminDocumentAuditLogsPageRecord>({
+export const adminDocumentAuditLogsPageType = fateType<AdminDocumentAuditLogsPageRecord>({
   view: adminDocumentAuditLogsPageDataView,
   byIds: async ({ ids }) => {
     const pages = await Promise.all(

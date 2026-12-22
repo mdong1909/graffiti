@@ -14,7 +14,7 @@ import { db } from "../../../../db/client";
 import { teams } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { createEnvelope } from "./create-envelope.server";
-import { isTeamMemberCondition } from "./team-membership.server";
+import { canSendInTeam } from "./team-membership.server";
 
 type CreateEnvelopeFromUploadOptions = {
   /**
@@ -47,7 +47,6 @@ export const createEnvelopeFromUpload = async ({
     title,
     type,
     externalId,
-    visibility,
     globalAccessAuth,
     globalActionAuth,
     formValues,
@@ -65,7 +64,7 @@ export const createEnvelopeFromUpload = async ({
   }
 
   const team = await db.query.teams.findFirst({
-    where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
+    where: and(eq(teams.id, teamId), canSendInTeam(userId)),
     columns: {
       id: true,
     },
@@ -147,7 +146,6 @@ export const createEnvelopeFromUpload = async ({
       title,
       externalId,
       formValues,
-      visibility,
       globalAccessAuth,
       globalActionAuth,
       recipients: recipientsToCreate,

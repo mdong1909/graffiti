@@ -1,5 +1,6 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
-import { ADMIN_ROLE, isAdmin } from "@graffiti/shared/utils/is-admin.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
@@ -78,7 +79,7 @@ export const AdminDashboardUsersTable = () => {
 
   const onRoleChange = (value: string) => {
     void setSearchParams({
-      role: value === ADMIN_ROLE ? ADMIN_ROLE : null,
+      role: Object.values(TeamMemberRole).find((role) => role === value) ?? null,
       page: null,
     });
   };
@@ -99,7 +100,11 @@ export const AdminDashboardUsersTable = () => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_ROLES_VALUE}>All users</SelectItem>
-            <SelectItem value={ADMIN_ROLE}>Admins</SelectItem>
+            {Object.values(TeamMemberRole).map((role) => (
+              <SelectItem key={role} value={role}>
+                {TEAM_MEMBER_ROLE_MAP[role]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -162,7 +167,7 @@ const AdminUsersResults = ({
       {
         header: "Role",
         accessorKey: "role",
-        cell: ({ row }) => (isAdmin(row.original) ? "Admin" : "User"),
+        cell: ({ row }) => (row.original.role ? TEAM_MEMBER_ROLE_MAP[row.original.role] : "None"),
       },
       {
         header: "Documents",

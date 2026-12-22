@@ -68,6 +68,7 @@ export const updateDocumentMeta = async ({
     type: null, // Allow updating both documents and templates meta.
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({

@@ -1,4 +1,3 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { createTokenVerification } from "@graffiti/shared/utils/token-verification.ts";
 import { eq } from "drizzle-orm";
@@ -25,7 +24,7 @@ export const resendTeamEmailVerification = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "estate.manage",
       }),
     with: {
       emailVerification: true,

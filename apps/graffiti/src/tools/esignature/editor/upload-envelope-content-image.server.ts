@@ -35,6 +35,7 @@ export const uploadEnvelopeContentImage = async ({
     type: null,
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const content = await db.query.envelopeContents.findFirst({

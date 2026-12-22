@@ -1,4 +1,3 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { eq } from "drizzle-orm";
@@ -12,12 +11,11 @@ export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
 };
 
 /**
- * Saves the team's settings, for its managers.
+ * Saves the team's settings, for its admins.
  */
 export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSettingsOptions) => {
   const {
     // Document related settings.
-    documentVisibility,
     documentLanguage,
     documentTimezone,
     documentDateFormat,
@@ -52,7 +50,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "estate.manage",
       }),
     with: {
       teamGlobalSettings: true,
@@ -81,7 +79,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     .update(teamGlobalSettings)
     .set({
       // Document related settings.
-      documentVisibility,
       documentLanguage,
       documentTimezone,
       documentDateFormat,

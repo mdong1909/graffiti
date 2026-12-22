@@ -1,18 +1,11 @@
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { SQL } from "drizzle-orm";
-import { and, eq, exists, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import {
-  documentAuditLogs,
-  envelopes,
-  recipients,
-  teamMembers,
-  users,
-} from "../../../db/schema/index";
+import { documentAuditLogs, envelopes, teamMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
@@ -23,12 +16,7 @@ export type GetTeamAnalyticsScopeOptions = {
 };
 
 /**
- * Authorise the caller for team analytics (ADMIN or MANAGER) and build the
- * envelope visibility scope used by every analytics procedure.
- *
- * The visibility rule mirrors `findDocuments`: an envelope is visible when its
- * visibility meets the caller's role threshold, the caller owns it, or the caller
- * is a recipient. Only non-deleted team documents are considered.
+ * Checks the caller may read the team's analytics and builds the envelope scope every report uses.
  */
 export const getTeamAnalyticsScope = async ({
   teamId,
@@ -40,18 +28,10 @@ export const getTeamAnalyticsScope = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER],
+        permission: "estate.analytics",
       }),
     columns: {
       id: true,
-    },
-    with: {
-      members: {
-        where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
-        columns: {
-          role: true,
-        },
-      },
     },
   });
 
@@ -61,34 +41,19 @@ export const getTeamAnalyticsScope = async ({
     });
   }
 
-  const role = team.members[0].role;
-  const allowedVisibilities = TEAM_DOCUMENT_VISIBILITY_MAP[role];
-
   /**
-   * Condition on the `envelopes` table selecting the non-deleted team documents the caller can see.
+   * Condition on the `envelopes` table selecting the team's documents that are not deleted.
    */
   const envelopeScope = and(
     eq(envelopes.type, EnvelopeType.DOCUMENT),
     eq(envelopes.teamId, team.id),
     isNull(envelopes.deletedAt),
-    or(
-      inArray(envelopes.visibility, allowedVisibilities),
-      eq(envelopes.userId, userId),
-      exists(
-        db
-          .select({ id: recipients.id })
-          .from(recipients)
-          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.email, userEmail))),
-      ),
-    ),
   );
 
   return {
     teamId: team.id,
     userId,
     userEmail,
-    role,
-    allowedVisibilities,
     envelopeScope,
   };
 };

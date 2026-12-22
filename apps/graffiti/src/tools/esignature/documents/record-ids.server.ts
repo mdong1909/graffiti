@@ -5,7 +5,7 @@ import { z } from "zod";
 
 /**
  * An envelope is read in the team the viewer has open, as tRPC read it with the `x-team-id` header: the library's
- * access check (owner, team visibility, team email) depends on that team. So an `Envelope` record is keyed by both.
+ * access check (the viewer's role) depends on that team. So an `Envelope` record is keyed by both.
  */
 export const envelopeRecordId = (teamId: number, envelopeId: string) => `${teamId}:${envelopeId}`;
 

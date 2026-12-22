@@ -1,6 +1,5 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { asc, eq, sql } from "drizzle-orm";
 
@@ -94,7 +93,7 @@ export const setUpEstate = async ({ name, url, admin }: SetUpEstateOptions) => {
         name: admin.name,
         email: admin.email.toLowerCase(),
         emailVerified: true,
-        role: ADMIN_ROLE,
+        role: "user",
         createdAt: now,
         updatedAt: now,
       })

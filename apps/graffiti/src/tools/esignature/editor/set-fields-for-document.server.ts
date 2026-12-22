@@ -49,6 +49,7 @@ export const setFieldsForDocument = async ({
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
+    permission: "esignature.send",
   });
 
   const unlockedEnvelope = await db.query.envelopes.findFirst({

@@ -1,4 +1,4 @@
-import { DocumentStatus, DocumentVisibility } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ZDocumentAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import type { SaveEnvelope, SavedEnvelope } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useCallback } from "react";
@@ -13,7 +13,6 @@ const SavedEnvelopeView = view<Envelope>()({
   id: true,
   title: true,
   externalId: true,
-  visibility: true,
   folderId: true,
   authOptions: true,
   status: true,
@@ -22,7 +21,6 @@ const SavedEnvelopeView = view<Envelope>()({
 const ZSavedEnvelopeSchema = z.object({
   title: z.string(),
   externalId: z.string().nullable(),
-  visibility: z.nativeEnum(DocumentVisibility),
   folderId: z.string().nullable(),
   authOptions: z.string(),
   status: z.nativeEnum(DocumentStatus),
@@ -63,7 +61,6 @@ export const toSavedEnvelope = (value: unknown): SavedEnvelope => {
   return {
     title: saved.title,
     externalId: saved.externalId,
-    visibility: saved.visibility,
     folderId: saved.folderId,
     authOptions: ZDocumentAuthOptionsSchema.parse(
       ZJsonTextSchema.catch(null).parse(saved.authOptions),

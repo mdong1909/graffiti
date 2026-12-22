@@ -40,7 +40,6 @@ A document object contains the following properties:
 | `status`            | string         | Current status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, or `CANCELLED`                     |
 | `title`             | string         | Document title                                                                                  |
 | `source`            | string         | How the document was created: `DOCUMENT`, `TEMPLATE`, `TEMPLATE_DIRECT_LINK`                    |
-| `visibility`        | string         | Who can view: `EVERYONE`, `ADMIN`, `MANAGER_AND_ABOVE`                                          |
 | `templateType`      | string         | Template visibility: `PUBLIC` or `PRIVATE` (only meaningful for templates)                      |
 | `externalId`        | string \| null | Your custom identifier for the document                                                         |
 | `userId`            | number         | ID of the user who owns the document                                                            |
@@ -75,7 +74,6 @@ Documents created through the API have `source: "DOCUMENT"` — there is no sepa
   "type": "DOCUMENT",
   "status": "PENDING",
   "source": "DOCUMENT",
-  "visibility": "EVERYONE",
   "templateType": "PRIVATE",
   "title": "Service Agreement",
   "externalId": "contract-2025-001",
@@ -332,15 +330,14 @@ The request uses `multipart/form-data` with two parts:
 
 ### Payload Schema
 
-| Field        | Type   | Required | Description                                 |
-| ------------ | ------ | -------- | ------------------------------------------- |
-| `type`       | string | Yes      | Must be `DOCUMENT`                          |
-| `title`      | string | Yes      | Document title                              |
-| `externalId` | string | No       | Your custom identifier                      |
-| `visibility` | string | No       | `EVERYONE`, `ADMIN`, or `MANAGER_AND_ABOVE` |
-| `folderId`   | string | No       | Folder ID to create the document in         |
-| `recipients` | array  | No       | Recipients with optional fields             |
-| `meta`       | object | No       | Email subject, message, redirect URL, etc.  |
+| Field        | Type   | Required | Description                                |
+| ------------ | ------ | -------- | ------------------------------------------ |
+| `type`       | string | Yes      | Must be `DOCUMENT`                         |
+| `title`      | string | Yes      | Document title                             |
+| `externalId` | string | No       | Your custom identifier                     |
+| `folderId`   | string | No       | Folder ID to create the document in        |
+| `recipients` | array  | No       | Recipients with optional fields            |
+| `meta`       | object | No       | Email subject, message, redirect URL, etc. |
 
 ### Code Examples
 
@@ -723,7 +720,7 @@ const { success } = await response.json();
 
 - Only documents in `PENDING` status can be cancelled. Other statuses return `400`.
 - Cancellation is not idempotent. Cancelling the same document again returns `400`.
-- The document owner and team members with `MANAGER` or higher permissions can cancel it. Requests for documents you cannot view return `404`; requests for visible documents without sufficient permissions return `401`.
+- Admins and agents of the team can cancel it. Requests for documents you cannot view return `404`; requests for visible documents without sufficient permissions return `401`.
 - Cancellation emails are sent only to eligible non-CC, non-rejected recipients who were sent or opened the document.
 
 ---
@@ -857,13 +854,13 @@ The endpoint silently omits envelopes you cannot access instead of returning `40
 
 ## Document Statuses
 
-| Status      | Description                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `DRAFT`     | Document is being prepared. Recipients have not been notified.                                 |
-| `PENDING`   | Document has been sent. Waiting for recipients to sign.                                        |
-| `COMPLETED` | All recipients have signed. Document is sealed.                                                |
-| `REJECTED`  | A recipient rejected the document.                                                             |
-| `CANCELLED` | The document was cancelled by its owner or a team member with `MANAGER` or higher permissions. |
+| Status      | Description                                                    |
+| ----------- | -------------------------------------------------------------- |
+| `DRAFT`     | Document is being prepared. Recipients have not been notified. |
+| `PENDING`   | Document has been sent. Waiting for recipients to sign.        |
+| `COMPLETED` | All recipients have signed. Document is sealed.                |
+| `REJECTED`  | A recipient rejected the document.                             |
+| `CANCELLED` | The document was cancelled by an admin or agent of the team.   |
 
 ### Status Transitions
 
@@ -877,7 +874,7 @@ flowchart LR
 - **DRAFT to PENDING**: Call the distribute endpoint
 - **PENDING to COMPLETED**: All recipients complete their signing
 - **PENDING to REJECTED**: A recipient rejects the document
-- **PENDING to CANCELLED**: The document owner or a team member with `MANAGER` or higher permissions cancels the document
+- **PENDING to CANCELLED**: An admin or agent of the team cancels the document
 
 ::: warning
 You cannot modify recipients or fields after a document moves to `PENDING` status.

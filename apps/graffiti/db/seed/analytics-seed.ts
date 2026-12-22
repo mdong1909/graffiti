@@ -1,6 +1,5 @@
 import {
   DocumentStatus,
-  DocumentVisibility,
   EnvelopeType,
   ReadStatus,
   SendStatus,
@@ -174,7 +173,6 @@ type DocumentSpec = {
   daysAgo: number;
   status: DocumentStatus;
   senderIndex: number;
-  visibility: DocumentVisibility;
 };
 
 type TeamSpec = {
@@ -189,7 +187,6 @@ type SeededTeamSummary = {
   name: string;
   memberCount: number;
   documentsByStatus: Record<string, number>;
-  documentsByVisibility: Record<string, number>;
 };
 
 // ---------------------------------------------------------------------------
@@ -233,56 +230,21 @@ const buildStatusPool = (
   return shuffle(pool);
 };
 
-/**
- * Assigns restricted visibilities to documents sent by the admin (sender index 0),
- * so managers cannot see them through the "owner" escape hatch.
- */
-const assignVisibilities = (
-  specs: Array<DocumentSpec>,
-  counts: { admin: number; managerAndAbove: number },
-  adminSenderIndex: number,
-) => {
-  const candidates = shuffle(specs.map((_spec, index) => index));
-  const assigned = { admin: 0, managerAndAbove: 0 };
-
-  for (const specIndex of candidates) {
-    if (assigned.admin >= counts.admin && assigned.managerAndAbove >= counts.managerAndAbove) {
-      break;
-    }
-
-    const spec = specs[specIndex];
-
-    if (assigned.admin < counts.admin) {
-      spec.visibility = DocumentVisibility.ADMIN;
-      spec.senderIndex = adminSenderIndex;
-      assigned.admin += 1;
-      continue;
-    }
-
-    spec.visibility = DocumentVisibility.MANAGER_AND_ABOVE;
-    spec.senderIndex = adminSenderIndex;
-    assigned.managerAndAbove += 1;
-  }
-};
-
 const buildQuietDocuments = (): Array<DocumentSpec> => [
   {
     daysAgo: 20,
     status: DocumentStatus.DRAFT,
     senderIndex: 0,
-    visibility: DocumentVisibility.EVERYONE,
   },
   {
     daysAgo: 45,
     status: DocumentStatus.DRAFT,
     senderIndex: 1,
-    visibility: DocumentVisibility.EVERYONE,
   },
   {
     daysAgo: 8,
     status: DocumentStatus.PENDING,
     senderIndex: 0,
-    visibility: DocumentVisibility.EVERYONE,
   },
 ];
 
@@ -310,15 +272,12 @@ const buildSteadyDocuments = (): Array<DocumentSpec> => {
     [DocumentStatus.CANCELLED]: 0.05,
   });
 
-  // Senders: admin (0), manager (1) and one member (2).
+  // Senders: admin (0) and two agents (1, 2).
   const specs: Array<DocumentSpec> = daysAgoList.map((daysAgo, index) => ({
     daysAgo,
     status: statuses[index],
     senderIndex: index % 3,
-    visibility: DocumentVisibility.EVERYONE,
   }));
-
-  assignVisibilities(specs, { admin: 2, managerAndAbove: 2 }, 0);
 
   return specs;
 };
@@ -353,10 +312,7 @@ const buildBusyDocuments = (): Array<DocumentSpec> => {
     daysAgo,
     status: statuses[index],
     senderIndex: pickWeightedIndex(senderWeights),
-    visibility: DocumentVisibility.EVERYONE,
   }));
-
-  assignVisibilities(specs, { admin: 6, managerAndAbove: 0 }, 0);
 
   return specs;
 };
@@ -369,16 +325,16 @@ const TEAM_SPECS: Array<TeamSpec> = [
   {
     url: "analytics-quiet",
     name: "Quiet Team",
-    members: [{ name: "Harper Quinn", role: TeamMemberRole.MEMBER }],
+    members: [{ name: "Harper Quinn", role: TeamMemberRole.AGENT }],
     buildDocuments: buildQuietDocuments,
   },
   {
     url: "analytics-steady",
     name: "Steady Team",
     members: [
-      { name: "Marcus Lindqvist", role: TeamMemberRole.MANAGER },
-      { name: "Elena Rossi", role: TeamMemberRole.MEMBER },
-      { name: "Priya Natarajan", role: TeamMemberRole.MEMBER },
+      { name: "Marcus Lindqvist", role: TeamMemberRole.AGENT },
+      { name: "Elena Rossi", role: TeamMemberRole.AGENT },
+      { name: "Priya Natarajan", role: TeamMemberRole.AGENT },
     ],
     buildDocuments: buildSteadyDocuments,
   },
@@ -387,12 +343,12 @@ const TEAM_SPECS: Array<TeamSpec> = [
     name: "Busy Team",
     members: [
       { name: "Jonas Weber", role: TeamMemberRole.ADMIN },
-      { name: "Amara Okonkwo", role: TeamMemberRole.MANAGER },
-      { name: "Diego Alvarez", role: TeamMemberRole.MEMBER },
-      { name: "Hana Sato", role: TeamMemberRole.MEMBER },
-      { name: "Oliver Bennett", role: TeamMemberRole.MEMBER },
-      { name: "Chloe Dubois", role: TeamMemberRole.MEMBER },
-      { name: "Ravi Menon", role: TeamMemberRole.MEMBER },
+      { name: "Amara Okonkwo", role: TeamMemberRole.AGENT },
+      { name: "Diego Alvarez", role: TeamMemberRole.AGENT },
+      { name: "Hana Sato", role: TeamMemberRole.AGENT },
+      { name: "Oliver Bennett", role: TeamMemberRole.AGENT },
+      { name: "Chloe Dubois", role: TeamMemberRole.AGENT },
+      { name: "Ravi Menon", role: TeamMemberRole.AGENT },
     ],
     buildDocuments: buildBusyDocuments,
   },
@@ -489,7 +445,6 @@ const seedDocument = async ({
     createDocumentOptions: {
       title,
       status: spec.status,
-      visibility: spec.visibility,
       createdAt,
       updatedAt: isCompleted ? completedAt : isSent ? sentAt : createdAt,
       ...(isCompleted ? { completedAt } : null),
@@ -577,20 +532,11 @@ const seedAnalyticsTeam = async ({
     return acc;
   }, {});
 
-  const documentsByVisibility = documentSpecs.reduce<Record<string, number>>(
-    (acc, documentSpec) => {
-      acc[documentSpec.visibility] = (acc[documentSpec.visibility] ?? 0) + 1;
-      return acc;
-    },
-    {},
-  );
-
   return {
     url: team.url,
     name: team.name,
     memberCount: members.length + 1,
     documentsByStatus,
-    documentsByVisibility,
   };
 };
 
@@ -699,7 +645,6 @@ const seedAnalytics = async () => {
     console.log(
       `    Documents:          ${verified.totalDocuments} ${JSON.stringify(verified.byStatus)}`,
     );
-    console.log(`    Visibility:         ${JSON.stringify(summary.documentsByVisibility)}`);
     console.log(`    DOCUMENT_SENT logs: ${verified.sentLogCount}`);
     console.log(`    Created last 30d:   ${verified.last30Days}`);
     console.log(`    Created last 90d:   ${verified.last90Days}`);

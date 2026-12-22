@@ -28,9 +28,9 @@ afterAll(async () => {
 describe("adminTeam", () => {
   it("shows someone in two teams as a separate member of each, with that team's role", async () => {
     const { owner, team: teamA } = await seedTeam();
-    const member = await seedTeamMember({ teamId: teamA.id, role: TeamMemberRole.MEMBER });
+    const member = await seedTeamMember({ teamId: teamA.id, role: TeamMemberRole.COUNCIL });
     const teamB = await seedTeamForOwner({ ownerUserId: owner.id });
-    const { user: admin } = await seedUser({ isAdmin: true });
+    const { user: admin } = await seedUser();
 
     await seedTeamMembers({
       teamId: teamB.id,
@@ -68,7 +68,7 @@ describe("adminTeam", () => {
       });
     };
 
-    await expectMember(teamA.id, TeamMemberRole.MEMBER);
+    await expectMember(teamA.id, TeamMemberRole.COUNCIL);
     await expectMember(teamB.id, TeamMemberRole.ADMIN);
   });
 });

@@ -1,6 +1,8 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
+import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import { asc } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -14,6 +16,11 @@ export type GetEditorEnvelopeByIdOptions = {
    * The validated team ID.
    */
   userId: number;
+
+  /**
+   * The same user's email, to leave them their own signing token.
+   */
+  userEmail: string;
 
   /**
    * The unvalidated team ID.
@@ -31,14 +38,16 @@ export type GetEditorEnvelopeByIdOptions = {
 export const getEditorEnvelopeById = async ({
   id,
   userId,
+  userEmail,
   teamId,
   type,
 }: GetEditorEnvelopeByIdOptions) => {
-  const { envelopeWhere } = await getEnvelopeWhere({
+  const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type,
+    permission: "esignature.view",
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -90,6 +99,10 @@ export const getEditorEnvelopeById = async ({
 
   return {
     ...envelope,
+    recipients: maskSigningTokens(envelope.recipients, {
+      userEmail,
+      canSend: hasPermission(team.currentTeamRole, "esignature.send"),
+    }),
     attachments: envelope.envelopeAttachments,
     user: {
       id: envelope.user.id,

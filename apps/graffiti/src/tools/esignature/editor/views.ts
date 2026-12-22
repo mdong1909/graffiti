@@ -62,7 +62,6 @@ const editorEnvelopeSelection = {
   templateType: true,
   title: true,
   status: true,
-  visibility: true,
   source: true,
   externalId: true,
   folderId: true,

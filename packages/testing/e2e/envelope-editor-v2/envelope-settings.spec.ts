@@ -2,7 +2,7 @@ import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
 import { nanoid } from "@graffiti/shared/id.ts";
-import { DocumentDistributionMethod, DocumentVisibility } from "@graffiti/shared/records/enums.ts";
+import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq } from "drizzle-orm";
 
 import {
@@ -37,7 +37,6 @@ const TEST_SETTINGS_VALUES = {
   reminderRepeatUnit: "Days",
   accessAuth: "Require account",
   actionAuth: "Require password",
-  visibility: "Managers and above",
 };
 
 const DB_EXPECTED_VALUES = {
@@ -49,7 +48,6 @@ const DB_EXPECTED_VALUES = {
     sendAfter: { unit: "day", amount: 3 },
     repeatEvery: { unit: "day", amount: 7 },
   },
-  visibility: DocumentVisibility.MANAGER_AND_ABOVE,
   globalAccessAuth: ["ACCOUNT"],
   globalActionAuth: ["PASSWORD"],
   emailSettings: {
@@ -249,8 +247,6 @@ const runSettingsFlow = async (
     );
   }
 
-  await root.locator('[data-testid="documentVisibilitySelectValue"]').click();
-  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.visibility }).click();
   await clickSettingsDialogHeader(root);
 
   await root.getByRole("button", { name: "Update" }).click();
@@ -343,10 +339,6 @@ const runSettingsFlow = async (
     );
   }
 
-  await expect(root.locator('[data-testid="documentVisibilitySelectValue"]')).toContainText(
-    TEST_SETTINGS_VALUES.visibility,
-  );
-
   await root.getByRole("button", { name: "Update" }).click();
 
   await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
@@ -360,12 +352,10 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   externalId,
   surface,
   hasActionAuthSelect,
-  shouldAssertVisibility,
 }: {
   externalId: string;
   surface: TEnvelopeEditorSurface;
   hasActionAuthSelect: boolean;
-  shouldAssertVisibility: boolean;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -384,9 +374,6 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   );
 
   expect(envelope.externalId).toBe(externalId);
-  if (shouldAssertVisibility) {
-    expect(envelope.visibility).toBe(DB_EXPECTED_VALUES.visibility);
-  }
   expect(envelope.documentMeta.dateFormat).toBe(DB_EXPECTED_VALUES.dateFormat);
   expect(envelope.documentMeta.timezone).toBe(DB_EXPECTED_VALUES.timezone);
   expect(envelope.documentMeta.distributionMethod).toBe(DB_EXPECTED_VALUES.distributionMethod);
@@ -449,7 +436,6 @@ test.describe("document editor", () => {
       externalId,
       surface,
       hasActionAuthSelect,
-      shouldAssertVisibility: true,
     });
   });
 });

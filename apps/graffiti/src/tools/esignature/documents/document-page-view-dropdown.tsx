@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
@@ -62,7 +63,9 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   const isDeleted = envelope.deletedAt !== null;
   const isComplete = isDocumentCompleted(envelope);
   const isCurrentTeamDocument = team && envelope.teamId === team.id;
-  const canManageDocument = Boolean(isOwner || isCurrentTeamDocument);
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
+  const canShare = canSend || recipient !== undefined;
 
   const { canTitleBeChanged } = getEnvelopeItemPermissions(envelope, []);
 
@@ -84,7 +87,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
       <DropdownMenuContent className={classes.content} align="end" forceMount>
         <DropdownMenuLabel>Action</DropdownMenuLabel>
 
-        {(isOwner || isCurrentTeamDocument) && !isComplete && (
+        {canManageDocument && !isComplete && (
           <DropdownMenuItem asChild>
             <Link href={toHref(`${documentsPath}/${envelope.id}/edit`)}>
               <PencilSimpleIcon size={16} className={classes.itemIcon} />
@@ -103,7 +106,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         <EnvelopeDownloadDialog
           envelopeId={envelope.id}
           envelopeStatus={envelope.status}
-          token={canManageDocument ? undefined : recipient?.token}
+          token={isCurrentTeamDocument ? undefined : recipient?.token}
           envelopeItems={envelope.envelopeItems}
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
@@ -122,39 +125,43 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           </Link>
         </DropdownMenuItem>
 
-        <EnvelopeDuplicateDialog
-          envelopeId={envelope.id}
-          envelopeType={EnvelopeType.DOCUMENT}
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <CopyIcon size={16} className={classes.itemIcon} />
-                Duplicate
-              </div>
-            </DropdownMenuItem>
-          }
-        />
+        {canSend && (
+          <EnvelopeDuplicateDialog
+            envelopeId={envelope.id}
+            envelopeType={EnvelopeType.DOCUMENT}
+            trigger={
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+                <div>
+                  <CopyIcon size={16} className={classes.itemIcon} />
+                  Duplicate
+                </div>
+              </DropdownMenuItem>
+            }
+          />
+        )}
 
-        <EnvelopeDeleteDialog
-          id={envelope.id}
-          type={EnvelopeType.DOCUMENT}
-          status={envelope.status}
-          title={envelope.title}
-          canManageDocument={canManageDocument}
-          onDelete={() => {
-            void router.visit(toHref(documentsPath));
-          }}
-          trigger={
-            <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
-              <div>
-                <TrashIcon size={16} className={classes.itemIcon} />
-                Delete
-              </div>
-            </DropdownMenuItem>
-          }
-        />
+        {canManageDocument && (
+          <EnvelopeDeleteDialog
+            id={envelope.id}
+            type={EnvelopeType.DOCUMENT}
+            status={envelope.status}
+            title={envelope.title}
+            canManageDocument={canManageDocument}
+            onDelete={() => {
+              void router.visit(toHref(documentsPath));
+            }}
+            trigger={
+              <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
+                <div>
+                  <TrashIcon size={16} className={classes.itemIcon} />
+                  Delete
+                </div>
+              </DropdownMenuItem>
+            }
+          />
+        )}
 
-        <DropdownMenuLabel>Share</DropdownMenuLabel>
+        {canShare && <DropdownMenuLabel>Share</DropdownMenuLabel>}
 
         {canManageDocument && (
           <DocumentRecipientLinkCopyDialog
@@ -186,22 +193,24 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           />
         )}
 
-        <DocumentShareButton
-          envelopeId={envelope.id}
-          token={isOwner ? undefined : recipient?.token}
-          trigger={({ loading, disabled }) => (
-            <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
-              <div className={classes.itemRow}>
-                {loading ? (
-                  <CircleNotchIcon size={16} className={classes.itemIcon} />
-                ) : (
-                  <ShareIcon size={16} className={classes.itemIcon} />
-                )}
-                Share Signing Card
-              </div>
-            </DropdownMenuItem>
-          )}
-        />
+        {canShare && (
+          <DocumentShareButton
+            envelopeId={envelope.id}
+            token={canSend ? undefined : recipient?.token}
+            trigger={({ loading, disabled }) => (
+              <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
+                <div className={classes.itemRow}>
+                  {loading ? (
+                    <CircleNotchIcon size={16} className={classes.itemIcon} />
+                  ) : (
+                    <ShareIcon size={16} className={classes.itemIcon} />
+                  )}
+                  Share Signing Card
+                </div>
+              </DropdownMenuItem>
+            )}
+          />
+        )}
       </DropdownMenuContent>
 
       <EnvelopeRenameDialog

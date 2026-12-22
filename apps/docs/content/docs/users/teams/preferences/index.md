@@ -11,5 +11,5 @@ Team preferences set the defaults for every new document and template in the tea
 
 ---
 
-- [Document](/docs/users/teams/preferences/document): Default document visibility, date format, and signature settings.
+- [Document](/docs/users/teams/preferences/document): Default date format and signature settings.
 - [Email](/docs/users/teams/preferences/email): Default sender email, reply-to address, and notification settings.

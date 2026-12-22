@@ -1,14 +1,14 @@
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
 import { findUserTeams } from "../../../admin/find-user-teams";
 import { findUsers } from "../../../admin/find-users";
+import { getActiveRoles } from "../../../team/get-active-roles";
 import { getUserById } from "../../../user/get-user-by-id";
+import { fateType } from "../../define";
 import { nullWhenNotFound } from "../../errors";
-import { adminType } from "../guard";
 import { createPageId } from "../page-id";
 
 export type AdminUserRecord = {
@@ -16,7 +16,10 @@ export type AdminUserRecord = {
   name: string;
   email: string;
   emailVerified: boolean;
-  role: string | null;
+  /**
+   * Null once the membership has ended.
+   */
+  role: TeamMemberRole | null;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
   signature: string | null;
@@ -42,7 +45,7 @@ export type AdminUserRowRecord = {
   id: number;
   name: string;
   email: string;
-  role: string | null;
+  role: TeamMemberRole | null;
   documentCount: number;
 };
 
@@ -134,7 +137,7 @@ export type AdminUserTeamsPage = Entity<
 const usersPageId = createPageId(
   z.object({
     query: z.string().max(200).optional().catch(undefined),
-    role: z.literal(ADMIN_ROLE).optional().catch(undefined),
+    role: z.enum(TeamMemberRole).optional().catch(undefined),
     page: z.number().int().min(1).catch(1),
     perPage: z.number().int().min(1).max(100).catch(10),
   }),
@@ -149,11 +152,11 @@ const userTeamsPageId = createPageId(
   }),
 );
 
-export const adminUserType = adminType<AdminUserRecord>({
+export const adminUserType = fateType<AdminUserRecord>({
   view: adminUserDataView,
   byIds: async ({ ids }) => {
     const users = await Promise.all(
-      ids.map(async (id) => await getUserById({ id: Number(id) }).catch(nullWhenNotFound)),
+      ids.map(async (id) => await loadAdminUserRecord(Number(id)).catch(nullWhenNotFound)),
     );
 
     return users.filter((user) => user !== null);
@@ -165,12 +168,12 @@ export const adminUserType = adminType<AdminUserRecord>({
   },
 });
 
-export const adminUserRowType = adminType<AdminUserRowRecord>({
+export const adminUserRowType = fateType<AdminUserRowRecord>({
   view: adminUserRowDataView,
   byIds: async () => [],
 });
 
-export const adminUsersPageType = adminType<AdminUsersPageRecord>({
+export const adminUsersPageType = fateType<AdminUsersPageRecord>({
   view: adminUsersPageDataView,
   byIds: async ({ ids }) => {
     const pages = await Promise.all(
@@ -202,12 +205,12 @@ export const adminUsersPageType = adminType<AdminUsersPageRecord>({
   },
 });
 
-export const adminUserTeamType = adminType<AdminUserTeamRecord>({
+export const adminUserTeamType = fateType<AdminUserTeamRecord>({
   view: adminUserTeamDataView,
   byIds: async () => [],
 });
 
-export const adminUserTeamsPageType = adminType<AdminUserTeamsPageRecord>({
+export const adminUserTeamsPageType = fateType<AdminUserTeamsPageRecord>({
   view: adminUserTeamsPageDataView,
   byIds: async ({ ids }) => {
     const pages = await Promise.all(
@@ -245,6 +248,15 @@ export const adminUserTeamsPageType = adminType<AdminUserTeamsPageRecord>({
     id: (_ctx, args) => userTeamsPageId.fromArgs(args),
   },
 });
+
+export const loadAdminUserRecord = async (id: number): Promise<AdminUserRecord> => {
+  const [user, roles] = await Promise.all([getUserById({ id }), getActiveRoles(id)]);
+
+  return {
+    ...user,
+    role: roles[0] ?? null,
+  };
+};
 
 export default [
   adminUserType,

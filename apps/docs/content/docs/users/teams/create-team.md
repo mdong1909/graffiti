@@ -77,8 +77,6 @@ After creating a team, you can configure additional settings from **Team Setting
 | **Email Preferences**    | Customize email notifications.      |
 | **API Tokens**           | Generate tokens for API access.     |
 
-![Document visibility settings in team preferences](/teams/document-visibility-settings.webp)
-
 ## Team Email
 
 Adding a team email address enables several capabilities:

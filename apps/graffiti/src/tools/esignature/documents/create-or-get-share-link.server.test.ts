@@ -1,4 +1,4 @@
-import { DocumentVisibility, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { seedPendingDocument } from "../../../../db/seed/documents";
@@ -49,13 +49,11 @@ describe("envelope.createShareLink", () => {
     expect(refusalCodeOf(await createShareLink(outsider.id, document.id))).toBe("NOT_FOUND");
   });
 
-  it("refuses a team member who can't see the document", async () => {
+  it("refuses a council member", async () => {
     const { user, team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-    const document = await seedPendingDocument(user, team.id, ["signer@test.graffiti.test"], {
-      createDocumentOptions: { visibility: DocumentVisibility.ADMIN },
-    });
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const document = await seedPendingDocument(user, team.id, ["signer@test.graffiti.test"]);
 
-    expect(refusalCodeOf(await createShareLink(member.id, document.id))).toBe("NOT_FOUND");
+    expect(refusalCodeOf(await createShareLink(council.id, document.id))).toBe("UNAUTHORIZED");
   });
 });

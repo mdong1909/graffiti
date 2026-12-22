@@ -76,11 +76,11 @@ To work with multiple teams via API, create separate tokens for each team.
 
 Your API token inherits permissions based on your role in the team:
 
-| Role      | Permissions                                      |
-| --------- | ------------------------------------------------ |
-| `ADMIN`   | Full access to all team resources and settings   |
-| `MANAGER` | Create, edit, and delete documents and templates |
-| `MEMBER`  | Create and manage own documents                  |
+| Role      | Permissions                                    |
+| --------- | ---------------------------------------------- |
+| `ADMIN`   | Full access to all team resources and settings |
+| `AGENT`   | Create, send, cancel and delete documents      |
+| `COUNCIL` | See every document                             |
 
 ## Working with Team Documents
 
@@ -286,29 +286,8 @@ console.log("Team templates:", data);
 | Role      | Description                                                 |
 | --------- | ----------------------------------------------------------- |
 | `ADMIN`   | Full control over team settings, members, and all resources |
-| `MANAGER` | Can manage documents, templates, and view team resources    |
-| `MEMBER`  | Can create and manage their own documents within the team   |
-
-### Document Visibility
-
-Team documents have visibility settings that control who can access them:
-
-| Visibility          | Description                            |
-| ------------------- | -------------------------------------- |
-| `EVERYONE`          | All team members can view the document |
-| `MANAGER_AND_ABOVE` | Only managers and admins can view      |
-| `ADMIN`             | Only admins can view                   |
-
-Set visibility when creating a document:
-
-```typescript
-const payload = {
-  type: 'DOCUMENT',
-  title: 'Confidential Agreement',
-  visibility: 'ADMIN', // Only team admins can view
-  recipients: [...],
-};
-```
+| `AGENT`   | Can create, send, cancel and delete the team's documents    |
+| `COUNCIL` | Can see every document, and signs when asked                |
 
 ## Multi-Team Workflow
 

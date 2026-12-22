@@ -1,4 +1,5 @@
 import { seedPendingDocument } from "@db/seed/documents";
+import { seedNonAdmin } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { customAlphabet } from "nanoid";
 
@@ -15,7 +16,7 @@ const ADMIN_PROMPT_PLACEHOLDER = "Search documents, users, teams…";
 test("[ADMIN][GLOBAL_SEARCH]: numeric query shows verified user result and navigates", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: targetUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
@@ -46,7 +47,7 @@ test("[ADMIN][GLOBAL_SEARCH]: numeric query shows verified user result and navig
 test("[ADMIN][GLOBAL_SEARCH]: numeric query shows verified team result and navigates", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { team: targetTeam } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
@@ -63,7 +64,7 @@ test("[ADMIN][GLOBAL_SEARCH]: numeric query shows verified team result and navig
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: text query shows document result and navigates", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: sender, team } = await seedUser();
 
   const document = await seedPendingDocument(sender, team.id, [], {
@@ -86,7 +87,7 @@ test("[ADMIN][GLOBAL_SEARCH]: text query shows document result and navigates", a
 test("[ADMIN][GLOBAL_SEARCH]: envelope_ prefixed query resolves exact document", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: sender, team } = await seedUser();
 
   const document = await seedPendingDocument(sender, team.id, [], {
@@ -106,7 +107,7 @@ test("[ADMIN][GLOBAL_SEARCH]: envelope_ prefixed query resolves exact document",
 test("[ADMIN][GLOBAL_SEARCH]: admin search requires more than 3 characters unless numeric", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   const adminSearchRequests: Array<string> = [];
 
@@ -149,7 +150,7 @@ test("[ADMIN][GLOBAL_SEARCH]: admin search requires more than 3 characters unles
 test("[ADMIN][GLOBAL_SEARCH]: search bar position stays fixed while searching", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: targetUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
@@ -185,7 +186,7 @@ test("[ADMIN][GLOBAL_SEARCH]: search bar position stays fixed while searching", 
 test("[ADMIN][GLOBAL_SEARCH]: default view shows the document page links outside a team context", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -204,7 +205,7 @@ test("[ADMIN][GLOBAL_SEARCH]: default view shows the document page links outside
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: theme can be changed from the prompt", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -229,7 +230,7 @@ test("[ADMIN][GLOBAL_SEARCH]: theme can be changed from the prompt", async ({ pa
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: capped admin groups offer a view all link", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   const namePrefix = `viewall-${nanoid()}`;
 
@@ -264,7 +265,7 @@ test("[ADMIN][GLOBAL_SEARCH]: capped admin groups offer a view all link", async 
 test("[ADMIN][GLOBAL_SEARCH]: view all results updates the users page when already on it", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   const namePrefix = `viewall-live-${nanoid()}`;
 
@@ -304,7 +305,7 @@ test("[ADMIN][GLOBAL_SEARCH]: view all results updates the users page when alrea
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: first result is highlighted after every search", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: firstUser } = await seedUser();
   const { user: secondUser } = await seedUser();
 
@@ -331,7 +332,7 @@ test("[ADMIN][GLOBAL_SEARCH]: first result is highlighted after every search", a
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: static items match fuzzy queries", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -350,7 +351,7 @@ test("[ADMIN][GLOBAL_SEARCH]: static items match fuzzy queries", async ({ page }
 test("[ADMIN][GLOBAL_SEARCH]: page scrollbar is hidden while the prompt is open", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -374,7 +375,7 @@ test("[ADMIN][GLOBAL_SEARCH]: page scrollbar is hidden while the prompt is open"
 test("[ADMIN][GLOBAL_SEARCH]: non-admin gets the prompt without the admin search", async ({
   page,
 }) => {
-  const { user, team } = await seedUser({ isAdmin: false });
+  const { user, team } = await seedNonAdmin();
 
   const document = await seedPendingDocument(user, team.id, []);
 
@@ -404,7 +405,7 @@ test("[ADMIN][GLOBAL_SEARCH]: non-admin gets the prompt without the admin search
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: typing on a sub page fires no search requests", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   const searchRequests: Array<string> = [];
 
@@ -442,7 +443,7 @@ test("[ADMIN][GLOBAL_SEARCH]: typing on a sub page fires no search requests", as
 test("[ADMIN][GLOBAL_SEARCH]: failed searches show an error state instead of no results", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   await page.route(/api\/admin\/search/, async (route) => {
     await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
@@ -462,7 +463,7 @@ test("[ADMIN][GLOBAL_SEARCH]: failed searches show an error state instead of no 
 test("[ADMIN][GLOBAL_SEARCH]: partial search failure still shows results with a notice", async ({
   page,
 }) => {
-  const { user: adminUser, team } = await seedUser({ isAdmin: true });
+  const { user: adminUser, team } = await seedUser();
 
   const document = await seedPendingDocument(adminUser, team.id, [], {
     createDocumentOptions: { title: `partial-fail-${nanoid()}` },
@@ -489,7 +490,7 @@ test("[ADMIN][GLOBAL_SEARCH]: partial search failure still shows results with a 
 test("[ADMIN][GLOBAL_SEARCH]: over-length query skips the admin search without erroring", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
 
   const adminSearchRequests: Array<string> = [];
 
@@ -525,7 +526,7 @@ test("[ADMIN][GLOBAL_SEARCH]: over-length query skips the admin search without e
 test("[ADMIN][GLOBAL_SEARCH]: capped recipients group links to the admin documents page", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: sender, team } = await seedUser();
 
   const recipientPrefix = `viewall-recipient-${nanoid()}`;
@@ -576,7 +577,7 @@ test("[ADMIN][GLOBAL_SEARCH]: capped recipients group links to the admin documen
 test("[ADMIN][GLOBAL_SEARCH]: view all results updates the documents page when already on it", async ({
   page,
 }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
+  const { user: adminUser } = await seedUser();
   const { user: sender, team } = await seedUser();
 
   const recipientPrefix = `viewall-live-${nanoid()}`;

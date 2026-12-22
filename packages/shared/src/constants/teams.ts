@@ -1,31 +1,3 @@
-import { DocumentVisibility, TeamMemberRole } from "../records/enums.ts";
-
-export const TEAM_MEMBER_ROLE_PERMISSIONS_MAP = {
-  MANAGE_TEAM: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER],
-} satisfies Record<string, Array<TeamMemberRole>>;
-
-export const TEAM_DOCUMENT_VISIBILITY_MAP = {
-  [TeamMemberRole.ADMIN]: [
-    DocumentVisibility.ADMIN,
-    DocumentVisibility.MANAGER_AND_ABOVE,
-    DocumentVisibility.EVERYONE,
-  ],
-  [TeamMemberRole.MANAGER]: [DocumentVisibility.MANAGER_AND_ABOVE, DocumentVisibility.EVERYONE],
-  [TeamMemberRole.MEMBER]: [DocumentVisibility.EVERYONE],
-} satisfies Record<TeamMemberRole, Array<DocumentVisibility>>;
-
-/**
- * A hierarchy of team member roles to determine which role has higher permission than another.
- *
- * Warning: The length of the array is used to determine the priority of the role.
- * See `getHighestTeamRoleInGroup`
- */
-export const TEAM_MEMBER_ROLE_HIERARCHY = {
-  [TeamMemberRole.ADMIN]: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER, TeamMemberRole.MEMBER],
-  [TeamMemberRole.MANAGER]: [TeamMemberRole.MANAGER, TeamMemberRole.MEMBER],
-  [TeamMemberRole.MEMBER]: [TeamMemberRole.MEMBER],
-} satisfies Record<TeamMemberRole, Array<TeamMemberRole>>;
-
 export const PROTECTED_TEAM_URLS = [
   "403",
   "404",

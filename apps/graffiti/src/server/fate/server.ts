@@ -4,9 +4,10 @@ import { getSession } from "void/auth";
 
 import { toSessionState } from "../../shared/session-state";
 import { getRequestInfo } from "../request-state";
+import { getActiveRoles } from "../team/get-active-roles";
 import { AREA_MUTATIONS, AREA_TYPES } from "./areas";
 import { createFateContext } from "./context";
-import { fateTypeServer } from "./define";
+import { fateTypeServer, withMutationPolicy } from "./define";
 
 // fate's generated client (`.fate/client.generated.ts`) imports each type and data view by name from here.
 export * from "./areas";
@@ -25,6 +26,7 @@ export const fateServer = createFateServer({
     createFateContext({
       sessionState: toSessionState(getSession()),
       requestMetadata: getRequestInfo().requestMetadata,
+      loadRoles: getActiveRoles,
     }),
   complexity: {
     breadth: 300,
@@ -35,7 +37,7 @@ export const fateServer = createFateServer({
   onError: (error, failure) => {
     logger.child({ fate: failure }).error(error);
   },
-  mutations: AREA_MUTATIONS,
+  mutations: withMutationPolicy(AREA_MUTATIONS),
   queries,
   roots,
   sources,

@@ -38,14 +38,6 @@ export const DocumentSource = {
 
 export type DocumentSource = (typeof DocumentSource)[keyof typeof DocumentSource];
 
-export const DocumentVisibility = {
-  EVERYONE: "EVERYONE",
-  MANAGER_AND_ABOVE: "MANAGER_AND_ABOVE",
-  ADMIN: "ADMIN",
-} as const;
-
-export type DocumentVisibility = (typeof DocumentVisibility)[keyof typeof DocumentVisibility];
-
 export const FolderType = {
   DOCUMENT: "DOCUMENT",
   TEMPLATE: "TEMPLATE",
@@ -125,8 +117,8 @@ export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 
 export const TeamMemberRole = {
   ADMIN: "ADMIN",
-  MANAGER: "MANAGER",
-  MEMBER: "MEMBER",
+  AGENT: "AGENT",
+  COUNCIL: "COUNCIL",
 } as const;
 
 export type TeamMemberRole = (typeof TeamMemberRole)[keyof typeof TeamMemberRole];

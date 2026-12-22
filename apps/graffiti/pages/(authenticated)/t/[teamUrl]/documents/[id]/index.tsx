@@ -1,4 +1,5 @@
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { nodes, toEditorEnvelope } from "@graffiti/shared/utils/editor-envelope-record.ts";
@@ -147,9 +148,10 @@ const DocumentPageView = ({
 
   return (
     <div className={cn(classes.page, classes.detailPage)}>
-      {envelope.status === DocumentStatus.PENDING && (
-        <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
-      )}
+      {envelope.status === DocumentStatus.PENDING &&
+        hasPermission(team.currentTeamRole, "esignature.send") && (
+          <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
+        )}
 
       <Anchor
         c="accent"

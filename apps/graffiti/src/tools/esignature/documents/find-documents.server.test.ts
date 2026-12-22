@@ -1,6 +1,5 @@
 import {
   DocumentStatus,
-  DocumentVisibility,
   RecipientRole,
   SigningStatus,
   TeamMemberRole,
@@ -14,7 +13,6 @@ import { envelopes, folders, recipients } from "../../../../db/schema/index";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
-  seedDocuments,
   seedDraftDocument,
   seedPendingDocument,
 } from "../../../../db/seed/documents";
@@ -89,32 +87,25 @@ const titled = (title: string) => ({
   },
 });
 
-const adminOnly = (title: string) => ({
-  createDocumentOptions: {
-    title,
-    visibility: DocumentVisibility.ADMIN,
-  },
-});
-
 const seedTeamWithRoles = async () => {
   const { user: owner, team } = await seedUser();
 
-  const [admin, manager, member] = await seedTeamMembers({
+  const [admin, agent, council] = await seedTeamMembers({
     teamId: team.id,
     members: [
       {
         role: TeamMemberRole.ADMIN,
       },
       {
-        role: TeamMemberRole.MANAGER,
+        role: TeamMemberRole.AGENT,
       },
       {
-        role: TeamMemberRole.MEMBER,
+        role: TeamMemberRole.COUNCIL,
       },
     ],
   });
 
-  return { team, owner, admin, manager, member };
+  return { team, owner, admin, agent, council };
 };
 
 const rejectEnvelope = async (envelopeId: string) => {
@@ -128,20 +119,20 @@ const rejectEnvelope = async (envelopeId: string) => {
 
 describe("documents", () => {
   it("lists a team's documents from every member and none from another team", async () => {
-    const { team, owner, member } = await seedTeamWithRoles();
+    const { team, owner, agent } = await seedTeamWithRoles();
     const { user: outsider, team: outsiderTeam } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [], {
       createDocumentOptions: { title: "Owner draft" },
     });
-    await seedPendingDocument(member, team.id, [outsider], {
+    await seedPendingDocument(agent, team.id, [outsider], {
       createDocumentOptions: { title: "Member pending" },
     });
     await seedDraftDocument(outsider, outsiderTeam.id, [], {
       createDocumentOptions: { title: "Outsider draft" },
     });
 
-    for (const viewer of [owner, member]) {
+    for (const viewer of [owner, agent]) {
       const { titles, stats } = await readDocuments(viewer, team);
 
       expect(titles).toEqual(["Member pending", "Owner draft"]);
@@ -224,61 +215,24 @@ describe("documents", () => {
     expect(stats).toMatchObject({ DRAFT: 1, ALL: 1 });
   });
 
-  it("shows each role the documents its visibility allows, searching or not", async () => {
-    const { team, owner, admin, manager, member } = await seedTeamWithRoles();
+  it("shows every role every document, drafts included, searching or not", async () => {
+    const { team, owner, admin, agent, council } = await seedTeamWithRoles();
     const { user: signer } = await seedUser({ name: "Rosalind Uncommon" });
 
-    await seedDocuments(
-      [
-        DocumentVisibility.ADMIN,
-        DocumentVisibility.EVERYONE,
-        DocumentVisibility.MANAGER_AND_ABOVE,
-      ].map((visibility) => ({
-        sender: owner,
-        teamId: team.id,
-        recipients: [signer],
-        type: DocumentStatus.COMPLETED,
-        documentOptions: {
-          title: `Visible to ${visibility}`,
-          visibility,
-        },
-      })),
-    );
+    await seedDraftDocument(owner, team.id, [signer], titled("Visible draft"));
+    await seedCompletedDocument(owner, team.id, [signer], titled("Visible completed"));
 
-    const expectedTitles = [
-      {
-        viewer: admin,
-        titles: ["Visible to ADMIN", "Visible to EVERYONE", "Visible to MANAGER_AND_ABOVE"],
-      },
-      {
-        viewer: manager,
-        titles: ["Visible to EVERYONE", "Visible to MANAGER_AND_ABOVE"],
-      },
-      {
-        viewer: member,
-        titles: ["Visible to EVERYONE"],
-      },
-    ];
+    const titles = ["Visible completed", "Visible draft"];
 
-    for (const { viewer, titles } of expectedTitles) {
+    for (const viewer of [admin, agent, council]) {
       const listed = await readDocuments(viewer, team);
 
       expect(listed.titles).toEqual(titles);
-      expect(listed.stats).toMatchObject({ COMPLETED: titles.length, ALL: titles.length });
+      expect(listed.stats).toMatchObject({ DRAFT: 1, COMPLETED: 1, ALL: 2 });
 
-      expect((await readDocuments(viewer, team, { query: "Visible to" })).titles).toEqual(titles);
+      expect((await readDocuments(viewer, team, { query: "Visible" })).titles).toEqual(titles);
       expect((await readDocuments(viewer, team, { query: "Rosalind" })).titles).toEqual(titles);
     }
-  });
-
-  it("shows a member an admin-only document they own or receive", async () => {
-    const { team, owner, member } = await seedTeamWithRoles();
-
-    await seedPendingDocument(member, team.id, [owner], adminOnly("Owned"));
-    await seedPendingDocument(owner, team.id, [member], adminOnly("Received"));
-    await seedPendingDocument(owner, team.id, [owner], adminOnly("Hidden"));
-
-    expect((await readDocuments(member, team)).titles).toEqual(["Owned", "Received"]);
   });
 
   it("lists documents sent to the team email, but not someone else's drafts to it", async () => {
@@ -320,7 +274,7 @@ describe("documents", () => {
       createDocumentOptions: { title: "Received" },
     });
     await seedPendingDocument(members[0], team.id, [sender], {
-      createDocumentOptions: { title: "Sent by the member" },
+      createDocumentOptions: { title: "Sent by the agent" },
     });
     await seedDraftDocument(owner, team.id, [], {
       createDocumentOptions: { title: "Drafted by the owner" },
@@ -328,7 +282,7 @@ describe("documents", () => {
 
     const filtered = await readDocuments(members[0], team, { senderIds: [members[0].id] });
 
-    expect(filtered.titles).toEqual(["Sent by the member"]);
+    expect(filtered.titles).toEqual(["Sent by the agent"]);
     expect(filtered.stats).toMatchObject({ INBOX: 0, PENDING: 1, DRAFT: 0, ALL: 1 });
   });
 

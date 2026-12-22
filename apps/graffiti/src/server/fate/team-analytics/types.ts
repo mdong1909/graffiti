@@ -41,7 +41,7 @@ const REPORTS = {
 } as const;
 
 /**
- * Only a team's admins and managers may read its analytics. For anyone else, and for a team that does not exist,
+ * Only a team's admins may read its analytics. For anyone else, and for a team that does not exist,
  * the record is left out, so the two look the same.
  */
 export const teamAnalyticsType = fateType<TeamAnalyticsRecord>({

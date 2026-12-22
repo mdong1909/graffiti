@@ -155,7 +155,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   type: true,
   status: true,
   source: true,
-  visibility: true,
   templateType: true,
   id: true,
   externalId: true,

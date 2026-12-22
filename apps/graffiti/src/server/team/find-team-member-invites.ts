@@ -1,4 +1,3 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
@@ -18,7 +17,7 @@ type FindTeamMemberInvitesOptions = {
 };
 
 /**
- * A page of the team's member invites, without their tokens, for its managers.
+ * A page of the team's member invites, without their tokens, for its admins.
  */
 export const findTeamMemberInvites = async ({
   userId,
@@ -33,7 +32,7 @@ export const findTeamMemberInvites = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+        permission: "people.manage",
       }),
     columns: {
       id: true,

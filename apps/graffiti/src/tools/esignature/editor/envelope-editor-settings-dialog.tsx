@@ -13,7 +13,6 @@ import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/shared/constan
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import {
   DocumentDistributionMethod,
-  DocumentVisibility,
   EnvelopeType,
   RecipientRole,
   SendStatus,
@@ -34,7 +33,6 @@ import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth
 import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
-  canAccessTeamDocument,
   DocumentSignatureType,
   extractTeamSignatureSettings,
 } from "@graffiti/shared/utils/teams.ts";
@@ -50,10 +48,6 @@ import {
 } from "@graffiti/ui/components/document/document-global-auth-action-select";
 import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
 import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
-import {
-  DocumentVisibilitySelect,
-  DocumentVisibilityTooltip,
-} from "@graffiti/ui/components/document/document-visibility-select";
 import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
 import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -72,7 +66,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -103,15 +96,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { zodFormResolver } from "./zod-form-resolver";
 
 import classes from "./envelope-editor-settings-dialog.module.css";
 
 const ZAddSettingsFormSchema = z.object({
   externalId: z.string().optional(),
-  visibility: z.nativeEnum(DocumentVisibility).optional(),
   globalAccessAuth: z
     .array(z.union([ZDocumentAccessAuthTypesSchema, z.literal("-1")]))
     .transform((val) => (val.length === 1 && val[0] === "-1" ? [] : val))
@@ -200,8 +190,6 @@ export const EnvelopeEditorSettingsDialog = ({
 
   const { settings } = editorConfig;
 
-  const team = useCurrentTeam();
-
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EnvelopeEditorSettingsTabType>("general");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -213,7 +201,6 @@ export const EnvelopeEditorSettingsDialog = ({
   const createDefaultValues = () => {
     return {
       externalId: envelope.externalId || "",
-      visibility: envelope.visibility || "",
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
       globalActionAuth: documentAuthOption?.globalActionAuth || [],
       meta: {
@@ -256,8 +243,6 @@ export const EnvelopeEditorSettingsDialog = ({
   });
   const isEmailDistribution = distributionMethod === DocumentDistributionMethod.EMAIL;
 
-  const canUpdateVisibility = canAccessTeamDocument(team.currentTeamRole, envelope.visibility);
-
   const onFormSubmit = async (data: TAddSettingsFormSchema) => {
     const {
       timezone,
@@ -284,7 +269,6 @@ export const EnvelopeEditorSettingsDialog = ({
       await updateEnvelopeAsync({
         data: {
           externalId: data.externalId || null,
-          visibility: data.visibility,
           globalAccessAuth: parsedGlobalAccessAuth.success ? parsedGlobalAccessAuth.data : [],
           globalActionAuth: data.globalActionAuth ?? [],
         },
@@ -862,32 +846,6 @@ export const EnvelopeEditorSettingsDialog = ({
                                 onValueChange={field.onChange}
                               />
                             </FormControl>
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="visibility"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Document visibility
-                              <DocumentVisibilityTooltip />
-                            </FormLabel>
-
-                            <FormControl>
-                              <DocumentVisibilitySelect
-                                canUpdateVisibility={canUpdateVisibility}
-                                currentTeamMemberRole={team.currentTeamRole}
-                                {...field}
-                                onValueChange={field.onChange}
-                              />
-                            </FormControl>
-
-                            <FormDescription>
-                              The document owner and assigned recipients will always have access.
-                            </FormDescription>
                           </FormItem>
                         )}
                       />

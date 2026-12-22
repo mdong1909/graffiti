@@ -7,7 +7,6 @@ import { zEmail } from "../../utils/zod.ts";
 import { ZDefaultRecipientsSchema } from "../default-recipients.ts";
 import { ZDocumentEmailSettingsSchema } from "../document-email.ts";
 import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../document-meta.ts";
-import { DocumentVisibility } from "../document-visibility.ts";
 
 /**
  * Undefined leaves a setting as it is.
@@ -16,7 +15,6 @@ export const ZUpdateTeamSettingsRequestSchema = z.object({
   teamId: z.number(),
   data: z.object({
     // Document related settings.
-    documentVisibility: z.nativeEnum(DocumentVisibility).optional(),
     documentLanguage: z.enum(SUPPORTED_LANGUAGE_CODES).optional(),
     // Null means the signer's local timezone.
     documentTimezone: ZDocumentMetaTimezoneSchema.nullish(),

@@ -1,7 +1,5 @@
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
-import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/shared/constants/teams.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";
@@ -43,7 +41,6 @@ import { TeamIdView } from "~/client/team/views";
 import classes from "../ui/dialogs.module.css";
 
 export type TeamMemberUpdateDialogProps = {
-  currentUserTeamRole: TeamMemberRole;
   trigger?: React.ReactNode;
   teamId: number;
   memberId: string;
@@ -58,7 +55,6 @@ const ZUpdateTeamMemberFormSchema = z.object({
 type ZUpdateTeamMemberSchema = z.infer<typeof ZUpdateTeamMemberFormSchema>;
 
 export const TeamMemberUpdateDialog = ({
-  currentUserTeamRole,
   trigger,
   teamId,
   memberId,
@@ -111,8 +107,6 @@ export const TeamMemberUpdateDialog = ({
     form.reset();
   }, [open, form]);
 
-  const canModify = isTeamRoleWithinUserHierarchy(currentUserTeamRole, memberTeamRole);
-
   return (
     <Dialog
       {...props}
@@ -152,9 +146,9 @@ export const TeamMemberUpdateDialog = ({
                         </SelectTrigger>
 
                         <SelectContent className={classes.fullWidth} position="popper">
-                          {TEAM_MEMBER_ROLE_HIERARCHY[currentUserTeamRole].map((role) => (
+                          {Object.values(TeamMemberRole).map((role) => (
                             <SelectItem key={role} value={role}>
-                              {EXTENDED_TEAM_MEMBER_ROLE_MAP[role] ?? role}
+                              {TEAM_MEMBER_ROLE_MAP[role]}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -166,14 +160,6 @@ export const TeamMemberUpdateDialog = ({
               />
 
               <DialogFooter>
-                {!canModify && (
-                  <div className={classes.grow}>
-                    <ControlNote>
-                      You cannot modify a team member who has a higher role than you.
-                    </ControlNote>
-                  </div>
-                )}
-
                 {form.formState.errors.root?.message && (
                   <div className={classes.grow}>
                     <ControlNote>{form.formState.errors.root.message}</ControlNote>
@@ -184,7 +170,7 @@ export const TeamMemberUpdateDialog = ({
                   Cancel
                 </Button>
 
-                <Button type="submit" loading={form.formState.isSubmitting} disabled={!canModify}>
+                <Button type="submit" loading={form.formState.isSubmitting}>
                   Update
                 </Button>
               </DialogFooter>

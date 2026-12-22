@@ -1,15 +1,18 @@
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import type { SQL } from "drizzle-orm";
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopeItems, envelopes, recipients, users } from "../../../../db/schema/index";
+import { envelopeItems, envelopes, recipients } from "../../../../db/schema/index";
 import { getTeamById } from "../../../server/team/get-team";
+
+export type EnvelopePermission = Extract<Permission, `esignature.${string}`>;
 
 export type GetEnvelopeByIdOptions = {
   id: EnvelopeIdOptions;
@@ -30,14 +33,26 @@ export type GetEnvelopeByIdOptions = {
    * Set to null to bypass check.
    */
   type: EnvelopeType | null;
+
+  /**
+   * What the caller is about to do with it.
+   */
+  permission: EnvelopePermission;
 };
 
-export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeByIdOptions) => {
+export const getEnvelopeById = async ({
+  id,
+  userId,
+  teamId,
+  type,
+  permission,
+}: GetEnvelopeByIdOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type,
+    permission,
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -107,6 +122,11 @@ export type GetEnvelopeWhereInputOptions = {
    * Set to null to bypass check.
    */
   type: EnvelopeType | null;
+
+  /**
+   * What the caller is about to do with it.
+   */
+  permission: EnvelopePermission;
 };
 
 /**
@@ -130,7 +150,8 @@ export const unsafeBuildEnvelopeIdCondition = (
 /**
  * Generate the Drizzle condition for a given envelope query.
  *
- * This will return a condition that allows a user to get a document if they have valid access to it.
+ * This will return a condition that allows a user to reach a document in a team they belong to, where their role
+ * holds `permission`. Everyone who may see one document of the team may see them all.
  * It only references columns of the `envelopes` table without correlated subqueries, so it can be used
  * in both `db.select()` and `db.query.envelopes` queries.
  *
@@ -141,6 +162,7 @@ export const getEnvelopeWhere = async ({
   userId,
   teamId,
   type,
+  permission,
 }: GetEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
   if (!id.id || !userId || !teamId || type === undefined) {
@@ -154,38 +176,20 @@ export const getEnvelopeWhere = async ({
   // Validate that the user belongs to the team provided.
   const team = await getTeamById({ teamId, userId });
 
-  const envelopeOrInput: Array<SQL | undefined> = [
-    // Allow access if they own the document.
-    eq(envelopes.userId, userId),
-    // Or, if they belong to the team that the document is associated with.
-    and(
-      inArray(envelopes.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
-      eq(envelopes.teamId, team.id),
-    ),
-  ];
-
-  // Allow access to documents sent from the team email.
-  if (team.teamEmail) {
-    envelopeOrInput.push(
-      inArray(
-        envelopes.userId,
-        db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email)),
-      ),
-    );
+  if (!hasPermission(team.currentTeamRole, permission)) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: "Not authorized to perform this action.",
+    });
   }
 
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `or` is given a non-empty list, so `and` always returns a condition.
-  const envelopeWhere = and(
-    unsafeBuildEnvelopeIdCondition(id, type),
-    or(...envelopeOrInput),
-  ) as SQL;
+  const envelopeWhere = sql`(${unsafeBuildEnvelopeIdCondition(id, type)} and ${eq(envelopes.teamId, team.id)})`;
 
   // Final backup validation incase something goes wrong.
-  if (envelopeOrInput.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
+  if (!userId || !teamId || !team.id || teamId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Query not valid",
     });

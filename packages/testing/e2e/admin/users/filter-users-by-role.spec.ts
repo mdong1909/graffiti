@@ -1,4 +1,6 @@
+import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { customAlphabet } from "nanoid";
 
 import { apiSignin } from "../../fixtures/authentication";
@@ -11,13 +13,13 @@ const nanoid = customAlphabet("1234567890abcdef", 12);
 const seedAdminAndMember = async () => {
   const token = nanoid();
 
-  const { user: adminUser } = await seedUser({
-    isAdmin: true,
+  const { user: adminUser, team } = await seedUser({
     name: `${token} Admin`,
   });
 
-  const { user: memberUser } = await seedUser({
-    isAdmin: false,
+  const memberUser = await seedTeamMember({
+    teamId: team.id,
+    role: TeamMemberRole.AGENT,
     name: `${token} Member`,
   });
 
@@ -39,9 +41,9 @@ test("[ADMIN][FILTER_USERS]: filtering by admins only lists admins", async ({ pa
   await expect(page.getByRole("cell", { name: memberUser.email })).toBeVisible();
 
   await page.getByRole("combobox", { name: "Filter by role" }).click();
-  await page.getByRole("option", { name: "Admins" }).click();
+  await page.getByRole("option", { name: "Admin" }).click();
 
-  await expect(page).toHaveURL(/role=admin/);
+  await expect(page).toHaveURL(/role=ADMIN/);
   await expect(page.getByRole("cell", { name: adminUser.email })).toBeVisible();
   await expect(page.getByRole("cell", { name: memberUser.email })).not.toBeVisible();
 

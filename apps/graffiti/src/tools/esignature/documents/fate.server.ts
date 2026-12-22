@@ -2,7 +2,6 @@ import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentSource,
   DocumentStatus,
-  DocumentVisibility,
   EnvelopeType,
   ReadStatus,
   RecipientRole,
@@ -150,7 +149,6 @@ export type EnvelopeRecord = {
   templateType: TemplateType;
   title: string;
   status: DocumentStatus;
-  visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
@@ -194,7 +192,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   templateType: true,
   title: true,
   status: true,
-  visibility: true,
   source: true,
   externalId: true,
   folderId: true,
@@ -242,7 +239,6 @@ export type DocumentRowRecord = {
   teamUrl: string;
   title: string;
   status: DocumentStatus;
-  visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
@@ -263,7 +259,6 @@ export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   teamUrl: true,
   title: true,
   status: true,
-  visibility: true,
   source: true,
   externalId: true,
   folderId: true,
@@ -756,6 +751,7 @@ export const loadEnvelopeRecord = async ({
       id: envelopeId,
     },
     userId: viewer.id,
+    userEmail: viewer.email,
     teamId,
     type: null,
   }).catch(nullWhenNotFound);
@@ -789,7 +785,6 @@ export const loadEnvelopeRecord = async ({
     templateType: envelope.templateType,
     title: envelope.title,
     status: envelope.status,
-    visibility: envelope.visibility,
     source: envelope.source,
     externalId: envelope.externalId,
     folderId: envelope.folderId,
@@ -833,6 +828,7 @@ const loadFieldSignatures = async ({
     type: null,
     userId: viewer.id,
     teamId,
+    permission: "esignature.view",
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -933,7 +929,6 @@ type DocumentRowSource = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
@@ -959,7 +954,6 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   teamUrl: envelope.team.url,
   title: envelope.title,
   status: envelope.status,
-  visibility: envelope.visibility,
   source: envelope.source,
   externalId: envelope.externalId,
   folderId: envelope.folderId,

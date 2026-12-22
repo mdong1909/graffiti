@@ -53,6 +53,7 @@ export const detectFieldsFromEnvelope = async ({
     userId,
     teamId,
     type: null,
+    permission: "esignature.send",
   });
 
   if (envelope.status !== DocumentStatus.DRAFT) {

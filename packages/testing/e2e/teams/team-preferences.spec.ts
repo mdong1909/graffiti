@@ -2,7 +2,6 @@ import { db } from "@db/client";
 import { documentMetas, envelopes, teams } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentVisibility } from "@graffiti/shared/records/enums.ts";
 import type { Team, User } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 
@@ -18,9 +17,6 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
     email: user.email,
     redirectPath: `/t/${team.url}/settings/document`,
   });
-
-  await page.getByTestId("document-visibility-trigger").click();
-  await page.getByRole("option", { name: "Only managers and above can" }).click();
 
   await page.getByTestId("document-timezone-trigger").click();
   await page.getByRole("option", { name: "Europe/London" }).click();
@@ -55,7 +51,6 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
 
   const teamSettings = await getTeamSettings(team.id);
 
-  expect(teamSettings.documentVisibility).toEqual(DocumentVisibility.MANAGER_AND_ABOVE);
   expect(teamSettings.documentTimezone).toEqual("Europe/London");
   expect(teamSettings.documentDateFormat).toEqual("MM/dd/yyyy");
   expect(teamSettings.includeSenderDetails).toEqual(false);
@@ -74,7 +69,6 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
     "document meta",
   );
 
-  expect(document.visibility).toEqual(DocumentVisibility.MANAGER_AND_ABOVE);
   expect(documentMeta.typedSignatureEnabled).toEqual(true);
   expect(documentMeta.uploadSignatureEnabled).toEqual(false);
   expect(documentMeta.drawSignatureEnabled).toEqual(false);

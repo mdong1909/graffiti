@@ -21,6 +21,7 @@ export const findAttachmentsByEnvelopeId = async ({
     userId,
     teamId,
     type: null,
+    permission: "esignature.view",
   });
 
   const envelope = await db.query.envelopes.findFirst({

@@ -1,7 +1,6 @@
 import { sendMail } from "@graffiti/email/mailer";
 import { TeamEmailRemovedTemplate } from "@graffiti/email/templates/team-email-removed";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/shared/constants/teams.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq, exists, or } from "drizzle-orm";
 import { createElement } from "react";
@@ -28,7 +27,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
         buildTeamAccessCondition(team, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
+          permission: "estate.manage",
         }),
         and(
           eq(team.id, teamId),

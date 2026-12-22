@@ -1,4 +1,5 @@
 import { useSessionStorage } from "@graffiti/client/hooks/use-session-storage.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
@@ -67,6 +68,7 @@ export default function DocumentsPage({ teamUrl, ...page }: Props) {
 
 const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
   // Scoped by team so selections made in one team never leak into another.
   const [rowSelection, setRowSelection] = useSessionStorage<RowSelectionState>(
@@ -191,7 +193,7 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
-      <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT}>
+      <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT} isDisabled={!canSend}>
         <div className={classes.page}>
           <Group gap={0} wrap="nowrap">
             <Avatar className={classes.teamAvatar}>
@@ -203,9 +205,11 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
 
             <h1 className={classes.heading}>Documents</h1>
 
-            <Box ml="auto">
-              <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
-            </Box>
+            {canSend && (
+              <Box ml="auto">
+                <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
+              </Box>
+            )}
           </Group>
 
           <div className={classes.filters}>
@@ -248,8 +252,8 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
           <EnvelopesTableBulkActionBar
             selectedCount={selectedEnvelopeIds.length}
             onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
-            onDeleteClick={() => setIsBulkDeleteDialogOpen(true)}
-            onCancelClick={() => setIsBulkCancelDialogOpen(true)}
+            onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
+            onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
             onClearSelection={() => setRowSelection({})}
           />
 

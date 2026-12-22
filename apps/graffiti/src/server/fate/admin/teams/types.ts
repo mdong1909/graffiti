@@ -5,8 +5,8 @@ import type { Entity } from "@nkzw/fate/server";
 import { findAdminTeams } from "../../../admin/find-admin-teams";
 import { findTeamStats } from "../../../admin/find-team-stats";
 import { getAdminTeam } from "../../../admin/get-admin-team";
+import { fateType } from "../../define";
 import { nullWhenNotFound } from "../../errors";
-import { adminType } from "../guard";
 import { adminTeamsPageId, teamStatsPageId } from "./page-ids";
 
 export type AdminTeamRowRecord = {
@@ -190,12 +190,12 @@ export type TeamStatsPage = Entity<
   { stats: Array<TeamStat> }
 >;
 
-export const adminTeamRowType = adminType<AdminTeamRowRecord>({
+export const adminTeamRowType = fateType<AdminTeamRowRecord>({
   view: adminTeamRowDataView,
   byIds: async () => [],
 });
 
-export const adminTeamsPageType = adminType<AdminTeamsPageRecord>({
+export const adminTeamsPageType = fateType<AdminTeamsPageRecord>({
   view: adminTeamsPageDataView,
   byIds: async ({ ids }) =>
     await loadPages(ids, adminTeamsPageId.parse, async (id, filters) => {
@@ -224,12 +224,12 @@ export const adminTeamsPageType = adminType<AdminTeamsPageRecord>({
   },
 });
 
-export const adminTeamMemberType = adminType<AdminTeamMemberRecord>({
+export const adminTeamMemberType = fateType<AdminTeamMemberRecord>({
   view: adminTeamMemberDataView,
   byIds: async () => [],
 });
 
-export const adminTeamInviteType = adminType<AdminTeamInviteRecord>({
+export const adminTeamInviteType = fateType<AdminTeamInviteRecord>({
   view: adminTeamInviteDataView,
   byIds: async () => [],
 });
@@ -237,7 +237,7 @@ export const adminTeamInviteType = adminType<AdminTeamInviteRecord>({
 /**
  * Any team, by id, for admins.
  */
-export const adminTeamType = adminType<AdminTeamRecord>({
+export const adminTeamType = fateType<AdminTeamRecord>({
   view: adminTeamDataView,
   byIds: async ({ ids }) => {
     const teams = await Promise.all(ids.map(async (id) => await loadAdminTeamRecord(Number(id))));
@@ -250,12 +250,12 @@ export const adminTeamType = adminType<AdminTeamRecord>({
   },
 });
 
-export const teamStatType = adminType<TeamStatRecord>({
+export const teamStatType = fateType<TeamStatRecord>({
   view: teamStatDataView,
   byIds: async () => [],
 });
 
-export const teamStatsPageType = adminType<TeamStatsPageRecord>({
+export const teamStatsPageType = fateType<TeamStatsPageRecord>({
   view: teamStatsPageDataView,
   byIds: async ({ ids }) =>
     await loadPages(ids, teamStatsPageId.parse, async (id, filters) => {

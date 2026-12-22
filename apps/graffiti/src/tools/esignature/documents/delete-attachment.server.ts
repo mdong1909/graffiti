@@ -31,9 +31,9 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
     userId,
     teamId,
     type: null,
+    permission: "esignature.send",
   });
 
-  // Additional validation to check the user has visibility-aware access to the envelope.
   const envelope = await db.query.envelopes.findFirst({
     where: envelopeWhere,
   });

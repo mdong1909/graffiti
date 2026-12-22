@@ -28,12 +28,14 @@ export interface EnvelopeDropZoneWrapperProps {
   children: ReactNode;
   type: EnvelopeType;
   className?: string;
+  isDisabled?: boolean;
 }
 
 export const EnvelopeDropZoneWrapper = ({
   children,
   type,
   className,
+  isDisabled = false,
 }: EnvelopeDropZoneWrapperProps) => {
   const team = useCurrentTeam();
 
@@ -94,6 +96,7 @@ export const EnvelopeDropZoneWrapper = ({
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
     onDrop: (files) => void onFileDrop(files),
     onDropRejected: onFileDropRejected,
+    disabled: isDisabled,
     noClick: true,
     noDragEventsBubbling: true,
   });

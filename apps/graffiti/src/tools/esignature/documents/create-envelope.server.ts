@@ -8,7 +8,7 @@ import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { generateDatabaseId, nanoid, prefixedId } from "@graffiti/shared/id.ts";
-import type { DocumentVisibility, TemplateType } from "@graffiti/shared/records/enums.ts";
+import type { TemplateType } from "@graffiti/shared/records/enums.ts";
 import {
   DocumentSource,
   EnvelopeType,
@@ -67,7 +67,7 @@ import { recordTeamUsage } from "../../../server/team/record-team-usage";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../../../server/user/find-user-by-provided-email";
-import { isTeamMemberCondition } from "./team-membership.server";
+import { canSendInTeam } from "./team-membership.server";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
   documentDataId: string;
@@ -124,7 +124,6 @@ export type CreateEnvelopeOptions = {
     publicTitle?: string;
     publicDescription?: string;
 
-    visibility?: DocumentVisibility;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     globalActionAuth?: Array<TDocumentActionAuthTypes>;
     recipients?: Array<CreateEnvelopeRecipientOptions>;
@@ -168,7 +167,6 @@ export const createEnvelope = async ({
     globalActionAuth,
     publicTitle,
     publicDescription,
-    visibility: visibilityOverride,
     delegatedDocumentOwner,
     signatureLevel: requestedSignatureLevel,
   } = data;
@@ -179,7 +177,7 @@ export const createEnvelope = async ({
   });
 
   const team = await db.query.teams.findFirst({
-    where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
+    where: and(eq(teams.id, teamId), canSendInTeam(userId)),
   });
 
   if (!team) {
@@ -211,7 +209,7 @@ export const createEnvelope = async ({
           db
             .select({ id: teams.id })
             .from(teams)
-            .where(and(eq(teams.id, teamId), isTeamMemberCondition(userId))),
+            .where(and(eq(teams.id, teamId), canSendInTeam(userId))),
         ),
       ),
     });
@@ -318,8 +316,6 @@ export const createEnvelope = async ({
 
   assertFieldGroupsValid(groupedFieldsToValidate);
 
-  const visibility = visibilityOverride || settings.documentVisibility;
-
   const contents = (data.contents ?? []).map((content) => ({
     ...content,
     contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
@@ -342,17 +338,17 @@ export const createEnvelope = async ({
 
     if (!delegatedOwner) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: "Delegated document owner must be a member of the team",
+        message: "Delegated document owner must be a member who can send documents",
       });
     }
 
     const isTeamMember = await db.query.teams.findFirst({
-      where: and(eq(teams.id, teamId), isTeamMemberCondition(delegatedOwner.id)),
+      where: and(eq(teams.id, teamId), canSendInTeam(delegatedOwner.id)),
     });
 
     if (!isTeamMember) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: "Delegated document owner must be a member of the team",
+        message: "Delegated document owner must be a member who can send documents",
       });
     }
 
@@ -391,7 +387,6 @@ export const createEnvelope = async ({
         userId: envelopeOwnerId,
         teamId,
         authOptions,
-        visibility,
         folderId,
         formValues,
         source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,

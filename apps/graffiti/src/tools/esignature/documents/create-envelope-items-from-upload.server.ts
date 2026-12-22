@@ -36,6 +36,7 @@ export const createEnvelopeItemsFromUpload = async ({
     type: null,
     userId: user.id,
     teamId,
+    permission: "esignature.send",
   });
 
   const envelope = await db.query.envelopes.findFirst({
