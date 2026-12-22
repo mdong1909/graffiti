@@ -5,7 +5,3 @@ import type { APIResponse } from "@playwright/test";
 export const readJson = async <T>(response: Pick<APIResponse, "json">): Promise<T> => {
   return response.json();
 };
-
-export const parseJsonText = <T>(text: string): T => {
-  return JSON.parse(text);
-};

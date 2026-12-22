@@ -1,3 +1,4 @@
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { createFateFetchHandler } from "@nkzw/fate/server";
 import { eq } from "drizzle-orm";
 import { withRuntimeRequest } from "void/_env";
@@ -13,30 +14,32 @@ import { fateServer } from "./server";
 
 const handleFate = createFateFetchHandler(fateServer);
 
+const ZFateResult = z.discriminatedUnion("ok", [
+  z.object({
+    ok: z.literal(true),
+    data: z.unknown(),
+  }),
+  z.object({
+    ok: z.literal(false),
+    error: z.object({
+      code: z.string(),
+      message: z.string(),
+      // Invalid input has a list of zod issues here instead, which its code already says.
+      issues: z
+        .object({
+          appError: z.unknown(),
+        })
+        .optional()
+        .catch(undefined),
+    }),
+  }),
+]);
+
 const ZFateResponse = z.object({
-  results: z.tuple([
-    z.discriminatedUnion("ok", [
-      z.object({
-        ok: z.literal(true),
-        data: z.unknown(),
-      }),
-      z.object({
-        ok: z.literal(false),
-        error: z.object({
-          code: z.string(),
-          message: z.string(),
-          // Invalid input has a list of zod issues here instead, which its code already says.
-          issues: z
-            .object({
-              appError: z.unknown(),
-            })
-            .optional()
-            .catch(undefined),
-        }),
-      }),
-    ]),
-  ]),
+  results: z.array(ZFateResult),
 });
+
+export type FateResult = z.infer<typeof ZFateResult>;
 
 type FateOperation =
   | {
@@ -58,6 +61,13 @@ type FateOperation =
  * check and rate limits are covered by `packages/testing/e2e`.
  */
 export const callFateAs = async (userId: number | null, operation: FateOperation) => {
+  const [result] = await callFateBatchAs(userId, [operation]);
+
+  return result;
+};
+
+/** The same for several operations sent as one request, as the browser batches them. */
+export const callFateBatchAs = async (userId: number | null, operations: Array<FateOperation>) => {
   const session = userId === null ? null : await sessionOf(userId);
 
   return await withRuntimeRequest({}, async () => {
@@ -78,19 +88,23 @@ export const callFateAs = async (userId: number | null, operation: FateOperation
         },
         body: JSON.stringify({
           version: 4,
-          operations: [
-            {
-              id: "1",
-              ...operation,
-            },
-          ],
+          operations: operations.map((operation, index) => ({
+            id: String(index),
+            ...operation,
+          })),
         }),
       }),
     );
 
-    return ZFateResponse.parse(await response.json()).results[0];
+    return ZFateResponse.parse(await response.json()).results;
   });
 };
+
+/** The `AppError` code of a refusal, or fate's own code when it carries none. `null` for an answer. */
+export const refusalCodeOf = (result: FateResult) =>
+  result.ok
+    ? null
+    : (AppError.parseFromJSON(result.error.issues?.appError)?.code ?? result.error.code);
 
 /** The session Better Auth would load for the user, from their row, so a role or a ban in the database counts. */
 const sessionOf = async (userId: number): Promise<AuthState> => {

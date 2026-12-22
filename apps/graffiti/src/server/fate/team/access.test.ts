@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -9,7 +9,7 @@ import { seedInvite, seedTeam, seedTeamMember } from "../../../../db/seed/teams"
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
-import { callFateAs } from "../call-fate-as";
+import { callFateAs, refusalCodeOf } from "../call-fate-as";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -169,9 +169,7 @@ describe("team access through fate", () => {
     });
 
     expect(JSON.stringify(await readTeamMembers(member.id, team.id))).toContain(owner.email);
-    expect(update.ok ? null : AppError.parseFromJSON(update.error.issues?.appError)?.code).toBe(
-      AppErrorCode.UNAUTHORIZED,
-    );
+    expect(refusalCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
     expect(await findIncludeAuditLog(team.id)).toBe(false);
     expect(invites).toEqual({ ok: true, data: null });
   });

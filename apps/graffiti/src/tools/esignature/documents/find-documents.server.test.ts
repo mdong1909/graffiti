@@ -1,14 +1,3 @@
-import { db } from "@db/client";
-import { envelopes, recipients } from "@db/schema/index";
-import {
-  seedCancelledDocument,
-  seedCompletedDocument,
-  seedDocuments,
-  seedDraftDocument,
-  seedPendingDocument,
-} from "@db/seed/documents";
-import { seedTeam, seedTeamEmail, seedTeamMembers } from "@db/seed/teams";
-import { seedUser } from "@db/seed/users";
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -17,39 +6,80 @@ import {
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
-import { newAnonymousApi } from "../../../fixtures/api-contexts";
-import { apiSignInAs } from "../../../fixtures/api-seeds";
-import { fateDocuments, fateErrorCode } from "../../../fixtures/fate-envelope";
-import { expect, test } from "../../../fixtures/test";
+import { db } from "../../../../db/client";
+import { envelopes, recipients } from "../../../../db/schema/index";
+import {
+  seedCancelledDocument,
+  seedCompletedDocument,
+  seedDocuments,
+  seedDraftDocument,
+  seedPendingDocument,
+} from "../../../../db/seed/documents";
+import { seedTeam, seedTeamEmail, seedTeamMembers } from "../../../../db/seed/teams";
+import { seedUser } from "../../../../db/seed/users";
+import { createTestDb } from "../../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 
-/**
- * Which documents the `documents` root lists for whom, and what it counts per status. The page that shows them is
- * covered by `documents/find-documents.spec.ts`.
- */
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
-test.describe.configure({ mode: "parallel" });
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
 
 const YESTERDAY = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-type Viewer = Parameters<typeof apiSignInAs>[0];
-type Team = { id: number; url: string };
+type Viewer = { id: number };
+type Team = { url: string };
 
-const readDocuments = async (viewer: Viewer, team: Team, filters: Record<string, unknown> = {}) => {
-  const api = await apiSignInAs(viewer, team);
-
-  const { result, data } = await fateDocuments(api, {
-    teamUrl: team.url,
-    ...filters,
+const callDocuments = async (
+  userId: number | null,
+  team: Team,
+  filters: { query?: string; status?: string; senderIds?: Array<number> } = {},
+) =>
+  await callFateAs(userId, {
+    kind: "query",
+    name: "documents",
+    args: {
+      teamUrl: team.url,
+      ...filters,
+    },
+    select: ["count", "stats", "rows.envelopeId", "rows.title"],
   });
 
-  if (!data) {
-    throw new Error(`The documents of ${team.url} were not returned: ${JSON.stringify(result)}`);
-  }
+const ZDocuments = z.object({
+  ok: z.literal(true),
+  data: z.object({
+    stats: z.string(),
+    rows: z.object({
+      items: z.array(
+        z.object({
+          node: z.object({
+            title: z.string(),
+          }),
+        }),
+      ),
+    }),
+  }),
+});
+
+const readDocuments = async (
+  viewer: Viewer,
+  team: Team,
+  filters?: Parameters<typeof callDocuments>[2],
+) => {
+  const { data } = ZDocuments.parse(await callDocuments(viewer.id, team, filters));
+  const stats: unknown = JSON.parse(data.stats);
 
   return {
-    titles: data.data.map((document) => document.title).sort(),
-    stats: data.stats,
+    titles: data.rows.items.map(({ node }) => node.title).sort(),
+    stats,
   };
 };
 
@@ -87,8 +117,17 @@ const seedTeamWithRoles = async () => {
   return { team, owner, admin, manager, member };
 };
 
-test.describe("whose documents are listed", () => {
-  test("a team lists its members' documents and none from another team", async () => {
+const rejectEnvelope = async (envelopeId: string) => {
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.REJECTED,
+    })
+    .where(eq(envelopes.id, envelopeId));
+};
+
+describe("documents", () => {
+  it("lists a team's documents from every member and none from another team", async () => {
     const { team, owner, member } = await seedTeamWithRoles();
     const { user: outsider, team: outsiderTeam } = await seedUser();
 
@@ -110,7 +149,7 @@ test.describe("whose documents are listed", () => {
     }
   });
 
-  test("a document sent to someone stays out of their own team's list and inbox count", async () => {
+  it("leaves a received document out of the recipient's own team list and inbox count", async () => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient, team: recipientTeam } = await seedUser();
 
@@ -130,27 +169,22 @@ test.describe("whose documents are listed", () => {
     expect(stats).toMatchObject({ INBOX: 0, PENDING: 0, COMPLETED: 0, DRAFT: 1, ALL: 1 });
   });
 
-  test("someone outside the team gets nothing", async () => {
+  it("gives someone outside the team nothing", async () => {
     const { user: owner, team } = await seedUser();
-    const { user: outsider, team: outsiderTeam } = await seedUser();
+    const { user: outsider } = await seedUser();
 
     await seedDraftDocument(owner, team.id, []);
 
-    const outsiderApi = await apiSignInAs(outsider, outsiderTeam);
-    const { data } = await fateDocuments(outsiderApi, { teamUrl: team.url });
-
-    expect(data).toBeNull();
+    expect(await callDocuments(outsider.id, team)).toEqual({ ok: true, data: null });
   });
 
-  test("a signed-out caller is refused", async () => {
+  it("refuses a signed-out caller", async () => {
     const { team } = await seedUser();
 
-    const { result } = await fateDocuments(await newAnonymousApi(), { teamUrl: team.url });
-
-    expect(fateErrorCode(result)).toBe("UNAUTHORIZED");
+    expect(refusalCodeOf(await callDocuments(null, team))).toBe("UNAUTHORIZED");
   });
 
-  test("a deleted document is neither listed nor counted", async () => {
+  it("neither lists nor counts a deleted document", async () => {
     const { user: owner, team } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [], {
@@ -165,10 +199,8 @@ test.describe("whose documents are listed", () => {
     expect(titles).toEqual(["Kept"]);
     expect(stats).toMatchObject({ DRAFT: 1, ALL: 1 });
   });
-});
 
-test.describe("document visibility", () => {
-  test("each role sees the documents its visibility allows, searching or not", async () => {
+  it("shows each role the documents its visibility allows, searching or not", async () => {
     const { team, owner, admin, manager, member } = await seedTeamWithRoles();
     const { user: signer } = await seedUser({ name: "Rosalind Uncommon" });
 
@@ -215,7 +247,7 @@ test.describe("document visibility", () => {
     }
   });
 
-  test("a member sees an admin-only document they own or receive", async () => {
+  it("shows a member an admin-only document they own or receive", async () => {
     const { team, owner, member } = await seedTeamWithRoles();
 
     await seedPendingDocument(member, team.id, [owner], adminOnly("Owned"));
@@ -224,10 +256,8 @@ test.describe("document visibility", () => {
 
     expect((await readDocuments(member, team)).titles).toEqual(["Owned", "Received"]);
   });
-});
 
-test.describe("team email", () => {
-  test("documents sent to the team email are listed, but not someone else's drafts to it", async () => {
+  it("lists documents sent to the team email, but not someone else's drafts to it", async () => {
     const { team, owner } = await seedTeam();
     const { user: sender, team: senderTeam } = await seedUser();
     const teamEmail = `team-email-${team.id}@test.graffiti.test`;
@@ -256,7 +286,7 @@ test.describe("team email", () => {
     expect(stats).toMatchObject({ INBOX: 1, PENDING: 1, COMPLETED: 1, DRAFT: 0, ALL: 3 });
   });
 
-  test("filtering by sender leaves out what the team email received", async () => {
+  it("leaves out what the team email received when filtering by sender", async () => {
     const { team, owner, members } = await seedTeam({ createTeamMembers: 1 });
     const { user: sender, team: senderTeam } = await seedUser();
 
@@ -277,10 +307,8 @@ test.describe("team email", () => {
     expect(filtered.titles).toEqual(["Sent by the member"]);
     expect(filtered.stats).toMatchObject({ INBOX: 0, PENDING: 1, DRAFT: 0, ALL: 1 });
   });
-});
 
-test.describe("status filter", () => {
-  test("each status lists only its own documents", async () => {
+  it("lists only a status's own documents", async () => {
     const { user: owner, team } = await seedUser();
     const { user: signer } = await seedUser();
 
@@ -315,7 +343,7 @@ test.describe("status filter", () => {
     });
   });
 
-  test("expired leaves out recipients who signed, only get a copy, or belong to a rejected document", async () => {
+  it("leaves recipients who signed, only get a copy, or belong to a rejected document out of expired", async () => {
     const { user: owner, team } = await seedUser();
     const { user: signer } = await seedUser();
 
@@ -355,12 +383,3 @@ test.describe("status filter", () => {
     expect(stats).toMatchObject({ EXPIRED: 1, PENDING: 3, REJECTED: 1 });
   });
 });
-
-const rejectEnvelope = async (envelopeId: string) => {
-  await db
-    .update(envelopes)
-    .set({
-      status: DocumentStatus.REJECTED,
-    })
-    .where(eq(envelopes.id, envelopeId));
-};

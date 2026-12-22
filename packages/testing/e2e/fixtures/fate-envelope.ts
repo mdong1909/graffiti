@@ -45,30 +45,6 @@ const toDocumentRows = (rows: unknown): Array<FateDocumentRow> =>
   }));
 
 /**
- * The `inbox` root: the documents the signed-in user received, paged and filtered as the input says.
- */
-export const fateInbox = async (api: APIRequestContext | Page, args: Record<string, unknown>) => {
-  const result = await callFate(api, {
-    kind: "query",
-    name: "inbox",
-    args,
-    select: ["count", ...DOCUMENT_ROW_SELECT],
-  });
-
-  const page = result.ok ? (result.data as { count: number; rows: unknown } | null) : null;
-
-  return {
-    result,
-    data: page
-      ? {
-          count: page.count,
-          data: toDocumentRows(page.rows),
-        }
-      : null,
-  };
-};
-
-/**
  * The `documents` root: a page of the team's documents table, as `teamUrl` and the filters pick it.
  */
 export const fateDocuments = async (

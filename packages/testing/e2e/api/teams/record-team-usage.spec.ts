@@ -8,8 +8,6 @@ import { recordTeamUsage } from "~/server/team/record-team-usage";
 
 import { expect, test } from "../../fixtures/test";
 
-test.describe.configure({ mode: "parallel" });
-
 const findStats = async (teamId: number) =>
   await db.query.teamMonthlyStats.findMany({
     where: eq(teamMonthlyStats.teamId, teamId),
@@ -22,22 +20,8 @@ const findStats = async (teamId: number) =>
     },
   });
 
-test("[TEAM_USAGE]: the first use in a month starts that month's counts", async () => {
-  const { team } = await seedUser();
-
-  await recordTeamUsage({ teamId: team.id, type: "email", count: 3 });
-
-  expect(await findStats(team.id)).toEqual([
-    {
-      period: currentMonthlyPeriod(),
-      documentCount: 0,
-      emailCount: 3,
-      apiCount: 0,
-      emailReports: 0,
-    },
-  ]);
-});
-
+// Needs several connections, which the in-process database of the unit tests does not have. The rest is covered in
+// `apps/graffiti/src/server/team/record-team-usage.test.ts`.
 test("[TEAM_USAGE]: concurrent uses add up and leave the other counts alone", async () => {
   const { team } = await seedUser();
 
@@ -57,14 +41,4 @@ test("[TEAM_USAGE]: concurrent uses add up and leave the other counts alone", as
       emailReports: 0,
     },
   ]);
-});
-
-test("[TEAM_USAGE]: a count that cannot be saved does not stop the caller", async () => {
-  const missingTeamId = 2_000_000_000;
-
-  await expect(
-    recordTeamUsage({ teamId: missingTeamId, type: "document", count: 1 }),
-  ).resolves.toBeUndefined();
-
-  expect(await findStats(missingTeamId)).toEqual([]);
 });
