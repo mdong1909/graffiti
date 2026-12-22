@@ -1,4 +1,4 @@
-import { SigningStatus } from "@graffiti/db/enums";
+import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { LocalTime } from "@graffiti/ui/components/common/local-time";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import {

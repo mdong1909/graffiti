@@ -1,7 +1,7 @@
-import type { TeamGlobalSettings } from "@graffiti/db/types";
-import { DOCUMENT_VISIBILITY } from "@graffiti/lib/constants/document-visibility";
-import { ZDocumentEmailSettingsSchema } from "@graffiti/lib/types/document-email";
-import type { TDocumentEmailSettings } from "@graffiti/lib/types/document-email";
+import { DOCUMENT_VISIBILITY } from "@graffiti/shared/constants/document-visibility.ts";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
+import { ZDocumentEmailSettingsSchema } from "@graffiti/shared/types/document-email.ts";
+import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { FactGrid } from "@graffiti/ui/primitives/fact-grid";
 
 const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {

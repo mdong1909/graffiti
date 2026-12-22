@@ -1,8 +1,8 @@
-import { db } from "@graffiti/db/node";
-import { envelopes, fields } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, fields } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

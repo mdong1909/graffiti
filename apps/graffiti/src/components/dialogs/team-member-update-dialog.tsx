@@ -1,7 +1,7 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/lib/constants/teams";
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/shared/constants/teams.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";

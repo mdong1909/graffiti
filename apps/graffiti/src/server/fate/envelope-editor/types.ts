@@ -1,4 +1,4 @@
-import type { FieldType } from "@graffiti/db/enums";
+import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 

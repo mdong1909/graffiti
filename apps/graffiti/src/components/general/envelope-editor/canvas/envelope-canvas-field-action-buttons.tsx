@@ -1,5 +1,4 @@
-import type { FieldType } from "@graffiti/db/enums";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { matchesSearch } from "@graffiti/ui/lib/search-match";
 import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
 import {
@@ -8,6 +7,7 @@ import {
   SearchList,
   SearchOption,
 } from "@graffiti/ui/primitives/search-list";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   CopySimpleIcon,
   ShapesIcon,

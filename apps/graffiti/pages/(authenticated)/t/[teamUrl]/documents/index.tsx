@@ -1,8 +1,8 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import type { DocumentStatus } from "@graffiti/db/enums";
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
-import { useSessionStorage } from "@graffiti/lib/client-only/hooks/use-session-storage";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { useSessionStorage } from "@graffiti/client/hooks/use-session-storage.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { RowSelectionState } from "@graffiti/ui/primitives/data-table";

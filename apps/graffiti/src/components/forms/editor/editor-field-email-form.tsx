@@ -3,8 +3,8 @@ import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   FIELD_EMAIL_META_DEFAULT_VALUES,
   ZEmailFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TEmailFieldMeta as EmailFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TEmailFieldMeta as EmailFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Form } from "@graffiti/ui/primitives/form/form";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";

@@ -1,10 +1,11 @@
-import { db } from "@graffiti/db";
-import { TeamMemberInviteStatus } from "@graffiti/db/enums";
-import { teamMemberInvites } from "@graffiti/db/schema";
-import { findUserByProvidedEmail } from "@graffiti/lib/server-only/user/find-user-by-provided-email";
+import { db } from "@db/client";
+import { teamMemberInvites } from "@db/schema/index";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
+
+import { findUserByProvidedEmail } from "~/server/user/find-user-by-provided-email";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 

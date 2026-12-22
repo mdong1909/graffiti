@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { teams, users } from "@graffiti/db/schema";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { teams, users } from "@db/schema/index";
+import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
 

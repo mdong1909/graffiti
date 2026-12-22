@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { DocumentStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields, signatures } from "@graffiti/db/schema";
-import { seedContentAlignmentTestDocument } from "@graffiti/db/seed/initial-seed";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { db } from "@db/client";
+import { envelopes, fields, signatures } from "@db/schema/index";
+import { seedContentAlignmentTestDocument } from "@db/seed/initial-seed";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { createCanvas } from "@napi-rs/canvas";
 import { eq } from "drizzle-orm";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";

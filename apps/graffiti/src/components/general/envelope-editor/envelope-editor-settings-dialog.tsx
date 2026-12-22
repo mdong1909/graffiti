@@ -1,45 +1,44 @@
 import {
+  DATE_FORMATS,
+  DEFAULT_DOCUMENT_DATE_FORMAT,
+  toValidDateFormat,
+} from "@graffiti/shared/constants/date-formats.ts";
+import {
+  DOCUMENT_DISTRIBUTION_METHODS,
+  DOCUMENT_SIGNATURE_TYPES,
+} from "@graffiti/shared/constants/document.ts";
+import { ZEnvelopeExpirationPeriod } from "@graffiti/shared/constants/envelope-expiration.ts";
+import { ZEnvelopeReminderSettings } from "@graffiti/shared/constants/envelope-reminder.ts";
+import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import {
   DocumentDistributionMethod,
   DocumentVisibility,
   EnvelopeType,
   RecipientRole,
   SendStatus,
-} from "@graffiti/db/enums";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import {
-  DATE_FORMATS,
-  DEFAULT_DOCUMENT_DATE_FORMAT,
-  toValidDateFormat,
-} from "@graffiti/lib/constants/date-formats";
-import {
-  DOCUMENT_DISTRIBUTION_METHODS,
-  DOCUMENT_SIGNATURE_TYPES,
-} from "@graffiti/lib/constants/document";
-import { ZEnvelopeExpirationPeriod } from "@graffiti/lib/constants/envelope-expiration";
-import { ZEnvelopeReminderSettings } from "@graffiti/lib/constants/envelope-reminder";
-import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/lib/constants/time-zones";
-import { AppError } from "@graffiti/lib/errors/app-error";
+} from "@graffiti/shared/records/enums.ts";
 import {
   ZDocumentAccessAuthTypesSchema,
   ZDocumentActionAuthTypesSchema,
-} from "@graffiti/lib/types/document-auth";
+} from "@graffiti/shared/types/document-auth.ts";
 import {
   DocumentEmailEvents,
   ZDocumentEmailSettingsSchema,
-} from "@graffiti/lib/types/document-email";
+} from "@graffiti/shared/types/document-email.ts";
 import {
   ZDocumentMetaDateFormatSchema,
   ZDocumentMetaTimezoneSchema,
-} from "@graffiti/lib/types/document-meta";
-import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
-import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
-import { logger } from "@graffiti/lib/utils/logger";
+} from "@graffiti/shared/types/document-meta.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
+import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
   canAccessTeamDocument,
   DocumentSignatureType,
   extractTeamSignatureSettings,
-} from "@graffiti/lib/utils/teams";
-import { zEmail } from "@graffiti/lib/utils/zod";
+} from "@graffiti/shared/utils/teams.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { DocumentEmailCheckboxes } from "@graffiti/ui/components/document/document-email-checkboxes";
 import {
   DocumentGlobalAuthAccessSelect,
@@ -91,6 +90,7 @@ import {
 } from "@graffiti/ui/primitives/select";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   BellRingingIcon,
   EnvelopeIcon,

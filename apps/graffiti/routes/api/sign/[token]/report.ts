@@ -1,6 +1,6 @@
-import { reportSenderByToken } from "@graffiti/lib/server-only/recipient/report-sender-by-token";
 import { z } from "zod";
 
+import { reportSenderByToken } from "~/server/recipient/report-sender-by-token";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

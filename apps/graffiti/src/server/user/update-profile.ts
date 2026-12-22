@@ -1,0 +1,49 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
+import { eq } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import { userSecurityAuditLogs, users } from "../../../db/schema/index";
+
+export type UpdateProfileOptions = {
+  userId: number;
+  name: string;
+  signature: string;
+  requestMetadata?: ApiRequestMetadata;
+};
+
+export const updateProfile = async ({
+  userId,
+  name,
+  signature,
+  requestMetadata,
+}: UpdateProfileOptions) => {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      id: true,
+    },
+  });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.ACCOUNT_PROFILE_UPDATE,
+      userAgent: requestMetadata?.requestMetadata.userAgent,
+      ipAddress: requestMetadata?.requestMetadata.ipAddress,
+    });
+
+    await tx
+      .update(users)
+      .set({
+        name,
+        signature,
+      })
+      .where(eq(users.id, userId));
+  });
+};

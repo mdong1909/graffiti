@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { resolveTeamSettingsAccess } from "./team-settings-access";

@@ -1,4 +1,4 @@
-import { getRootHref } from "@graffiti/lib/utils/params";
+import { getRootHref } from "@graffiti/shared/utils/params.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ListIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "@void/react";

@@ -1,10 +1,11 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { getEnvelopeById } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
-import { logDocumentAccess } from "@graffiti/lib/utils/logger";
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { logDocumentAccess } from "@graffiti/shared/utils/logger.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
+
+import { getEnvelopeById } from "~/server/envelope/get-envelope-by-id";
+import { getTeamByUrl } from "~/server/team/get-team";
 
 import { requireSession } from "../../../../../../src/server/require-session";
 

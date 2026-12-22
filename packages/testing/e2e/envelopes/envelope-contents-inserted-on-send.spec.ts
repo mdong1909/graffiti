@@ -1,5 +1,4 @@
-import { DocumentStatus, FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
+import { db } from "@db/client";
 import {
   documentDatas,
   envelopeContents,
@@ -7,17 +6,18 @@ import {
   envelopes,
   fields,
   recipients,
-} from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+} from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
+import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
-import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

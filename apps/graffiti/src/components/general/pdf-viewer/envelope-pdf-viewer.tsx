@@ -1,8 +1,8 @@
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
 

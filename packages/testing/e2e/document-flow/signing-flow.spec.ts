@@ -1,5 +1,10 @@
 import path from "node:path";
 
+import { db } from "@db/client";
+import { documentMetas, envelopes, fields, recipients } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -7,12 +12,7 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentMetas, envelopes, fields, recipients } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
 
@@ -25,7 +25,7 @@ import {
 } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
 
-// Can't use the function in server-only/document due to it indirectly using
+// Can't use the function in src/server/document due to it indirectly using
 // require imports.
 const getDocumentByToken = async (token: string) => {
   const recipient = await db.query.recipients.findFirst({

@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { teamMembers, teams, users } from "@graffiti/db/schema";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { db } from "@db/client";
+import { teamMembers, teams, users } from "@db/schema/index";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
 
 import { checkSessionValid } from "../fixtures/authentication";

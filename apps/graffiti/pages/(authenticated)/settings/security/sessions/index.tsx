@@ -1,5 +1,4 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { logger } from "@graffiti/lib/utils/logger";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -8,6 +7,7 @@ import { DataTable } from "@graffiti/ui/primitives/data-table";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
 import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
 import { TableCell } from "@graffiti/ui/primitives/table";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Group } from "@mantine/core";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";

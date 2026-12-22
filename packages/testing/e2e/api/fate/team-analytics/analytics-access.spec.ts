@@ -1,10 +1,10 @@
-import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs, recipients } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { db } from "@db/client";
+import { documentAuditLogs, recipients } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedTeamForOwner, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { customAlphabet } from "nanoid";
 
 import { getAppUrl } from "../../../fixtures/app-url";

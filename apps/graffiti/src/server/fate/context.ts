@@ -1,13 +1,13 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
-import type { AuthServerApi } from "@graffiti/lib/server-only/auth/auth-api";
-import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
-import type { SessionState, SessionUser } from "@graffiti/lib/types/session-user";
+import type { AuthServerApi } from "@graffiti/server/auth/auth-api.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type {
   ApiRequestMetadata,
   RequestMetadata,
-} from "@graffiti/lib/universal/extract-request-metadata";
+} from "@graffiti/shared/extract-request-metadata.ts";
+import type { SessionState, SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 
+import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { toFateError } from "./errors";
 
 export type FateContext = {

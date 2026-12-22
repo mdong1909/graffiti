@@ -1,8 +1,8 @@
-import { deleteUser } from "@graffiti/lib/server-only/user/delete-user";
-import { updateProfile } from "@graffiti/lib/server-only/user/update-profile";
-import { ZNameSchema } from "@graffiti/lib/types/name";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { z } from "zod";
 
+import { deleteUser } from "../../user/delete-user";
+import { updateProfile } from "../../user/update-profile";
 import { readRecord, viewerMutation } from "../define";
 import { viewerDataView } from "./types";
 

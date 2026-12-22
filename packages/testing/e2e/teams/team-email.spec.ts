@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { teamEmails } from "@graffiti/db/schema";
-import { seedTeamEmailVerification } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { teamEmails } from "@db/schema/index";
+import { seedTeamEmailVerification } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

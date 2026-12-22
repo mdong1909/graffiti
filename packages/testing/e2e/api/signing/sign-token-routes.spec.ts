@@ -1,11 +1,11 @@
-import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields, recipients } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { db } from "@db/client";
+import { envelopes, fields, recipients } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../../fixtures/app-url";

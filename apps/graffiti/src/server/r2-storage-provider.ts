@@ -1,5 +1,5 @@
-import type { StorageProvider } from "@graffiti/lib/universal/upload/providers";
-import { buildStorageKey } from "@graffiti/lib/universal/upload/storage-key";
+import type { StorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { buildStorageKey } from "@graffiti/server/upload/storage-key.ts";
 import { storage } from "void/storage";
 
 export const r2StorageProvider: StorageProvider = {

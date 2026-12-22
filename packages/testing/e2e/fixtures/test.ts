@@ -1,4 +1,4 @@
-import { setConfigSource } from "@graffiti/lib/utils/config";
+import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import type { Page } from "@playwright/test";
 import { test as base } from "@playwright/test";
 

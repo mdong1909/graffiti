@@ -21,7 +21,7 @@ Cloudflare Worker (apps/graffiti, built by Void)
    ├── routes/api/account/*        the viewer's avatar upload and passkey step-up options
    ├── routes/api/files/*          PDFs and images from R2, checked per request
    ├── routes/api/ai/*             field and recipient detection through void/ai
-   └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (@graffiti/lib)
+   └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (src/server/signing/csc)
    │
    ├── workflows/run-job.ts        one Cloudflare Workflow that runs every background job
    └── crons/*.ts                  scheduled sweeps that start jobs
@@ -30,7 +30,9 @@ Cloudflare Worker (apps/graffiti, built by Void)
 Postgres (void/db + Drizzle)   R2 (void/storage)   KV (void/kv)   Email (void/email)   Images binding   Workers AI (void/ai)
 ```
 
-Business logic lives in `packages/*` and never imports `void/*`. The app hands each package the real implementation (database connection, storage, email sender, job runner, log sink, config) once per isolate in `apps/graffiti/src/server/setup.ts`. Packages stay plain TypeScript that unit tests run on Node.
+The tables and the code that queries them live in the app: `apps/graffiti/db` and `apps/graffiti/src/server/<area>`. Packages hold what knows nothing of the tables, and never import the app.
+
+Neither the packages nor that server code imports `void/*`, apart from the few adapters listed in `VOID_ADAPTERS` in `vite.config.ts`. `apps/graffiti/src/server/setup.ts` hands them the real implementations (database connection, storage, email sender, job runner, log sink, config) once per isolate, so all of it stays plain TypeScript that unit tests run on Node.
 
 ## Monorepo layout
 
@@ -43,36 +45,50 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 
 ### Packages (`packages/`)
 
-| Folder       | Package                | What it holds                                                                                                                            |
-| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib`        | `@graffiti/lib`        | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
-| `db`         | `@graffiti/db`         | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds                             |
-| `ui`         | `@graffiti/ui`         | Shared components (gravity's Mantine theme, CSS Modules)                                                                                 |
-| `email`      | `@graffiti/email`      | React Email templates and `sendMail`, which renders them and calls the injected sender                                                   |
-| `signing`    | `@graffiti/signing`    | PDF signature transports: a local P12 certificate. CSC remote signing lives in `packages/lib/server-only/signing`                        |
-| `pdf-canvas` | `@graffiti/pdf-canvas` | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs                          |
-| `assets`     | `@graffiti/assets`     | Static images and fonts shared by the app and emails                                                                                     |
-| `testing`    | `@graffiti/testing`    | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures                                          |
+| Folder       | Package                | What it holds                                                                                                                                                                 |
+| ------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared`     | `@graffiti/shared`     | Code that runs everywhere: types, zod schemas, constants, pure functions, the field and content renderers, and `records/` (enums and the rows packages and browser code read) |
+| `server`     | `@graffiti/server`     | Worker-only code that knows nothing of the tables: crypto, PDF helpers, the CSC signing client, the storage provider, image handling and the job runner                       |
+| `client`     | `@graffiti/client`     | Browser code that renders nothing: hooks and helpers                                                                                                                          |
+| `ui`         | `@graffiti/ui`         | Shared components (gravity's Mantine theme, CSS Modules)                                                                                                                      |
+| `email`      | `@graffiti/email`      | React Email templates and `sendMail`, which renders them and calls the injected sender                                                                                        |
+| `signing`    | `@graffiti/signing`    | PDF signature transports: a local P12 certificate. CSC remote signing lives in `apps/graffiti/src/server/signing` and its database-free half in `packages/server/src/signing` |
+| `pdf-canvas` | `@graffiti/pdf-canvas` | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs                                                               |
+| `assets`     | `@graffiti/assets`     | Static images and fonts shared by the app and emails                                                                                                                          |
+| `testing`    | `@graffiti/testing`    | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures                                                                               |
+
+Each package may import only the ones below it, as in gravity. `PACKAGE_IMPORTS` in `vite.config.ts` is that list as data, and lint fails an import outside it:
+
+| Package                      | May import                                 |
+| ---------------------------- | ------------------------------------------ |
+| `shared`                     | `pdf-canvas`                               |
+| `client`, `email`, `signing` | `shared`                                   |
+| `server`                     | `shared`, `email`, `signing`, `pdf-canvas` |
+| `ui`                         | `client`, `shared`, `assets`               |
+
+`shared`, `server` and `client` have no build: import a file by its path in `src`, extension and all (`@graffiti/shared/utils/teams.ts`).
+
+Tables are defined once, in `apps/graffiti/db/schema`. The rows packages need are written out in `packages/shared/src/records/rows.ts`, and `apps/graffiti/db/rows.check.ts` fails the typecheck when one stops matching its table.
 
 ## The app (`apps/graffiti`)
 
-| Path                   | Role                                                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `void.config.ts`       | Database dialect (`pg`), typed routes, CSP (report-only), the HTML head, Worker compatibility date and flags, the Images binding     |
-| `vite.config.ts`       | `voidPlugin()`, `@void/react` (React Compiler off), PostCSS, and the pdf.js character maps copied into static assets                 |
-| `env.ts`               | `defineEnv`: every environment key, with one comment each. `VITE_*` keys are public                                                  |
-| `auth.ts`              | `defineAuth`: Better Auth with email and password, Google, Microsoft, OIDC, two-factor, passkeys, team SSO and Turnstile             |
-| `db/`                  | `schema.ts` re-exports `@graffiti/db/schema/app`; `migrations/` is generated by `void db generate`; `seed.ts` runs the package seeds |
-| `middleware/`          | Global middleware, run in filename order                                                                                             |
-| `pages/`               | File-based pages grouped as `(authenticated)`, `(unauthenticated)`, `(recipient)`, `(share)` and `(profile)`                         |
-| `routes/`              | API handlers (`routes/api/**`) and the share page's Open Graph image (`routes/share/[slug]/opengraph.ts`)                            |
-| `workflows/run-job.ts` | The Workflow that runs background jobs                                                                                               |
-| `crons/`               | One file per schedule                                                                                                                |
-| `src/server/`          | Server-only app code: `setup.ts`, auth hooks and policy, file handlers, rate-limit middleware, request state, R2 and KV adapters     |
-| `src/client/`          | Browser-only app code: the auth client, session loading, URL helpers                                                                 |
-| `src/components/`      | App components (dialogs, forms, tables)                                                                                              |
-| `public/`              | Static assets, including the fonts the PDF renderer fetches                                                                          |
-| `docs/decisions.md`    | The log of migration decisions and their reasons                                                                                     |
+| Path                   | Role                                                                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `void.config.ts`       | Database dialect (`pg`), typed routes, CSP (report-only), the HTML head, Worker compatibility date and flags, the Images binding                                                                                |
+| `vite.config.ts`       | `voidPlugin()`, `@void/react` (React Compiler off), PostCSS, and the pdf.js character maps copied into static assets                                                                                            |
+| `env.ts`               | `defineEnv`: every environment key, with one comment each. `VITE_*` keys are public                                                                                                                             |
+| `auth.ts`              | `defineAuth`: Better Auth with email and password, Google, Microsoft, OIDC, two-factor, passkeys, team SSO and Turnstile                                                                                        |
+| `db/`                  | `schema/` holds the tables, which `schema.ts` exports to Void; `client.ts` is the database client; `migrations/` is generated by `void db generate`; `seed.ts` runs the seeds in `seed/`                        |
+| `middleware/`          | Global middleware, run in filename order                                                                                                                                                                        |
+| `pages/`               | File-based pages grouped as `(authenticated)`, `(unauthenticated)`, `(recipient)`, `(share)` and `(profile)`                                                                                                    |
+| `routes/`              | API handlers (`routes/api/**`) and the share page's Open Graph image (`routes/share/[slug]/opengraph.ts`)                                                                                                       |
+| `workflows/run-job.ts` | The Workflow that runs background jobs                                                                                                                                                                          |
+| `crons/`               | One file per schedule                                                                                                                                                                                           |
+| `src/server/`          | Server-only app code: an area per folder (`envelope/`, `team/`, `jobs/`, ...) with its queries, plus `setup.ts`, auth hooks and policy, file handlers, rate-limit middleware, request state, R2 and KV adapters |
+| `src/client/`          | Browser-only app code: the auth client, session loading, URL helpers                                                                                                                                            |
+| `src/components/`      | App components (dialogs, forms, tables)                                                                                                                                                                         |
+| `public/`              | Static assets, including the fonts the PDF renderer fetches                                                                                                                                                     |
+| `docs/decisions.md`    | The log of migration decisions and their reasons                                                                                                                                                                |
 
 ### Request flow
 
@@ -101,23 +117,23 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 
 ## Platform services
 
-| Concern     | How                                                                                                                                                                                                                                                             | Code                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Database    | Postgres through `void/db` (Hyperdrive when deployed). Packages query with Drizzle through `@graffiti/db`, whose client wraps `void/db`'s connection. Migrations are generated by `void db generate`                                                            | `packages/db`, `apps/graffiti/db/`                                                     |
-| Auth        | `void/auth` (Better Auth). Users have integer ids. Sign-up and sign-in switches come from env (`src/server/auth/policy.ts`); signup checks and security-event logging run in hooks                                                                              | `apps/graffiti/auth.ts`, `apps/graffiti/src/server/auth/`                              |
-| Teams       | Every document, template, setting and monthly usage count belongs to a team. Members join directly (`TeamMember`, role `ADMIN`, `MANAGER` or `MEMBER`) by invite or SSO; sign-up creates a personal team owned by the user                                      | `packages/db/src/schema/teams.ts`, `packages/lib/server-only/team/`                    |
-| Team SSO    | A team can configure an OIDC provider (`TeamAuthenticationPortal`). Users sign in at `/t/[teamUrl]/signin`; the first sign-in creates or links the account and adds it to the team with the portal's default role, plus a personal team if the portal allows it | `packages/lib/server-only/team/team-sso-provider.ts`, `apps/graffiti/src/server/auth/` |
-| Storage     | R2 through `void/storage`. Packages call the `StorageProvider` the app registers; keys are chosen by the server. Files are streamed through app routes, never presigned                                                                                         | `packages/lib/universal/upload/`, `apps/graffiti/src/server/r2-storage-provider.ts`    |
-| Email       | `void/email` `sendEmail`, registered with `setEmailSender`. In `vp dev`, mail goes to the local inbox at `/__void/inbox`                                                                                                                                        | `packages/email/mailer.ts`                                                             |
-| Jobs        | `jobs.triggerJob()` starts an instance of the `run-job` Workflow with an idempotent id. Each job's steps run as Workflow steps, so a failed step retries on its own                                                                                             | `packages/lib/jobs/`, `apps/graffiti/workflows/run-job.ts`, `src/server/jobs/`         |
-| Crons       | Each `crons/*.ts` exports its schedule and starts one job, with an instance id derived from the scheduled time so a repeated run is a no-op                                                                                                                     | `apps/graffiti/crons/`                                                                 |
-| Cache       | KV holds the site settings (the banner) for 60 seconds; an admin write deletes the key                                                                                                                                                                          | `apps/graffiti/src/server/site-settings-cache.ts`                                      |
-| Rate limits | Better Auth's own limits on `/api/auth/*`; a Postgres-backed limiter for `/fate`, AI and other routes                                                                                                                                                           | `packages/lib/server-only/rate-limit/`, `apps/graffiti/src/server/rate-limit.ts`       |
-| Images      | The Cloudflare Images binding (`IMAGES`) resizes and re-encodes avatars, logos and content images                                                                                                                                                               | `packages/lib/utils/images/`                                                           |
-| PDF         | `@libpdf/core` for parsing, editing and signing; Konva on `@graffiti/pdf-canvas` for drawing; pdf.js in the browser for viewing                                                                                                                                 | `packages/lib/server-only/pdf/`, `packages/pdf-canvas`                                 |
-| AI          | `void/ai` runs a Gemini model for field and recipient detection on page images the browser renders                                                                                                                                                              | `apps/graffiti/src/server/ai/`, `packages/lib/server-only/ai/`                         |
-| Logging     | `void/log`, behind `@graffiti/lib/utils/logger` for packages                                                                                                                                                                                                    | `packages/lib/utils/logger.ts`                                                         |
-| OG images   | `void/image` `renderOgImage` for share links                                                                                                                                                                                                                    | `apps/graffiti/routes/share/[slug]/opengraph.ts`                                       |
+| Concern     | How                                                                                                                                                                                                                                                             | Code                                                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Database    | Postgres through `void/db` (Hyperdrive when deployed). Server code queries with Drizzle through `db/client.ts`, which wraps `void/db`'s connection. Migrations are generated by `void db generate`                                                              | `apps/graffiti/db`, `apps/graffiti/db/`                                                                                 |
+| Auth        | `void/auth` (Better Auth). Users have integer ids. Sign-up and sign-in switches come from env (`src/server/auth/policy.ts`); signup checks and security-event logging run in hooks                                                                              | `apps/graffiti/auth.ts`, `apps/graffiti/src/server/auth/`                                                               |
+| Teams       | Every document, template, setting and monthly usage count belongs to a team. Members join directly (`TeamMember`, role `ADMIN`, `MANAGER` or `MEMBER`) by invite or SSO; sign-up creates a personal team owned by the user                                      | `apps/graffiti/db/schema/teams.ts`, `apps/graffiti/src/server/team/`                                                    |
+| Team SSO    | A team can configure an OIDC provider (`TeamAuthenticationPortal`). Users sign in at `/t/[teamUrl]/signin`; the first sign-in creates or links the account and adds it to the team with the portal's default role, plus a personal team if the portal allows it | `apps/graffiti/src/server/team/team-sso-provider.ts`, `apps/graffiti/src/server/auth/`                                  |
+| Storage     | R2 through `void/storage`. Packages call the `StorageProvider` the app registers; keys are chosen by the server. Files are streamed through app routes, never presigned                                                                                         | `packages/server/src/upload/`, `apps/graffiti/src/server/r2-storage-provider.ts`                                        |
+| Email       | `void/email` `sendEmail`, registered with `setEmailSender`. In `vp dev`, mail goes to the local inbox at `/__void/inbox`                                                                                                                                        | `packages/email/mailer.ts`                                                                                              |
+| Jobs        | `jobs.triggerJob()` starts an instance of the `run-job` Workflow with an idempotent id. Each job's steps run as Workflow steps, so a failed step retries on its own                                                                                             | `packages/server/src/jobs/`, `apps/graffiti/src/server/jobs/`, `apps/graffiti/workflows/run-job.ts`, `src/server/jobs/` |
+| Crons       | Each `crons/*.ts` exports its schedule and starts one job, with an instance id derived from the scheduled time so a repeated run is a no-op                                                                                                                     | `apps/graffiti/crons/`                                                                                                  |
+| Cache       | KV holds the site settings (the banner) for 60 seconds; an admin write deletes the key                                                                                                                                                                          | `apps/graffiti/src/server/site-settings-cache.ts`                                                                       |
+| Rate limits | Better Auth's own limits on `/api/auth/*`; a Postgres-backed limiter for `/fate`, AI and other routes                                                                                                                                                           | `apps/graffiti/src/server/rate-limit/`, `apps/graffiti/src/server/rate-limit.ts`                                        |
+| Images      | The Cloudflare Images binding (`IMAGES`) resizes and re-encodes avatars, logos and content images                                                                                                                                                               | `packages/server/src/images/`                                                                                           |
+| PDF         | `@libpdf/core` for parsing, editing and signing; Konva on `@graffiti/pdf-canvas` for drawing; pdf.js in the browser for viewing                                                                                                                                 | `packages/server/src/pdf/`, `apps/graffiti/src/server/pdf/`, `packages/pdf-canvas`                                      |
+| AI          | `void/ai` runs a Gemini model for field and recipient detection on page images the browser renders                                                                                                                                                              | `apps/graffiti/src/server/ai/`, `packages/shared/src/ai/`                                                               |
+| Logging     | `void/log`, behind `@graffiti/shared/utils/logger.ts` for packages                                                                                                                                                                                              | `packages/shared/src/utils/logger.ts`                                                                                   |
+| OG images   | `void/image` `renderOgImage` for share links                                                                                                                                                                                                                    | `apps/graffiti/routes/share/[slug]/opengraph.ts`                                                                        |
 
 ### Crons
 
@@ -130,7 +146,7 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 
 ## Configuration
 
-Every key is declared in `apps/graffiti/env.ts`. Void reads `apps/graffiti/.env` in development (gitignored); deployed values are Void secrets. Packages read settings through `getConfig()` (`packages/lib/utils/config.ts`), which `setup.ts` points at `void/env`. `pickPublicConfig` chooses the few values the browser gets.
+Every key is declared in `apps/graffiti/env.ts`. Void reads `apps/graffiti/.env` in development (gitignored); deployed values are Void secrets. Packages read settings through `getConfig()` (`packages/shared/src/utils/config.ts`), which `setup.ts` points at `void/env`. `pickPublicConfig` chooses the few values the browser gets.
 
 ## Development
 

@@ -1,8 +1,8 @@
-import { db } from "@graffiti/db/node";
-import { documentMetas, envelopes } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { documentMetas, envelopes } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { eq } from "drizzle-orm";

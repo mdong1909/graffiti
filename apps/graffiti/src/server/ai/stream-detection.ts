@@ -1,15 +1,16 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { RunModel } from "@graffiti/lib/server-only/ai/model";
-import { parseGeminiResponse } from "@graffiti/lib/server-only/ai/model";
-import type { PageImage } from "@graffiti/lib/server-only/ai/page-images";
-import { MAX_PAGE_IMAGES, PAGE_IMAGE_MIME_TYPE } from "@graffiti/lib/server-only/ai/page-images";
-import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
+import type { RunModel } from "@graffiti/server/ai/model.ts";
+import { parseGeminiResponse } from "@graffiti/server/ai/model.ts";
+import type { PageImage } from "@graffiti/shared/ai/page-images.ts";
+import { MAX_PAGE_IMAGES, PAGE_IMAGE_MIME_TYPE } from "@graffiti/shared/ai/page-images.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { CloudContext } from "void";
 import { ai } from "void/ai";
 import { requireAuth } from "void/auth";
 import { UsageLimit } from "void/limits";
 import { logger } from "void/log";
 import type { z } from "zod";
+
+import { getTeamById } from "../team/get-team";
 
 // The model S7 targets: Gemini through Cloudflare AI Gateway, which `void/ai` routes with the
 // platform's credentials. Swap the ID here to change the model for every detector.

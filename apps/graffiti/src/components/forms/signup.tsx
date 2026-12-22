@@ -1,9 +1,9 @@
 import communityCardsImage from "@graffiti/assets/images/community-cards.png";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZPasswordSchema } from "@graffiti/lib/types/auth/password";
-import { ZNameSchema } from "@graffiti/lib/types/name";
-import { getConfig } from "@graffiti/lib/utils/config";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { getConfig } from "@graffiti/shared/utils/config.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import {

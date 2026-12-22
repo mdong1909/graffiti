@@ -1,4 +1,4 @@
-import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { RadioGroup, RadioGroupItem } from "@graffiti/ui/primitives/radio-group";

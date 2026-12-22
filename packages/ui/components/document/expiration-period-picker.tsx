@@ -1,8 +1,8 @@
 import type {
   TEnvelopeExpirationDurationPeriod,
   TEnvelopeExpirationPeriod,
-} from "@graffiti/lib/constants/envelope-expiration";
-import { ZEnvelopeExpirationDurationPeriod } from "@graffiti/lib/constants/envelope-expiration";
+} from "@graffiti/shared/constants/envelope-expiration.ts";
+import { ZEnvelopeExpirationDurationPeriod } from "@graffiti/shared/constants/envelope-expiration.ts";
 import { Input } from "@graffiti/ui/primitives/input";
 import {
   Select,

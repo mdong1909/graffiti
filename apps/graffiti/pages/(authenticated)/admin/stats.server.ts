@@ -1,13 +1,14 @@
-import { getDocumentStats } from "@graffiti/lib/server-only/admin/get-documents-stats";
-import { getRecipientsStats } from "@graffiti/lib/server-only/admin/get-recipients-stats";
+import type { InferProps } from "void";
+import { defineHandler, defineHead } from "void";
+
+import { getDocumentStats } from "~/server/admin/get-documents-stats";
+import { getRecipientsStats } from "~/server/admin/get-recipients-stats";
 import {
   getMonthlyActiveUsers,
   getUsersCount,
   getUserWithSignedDocumentMonthlyGrowth,
-} from "@graffiti/lib/server-only/admin/get-users-stats";
-import { getSignerConversionMonthly } from "@graffiti/lib/server-only/user/get-signer-conversion";
-import type { InferProps } from "void";
-import { defineHandler, defineHead } from "void";
+} from "~/server/admin/get-users-stats";
+import { getSignerConversionMonthly } from "~/server/user/get-signer-conversion";
 
 import { requireAdmin } from "../../../src/server/require-admin";
 

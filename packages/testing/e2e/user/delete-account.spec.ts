@@ -1,13 +1,13 @@
-import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { accounts, envelopes, teams, users } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import type { User } from "@graffiti/db/types";
-import { nanoid } from "@graffiti/lib/universal/id";
-import { teamSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { db } from "@db/client";
+import { accounts, envelopes, teams, users } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { User } from "@graffiti/shared/records/rows.ts";
+import { teamSsoProviderId } from "@graffiti/shared/utils/team-authentication-portal.ts";
 import { eq, like, sql } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

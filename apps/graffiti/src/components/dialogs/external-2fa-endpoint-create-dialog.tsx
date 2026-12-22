@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZExternal2FAEndpointDataSchema } from "@graffiti/lib/types/external-2fa-endpoint";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZExternal2FAEndpointDataSchema } from "@graffiti/shared/types/external-2fa-endpoint.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

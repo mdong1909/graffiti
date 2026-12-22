@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 /**
  * For `.catch()` on a team lookup whose library function refuses a non-member with `UNAUTHORIZED` rather than

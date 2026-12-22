@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
+import { db } from "@db/client";
 import {
   recipients,
   envelopes,
@@ -9,22 +8,28 @@ import {
   webhookCalls as webhookCallsTable,
   webhooks,
   documentMetas,
-} from "@graffiti/db/schema";
-import { seedBlankDocument, seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import type { Field, Recipient } from "@graffiti/db/types";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+} from "@db/schema/index";
+import { seedBlankDocument, seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import {
+  DocumentSigningOrder,
+  FieldType,
+  RecipientRole,
+  SigningStatus,
+} from "@graffiti/shared/records/enums.ts";
+import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
 import type {
   TRecipientAccessAuth,
   TRecipientAccessAuthTypes,
-} from "@graffiti/lib/types/document-auth";
-import { ZDocumentAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+} from "@graffiti/shared/types/document-auth.ts";
+import { ZDocumentAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 import {
   createDocumentAuthOptions,
   createRecipientAuthOptions,
-} from "@graffiti/lib/utils/document-auth";
+} from "@graffiti/shared/utils/document-auth.ts";
 import { and, eq, like, asc } from "drizzle-orm";
 
 import {

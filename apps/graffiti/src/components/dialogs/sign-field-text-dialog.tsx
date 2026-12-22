@@ -1,4 +1,4 @@
-import type { TTextFieldMeta } from "@graffiti/lib/types/field-meta";
+import type { TTextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import {

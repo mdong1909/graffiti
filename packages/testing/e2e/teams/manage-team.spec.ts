@@ -1,10 +1,10 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, teams } from "@graffiti/db/schema";
-import { seedBlankDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { db } from "@db/client";
+import { envelopes, teams } from "@db/schema/index";
+import { seedBlankDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedTeamForOwner, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

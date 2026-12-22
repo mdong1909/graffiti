@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db/node";
-import { teamProfiles } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { teamProfiles } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

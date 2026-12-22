@@ -1,5 +1,9 @@
-import type { TRecipientColor } from "./recipient-colors";
-import { getRecipientCanvasColors, resolveRecipientColor } from "./recipient-colors";
+import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
+import {
+  getRecipientCanvasColors,
+  resolveRecipientColor,
+} from "@graffiti/shared/recipient-colors.ts";
+
 import { cn } from "./utils";
 
 import classes from "./recipient-colors.module.css";

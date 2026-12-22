@@ -1,4 +1,4 @@
-import { getSigningTimestampAuthority } from "@graffiti/lib/constants/app";
+import { getSigningTimestampAuthority } from "@graffiti/shared/constants/app.ts";
 import { HttpTimestampAuthority } from "@libpdf/core";
 import { once } from "remeda";
 

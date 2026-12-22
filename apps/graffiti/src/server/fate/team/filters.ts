@@ -1,4 +1,4 @@
-import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { z } from "zod";
 
 const ZPageSchema = z.number().int().min(1).optional();

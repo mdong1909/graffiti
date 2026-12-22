@@ -1,8 +1,7 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@graffiti/ui/primitives/dropdown-menu";
+import { useSession } from "@graffiti/ui/providers/session";
 import { ActionIcon } from "@mantine/core";
 import {
   CircleNotchIcon,

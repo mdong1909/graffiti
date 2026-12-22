@@ -1,5 +1,5 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { isSignatureFieldType } from "@graffiti/db/guards/is-signature-field";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { isSignatureFieldType } from "@graffiti/shared/records/is-signature-field.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";

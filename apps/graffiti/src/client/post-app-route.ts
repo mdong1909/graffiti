@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 /**
  * Posts to one of the app's own routes (`routes/api/*`): a `FormData` as multipart, anything else as JSON. A

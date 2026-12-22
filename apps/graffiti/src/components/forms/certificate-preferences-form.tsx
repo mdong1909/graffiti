@@ -1,4 +1,4 @@
-import type { TeamGlobalSettings } from "@graffiti/db/types";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { FormRow } from "@graffiti/ui/primitives/form-row";
 import { Form, FormControl, FormField, FormItem } from "@graffiti/ui/primitives/form/form";
 import { Section } from "@graffiti/ui/primitives/section";

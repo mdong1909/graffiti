@@ -1,13 +1,12 @@
-import { validateCheckboxLength } from "@graffiti/lib/advanced-fields-validation/validate-checkbox";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/lib/types/field-meta";
-import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/lib/types/field-meta";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import { validateCheckboxLength } from "@graffiti/shared/advanced-fields-validation/validate-checkbox.ts";
 import {
   checkboxValidationLength,
   checkboxValidationRules,
   checkboxValidationSigns,
-} from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+} from "@graffiti/shared/constants/advanced-field-settings.ts";
+import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
+import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import {
   Form,
   FormControl,
@@ -25,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@graffiti/ui/primitives/select";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { Box, Group } from "@mantine/core";
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";

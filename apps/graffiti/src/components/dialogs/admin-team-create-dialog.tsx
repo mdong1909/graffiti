@@ -1,7 +1,7 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { ZNameSchema } from "@graffiti/lib/types/name";
-import { ZTeamUrlSchema } from "@graffiti/lib/types/team-url";
-import { logger } from "@graffiti/lib/utils/logger";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZTeamUrlSchema } from "@graffiti/shared/types/team-url.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";

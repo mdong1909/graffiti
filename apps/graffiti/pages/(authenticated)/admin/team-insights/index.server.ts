@@ -1,9 +1,10 @@
-import { getTeamInsights } from "@graffiti/lib/server-only/admin/get-signing-volume";
-import type { DateRange } from "@graffiti/lib/types/search-params";
-import { DATE_RANGES } from "@graffiti/lib/types/search-params";
-import { isOneOf } from "@graffiti/lib/utils/one-of";
+import type { DateRange } from "@graffiti/shared/types/search-params.ts";
+import { DATE_RANGES } from "@graffiti/shared/types/search-params.ts";
+import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
+
+import { getTeamInsights } from "~/server/admin/get-signing-volume";
 
 import type { TeamOverview } from "../../../../src/components/tables/admin-team-overview-table";
 import { requireAdmin } from "../../../../src/server/require-admin";

@@ -1,5 +1,5 @@
-import { WebhookCallStatus } from "@graffiti/db/enums";
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/lib/types/webhook-event";
+import { WebhookCallStatus } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/shared/types/webhook-event.ts";
 import { z } from "zod";
 
 const ZWebhookCallsFiltersSchema = z.object({

@@ -1,9 +1,9 @@
-import type { TeamMemberRole } from "@graffiti/db/enums";
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {

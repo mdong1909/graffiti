@@ -1,6 +1,6 @@
-import { DocumentStatus, ReadStatus } from "@graffiti/db/enums";
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, ReadStatus } from "@graffiti/shared/records/enums.ts";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { z } from "zod";
 
 /**

@@ -1,11 +1,11 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import type {
   TAdminSearchResponse,
   TAdminSearchResultType,
-} from "@graffiti/lib/types/admin/admin-search";
-import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from "@graffiti/lib/types/admin/admin-search";
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+} from "@graffiti/shared/types/admin/admin-search.ts";
+import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from "@graffiti/shared/types/admin/admin-search.ts";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { useSession } from "@graffiti/ui/providers/session";
 import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";

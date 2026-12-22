@@ -1,4 +1,4 @@
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler } from "void";
 
 import { toHref } from "~/client/href";

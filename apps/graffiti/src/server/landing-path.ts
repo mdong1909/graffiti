@@ -1,4 +1,4 @@
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 
 /**
  * Where `/` sends a signed-in user: the team they last visited if they still belong to it, else

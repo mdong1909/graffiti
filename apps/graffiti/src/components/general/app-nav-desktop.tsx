@@ -1,7 +1,7 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
+import { useSession } from "@graffiti/ui/providers/session";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";

@@ -1,6 +1,6 @@
-import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { downloadFile } from "@graffiti/lib/client-only/download-file";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { downloadFile } from "@graffiti/client/download-file.ts";
+import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import {
   Accordion,
   AccordionContent,

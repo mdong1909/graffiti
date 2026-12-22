@@ -1,8 +1,9 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { getRecipientOrSenderByShareLinkSlug } from "@graffiti/lib/server-only/document/get-recipient-or-sender-by-share-link-slug";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { defineHandler } from "void";
 import { html } from "void/html";
 import { renderOgImage } from "void/image";
+
+import { getRecipientOrSenderByShareLinkSlug } from "~/server/document/get-recipient-or-sender-by-share-link-slug";
 
 import { loadAssetBytes, loadAssetDataUrl } from "../../../src/server/assets";
 import { getShareImageSignature } from "../../../src/server/share-image";

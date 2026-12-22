@@ -1,4 +1,4 @@
-import type { SessionUser } from "@graffiti/lib/types/session-user";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { createResolver, resolveSourceById } from "@nkzw/fate/server";
 import type {
   FateRecord,

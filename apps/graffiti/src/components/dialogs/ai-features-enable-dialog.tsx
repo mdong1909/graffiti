@@ -1,5 +1,5 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { logger } from "@graffiti/lib/utils/logger";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,

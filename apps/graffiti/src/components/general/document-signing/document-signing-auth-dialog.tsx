@@ -1,9 +1,9 @@
-import type { FieldType } from "@graffiti/db/enums";
-import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type { FieldType } from "@graffiti/shared/records/enums.ts";
+import { DocumentAuth } from "@graffiti/shared/types/document-auth.ts";
 import type {
   TRecipientActionAuth,
   TRecipientActionAuthTypes,
-} from "@graffiti/lib/types/document-auth";
+} from "@graffiti/shared/types/document-auth.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,

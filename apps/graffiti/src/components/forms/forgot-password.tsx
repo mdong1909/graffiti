@@ -1,5 +1,5 @@
-import { getConfig } from "@graffiti/lib/utils/config";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { getConfig } from "@graffiti/shared/utils/config.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { zodResolver } from "@hookform/resolvers/zod";

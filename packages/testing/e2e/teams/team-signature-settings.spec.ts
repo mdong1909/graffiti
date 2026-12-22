@@ -1,5 +1,5 @@
-import { seedTeamDocumentWithMeta } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedTeamDocumentWithMeta } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 
 import { apiSignin } from "../fixtures/authentication";
 import { expect, test } from "../fixtures/test";

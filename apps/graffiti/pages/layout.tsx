@@ -1,7 +1,7 @@
 import "../src/app.css";
-import { SessionProvider } from "@graffiti/lib/client-only/providers/session";
 import { TooltipProvider } from "@graffiti/ui/primitives/tooltip";
 import { UiProvider } from "@graffiti/ui/primitives/ui-provider";
+import { SessionProvider } from "@graffiti/ui/providers/session";
 import { useNonce, useRouter, useShared } from "@void/react";
 import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useEffect } from "react";

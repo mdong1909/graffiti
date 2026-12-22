@@ -1,17 +1,17 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { jobs } from "@graffiti/lib/jobs/client";
-import { adminDeleteRecipient } from "@graffiti/lib/server-only/admin/admin-delete-recipient";
-import { adminSuperDeleteDocument } from "@graffiti/lib/server-only/admin/admin-super-delete-document";
-import { unsafeGetEntireEnvelope } from "@graffiti/lib/server-only/admin/get-entire-document";
-import { updateRecipient } from "@graffiti/lib/server-only/admin/update-recipient";
-import { sendDeleteEmail } from "@graffiti/lib/server-only/document/send-delete-email";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
   ZAdminDeleteRecipientSchema,
   ZAdminUpdateRecipientSchema,
-} from "@graffiti/lib/types/admin/recipient";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+} from "@graffiti/shared/types/admin/recipient.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { z } from "zod";
 
+import { adminDeleteRecipient } from "../../../admin/admin-delete-recipient";
+import { adminSuperDeleteDocument } from "../../../admin/admin-super-delete-document";
+import { unsafeGetEntireEnvelope } from "../../../admin/get-entire-document";
+import { updateRecipient } from "../../../admin/update-recipient";
+import { sendDeleteEmail } from "../../../document/send-delete-email";
+import { jobs } from "../../../jobs/client";
 import { readRecord } from "../../define";
 import { adminMutation } from "../guard";
 import { adminResultDataView } from "../result";

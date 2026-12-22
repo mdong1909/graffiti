@@ -1,4 +1,4 @@
-import { CONTENT_TEXT_MAX_LENGTH } from "@graffiti/lib/constants/envelope-content";
+import { CONTENT_TEXT_MAX_LENGTH } from "@graffiti/shared/constants/envelope-content.ts";
 import {
   FormControl,
   FormField,

@@ -1,8 +1,8 @@
-import { FieldType, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { recipients } from "@graffiti/db/schema";
-import { seedTestEmail } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { recipients } from "@db/schema/index";
+import { seedTestEmail } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSeedDraftDocument, apiTeamId } from "../../../fixtures/api-seeds";

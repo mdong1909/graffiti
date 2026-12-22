@@ -1,8 +1,8 @@
-import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields, recipients } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { envelopes, fields, recipients } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import {

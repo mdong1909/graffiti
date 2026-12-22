@@ -1,7 +1,7 @@
-import { formatPath } from "@graffiti/lib/constants/app";
-import { ZCurrentPasswordSchema } from "@graffiti/lib/types/auth/password";
-import { getConfig } from "@graffiti/lib/utils/config";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { formatPath } from "@graffiti/shared/constants/app.ts";
+import { ZCurrentPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
+import { getConfig } from "@graffiti/shared/utils/config.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

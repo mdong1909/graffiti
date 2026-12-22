@@ -1,9 +1,9 @@
-import { completeRecipientSigning } from "@graffiti/lib/server-only/signing/complete-recipient-signing";
 import {
   ZCompleteDocumentWithTokenRequestSchema,
   ZCompleteDocumentWithTokenResponseSchema,
-} from "@graffiti/lib/types/signing/recipient-signing";
+} from "@graffiti/shared/types/signing/recipient-signing.ts";
 
+import { completeRecipientSigning } from "~/server/signing/complete-recipient-signing";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

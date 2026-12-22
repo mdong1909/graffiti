@@ -1,7 +1,7 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { fields } from "@graffiti/db/schema";
-import type { Field } from "@graffiti/db/types";
+import { db } from "@db/client";
+import { fields } from "@db/schema/index";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { inArray } from "drizzle-orm";

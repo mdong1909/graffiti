@@ -1,11 +1,11 @@
-import { FieldType } from "@graffiti/db/enums";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import {
   createDocumentAuthOptions,
   createRecipientAuthOptions,
-} from "@graffiti/lib/utils/document-auth";
+} from "@graffiti/shared/utils/document-auth.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {

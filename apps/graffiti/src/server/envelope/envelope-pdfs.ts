@@ -1,14 +1,12 @@
-import { db } from "@graffiti/db";
-import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import { PDF_SIZE_A4_72PPI } from "@graffiti/lib/constants/pdf";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import {
-  getEnvelopeById,
-  getEnvelopeWhere,
-} from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import { generateAuditLogPdf } from "@graffiti/lib/server-only/pdf/generate-audit-log-pdf";
-import { generateCertificatePdf } from "@graffiti/lib/server-only/pdf/generate-certificate-pdf";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { PDF_SIZE_A4_72PPI } from "@graffiti/shared/constants/pdf.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+
+import { db } from "../../../db/client";
+import { generateAuditLogPdf } from "../pdf/generate-audit-log-pdf";
+import { generateCertificatePdf } from "../pdf/generate-certificate-pdf";
+import { getEnvelopeById, getEnvelopeWhere } from "./get-envelope-by-id";
 
 type EnvelopePdfOptions = {
   userId: number;

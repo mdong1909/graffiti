@@ -1,4 +1,4 @@
-import type { TSiteSettingSchema } from "@graffiti/lib/server-only/site-settings/schema";
+import type { TSiteSettingSchema } from "@graffiti/shared/site-settings/schema.ts";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 

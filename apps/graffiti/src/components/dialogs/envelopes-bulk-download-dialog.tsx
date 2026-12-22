@@ -1,13 +1,10 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import {
-  createZipWriter,
-  sanitizeZipPathSegment,
-} from "@graffiti/lib/client-only/create-zip-writer";
-import type { ZipFileEntry } from "@graffiti/lib/client-only/create-zip-writer";
-import { downloadFile } from "@graffiti/lib/client-only/download-file";
-import { fetchPDF } from "@graffiti/lib/client-only/download-pdf";
-import { logger } from "@graffiti/lib/utils/logger";
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { createZipWriter, sanitizeZipPathSegment } from "@graffiti/client/create-zip-writer.ts";
+import type { ZipFileEntry } from "@graffiti/client/create-zip-writer.ts";
+import { downloadFile } from "@graffiti/client/download-file.ts";
+import { fetchPDF } from "@graffiti/client/download-pdf.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { ControlNoteTone } from "@graffiti/ui/primitives/control-note";

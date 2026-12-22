@@ -1,7 +1,8 @@
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { getDocumentByAccessToken } from "@graffiti/lib/server-only/document/get-document-by-access-token";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
+
+import { getDocumentByAccessToken } from "~/server/document/get-document-by-access-token";
 
 export type Props = InferProps<typeof loader>;
 

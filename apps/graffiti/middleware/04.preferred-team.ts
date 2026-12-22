@@ -1,4 +1,4 @@
-import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/lib/constants/cookies";
+import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/shared/constants/cookies.ts";
 import { defineMiddleware } from "void";
 
 import { readCookie, serializePreferredTeamCookie } from "../src/server/cookies";

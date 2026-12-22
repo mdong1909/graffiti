@@ -1,9 +1,8 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
-import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -12,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@graffiti/ui/primitives/dropdown-menu";
+import { useSession } from "@graffiti/ui/providers/session";
 import {
   CaretUpDownIcon,
   GearIcon,

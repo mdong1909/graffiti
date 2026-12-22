@@ -1,4 +1,4 @@
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

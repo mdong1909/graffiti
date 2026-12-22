@@ -2,7 +2,7 @@ import type {
   SettingsNavGroups,
   SettingsNavItem,
   UnifiedSettingsScope,
-} from "@graffiti/lib/utils/settings-nav";
+} from "@graffiti/shared/utils/settings-nav.ts";
 import { Stack } from "@mantine/core";
 import { useRouter } from "@void/react";
 import { useMemo } from "react";

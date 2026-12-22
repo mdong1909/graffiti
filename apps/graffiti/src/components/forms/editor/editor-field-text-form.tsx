@@ -5,8 +5,8 @@ import {
   FIELD_DEFAULT_LETTER_SPACING,
   FIELD_DEFAULT_LINE_HEIGHT,
   ZTextFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TTextFieldMeta as TextFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TTextFieldMeta as TextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import {
   Form,
   FormControl,

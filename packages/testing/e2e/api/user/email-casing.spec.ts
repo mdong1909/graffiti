@@ -1,9 +1,9 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { teamMemberInvites, teamMembers, users } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { teamMemberInvites, teamMembers, users } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, inArray } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 

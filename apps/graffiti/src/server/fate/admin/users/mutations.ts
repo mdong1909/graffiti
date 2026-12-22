@@ -1,17 +1,20 @@
-import { ADMIN_CREATED_ACCOUNT_REDIRECT } from "@graffiti/lib/constants/auth";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { resetTwoFactor } from "@graffiti/lib/server-only/admin/reset-two-factor";
-import { updateUser } from "@graffiti/lib/server-only/admin/update-user";
-import { ZSiteSettingSchema } from "@graffiti/lib/server-only/site-settings/schema";
-import { upsertSiteSetting } from "@graffiti/lib/server-only/site-settings/upsert-site-setting";
-import { createAdminUser } from "@graffiti/lib/server-only/user/create-admin-user";
-import { deleteUser } from "@graffiti/lib/server-only/user/delete-user";
-import { disableUser } from "@graffiti/lib/server-only/user/disable-user";
-import { enableUser } from "@graffiti/lib/server-only/user/enable-user";
-import { getUserById } from "@graffiti/lib/server-only/user/get-user-by-id";
-import { ZCreateUserRequestSchema, ZUpdateUserRequestSchema } from "@graffiti/lib/types/admin/user";
+import { ADMIN_CREATED_ACCOUNT_REDIRECT } from "@graffiti/shared/constants/auth.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZSiteSettingSchema } from "@graffiti/shared/site-settings/schema.ts";
+import {
+  ZCreateUserRequestSchema,
+  ZUpdateUserRequestSchema,
+} from "@graffiti/shared/types/admin/user.ts";
 import { z } from "zod";
 
+import { resetTwoFactor } from "../../../admin/reset-two-factor";
+import { updateUser } from "../../../admin/update-user";
+import { upsertSiteSetting } from "../../../site-settings/upsert-site-setting";
+import { createAdminUser } from "../../../user/create-admin-user";
+import { deleteUser } from "../../../user/delete-user";
+import { disableUser } from "../../../user/disable-user";
+import { enableUser } from "../../../user/enable-user";
+import { getUserById } from "../../../user/get-user-by-id";
 import { readRecord } from "../../define";
 import { adminMutation } from "../guard";
 import { adminResultDataView } from "../result";

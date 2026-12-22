@@ -3,10 +3,10 @@
   "version": "0.0.0",
   "files": [
     "components/",
-    "hooks/",
+    "index.tsx",
     "lib/",
     "primitives/",
-    "index.tsx"
+    "providers/"
   ],
   "main": "./index.ts",
   "types": "./index.ts",
@@ -16,17 +16,17 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@graffiti/db": "workspace:*",
-    "@graffiti/lib": "workspace:*",
+    "@graffiti/client": "workspace:*",
+    "@graffiti/shared": "workspace:*",
     "@mantine/core": "9.9.0",
     "@mantine/hooks": "9.9.0",
     "@phosphor-icons/react": "2.1.10",
     "@tanstack/react-table": "^8.21.3",
     "aria-hidden": "^1.2.6",
     "clsx": "^1.2.1",
-    "colord": "^2.9.3",
     "framer-motion": "^12.43.0",
     "input-otp": "^1.4.2",
+    "konva": "^10.0.9",
     "luxon": "^3.7.2",
     "perfect-freehand": "^1.2.2",
     "react": "^19.2.7",
@@ -34,6 +34,7 @@
     "react-dom": "^19.2.7",
     "react-dropzone": "^14.3.8",
     "react-hook-form": "^7.66.1",
+    "remeda": "^2.32.0",
     "remix-themes": "^2.0.4",
     "ts-pattern": "^5.9.0"
   },

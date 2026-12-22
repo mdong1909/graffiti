@@ -1,4 +1,4 @@
-import type { TUpdateTeamSettingsRequest } from "@graffiti/lib/types/team/update-team-settings.types";
+import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { useMemo } from "react";
 import { useFateClient, useView } from "react-fate";
 import type { FatePageMode } from "void-fate/react";

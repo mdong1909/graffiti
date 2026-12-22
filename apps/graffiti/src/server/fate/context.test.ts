@@ -1,4 +1,4 @@
-import type { SessionState } from "@graffiti/lib/types/session-user";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 import { describe, expect, it } from "vite-plus/test";
 

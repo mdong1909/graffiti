@@ -1,16 +1,16 @@
-import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
-import type { Recipient } from "@graffiti/db/types";
-import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { TEnvelope } from "@graffiti/lib/types/envelope";
-import { renderStaticContents } from "@graffiti/lib/universal/content-renderer/render-static-contents";
-import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
-import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
-import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
-import { logger } from "@graffiti/lib/utils/logger";
+import { renderStaticContents } from "@graffiti/shared/content-renderer/render-static-contents.ts";
+import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Recipient } from "@graffiti/shared/records/rows.ts";
+import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
+import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
 import { cn } from "@graffiti/ui/lib/utils";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
+import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
 import type Konva from "konva";
 import { useEffect, useMemo } from "react";
 

@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+import { getSecondaryEncryptionKey } from "./constants.ts";
+import { symmetricEncrypt } from "./symmetric.ts";
+
+export const ZEncryptedDataSchema = z.object({
+  data: z.string(),
+  expiresAt: z.number().optional(),
+});
+
+export type EncryptDataOptions = {
+  data: string;
+
+  /**
+   * When the data should no longer be allowed to be decrypted.
+   *
+   * Leave this empty to never expire the data.
+   */
+  expiresAt?: number;
+};
+
+/**
+ * Encrypt the passed in data. This uses the secondary encrypt key for miscellaneous data.
+ *
+ * @returns The encrypted data.
+ */
+export const encryptSecondaryData = ({ data, expiresAt }: EncryptDataOptions) => {
+  const key = getSecondaryEncryptionKey();
+
+  if (!key) {
+    throw new Error("Missing encryption key");
+  }
+
+  const dataToEncrypt: z.infer<typeof ZEncryptedDataSchema> = {
+    data,
+    expiresAt,
+  };
+
+  return symmetricEncrypt({
+    key,
+    data: JSON.stringify(dataToEncrypt),
+  });
+};

@@ -1,5 +1,5 @@
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
-import { KONVA_SELECTION_FILL_COLOR } from "@graffiti/lib/universal/konva/constants";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
+import { KONVA_SELECTION_FILL_COLOR } from "@graffiti/shared/konva/constants.ts";
 import Konva from "konva";
 import { useCallback } from "react";
 import { clamp } from "remeda";

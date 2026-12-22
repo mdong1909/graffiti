@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZCreateTeamEmailVerificationMutationSchema } from "@graffiti/lib/types/team/schema";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZCreateTeamEmailVerificationMutationSchema } from "@graffiti/shared/types/team/schema.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";

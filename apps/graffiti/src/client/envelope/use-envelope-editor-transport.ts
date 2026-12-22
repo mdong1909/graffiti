@@ -1,10 +1,10 @@
-import type { EnvelopeEditorTransport } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import {
   parseContentsSave,
   parseFieldsSave,
   parseRecipientsSave,
   toEditorEnvelope,
-} from "@graffiti/lib/utils/editor-envelope-record";
+} from "@graffiti/shared/utils/editor-envelope-record.ts";
+import type { EnvelopeEditorTransport } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useMemo } from "react";
 import { useFateClient } from "react-fate";
 

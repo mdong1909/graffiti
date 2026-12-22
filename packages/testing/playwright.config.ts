@@ -32,7 +32,7 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-// The test helpers write through `@graffiti/db/node`, `void db seed` and the dev server read this one URL.
+// The test helpers write through `@db/client`, `void db seed` and the dev server read this one URL.
 process.env.DATABASE_URL ??= E2E_DEFAULT_DATABASE_URL;
 
 // Each worker seeds through its own pool beside the server's. A pool defaults to ten connections, so ten

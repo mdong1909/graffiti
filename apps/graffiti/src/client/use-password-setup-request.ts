@@ -1,5 +1,5 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { AppError } from "@graffiti/lib/errors/app-error";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { useSession } from "@graffiti/ui/providers/session";
 import { useState } from "react";
 import { auth } from "void/client";
 

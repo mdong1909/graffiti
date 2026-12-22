@@ -1,10 +1,10 @@
-import { db } from "@graffiti/db/node";
-import { envelopeContents } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { envelopeContents } from "@db/schema/index";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import {
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from "@graffiti/lib/types/envelope-content-meta";
-import { generateDatabaseId } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import { createCanvas } from "@napi-rs/canvas";
 import type { APIRequestContext } from "@playwright/test";
 

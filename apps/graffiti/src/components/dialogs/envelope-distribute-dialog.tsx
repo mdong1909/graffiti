@@ -1,13 +1,16 @@
-import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
-import { getContentsMissingImages } from "@graffiti/lib/utils/envelope-content";
-import { hasOverlappingFields } from "@graffiti/lib/utils/fields-overlap";
-import { logger } from "@graffiti/lib/utils/logger";
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
-import { getRecipientsWithMissingFields } from "@graffiti/lib/utils/recipients";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import {
+  DocumentDistributionMethod,
+  DocumentStatus,
+  EnvelopeType,
+} from "@graffiti/shared/records/enums.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
+import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
+import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
+import { getRecipientsWithMissingFields } from "@graffiti/shared/utils/recipients.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -36,6 +39,7 @@ import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
 import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { Stack, Text } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";

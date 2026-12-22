@@ -10,18 +10,20 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 ## Where things go
 
-| What                                    | Where                                                                                                                                      |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                     |
-| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                          |
-| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                          |
-| Business logic                          | `packages/lib`, not here                                                                                                                   |
-| Server-only app code                    | `src/server/`                                                                                                                              |
-| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                             |
-| Code and types used on both sides       | `src/shared/`                                                                                                                              |
-| A background job                        | A definition and handler in `packages/lib/jobs/definitions/`, registered in `packages/lib/jobs/client.ts`; start it with `jobs.triggerJob` |
-| A schedule                              | `crons/<job>.ts`                                                                                                                           |
-| An environment key                      | `env.ts`, one comment per key                                                                                                              |
+| What                                    | Where                                                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                 |
+| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                      |
+| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                      |
+| Code that queries the database          | `src/server/<area>/`, importing by relative path                                                                                       |
+| Logic that needs no table               | `packages/shared`, `packages/server` or `packages/client`, the lowest it can run in                                                    |
+| A table                                 | `db/schema/`, then `void db generate`; if packages read its rows, also `packages/shared/src/records/rows.ts`                           |
+| Server-only app code                    | `src/server/`                                                                                                                          |
+| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                         |
+| Code and types used on both sides       | `src/shared/`                                                                                                                          |
+| A background job                        | A definition and handler in `src/server/jobs/definitions/`, registered in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
+| A schedule                              | `crons/<job>.ts`                                                                                                                       |
+| An environment key                      | `env.ts`, one comment per key                                                                                                          |
 
 ## Pages and loaders
 
@@ -36,7 +38,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 Pages read and write data through [fate](https://fate.technology) at `/fate` (`routes/fate.ts`). The `fate` skill (`.agents/skills/fate/SKILL.md`) is the recipe; the rules:
 
 - **Data goes through fate, not routes.** A route under `routes/api` is only for what fate cannot carry: file and image responses, uploads, OAuth and webhook callbacks, cron triggers, and the public API. A page never fetches its own JSON route.
-- **Resolvers and mutations call `packages/lib` and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called before it, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
+- **Resolvers and mutations call `src/server/<area>` and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called before it, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
 - **An area is a folder** with `types.ts` (data views, `Entity` types, `fateType(...)`s, default-exporting its types) and, when it writes, `mutations.ts` (an `<area>Mutations` object of `viewerMutation(...)`s). List both in `areas.ts`; `areas.test.ts` fails until you do, because fate's generator cannot follow `import.meta.glob`.
 - **A page loader prefetches** with `loadFatePage(c, (fate) => fate.request(...))` (`src/server/fate/page-reads.ts`) after its session and team checks, and the page renders `<AppFatePage>` (`src/client/fate/app-fate-page.tsx`) with `usePageRequest` inside. A client navigation skips the server read and fetches in the browser.
 - **A mutation's errors** arrive as `AppError`s: wrap the call in `unwrapMutation(...)` (`src/client/fate/unwrap-mutation.ts`) and read the code with `AppError.parseError(error)`.
@@ -46,7 +48,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 - **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
 - A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
-- Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `packages/lib/server-only/rate-limit/rate-limits.ts`.
+- Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `src/server/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
 
 ## Middleware
@@ -68,8 +70,8 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 - `auth.ts` configures Better Auth through `defineAuth`: providers, plugins, rate limits and hooks. Users have integer ids (`generateId: 'serial'`).
 - The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-in providers and Turnstile secret read from env), `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs) and `team-sso.ts` (team SSO portals). Add new auth behaviour there and keep `auth.ts` to wiring.
-- Inside `auth.ts`, load anything that touches the database or `@graffiti/lib` with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
-- `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Packages query them through the mirrors in `packages/db/src/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
+- Inside `auth.ts`, load anything that touches the database with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
+- `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Our code queries them through the mirrors in `db/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth-client.ts` (Void's client plus the two-factor, passkey and SSO plugins).
 
 ## Jobs and crons

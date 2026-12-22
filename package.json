@@ -18,7 +18,7 @@
     "lint:fix": "vp check --fix",
     "format": "vp fmt",
     "db:seed": "pnpm --filter graffiti exec void db seed",
-    "db:studio": "pnpm --filter @graffiti/db run db:studio",
+    "db:studio": "pnpm --filter graffiti exec void db studio",
     "prepare": "vp config --no-agent",
     "knip": "knip --no-progress"
   },

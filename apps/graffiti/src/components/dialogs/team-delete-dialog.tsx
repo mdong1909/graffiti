@@ -1,4 +1,3 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
@@ -26,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@graffiti/ui/primitives/select";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@void/react";
 import { useEffect, useState } from "react";

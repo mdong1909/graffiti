@@ -1,5 +1,4 @@
-import { db } from "@graffiti/db";
-import { FieldType } from "@graffiti/db/enums";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentSource,
   DocumentStatus,
@@ -10,27 +9,28 @@ import type {
   SendStatus,
   SigningStatus,
   TemplateType,
-} from "@graffiti/db/enums";
-import { fields as fieldsTable } from "@graffiti/db/schema";
+} from "@graffiti/shared/records/enums.ts";
 import type {
   EnvelopeItem as EnvelopeItemRow,
   Recipient as RecipientRow,
-} from "@graffiti/db/types";
-import { findDocumentAuditLogs } from "@graffiti/lib/server-only/document/find-document-audit-logs";
-import { findDocuments } from "@graffiti/lib/server-only/document/find-documents";
-import { findInbox } from "@graffiti/lib/server-only/document/find-inbox";
-import { getInboxCount } from "@graffiti/lib/server-only/document/get-inbox-count";
-import { getStats } from "@graffiti/lib/server-only/document/get-stats";
-import { findAttachmentsByEnvelopeId } from "@graffiti/lib/server-only/envelope-attachment/find-attachments-by-envelope-id";
-import { getEditorEnvelopeById } from "@graffiti/lib/server-only/envelope/get-editor-envelope-by-id";
-import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
+} from "@graffiti/shared/records/rows.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { and, eq } from "drizzle-orm";
 
+import { db } from "../../../../db/client";
+import { fields as fieldsTable } from "../../../../db/schema/index";
+import { findDocumentAuditLogs } from "../../document/find-document-audit-logs";
+import { findDocuments } from "../../document/find-documents";
+import { findInbox } from "../../document/find-inbox";
+import { getInboxCount } from "../../document/get-inbox-count";
+import { getStats } from "../../document/get-stats";
+import { findAttachmentsByEnvelopeId } from "../../envelope-attachment/find-attachments-by-envelope-id";
+import { getEditorEnvelopeById } from "../../envelope/get-editor-envelope-by-id";
+import { getEnvelopeWhere } from "../../envelope/get-envelope-by-id";
+import { getTeamByUrl } from "../../team/get-team";
 import { requireViewer } from "../context";
 import type { FateContext } from "../context";
 import { fateType } from "../define";

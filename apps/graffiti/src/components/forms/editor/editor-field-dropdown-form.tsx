@@ -1,5 +1,5 @@
-import { DEFAULT_FIELD_FONT_SIZE } from "@graffiti/lib/types/field-meta";
-import type { TDropdownFieldMeta as DropdownFieldMeta } from "@graffiti/lib/types/field-meta";
+import { DEFAULT_FIELD_FONT_SIZE } from "@graffiti/shared/types/field-meta.ts";
+import type { TDropdownFieldMeta as DropdownFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import {
   Form,
   FormControl,

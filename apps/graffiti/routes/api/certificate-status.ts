@@ -1,4 +1,4 @@
-import { getCertificateStatus } from "@graffiti/lib/server-only/cert/cert-status";
+import { getCertificateStatus } from "@graffiti/server/cert/cert-status.ts";
 import { defineHandler } from "void";
 
 export const GET = defineHandler(async (c) => {

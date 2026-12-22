@@ -1,4 +1,4 @@
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedUser } from "@db/seed/users";
 import type { APIRequestContext } from "@playwright/test";
 
 import { newAnonymousApi } from "../../../fixtures/api-contexts";

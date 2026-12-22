@@ -1,34 +1,34 @@
-import { FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import type { Field, Recipient, Signature } from "@graffiti/db/types";
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
-import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
-import type { TEnvelope } from "@graffiti/lib/types/envelope";
-import { ZFullFieldSchema } from "@graffiti/lib/types/field";
-import { ZFieldMetaSchema } from "@graffiti/lib/types/field-meta";
-import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
-import { renderStaticContents } from "@graffiti/lib/universal/content-renderer/render-static-contents";
-import { createFieldCanvasStyleCache } from "@graffiti/lib/universal/field-renderer/field-canvas-style";
-import type { FieldCanvasStyleCache } from "@graffiti/lib/universal/field-renderer/field-canvas-style";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
+import { renderStaticContents } from "@graffiti/shared/content-renderer/render-static-contents.ts";
+import { createFieldCanvasStyleCache } from "@graffiti/shared/field-renderer/field-canvas-style.ts";
+import type { FieldCanvasStyleCache } from "@graffiti/shared/field-renderer/field-canvas-style.ts";
 import {
   FIELD_SPINNER_NAME,
   syncFieldGroupHighlight,
   syncFieldSpinner,
-} from "@graffiti/lib/universal/field-renderer/field-generic-items";
-import type { FieldGroupHighlightLevel } from "@graffiti/lib/universal/field-renderer/field-generic-items";
-import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
-import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
-import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
-import { logger } from "@graffiti/lib/utils/logger";
-import { extractFullInitials } from "@graffiti/lib/utils/recipient-formatter";
-import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+} from "@graffiti/shared/field-renderer/field-generic-items.ts";
+import type { FieldGroupHighlightLevel } from "@graffiti/shared/field-renderer/field-generic-items.ts";
+import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
+import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
+import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
+import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
+import { ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
+import { ZFullFieldSchema } from "@graffiti/shared/types/field.ts";
+import type { TSignEnvelopeFieldValue } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
+import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
 import { EnvelopeFieldGroupBar } from "@graffiti/ui/components/field/envelope-field-group-bar";
 import { EnvelopeFieldToolTip } from "@graffiti/ui/components/field/envelope-field-tooltip";
-import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
 import { cn } from "@graffiti/ui/lib/utils";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
+import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
 import { AnimatePresence } from "framer-motion";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";

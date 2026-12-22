@@ -1,5 +1,4 @@
-import { downloadFile } from "@graffiti/lib/client-only/download-file";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { downloadFile } from "@graffiti/client/download-file.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -22,6 +21,7 @@ import {
 } from "@graffiti/ui/primitives/form/form";
 import { PasswordInput } from "@graffiti/ui/primitives/password-input";
 import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Fieldset, Text } from "@mantine/core";
 import { useState } from "react";

@@ -1,9 +1,9 @@
-import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/db/enums";
-import { getRecipientType } from "@graffiti/lib/client-only/recipient-type";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import type { TEnvelope } from "@graffiti/lib/types/envelope";
-import type { TRecipientLite } from "@graffiti/lib/types/recipient";
-import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+import { getRecipientType } from "@graffiti/client/recipient-type.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
+import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
+import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";

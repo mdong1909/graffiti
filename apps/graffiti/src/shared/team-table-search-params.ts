@@ -1,4 +1,4 @@
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 
 type SearchParamsSource = URLSearchParams | Record<string, string | undefined>;
 

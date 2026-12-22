@@ -1,10 +1,17 @@
 /**
  * Knip finds unused files, exports and dependencies across the app and its packages. Void loads the
  * app's pages, routes, middleware, crons, workflows, auth, env and schema by path, so those are
- * entries. Packages are imported by deep path (`@graffiti/lib/server-only/...`), which knip follows.
+ * entries. Packages are imported by deep path (`@graffiti/shared/utils/...`), which knip follows.
  **/
 
 import type { KnipConfig } from "knip";
+
+// The exports map serves every file (`"./*": "./src/*"`), which makes each one an entry, and knip leaves
+// an entry's exports alone unless told to check them.
+const SOURCE_PACKAGE = {
+  includeEntryExports: true,
+  project: ["**/*.{ts,css}"],
+};
 
 const config: KnipConfig = {
   workspaces: {
@@ -18,6 +25,8 @@ const config: KnipConfig = {
         "workflows/*.ts",
         "{auth,env,void.config}.ts",
         "db/{schema,seed}.ts",
+        // Seeds the E2E helpers import, and ones run by hand.
+        "db/seed/*.ts",
         "db/*.check.ts",
         "src/**/*.test.{ts,tsx}",
         // `vitest: false` below turns the vitest plugin off, so nothing else reaches this file.
@@ -36,17 +45,13 @@ const config: KnipConfig = {
       project: ["**/*.{ts,mjs,css}"],
     },
     "packages/email": {
-      ignoreDependencies: ["@graffiti/lib"],
       entry: ["**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
     },
-    "packages/lib": {
-      ignoreDependencies: ["@graffiti/ui"],
-      entry: ["**/*.test.{ts,tsx}"],
-      project: ["**/*.{ts,tsx,css}"],
-    },
+    "packages/shared": SOURCE_PACKAGE,
+    "packages/server": SOURCE_PACKAGE,
+    "packages/client": SOURCE_PACKAGE,
     "packages/signing": {
-      ignoreDependencies: ["@graffiti/lib"],
       entry: ["**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
     },

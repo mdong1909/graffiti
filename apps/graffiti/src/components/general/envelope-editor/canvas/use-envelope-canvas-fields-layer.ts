@@ -1,22 +1,22 @@
-import type { FieldType } from "@graffiti/db/enums";
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import type { TLocalField } from "@graffiti/lib/client-only/hooks/use-editor-fields";
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { EnvelopePageItemsVisibility } from "@graffiti/lib/types/envelope-page-items-visibility";
-import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
-import { syncFieldGroupHighlight } from "@graffiti/lib/universal/field-renderer/field-generic-items";
-import type { FieldGroupHighlightLevel } from "@graffiti/lib/universal/field-renderer/field-generic-items";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
+import { syncFieldGroupHighlight } from "@graffiti/shared/field-renderer/field-generic-items.ts";
+import type { FieldGroupHighlightLevel } from "@graffiti/shared/field-renderer/field-generic-items.ts";
 import {
   MIN_FIELD_HEIGHT_PX,
   MIN_FIELD_WIDTH_PX,
-} from "@graffiti/lib/universal/field-renderer/field-renderer";
-import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
-import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
-import { getOverlappingFieldPairs } from "@graffiti/lib/utils/fields-overlap";
-import { logger } from "@graffiti/lib/utils/logger";
-import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+} from "@graffiti/shared/field-renderer/field-renderer.ts";
+import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
+import type { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { EnvelopePageItemsVisibility } from "@graffiti/shared/types/envelope-page-items-visibility.ts";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
+import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useState } from "react";

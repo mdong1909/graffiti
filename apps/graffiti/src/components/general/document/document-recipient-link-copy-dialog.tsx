@@ -1,9 +1,9 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
-import type { TRecipientLite } from "@graffiti/lib/types/recipient";
-import { formatSigningLink } from "@graffiti/lib/utils/recipients";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
+import { formatSigningLink } from "@graffiti/shared/utils/recipients.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";

@@ -1,9 +1,9 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { getEnvelopeItemPermissions, removePdfExtension } from "@graffiti/lib/utils/envelope";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { getEnvelopeItemPermissions, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Separator } from "@graffiti/ui/primitives/separator";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   ArrowsClockwiseIcon,
   GearIcon,

@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZGetTeamsSessionResponseSchema } from "@graffiti/lib/types/team/team-session";
-import type { TGetTeamsSessionResponse } from "@graffiti/lib/types/team/team-session";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZGetTeamsSessionResponseSchema } from "@graffiti/shared/types/team/team-session.ts";
+import type { TGetTeamsSessionResponse } from "@graffiti/shared/types/team/team-session.ts";
 import type { useFateClient } from "react-fate";
 
 import { ViewerTeamsSessionView, viewerTeamsSessionRequest } from "./viewer/views";

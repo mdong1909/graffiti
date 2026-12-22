@@ -1,5 +1,5 @@
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import { ADMIN_ROLE, isAdmin } from "@graffiti/lib/utils/is-admin";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import { ADMIN_ROLE, isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";

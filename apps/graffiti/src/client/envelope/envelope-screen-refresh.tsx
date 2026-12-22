@@ -1,4 +1,4 @@
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
 

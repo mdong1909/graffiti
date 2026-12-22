@@ -1,17 +1,17 @@
-import { createTeamEmailVerification } from "@graffiti/lib/server-only/team/create-team-email-verification";
-import { deleteTeamEmail } from "@graffiti/lib/server-only/team/delete-team-email";
-import { deleteTeamEmailVerification } from "@graffiti/lib/server-only/team/delete-team-email-verification";
-import { resendTeamEmailVerification } from "@graffiti/lib/server-only/team/resend-team-email-verification";
-import { updateTeamEmail } from "@graffiti/lib/server-only/team/update-team-email";
 import {
   ZCreateTeamEmailVerificationMutationSchema,
   ZDeleteTeamEmailMutationSchema,
   ZDeleteTeamEmailVerificationMutationSchema,
   ZResendTeamEmailVerificationMutationSchema,
   ZUpdateTeamEmailMutationSchema,
-} from "@graffiti/lib/types/team/schema";
+} from "@graffiti/shared/types/team/schema.ts";
 import { dataView } from "@nkzw/fate/server";
 
+import { createTeamEmailVerification } from "../../team/create-team-email-verification";
+import { deleteTeamEmail } from "../../team/delete-team-email";
+import { deleteTeamEmailVerification } from "../../team/delete-team-email-verification";
+import { resendTeamEmailVerification } from "../../team/resend-team-email-verification";
+import { updateTeamEmail } from "../../team/update-team-email";
 import { readRecord, viewerMutation } from "../define";
 import { readTeamId } from "../team/mutations";
 

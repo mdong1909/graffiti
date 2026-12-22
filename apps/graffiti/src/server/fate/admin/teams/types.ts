@@ -1,10 +1,14 @@
-import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from "@graffiti/db/enums";
-import { findAdminTeams } from "@graffiti/lib/server-only/admin/find-admin-teams";
-import { findTeamStats } from "@graffiti/lib/server-only/admin/find-team-stats";
-import { getAdminTeam } from "@graffiti/lib/server-only/admin/get-admin-team";
+import type {
+  TeamMemberInviteStatus,
+  TeamMemberRole,
+  TeamType,
+} from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { findAdminTeams } from "../../../admin/find-admin-teams";
+import { findTeamStats } from "../../../admin/find-team-stats";
+import { getAdminTeam } from "../../../admin/get-admin-team";
 import { nullWhenNotFound } from "../../errors";
 import { adminType } from "../guard";
 import { adminTeamsPageId, teamStatsPageId } from "./page-ids";

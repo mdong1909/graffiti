@@ -1,13 +1,13 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { signTokenRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import type { Context } from "hono";
 import { defineHandler } from "void";
 import type { z } from "zod";
 
 import { appErrorResponse } from "../app-error-response";
 import { rateLimitMiddleware } from "../rate-limit";
+import { signTokenRateLimit } from "../rate-limit/rate-limits";
 import { getRequestInfo } from "../request-state";
 import { getOptionalSessionState } from "../require-session";
 

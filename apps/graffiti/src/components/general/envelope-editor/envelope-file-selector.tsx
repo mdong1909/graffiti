@@ -1,6 +1,6 @@
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ScrollArea } from "@graffiti/ui/primitives/scroll-area";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 
 import classes from "./envelope-file-selector.module.css";
 

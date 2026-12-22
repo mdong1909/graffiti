@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
 import { asc, eq } from "drizzle-orm";
 
 import {
@@ -25,7 +25,7 @@ import type { Page } from "../fixtures/test";
  *      instead of the recipient they just typed, and the typed name/email is
  *      silently lost.
  *
- * Theory (see packages/lib/client-only/hooks/use-envelope-autosave.ts):
+ * Theory (see packages/client/src/hooks/use-envelope-autosave.ts):
  *   When the author navigates, `flushAutosave()` is awaited before the Add
  *   Fields page renders. If an *earlier* (empty) recipient save is still
  *   in-flight at that moment, `flush()` awaits that in-flight save and returns

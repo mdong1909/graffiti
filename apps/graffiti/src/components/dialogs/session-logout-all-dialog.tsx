@@ -1,4 +1,4 @@
-import { logger } from "@graffiti/lib/utils/logger";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
 import { SignOutIcon } from "@phosphor-icons/react";

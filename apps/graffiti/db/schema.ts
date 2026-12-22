@@ -1,7 +1,14 @@
 // Every table except Better Auth's: Void generates `user`, `session`, `account`, `twoFactor`,
 // `passkey` and the rest from `auth.ts`, and `void db generate` adds them to the migration.
-// `packages/db` mirrors the ones package code reads (`src/schema/auth-tables.ts`), so they must not
-// be exported here too. Relations come along so `db.query.*` from `void/db` can follow them, as the
-// Node client does.
-export * from "@graffiti/db/schema/app";
-export * from "@graffiti/db/relations";
+// `schema/auth-tables.ts` mirrors the ones our queries read, so it must not be exported here too.
+// Relations come along so `db.query.*` from `void/db` can follow them, as the Node client does.
+export * from "./schema/enums";
+export * from "./schema/documents";
+export * from "./schema/envelopes";
+export * from "./schema/fields";
+export * from "./schema/misc";
+export * from "./schema/recipients";
+export * from "./schema/teams";
+export * from "./schema/users";
+export * from "./schema/webhooks";
+export * from "./relations";

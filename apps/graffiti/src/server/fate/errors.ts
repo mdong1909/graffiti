@@ -2,9 +2,9 @@ import {
   AppError,
   AppErrorCode,
   genericErrorCodeToTrpcErrorCodeMap,
-} from "@graffiti/lib/errors/app-error";
-import type { TAppErrorJsonSchema } from "@graffiti/lib/errors/app-error";
-import { logger } from "@graffiti/lib/utils/logger";
+} from "@graffiti/shared/errors/app-error.ts";
+import type { TAppErrorJsonSchema } from "@graffiti/shared/errors/app-error.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 
 type FateErrorCode = ConstructorParameters<typeof FateRequestError>[0];

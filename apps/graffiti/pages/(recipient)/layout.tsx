@@ -1,4 +1,4 @@
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { useHead, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 

@@ -1,7 +1,7 @@
-import { FieldType } from "@graffiti/db/enums";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 
 import { apiSignin, removeUserPassword } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";

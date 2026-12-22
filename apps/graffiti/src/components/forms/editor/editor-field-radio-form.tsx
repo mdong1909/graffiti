@@ -1,5 +1,5 @@
-import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from "@graffiti/lib/types/field-meta";
-import type { TRadioFieldMeta as RadioFieldMeta } from "@graffiti/lib/types/field-meta";
+import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
+import type { TRadioFieldMeta as RadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import {
   Form,

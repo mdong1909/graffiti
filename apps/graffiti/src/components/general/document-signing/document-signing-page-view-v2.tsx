@@ -1,10 +1,10 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
-import { getRemainingFields } from "@graffiti/lib/utils/signing-items";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { getRemainingFields } from "@graffiti/shared/utils/signing-items.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Section } from "@graffiti/ui/primitives/section";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { Stack } from "@mantine/core";
 import {
   ArrowLeftIcon,

@@ -1,5 +1,5 @@
-import type { TPageImageMeta } from "@graffiti/lib/server-only/ai/page-images";
-import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import type { TPageImageMeta } from "@graffiti/shared/ai/page-images.ts";
+import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import pMap from "p-map";
 
 export type RenderedPageImage = TPageImageMeta & {

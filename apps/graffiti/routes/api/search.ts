@@ -1,11 +1,11 @@
-import { searchDocumentsWithKeyword } from "@graffiti/lib/server-only/document/search-documents-with-keyword";
-import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
 import { defineHandler } from "void";
 import { z } from "zod";
 
+import { searchDocumentsWithKeyword } from "~/server/document/search-documents-with-keyword";
 import { appErrorResponse } from "~/server/envelope/app-error-response";
 import { requireRouteSession } from "~/server/envelope/route-session";
 import { rateLimitMiddleware } from "~/server/rate-limit";
+import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 
 const ZSearchQuerySchema = z.string().trim().min(1).max(1024);
 

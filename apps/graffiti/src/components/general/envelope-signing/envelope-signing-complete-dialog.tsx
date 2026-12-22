@@ -1,6 +1,6 @@
-import { FieldType } from "@graffiti/db/enums";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { TRecipientAccessAuth } from "@graffiti/lib/types/document-auth";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { useMemo, useState } from "react";
 
 import { completeSigning } from "~/client/signing/sign-routes";

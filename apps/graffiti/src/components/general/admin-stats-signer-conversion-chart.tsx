@@ -1,7 +1,8 @@
-import type { GetSignerConversionMonthlyResult } from "@graffiti/lib/server-only/user/get-signer-conversion";
 import { Title } from "@mantine/core";
 import { DateTime } from "luxon";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+import type { GetSignerConversionMonthlyResult } from "~/server/user/get-signer-conversion";
 
 import classes from "./admin-chart.module.css";
 

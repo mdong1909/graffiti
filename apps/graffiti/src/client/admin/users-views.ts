@@ -1,5 +1,5 @@
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import { ADMIN_ROLE } from "@graffiti/lib/utils/is-admin";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
+import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
 import { view } from "react-fate";
 
 import type {

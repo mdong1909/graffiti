@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs, envelopeContents, envelopes } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { documentAuditLogs, envelopeContents, envelopes } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import {
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from "@graffiti/lib/types/envelope-content-meta";
-import { generateDatabaseId } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import { and, eq } from "drizzle-orm";
 
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../../fixtures/api-seeds";

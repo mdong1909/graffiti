@@ -1,4 +1,4 @@
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedUser } from "@db/seed/users";
 
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";

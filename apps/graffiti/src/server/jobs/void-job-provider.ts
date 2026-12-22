@@ -1,10 +1,10 @@
-import type { SimpleTriggerJobOptions } from "@graffiti/lib/jobs/client/_internal/job";
-import type { JobProvider } from "@graffiti/lib/jobs/client/base";
+import type { SimpleTriggerJobOptions } from "@graffiti/server/jobs/_internal/job.ts";
+import type { JobProvider } from "@graffiti/server/jobs/base.ts";
 import {
   buildCronJobInstanceId,
   buildJobInstanceId,
   isDuplicateInstanceError,
-} from "@graffiti/lib/jobs/client/ids";
+} from "@graffiti/server/jobs/ids.ts";
 
 import RunJob from "../../../workflows/run-job";
 

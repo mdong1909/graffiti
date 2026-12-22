@@ -1,10 +1,10 @@
-import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import type { Field, Recipient, Signature } from "@graffiti/db/types";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
-import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
-import { formatDate } from "@graffiti/lib/utils/format-date";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
+import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Collapsible,

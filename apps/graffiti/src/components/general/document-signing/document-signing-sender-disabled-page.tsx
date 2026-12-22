@@ -1,6 +1,6 @@
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { ShieldSlashIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 

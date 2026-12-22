@@ -26,12 +26,60 @@ const TEST_SUITE_FILES = [
 const KONVA_PATHS = [
   {
     name: "konva",
-    message: "Konva belongs in client code, packages/lib/universal and the PDF backend.",
+    message: "Konva belongs in client code, packages/shared and the PDF backend.",
   },
   {
     name: "konva/lib/Global",
-    message: "Konva belongs in client code, packages/lib/universal and the PDF backend.",
+    message: "Konva belongs in client code, packages/shared and the PDF backend.",
   },
+];
+
+// Which packages each package may import, as in gravity: a package imports only the ones listed, and
+// nothing in `packages/` imports the app or Void. The app hands them what they need in
+// `apps/graffiti/src/server/setup.ts`.
+const PACKAGE_IMPORTS = {
+  "pdf-canvas": [],
+  shared: ["pdf-canvas"],
+  client: ["shared"],
+  email: ["shared"],
+  signing: ["shared"],
+  server: ["shared", "email", "signing", "pdf-canvas"],
+  ui: ["shared", "client", "assets"],
+};
+
+const VOID_PATTERN = {
+  group: ["void", "void/**"],
+  message: "Only the app's Void adapters import Void; take what you need from the caller.",
+};
+
+const packageBoundary = (name: string, allowed: ReadonlyArray<string>) => [
+  VOID_PATTERN,
+  {
+    group: ["~/**", "@db/**", "@schema", "@schema/**"],
+    message: "A package never imports the app.",
+  },
+  {
+    group: Object.keys(PACKAGE_IMPORTS)
+      .filter((other) => other !== name && !allowed.includes(other))
+      .map((other) => `@graffiti/${other}/**`),
+    message: `@graffiti/${name} may not import this package (PACKAGE_IMPORTS in vite.config.ts).`,
+  },
+];
+
+// The server code that is written against Void. The rest takes what it needs as parameters or through
+// `setup.ts`, so unit tests can run it on Node.
+const VOID_ADAPTERS = [
+  "apps/graffiti/src/server/account-route.ts",
+  "apps/graffiti/src/server/ai/stream-detection.ts",
+  "apps/graffiti/src/server/fate/page-reads.ts",
+  "apps/graffiti/src/server/fate/server.ts",
+  "apps/graffiti/src/server/r2-storage-provider.ts",
+  "apps/graffiti/src/server/rate-limit.ts",
+  "apps/graffiti/src/server/request-state.ts",
+  "apps/graffiti/src/server/require-session.ts",
+  "apps/graffiti/src/server/setup.ts",
+  "apps/graffiti/src/server/signing/sign-token-route.ts",
+  "apps/graffiti/src/server/site-settings-cache.ts",
 ];
 
 export default defineConfig({
@@ -94,28 +142,104 @@ export default defineConfig({
           ],
         },
       },
+      // Konva draws the editor in the browser, the shared field and content renderers, and the PDF
+      // backend, which gives it @graffiti/pdf-canvas to draw on instead of a browser canvas.
+      ...Object.entries(PACKAGE_IMPORTS).map(([name, allowed]) => ({
+        files: [`packages/${name}/**`],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: ["shared", "client", "ui"].includes(name)
+                ? CHILD_PROCESS_PATHS
+                : [...CHILD_PROCESS_PATHS, ...KONVA_PATHS],
+              patterns: [...PDFJS_LEGACY_PATTERNS, ...packageBoundary(name, allowed)],
+            },
+          ],
+        },
+      })),
       {
-        // Konva draws the editor in the browser, the shared field and content renderers, and the PDF
-        // backend, which gives it @graffiti/pdf-canvas to draw on instead of a browser canvas.
+        files: ["packages/server/src/konva/**", "packages/server/src/pdf/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: CHILD_PROCESS_PATHS,
+              patterns: [
+                ...PDFJS_LEGACY_PATTERNS,
+                ...packageBoundary("server", PACKAGE_IMPORTS.server),
+              ],
+            },
+          ],
+        },
+      },
+      {
         files: [
           "apps/graffiti/pages/**",
           "apps/graffiti/src/client/**",
           "apps/graffiti/src/components/**",
-          "packages/lib/client-only/**",
-          "packages/lib/universal/**",
-          "packages/lib/server-only/konva/**",
-          "packages/lib/server-only/pdf/**",
         ],
         rules: {
           "no-restricted-imports": [
             "error",
             {
-              paths: [...CHILD_PROCESS_PATHS],
+              paths: CHILD_PROCESS_PATHS,
               patterns: PDFJS_LEGACY_PATTERNS,
             },
           ],
         },
       },
+      {
+        files: [
+          "apps/graffiti/pages/**/*.tsx",
+          "apps/graffiti/src/client/**",
+          "apps/graffiti/src/components/**",
+          "apps/graffiti/src/shared/**",
+        ],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: CHILD_PROCESS_PATHS,
+              patterns: [
+                ...PDFJS_LEGACY_PATTERNS,
+                {
+                  group: ["@graffiti/server/**"],
+                  message:
+                    "@graffiti/server runs only in the Worker. Put shared code in @graffiti/shared.",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/graffiti/src/server/**"],
+        excludeFiles: VOID_ADAPTERS,
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: [...CHILD_PROCESS_PATHS, ...KONVA_PATHS],
+              patterns: [...PDFJS_LEGACY_PATTERNS, VOID_PATTERN],
+            },
+          ],
+        },
+      },
+      {
+        files: ["apps/graffiti/src/server/pdf/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: CHILD_PROCESS_PATHS,
+              patterns: [...PDFJS_LEGACY_PATTERNS, VOID_PATTERN],
+            },
+          ],
+        },
+      },
+      // Packages stay below the app. Konva draws in the browser, in the shared field and content
+      // renderers, and in the PDF backend, which gives it @graffiti/pdf-canvas to draw on.
       {
         // The browser viewer and the page-image renderer load the legacy pdf.js build on purpose: it
         // runs in older browsers that lack the newer JS features the modern build needs.
@@ -135,7 +259,11 @@ export default defineConfig({
       {
         // These unit tests rasterize a PDF with pdf.js and a Node canvas to check where things landed.
         // They run on Node under Vitest and are never bundled.
-        files: ["packages/lib/server-only/pdf/*.test.ts", "packages/pdf-canvas/src/*.test.ts"],
+        files: [
+          "apps/graffiti/src/server/pdf/*.test.ts",
+          "packages/server/src/pdf/*.test.ts",
+          "packages/pdf-canvas/src/*.test.ts",
+        ],
         rules: {
           "no-restricted-imports": [
             "error",
@@ -192,7 +320,7 @@ export default defineConfig({
       },
       {
         // These re-export CommonJS packages whose named exports the rule cannot see.
-        files: ["packages/lib/universal/base64.ts"],
+        files: ["packages/shared/src/base64.ts"],
         rules: {
           "import-x/export": "off",
         },
@@ -200,7 +328,7 @@ export default defineConfig({
       {
         // Seeds, scripts and tests print to the terminal;
         // app code uses the logger.
-        files: ["packages/db/seed/**", ...TEST_SUITE_FILES, "**/*.test.ts"],
+        files: ["apps/graffiti/db/seed/**", ...TEST_SUITE_FILES, "**/*.test.ts"],
         rules: {
           "no-console": "off",
         },

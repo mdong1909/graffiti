@@ -48,9 +48,9 @@ interface CreateDocumentOptions {
 ### Type Imports
 
 ```typescript
-import { DocumentStatus } from "@graffiti/db/enums";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 // ✅ Use `type` keyword for type-only imports
-import type { Envelope, Recipient } from "@graffiti/db/types";
+import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
 
 // Types in function signatures
 export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) => {
@@ -79,11 +79,11 @@ const finalRecipients: FinalRecipient[] = [];
 Imports should be organized in the following order with blank lines between groups:
 
 ```typescript
-import { db } from "@graffiti/db";
-import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
-import type { Envelope, Recipient } from "@graffiti/db/types";
+import { db } from "@db/client";
 // 3. Internal package imports (from @graffiti/*)
-import { AppError } from "@graffiti/lib/errors/app-error";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 // 2. Third-party library imports (alphabetically)
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -101,7 +101,7 @@ import type { FindResultResponse } from "./types";
 ```typescript
 // ✅ Destructure specific exports
 // ✅ Use type imports for types
-import type { Envelope } from "@graffiti/db/types";
+import type { Envelope } from "@graffiti/shared/records/rows.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Input } from "@graffiti/ui/primitives/input";
 ```
@@ -329,7 +329,7 @@ onClick={() => void onFormSubmit()}
 
 ```typescript
 // ✅ Blank line after imports
-import { db } from "@graffiti/db";
+import { db } from "@db/client";
 
 export const findDocuments = async () => {
   // ...

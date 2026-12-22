@@ -1,10 +1,11 @@
-import { getAdminTeam } from "@graffiti/lib/server-only/admin/get-admin-team";
-import { getTeamDetailedInsights } from "@graffiti/lib/server-only/admin/get-team-detailed-insights";
-import type { DateRange } from "@graffiti/lib/types/search-params";
-import { DATE_RANGES } from "@graffiti/lib/types/search-params";
-import { isOneOf } from "@graffiti/lib/utils/one-of";
+import type { DateRange } from "@graffiti/shared/types/search-params.ts";
+import { DATE_RANGES } from "@graffiti/shared/types/search-params.ts";
+import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
+
+import { getAdminTeam } from "~/server/admin/get-admin-team";
+import { getTeamDetailedInsights } from "~/server/admin/get-team-detailed-insights";
 
 import { requireAdmin } from "../../../../src/server/require-admin";
 

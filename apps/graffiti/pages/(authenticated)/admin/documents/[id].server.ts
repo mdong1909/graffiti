@@ -1,7 +1,8 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { unsafeGetEntireEnvelope } from "@graffiti/lib/server-only/admin/get-entire-document";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
+
+import { unsafeGetEntireEnvelope } from "~/server/admin/get-entire-document";
 
 import { requireAdmin } from "../../../../src/server/require-admin";
 

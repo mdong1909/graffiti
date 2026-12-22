@@ -1,9 +1,9 @@
-import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
-import { findRecipientByEmail, isRecipientExpired } from "@graffiti/lib/utils/recipients";
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
+import { useSession } from "@graffiti/ui/providers/session";
 import {
   CheckCircleIcon,
   DownloadSimpleIcon,

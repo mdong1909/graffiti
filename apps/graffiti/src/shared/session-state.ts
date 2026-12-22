@@ -1,4 +1,4 @@
-import type { SessionState } from "@graffiti/lib/types/session-user";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 
 /**
  * What both `void/auth`'s `getSession()` (server) and Better Auth's client `getSession()` return;

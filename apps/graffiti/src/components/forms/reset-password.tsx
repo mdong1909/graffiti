@@ -1,4 +1,4 @@
-import { ZPasswordSchema } from "@graffiti/lib/types/auth/password";
+import { ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import {

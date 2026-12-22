@@ -1,8 +1,8 @@
-import type { TWebhookDocumentEventType } from "@graffiti/lib/types/webhook-event";
+import type { TWebhookDocumentEventType } from "@graffiti/shared/types/webhook-event.ts";
 import {
   isWebhookDocumentEventType,
   WEBHOOK_DOCUMENT_EVENT_TYPES,
-} from "@graffiti/lib/types/webhook-event";
+} from "@graffiti/shared/types/webhook-event.ts";
 import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
 import type { Option } from "@graffiti/ui/primitives/multiselect";
 import { Text } from "@mantine/core";

@@ -1,4 +1,4 @@
-import { nanoid } from "@graffiti/lib/universal/id";
+import { nanoid } from "@graffiti/shared/id.ts";
 
 import {
   getPageCanvas,

@@ -1,4 +1,4 @@
-import type { SiteSettingsCache } from "@graffiti/lib/server-only/site-settings/cache";
+import type { SiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
 import { kv } from "void/kv";
 
 const SITE_SETTINGS_KEY = "site-settings:all";

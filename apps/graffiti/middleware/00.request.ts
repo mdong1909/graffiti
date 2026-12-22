@@ -1,5 +1,5 @@
 import "../src/server/setup";
-import { alphaid } from "@graffiti/lib/universal/id";
+import { alphaid } from "@graffiti/shared/id.ts";
 import { defineMiddleware } from "void";
 
 import { withAppDirectives } from "../src/server/content-policy";

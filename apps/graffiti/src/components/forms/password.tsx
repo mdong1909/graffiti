@@ -1,5 +1,5 @@
-import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/lib/types/auth/password";
-import type { SessionState } from "@graffiti/lib/types/session-user";
+import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

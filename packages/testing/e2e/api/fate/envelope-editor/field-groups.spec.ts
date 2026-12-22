@@ -1,16 +1,11 @@
-import { FieldType, SendStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import {
-  documentAuditLogs,
-  envelopes,
-  fields as fieldsTable,
-  recipients,
-} from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
-import type { TCheckboxFieldMeta, TFieldMetaSchema } from "@graffiti/lib/types/field-meta";
-import { SignatureLevel } from "@graffiti/lib/types/signature-level";
+import { db } from "@db/client";
+import { documentAuditLogs, envelopes, fields as fieldsTable, recipients } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { FieldType, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import type { TCheckboxFieldMeta, TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
+import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 
 import {

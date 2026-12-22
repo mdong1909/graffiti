@@ -1,13 +1,13 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/lib/constants/teams";
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { ZUpdateTeamAuthenticationPortalRequestSchema } from "@graffiti/lib/types/team/update-team-authentication-portal.types";
-import { domainRegex } from "@graffiti/lib/utils/domain-regex";
-import { logger } from "@graffiti/lib/utils/logger";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/shared/constants/teams.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { ZUpdateTeamAuthenticationPortalRequestSchema } from "@graffiti/shared/types/team/update-team-authentication-portal.types.ts";
+import { domainRegex } from "@graffiti/shared/utils/domain-regex.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
   formatTeamCallbackUrl,
   formatTeamLoginUrl,
-} from "@graffiti/lib/utils/team-authentication-portal";
+} from "@graffiti/shared/utils/team-authentication-portal.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

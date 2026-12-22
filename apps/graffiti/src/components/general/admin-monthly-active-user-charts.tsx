@@ -1,9 +1,10 @@
-import type { GetMonthlyActiveUsersResult } from "@graffiti/lib/server-only/admin/get-users-stats";
 import { Stack, Text, Title } from "@mantine/core";
 import { DateTime } from "luxon";
 import type { TooltipProps } from "recharts";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
+
+import type { GetMonthlyActiveUsersResult } from "~/server/admin/get-users-stats";
 
 import classes from "./admin-chart.module.css";
 

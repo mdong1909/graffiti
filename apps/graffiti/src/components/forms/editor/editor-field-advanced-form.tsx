@@ -1,5 +1,8 @@
-import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from "@graffiti/lib/types/field";
-import { generateFieldGroupId } from "@graffiti/lib/utils/field-groups";
+import {
+  FIELD_EXTERNAL_ID_MAX_LENGTH,
+  FIELD_GROUP_ID_MAX_LENGTH,
+} from "@graffiti/shared/types/field.ts";
+import { generateFieldGroupId } from "@graffiti/shared/utils/field-groups.ts";
 import { FieldGroupAutoCompleteInput } from "@graffiti/ui/components/field/field-group-autocomplete-input";
 import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
 import { cn } from "@graffiti/ui/lib/utils";

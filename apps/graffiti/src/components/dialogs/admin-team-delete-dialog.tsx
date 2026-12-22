@@ -1,5 +1,5 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { logger } from "@graffiti/lib/utils/logger";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

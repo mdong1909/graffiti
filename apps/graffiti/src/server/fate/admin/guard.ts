@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import type { FateRecord } from "@nkzw/fate/server";
 import type { z } from "zod";
 

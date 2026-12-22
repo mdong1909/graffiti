@@ -1,15 +1,13 @@
-import { DocumentSigningOrder, RecipientRole, SendStatus } from "@graffiti/db/enums";
 import {
   updateEditorSigners,
   ZEditorRecipientsFormSchema,
-} from "@graffiti/lib/client-only/hooks/use-editor-recipients";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
-import type { TDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
-import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
-import { nanoid } from "@graffiti/lib/universal/id";
-import { normalizeGroupedSigningOrders } from "@graffiti/lib/utils/recipient-groups";
-import { canEditorRecipientBeModified } from "@graffiti/lib/utils/recipients";
+} from "@graffiti/client/hooks/use-editor-recipients.ts";
+import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentSigningOrder, RecipientRole, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
+import { canEditorRecipientBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Card,
@@ -29,6 +27,8 @@ import {
 } from "@graffiti/ui/primitives/form/form";
 import { FormErrorMessage } from "@graffiti/ui/primitives/form/form-error-message";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { PlusIcon, QuestionIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

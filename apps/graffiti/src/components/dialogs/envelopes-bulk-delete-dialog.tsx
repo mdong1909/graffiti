@@ -1,4 +1,4 @@
-import { EnvelopeType } from "@graffiti/db/enums";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";

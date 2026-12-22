@@ -1,11 +1,10 @@
-import { TeamType } from "@graffiti/db/enums";
-import type { TeamGlobalSettings } from "@graffiti/db/types";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import {
   DEFAULT_DOCUMENT_EMAIL_SETTINGS,
   ZDocumentEmailSettingsSchema,
-} from "@graffiti/lib/types/document-email";
-import { zEmail } from "@graffiti/lib/utils/zod";
+} from "@graffiti/shared/types/document-email.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { DocumentEmailCheckboxes } from "@graffiti/ui/components/document/document-email-checkboxes";
 import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
@@ -27,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@graffiti/ui/primitives/select";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Paper, Stack, Text } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";

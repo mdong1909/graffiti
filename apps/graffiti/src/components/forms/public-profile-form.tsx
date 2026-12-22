@@ -1,13 +1,12 @@
-import type { TeamProfile } from "@graffiti/db/types";
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TeamProfile } from "@db/types";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   MAX_PROFILE_BIO_LENGTH,
   ZUpdateTeamRequestSchema,
-} from "@graffiti/lib/types/team/update-team.types";
-import { formatUserProfilePath } from "@graffiti/lib/utils/public-profiles";
-import { isPersonalLayout } from "@graffiti/lib/utils/teams";
+} from "@graffiti/shared/types/team/update-team.types.ts";
+import { formatUserProfilePath } from "@graffiti/shared/utils/public-profiles.ts";
+import { isPersonalLayout } from "@graffiti/shared/utils/teams.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -22,6 +21,7 @@ import {
 import { Input } from "@graffiti/ui/primitives/input";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Text } from "@mantine/core";
 import { CheckSquareIcon, CopyIcon } from "@phosphor-icons/react";

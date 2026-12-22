@@ -25,6 +25,7 @@
     // `paths` replaces the extended config's map instead of merging, so Void's entries are repeated here.
     "paths": {
       "~/*": ["./src/*"],
+      "@db/*": ["./db/*"],
       "void/db": ["./.void/db.d.ts"],
       "@schema": ["./db/schema.ts"],
       "@schema/*": ["./db/schema/*"],

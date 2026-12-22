@@ -1,31 +1,31 @@
-import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
+import type { TLocalContent } from "@graffiti/client/hooks/use-editor-contents.ts";
+import {
+  readContentGroupTransform,
+  resolveContentMetaFromTransform,
+} from "@graffiti/shared/content-renderer/content-geometry.ts";
+import {
+  MIN_CONTENT_HEIGHT_PX,
+  MIN_CONTENT_WIDTH_PX,
+} from "@graffiti/shared/content-renderer/content-renderer.ts";
+import { renderContent } from "@graffiti/shared/content-renderer/render-content.ts";
+import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
+import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
 import {
   CONTENT_META_DEFAULT_VALUES,
   CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
-import {
-  readContentGroupTransform,
-  resolveContentMetaFromTransform,
-} from "@graffiti/lib/universal/content-renderer/content-geometry";
-import {
-  MIN_CONTENT_HEIGHT_PX,
-  MIN_CONTENT_WIDTH_PX,
-} from "@graffiti/lib/universal/content-renderer/content-renderer";
-import { renderContent } from "@graffiti/lib/universal/content-renderer/render-content";
-import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FRIENDLY_CONTENT_TYPE } from "@graffiti/shared/utils/envelope-content-translations.ts";
 import {
   getLocalContentOrderId,
   sortContentsForRender,
-} from "@graffiti/lib/utils/envelope-content";
-import { FRIENDLY_CONTENT_TYPE } from "@graffiti/lib/utils/envelope-content-translations";
-import type { PercentageBox } from "@graffiti/lib/utils/geometry";
-import { logger } from "@graffiti/lib/utils/logger";
-import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+} from "@graffiti/shared/utils/envelope-content.ts";
+import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
+import type { PercentageBox } from "@graffiti/shared/utils/geometry.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo } from "react";

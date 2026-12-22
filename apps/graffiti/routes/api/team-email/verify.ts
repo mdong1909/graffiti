@@ -1,7 +1,8 @@
-import { apiTeamRouteRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { completeTeamEmailVerification } from "@graffiti/lib/server-only/team/complete-team-email-verification";
 import { defineHandler } from "void";
 import { z } from "zod";
+
+import { apiTeamRouteRateLimit } from "~/server/rate-limit/rate-limits";
+import { completeTeamEmailVerification } from "~/server/team/complete-team-email-verification";
 
 import { appErrorResponse } from "../../../src/server/app-error-response";
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";

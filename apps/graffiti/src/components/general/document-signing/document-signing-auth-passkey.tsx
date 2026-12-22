@@ -1,7 +1,7 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { DocumentAuth } from "@graffiti/lib/types/document-auth";
-import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { DialogFooter } from "@graffiti/ui/primitives/dialog";
 import {

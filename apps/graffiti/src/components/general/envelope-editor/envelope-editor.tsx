@@ -1,10 +1,10 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import type { EnvelopeEditorStep } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { isOneOf } from "@graffiti/lib/utils/one-of";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Separator } from "@graffiti/ui/primitives/separator";
 import { SpinnerBox } from "@graffiti/ui/primitives/spinner";
+import type { EnvelopeEditorStep } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,

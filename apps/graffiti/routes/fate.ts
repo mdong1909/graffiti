@@ -1,6 +1,7 @@
-import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
 import { createFateFetchHandler } from "@nkzw/fate/server";
 import { defineHandler } from "void";
+
+import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 
 import { fateServer } from "../src/server/fate/server";
 import { rateLimitMiddleware } from "../src/server/rate-limit";

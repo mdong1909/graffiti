@@ -1,7 +1,7 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { isPersonalLayout } from "@graffiti/lib/utils/teams";
+import { isPersonalLayout } from "@graffiti/shared/utils/teams.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { useSession } from "@graffiti/ui/providers/session";
 import { AnimatePresence } from "framer-motion";
 import { useRefetch, useView } from "react-fate";
 import type { FatePageMode } from "void-fate/react";

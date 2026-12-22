@@ -1,6 +1,6 @@
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { z } from "zod";
 
 import { ZJsonTextSchema } from "../../shared/json-text";

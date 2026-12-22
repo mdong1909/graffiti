@@ -1,5 +1,5 @@
-import type { Field } from "@graffiti/db/types";
-import { useFieldPageCoords } from "@graffiti/lib/client-only/hooks/use-field-page-coords";
+import { useFieldPageCoords } from "@graffiti/client/hooks/use-field-page-coords.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 
 import { cn } from "../../lib/utils";
 import {

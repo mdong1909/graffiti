@@ -1,10 +1,11 @@
-import { adminGlobalSearch } from "@graffiti/lib/server-only/admin/admin-global-search";
-import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { ZAdminSearchRequestSchema } from "@graffiti/lib/types/admin/admin-search";
-import type { TAdminSearchResponse } from "@graffiti/lib/types/admin/admin-search";
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { ZAdminSearchRequestSchema } from "@graffiti/shared/types/admin/admin-search.ts";
+import type { TAdminSearchResponse } from "@graffiti/shared/types/admin/admin-search.ts";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { defineHandler } from "void";
 import { getSession } from "void/auth";
+
+import { adminGlobalSearch } from "~/server/admin/admin-global-search";
+import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { toSessionState } from "../../../src/shared/session-state";

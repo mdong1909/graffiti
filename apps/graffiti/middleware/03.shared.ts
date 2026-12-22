@@ -1,13 +1,14 @@
-import type { AppSession } from "@graffiti/lib/client-only/providers/session";
-import { getSiteSettings } from "@graffiti/lib/server-only/site-settings/get-site-settings";
-import type { TSiteSettingsBannerSchema } from "@graffiti/lib/server-only/site-settings/schemas/banner";
-import { SITE_SETTINGS_BANNER_ID } from "@graffiti/lib/server-only/site-settings/schemas/banner";
-import { getTeamsSession } from "@graffiti/lib/server-only/team/get-teams-session";
-import type { PublicConfig } from "@graffiti/lib/utils/config";
-import { getConfig, pickPublicConfig } from "@graffiti/lib/utils/config";
-import { logger } from "@graffiti/lib/utils/logger";
+import type { TSiteSettingsBannerSchema } from "@graffiti/shared/site-settings/schemas/banner.ts";
+import { SITE_SETTINGS_BANNER_ID } from "@graffiti/shared/site-settings/schemas/banner.ts";
+import type { PublicConfig } from "@graffiti/shared/utils/config.ts";
+import { getConfig, pickPublicConfig } from "@graffiti/shared/utils/config.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import type { AppSession } from "@graffiti/ui/providers/session";
 import type { Theme } from "remix-themes";
 import { defineMiddleware } from "void";
+
+import { getSiteSettings } from "~/server/site-settings/get-site-settings";
+import { getTeamsSession } from "~/server/team/get-teams-session";
 
 import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";

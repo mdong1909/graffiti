@@ -1,6 +1,6 @@
-import type { RecipientRole } from "@graffiti/db/enums";
-import { TeamType } from "@graffiti/db/enums";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
 
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";

@@ -17,12 +17,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { db } from "@graffiti/db/node";
-import { teams } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
-import type { TDistributeEnvelopeMeta } from "@graffiti/lib/types/envelope/update-envelope";
+import { db } from "@db/client";
+import { teams } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
+import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
+import type { TDistributeEnvelopeMeta } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { eq } from "drizzle-orm";

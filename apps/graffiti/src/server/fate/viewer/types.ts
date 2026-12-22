@@ -1,13 +1,13 @@
-import type { UserSecurityAuditLogType } from "@graffiti/db/enums";
-import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from "@graffiti/db/types";
-import { getTeamsSession } from "@graffiti/lib/server-only/team/get-teams-session";
-import { findUserSecurityAuditLogs } from "@graffiti/lib/server-only/user/find-user-security-audit-logs";
-import { getUserAuthMethods } from "@graffiti/lib/server-only/user/get-user-auth-methods";
-import { ZGetTeamsSessionResponseSchema } from "@graffiti/lib/types/team/team-session";
-import type { TUserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import type { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
+import { ZGetTeamsSessionResponseSchema } from "@graffiti/shared/types/team/team-session.ts";
+import type { TUserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from "../../../../db/types";
+import { getTeamsSession } from "../../team/get-teams-session";
+import { findUserSecurityAuditLogs } from "../../user/find-user-security-audit-logs";
+import { getUserAuthMethods } from "../../user/get-user-auth-methods";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 import {

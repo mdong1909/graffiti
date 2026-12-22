@@ -1,6 +1,6 @@
-import { seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { nanoid } from "@graffiti/lib/universal/id";
+import { seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { nanoid } from "@graffiti/shared/id.ts";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";

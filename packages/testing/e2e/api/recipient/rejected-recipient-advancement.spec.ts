@@ -1,9 +1,9 @@
-import { DocumentSigningOrder, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { recipients as recipientsTable, documentMetas } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { recipients as recipientsTable, documentMetas } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentSigningOrder, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";

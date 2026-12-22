@@ -1,4 +1,4 @@
-import { getAppUrl } from "@graffiti/lib/constants/app";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 
 import { Button, Section, Text } from "../components";
 import { TemplateDocumentImage } from "./template-document-image";

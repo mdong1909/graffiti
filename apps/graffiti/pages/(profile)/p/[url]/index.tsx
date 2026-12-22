@@ -1,5 +1,5 @@
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
 import { Group, Stack, Text, Title } from "@mantine/core";

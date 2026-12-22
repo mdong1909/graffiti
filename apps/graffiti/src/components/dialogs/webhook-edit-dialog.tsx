@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { isWebhookDocumentEventType } from "@graffiti/lib/types/webhook-event";
-import { ZWebhookDataSchema } from "@graffiti/lib/types/webhook-request";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { isWebhookDocumentEventType } from "@graffiti/shared/types/webhook-event.ts";
+import { ZWebhookDataSchema } from "@graffiti/shared/types/webhook-request.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

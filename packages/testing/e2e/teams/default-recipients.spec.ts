@@ -1,13 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { EnvelopeType, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, teamGlobalSettings, teams } from "@graffiti/db/schema";
-import { seedTeam } from "@graffiti/db/seed/teams";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { db } from "@db/client";
+import { envelopes, teamGlobalSettings, teams } from "@db/schema/index";
+import { seedTeam } from "@db/seed/teams";
+import { assertFound } from "@db/seed/utils";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { eq } from "drizzle-orm";
 
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../fixtures/api-seeds";

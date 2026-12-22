@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 /**
  * Accepts or declines a team invite by the token from its email. Works signed out: the token is the proof.

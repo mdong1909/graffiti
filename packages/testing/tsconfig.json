@@ -2,7 +2,12 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["@types/node"],
-    "moduleResolution": "Bundler"
+    "moduleResolution": "Bundler",
+    // The helpers import the app's database client and seeds, which use the app's own aliases.
+    "paths": {
+      "~/*": ["../../apps/graffiti/src/*"],
+      "@db/*": ["../../apps/graffiti/db/*"]
+    }
   },
   "include": ["**/*.ts", "../ui/css-modules.d.ts"],
   "exclude": ["dist", "build", "node_modules"]

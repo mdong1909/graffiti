@@ -1,14 +1,14 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentDatas, envelopeItems } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { documentDatas, envelopeItems } from "@db/schema/index";
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
-} from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { nanoid, prefixedId } from "@graffiti/lib/universal/id";
+} from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

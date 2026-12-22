@@ -1,12 +1,12 @@
-import type { TeamMemberRole, TeamType } from "@graffiti/db/enums";
-import { findUserTeams } from "@graffiti/lib/server-only/admin/find-user-teams";
-import { findUsers } from "@graffiti/lib/server-only/admin/find-users";
-import { getUserById } from "@graffiti/lib/server-only/user/get-user-by-id";
-import { ADMIN_ROLE } from "@graffiti/lib/utils/is-admin";
+import type { TeamMemberRole, TeamType } from "@graffiti/shared/records/enums.ts";
+import { ADMIN_ROLE } from "@graffiti/shared/utils/is-admin.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { findUserTeams } from "../../../admin/find-user-teams";
+import { findUsers } from "../../../admin/find-users";
+import { getUserById } from "../../../user/get-user-by-id";
 import { nullWhenNotFound } from "../../errors";
 import { adminType } from "../guard";
 import { createPageId } from "../page-id";

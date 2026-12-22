@@ -1,5 +1,4 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { ZNameSchema } from "@graffiti/lib/types/name";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -15,6 +14,7 @@ import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";
 import { SignaturePadDialog } from "@graffiti/ui/primitives/signature-pad/signature-pad-dialog";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Stack } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";

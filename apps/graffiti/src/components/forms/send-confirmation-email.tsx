@@ -1,4 +1,4 @@
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

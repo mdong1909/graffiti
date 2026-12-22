@@ -1,8 +1,7 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
-import { isCcRecipient } from "@graffiti/lib/utils/recipients";
+import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
+import { isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
 import { RecipientActionAuthSelect } from "@graffiti/ui/components/recipient/recipient-action-auth-select";
 import { RecipientAutoCompleteInput } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
 import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
@@ -10,6 +9,7 @@ import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { FormControl, FormField, FormItem, FormMessage } from "@graffiti/ui/primitives/form/form";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
 import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import { memo } from "react";

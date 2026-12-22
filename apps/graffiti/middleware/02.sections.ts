@@ -1,4 +1,4 @@
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { defineMiddleware } from "void";
 import { requireAuth } from "void/auth";
 

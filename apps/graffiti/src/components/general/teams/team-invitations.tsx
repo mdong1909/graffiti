@@ -1,6 +1,5 @@
-import { TeamMemberInviteStatus } from "@graffiti/db/enums";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -14,6 +13,7 @@ import {
   DialogTrigger,
 } from "@graffiti/ui/primitives/dialog";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Group } from "@mantine/core";
 import { BellIcon } from "@phosphor-icons/react";
 import { AnimatePresence } from "framer-motion";

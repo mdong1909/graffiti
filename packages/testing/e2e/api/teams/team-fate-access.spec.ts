@@ -1,17 +1,17 @@
-import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
+import { db } from "@db/client";
 import {
   teamEmails,
   teamGlobalSettings,
   teamMemberInvites,
   teamMembers,
   teams,
-} from "@graffiti/db/schema";
-import { seedTeam, seedTeamEmailVerification, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
+} from "@db/schema/index";
+import { seedTeam, seedTeamEmailVerification, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
+import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { newAnonymousApi } from "../../fixtures/api-contexts";

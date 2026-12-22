@@ -1,4 +1,4 @@
-import type { DateRange } from "@graffiti/lib/types/search-params";
+import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import {
   Select,
   SelectContent,

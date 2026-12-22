@@ -1,9 +1,9 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import type { Recipient } from "@graffiti/db/types";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZDocumentAccessAuthSchema } from "@graffiti/lib/types/document-auth";
-import type { TRecipientAccessAuth } from "@graffiti/lib/types/document-auth";
-import { zEmail } from "@graffiti/lib/utils/zod";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { Recipient } from "@graffiti/shared/records/rows.ts";
+import { ZDocumentAccessAuthSchema } from "@graffiti/shared/types/document-auth.ts";
+import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

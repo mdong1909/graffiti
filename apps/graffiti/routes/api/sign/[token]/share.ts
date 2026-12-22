@@ -1,9 +1,9 @@
-import { createOrGetShareLink } from "@graffiti/lib/server-only/share/create-or-get-share-link";
 import {
   ZShareLinkRequestSchema,
   ZShareLinkResponseSchema,
-} from "@graffiti/lib/types/signing/recipient-signing";
+} from "@graffiti/shared/types/signing/recipient-signing.ts";
 
+import { createOrGetShareLink } from "~/server/share/create-or-get-share-link";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

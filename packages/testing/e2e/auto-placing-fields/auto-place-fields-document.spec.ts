@@ -1,10 +1,10 @@
 import path from "node:path";
 
-import { RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { teamGlobalSettings, teams } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { teamGlobalSettings, teams } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

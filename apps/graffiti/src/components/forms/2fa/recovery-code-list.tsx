@@ -1,4 +1,4 @@
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
 import { ActionIcon, SimpleGrid, Stack } from "@mantine/core";

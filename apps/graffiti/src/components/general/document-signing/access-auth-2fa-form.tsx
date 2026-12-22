@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { TRecipientAccessAuth } from "@graffiti/lib/types/document-auth";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

@@ -1,4 +1,4 @@
-import type { TDropdownFieldMeta } from "@graffiti/lib/types/field-meta";
+import type { TDropdownFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { matchesSearch } from "@graffiti/ui/lib/search-match";
 import {
   SearchDialog,

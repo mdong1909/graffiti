@@ -1,4 +1,4 @@
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedUser } from "@db/seed/users";
 import { request as playwrightRequest } from "@playwright/test";
 
 import { apiSignInAs } from "./api-seeds";

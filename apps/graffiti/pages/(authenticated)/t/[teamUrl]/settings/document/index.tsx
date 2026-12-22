@@ -1,4 +1,4 @@
-import { DocumentSignatureType } from "@graffiti/lib/constants/document";
+import { DocumentSignatureType } from "@graffiti/shared/constants/document.ts";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { useFlash } from "@graffiti/ui/primitives/use-flash";
 import { Group } from "@mantine/core";

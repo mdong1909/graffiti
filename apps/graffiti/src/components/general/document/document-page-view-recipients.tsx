@@ -1,8 +1,8 @@
-import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
-import { formatDate } from "@graffiti/lib/utils/format-date";
-import { formatSigningLink, isRecipientExpired } from "@graffiti/lib/utils/recipients";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { formatSigningLink, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 import { Badge } from "@graffiti/ui/primitives/badge";

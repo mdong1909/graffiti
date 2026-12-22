@@ -2,8 +2,8 @@ import {
   DEFAULT_FIELD_FONT_SIZE,
   FIELD_DEFAULT_GENERIC_ALIGN,
   ZNameFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TNameFieldMeta as NameFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TNameFieldMeta as NameFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Form } from "@graffiti/ui/primitives/form/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";

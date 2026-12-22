@@ -1,9 +1,9 @@
-import { FieldType } from "@graffiti/db/enums";
-import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";
 import {
   CheckboxValidationRules,
   numberFormatValues,
-} from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+} from "@graffiti/shared/constants/advanced-field-settings.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { toCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 
 import type { FieldTestData } from "./field-alignment-pdf";
 import { signatureBase64Demo } from "./field-alignment-pdf";

@@ -1,8 +1,8 @@
-import { db } from "@graffiti/db/node";
-import { webhookCalls } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { db } from "@db/client";
+import { webhookCalls } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 import { count, eq } from "drizzle-orm";
 
 import { apiSignin, checkSessionValid } from "../fixtures/authentication";

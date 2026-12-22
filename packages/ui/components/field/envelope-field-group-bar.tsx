@@ -1,10 +1,10 @@
-import type { Field } from "@graffiti/db/types";
+import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon, LinkIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 
 import { getRecipientColorStyles } from "../../lib/recipient-color-classes";
-import type { TRecipientColor } from "../../lib/recipient-colors";
 import { cn } from "../../lib/utils";
 
 import classes from "./field.module.css";

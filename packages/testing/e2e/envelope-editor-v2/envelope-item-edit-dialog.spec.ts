@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { db } from "@graffiti/db/node";
-import { envelopeItems, envelopes } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { nanoid } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { envelopeItems, envelopes } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { nanoid } from "@graffiti/shared/id.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import {

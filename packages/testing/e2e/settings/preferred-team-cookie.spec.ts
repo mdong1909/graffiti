@@ -1,5 +1,5 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { seedTeam, seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedTeam, seedTeamMembers } from "@db/seed/teams";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin } from "../fixtures/authentication";
 import type { Page } from "../fixtures/test";

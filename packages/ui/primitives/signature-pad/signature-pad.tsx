@@ -1,6 +1,6 @@
-import { DocumentSignatureType } from "@graffiti/lib/constants/document";
-import { isBase64Image } from "@graffiti/lib/constants/signatures";
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { DocumentSignatureType } from "@graffiti/shared/constants/document.ts";
+import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from "@phosphor-icons/react";
 import type { HTMLAttributes } from "react";
 import { useState } from "react";

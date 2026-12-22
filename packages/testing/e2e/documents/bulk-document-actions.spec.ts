@@ -1,16 +1,12 @@
 import fs from "node:fs";
 
-import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, teams } from "@graffiti/db/schema";
-import {
-  seedCompletedDocument,
-  seedDraftDocument,
-  seedPendingDocument,
-} from "@graffiti/db/seed/documents";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, teams } from "@db/schema/index";
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { unzipSync } from "fflate";
 

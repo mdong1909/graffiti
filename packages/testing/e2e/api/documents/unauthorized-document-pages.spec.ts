@@ -1,9 +1,5 @@
-import {
-  seedBlankDocument,
-  seedCompletedDocument,
-  seedPendingDocument,
-} from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedBlankDocument, seedCompletedDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 
 import { newAnonymousApi } from "../../fixtures/api-contexts";
 import { apiSignInAs } from "../../fixtures/api-seeds";

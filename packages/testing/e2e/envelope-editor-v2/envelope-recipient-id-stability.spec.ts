@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs, recipients } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { db } from "@db/client";
+import { documentAuditLogs, recipients } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import {

@@ -7,12 +7,12 @@ import type {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from "@graffiti/db/enums";
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
-import { ZDocumentAuditLogSchema } from "@graffiti/lib/types/document-audit-logs";
-import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
-import type { TRecipientLite } from "@graffiti/lib/types/recipient";
+} from "@graffiti/shared/records/enums.ts";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
+import { ZDocumentAuditLogSchema } from "@graffiti/shared/types/document-audit-logs.ts";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { z } from "zod";
 
 import { ZJsonTextSchema } from "../../shared/json-text";

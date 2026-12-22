@@ -1,7 +1,7 @@
-import { WebhookCallStatus } from "@graffiti/db/enums";
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/lib/types/webhook-event";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
+import { WebhookCallStatus } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/shared/types/webhook-event.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";

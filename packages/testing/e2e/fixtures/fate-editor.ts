@@ -1,6 +1,6 @@
-import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
-import { toEditorEnvelope } from "@graffiti/lib/utils/editor-envelope-record";
-import type { EditorEnvelopeRecordData } from "@graffiti/lib/utils/editor-envelope-record";
+import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
+import { toEditorEnvelope } from "@graffiti/shared/utils/editor-envelope-record.ts";
+import type { EditorEnvelopeRecordData } from "@graffiti/shared/utils/editor-envelope-record.ts";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import type { FateResult } from "./fate";

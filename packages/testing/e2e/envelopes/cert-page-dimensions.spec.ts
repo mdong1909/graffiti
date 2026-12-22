@@ -1,13 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields, signatures } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
-import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { db } from "@db/client";
+import { envelopes, fields, signatures } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import {
+  DocumentStatus,
+  EnvelopeType,
+  FieldType,
+  RecipientRole,
+} from "@graffiti/shared/records/enums.ts";
+import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
+import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { and, eq } from "drizzle-orm";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 

@@ -1,4 +1,4 @@
-import type { RecipientRole } from "@graffiti/db/enums";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { CopyIcon, EyeIcon, PencilLineIcon, SealCheckIcon, UserIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 

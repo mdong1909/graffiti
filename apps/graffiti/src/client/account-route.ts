@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { z } from "zod";
 
 /**

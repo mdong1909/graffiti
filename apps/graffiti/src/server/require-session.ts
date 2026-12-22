@@ -1,4 +1,4 @@
-import type { SessionState } from "@graffiti/lib/types/session-user";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { getSession, requireAuth } from "void/auth";
 
 import { toSessionState } from "../shared/session-state";

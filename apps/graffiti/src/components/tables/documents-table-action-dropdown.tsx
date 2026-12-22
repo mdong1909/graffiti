@@ -1,9 +1,13 @@
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
-import { findRecipientByEmail, isRecipientExpired } from "@graffiti/lib/utils/recipients";
-import { formatDocumentsPath, isMemberManagerOrAbove } from "@graffiti/lib/utils/teams";
+import {
+  DocumentStatus,
+  EnvelopeType,
+  RecipientRole,
+  SigningStatus,
+} from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
+import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import { formatDocumentsPath, isMemberManagerOrAbove } from "@graffiti/shared/utils/teams.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,6 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@graffiti/ui/primitives/dropdown-menu";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Group } from "@mantine/core";
 import {
   CheckCircleIcon,

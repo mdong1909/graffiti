@@ -1,4 +1,4 @@
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 

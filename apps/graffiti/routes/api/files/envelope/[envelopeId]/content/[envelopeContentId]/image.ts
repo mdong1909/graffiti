@@ -1,21 +1,18 @@
 import {
   APP_CONTENT_IMAGE_MIME_TYPES,
   getContentImageUploadSizeLimit,
-} from "@graffiti/lib/constants/envelope-content";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { uploadEnvelopeContentImage } from "@graffiti/lib/server-only/envelope-content/upload-envelope-content-image";
-import { assertRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limit-middleware";
-import {
-  apiFateRateLimit,
-  envelopeContentRateLimit,
-} from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+} from "@graffiti/shared/constants/envelope-content.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { defineHandler } from "void";
 
+import { uploadEnvelopeContentImage } from "~/server/envelope-content/upload-envelope-content-image";
 import { appErrorResponse } from "~/server/envelope/app-error-response";
 import { requireRouteSession } from "~/server/envelope/route-session";
 import { parseUploadFile, parseUploadTeamId, readUploadForm } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
+import { assertRateLimit } from "~/server/rate-limit/rate-limit-middleware";
+import { apiFateRateLimit, envelopeContentRateLimit } from "~/server/rate-limit/rate-limits";
 
 /**
  * Attaches an image to an image content from a multipart upload: `teamId` and the image as `file`. Answers

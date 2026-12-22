@@ -1,5 +1,5 @@
-import { findSettingsNavParent } from "@graffiti/lib/utils/settings-nav";
-import type { SettingsNavGroup, SettingsNavItem } from "@graffiti/lib/utils/settings-nav";
+import { findSettingsNavParent } from "@graffiti/shared/utils/settings-nav.ts";
+import type { SettingsNavGroup, SettingsNavItem } from "@graffiti/shared/utils/settings-nav.ts";
 import {
   Select,
   SelectContent,

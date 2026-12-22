@@ -1,5 +1,5 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { isOneOf } from "@graffiti/lib/utils/one-of";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { ROLE_ICONS } from "@graffiti/ui/primitives/recipient-role-icons";
 import type { SelectProps } from "@graffiti/ui/primitives/select";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@graffiti/ui/primitives/select";

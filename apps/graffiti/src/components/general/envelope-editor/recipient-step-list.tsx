@@ -1,8 +1,7 @@
-import { DocumentSigningOrder, RecipientRole } from "@graffiti/db/enums";
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import { updateEditorSigners } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
-import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import { updateEditorSigners } from "@graffiti/client/hooks/use-editor-recipients.ts";
+import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import {
   extractRecipientToNewStep,
   getLastLockedStepIndex,
@@ -12,14 +11,15 @@ import {
   normalizeGroupedSigningOrders,
   reorderStep,
   ungroupStep,
-} from "@graffiti/lib/utils/recipient-groups";
+} from "@graffiti/shared/utils/recipient-groups.ts";
 import {
   canEditorRecipientBeModified,
   isAssistantLastSigner,
-} from "@graffiti/lib/utils/recipients";
+} from "@graffiti/shared/utils/recipients.ts";
 import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Stack } from "@mantine/core";

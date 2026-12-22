@@ -1,0 +1,132 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { Envelope } from "@graffiti/shared/records/rows.ts";
+import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, notInArray } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import { envelopes, recipients, users } from "../../../db/schema/index";
+
+type TInboxStatus = "PENDING" | "COMPLETED" | "REJECTED" | "CANCELLED";
+
+type FindInboxOptions = {
+  userId: number;
+  page?: number;
+  perPage?: number;
+  /**
+   * Case insensitive search against the document title.
+   */
+  query?: string;
+
+  /**
+   * Restrict results to a single status. When omitted, every status except draft and
+   * cancelled is returned, since cancelled documents need no action from the recipient.
+   */
+  status?: TInboxStatus;
+  orderBy?: {
+    column: keyof Omit<Envelope, "envelope">;
+    direction: "asc" | "desc";
+  };
+};
+
+/**
+ * The documents sent to the user's email, excluding CC copies. Recipient tokens other than the user's own are
+ * masked.
+ */
+export const findInbox = async ({
+  userId,
+  page = 1,
+  perPage = 10,
+  query = "",
+  status,
+  orderBy,
+}: FindInboxOptions) => {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      id: true,
+      email: true,
+    },
+  });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: "User not found",
+    });
+  }
+
+  const orderByColumn = orderBy?.column ?? "createdAt";
+  const orderByDirection = orderBy?.direction ?? "desc";
+  const searchQuery = query.trim();
+
+  const whereClause = and(
+    eq(envelopes.type, EnvelopeType.DOCUMENT),
+    status
+      ? eq(envelopes.status, status)
+      : notInArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.CANCELLED]),
+    isNull(envelopes.deletedAt),
+    inArray(
+      envelopes.id,
+      db
+        .select({ envelopeId: recipients.envelopeId })
+        .from(recipients)
+        .where(and(eq(recipients.email, user.email), ne(recipients.role, RecipientRole.CC))),
+    ),
+    // LIKE wildcards ("%" and "_") are passed through on purpose.
+    searchQuery.length > 0 ? ilike(envelopes.title, `%${searchQuery}%`) : undefined,
+  );
+
+  const orderColumn = envelopes[orderByColumn];
+
+  const [data, count] = await Promise.all([
+    db.query.envelopes.findMany({
+      where: whereClause,
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: orderByDirection === "asc" ? asc(orderColumn) : desc(orderColumn),
+      with: {
+        user: {
+          columns: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        recipients: true,
+        team: {
+          columns: {
+            id: true,
+            url: true,
+          },
+        },
+        envelopeItems: {
+          columns: {
+            id: true,
+            envelopeId: true,
+            title: true,
+            order: true,
+          },
+        },
+      },
+    }),
+    db.$count(envelopes, whereClause),
+  ]);
+
+  // Not using the maskRecipientTokensForDocument helper here because it needs a
+  // rework due to recipients vs Recipient.
+  const maskedData = data.map((document) => ({
+    ...document,
+    recipients: document.recipients.map((recipient) => ({
+      ...recipient,
+      token: recipient.email === user.email ? recipient.token : "",
+    })),
+  }));
+
+  return {
+    data: maskedData,
+    count,
+    currentPage: Math.max(page, 1),
+    perPage,
+    totalPages: Math.ceil(count / perPage),
+  } satisfies FindResultResponse<typeof data>;
+};

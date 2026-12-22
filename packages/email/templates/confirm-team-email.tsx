@@ -1,4 +1,4 @@
-import { formatTeamUrl } from "@graffiti/lib/utils/teams";
+import { formatTeamUrl } from "@graffiti/shared/utils/teams.ts";
 
 import {
   Body,

@@ -1,5 +1,5 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { match } from "ts-pattern";
 
 import { Button, Section, Text } from "../components";

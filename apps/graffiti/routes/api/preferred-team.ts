@@ -1,4 +1,4 @@
-import { ZTeamUrlSchema } from "@graffiti/lib/types/team/schema";
+import { ZTeamUrlSchema } from "@graffiti/shared/types/team/schema.ts";
 import { defineHandler } from "void";
 
 import { serializePreferredTeamCookie } from "../../src/server/cookies";

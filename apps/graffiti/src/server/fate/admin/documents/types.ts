@@ -1,13 +1,13 @@
-import type { DocumentStatus } from "@graffiti/db/enums";
-import { adminFindDocumentAuditLogs } from "@graffiti/lib/server-only/admin/admin-find-document-audit-logs";
-import { adminFindDocuments } from "@graffiti/lib/server-only/admin/admin-find-documents";
-import { adminFindUnsealedDocuments } from "@graffiti/lib/server-only/admin/admin-find-unsealed-documents";
-import type { AdminUnsealedDocument as AdminUnsealedDocumentRow } from "@graffiti/lib/server-only/admin/admin-find-unsealed-documents";
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { adminFindDocumentAuditLogs } from "../../../admin/admin-find-document-audit-logs";
+import { adminFindDocuments } from "../../../admin/admin-find-documents";
+import { adminFindUnsealedDocuments } from "../../../admin/admin-find-unsealed-documents";
+import type { AdminUnsealedDocument as AdminUnsealedDocumentRow } from "../../../admin/admin-find-unsealed-documents";
 import { nullWhenNotFound } from "../../errors";
 import { adminType } from "../guard";
 import { createPageId } from "../page-id";

@@ -1,6 +1,6 @@
-import type { createRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limit";
 import { defineMiddleware } from "void";
 
+import type { createRateLimit } from "./rate-limit/rate-limit";
 import { getRequestInfo } from "./request-state";
 
 type RateLimitMiddlewareOptions = {

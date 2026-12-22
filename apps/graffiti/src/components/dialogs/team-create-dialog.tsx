@@ -1,7 +1,6 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZCreateTeamRequestSchema } from "@graffiti/lib/types/team/create-team.types";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZCreateTeamRequestSchema } from "@graffiti/shared/types/team/create-team.types.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";
@@ -23,6 +22,7 @@ import {
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
 import { Input } from "@graffiti/ui/primitives/input";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";

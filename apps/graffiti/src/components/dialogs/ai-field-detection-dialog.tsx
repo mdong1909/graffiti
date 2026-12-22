@@ -1,5 +1,5 @@
-import type { NormalizedFieldWithContext } from "@graffiti/lib/server-only/ai/envelope/detect-fields/types";
-import { logger } from "@graffiti/lib/utils/logger";
+import type { NormalizedFieldWithContext } from "@graffiti/shared/ai/detect-fields/types.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,

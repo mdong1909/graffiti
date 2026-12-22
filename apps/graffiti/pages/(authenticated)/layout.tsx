@@ -1,6 +1,6 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Link, useParams, useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
 

@@ -1,4 +1,4 @@
-import { ZPageImageMetaSchema } from "@graffiti/lib/server-only/ai/page-images";
+import { ZPageImageMetaSchema } from "@graffiti/shared/ai/page-images.ts";
 import { z } from "zod";
 
 export const ZDetectRecipientsRequestSchema = z.object({

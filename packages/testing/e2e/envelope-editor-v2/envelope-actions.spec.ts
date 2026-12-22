@@ -1,9 +1,9 @@
-import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs, envelopes } from "@graffiti/db/schema";
-import { seedDraftDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { documentAuditLogs, envelopes } from "@db/schema/index";
+import { seedDraftDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";

@@ -1,7 +1,7 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
-import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/lib/constants/upload-mime-types";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/shared/constants/upload-mime-types.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { Group } from "@mantine/core";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import type { DropEvent, FileRejection } from "react-dropzone";

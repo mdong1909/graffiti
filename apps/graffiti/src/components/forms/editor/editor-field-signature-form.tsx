@@ -1,9 +1,9 @@
-import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from "@graffiti/lib/constants/pdf";
+import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from "@graffiti/shared/constants/pdf.ts";
 import {
   FIELD_SIGNATURE_META_DEFAULT_VALUES,
   ZSignatureFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TSignatureFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TSignatureFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Form } from "@graffiti/ui/primitives/form/form";
 import { Text } from "@mantine/core";
 import { useEffect } from "react";

@@ -1,5 +1,5 @@
-import { setConfigSource } from "@graffiti/lib/utils/config";
-import type { PublicConfig } from "@graffiti/lib/utils/config";
+import { setConfigSource } from "@graffiti/shared/utils/config.ts";
+import type { PublicConfig } from "@graffiti/shared/utils/config.ts";
 
 /**
  * Gives the browser's `getConfig()` the public settings the server sent as shared data. The server

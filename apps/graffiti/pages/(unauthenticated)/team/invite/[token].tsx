@@ -1,6 +1,6 @@
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { Group, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";

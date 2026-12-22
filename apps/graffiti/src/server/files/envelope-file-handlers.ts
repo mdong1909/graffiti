@@ -1,15 +1,16 @@
-import { db } from "@graffiti/db";
-import { envelopeContents, envelopeItems, envelopes, recipients } from "@graffiti/db/schema";
-import type { DataContent, DocumentData, EnvelopeItem } from "@graffiti/db/types";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { DataContentType } from "@graffiti/lib/types/data-content-meta";
-import type { DocumentDataVersion } from "@graffiti/lib/types/document";
-import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
-import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
-import { logger } from "@graffiti/lib/utils/logger";
+import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
+import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
+import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
+import type { DocumentDataVersion } from "@graffiti/shared/types/document.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, exists } from "drizzle-orm";
 import type { Context } from "hono";
 
+import { db } from "../../../db/client";
+import { envelopeContents, envelopeItems, envelopes, recipients } from "../../../db/schema/index";
+import type { DataContent, DocumentData } from "../../../db/types";
 import { getOptionalSessionState } from "../require-session";
 import { getEtag } from "./etag";
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from "./files.helpers";

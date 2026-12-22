@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { logger } from "@graffiti/lib/utils/logger";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import type { ReactElement } from "react";
 
 import { attachmentsFitInMessage } from "./attachment-size";

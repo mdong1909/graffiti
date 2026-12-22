@@ -1,4 +1,4 @@
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { WarningCircleIcon } from "@phosphor-icons/react";

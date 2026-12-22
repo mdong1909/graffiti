@@ -40,9 +40,9 @@ const isSecurityEventPath = (path: string): path is SecurityEventPath =>
  */
 export const assertSignupAllowed = async (email: string) => {
   const [{ isDisposableEmail }, { getEmailBlocklistDomains }, serviceAccounts] = await Promise.all([
-    import("@graffiti/lib/constants/auth"),
-    import("@graffiti/lib/server-only/site-settings/get-email-blocklist-domains"),
-    import("@graffiti/lib/server-only/user/service-accounts/deleted-account"),
+    import("@graffiti/shared/constants/auth.ts"),
+    import("../site-settings/get-email-blocklist-domains"),
+    import("../user/service-accounts/deleted-account"),
   ]);
 
   const normalisedEmail = email.toLowerCase();
@@ -82,8 +82,8 @@ export const onUserCreated = async (user: CreatedUser, ctx: GenericEndpointConte
   }
 
   const [{ onCreateUserHook }, { logger }] = await Promise.all([
-    import("@graffiti/lib/server-only/user/on-create-user"),
-    import("@graffiti/lib/utils/logger"),
+    import("../user/on-create-user"),
+    import("@graffiti/shared/utils/logger.ts"),
   ]);
 
   await onCreateUserHook({ id: Number(user.id) }).catch((error: unknown) => {
@@ -99,9 +99,9 @@ type CreatedSession = {
 
 export const onSessionCreated = async (session: CreatedSession) => {
   const [{ db }, { users }, { recordUserSecurityEvent }] = await Promise.all([
-    import("@graffiti/db"),
-    import("@graffiti/db/schema"),
-    import("@graffiti/lib/server-only/user/record-user-security-event"),
+    import("../../../db/client"),
+    import("../../../db/schema/index"),
+    import("../user/record-user-security-event"),
   ]);
 
   const userId = Number(session.userId);
@@ -126,10 +126,8 @@ export const onSessionCreated = async (session: CreatedSession) => {
  * sign-ins. Only requests Better Auth answered with success are recorded, except the failed sign-in.
  */
 export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
-  const { recordUserSecurityEvent } =
-    await import("@graffiti/lib/server-only/user/record-user-security-event");
-  const { extractRequestMetadata } =
-    await import("@graffiti/lib/universal/extract-request-metadata");
+  const { recordUserSecurityEvent } = await import("../user/record-user-security-event");
+  const { extractRequestMetadata } = await import("@graffiti/shared/extract-request-metadata.ts");
 
   const didFail = ctx.context.returned instanceof APIError;
 
@@ -182,8 +180,7 @@ export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
   // A reset sends its own email from `onPasswordReset`. A change made while signed in still alerts the
   // owner, in case it was not them.
   if (ctx.path === "/change-password") {
-    const { sendPasswordChangedEmail } =
-      await import("@graffiti/lib/server-only/auth/send-password-changed-email");
+    const { sendPasswordChangedEmail } = await import("./send-password-changed-email");
 
     await sendPasswordChangedEmail({
       userId: Number(sessionUserId),
@@ -203,8 +200,8 @@ const findUserIdByEmail = async (body: unknown) => {
   }
 
   const [{ db }, { users }] = await Promise.all([
-    import("@graffiti/db"),
-    import("@graffiti/db/schema"),
+    import("../../../db/client"),
+    import("../../../db/schema/index"),
   ]);
 
   const user = await db.query.users.findFirst({

@@ -1,15 +1,11 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients } from "@graffiti/db/schema";
-import {
-  seedCompletedDocument,
-  seedDocuments,
-  seedPendingDocument,
-} from "@graffiti/db/seed/documents";
-import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
+import { seedCompletedDocument, seedDocuments, seedPendingDocument } from "@db/seed/documents";
+import { seedTeam, seedTeamMember, seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { getAppUrl } from "../../fixtures/app-url";

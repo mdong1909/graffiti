@@ -1,4 +1,4 @@
-import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
+import type { TLocalContent } from "@graffiti/client/hooks/use-editor-contents.ts";
 import {
   CONTENT_MAX_FONT_SIZE,
   CONTENT_MAX_STROKE_WIDTH,
@@ -12,7 +12,7 @@ import {
   DEFAULT_CONTENT_TEXT_COLOR,
   DEFAULT_CONTENT_VERTICAL_ALIGN,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
 import { FormField } from "@graffiti/ui/primitives/form/form";

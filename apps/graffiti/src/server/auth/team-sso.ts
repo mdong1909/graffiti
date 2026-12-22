@@ -1,12 +1,12 @@
-import { db } from "@graffiti/db";
-import { TeamType } from "@graffiti/db/enums";
-import { teamMembers, teams, users } from "@graffiti/db/schema";
-import { addUserToTeam } from "@graffiti/lib/server-only/team/accept-team-invitation";
-import { createPersonalTeam } from "@graffiti/lib/server-only/team/create-team";
-import { getTeamIdFromSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import { getTeamIdFromSsoProviderId } from "@graffiti/shared/utils/team-authentication-portal.ts";
 import { APIError } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
 
+import { db } from "../../../db/client";
+import { teamMembers, teams, users } from "../../../db/schema/index";
+import { addUserToTeam } from "../team/accept-team-invitation";
+import { createPersonalTeam } from "../team/create-team";
 import { isEmailDomainAllowed } from "./policy";
 
 type SsoCallbackContext = {

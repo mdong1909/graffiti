@@ -1,21 +1,26 @@
-import { DocumentVisibility } from "@graffiti/db/enums";
-import type { RecipientRole } from "@graffiti/db/enums";
-import type { TeamGlobalSettings } from "@graffiti/db/types";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { IS_AI_FEATURES_CONFIGURED } from "@graffiti/lib/constants/app";
-import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
-import { DOCUMENT_SIGNATURE_TYPES, DocumentSignatureType } from "@graffiti/lib/constants/document";
-import { TIME_ZONES } from "@graffiti/lib/constants/time-zones";
-import type { TDefaultRecipients } from "@graffiti/lib/types/default-recipients";
-import { ZDefaultRecipientsSchema } from "@graffiti/lib/types/default-recipients";
-import { ZDocumentMetaDateFormatSchema } from "@graffiti/lib/types/document-meta";
-import type { TDocumentMetaDateFormat } from "@graffiti/lib/types/document-meta";
-import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+import { IS_AI_FEATURES_CONFIGURED } from "@graffiti/shared/constants/app.ts";
+import {
+  DATE_FORMATS,
+  DEFAULT_DOCUMENT_DATE_FORMAT,
+} from "@graffiti/shared/constants/date-formats.ts";
+import {
+  DOCUMENT_SIGNATURE_TYPES,
+  DocumentSignatureType,
+} from "@graffiti/shared/constants/document.ts";
+import { TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
+import { DocumentVisibility } from "@graffiti/shared/records/enums.ts";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
+import type { TDefaultRecipients } from "@graffiti/shared/types/default-recipients.ts";
+import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipients.ts";
+import { ZDocumentMetaDateFormatSchema } from "@graffiti/shared/types/document-meta.ts";
+import type { TDocumentMetaDateFormat } from "@graffiti/shared/types/document-meta.ts";
+import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import {
   extractTeamSignatureSettings,
   generateDefaultTeamSettings,
   isPersonalLayout,
-} from "@graffiti/lib/utils/teams";
+} from "@graffiti/shared/utils/teams.ts";
 import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
 import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
@@ -38,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@graffiti/ui/primitives/select";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Paper, Stack, Text } from "@mantine/core";
 import { useForm } from "react-hook-form";

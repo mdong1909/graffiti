@@ -1,4 +1,5 @@
-import { validateNumberFieldValue } from "@graffiti/lib/advanced-fields-validation/validate-number";
+import { validateNumberFieldValue } from "@graffiti/shared/advanced-fields-validation/validate-number.ts";
+import { numberFormatValues } from "@graffiti/shared/constants/advanced-field-settings.ts";
 import {
   DEFAULT_FIELD_FONT_SIZE,
   FIELD_DEFAULT_GENERIC_ALIGN,
@@ -6,9 +7,8 @@ import {
   FIELD_DEFAULT_LETTER_SPACING,
   FIELD_DEFAULT_LINE_HEIGHT,
   ZNumberFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TNumberFieldMeta as NumberFieldMeta } from "@graffiti/lib/types/field-meta";
-import { numberFormatValues } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TNumberFieldMeta as NumberFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import {
   Form,
   FormControl,

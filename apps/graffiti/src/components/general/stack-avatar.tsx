@@ -1,4 +1,4 @@
-import { RecipientStatusType } from "@graffiti/lib/client-only/recipient-type";
+import { RecipientStatusType } from "@graffiti/client/recipient-type.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 

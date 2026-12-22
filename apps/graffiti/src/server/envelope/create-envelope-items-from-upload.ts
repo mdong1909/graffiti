@@ -1,12 +1,13 @@
-import { db } from "@graffiti/db";
-import { envelopeItems } from "@graffiti/db/schema";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { UNSAFE_createEnvelopeItems } from "@graffiti/lib/server-only/envelope-item/create-envelope-items";
-import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { asc } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import { envelopeItems } from "../../../db/schema/index";
+import { UNSAFE_createEnvelopeItems } from "../envelope-item/create-envelope-items";
+import { getEnvelopeWhere } from "./get-envelope-by-id";
 
 type CreateEnvelopeItemsFromUploadOptions = {
   user: SessionUser;

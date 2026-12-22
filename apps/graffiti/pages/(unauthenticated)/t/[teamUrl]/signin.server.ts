@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db";
-import { teams } from "@graffiti/db/schema";
-import { teamSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { db } from "@db/client";
+import { teams } from "@db/schema/index";
+import { teamSsoProviderId } from "@graffiti/shared/utils/team-authentication-portal.ts";
 import { eq, sql } from "drizzle-orm";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";

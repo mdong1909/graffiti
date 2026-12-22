@@ -1,12 +1,12 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import {
   findActiveSettingsNav,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
-} from "@graffiti/lib/utils/settings-nav";
-import type { UnifiedSettingsScope } from "@graffiti/lib/utils/settings-nav";
-import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+} from "@graffiti/shared/utils/settings-nav.ts";
+import type { UnifiedSettingsScope } from "@graffiti/shared/utils/settings-nav.ts";
+import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 import { useEffect } from "react";

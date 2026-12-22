@@ -1,5 +1,5 @@
-import type { TeamEmail } from "@graffiti/db/types";
-import { ZUpdateTeamEmailMutationSchema } from "@graffiti/lib/types/team/schema";
+import type { TeamEmail } from "@graffiti/shared/records/rows.ts";
+import { ZUpdateTeamEmailMutationSchema } from "@graffiti/shared/types/team/schema.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DialogProps } from "@graffiti/ui/primitives/dialog";

@@ -1,13 +1,10 @@
-import { setDbConnectionProvider } from "@graffiti/db";
 import { setEmailSender } from "@graffiti/email/mailer";
-import { jobs } from "@graffiti/lib/jobs/client";
-import { setRateLimitBypass } from "@graffiti/lib/server-only/rate-limit/rate-limit";
-import { setSiteSettingsCache } from "@graffiti/lib/server-only/site-settings/cache";
-import { setStorageProvider } from "@graffiti/lib/universal/upload/providers";
-import { setDevAuthSecret } from "@graffiti/lib/utils/auth-secret";
-import { setConfigSource } from "@graffiti/lib/utils/config";
-import { setLogSink } from "@graffiti/lib/utils/logger";
 import { setHarfbuzzWasm } from "@graffiti/pdf-canvas";
+import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
+import { setSiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
+import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { setConfigSource } from "@graffiti/shared/utils/config.ts";
+import { setLogSink } from "@graffiti/shared/utils/logger.ts";
 import { setDevCertificateLoader } from "@graffiti/signing/transports/local";
 import type { NodePgClient } from "drizzle-orm/node-postgres";
 import harfbuzzWasm from "harfbuzzjs/dist/harfbuzz.wasm?module";
@@ -16,8 +13,11 @@ import { sendEmail } from "void/email";
 import { env } from "void/env";
 import { logger } from "void/log";
 
+import { setDbConnectionProvider } from "../../db/client";
+import { jobs } from "./jobs/client";
 import { voidJobProvider } from "./jobs/void-job-provider";
 import { r2StorageProvider } from "./r2-storage-provider";
+import { setRateLimitBypass } from "./rate-limit/rate-limit";
 import { kvSiteSettingsCache } from "./site-settings-cache";
 
 // Packages never import `void/*` (its types pull Worker globals into every package program), so the

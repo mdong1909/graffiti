@@ -1,8 +1,8 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs, fields } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { db } from "@db/client";
+import { documentAuditLogs, fields } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { and, eq } from "drizzle-orm";
 
 import type { TGetEnvelopeResponse } from "../fixtures/api-seeds";

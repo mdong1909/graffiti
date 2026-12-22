@@ -1,4 +1,4 @@
-import type { TeamSession } from "@graffiti/lib/types/team/team-session";
+import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import type React from "react";
 import { createContext, useContext } from "react";
 

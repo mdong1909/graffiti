@@ -1,5 +1,5 @@
-import type { TeamMonthlyStat } from "@graffiti/db/types";
-import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import type { TeamMonthlyStat } from "@db/types";
+import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import {
   Select,
   SelectContent,

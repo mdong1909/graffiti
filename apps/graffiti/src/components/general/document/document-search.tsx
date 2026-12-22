@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { Input } from "@graffiti/ui/primitives/input";
 import { useEffect, useState } from "react";
 

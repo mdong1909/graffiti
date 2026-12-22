@@ -1,6 +1,6 @@
 import LogoIcon from "@graffiti/assets/logo_icon.png";
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { Group, Text } from "@mantine/core";
 import { PlusIcon } from "@phosphor-icons/react";
 import { Link, useHead } from "@void/react";

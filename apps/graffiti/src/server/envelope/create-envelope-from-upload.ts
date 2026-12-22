@@ -1,19 +1,20 @@
-import { db } from "@graffiti/db";
-import { EnvelopeType } from "@graffiti/db/enums";
-import { teams } from "@graffiti/db/schema";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { createEnvelope } from "@graffiti/lib/server-only/envelope/create-envelope";
-import { isTeamMemberCondition } from "@graffiti/lib/server-only/envelope/team-membership";
-import { extractPdfPlaceholders } from "@graffiti/lib/server-only/pdf/auto-place-fields";
-import { insertFormValuesInPdf } from "@graffiti/lib/server-only/pdf/insert-form-values-in-pdf";
-import { normalizePdf } from "@graffiti/lib/server-only/pdf/normalize-pdf";
-import { readPdfUpload } from "@graffiti/lib/server-only/pdf/read-pdf-upload";
-import type { ZCreateEnvelopePayloadSchema } from "@graffiti/lib/types/envelope/create-envelope";
-import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
-import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { extractPdfPlaceholders } from "@graffiti/server/pdf/auto-place-fields.ts";
+import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
+import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
+import { readPdfUpload } from "@graffiti/server/pdf/read-pdf-upload.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { ZCreateEnvelopePayloadSchema } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { and, eq } from "drizzle-orm";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
+
+import { db } from "../../../db/client";
+import { teams } from "../../../db/schema/index";
+import { putPdfFileServerSide } from "../upload/put-file";
+import { createEnvelope } from "./create-envelope";
+import { isTeamMemberCondition } from "./team-membership";
 
 type CreateEnvelopeFromUploadOptions = {
   /**

@@ -1,4 +1,4 @@
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { useRouter } from "@void/react";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 

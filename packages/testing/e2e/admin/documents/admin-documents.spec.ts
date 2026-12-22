@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { documentAuditLogs } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { documentAuditLogs } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 import { customAlphabet } from "nanoid";
 
 import { apiSignin } from "../../fixtures/authentication";

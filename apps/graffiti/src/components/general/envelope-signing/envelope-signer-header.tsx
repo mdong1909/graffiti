@@ -1,4 +1,4 @@
-import { RecipientRole } from "@graffiti/db/enums";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";

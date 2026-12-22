@@ -1,9 +1,9 @@
+import { cn } from "@graffiti/ui/lib/utils";
 import {
   ENVELOPE_VIEWER_MAX_ZOOM,
   ENVELOPE_VIEWER_MIN_ZOOM,
   useCurrentEnvelopeRender,
-} from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { cn } from "@graffiti/ui/lib/utils";
+} from "@graffiti/ui/providers/envelope-render-provider";
 import {
   EyeIcon,
   EyeSlashIcon,

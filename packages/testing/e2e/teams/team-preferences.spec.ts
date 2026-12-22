@@ -1,9 +1,9 @@
-import { DocumentVisibility } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentMetas, envelopes, teams } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import type { Team, User } from "@graffiti/db/types";
+import { db } from "@db/client";
+import { documentMetas, envelopes, teams } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentVisibility } from "@graffiti/shared/records/enums.ts";
+import type { Team, User } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 
 import { apiCreateEnvelope, apiSignInAs } from "../fixtures/api-seeds";

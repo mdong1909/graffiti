@@ -1,14 +1,14 @@
-import { FieldType } from "@graffiti/db/enums";
-import type { Envelope, Recipient } from "@graffiti/db/types";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
 import type {
   TDocumentAuthOptions,
   TRecipientAccessAuthTypes,
   TRecipientActionAuthTypes,
   TRecipientAuthOptions,
-} from "@graffiti/lib/types/document-auth";
-import { DocumentAuth } from "@graffiti/lib/types/document-auth";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+} from "@graffiti/shared/types/document-auth.ts";
+import { DocumentAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { createContext, useContext, useMemo, useState } from "react";
 
 import { useAuthClientData } from "~/client/use-auth-client-data";

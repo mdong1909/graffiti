@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZDataContentImageMeta } from "@graffiti/lib/types/data-content-meta";
-import { ZEnvelopeContentSchema } from "@graffiti/lib/types/envelope-content";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
-import { ZFieldSchema } from "@graffiti/lib/types/field";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZDataContentImageMeta } from "@graffiti/shared/types/data-content-meta.ts";
+import { ZEnvelopeContentSchema } from "@graffiti/shared/types/envelope-content.ts";
+import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
+import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
 
 /**

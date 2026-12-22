@@ -1,10 +1,10 @@
-import type { WebhookCallStatus } from "@graffiti/db/enums";
-import type { WebhookCall as WebhookCallRow } from "@graffiti/db/types";
-import { findWebhookCalls } from "@graffiti/lib/server-only/webhooks/find-webhook-calls";
-import { getWebhooksByIds } from "@graffiti/lib/server-only/webhooks/get-webhooks-by-ids";
+import type { WebhookCallStatus } from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import type { WebhookCall as WebhookCallRow } from "../../../../db/types";
+import { findWebhookCalls } from "../../webhooks/find-webhook-calls";
+import { getWebhooksByIds } from "../../webhooks/get-webhooks-by-ids";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 import { nullWhenNotFound } from "../errors";

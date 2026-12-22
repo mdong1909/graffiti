@@ -1,17 +1,17 @@
-import { db } from "@graffiti/db/node";
+import { db } from "@db/client";
 import {
   documentAuditLogs,
   documentDatas,
   envelopeContents,
   envelopeItems,
   envelopes,
-} from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
-import { prefixedId } from "@graffiti/lib/universal/id";
+} from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { prefixedId } from "@graffiti/shared/id.ts";
+import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { and, asc, eq, like } from "drizzle-orm";
 
 import { apiSignin } from "../../../fixtures/authentication";

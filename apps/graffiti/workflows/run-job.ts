@@ -1,9 +1,10 @@
 import "../src/server/setup";
-import { jobs } from "@graffiti/lib/jobs/client";
-import { runJob } from "@graffiti/lib/jobs/client/run-job";
-import { createWorkflowJobIo } from "@graffiti/lib/jobs/client/workflow-io";
+import { runJob } from "@graffiti/server/jobs/run-job.ts";
+import { createWorkflowJobIo } from "@graffiti/server/jobs/workflow-io.ts";
 import { defineWorkflow } from "void/workflows";
 import { z } from "zod";
+
+import { jobs } from "~/server/jobs/client";
 
 import { startJobInstance } from "../src/server/jobs/void-job-provider";
 import { applyWorkerBindings } from "../src/server/runtime-bindings";

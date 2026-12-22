@@ -1,4 +1,4 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { UserIcon } from "@phosphor-icons/react";
 import { Suspense } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";

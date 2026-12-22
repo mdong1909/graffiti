@@ -1,5 +1,6 @@
-import { getAvatarImage } from "@graffiti/lib/server-only/profile/get-avatar-image";
 import { defineHandler } from "void";
+
+import { getAvatarImage } from "~/server/profile/get-avatar-image";
 
 export const GET = defineHandler(async (c) => {
   const result = await getAvatarImage({ id: c.req.param("id") ?? "" });

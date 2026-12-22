@@ -1,10 +1,10 @@
-import { findFoldersInternal } from "@graffiti/lib/server-only/folder/find-folders-internal";
-import { getFolderBreadcrumbs } from "@graffiti/lib/server-only/folder/get-folder-breadcrumbs";
-import { ZFolderTypeSchema } from "@graffiti/lib/types/folder-type";
+import { ZFolderTypeSchema } from "@graffiti/shared/types/folder-type.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { findFoldersInternal } from "../../folder/find-folders-internal";
+import { getFolderBreadcrumbs } from "../../folder/get-folder-breadcrumbs";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 import { nullWhenNotFound } from "../errors";

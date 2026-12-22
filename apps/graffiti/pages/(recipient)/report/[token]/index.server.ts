@@ -1,5 +1,5 @@
-import { db } from "@graffiti/db";
-import { recipients } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { recipients } from "@db/schema/index";
 import { eq } from "drizzle-orm";
 import { defineHandler } from "void";
 import type { InferProps } from "void";

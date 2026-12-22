@@ -1,4 +1,4 @@
-import { logger } from "@graffiti/lib/utils/logger";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";

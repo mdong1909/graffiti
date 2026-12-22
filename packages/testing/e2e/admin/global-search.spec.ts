@@ -1,5 +1,5 @@
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 import { customAlphabet } from "nanoid";
 
 import { apiSignin } from "../fixtures/authentication";

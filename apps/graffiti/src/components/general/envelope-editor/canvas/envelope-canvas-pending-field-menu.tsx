@@ -1,4 +1,4 @@
-import type { FieldType } from "@graffiti/db/enums";
+import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 
 import { fieldButtonList } from "../envelope-editor-fields-drag-drop";

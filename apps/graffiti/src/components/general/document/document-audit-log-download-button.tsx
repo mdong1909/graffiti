@@ -1,5 +1,5 @@
-import { downloadFile } from "@graffiti/lib/client-only/download-file";
-import { logger } from "@graffiti/lib/utils/logger";
+import { downloadFile } from "@graffiti/client/download-file.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

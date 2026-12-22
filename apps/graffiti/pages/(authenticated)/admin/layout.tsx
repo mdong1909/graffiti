@@ -2,7 +2,7 @@ import {
   getAdminNavGroups,
   findActiveSettingsNav,
   getSettingsNavCrumbs,
-} from "@graffiti/lib/utils/settings-nav";
+} from "@graffiti/shared/utils/settings-nav.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { useRouter } from "@void/react";
 import type { ReactNode } from "react";

@@ -1,19 +1,19 @@
-import { db } from "@graffiti/db";
-import { DocumentStatus } from "@graffiti/db/enums";
-import type { RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { envelopeContents, fields as fieldsTable } from "@graffiti/db/schema";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { generatePartialSignedPdf } from "@graffiti/lib/server-only/pdf/generate-partial-signed-pdf";
-import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
-import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
-import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
-import { removePdfExtension } from "@graffiti/lib/utils/envelope";
-import { logger } from "@graffiti/lib/utils/logger";
+import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
+import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import type { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import contentDisposition from "content-disposition";
 import { and, asc, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { match } from "ts-pattern";
 
+import { db } from "../../../db/client";
+import { envelopeContents, fields as fieldsTable } from "../../../db/schema/index";
+import { generatePartialSignedPdf } from "../pdf/generate-partial-signed-pdf";
+import { getTeamById } from "../team/get-team";
 import { getEtag } from "./etag";
 
 type DocumentDataInput = {

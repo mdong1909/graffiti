@@ -1,5 +1,5 @@
-import { validateNumberField } from "@graffiti/lib/advanced-fields-validation/validate-number";
-import type { TNumberFieldMeta } from "@graffiti/lib/types/field-meta";
+import { validateNumberField } from "@graffiti/shared/advanced-fields-validation/validate-number.ts";
+import type { TNumberFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,

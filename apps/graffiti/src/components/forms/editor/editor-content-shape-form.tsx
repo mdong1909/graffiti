@@ -2,7 +2,7 @@ import {
   DEFAULT_CONTENT_STROKE_COLOR,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import { FormControl, FormItem, FormLabel } from "@graffiti/ui/primitives/form/form";
 import { Switch } from "@graffiti/ui/primitives/switch";
 import { Group } from "@mantine/core";

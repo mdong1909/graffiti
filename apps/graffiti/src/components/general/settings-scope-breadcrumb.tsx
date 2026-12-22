@@ -1,4 +1,4 @@
-import type { SettingsNavScope } from "@graffiti/lib/utils/settings-nav";
+import type { SettingsNavScope } from "@graffiti/shared/utils/settings-nav.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import type { BadgeProps } from "@graffiti/ui/primitives/badge";
 import { CaretRightIcon, ShieldIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";

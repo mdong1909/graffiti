@@ -1,9 +1,9 @@
-import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/lib/constants/cookies";
-import { getTeams } from "@graffiti/lib/server-only/team/get-teams";
+import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/shared/constants/cookies.ts";
 import { defineHandler } from "void";
 import { getUser } from "void/auth";
 
 import { toHref } from "~/client/href";
+import { getTeams } from "~/server/team/get-teams";
 
 import { readCookie } from "../src/server/cookies";
 import { getLandingPath } from "../src/server/landing-path";

@@ -1,4 +1,4 @@
-import { getConfig } from "@graffiti/lib/utils/config";
+import { getConfig } from "@graffiti/shared/utils/config.ts";
 import { P12Signer } from "@libpdf/core";
 
 import { resolveP12Config } from "./p12-config";

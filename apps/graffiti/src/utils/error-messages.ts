@@ -1,4 +1,4 @@
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { match } from "ts-pattern";
 
 export type ErrorMessageDescriptor = {

@@ -1,9 +1,8 @@
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import {
   DOCUMENTS_PAGE_SHORTCUT,
   SETTINGS_PAGE_SHORTCUT,
-} from "@graffiti/lib/constants/keyboard-shortcuts";
+} from "@graffiti/shared/constants/keyboard-shortcuts.ts";
 import { rankBySearch } from "@graffiti/ui/lib/search-match";
 import {
   SearchDialog,
@@ -12,6 +11,7 @@ import {
   SearchOption,
 } from "@graffiti/ui/primitives/search-list";
 import { SkeletonRows } from "@graffiti/ui/primitives/skeletons";
+import { useSession } from "@graffiti/ui/providers/session";
 import { VisuallyHidden } from "@mantine/core";
 import {
   ArrowBendDownLeftIcon,

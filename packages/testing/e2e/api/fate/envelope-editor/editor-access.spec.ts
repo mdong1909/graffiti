@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FieldType, TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields as fieldsTable } from "@graffiti/db/schema";
-import { seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedTestEmail } from "@graffiti/db/seed/users";
-import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { envelopes, fields as fieldsTable } from "@db/schema/index";
+import { seedTeamMember } from "@db/seed/teams";
+import { seedTestEmail } from "@db/seed/users";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { FieldType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { request as playwrightRequest } from "@playwright/test";
 import { eq } from "drizzle-orm";
 

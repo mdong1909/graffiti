@@ -1,4 +1,4 @@
-import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 

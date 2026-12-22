@@ -1,0 +1,34 @@
+{
+  "name": "@graffiti/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Code that runs everywhere: types, zod schemas, constants, pure functions, and the field and content renderers.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@graffiti/pdf-canvas": "workspace:*",
+    "@phosphor-icons/react": "2.1.10",
+    "@scure/base": "^1.2.6",
+    "@simplewebauthn/server": "^13.2.2",
+    "@vvo/tzdb": "^6.196.0",
+    "colord": "^2.9.3",
+    "konva": "^10.0.9",
+    "luxon": "^3.7.2",
+    "mailchecker": "^6.0.20",
+    "nanoid": "^5.1.6",
+    "remeda": "^2.32.0",
+    "ts-pattern": "^5.9.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@graffiti/testing": "workspace:*",
+    "@types/luxon": "^3.7.1",
+    "vite-plus": "catalog:"
+  }
+}

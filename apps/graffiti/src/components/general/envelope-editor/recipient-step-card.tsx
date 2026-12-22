@@ -1,5 +1,5 @@
-import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
-import type { RecipientStep } from "@graffiti/lib/utils/recipient-groups";
+import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
+import type { RecipientStep } from "@graffiti/shared/utils/recipient-groups.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";

@@ -1,15 +1,15 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/lib/errors/app-error";
-import { apiAccountRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { defineHandler } from "void";
 import type { CloudContext } from "void";
 import { getSession, requireAuth } from "void/auth";
 
 import { toSessionState } from "../shared/session-state";
 import { rateLimitMiddleware } from "./rate-limit";
+import { apiAccountRateLimit } from "./rate-limit/rate-limits";
 import { getRequestInfo } from "./request-state";
+import { assertUserNotDisabled } from "./user/assert-user-not-disabled";
 
 type AccountRequest = {
   c: CloudContext;

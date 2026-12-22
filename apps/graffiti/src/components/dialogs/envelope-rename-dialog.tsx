@@ -1,4 +1,4 @@
-import { DOCUMENT_TITLE_MAX_LENGTH } from "@graffiti/lib/types/envelope/envelope-schema";
+import { DOCUMENT_TITLE_MAX_LENGTH } from "@graffiti/shared/types/envelope/envelope-schema.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

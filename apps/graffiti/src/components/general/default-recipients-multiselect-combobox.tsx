@@ -1,6 +1,6 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import type { TDefaultRecipient } from "@graffiti/lib/types/default-recipients";
-import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { TDefaultRecipient } from "@graffiti/shared/types/default-recipients.ts";
+import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
 import type { Option } from "@graffiti/ui/primitives/multiselect";

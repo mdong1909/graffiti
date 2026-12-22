@@ -3,7 +3,7 @@ import {
   getSigningTransport,
   getSigningContactInfo,
   getAppUrl,
-} from "@graffiti/lib/constants/app";
+} from "@graffiti/shared/constants/app.ts";
 import type { PDF, Signer } from "@libpdf/core";
 import { match } from "ts-pattern";
 

@@ -1,9 +1,6 @@
-import { DocumentStatus, DocumentVisibility } from "@graffiti/db/enums";
-import type {
-  SaveEnvelope,
-  SavedEnvelope,
-} from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { ZDocumentAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import { DocumentStatus, DocumentVisibility } from "@graffiti/shared/records/enums.ts";
+import { ZDocumentAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import type { SaveEnvelope, SavedEnvelope } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useCallback } from "react";
 import { useFateClient, view } from "react-fate";
 import { z } from "zod";

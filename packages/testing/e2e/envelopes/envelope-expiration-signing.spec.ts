@@ -1,9 +1,9 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields, recipients as recipientsTable } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, fields, recipients as recipientsTable } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";

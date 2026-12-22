@@ -1,21 +1,21 @@
-import { db } from "@graffiti/db";
-import { envelopeItems } from "@graffiti/db/schema";
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { UNSAFE_replaceEnvelopeItemPdf } from "@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf";
-import { assertEnvelopeMutable } from "@graffiti/lib/server-only/envelope/assert-envelope-mutable";
-import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { db } from "@db/client";
+import { envelopeItems } from "@db/schema/index";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { asc } from "drizzle-orm";
 import { defineHandler } from "void";
 
+import { UNSAFE_replaceEnvelopeItemPdf } from "~/server/envelope-item/replace-envelope-item-pdf";
 import { appErrorResponse } from "~/server/envelope/app-error-response";
+import { assertEnvelopeMutable } from "~/server/envelope/assert-envelope-mutable";
+import { getEnvelopeWhere } from "~/server/envelope/get-envelope-by-id";
 import { requireRouteSession } from "~/server/envelope/route-session";
 import { parseUploadFile, parseUploadTeamId, readUploadForm } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
+import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 
 /**
  * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.

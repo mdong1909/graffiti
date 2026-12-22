@@ -1,14 +1,14 @@
-import { FieldType } from "@graffiti/db/enums";
-import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
-import { useDocumentElement } from "@graffiti/lib/client-only/hooks/use-document-element";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
-import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
-import { nanoid } from "@graffiti/lib/universal/id";
-import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import { getBoundingClientRect } from "@graffiti/client/get-bounding-client-rect.ts";
+import { useDocumentElement } from "@graffiti/client/hooks/use-document-element.ts";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
+import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { cn } from "@graffiti/ui/lib/utils";
 import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   AddressBookIcon,
   CalendarIcon,

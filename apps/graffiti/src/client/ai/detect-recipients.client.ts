@@ -1,5 +1,5 @@
-import { ZDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
-import { logger } from "@graffiti/lib/utils/logger";
+import { ZDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { z } from "zod";
 
 import type { RenderedPageImage } from "~/utils/render-envelope-page-images";

@@ -3,9 +3,9 @@ import type { IncomingHttpHeaders, OutgoingHttpHeaders } from "node:http";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { db } from "@graffiti/db/node";
-import { webhooks } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { webhooks } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
 import { expect } from "@playwright/test";
 
 const RECEIVER_HOST = "127.0.0.1";

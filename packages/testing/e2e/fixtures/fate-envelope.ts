@@ -1,4 +1,4 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import type { FateResult } from "./fate";

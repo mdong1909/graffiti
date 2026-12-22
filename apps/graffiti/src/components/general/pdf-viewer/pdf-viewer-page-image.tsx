@@ -1,6 +1,6 @@
-import type { ImageLoadingState } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import { cn } from "@graffiti/ui/lib/utils";
 import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
+import type { ImageLoadingState } from "@graffiti/ui/providers/envelope-render-provider";
 
 import classes from "./pdf-viewer.module.css";
 

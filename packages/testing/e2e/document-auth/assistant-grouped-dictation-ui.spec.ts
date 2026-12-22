@@ -1,14 +1,18 @@
-import { DocumentSigningOrder, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
+import { db } from "@db/client";
 import {
   recipients as recipientsTable,
   envelopes,
   documentMetas,
   fields as fieldsTable,
-} from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+} from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import {
+  DocumentSigningOrder,
+  RecipientRole,
+  SigningStatus,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { getCompleteButton, openSigningPage } from "../fixtures/envelope-signing";

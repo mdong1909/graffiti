@@ -1,5 +1,5 @@
-import { DOCUMENT_AUTH_TYPES } from "@graffiti/lib/constants/document-auth";
-import { DocumentAccessAuth } from "@graffiti/lib/types/document-auth";
+import { DOCUMENT_AUTH_TYPES } from "@graffiti/shared/constants/document-auth.ts";
+import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
 import type { Option } from "@graffiti/ui/primitives/multiselect";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";

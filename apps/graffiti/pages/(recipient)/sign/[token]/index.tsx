@@ -1,8 +1,8 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import { EnvelopeRenderProvider } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { EnvelopeRenderProvider } from "@graffiti/ui/providers/envelope-render-provider";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { Anchor, Text } from "@mantine/core";
 import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";

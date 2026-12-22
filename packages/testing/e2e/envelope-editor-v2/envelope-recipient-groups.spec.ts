@@ -1,5 +1,5 @@
-import { db } from "@graffiti/db/node";
-import { recipients } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { recipients } from "@db/schema/index";
 import { eq } from "drizzle-orm";
 
 import {

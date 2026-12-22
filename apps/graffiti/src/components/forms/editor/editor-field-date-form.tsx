@@ -3,8 +3,8 @@ import {
   FIELD_DATE_META_DEFAULT_VALUES,
   FIELD_DEFAULT_GENERIC_ALIGN,
   ZDateFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TDateFieldMeta as DateFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TDateFieldMeta as DateFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Form } from "@graffiti/ui/primitives/form/form";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";

@@ -1,4 +1,4 @@
-import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

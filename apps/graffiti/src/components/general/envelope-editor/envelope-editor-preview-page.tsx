@@ -1,17 +1,17 @@
 import type { Faker } from "@faker-js/faker";
-import { FieldType, SigningStatus } from "@graffiti/db/enums";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { ZFieldAndMetaSchema } from "@graffiti/shared/types/field-meta.ts";
+import { extractFieldInsertionValues } from "@graffiti/shared/utils/envelope-signing.ts";
+import { toCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
+import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
-} from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
-import { ZFieldAndMetaSchema } from "@graffiti/lib/types/field-meta";
-import { extractFieldInsertionValues } from "@graffiti/lib/utils/envelope-signing";
-import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";
-import { extractFullInitials } from "@graffiti/lib/utils/recipient-formatter";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
+} from "@graffiti/ui/providers/envelope-render-provider";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";

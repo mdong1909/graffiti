@@ -1,10 +1,10 @@
-import { DocumentSigningOrder, SendStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { recipients, documentAuditLogs, documentMetas } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { db } from "@db/client";
+import { recipients, documentAuditLogs, documentMetas } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentSigningOrder, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { and, eq } from "drizzle-orm";
 
 import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";

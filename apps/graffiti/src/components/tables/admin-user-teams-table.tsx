@@ -1,7 +1,7 @@
-import { TeamType } from "@graffiti/db/enums";
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";

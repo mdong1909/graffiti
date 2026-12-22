@@ -1,5 +1,5 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

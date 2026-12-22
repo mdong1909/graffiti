@@ -1,7 +1,9 @@
-import { FieldType, SigningStatus } from "@graffiti/db/enums";
-import type { Field, Recipient } from "@graffiti/db/types";
-import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
-import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
+import { getBoundingClientRect } from "@graffiti/client/get-bounding-client-rect.ts";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
+import { isTemplateRecipientEmailPlaceholder } from "@graffiti/shared/constants/template.ts";
+import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import {
   AddressBookIcon,
   CalendarDotsIcon,
@@ -19,8 +21,6 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import type { ElementType } from "react";
 
-import { isTemplateRecipientEmailPlaceholder } from "../../../lib/constants/template";
-import { extractInitials } from "../../../lib/utils/recipient-formatter";
 import { Avatar, AvatarFallback } from "../../primitives/avatar";
 import { FRIENDLY_FIELD_TYPE } from "../../primitives/document-flow/types";
 import { PopoverHover } from "../../primitives/popover";

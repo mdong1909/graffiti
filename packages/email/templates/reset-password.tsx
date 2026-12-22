@@ -1,10 +1,16 @@
-import type { TPasswordChangeSource } from "@graffiti/lib/server-only/auth/send-password-changed-email";
-
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
 import { TemplateFooter } from "../template-components/template-footer";
 import type { TemplateResetPasswordProps } from "../template-components/template-reset-password";
 import { TemplateResetPassword } from "../template-components/template-reset-password";
+
+/**
+ * How the password came to be changed, so the email can say so.
+ *
+ * - RESET: via the emailed reset link, unauthenticated.
+ * - UPDATE: via account settings, while signed in.
+ */
+export type TPasswordChangeSource = "RESET" | "UPDATE";
 
 export type ResetPasswordTemplateProps = Partial<TemplateResetPasswordProps> & {
   source?: TPasswordChangeSource;

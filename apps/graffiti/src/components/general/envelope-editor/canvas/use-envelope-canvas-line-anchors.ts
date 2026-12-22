@@ -1,12 +1,12 @@
-import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
-import { resolveLineMetaFromPoints } from "@graffiti/lib/universal/content-renderer/content-geometry";
+import type { TLocalContent } from "@graffiti/client/hooks/use-editor-contents.ts";
+import { resolveLineMetaFromPoints } from "@graffiti/shared/content-renderer/content-geometry.ts";
 import {
   CONTENT_LINE_NODE_NAME,
   calculateContentLineGeometry,
-} from "@graffiti/lib/universal/content-renderer/content-renderer";
-import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+} from "@graffiti/shared/content-renderer/content-renderer.ts";
+import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
+import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import Konva from "konva";
 import { useEffect, useMemo, useState } from "react";
 

@@ -1,9 +1,9 @@
-import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
-import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
-import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";

@@ -258,24 +258,30 @@ importers:
       '@better-auth/sso':
         specifier: 1.7.31
         version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.2)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@5.1.2)(vue@3.5.48(typescript@5.6.2)))(better-call@1.4.6(zod@4.6.7))
+      '@better-auth/utils':
+        specifier: 0.5.3
+        version: 0.5.3
       '@faker-js/faker':
         specifier: ^10.1.0
         version: 10.6.0
       '@graffiti/assets':
         specifier: workspace:*
         version: link:../../packages/assets
-      '@graffiti/db':
+      '@graffiti/client':
         specifier: workspace:*
-        version: link:../../packages/db
+        version: link:../../packages/client
       '@graffiti/email':
         specifier: workspace:*
         version: link:../../packages/email
-      '@graffiti/lib':
-        specifier: workspace:*
-        version: link:../../packages/lib
       '@graffiti/pdf-canvas':
         specifier: workspace:*
         version: link:../../packages/pdf-canvas
+      '@graffiti/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      '@graffiti/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@graffiti/signing':
         specifier: workspace:*
         version: link:../../packages/signing
@@ -285,6 +291,9 @@ importers:
       '@hello-pangea/dnd':
         specifier: ^18.0.1
         version: 18.0.1(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@hono/standard-validator':
+        specifier: ^0.2.0
+        version: 0.2.0(@standard-schema/spec@1.0.0)(hono@4.13.27)
       '@hookform/resolvers':
         specifier: ^5
         version: 5.9.2(@standard-schema/spec@1.0.0)(ajv@8.18.0)(arktype@3.0.10)(react-hook-form@7.66.1(react@19.2.8))(valibot@1.4.2(typescript@5.6.2))(zod@4.6.7)
@@ -303,12 +312,18 @@ importers:
       '@nkzw/fate':
         specifier: 3.2.1
         version: 3.2.1(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2))(@trpc/server@11.17.0(typescript@5.6.2))(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))
+      '@noble/hashes':
+        specifier: 1.8.0
+        version: 1.8.0
       '@phosphor-icons/react':
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@simplewebauthn/browser':
         specifier: ^13.2.2
         version: 13.2.2
+      '@simplewebauthn/server':
+        specifier: ^13.2.2
+        version: 13.3.3
       '@void/react':
         specifier: 1.19.0
         version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(valibot@1.4.2(typescript@5.6.2))(vitest@5.1.2)(vue@3.5.48(typescript@5.6.2))(workerd@1.20261217.1)(zod@4.6.7))
@@ -339,6 +354,12 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      nanoid:
+        specifier: ^5.1.6
+        version: 5.1.16
+      oslo:
+        specifier: ^0.17.0
+        version: 0.17.0
       p-map:
         specifier: ^7.0.4
         version: 7.0.4
@@ -348,6 +369,9 @@ importers:
       pdfjs-dist:
         specifier: 5.4.296
         version: 5.4.296
+      pg:
+        specifier: ^8.16.0
+        version: 8.23.1
       react:
         specifier: ^19.2.7
         version: 19.2.8
@@ -400,6 +424,9 @@ importers:
       '@graffiti/testing':
         specifier: workspace:*
         version: link:../../packages/testing
+      '@napi-rs/canvas':
+        specifier: ^0.1.83
+        version: 0.1.83
       '@types/content-disposition':
         specifier: ^0.5.9
         version: 0.5.9
@@ -412,6 +439,9 @@ importers:
       '@types/papaparse':
         specifier: ^5.5.0
         version: 5.5.0
+      '@types/pg':
+        specifier: ^8.15.0
+        version: 8.23.1
       '@types/react':
         specifier: ^19.2.17
         version: 19.2.18
@@ -424,6 +454,9 @@ importers:
       oxc-transform-react:
         specifier: 0.156.0
         version: 0.156.0
+      tsx:
+        specifier: ^4.23.1
+        version: 4.23.13
       typescript:
         specifier: 5.6.2
         version: 5.6.2
@@ -439,20 +472,26 @@ importers:
 
   packages/assets: {}
 
-  packages/db:
+  packages/client:
     dependencies:
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
-      drizzle-zod:
-        specifier: 0.8.3
-        version: 0.8.3(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(zod@4.6.7)
-      nanoid:
-        specifier: ^5.1.6
-        version: 5.1.16
-      pg:
-        specifier: ^8.16.0
-        version: 8.23.1
+      '@graffiti/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@hookform/resolvers':
+        specifier: ^5
+        version: 5.9.2(@standard-schema/spec@1.0.0)(ajv@8.18.0)(arktype@3.0.10)(react-hook-form@7.66.1(react@19.2.8))(valibot@1.4.2(typescript@5.6.2))(zod@4.6.7)
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
+      react:
+        specifier: ^19.2.7
+        version: 19.2.8
+      react-hook-form:
+        specifier: ^7.66.1
+        version: 7.66.1(react@19.2.8)
+      remeda:
+        specifier: ^2.32.0
+        version: 2.32.0
       ts-pattern:
         specifier: ^5.9.0
         version: 5.9.0
@@ -460,24 +499,21 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@types/pg':
-        specifier: ^8.15.0
-        version: 8.23.1
-      drizzle-kit:
-        specifier: ^0.31.0
-        version: 0.31.11
-      tsx:
-        specifier: ^4.23.1
-        version: 4.23.13
-      typescript:
-        specifier: 5.6.2
-        version: 5.6.2
+      '@graffiti/testing':
+        specifier: workspace:*
+        version: link:../testing
+      '@types/react':
+        specifier: ^19.2.17
+        version: 19.2.18
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
 
   packages/email:
     dependencies:
-      '@graffiti/db':
+      '@graffiti/shared':
         specifier: workspace:*
-        version: link:../db
+        version: link:../shared
       '@react-email/render':
         specifier: 2.2.0
         version: 2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -497,127 +533,6 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
-
-  packages/lib:
-    dependencies:
-      '@better-auth/utils':
-        specifier: 0.5.3
-        version: 0.5.3
-      '@graffiti/db':
-        specifier: workspace:*
-        version: link:../db
-      '@graffiti/email':
-        specifier: workspace:*
-        version: link:../email
-      '@graffiti/pdf-canvas':
-        specifier: workspace:*
-        version: link:../pdf-canvas
-      '@graffiti/signing':
-        specifier: workspace:*
-        version: link:../signing
-      '@hono/standard-validator':
-        specifier: ^0.2.0
-        version: 0.2.0(@standard-schema/spec@1.0.0)(hono@4.13.27)
-      '@hookform/resolvers':
-        specifier: ^5
-        version: 5.9.2(@standard-schema/spec@1.0.0)(ajv@8.18.0)(arktype@3.0.10)(react-hook-form@7.66.1(react@19.2.8))(valibot@1.4.2(typescript@5.6.2))(zod@4.6.7)
-      '@libpdf/core':
-        specifier: ^0.5.4
-        version: 0.5.4
-      '@noble/ciphers':
-        specifier: 0.6.0
-        version: 0.6.0
-      '@noble/hashes':
-        specifier: 1.8.0
-        version: 1.8.0
-      '@phosphor-icons/react':
-        specifier: 2.1.10
-        version: 2.1.10(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@scure/base':
-        specifier: ^1.2.6
-        version: 1.2.6
-      '@simplewebauthn/server':
-        specifier: ^13.2.2
-        version: 13.3.3
-      '@sindresorhus/slugify':
-        specifier: ^3.0.0
-        version: 3.0.0
-      '@vvo/tzdb':
-        specifier: ^6.196.0
-        version: 6.196.0
-      arctic:
-        specifier: ^3.7.0
-        version: 3.7.0
-      better-auth:
-        specifier: 1.7.31
-        version: 1.7.31(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@5.1.2)(vue@3.5.48(typescript@5.6.2))
-      colord:
-        specifier: ^2.9.3
-        version: 2.10.0
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
-      fflate:
-        specifier: ^0.8.3
-        version: 0.8.3
-      hono:
-        specifier: ^4.13.27
-        version: 4.13.27
-      konva:
-        specifier: ^10.0.9
-        version: 10.0.11
-      luxon:
-        specifier: ^3.7.2
-        version: 3.7.2
-      mailchecker:
-        specifier: ^6.0.20
-        version: 6.0.20
-      nanoid:
-        specifier: ^5.1.6
-        version: 5.1.16
-      oslo:
-        specifier: ^0.17.0
-        version: 0.17.0
-      p-map:
-        specifier: ^7.0.4
-        version: 7.0.4
-      react:
-        specifier: ^19.2.7
-        version: 19.2.8
-      react-hook-form:
-        specifier: ^7.66.1
-        version: 7.66.1(react@19.2.8)
-      remeda:
-        specifier: ^2.32.0
-        version: 2.32.0
-      ts-pattern:
-        specifier: ^5.9.0
-        version: 5.9.0
-      ua-parser-js:
-        specifier: ^1.0.41
-        version: 1.0.41
-      uqr:
-        specifier: ^0.1.2
-        version: 0.1.2
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@graffiti/testing':
-        specifier: workspace:*
-        version: link:../testing
-      '@napi-rs/canvas':
-        specifier: ^0.1.83
-        version: 0.1.83
-      '@types/luxon':
-        specifier: ^3.7.1
-        version: 3.7.1
-      pdfjs-dist:
-        specifier: 5.4.296
-        version: 5.4.296
-      vite-plus:
-        specifier: 'catalog:'
-        version: 1.10.0(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
 
   packages/pdf-canvas:
     dependencies:
@@ -644,8 +559,136 @@ importers:
         specifier: 'catalog:'
         version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
 
+  packages/server:
+    dependencies:
+      '@graffiti/email':
+        specifier: workspace:*
+        version: link:../email
+      '@graffiti/pdf-canvas':
+        specifier: workspace:*
+        version: link:../pdf-canvas
+      '@graffiti/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@graffiti/signing':
+        specifier: workspace:*
+        version: link:../signing
+      '@libpdf/core':
+        specifier: ^0.5.4
+        version: 0.5.4
+      '@noble/ciphers':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@noble/hashes':
+        specifier: 1.8.0
+        version: 1.8.0
+      '@sindresorhus/slugify':
+        specifier: ^3.0.0
+        version: 3.0.0
+      arctic:
+        specifier: ^3.7.0
+        version: 3.7.0
+      hono:
+        specifier: ^4.13.27
+        version: 4.13.27
+      konva:
+        specifier: ^10.0.9
+        version: 10.0.11
+      luxon:
+        specifier: ^3.7.2
+        version: 3.7.2
+      oslo:
+        specifier: ^0.17.0
+        version: 0.17.0
+      react:
+        specifier: ^19.2.7
+        version: 19.2.8
+      ts-pattern:
+        specifier: ^5.9.0
+        version: 5.9.0
+      ua-parser-js:
+        specifier: ^1.0.41
+        version: 1.0.41
+      uqr:
+        specifier: ^0.1.2
+        version: 0.1.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@graffiti/testing':
+        specifier: workspace:*
+        version: link:../testing
+      '@types/luxon':
+        specifier: ^3.7.1
+        version: 3.7.1
+      '@types/react':
+        specifier: ^19.2.17
+        version: 19.2.18
+      '@types/ua-parser-js':
+        specifier: ^0.7.39
+        version: 0.7.39
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
+
+  packages/shared:
+    dependencies:
+      '@graffiti/pdf-canvas':
+        specifier: workspace:*
+        version: link:../pdf-canvas
+      '@phosphor-icons/react':
+        specifier: 2.1.10
+        version: 2.1.10(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@scure/base':
+        specifier: ^1.2.6
+        version: 1.2.6
+      '@simplewebauthn/server':
+        specifier: ^13.2.2
+        version: 13.3.3
+      '@vvo/tzdb':
+        specifier: ^6.196.0
+        version: 6.196.0
+      colord:
+        specifier: ^2.9.3
+        version: 2.10.0
+      konva:
+        specifier: ^10.0.9
+        version: 10.0.11
+      luxon:
+        specifier: ^3.7.2
+        version: 3.7.2
+      mailchecker:
+        specifier: ^6.0.20
+        version: 6.0.20
+      nanoid:
+        specifier: ^5.1.6
+        version: 5.1.16
+      remeda:
+        specifier: ^2.32.0
+        version: 2.32.0
+      ts-pattern:
+        specifier: ^5.9.0
+        version: 5.9.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@graffiti/testing':
+        specifier: workspace:*
+        version: link:../testing
+      '@types/luxon':
+        specifier: ^3.7.1
+        version: 3.7.1
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
+
   packages/signing:
     dependencies:
+      '@graffiti/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@libpdf/core':
         specifier: ^0.5.4
         version: 0.5.4
@@ -668,9 +711,6 @@ importers:
       '@better-auth/utils':
         specifier: 0.5.3
         version: 0.5.3
-      '@graffiti/db':
-        specifier: workspace:*
-        version: link:../db
       '@libpdf/core':
         specifier: ^0.5.4
         version: 0.5.4
@@ -716,12 +756,12 @@ importers:
 
   packages/ui:
     dependencies:
-      '@graffiti/db':
+      '@graffiti/client':
         specifier: workspace:*
-        version: link:../db
-      '@graffiti/lib':
+        version: link:../client
+      '@graffiti/shared':
         specifier: workspace:*
-        version: link:../lib
+        version: link:../shared
       '@mantine/core':
         specifier: 9.9.0
         version: 9.9.0(@mantine/hooks@9.9.0(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -740,15 +780,15 @@ importers:
       clsx:
         specifier: ^1.2.1
         version: 1.2.1
-      colord:
-        specifier: ^2.9.3
-        version: 2.10.0
       framer-motion:
         specifier: ^12.43.0
         version: 12.43.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       input-otp:
         specifier: ^1.4.2
         version: 1.4.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      konva:
+        specifier: ^10.0.9
+        version: 10.0.11
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -770,6 +810,9 @@ importers:
       react-hook-form:
         specifier: ^7.66.1
         version: 7.66.1(react@19.2.8)
+      remeda:
+        specifier: ^2.32.0
+        version: 2.32.0
       remix-themes:
         specifier: ^2.0.4
         version: 2.0.4(react-router@7.18.7(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
@@ -1073,17 +1116,11 @@ packages:
   '@emnapi/core@1.11.2':
     resolution: {integrity: sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA==}
 
-  '@emnapi/core@1.7.1':
-    resolution: {integrity: sha512-o1uhUASyo921r2XtHYOHy7gdkGLge8ghBEQHMWmyJFoXlpU58kIrhhN3w26lpQb6dspetweapMn2CSNwQ8I4wg==}
-
   '@emnapi/runtime@1.11.2':
     resolution: {integrity: sha512-kyOl3X0DuTiT1h2ft8r2fYO8JYtU9a9Xis/zBSiGArNaagCOWx90N1k2wxp18czFDH+OgcWGb5ZP/XMt3dcyPA==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
-
-  '@emnapi/wasi-threads@1.1.0':
-    resolution: {integrity: sha512-WI0DdZ8xFSbgMjR1sFsKABJ/C5OnRrjT06JXbZKexJGrDuPTzZdDYfFlsgcCXCyf+suG5QU2e/y1Wo2V/OapLQ==}
 
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
@@ -3192,9 +3229,6 @@ packages:
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
-
-  '@tybys/wasm-util@0.10.1':
-    resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -6306,23 +6340,12 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/core@1.7.1':
-    dependencies:
-      '@emnapi/wasi-threads': 1.1.0
-      tslib: 2.8.1
-    optional: true
-
   '@emnapi/runtime@1.11.2':
     dependencies:
       tslib: 2.8.1
     optional: true
 
   '@emnapi/runtime@1.11.3':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
-  '@emnapi/wasi-threads@1.1.0':
     dependencies:
       tslib: 2.8.1
     optional: true
@@ -6902,9 +6925,9 @@ snapshots:
 
   '@napi-rs/wasm-runtime@0.2.12':
     dependencies:
-      '@emnapi/core': 1.7.1
+      '@emnapi/core': 1.11.2
       '@emnapi/runtime': 1.11.3
-      '@tybys/wasm-util': 0.10.1
+      '@tybys/wasm-util': 0.10.5
     optional: true
 
   '@napi-rs/wasm-runtime@1.3.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.2)':
@@ -7680,11 +7703,6 @@ snapshots:
   '@tsrs/win32-x64@7.1.0-rc.1':
     optional: true
 
-  '@tybys/wasm-util@0.10.1':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.8.1
@@ -7859,7 +7877,7 @@ snapshots:
 
   '@types/pg@8.23.1':
     dependencies:
-      '@types/node': 25.9.9
+      '@types/node': 20.19.43
       pg-protocol: 1.16.1
       pg-types: 2.2.0
 

@@ -1,4 +1,4 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { Center, SegmentedControl, VisuallyHidden } from "@mantine/core";
 import { MonitorIcon, MoonStarsIcon, SunIcon } from "@phosphor-icons/react";
 import { Theme, useTheme } from "remix-themes";

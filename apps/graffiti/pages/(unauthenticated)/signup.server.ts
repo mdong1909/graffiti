@@ -2,8 +2,8 @@ import {
   isGoogleSsoEnabled,
   isMicrosoftSsoEnabled,
   isOidcSsoEnabled,
-} from "@graffiti/lib/constants/auth";
-import { isValidReturnTo, normalizeReturnTo } from "@graffiti/lib/utils/is-valid-return-to";
+} from "@graffiti/shared/constants/auth.ts";
+import { isValidReturnTo, normalizeReturnTo } from "@graffiti/shared/utils/is-valid-return-to.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
 

@@ -1,4 +1,4 @@
-import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { z } from "zod";
 
 const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);

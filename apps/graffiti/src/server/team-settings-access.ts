@@ -1,10 +1,10 @@
-import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
-import type { TGetTeamByUrlResponse } from "@graffiti/lib/server-only/team/get-team";
-import type { SessionState } from "@graffiti/lib/types/session-user";
-import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
+import { canExecuteTeamAction } from "@graffiti/shared/utils/teams.ts";
 import { HTTPException } from "hono/http-exception";
 
 import { requireSession } from "./require-session";
+import { getTeamByUrl } from "./team/get-team";
+import type { TGetTeamByUrlResponse } from "./team/get-team";
 
 type AccessContext = Parameters<typeof requireSession>[0];
 

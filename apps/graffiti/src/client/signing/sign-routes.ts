@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   ZAccessAuth2FAEmailResponseSchema,
   ZAccessAuthExternal2FACodeResponseSchema,
@@ -8,13 +8,13 @@ import {
   ZEnvelopeItemsByTokenResponseSchema,
   ZShareLinkResponseSchema,
   ZSigningStatusResponseSchema,
-} from "@graffiti/lib/types/signing/recipient-signing";
+} from "@graffiti/shared/types/signing/recipient-signing.ts";
 import type {
   TCompleteDocumentWithTokenRequest,
   TRejectDocumentWithTokenRequest,
-} from "@graffiti/lib/types/signing/recipient-signing";
-import { ZSignEnvelopeFieldResponseSchema } from "@graffiti/lib/types/signing/sign-envelope-field";
-import type { TSignEnvelopeFieldRequest } from "@graffiti/lib/types/signing/sign-envelope-field";
+} from "@graffiti/shared/types/signing/recipient-signing.ts";
+import { ZSignEnvelopeFieldResponseSchema } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
+import type { TSignEnvelopeFieldRequest } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { z } from "zod";
 
 // The recipient signing routes, `routes/api/sign/[token]/*`. Each throws the library's `AppError` the route answered

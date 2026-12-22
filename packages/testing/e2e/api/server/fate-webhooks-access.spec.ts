@@ -1,7 +1,7 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 
 import { newAnonymousApi } from "../../fixtures/api-contexts";
 import { apiSignin } from "../../fixtures/authentication";

@@ -1,5 +1,4 @@
-import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import type { TLocalContent } from "@graffiti/client/hooks/use-editor-contents.ts";
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
   CONTENT_LINE_META_DEFAULT_VALUES,
@@ -10,9 +9,10 @@ import {
   ZContentLineMetaSchema,
   ZContentShapeMetaSchema,
   ZContentTextMetaSchema,
-} from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { Form } from "@graffiti/ui/primitives/form/form";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import type { FieldValues } from "react-hook-form";

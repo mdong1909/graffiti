@@ -1,27 +1,27 @@
-import { db } from "@graffiti/db";
-import { cscSessions, recipients } from "@graffiti/db/schema";
-import { IS_INSTANCE_CSC_MODE } from "@graffiti/lib/constants/app";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { viewedDocument } from "@graffiti/lib/server-only/document/viewed-document";
-import { getEnvelopeForRecipientSigning } from "@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing";
-import { getEnvelopeRequiredAccessData } from "@graffiti/lib/server-only/envelope/get-envelope-required-access-data";
+import { db } from "@db/client";
+import { cscSessions, recipients } from "@db/schema/index";
 import {
   expiredCscBlockingErrorCookieHeader,
   readCscBlockingErrorFromRequest,
-} from "@graffiti/lib/server-only/signing/csc/cookies/blocking-error-cookie";
-import { readCscSadSessionFromRequest } from "@graffiti/lib/server-only/signing/csc/cookies/sad-session-cookie";
-import { readCscServiceSessionFromRequest } from "@graffiti/lib/server-only/signing/csc/cookies/service-session-cookie";
-import { assertSenderNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
-import { getUserByEmail } from "@graffiti/lib/server-only/user/get-user-by-email";
-import { DocumentAccessAuth } from "@graffiti/lib/types/document-auth";
-import { isTspEnvelope } from "@graffiti/lib/types/signature-level";
-import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+} from "@graffiti/server/signing/csc/cookies/blocking-error-cookie.ts";
+import { readCscSadSessionFromRequest } from "@graffiti/server/signing/csc/cookies/sad-session-cookie.ts";
+import { readCscServiceSessionFromRequest } from "@graffiti/server/signing/csc/cookies/service-session-cookie.ts";
+import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { eq } from "drizzle-orm";
 import { match } from "ts-pattern";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
 import { toHref } from "~/client/href";
+import { viewedDocument } from "~/server/document/viewed-document";
+import { getEnvelopeForRecipientSigning } from "~/server/envelope/get-envelope-for-recipient-signing";
+import { getEnvelopeRequiredAccessData } from "~/server/envelope/get-envelope-required-access-data";
+import { assertSenderNotDisabled } from "~/server/user/assert-user-not-disabled";
+import { getUserByEmail } from "~/server/user/get-user-by-email";
 
 import { getRequestInfo } from "../../../../src/server/request-state";
 import { getOptionalSessionState } from "../../../../src/server/require-session";

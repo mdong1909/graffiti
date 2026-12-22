@@ -1,7 +1,7 @@
-import { DocumentSigningOrder } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { recipients } from "@graffiti/db/schema";
-import { nanoid } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { recipients } from "@db/schema/index";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentSigningOrder } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import {

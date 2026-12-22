@@ -1,7 +1,7 @@
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
-import { db } from "@graffiti/db/node";
-import { accounts } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { accounts } from "@db/schema/index";
 import type { Page } from "@playwright/test";
 import { and, eq } from "drizzle-orm";
 

@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db";
-import { teamEmailVerifications } from "@graffiti/db/schema";
-import { isTokenExpired } from "@graffiti/lib/utils/token-verification";
+import { db } from "@db/client";
+import { teamEmailVerifications } from "@db/schema/index";
+import { isTokenExpired } from "@graffiti/shared/utils/token-verification.ts";
 import { eq } from "drizzle-orm";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";

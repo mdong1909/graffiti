@@ -8,7 +8,7 @@ import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/po
 
 // User IDs stay integers (plan X10): thousands of call sites type `userId: number`.
 //
-// Helpers that touch the database or `@graffiti/lib` load inside the hooks with `await import()`:
+// Helpers that touch the database load inside the hooks with `await import()`:
 // the generated auth schema does not exist on a fresh clone, and `void prepare` evaluates this file
 // to write it.
 export default defineAuth(({ defaults, env }) => {
@@ -49,13 +49,13 @@ export default defineAuth(({ defaults, env }) => {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         const { sendResetPasswordEmail } =
-          await import("@graffiti/lib/server-only/auth/send-reset-password-email");
+          await import("@graffiti/server/auth/send-reset-password-email.ts");
 
         await sendResetPasswordEmail({ user, url });
       },
       onPasswordReset: async ({ user }) => {
         const { sendPasswordChangedEmail } =
-          await import("@graffiti/lib/server-only/auth/send-password-changed-email");
+          await import("~/server/auth/send-password-changed-email");
 
         await sendPasswordChangedEmail({ userId: Number(user.id), source: "RESET" });
       },
@@ -66,7 +66,7 @@ export default defineAuth(({ defaults, env }) => {
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
         const { sendVerificationEmail } =
-          await import("@graffiti/lib/server-only/auth/send-verification-email");
+          await import("@graffiti/server/auth/send-verification-email.ts");
 
         await sendVerificationEmail({ user, url });
       },
@@ -133,7 +133,7 @@ export default defineAuth(({ defaults, env }) => {
       sso({
         provisionUser: async ({ user, provider }) => {
           const [{ getTeamIdFromSsoProviderId }, { provisionTeamSsoUser }] = await Promise.all([
-            import("@graffiti/lib/utils/team-authentication-portal"),
+            import("@graffiti/shared/utils/team-authentication-portal.ts"),
             import("./src/server/auth/team-sso"),
           ]);
 

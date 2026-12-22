@@ -1,9 +1,9 @@
-import { db } from "@graffiti/db";
-import { teamEmails } from "@graffiti/db/schema";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { and, eq, inArray } from "drizzle-orm";
 
+import { db } from "../../../../db/client";
+import { teamEmails } from "../../../../db/schema/index";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 

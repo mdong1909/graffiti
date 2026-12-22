@@ -1,6 +1,6 @@
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import { formatDate } from "@graffiti/lib/utils/format-date";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";

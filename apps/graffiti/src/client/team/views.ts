@@ -1,5 +1,5 @@
-import type { TeamMemberInviteStatus } from "@graffiti/db/enums";
-import type { TeamGlobalSettings } from "@graffiti/db/types";
+import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { view } from "react-fate";
 
 import type {

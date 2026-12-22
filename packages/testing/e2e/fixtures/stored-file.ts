@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db/node";
-import { envelopeItems } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopeItems } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
 import { asc, eq } from "drizzle-orm";
 
 import { E2E_BASE_URL } from "./dev-server";

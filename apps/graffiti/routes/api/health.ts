@@ -1,5 +1,5 @@
-import { db } from "@graffiti/db";
-import { getCertificateStatus } from "@graffiti/lib/server-only/cert/cert-status";
+import { db } from "@db/client";
+import { getCertificateStatus } from "@graffiti/server/cert/cert-status.ts";
 import { sql } from "drizzle-orm";
 import { defineHandler } from "void";
 

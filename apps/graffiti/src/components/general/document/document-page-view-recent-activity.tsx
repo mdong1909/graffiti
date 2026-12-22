@@ -1,5 +1,5 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
-import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import { Button } from "@graffiti/ui/primitives/button";
 import { EmptyNote } from "@graffiti/ui/primitives/empty-note";

@@ -1,14 +1,14 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
 import {
   getExtraRecipientsType,
   getRecipientType,
   RecipientStatusType,
-} from "@graffiti/lib/client-only/recipient-type";
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
-import type { TRecipientLite } from "@graffiti/lib/types/recipient";
-import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+} from "@graffiti/client/recipient-type.ts";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
+import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { PopoverHover } from "@graffiti/ui/primitives/popover";
 import { Text } from "@mantine/core";

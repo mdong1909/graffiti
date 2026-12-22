@@ -1,6 +1,6 @@
-import { getSigningStatusByToken } from "@graffiti/lib/server-only/envelope/get-signing-status-by-token";
 import { z } from "zod";
 
+import { getSigningStatusByToken } from "~/server/envelope/get-signing-status-by-token";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

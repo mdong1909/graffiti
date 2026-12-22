@@ -1,5 +1,5 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
-import { ONE_DAY, ONE_SECOND } from "@graffiti/lib/constants/time";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
+import { ONE_DAY, ONE_SECOND } from "@graffiti/shared/constants/time.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

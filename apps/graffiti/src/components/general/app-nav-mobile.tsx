@@ -1,7 +1,7 @@
 import LogoImage from "@graffiti/assets/logo.png";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Sheet, SheetContent } from "@graffiti/ui/primitives/sheet";
 import { ThemeSwitcher } from "@graffiti/ui/primitives/theme-switcher";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useMemo, useState } from "react";

@@ -1,31 +1,31 @@
-import { db } from "@graffiti/db";
-import { EnvelopeType } from "@graffiti/db/enums";
-import { envelopes, folders } from "@graffiti/db/schema";
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/lib/constants/teams";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { updateDocumentMeta } from "@graffiti/lib/server-only/document-meta/upsert-document-meta";
-import { cancelDocument } from "@graffiti/lib/server-only/document/cancel-document";
-import { deleteDocument } from "@graffiti/lib/server-only/document/delete-document";
-import { sendDocument } from "@graffiti/lib/server-only/document/send-document";
-import { createAttachment } from "@graffiti/lib/server-only/envelope-attachment/create-attachment";
-import { deleteAttachment } from "@graffiti/lib/server-only/envelope-attachment/delete-attachment";
-import { duplicateEnvelope } from "@graffiti/lib/server-only/envelope/duplicate-envelope";
-import { getMultipleEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelopes-by-ids";
-import { updateEnvelope } from "@graffiti/lib/server-only/envelope/update-envelope";
-import { createOrGetShareLink } from "@graffiti/lib/server-only/share/create-or-get-share-link";
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/shared/constants/teams.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
   ZDistributeEnvelopeMetaSchema,
   ZUpdateEnvelopeRequestSchema,
-} from "@graffiti/lib/types/envelope/update-envelope";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
-import { logger } from "@graffiti/lib/utils/logger";
+} from "@graffiti/shared/types/envelope/update-envelope.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
+import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { and, eq, inArray } from "drizzle-orm";
 import pMap from "p-map";
 import { z } from "zod";
 
+import { db } from "../../../../db/client";
+import { envelopes, folders } from "../../../../db/schema/index";
+import { updateDocumentMeta } from "../../document-meta/upsert-document-meta";
+import { cancelDocument } from "../../document/cancel-document";
+import { deleteDocument } from "../../document/delete-document";
+import { sendDocument } from "../../document/send-document";
+import { createAttachment } from "../../envelope-attachment/create-attachment";
+import { deleteAttachment } from "../../envelope-attachment/delete-attachment";
+import { duplicateEnvelope } from "../../envelope/duplicate-envelope";
+import { getMultipleEnvelopeWhere } from "../../envelope/get-envelopes-by-ids";
+import { updateEnvelope } from "../../envelope/update-envelope";
+import { createOrGetShareLink } from "../../share/create-or-get-share-link";
 import type { FateContext } from "../context";
 import { readRecord, viewerMutation } from "../define";
 import type { FateSelection } from "../define";
@@ -339,7 +339,7 @@ export const envelopeMutations = {
 
       // fate's client generator evaluates this module in Node, which cannot load the email templates
       // `resend-document` renders at import time, so it is loaded when the mutation runs.
-      const { resendDocument } = await import("@graffiti/lib/server-only/document/resend-document");
+      const { resendDocument } = await import("../../document/resend-document");
 
       await resendDocument({
         userId: viewer.id,

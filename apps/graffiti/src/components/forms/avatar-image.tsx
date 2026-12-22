@@ -1,7 +1,6 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -13,6 +12,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group } from "@mantine/core";
 import { useMemo } from "react";

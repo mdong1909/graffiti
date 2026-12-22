@@ -1,4 +1,4 @@
-import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
+import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";

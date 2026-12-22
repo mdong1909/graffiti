@@ -1,4 +1,4 @@
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
 import type { MarkColor } from "@graffiti/ui/primitives/mark";
 import {

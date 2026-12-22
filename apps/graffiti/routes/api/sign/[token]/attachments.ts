@@ -1,9 +1,9 @@
-import { findAttachmentsByToken } from "@graffiti/lib/server-only/envelope-attachment/find-attachments-by-token";
 import {
   ZAttachmentsByTokenResponseSchema,
   ZEnvelopeIdQuerySchema,
-} from "@graffiti/lib/types/signing/recipient-signing";
+} from "@graffiti/shared/types/signing/recipient-signing.ts";
 
+import { findAttachmentsByToken } from "~/server/envelope-attachment/find-attachments-by-token";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

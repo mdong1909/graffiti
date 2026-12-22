@@ -1,20 +1,20 @@
-import { TeamType } from "@graffiti/db/enums";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { adminDeleteTeam } from "@graffiti/lib/server-only/admin/admin-delete-team";
-import { adminDeleteTeamMember } from "@graffiti/lib/server-only/admin/admin-delete-team-member";
-import { adminUpdateTeam } from "@graffiti/lib/server-only/admin/admin-update-team";
-import { adminUpdateTeamMemberRole } from "@graffiti/lib/server-only/admin/admin-update-team-member-role";
-import { resetTeamMonthlyStat } from "@graffiti/lib/server-only/admin/reset-team-monthly-stat";
-import { createTeam } from "@graffiti/lib/server-only/team/create-team";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { prefixedId } from "@graffiti/shared/id.ts";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
 import {
   ZAdminTeamDataSchema,
   ZAdminTeamRoleSelectionSchema,
-} from "@graffiti/lib/types/admin/team";
-import { ZNameSchema } from "@graffiti/lib/types/name";
-import { ZTeamUrlSchema } from "@graffiti/lib/types/team-url";
-import { prefixedId } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/admin/team.ts";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZTeamUrlSchema } from "@graffiti/shared/types/team-url.ts";
 import { z } from "zod";
 
+import { adminDeleteTeam } from "../../../admin/admin-delete-team";
+import { adminDeleteTeamMember } from "../../../admin/admin-delete-team-member";
+import { adminUpdateTeam } from "../../../admin/admin-update-team";
+import { adminUpdateTeamMemberRole } from "../../../admin/admin-update-team-member-role";
+import { resetTeamMonthlyStat } from "../../../admin/reset-team-monthly-stat";
+import { createTeam } from "../../../team/create-team";
 import type { FateContext } from "../../context";
 import { readRecord } from "../../define";
 import type { FateSelection } from "../../define";

@@ -1,10 +1,10 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, teams, users } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { db } from "@db/client";
+import { envelopes, teams, users } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { eq, like } from "drizzle-orm";
 
 import { apiSignin, apiSignout } from "../../fixtures/authentication";

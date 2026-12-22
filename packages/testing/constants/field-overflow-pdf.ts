@@ -1,5 +1,5 @@
-import { FieldType } from "@graffiti/db/enums";
-import type { TFieldAndMeta } from "@graffiti/lib/types/field-meta";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { TFieldAndMeta } from "@graffiti/shared/types/field-meta.ts";
 
 import type { FieldTestData } from "./field-alignment-pdf";
 

@@ -1,4 +1,4 @@
-import type { Recipient } from "@graffiti/db/types";
+import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Card } from "@graffiti/ui/primitives/card";
 import { Anchor, Box, Group, Text, Title } from "@mantine/core";

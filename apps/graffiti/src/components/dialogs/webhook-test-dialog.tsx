@@ -1,7 +1,7 @@
 import {
   isWebhookDocumentEventType,
   WEBHOOK_DOCUMENT_EVENT_TYPES,
-} from "@graffiti/lib/types/webhook-event";
+} from "@graffiti/shared/types/webhook-event.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

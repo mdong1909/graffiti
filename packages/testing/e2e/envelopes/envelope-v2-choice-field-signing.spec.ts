@@ -1,4 +1,4 @@
-import { FieldType } from "@graffiti/db/enums";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { getCanvasBox, getPageCanvas } from "../fixtures/contents";

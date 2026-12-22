@@ -1,7 +1,8 @@
-import { getUserAuthMethods } from "@graffiti/lib/server-only/user/get-user-auth-methods";
-import { UserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import { UserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
+
+import { getUserAuthMethods } from "~/server/user/get-user-auth-methods";
 
 import { requireSession } from "../../../../src/server/require-session";
 

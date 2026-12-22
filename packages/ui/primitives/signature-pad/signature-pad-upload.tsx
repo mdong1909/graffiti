@@ -1,7 +1,7 @@
-import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
-import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { logger } from "@graffiti/lib/utils/logger";
+import { useEffectOnce } from "@graffiti/client/hooks/use-effect-once.ts";
+import { SIGNATURE_CANVAS_DPI } from "@graffiti/shared/constants/signatures.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { VisuallyHidden } from "@mantine/core";
 import {
   CloudArrowUpIcon,

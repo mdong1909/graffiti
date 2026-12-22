@@ -1,5 +1,5 @@
-import { TeamType } from "@graffiti/db/enums";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";

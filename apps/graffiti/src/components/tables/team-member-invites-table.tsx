@@ -1,7 +1,7 @@
-import { TeamMemberInviteStatus } from "@graffiti/db/enums";
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { formatDate } from "@graffiti/lib/utils/format-date";
-import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/shared/utils/teams.ts";
 import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {

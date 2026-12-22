@@ -1,6 +1,6 @@
-import { db } from "@graffiti/db/node";
-import { teams } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { teams } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
 

@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { EnvelopeType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { db } from "@db/client";
+import { envelopes } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 

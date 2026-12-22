@@ -1,9 +1,9 @@
-import { db } from "@graffiti/db/node";
-import { teamMonthlyStats } from "@graffiti/db/schema";
-import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
-import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { db } from "@db/client";
+import { teamMonthlyStats } from "@db/schema/index";
+import { seedTeam, seedTeamMember, seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
+import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";

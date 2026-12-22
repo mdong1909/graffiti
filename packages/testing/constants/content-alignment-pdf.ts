@@ -4,15 +4,15 @@ import path from "node:path";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import type {
   TContentHighlightMeta,
   TContentImageMeta,
   TContentShapeMeta,
   TContentTextMeta,
   TEnvelopeContentMetaInput,
-} from "@graffiti/lib/types/envelope-content-meta";
-import { FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/lib/utils/geometry";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/shared/utils/geometry.ts";
 
 /**
  * A content to seed for the visual regression test, laid out on the labelled

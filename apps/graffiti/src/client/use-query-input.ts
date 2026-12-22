@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { useEffect, useState } from "react";
 
 import { useUpdateSearchParams } from "./use-update-search-params";

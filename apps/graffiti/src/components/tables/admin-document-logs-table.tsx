@@ -1,6 +1,6 @@
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
-import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
+import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";

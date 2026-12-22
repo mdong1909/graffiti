@@ -1,11 +1,11 @@
-import { WebhookCallStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { webhookCalls, webhooks } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
-import { alphaid } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { webhookCalls, webhooks } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { alphaid } from "@graffiti/shared/id.ts";
+import { WebhookCallStatus } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";

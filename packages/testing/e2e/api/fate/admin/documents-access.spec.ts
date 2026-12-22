@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
 

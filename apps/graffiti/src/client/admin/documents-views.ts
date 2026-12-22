@@ -1,5 +1,5 @@
-import { ZDocumentAuditLogSchema } from "@graffiti/lib/types/document-audit-logs";
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { ZDocumentAuditLogSchema } from "@graffiti/shared/types/document-audit-logs.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { view } from "react-fate";
 import { z } from "zod";
 

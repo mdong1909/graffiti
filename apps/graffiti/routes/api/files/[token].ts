@@ -1,4 +1,4 @@
-import { verifyFileDownloadToken } from "@graffiti/lib/server-only/storage/file-download-token";
+import { verifyFileDownloadToken } from "@graffiti/server/storage/file-download-token.ts";
 import contentDisposition from "content-disposition";
 import { defineHandler } from "void";
 import { storage } from "void/storage";

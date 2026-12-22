@@ -1,5 +1,5 @@
-import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
-import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
+import { useEffectOnce } from "@graffiti/client/hooks/use-effect-once.ts";
+import { SIGNATURE_CANVAS_DPI } from "@graffiti/shared/constants/signatures.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import type { StrokeOptions } from "perfect-freehand";

@@ -1,4 +1,3 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
@@ -14,6 +13,7 @@ import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Text } from "@mantine/core";
 import { useState } from "react";
 import { useFateClient } from "react-fate";

@@ -1,8 +1,8 @@
-import { SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { documentMetas, recipients } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { db } from "@db/client";
+import { documentMetas, recipients } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSeedPendingDocument } from "../../fixtures/api-seeds";

@@ -1,4 +1,4 @@
-import { SIGNATURE_MIN_COVERAGE_THRESHOLD } from "@graffiti/lib/constants/signatures";
+import { SIGNATURE_MIN_COVERAGE_THRESHOLD } from "@graffiti/shared/constants/signatures.ts";
 import type { RefObject } from "react";
 
 /**

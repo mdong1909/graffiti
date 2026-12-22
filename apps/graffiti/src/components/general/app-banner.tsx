@@ -1,4 +1,4 @@
-import type { TSiteSettingsBannerSchema } from "@graffiti/lib/server-only/site-settings/schemas/banner";
+import type { TSiteSettingsBannerSchema } from "@graffiti/shared/site-settings/schemas/banner.ts";
 
 import classes from "./app-banner.module.css";
 

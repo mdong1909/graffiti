@@ -1,5 +1,5 @@
-import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "@graffiti/lib/server-only/site-settings/schemas/email-blocklist";
-import type { TSiteSettingsEmailBlocklistSchema } from "@graffiti/lib/server-only/site-settings/schemas/email-blocklist";
+import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "@graffiti/shared/site-settings/schemas/email-blocklist.ts";
+import type { TSiteSettingsEmailBlocklistSchema } from "@graffiti/shared/site-settings/schemas/email-blocklist.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { FormRow } from "@graffiti/ui/primitives/form-row";

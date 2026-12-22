@@ -1,6 +1,6 @@
-import { jobs } from "@graffiti/lib/jobs/client";
 import { describe, expect, it } from "vite-plus/test";
 
+import { jobs } from "./client";
 import { CRON_JOB_NAMES } from "./cron-jobs";
 
 describe("CRON_JOB_NAMES", () => {

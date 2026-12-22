@@ -1,11 +1,11 @@
+import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/shared/constants/pdf-viewer.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { cn } from "@graffiti/ui/lib/utils";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
 import type {
   ImageLoadingState,
   PageRenderData,
-} from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/lib/constants/pdf-viewer";
-import { logger } from "@graffiti/lib/utils/logger";
-import { cn } from "@graffiti/ui/lib/utils";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+} from "@graffiti/ui/providers/envelope-render-provider";
 import { FileTextIcon } from "@phosphor-icons/react";
 import pMap from "p-map";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";

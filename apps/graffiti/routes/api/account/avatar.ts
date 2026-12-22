@@ -1,8 +1,9 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { SetAvatarImageOptions } from "@graffiti/lib/server-only/profile/set-avatar-image";
-import { setAvatarImage } from "@graffiti/lib/server-only/profile/set-avatar-image";
-import { base64 } from "@graffiti/lib/universal/base64";
+import { base64 } from "@graffiti/shared/base64.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { z } from "zod";
+
+import type { SetAvatarImageOptions } from "~/server/profile/set-avatar-image";
+import { setAvatarImage } from "~/server/profile/set-avatar-image";
 
 import { defineAccountHandler } from "../../../src/server/account-route";
 import { AVATAR_MAX_BYTES } from "../../../src/shared/avatar";

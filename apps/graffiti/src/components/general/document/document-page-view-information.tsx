@@ -1,4 +1,4 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import type { FactGroup } from "@graffiti/ui/primitives/fact-grid";
 import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
 import { CalendarBlankIcon, ClockIcon, UserIcon } from "@phosphor-icons/react";

@@ -1,4 +1,4 @@
-import { logger } from "@graffiti/lib/utils/logger";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { z } from "zod";
 
 import type { RenderedPageImage } from "~/utils/render-envelope-page-images";

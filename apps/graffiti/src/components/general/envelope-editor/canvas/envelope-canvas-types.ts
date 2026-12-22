@@ -1,4 +1,4 @@
-import { CONTENT_GROUP_NODE_NAME } from "@graffiti/lib/universal/content-renderer/content-renderer";
+import { CONTENT_GROUP_NODE_NAME } from "@graffiti/shared/content-renderer/content-renderer.ts";
 import type Konva from "konva";
 import type { RefObject } from "react";
 

@@ -1,5 +1,5 @@
-import { WebhookCallStatus } from "@graffiti/db/enums";
-import { isWebhookDocumentEventType } from "@graffiti/lib/types/webhook-event";
+import { WebhookCallStatus } from "@graffiti/shared/records/enums.ts";
+import { isWebhookDocumentEventType } from "@graffiti/shared/types/webhook-event.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

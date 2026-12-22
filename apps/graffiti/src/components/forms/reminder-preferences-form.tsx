@@ -1,14 +1,14 @@
-import type { TeamGlobalSettings } from "@graffiti/db/types";
 import {
   DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
   ZEnvelopeExpirationPeriod,
-} from "@graffiti/lib/constants/envelope-expiration";
-import type { TEnvelopeExpirationPeriod } from "@graffiti/lib/constants/envelope-expiration";
+} from "@graffiti/shared/constants/envelope-expiration.ts";
+import type { TEnvelopeExpirationPeriod } from "@graffiti/shared/constants/envelope-expiration.ts";
 import {
   DEFAULT_ENVELOPE_REMINDER_SETTINGS,
   ZEnvelopeReminderSettings,
-} from "@graffiti/lib/constants/envelope-reminder";
-import type { TEnvelopeReminderSettings } from "@graffiti/lib/constants/envelope-reminder";
+} from "@graffiti/shared/constants/envelope-reminder.ts";
+import type { TEnvelopeReminderSettings } from "@graffiti/shared/constants/envelope-reminder.ts";
+import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
 import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
 import {

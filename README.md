@@ -65,7 +65,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 ### What runs where
 
-- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@graffiti.test` (an admin) and `example@graffiti.test`; their test password is the default in `packages/db/seed/users.ts`.
+- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@graffiti.test` (an admin) and `example@graffiti.test`; their test password is the default in `apps/graffiti/db/seed/users.ts`.
 - **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
 - **Database**: Postgres on `127.0.0.1:54320`, user `documenso`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 
@@ -96,7 +96,7 @@ Void captures every email sent through `void/email` in the local inbox instead o
 
 ### A package script can't see my environment variables
 
-Void reads `apps/graffiti/.env` for the app. Scripts that run outside Void load it themselves, with Node's `--env-file-if-exists=../../apps/graffiti/.env` flag (as `packages/db` does) or `process.loadEnvFile` (as `apps/graffiti/db/seed.ts` and the Playwright config do).
+Void reads `apps/graffiti/.env` for the app. Scripts that run outside Void load it themselves, with Node's `--env-file-if-exists=.env` flag (as the app's `db:seed` script does) or `process.loadEnvFile` (as `apps/graffiti/db/seed.ts` and the Playwright config do).
 
 ### Lint or knip fails on a fresh clone
 

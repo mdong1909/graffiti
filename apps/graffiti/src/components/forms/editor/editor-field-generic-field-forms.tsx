@@ -3,7 +3,7 @@ import {
   FIELD_MAX_LINE_HEIGHT,
   FIELD_MIN_LETTER_SPACING,
   FIELD_MIN_LINE_HEIGHT,
-} from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import {
   FormControl,

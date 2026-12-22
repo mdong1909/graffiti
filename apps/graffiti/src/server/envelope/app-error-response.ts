@@ -1,4 +1,4 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/lib/errors/app-error";
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/shared/errors/app-error.ts";
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 

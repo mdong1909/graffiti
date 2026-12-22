@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FieldType } from "@graffiti/db/enums";
-import type { TFieldAndMetaInput } from "@graffiti/lib/types/field-meta";
-import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { TFieldAndMetaInput } from "@graffiti/shared/types/field-meta.ts";
+import { toCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 
 export type FieldTestData = TFieldAndMetaInput & {
   page: number;

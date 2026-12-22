@@ -1,5 +1,5 @@
-import { ZUpdateUserRequestSchema } from "@graffiti/lib/types/admin/user";
-import { ADMIN_ROLE, isAdmin } from "@graffiti/lib/utils/is-admin";
+import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
+import { ADMIN_ROLE, isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

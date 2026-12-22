@@ -1,10 +1,10 @@
-import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, folders, recipients } from "@graffiti/db/schema";
-import { seedDocuments, seedDraftDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedTeam, seedTeamEmail } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, folders, recipients } from "@db/schema/index";
+import { seedDocuments, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedTeam, seedTeamEmail } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

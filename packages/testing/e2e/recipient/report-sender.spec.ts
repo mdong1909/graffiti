@@ -1,9 +1,9 @@
-import { db } from "@graffiti/db/node";
-import { teamMonthlyStats, users } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { db } from "@db/client";
+import { teamMonthlyStats, users } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { and, eq } from "drizzle-orm";
 
 import { waitForHydration } from "../fixtures/hydration";

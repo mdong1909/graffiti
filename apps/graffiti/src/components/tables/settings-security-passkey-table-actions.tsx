@@ -1,4 +1,4 @@
-import { ZNameSchema } from "@graffiti/lib/types/name";
+import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

@@ -1,6 +1,7 @@
-import { getTeamPublicProfile } from "@graffiti/lib/server-only/team/get-team-public-profile";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
+
+import { getTeamPublicProfile } from "~/server/team/get-team-public-profile";
 
 import { requireTeamSettingsAccess } from "../../../../../../src/server/team-settings-access";
 

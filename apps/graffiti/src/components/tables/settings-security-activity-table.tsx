@@ -1,7 +1,7 @@
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
-import { USER_SECURITY_AUDIT_LOG_MAP } from "@graffiti/lib/constants/auth";
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
+import { USER_SECURITY_AUDIT_LOG_MAP } from "@graffiti/shared/constants/auth.ts";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
 import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";

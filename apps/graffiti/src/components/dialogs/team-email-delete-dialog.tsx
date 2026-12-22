@@ -1,6 +1,7 @@
-import type { Team, TeamEmail, TeamEmailVerification } from "@graffiti/db/types";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
-import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import type { TeamEmailVerification } from "@db/types";
+import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";

@@ -1,4 +1,4 @@
-import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { downloadFile } from "@graffiti/client/download-file.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,

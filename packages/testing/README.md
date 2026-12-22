@@ -21,7 +21,7 @@ It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in
 
 **`/setup`**: makes `fetch` reject unless a test stubs it. `testConfig` already lists it in `setupFiles`.
 
-**`/constants/*`**: the fields placed on each test PDF (alignment, field meta, overflow, field groups, content alignment). The Playwright specs and `@graffiti/db`'s seed both read them.
+**`/constants/*`**: the fields placed on each test PDF (alignment, field meta, overflow, field groups, content alignment). The Playwright specs and the app's seeds (`apps/graffiti/db/seed`) both read them.
 
 ## What's in here
 

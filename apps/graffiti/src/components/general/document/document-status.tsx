@@ -1,5 +1,5 @@
-import type { DocumentStatus as DocumentStatusValue } from "@graffiti/db/enums";
-import type { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import type { DocumentStatus as DocumentStatusValue } from "@graffiti/shared/records/enums.ts";
+import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import type { BadgeProps } from "@graffiti/ui/primitives/badge";

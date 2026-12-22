@@ -1,5 +1,5 @@
 import timurImage from "@graffiti/assets/images/timur.png";
-import { getAppUrl } from "@graffiti/lib/constants/app";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Avatar, Box, Group, Stack, Text, Title } from "@mantine/core";

@@ -1,14 +1,14 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
-import { assertRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limit-middleware";
-import { testExternal2FAEndpointRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { assertTeamManager } from "@graffiti/lib/server-only/team/assert-team-manager";
-import { Webhook } from "@graffiti/lib/server-only/webhooks/webhook";
-import { ZExternal2FAEndpointDataSchema } from "@graffiti/lib/types/external-2fa-endpoint";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZExternal2FAEndpointDataSchema } from "@graffiti/shared/types/external-2fa-endpoint.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { External2FA } from "../../external-2fa/external-2fa";
+import { assertRateLimit } from "../../rate-limit/rate-limit-middleware";
+import { testExternal2FAEndpointRateLimit } from "../../rate-limit/rate-limits";
+import { assertTeamManager } from "../../team/assert-team-manager";
+import { Webhook } from "../../webhooks/webhook";
 import { readRecord, viewerMutation } from "../define";
 import { external2faEndpointDataView, toExternal2faEndpointRecord } from "./types";
 import type { External2faEndpoint, External2faEndpointRecord } from "./types";

@@ -1,9 +1,9 @@
-import { signEnvelopeField } from "@graffiti/lib/server-only/field/sign-envelope-field";
 import {
   ZSignEnvelopeFieldRequestSchema,
   ZSignEnvelopeFieldResponseSchema,
-} from "@graffiti/lib/types/signing/sign-envelope-field";
+} from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 
+import { signEnvelopeField } from "~/server/field/sign-envelope-field";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

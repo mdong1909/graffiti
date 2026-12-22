@@ -1,20 +1,17 @@
-import { DocumentStatus, FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopeItems, envelopes, fields, recipients } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
-import {
-  buildTspAnchorName,
-  buildTspStampName,
-} from "@graffiti/lib/server-only/signing/csc/pdf-names";
+import { db } from "@db/client";
+import { envelopeItems, envelopes, fields, recipients } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { buildTspAnchorName, buildTspStampName } from "@graffiti/server/signing/csc/pdf-names.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
-import { SignatureLevel } from "@graffiti/lib/types/signature-level";
-import { nanoid } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 

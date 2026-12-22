@@ -1,6 +1,6 @@
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { ZUpdateTeamRequestSchema } from "@graffiti/lib/types/team/update-team.types";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZUpdateTeamRequestSchema } from "@graffiti/shared/types/team/update-team.types.ts";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Form,

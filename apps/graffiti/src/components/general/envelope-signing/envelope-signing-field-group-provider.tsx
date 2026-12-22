@@ -1,8 +1,8 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import type { Field } from "@graffiti/db/types";
-import { useHeldValue } from "@graffiti/lib/client-only/hooks/use-held-value";
-import { getSigningItems } from "@graffiti/lib/utils/signing-items";
-import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+import { useHeldValue } from "@graffiti/client/hooks/use-held-value.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
+import { getSigningItems } from "@graffiti/shared/utils/signing-items.ts";
+import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "@graffiti/ui/components/field/envelope-field-group-bar";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 

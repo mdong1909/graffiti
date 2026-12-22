@@ -1,6 +1,6 @@
-import { DocumentVisibility, TeamMemberRole } from "@graffiti/db/enums";
-import { seedBlankDocument, seedTeamDocuments } from "@graffiti/db/seed/documents";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedBlankDocument, seedTeamDocuments } from "@db/seed/documents";
+import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { DocumentVisibility, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {

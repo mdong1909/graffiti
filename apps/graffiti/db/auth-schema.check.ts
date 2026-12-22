@@ -1,5 +1,3 @@
-import type { accounts, passkeys, sessions, twoFactors, users } from "@graffiti/db/schema";
-
 import type {
   accountTable,
   passkeyTable,
@@ -7,8 +5,9 @@ import type {
   twoFactorTable,
   userTable,
 } from "../.void/better-auth-schema";
+import type { accounts, passkeys, sessions, twoFactors, users } from "./schema/index";
 
-// Fails the typecheck when a table mirrored in `packages/db/src/schema/auth-tables.ts` no longer
+// Fails the typecheck when a table mirrored in `schema/auth-tables.ts` no longer
 // matches the one Void generates from `auth.ts`.
 type IsSame<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;

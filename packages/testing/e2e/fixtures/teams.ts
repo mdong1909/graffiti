@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { users } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { AppError } from "@graffiti/lib/errors/app-error";
+import { db } from "@db/client";
+import { users } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignInAs } from "./api-seeds";

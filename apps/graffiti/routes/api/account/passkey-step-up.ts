@@ -1,6 +1,7 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { createPasskeyStepUpOptions } from "@graffiti/lib/server-only/auth/passkey-step-up";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { z } from "zod";
+
+import { createPasskeyStepUpOptions } from "~/server/auth/passkey-step-up";
 
 import { defineAccountHandler } from "../../../src/server/account-route";
 

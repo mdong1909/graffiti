@@ -1,5 +1,5 @@
-import { RecipientRole } from "@graffiti/db/enums";
-import { formatPath } from "@graffiti/lib/constants/app";
+import { formatPath } from "@graffiti/shared/constants/app.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { DialogFooter } from "@graffiti/ui/primitives/dialog";

@@ -1,11 +1,8 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import type { DocumentData, EnvelopeItem } from "@graffiti/db/types";
-import {
-  EnvelopeRenderProvider,
-  useCurrentEnvelopeRender,
-} from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import type { DocumentData } from "@db/types";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
@@ -15,6 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@graffiti/ui/primitives/dialog";
+import {
+  EnvelopeRenderProvider,
+  useCurrentEnvelopeRender,
+} from "@graffiti/ui/providers/envelope-render-provider";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";

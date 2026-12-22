@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, fields } from "@graffiti/db/schema";
-import { seedPendingDocument } from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, fields } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

@@ -1,4 +1,4 @@
-import { formatPath } from "@graffiti/lib/constants/app";
+import { formatPath } from "@graffiti/shared/constants/app.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

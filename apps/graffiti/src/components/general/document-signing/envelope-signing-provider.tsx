@@ -1,26 +1,26 @@
-import { FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
-import type { Field, Recipient } from "@graffiti/db/types";
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
-import { isBase64Image } from "@graffiti/lib/constants/signatures";
-import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/lib/constants/time-zones";
-import type { EnvelopeForSigningResponse } from "@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing";
-import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
+import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
+import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
+import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
 import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
-} from "@graffiti/lib/types/signing/sign-envelope-field";
-import { getNextDictatableRecipient } from "@graffiti/lib/utils/recipient-groups";
-import { isRecipientBefore } from "@graffiti/lib/utils/recipients";
+} from "@graffiti/shared/types/signing/sign-envelope-field.ts";
+import { getNextDictatableRecipient } from "@graffiti/shared/utils/recipient-groups.ts";
+import { isRecipientBefore } from "@graffiti/shared/utils/recipients.ts";
 import {
   getSigningItemPendingFields,
   getSigningItems,
   isSigningItemPending,
-} from "@graffiti/lib/utils/signing-items";
-import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+} from "@graffiti/shared/utils/signing-items.ts";
+import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { DateTime } from "luxon";
 import { createContext, useContext, useMemo, useState } from "react";
 
 import { signField as signFieldWithToken } from "~/client/signing/sign-routes";
+import type { EnvelopeForSigningResponse } from "~/server/envelope/get-envelope-for-recipient-signing";
 
 type EnvelopeSigningContextValue = {
   fullName: string;

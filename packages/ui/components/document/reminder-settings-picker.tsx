@@ -2,8 +2,8 @@ import type {
   TEnvelopeReminderDurationPeriod,
   TEnvelopeReminderPeriod,
   TEnvelopeReminderSettings,
-} from "@graffiti/lib/constants/envelope-reminder";
-import { ZEnvelopeReminderDurationPeriod } from "@graffiti/lib/constants/envelope-reminder";
+} from "@graffiti/shared/constants/envelope-reminder.ts";
+import { ZEnvelopeReminderDurationPeriod } from "@graffiti/shared/constants/envelope-reminder.ts";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";
 import {

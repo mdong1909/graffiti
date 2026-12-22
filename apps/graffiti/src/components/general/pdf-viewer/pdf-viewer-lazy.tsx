@@ -5,7 +5,7 @@
  * 2. onMount guard prevents "Worker not defined"
  */
 
-import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { lazy, Suspense } from "react";
 

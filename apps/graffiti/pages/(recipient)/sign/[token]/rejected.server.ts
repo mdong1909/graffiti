@@ -1,10 +1,11 @@
-import { FieldType } from "@graffiti/db/enums";
-import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
-import { isRecipientAuthorized } from "@graffiti/lib/server-only/document/is-recipient-authorized";
-import { getFieldsForToken } from "@graffiti/lib/server-only/field/get-fields-for-token";
-import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
+
+import { getDocumentAndSenderByToken } from "~/server/document/get-document-by-token";
+import { isRecipientAuthorized } from "~/server/document/is-recipient-authorized";
+import { getFieldsForToken } from "~/server/field/get-fields-for-token";
+import { getRecipientByToken } from "~/server/recipient/get-recipient-by-token";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 import { truncateTitle } from "../../../../src/utils/truncate-title";

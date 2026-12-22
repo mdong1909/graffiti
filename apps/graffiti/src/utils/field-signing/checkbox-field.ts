@@ -1,8 +1,8 @@
-import { FieldType } from "@graffiti/db/enums";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import type { TFieldCheckbox } from "@graffiti/lib/types/field";
-import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
-import { parseCheckboxCustomText } from "@graffiti/lib/utils/fields";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { TFieldCheckbox } from "@graffiti/shared/types/field.ts";
+import type { TSignEnvelopeFieldValue } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
+import { parseCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 
 type HandleCheckboxFieldClickOptions = {
   field: TFieldCheckbox;

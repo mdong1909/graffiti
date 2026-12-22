@@ -1,5 +1,5 @@
-import type { SessionState } from "@graffiti/lib/types/session-user";
-import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import type { SessionState } from "@graffiti/shared/types/session-user.ts";
+import { isAdmin } from "@graffiti/shared/utils/is-admin.ts";
 import { HTTPException } from "hono/http-exception";
 
 import { requireSession } from "./require-session";

@@ -1,7 +1,7 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import type { EnvelopeItem } from "@graffiti/db/types";
-import { downloadPDF } from "@graffiti/lib/client-only/download-pdf";
-import { logger } from "@graffiti/lib/utils/logger";
+import { downloadPDF } from "@graffiti/client/download-pdf.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {

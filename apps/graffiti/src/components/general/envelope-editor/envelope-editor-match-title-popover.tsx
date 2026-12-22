@@ -1,6 +1,6 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@graffiti/ui/primitives/popover";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { Group, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";

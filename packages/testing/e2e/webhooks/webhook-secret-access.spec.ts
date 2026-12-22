@@ -1,6 +1,6 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { seedTeam, seedTeamMember } from "@db/seed/teams";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";

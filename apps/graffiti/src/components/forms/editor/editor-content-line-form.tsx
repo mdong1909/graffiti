@@ -1,4 +1,4 @@
-import { DEFAULT_CONTENT_STROKE_COLOR } from "@graffiti/lib/types/envelope-content-meta";
+import { DEFAULT_CONTENT_STROKE_COLOR } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { Group } from "@mantine/core";
 
 import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";

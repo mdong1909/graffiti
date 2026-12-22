@@ -1,7 +1,6 @@
-import type { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
-import type { TeamDetailedInsights } from "@graffiti/lib/server-only/admin/get-team-detailed-insights";
-import type { DateRange } from "@graffiti/lib/types/search-params";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
+import type { DateRange } from "@graffiti/shared/types/search-params.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
@@ -14,6 +13,7 @@ import { useTransition } from "react";
 
 import { DateRangeFilter } from "~/components/filters/date-range-filter";
 import { DocumentStatus } from "~/components/general/document/document-status";
+import type { TeamDetailedInsights } from "~/server/admin/get-team-detailed-insights";
 
 import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 

@@ -1,15 +1,15 @@
-import { createWebhook } from "@graffiti/lib/server-only/webhooks/create-webhook";
-import { deleteWebhookById } from "@graffiti/lib/server-only/webhooks/delete-webhook-by-id";
-import { editWebhook } from "@graffiti/lib/server-only/webhooks/edit-webhook";
-import { getWebhookById } from "@graffiti/lib/server-only/webhooks/get-webhook-by-id";
-import { resendWebhookCall } from "@graffiti/lib/server-only/webhooks/resend-webhook-call";
-import { triggerTestWebhook } from "@graffiti/lib/server-only/webhooks/trigger-test-webhook";
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/lib/types/webhook-event";
-import { ZWebhookDataSchema } from "@graffiti/lib/types/webhook-request";
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/shared/types/webhook-event.ts";
+import { ZWebhookDataSchema } from "@graffiti/shared/types/webhook-request.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { createWebhook } from "../../webhooks/create-webhook";
+import { deleteWebhookById } from "../../webhooks/delete-webhook-by-id";
+import { editWebhook } from "../../webhooks/edit-webhook";
+import { getWebhookById } from "../../webhooks/get-webhook-by-id";
+import { resendWebhookCall } from "../../webhooks/resend-webhook-call";
+import { triggerTestWebhook } from "../../webhooks/trigger-test-webhook";
 import { readRecord, viewerMutation } from "../define";
 import {
   toWebhookCallRecord,

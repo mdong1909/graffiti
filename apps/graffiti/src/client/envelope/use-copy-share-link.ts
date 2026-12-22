@@ -1,4 +1,4 @@
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 

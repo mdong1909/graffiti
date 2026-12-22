@@ -1,4 +1,4 @@
-import type { SettingsNavItem, SettingsNavScope } from "@graffiti/lib/utils/settings-nav";
+import type { SettingsNavItem, SettingsNavScope } from "@graffiti/shared/utils/settings-nav.ts";
 import { NavLink, Stack, Text } from "@mantine/core";
 import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";

@@ -1,10 +1,10 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { webhookCalls as webhookCallsTable, webhooks } from "@graffiti/db/schema";
-import { seedTeamMember } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { db } from "@db/client";
+import { webhookCalls as webhookCallsTable, webhooks } from "@db/schema/index";
+import { seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
 import { and, arrayContains, asc, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

@@ -1,15 +1,15 @@
-import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopeItems, envelopes, recipients } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopeItems, envelopes, recipients } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
-import { nanoid } from "@graffiti/lib/universal/id";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../../fixtures/authentication";

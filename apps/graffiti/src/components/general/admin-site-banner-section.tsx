@@ -1,8 +1,8 @@
 import {
   SITE_SETTINGS_BANNER_ID,
   ZSiteSettingsBannerSchema,
-} from "@graffiti/lib/server-only/site-settings/schemas/banner";
-import type { TSiteSettingsBannerSchema } from "@graffiti/lib/server-only/site-settings/schemas/banner";
+} from "@graffiti/shared/site-settings/schemas/banner.ts";
+import type { TSiteSettingsBannerSchema } from "@graffiti/shared/site-settings/schemas/banner.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

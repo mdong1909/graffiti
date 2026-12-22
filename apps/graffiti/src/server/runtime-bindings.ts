@@ -1,6 +1,6 @@
-import { setPdfFontSource } from "@graffiti/lib/server-only/pdf/fonts";
-import { setImagesBinding } from "@graffiti/lib/utils/images/images";
 import { createAssetFontSource } from "@graffiti/pdf-canvas";
+import { setImagesBinding } from "@graffiti/server/images/images.ts";
+import { setPdfFontSource } from "@graffiti/server/pdf/fonts.ts";
 
 type WorkerBindings = {
   IMAGES: Parameters<typeof setImagesBinding>[0];

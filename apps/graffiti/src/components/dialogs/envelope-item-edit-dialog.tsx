@@ -1,8 +1,7 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
-import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
-import { formatFileSize, megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
-import { logger } from "@graffiti/lib/utils/logger";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
+import { formatFileSize, megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -27,6 +26,7 @@ import {
 } from "@graffiti/ui/primitives/form/form";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Text } from "@mantine/core";
 import { FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";

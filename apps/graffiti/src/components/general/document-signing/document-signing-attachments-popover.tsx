@@ -1,4 +1,4 @@
-import { toSafeHref } from "@graffiti/lib/utils/is-http-url";
+import { toSafeHref } from "@graffiti/shared/utils/is-http-url.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
 import { Box, Group, Stack, Text } from "@mantine/core";

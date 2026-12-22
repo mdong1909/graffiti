@@ -1,6 +1,6 @@
-import { TeamType } from "@graffiti/db/enums";
-import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
-import { STATS_COUNT_CAP } from "@graffiti/lib/constants/document";
+import { STATS_COUNT_CAP } from "@graffiti/shared/constants/document.ts";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { FunnelSimpleIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";

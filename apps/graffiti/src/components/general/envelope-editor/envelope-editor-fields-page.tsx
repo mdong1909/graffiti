@@ -1,21 +1,18 @@
-import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/db/enums";
-import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
-import type { TLocalField } from "@graffiti/lib/client-only/hooks/use-editor-fields";
-import type { EnvelopeEditorTab } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { canFieldTypeBeGrouped } from "@graffiti/lib/constants/field-groups";
-import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
-import type { NormalizedFieldWithContext } from "@graffiti/lib/server-only/ai/envelope/detect-fields/types";
-import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
-import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
-import type { TFieldMetaSchema } from "@graffiti/lib/types/field-meta";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
-import { validateFieldGroup } from "@graffiti/lib/utils/field-groups";
-import { getFieldMetaForType } from "@graffiti/lib/utils/field-meta-for-type";
-import { getOverlappingFieldPairs } from "@graffiti/lib/utils/fields-overlap";
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
-import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
+import type { NormalizedFieldWithContext } from "@graffiti/shared/ai/detect-fields/types.ts";
+import { canFieldTypeBeGrouped } from "@graffiti/shared/constants/field-groups.ts";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
+import type { TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
+import { validateFieldGroup } from "@graffiti/shared/utils/field-groups.ts";
+import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.ts";
+import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
+import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -23,6 +20,9 @@ import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { Separator } from "@graffiti/ui/primitives/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
+import type { EnvelopeEditorTab } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import {
   CursorIcon,
   FileTextIcon,

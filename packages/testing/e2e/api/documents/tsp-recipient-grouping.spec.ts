@@ -1,5 +1,5 @@
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients as recipientsTable } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { envelopes, recipients as recipientsTable } from "@db/schema/index";
 import { asc, eq } from "drizzle-orm";
 
 import { apiCreateRecipientsRaw, apiSeedDraftDocument } from "../../fixtures/api-seeds";

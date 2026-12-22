@@ -1,6 +1,6 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { DOCUMENT_VISIBILITY } from "@graffiti/lib/constants/document-visibility";
-import { DocumentVisibility } from "@graffiti/lib/types/document-visibility";
+import { DOCUMENT_VISIBILITY } from "@graffiti/shared/constants/document-visibility.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentVisibility } from "@graffiti/shared/types/document-visibility.ts";
 import type { SelectProps } from "@graffiti/ui/primitives/select";
 import {
   Select,

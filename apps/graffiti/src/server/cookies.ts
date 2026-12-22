@@ -1,4 +1,4 @@
-import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/lib/constants/cookies";
+import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/shared/constants/cookies.ts";
 import { Theme } from "remix-themes";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;

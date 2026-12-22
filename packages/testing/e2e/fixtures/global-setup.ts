@@ -1,4 +1,4 @@
-import { listSeedStorageObjects } from "@graffiti/db/seed/storage-objects";
+import { listSeedStorageObjects } from "@db/seed/storage-objects";
 import type { Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 

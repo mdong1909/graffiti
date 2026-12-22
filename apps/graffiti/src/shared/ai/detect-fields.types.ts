@@ -1,8 +1,8 @@
 import {
   ZConfidenceLevel,
   ZDetectableFieldType,
-} from "@graffiti/lib/server-only/ai/envelope/detect-fields/schema";
-import { ZPageImageMetaSchema } from "@graffiti/lib/server-only/ai/page-images";
+} from "@graffiti/shared/ai/detect-fields/schema.ts";
+import { ZPageImageMetaSchema } from "@graffiti/shared/ai/page-images.ts";
 import { z } from "zod";
 
 export const ZDetectFieldsRequestSchema = z.object({

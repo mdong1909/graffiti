@@ -1,8 +1,8 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
 import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Link } from "@void/react";
 
 import { DisableAuthenticatorAppDialog } from "../../../../src/components/forms/2fa/disable-authenticator-app-dialog";

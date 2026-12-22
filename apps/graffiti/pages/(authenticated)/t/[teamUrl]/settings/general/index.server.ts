@@ -1,4 +1,4 @@
-import { db } from "@graffiti/db";
+import { db } from "@db/client";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 

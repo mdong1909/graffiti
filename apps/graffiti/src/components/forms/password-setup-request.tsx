@@ -1,6 +1,6 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Box } from "@mantine/core";
 import { match } from "ts-pattern";
 

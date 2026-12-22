@@ -1,4 +1,4 @@
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";

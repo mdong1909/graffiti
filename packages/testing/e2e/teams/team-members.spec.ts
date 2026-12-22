@@ -1,7 +1,7 @@
-import { TeamMemberRole } from "@graffiti/db/enums";
-import { seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { alphaid as nanoid } from "@graffiti/lib/universal/id";
+import { seedTeamMember, seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { alphaid as nanoid } from "@graffiti/shared/id.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";

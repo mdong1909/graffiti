@@ -1,6 +1,6 @@
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
-import type { TDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
-import { logger } from "@graffiti/lib/utils/logger";
+import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import {

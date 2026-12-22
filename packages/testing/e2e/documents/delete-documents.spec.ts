@@ -1,9 +1,5 @@
-import {
-  seedCompletedDocument,
-  seedDraftDocument,
-  seedPendingDocument,
-} from "@graffiti/db/seed/documents";
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedUser } from "@db/seed/users";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts } from "../fixtures/documents";

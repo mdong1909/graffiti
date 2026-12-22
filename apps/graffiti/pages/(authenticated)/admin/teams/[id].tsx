@@ -1,11 +1,11 @@
-import { TeamType } from "@graffiti/db/enums";
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { ZAdminTeamDataSchema } from "@graffiti/lib/types/admin/team";
-import type { TAdminTeamData } from "@graffiti/lib/types/admin/team";
-import { formatDate } from "@graffiti/lib/utils/format-date";
-import { logger } from "@graffiti/lib/utils/logger";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { TeamType } from "@graffiti/shared/records/enums.ts";
+import { ZAdminTeamDataSchema } from "@graffiti/shared/types/admin/team.ts";
+import type { TAdminTeamData } from "@graffiti/shared/types/admin/team.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
   Accordion,
   AccordionContent,

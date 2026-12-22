@@ -1,8 +1,8 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { FormRow } from "@graffiti/ui/primitives/form-row";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
 import { Switch } from "@graffiti/ui/primitives/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useSession } from "@graffiti/ui/providers/session";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 

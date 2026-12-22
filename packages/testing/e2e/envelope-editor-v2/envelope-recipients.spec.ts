@@ -1,8 +1,8 @@
-import { DocumentSigningOrder, RecipientRole } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { nanoid } from "@graffiti/lib/universal/id";
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import { waitForContentsAutosave } from "../fixtures/contents";

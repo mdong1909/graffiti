@@ -1,7 +1,7 @@
-import { DocumentStatus, FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes } from "@db/schema/index";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import {

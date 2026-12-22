@@ -1,6 +1,6 @@
-import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
 import { z } from "zod";
 
+import { External2FA } from "~/server/external-2fa/external-2fa";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

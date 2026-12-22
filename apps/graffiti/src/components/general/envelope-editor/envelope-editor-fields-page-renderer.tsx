@@ -1,11 +1,11 @@
-import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { getContentTransformerConfig } from "@graffiti/lib/universal/content-renderer/content-geometry";
-import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/lib/universal/konva/transformer";
-import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
+import { getContentTransformerConfig } from "@graffiti/shared/content-renderer/content-geometry.ts";
+import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/shared/konva/transformer.ts";
+import { canContentBeChanged } from "@graffiti/shared/utils/envelope.ts";
 import { cn } from "@graffiti/ui/lib/utils";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
+import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
 import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";

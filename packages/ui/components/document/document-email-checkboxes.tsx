@@ -1,5 +1,5 @@
-import type { TDocumentEmailSettings } from "@graffiti/lib/types/document-email";
-import { DocumentEmailEvents } from "@graffiti/lib/types/document-email";
+import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { DocumentEmailEvents } from "@graffiti/shared/types/document-email.ts";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
 import { InfoIcon } from "@phosphor-icons/react";
 

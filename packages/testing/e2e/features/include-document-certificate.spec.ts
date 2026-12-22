@@ -1,10 +1,10 @@
-import { DocumentStatus, FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, teamGlobalSettings, teams } from "@graffiti/db/schema";
-import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
-import { seedTeam } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { envelopes, teamGlobalSettings, teams } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedTeam } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 

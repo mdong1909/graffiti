@@ -1,9 +1,8 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
-import { nanoid } from "@graffiti/lib/universal/id";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
-import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
-import { logger } from "@graffiti/lib/utils/logger";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@graffiti/ui/primitives/card";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { DocumentDropzone } from "@graffiti/ui/primitives/document-dropzone";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import type { DropResult } from "@hello-pangea/dnd";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Box, Loader, Text } from "@mantine/core";

@@ -1,4 +1,4 @@
-import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { CheckSquareIcon, CopyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";

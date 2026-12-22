@@ -1,7 +1,7 @@
-import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
-import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
-import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
+import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
+import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
 import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";

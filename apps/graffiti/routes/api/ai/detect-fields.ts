@@ -1,6 +1,7 @@
-import { detectFieldsFromEnvelope } from "@graffiti/lib/server-only/ai/envelope/detect-fields";
-import { aiRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
 import { defineHandler } from "void";
+
+import { detectFieldsFromEnvelope } from "~/server/ai/envelope/detect-fields/index";
+import { aiRateLimit } from "~/server/rate-limit/rate-limits";
 
 import { streamDetection } from "../../../src/server/ai/stream-detection";
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";

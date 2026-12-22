@@ -1,6 +1,6 @@
-import { requestAccessAuth2FAEmail } from "@graffiti/lib/server-only/2fa/email/request-access-auth-2fa-email";
 import { z } from "zod";
 
+import { requestAccessAuth2FAEmail } from "~/server/2fa/email/request-access-auth-2fa-email";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

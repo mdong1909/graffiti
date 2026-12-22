@@ -1,8 +1,8 @@
-import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
-import { assertTeamManager } from "@graffiti/lib/server-only/team/assert-team-manager";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { External2FA } from "../../external-2fa/external-2fa";
+import { assertTeamManager } from "../../team/assert-team-manager";
 import type { FateContext } from "../context";
 import { requireViewer } from "../context";
 import { fateType } from "../define";

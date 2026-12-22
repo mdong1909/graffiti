@@ -1,10 +1,10 @@
-import { EnvelopeType } from "@graffiti/db/enums";
-import { EnvelopeEditorProvider } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
-import { toEditorEnvelope } from "@graffiti/lib/utils/editor-envelope-record";
-import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
+import { toEditorEnvelope } from "@graffiti/shared/utils/editor-envelope-record.ts";
+import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Spinner } from "@graffiti/ui/primitives/spinner";
+import { EnvelopeEditorProvider } from "@graffiti/ui/providers/envelope-editor-provider";
 import { Link, useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { useView } from "react-fate";

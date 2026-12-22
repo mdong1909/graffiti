@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { teamGlobalSettings } from "@graffiti/db/schema";
-import { seedUser } from "@graffiti/db/seed/users";
-import { assertFound } from "@graffiti/db/seed/utils";
+import { db } from "@db/client";
+import { teamGlobalSettings } from "@db/schema/index";
+import { seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

@@ -1,14 +1,12 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import {
   APP_CONTENT_IMAGE_MIME_TYPES,
   getContentImageUploadSizeLimit,
-} from "@graffiti/lib/constants/envelope-content";
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
-import { resolveAttachedImageBox } from "@graffiti/lib/universal/content-renderer/content-image-box";
-import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
-import type { Size } from "@graffiti/lib/utils/geometry";
+} from "@graffiti/shared/constants/envelope-content.ts";
+import { resolveAttachedImageBox } from "@graffiti/shared/content-renderer/content-image-box.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import type { Size } from "@graffiti/shared/utils/geometry.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
@@ -16,6 +14,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@graffiti/ui/primitives/dialog";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { Loader } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { createCallable } from "react-call";

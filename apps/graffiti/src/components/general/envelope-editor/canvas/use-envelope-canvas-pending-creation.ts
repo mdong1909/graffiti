@@ -1,6 +1,6 @@
-import { KONVA_SELECTION_FILL_COLOR } from "@graffiti/lib/universal/konva/constants";
-import type { PercentageBox } from "@graffiti/lib/utils/geometry";
-import { toPercentageBox } from "@graffiti/lib/utils/geometry";
+import { KONVA_SELECTION_FILL_COLOR } from "@graffiti/shared/konva/constants.ts";
+import type { PercentageBox } from "@graffiti/shared/utils/geometry.ts";
+import { toPercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import Konva from "konva";
 import { useState } from "react";
 

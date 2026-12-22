@@ -4,8 +4,8 @@ import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   resolveFieldFontSize,
   ZInitialsFieldMeta,
-} from "@graffiti/lib/types/field-meta";
-import type { TInitialsFieldMeta as InitialsFieldMeta } from "@graffiti/lib/types/field-meta";
+} from "@graffiti/shared/types/field-meta.ts";
+import type { TInitialsFieldMeta as InitialsFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import {
   Form,
   FormControl,

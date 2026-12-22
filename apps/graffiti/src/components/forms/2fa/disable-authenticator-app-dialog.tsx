@@ -1,4 +1,3 @@
-import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
@@ -18,6 +17,7 @@ import {
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
 import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset } from "@mantine/core";
 import { useState } from "react";

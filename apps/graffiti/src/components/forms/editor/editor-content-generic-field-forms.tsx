@@ -2,7 +2,7 @@ import {
   CONTENT_MAX_STROKE_WIDTH,
   CONTENT_MIN_STROKE_WIDTH,
   DEFAULT_CONTENT_TEXT_COLOR,
-} from "@graffiti/lib/types/envelope-content-meta";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
 import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
 import {
   FormControl,

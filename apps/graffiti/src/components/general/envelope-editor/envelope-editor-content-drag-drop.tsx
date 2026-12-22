@@ -1,9 +1,9 @@
-import { DocumentStatus } from "@graffiti/db/enums";
-import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
-import { useDocumentElement } from "@graffiti/lib/client-only/hooks/use-document-element";
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
+import { getBoundingClientRect } from "@graffiti/client/get-bounding-client-rect.ts";
+import { useDocumentElement } from "@graffiti/client/hooks/use-document-element.ts";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
+import { CONTENT_IMAGE_DEFAULT_SIZE } from "@graffiti/shared/content-renderer/content-image-box.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
   CONTENT_IMAGE_META_DEFAULT_VALUES,
@@ -13,13 +13,13 @@ import {
   CONTENT_TYPE_DATA_CONTENT_TYPE,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from "@graffiti/lib/types/envelope-content-meta";
-import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
-import { CONTENT_IMAGE_DEFAULT_SIZE } from "@graffiti/lib/universal/content-renderer/content-image-box";
-import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
+} from "@graffiti/shared/types/envelope-content-meta.ts";
+import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { canContentBeChanged } from "@graffiti/shared/utils/envelope.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   HighlighterIcon,
   ImageIcon,

@@ -1,10 +1,10 @@
-import type { TeamMemberRole } from "@graffiti/db/enums";
-import { useSession } from "@graffiti/lib/client-only/providers/session";
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
-import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { useSession } from "@graffiti/ui/providers/session";
 import { Paper } from "@mantine/core";
 import { SignOutIcon } from "@phosphor-icons/react";
 import { useFateClient } from "react-fate";

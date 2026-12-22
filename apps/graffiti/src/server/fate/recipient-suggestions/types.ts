@@ -1,8 +1,8 @@
-import { getRecipientSuggestions } from "@graffiti/lib/server-only/recipient/get-recipient-suggestions";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { getRecipientSuggestions } from "../../recipient/get-recipient-suggestions";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 import { argsRecordId, parseArgsRecordId } from "../team/args-record-id";

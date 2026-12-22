@@ -1,5 +1,5 @@
-import { getAppUrl } from "@graffiti/lib/constants/app";
-import { generateTwitterIntent } from "@graffiti/lib/universal/generate-twitter-intent";
+import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { generateTwitterIntent } from "@graffiti/shared/generate-twitter-intent.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

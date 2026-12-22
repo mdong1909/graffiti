@@ -1,4 +1,4 @@
-import { seedUser } from "@graffiti/db/seed/users";
+import { seedUser } from "@db/seed/users";
 
 import { apiSignin } from "../fixtures/authentication";
 import { expect, test } from "../fixtures/test";

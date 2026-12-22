@@ -1,13 +1,10 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { recipients as recipientsTable, users } from "@graffiti/db/schema";
-import {
-  seedPendingDocument,
-  seedPendingDocumentWithFullFields,
-} from "@graffiti/db/seed/documents";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import type { Field, User } from "@graffiti/db/types";
-import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { db } from "@db/client";
+import { recipients as recipientsTable, users } from "@db/schema/index";
+import { seedPendingDocument, seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { Field, User } from "@graffiti/shared/records/rows.ts";
+import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";

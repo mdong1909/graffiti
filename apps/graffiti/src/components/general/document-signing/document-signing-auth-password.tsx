@@ -1,8 +1,8 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { DocumentAuth } from "@graffiti/lib/types/document-auth";
-import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
-import { UserAuthMethod } from "@graffiti/lib/types/user-auth-method";
-import type { TUserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
+import { UserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
+import type { TUserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { DialogFooter } from "@graffiti/ui/primitives/dialog";
 import {

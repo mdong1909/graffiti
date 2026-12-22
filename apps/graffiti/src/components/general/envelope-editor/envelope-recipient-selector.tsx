@@ -1,12 +1,12 @@
-import type { RecipientRole } from "@graffiti/db/enums";
-import { SendStatus } from "@graffiti/db/enums";
-import type { Field } from "@graffiti/db/types";
 import {
   RECIPIENT_ROLES_DESCRIPTION,
   DISPLAYED_SIGNING_ROLES,
-} from "@graffiti/lib/constants/recipient-roles";
-import type { TRecipientLite } from "@graffiti/lib/types/recipient";
-import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+} from "@graffiti/shared/constants/recipient-roles.ts";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { SendStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
+import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
+import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { matchesSearch } from "@graffiti/ui/lib/search-match";
 import { cn } from "@graffiti/ui/lib/utils";

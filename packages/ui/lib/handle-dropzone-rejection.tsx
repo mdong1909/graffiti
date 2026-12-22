@@ -1,4 +1,4 @@
-import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { ErrorCode } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 import { match } from "ts-pattern";

@@ -1,6 +1,7 @@
-import { teamInviteTokenRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
-import { declineTeamMemberInvite } from "@graffiti/lib/server-only/team/decline-team-member-invite";
 import { defineHandler } from "void";
+
+import { teamInviteTokenRateLimit } from "~/server/rate-limit/rate-limits";
+import { declineTeamMemberInvite } from "~/server/team/decline-team-member-invite";
 
 import { appErrorResponse } from "../../../../src/server/app-error-response";
 import { rateLimitMiddleware } from "../../../../src/server/rate-limit";

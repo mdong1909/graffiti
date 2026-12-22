@@ -1,12 +1,13 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
-import type { Team } from "@graffiti/db/types";
-import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
-import { getEnvelopeById } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
-import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
-import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
-import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { Team } from "@graffiti/shared/records/rows.ts";
+import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
+
+import { getDocumentAndSenderByToken } from "~/server/document/get-document-by-token";
+import { getEnvelopeById } from "~/server/envelope/get-envelope-by-id";
+import { getRecipientByToken } from "~/server/recipient/get-recipient-by-token";
+import { getTeamById } from "~/server/team/get-team";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 

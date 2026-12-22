@@ -1,11 +1,11 @@
-import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
-import type { TransformerSelectionConfig } from "@graffiti/lib/universal/konva/transformer";
+import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
+import type { TransformerSelectionConfig } from "@graffiti/shared/konva/transformer.ts";
 import {
   boundTransformerBoxToPage,
   boundTransformerBoxToPageKeepingRatio,
   DEFAULT_TRANSFORMER_SELECTION_CONFIG,
-} from "@graffiti/lib/universal/konva/transformer";
-import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+} from "@graffiti/shared/konva/transformer.ts";
+import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
 import Konva from "konva";
 import type { Transformer } from "konva/lib/shapes/Transformer";
 import { useCallback, useMemo, useRef, useState } from "react";

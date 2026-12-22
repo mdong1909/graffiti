@@ -1,4 +1,4 @@
-import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
 import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";

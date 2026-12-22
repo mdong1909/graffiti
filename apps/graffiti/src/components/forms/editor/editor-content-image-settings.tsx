@@ -1,10 +1,10 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import {
   APP_CONTENT_IMAGE_MIME_TYPES,
   getContentImageUploadSizeLimit,
-} from "@graffiti/lib/constants/envelope-content";
-import { formatFileSize, megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+} from "@graffiti/shared/constants/envelope-content.ts";
+import { formatFileSize, megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,

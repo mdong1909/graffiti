@@ -1,4 +1,3 @@
-import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
 import { defineHandler } from "void";
 
 import { appErrorResponse } from "~/server/envelope/app-error-response";
@@ -6,6 +5,7 @@ import { createEnvelopeItemsFromUpload } from "~/server/envelope/create-envelope
 import { requireRouteSession } from "~/server/envelope/route-session";
 import { parseEnvelopeUploadForm } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
+import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 
 /**
  * Adds PDFs to an envelope from a multipart upload: `teamId` and the PDFs as `files`. Answers `{ data }` with the new items, or `{ appError }`.

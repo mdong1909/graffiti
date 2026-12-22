@@ -1,10 +1,10 @@
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
-import type { SessionUser } from "@graffiti/lib/types/session-user";
-import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 
 import { getRequestInfo } from "../request-state";
 import { getOptionalSessionState } from "../require-session";
+import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 
 /**
  * The signed-in user of an envelope route and the audit metadata its writes record, refusing a signed-out or

@@ -1,7 +1,7 @@
-import { db } from "@graffiti/db/node";
-import { envelopeAttachments } from "@graffiti/db/schema";
-import { seedBlankDocument } from "@graffiti/db/seed/documents";
-import { seedTeam } from "@graffiti/db/seed/teams";
+import { db } from "@db/client";
+import { envelopeAttachments } from "@db/schema/index";
+import { seedBlankDocument } from "@db/seed/documents";
+import { seedTeam } from "@db/seed/teams";
 import { eq } from "drizzle-orm";
 
 import { apiSignInAs } from "../../fixtures/api-seeds";

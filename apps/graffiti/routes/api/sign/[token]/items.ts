@@ -1,6 +1,6 @@
-import { getEnvelopeItemsByToken } from "@graffiti/lib/server-only/envelope/get-envelope-items-by-token";
-import { ZEnvelopeIdQuerySchema } from "@graffiti/lib/types/signing/recipient-signing";
+import { ZEnvelopeIdQuerySchema } from "@graffiti/shared/types/signing/recipient-signing.ts";
 
+import { getEnvelopeItemsByToken } from "~/server/envelope/get-envelope-items-by-token";
 import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**

@@ -1,4 +1,4 @@
-import { logger } from "@graffiti/lib/utils/logger";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { createFateServer } from "@nkzw/fate/server";
 import { getAuth, getSession } from "void/auth";
 

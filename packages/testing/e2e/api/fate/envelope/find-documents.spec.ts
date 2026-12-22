@@ -1,21 +1,21 @@
-import {
-  DocumentStatus,
-  DocumentVisibility,
-  RecipientRole,
-  SigningStatus,
-  TeamMemberRole,
-} from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopes, recipients } from "@graffiti/db/schema";
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDocuments,
   seedDraftDocument,
   seedPendingDocument,
-} from "@graffiti/db/seed/documents";
-import { seedTeam, seedTeamEmail, seedTeamMembers } from "@graffiti/db/seed/teams";
-import { seedUser } from "@graffiti/db/seed/users";
+} from "@db/seed/documents";
+import { seedTeam, seedTeamEmail, seedTeamMembers } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import {
+  DocumentStatus,
+  DocumentVisibility,
+  RecipientRole,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { newAnonymousApi } from "../../../fixtures/api-contexts";

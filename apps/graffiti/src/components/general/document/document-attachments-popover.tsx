@@ -1,5 +1,5 @@
-import { AppError } from "@graffiti/lib/errors/app-error";
-import { isHttpUrl, toSafeHref } from "@graffiti/lib/utils/is-http-url";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { isHttpUrl, toSafeHref } from "@graffiti/shared/utils/is-http-url.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";

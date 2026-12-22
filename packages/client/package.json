@@ -1,0 +1,29 @@
+{
+  "name": "@graffiti/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser code that renders nothing: hooks and helpers.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@graffiti/shared": "workspace:*",
+    "@hookform/resolvers": "^5",
+    "fflate": "^0.8.3",
+    "react": "^19.2.7",
+    "react-hook-form": "^7.66.1",
+    "remeda": "^2.32.0",
+    "ts-pattern": "^5.9.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@graffiti/testing": "workspace:*",
+    "@types/react": "^19.2.17",
+    "vite-plus": "catalog:"
+  }
+}
