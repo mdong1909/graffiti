@@ -70,10 +70,12 @@ test("field placement visual regression", async ({ page, request }, testInfo) =>
 
   // Step 1: Create initial envelope directly (with first envelope item)
   const alignmentPdf = fs.readFileSync(
-    path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+    path.join(import.meta.dirname, "../../../../assets/field-font-alignment.pdf"),
   );
 
-  const fieldMetaPdf = fs.readFileSync(path.join(__dirname, "../../../../assets/field-meta.pdf"));
+  const fieldMetaPdf = fs.readFileSync(
+    path.join(import.meta.dirname, "../../../../assets/field-meta.pdf"),
+  );
 
   const formData = new FormData();
 
@@ -301,7 +303,7 @@ test("field placement visual regression", async ({ page, request }, testInfo) =>
     "envelope",
   );
 
-  const storedImages = fs.readdirSync(path.join(__dirname, "../../visual-regression"));
+  const storedImages = fs.readdirSync(path.join(import.meta.dirname, "../../visual-regression"));
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
@@ -318,7 +320,9 @@ test("field placement visual regression", async ({ page, request }, testInfo) =>
 
       const loadedImages = storedImages
         .filter((image) => image.includes(item.title))
-        .map((image) => fs.readFileSync(path.join(__dirname, "../../visual-regression", image)));
+        .map((image) =>
+          fs.readFileSync(path.join(import.meta.dirname, "../../visual-regression", image)),
+        );
 
       await compareSignedPdfWithImages({
         id: item.title.replaceAll(" ", "-").toLowerCase(),
@@ -452,7 +456,7 @@ test.skip("download envelope images", async ({ page, request }) => {
 
       for (const [index, { image }] of pdfImages.entries()) {
         fs.writeFileSync(
-          path.join(__dirname, "../../visual-regression", `${item.title}-${index}.png`),
+          path.join(import.meta.dirname, "../../visual-regression", `${item.title}-${index}.png`),
           new Uint8Array(image),
         );
       }
@@ -512,7 +516,7 @@ const compareSignedPdfWithImages = async ({
   const renderedImages = await renderPdfToImage(pdfData);
 
   const blankCertificateFile = fs.readFileSync(
-    path.join(__dirname, "../../visual-regression/blank-certificate.png"),
+    path.join(import.meta.dirname, "../../visual-regression/blank-certificate.png"),
   );
   const blankCertificateImage = PNG.sync.read(blankCertificateFile).data;
 

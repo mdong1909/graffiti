@@ -69,7 +69,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
 
   // Step 1: Create initial envelope with overflow PDF
   const overflowPdf = fs.readFileSync(
-    path.join(__dirname, "../../../../assets/field-overflow.pdf"),
+    path.join(import.meta.dirname, "../../../../assets/field-overflow.pdf"),
   );
 
   const formData = new FormData();
@@ -265,7 +265,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
     "envelope",
   );
 
-  const storedImages = fs.readdirSync(path.join(__dirname, "../../visual-regression"));
+  const storedImages = fs.readdirSync(path.join(import.meta.dirname, "../../visual-regression"));
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
@@ -287,7 +287,9 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
             getVisualRegressionImageIndex(leftImage) - getVisualRegressionImageIndex(rightImage)
           );
         })
-        .map((image) => fs.readFileSync(path.join(__dirname, "../../visual-regression", image)));
+        .map((image) =>
+          fs.readFileSync(path.join(import.meta.dirname, "../../visual-regression", image)),
+        );
 
       await compareSignedPdfWithImages({
         id: "field-overflow",
@@ -409,7 +411,7 @@ test.skip("download overflow images", async ({ page, request }) => {
 
       for (const [index, { image }] of pdfImages.entries()) {
         fs.writeFileSync(
-          path.join(__dirname, "../../visual-regression", `field-overflow-${index}.png`),
+          path.join(import.meta.dirname, "../../visual-regression", `field-overflow-${index}.png`),
           new Uint8Array(image),
         );
       }

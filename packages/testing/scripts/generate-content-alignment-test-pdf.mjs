@@ -12,8 +12,6 @@ import path from "node:path";
 
 import { chromium } from "@playwright/test";
 
-const __dirname = import.meta.dirname;
-
 // --- Grid, as percentages of the page ---
 
 const GRID = {
@@ -245,7 +243,7 @@ async function main() {
 
   await page.setContent(html, { waitUntil: "networkidle" });
 
-  const outputPath = path.join(__dirname, "../../../assets/content-alignment.pdf");
+  const outputPath = path.join(import.meta.dirname, "../../../assets/content-alignment.pdf");
 
   await page.pdf({
     path: outputPath,

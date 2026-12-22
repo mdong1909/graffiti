@@ -32,7 +32,9 @@ test.describe.configure({
   mode: "parallel",
 });
 
-const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../../../assets/example.pdf"));
+const examplePdf = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../../../assets/example.pdf"),
+);
 
 const seedDocumentWithField = async () =>
   await apiSeedDraftDocument({

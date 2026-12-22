@@ -33,10 +33,12 @@ type TestFilePayload = {
   buffer: Buffer;
 };
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
+const examplePdfBuffer = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+);
 
 const multiPagePdfBuffer = fs.readFileSync(
-  path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+  path.join(import.meta.dirname, "../../../../assets/field-font-alignment.pdf"),
 );
 
 const createPdfPayload = (name: string, buffer: Buffer = examplePdfBuffer): TestFilePayload => ({

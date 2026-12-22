@@ -17,7 +17,9 @@ beforeAll(() => {
   setPdfFontSource(testFontSource);
 });
 
-const examplePdf = readFileSync(path.join(__dirname, "../../../../../assets/example.pdf"));
+const examplePdf = readFileSync(
+  path.join(import.meta.dirname, "../../../../../assets/example.pdf"),
+);
 
 const rectangle = {
   id: "envelope_content_rect",

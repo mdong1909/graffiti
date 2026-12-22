@@ -8,6 +8,7 @@
     "primitives/",
     "providers/"
   ],
+  "type": "module",
   "main": "./index.ts",
   "types": "./index.ts",
   "scripts": {

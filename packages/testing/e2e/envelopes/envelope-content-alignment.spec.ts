@@ -20,7 +20,7 @@ import { apiSignin } from "../fixtures/authentication";
 import type { APIRequestContext, Page, TestInfo } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
 
-const VISUAL_REGRESSION_DIR = path.join(__dirname, "../../visual-regression");
+const VISUAL_REGRESSION_DIR = path.join(import.meta.dirname, "../../visual-regression");
 const ITEM_TITLE = "content-alignment-pdf";
 
 test.describe.configure({ mode: "parallel", timeout: 90_000 });

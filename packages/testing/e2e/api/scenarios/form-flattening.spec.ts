@@ -52,7 +52,7 @@ test.describe.configure({
 
 test.describe("Form Flattening", () => {
   const formFieldsPdf = fs.readFileSync(
-    path.join(__dirname, "../../../../../assets/form-fields-test.pdf"),
+    path.join(import.meta.dirname, "../../../../../assets/form-fields-test.pdf"),
   );
 
   test.describe("Envelope Creation (DOCUMENT type)", () => {
@@ -175,7 +175,9 @@ test.describe("Form Flattening", () => {
       const api = await apiSignInAs(user, team);
 
       // Use a PDF without form fields
-      const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../../assets/example.pdf"));
+      const examplePdf = fs.readFileSync(
+        path.join(import.meta.dirname, "../../../../../assets/example.pdf"),
+      );
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,

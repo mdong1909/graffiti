@@ -1,5 +1,5 @@
-import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { voidReact } from "@void/react/plugin";
 import autoprefixer from "autoprefixer";
@@ -10,9 +10,7 @@ import { voidPlugin } from "void";
 
 import { lazyPhosphorIcons } from "./vite-plugins/lazy-phosphor-icons";
 
-const require = createRequire(import.meta.url);
-
-const pdfjsDistPath = path.dirname(require.resolve("pdfjs-dist/package.json"));
+const pdfjsDistPath = path.dirname(fileURLToPath(import.meta.resolve("pdfjs-dist/package.json")));
 const cMapsDir = normalizePath(path.join(pdfjsDistPath, "cmaps"));
 
 // fate's Vite plugin swaps these modules for the generated client, so they must go through the app's own

@@ -2,6 +2,7 @@
   "name": "@graffiti/root",
   "version": "2.23.1",
   "private": true,
+  "type": "module",
   "scripts": {
     "d": "pnpm run dx && pnpm run dev",
     "dx": "pnpm install --frozen-lockfile && pnpm run dx:up && pnpm run db:seed",

@@ -20,7 +20,9 @@ import { apiSignin } from "../fixtures/authentication";
 import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
-const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
+const examplePdf = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+);
 
 test.describe.configure({ mode: "parallel" });
 

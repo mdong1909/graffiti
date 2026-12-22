@@ -60,7 +60,7 @@ test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }
       }),
   ]);
 
-  await fileChooser.setFiles(path.join(__dirname, "../../../../assets/example.pdf"));
+  await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
   // Wait to be redirected to the edit page.
   await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));

@@ -101,7 +101,8 @@ export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
   });
 };
 
-// Loaded on first use: harfbuzzjs has a top-level await, which a CommonJS `require` (the E2E spec loader) cannot load.
+// Loaded on first use: harfbuzzjs instantiates its wasm while it is being imported, so a static import would
+// run before the app has called `setHarfbuzzWasm`.
 const loadHarfbuzz = () => import("harfbuzzjs");
 
 const parseFace = (

@@ -27,7 +27,7 @@ import {
 } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
 
-const EXAMPLE_PDF_PATH = path.join(__dirname, "../../../../assets/example.pdf");
+const EXAMPLE_PDF_PATH = path.join(import.meta.dirname, "../../../../assets/example.pdf");
 
 test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inboxes", async ({
   page,

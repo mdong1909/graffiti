@@ -18,8 +18,8 @@ import {
   FIELD_GROUPS_PDF_PAGES,
 } from "../constants/field-groups-pdf-layout";
 
-const OUTPUT_PATH = path.join(__dirname, "../../../assets/field-groups.pdf");
-const FONT_DIR = path.join(__dirname, "../../../apps/graffiti/public/fonts");
+const OUTPUT_PATH = path.join(import.meta.dirname, "../../../assets/field-groups.pdf");
+const FONT_DIR = path.join(import.meta.dirname, "../../../apps/graffiti/public/fonts");
 
 const COLORS = {
   text: rgb(0.1, 0.1, 0.1),

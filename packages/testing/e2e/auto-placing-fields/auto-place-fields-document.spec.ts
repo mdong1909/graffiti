@@ -11,7 +11,7 @@ import { apiSignin } from "../fixtures/authentication";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
-const FIXTURES_DIR = path.join(__dirname, "../../../assets/fixtures/auto-placement");
+const FIXTURES_DIR = path.join(import.meta.dirname, "../../../assets/fixtures/auto-placement");
 
 const SINGLE_PLACEHOLDER_PDF_PATH = path.join(
   FIXTURES_DIR,

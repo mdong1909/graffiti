@@ -42,10 +42,10 @@ import { readJson } from "./json";
 const WEBAPP_BASE_URL = getAppUrl();
 
 export const examplePdfBuffer = fs.readFileSync(
-  path.join(__dirname, "../../../../assets/example.pdf"),
+  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
 );
 const fieldGroupsPdfBuffer = fs.readFileSync(
-  path.join(__dirname, "../../../../assets/field-groups.pdf"),
+  path.join(import.meta.dirname, "../../../../assets/field-groups.pdf"),
 );
 
 // ---------------------------------------------------------------------------

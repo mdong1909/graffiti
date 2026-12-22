@@ -79,7 +79,7 @@ test.describe("Default Recipients", () => {
         }),
     ]);
 
-    await fileChooser.setFiles(path.join(__dirname, "../../../../assets/example.pdf"));
+    await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
     // Wait to be redirected to the edit page (v2 envelope editor)
     await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
@@ -173,7 +173,9 @@ test.describe("Default Recipients", () => {
     formData.append("teamId", String(apiTeamId(api)));
     formData.append("payload", JSON.stringify(payload));
 
-    const pdfData = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
+    const pdfData = fs.readFileSync(
+      path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+    );
     formData.append("files", new File([pdfData], "test.pdf", { type: "application/pdf" }));
 
     const res = await api.post("/api/files/envelope/create", {

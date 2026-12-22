@@ -24,9 +24,11 @@ import { expect, test } from "../../fixtures/test";
  * the certificate or aborts the job.
  */
 
-const singlePagePdf = fs.readFileSync(path.join(__dirname, "../../../../../assets/example.pdf"));
+const singlePagePdf = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../../assets/example.pdf"),
+);
 const multiPagePdf = fs.readFileSync(
-  path.join(__dirname, "../../../../../assets/field-font-alignment.pdf"),
+  path.join(import.meta.dirname, "../../../../../assets/field-font-alignment.pdf"),
 );
 
 const textMetaOnPage = (page: number) => ({

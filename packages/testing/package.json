@@ -2,6 +2,7 @@
   "name": "@graffiti/testing",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./config": "./config.ts",
     "./setup": "./setup.ts",

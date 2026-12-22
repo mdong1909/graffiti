@@ -19,7 +19,7 @@ import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 
-const AVATAR_PATH = path.join(__dirname, "../../../assets/logo.png");
+const AVATAR_PATH = path.join(import.meta.dirname, "../../../assets/logo.png");
 
 const postAvatar = async (
   api: APIRequestContext,

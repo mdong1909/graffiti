@@ -24,10 +24,12 @@ test.use({
   },
 });
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
+const examplePdfBuffer = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+);
 
 const multiPagePdfBuffer = fs.readFileSync(
-  path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+  path.join(import.meta.dirname, "../../../../assets/field-font-alignment.pdf"),
 );
 
 // --- Shared helpers ---

@@ -50,7 +50,9 @@ const signAndVerifyPageDimensions = async ({
 
   const api = await apiSignInAs(user, team);
 
-  const pdfBuffer = fs.readFileSync(path.join(__dirname, `../../../../assets/${pdfFile}`));
+  const pdfBuffer = fs.readFileSync(
+    path.join(import.meta.dirname, `../../../../assets/${pdfFile}`),
+  );
 
   const formData = new FormData();
 

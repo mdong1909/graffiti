@@ -95,7 +95,7 @@ const createBlueImageOverlay = async (): Promise<Overlay> => {
 const RENDER_WIDTH = 2400;
 
 const FIXTURE = path.join(
-  __dirname,
+  import.meta.dirname,
   "../../../../../packages/assets/documenso-supporter-pledge.pdf",
 );
 

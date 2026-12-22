@@ -37,7 +37,9 @@ type TestFilePayload = {
   buffer: Buffer;
 };
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
+const examplePdfBuffer = fs.readFileSync(
+  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+);
 
 const createPdfPayload = (name: string): TestFilePayload => ({
   name,

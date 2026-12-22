@@ -40,7 +40,7 @@ export type ContentTestData = {
  * stores it. It stays as it is when the app logo changes, because the visual references are drawn from it. The seed cannot run normalization, which needs the Images binding.
  */
 export const CONTENT_ALIGNMENT_LOGO_PNG = fs.readFileSync(
-  path.join(__dirname, "../../../packages/assets/content-alignment-logo.png"),
+  path.join(import.meta.dirname, "../../../packages/assets/content-alignment-logo.png"),
 );
 
 const CONTENT_ALIGNMENT_PAGES = {

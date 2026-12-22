@@ -12,7 +12,7 @@ export type DevInboxMessage = {
 };
 
 const DEV_TRIGGER_TOKEN_PATH = path.join(
-  __dirname,
+  import.meta.dirname,
   "../../../../apps/graffiti/.void/dev-trigger-token",
 );
 

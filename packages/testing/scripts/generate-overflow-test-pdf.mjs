@@ -3,8 +3,6 @@ import path from "node:path";
 
 import { chromium } from "@playwright/test";
 
-const __dirname = import.meta.dirname;
-
 // --- Helper functions to generate HTML for each page ---
 
 function box(left, top, width, height) {
@@ -244,7 +242,7 @@ async function main() {
 
   await page.setContent(html, { waitUntil: "networkidle" });
 
-  const outputPath = path.join(__dirname, "../../../assets/field-overflow.pdf");
+  const outputPath = path.join(import.meta.dirname, "../../../assets/field-overflow.pdf");
 
   await page.pdf({
     path: outputPath,
