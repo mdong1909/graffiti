@@ -99,6 +99,23 @@ export const RecipientRole = {
 
 export type RecipientRole = (typeof RecipientRole)[keyof typeof RecipientRole];
 
+export const IdentityConfirmationPurpose = {
+  SIGN: "SIGN",
+  ADD_PASSKEY: "ADD_PASSKEY",
+} as const;
+
+export type IdentityConfirmationPurpose =
+  (typeof IdentityConfirmationPurpose)[keyof typeof IdentityConfirmationPurpose];
+
+export const IdentityConfirmationMethod = {
+  PASSWORD: "PASSWORD",
+  PASSKEY: "PASSKEY",
+  EMAIL_CODE: "EMAIL_CODE",
+} as const;
+
+export type IdentityConfirmationMethod =
+  (typeof IdentityConfirmationMethod)[keyof typeof IdentityConfirmationMethod];
+
 export const FieldType = {
   SIGNATURE: "SIGNATURE",
   FREE_SIGNATURE: "FREE_SIGNATURE",

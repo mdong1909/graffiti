@@ -34,7 +34,6 @@ const getDraggableStyle = (provided: DraggableProvided, snapshot: DraggableState
 
 type RecipientStepCardSharedRowProps = Pick<
   RecipientRowProps,
-  | "showAdvancedSettings"
   | "recipientSuggestions"
   | "isLoadingSuggestions"
   | "onRoleChange"

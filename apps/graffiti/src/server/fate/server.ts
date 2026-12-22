@@ -22,12 +22,16 @@ const { queries, roots, sources } = fateTypeServer(AREA_TYPES);
 export { roots as Root };
 
 export const fateServer = createFateServer({
-  context: () =>
-    createFateContext({
-      sessionState: toSessionState(getSession()),
+  context: () => {
+    const authState = getSession();
+
+    return createFateContext({
+      sessionState: toSessionState(authState),
+      sessionCreatedAt: authState ? new Date(authState.session.createdAt) : null,
       requestMetadata: getRequestInfo().requestMetadata,
       loadMembership: getActiveMembership,
-    }),
+    });
+  },
   complexity: {
     breadth: 300,
     complexity: 20_000,

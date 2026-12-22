@@ -1,5 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
+  ZConfirmSigningResponseSchema,
+  ZPasskeyChallengeResponseSchema,
+} from "@graffiti/shared/types/identity-confirmation.ts";
+import type { TConfirmSigningRequest } from "@graffiti/shared/types/identity-confirmation.ts";
+import {
   ZAccessAuth2FAEmailResponseSchema,
   ZAttachmentsByTokenResponseSchema,
   ZCompleteDocumentWithTokenResponseSchema,
@@ -16,6 +21,8 @@ import { ZSignEnvelopeFieldResponseSchema } from "@graffiti/shared/types/signing
 import type { TSignEnvelopeFieldRequest } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { z } from "zod";
 
+import { askForPasskey } from "~/client/auth/ask-for-passkey";
+
 // The recipient signing routes, `routes/api/sign/[token]/*`. Each throws the library's `AppError` the route answered
 // with.
 export const signField = async (token: string, body: TSignEnvelopeFieldRequest) =>
@@ -23,6 +30,23 @@ export const signField = async (token: string, body: TSignEnvelopeFieldRequest) 
 
 export const completeSigning = async (token: string, body: TCompleteDocumentWithTokenRequest) =>
   await postSignRoute(token, "complete", body, ZCompleteDocumentWithTokenResponseSchema);
+
+export const confirmSigningWithPassword = async (token: string, password: string) =>
+  await postConfirmation(token, {
+    type: "PASSWORD",
+    password,
+  });
+
+export const confirmSigningWithPasskey = async (token: string) =>
+  await postConfirmation(
+    token,
+    await askForPasskey(
+      await postSignRoute(token, "confirm/challenge", {}, ZPasskeyChallengeResponseSchema),
+    ),
+  );
+
+const postConfirmation = async (token: string, body: TConfirmSigningRequest) =>
+  (await postSignRoute(token, "confirm", body, ZConfirmSigningResponseSchema)).confirmationId;
 
 export const rejectSigning = async (token: string, body: TRejectDocumentWithTokenRequest) => {
   await postSignRoute(token, "reject", body, ZOkSchema);

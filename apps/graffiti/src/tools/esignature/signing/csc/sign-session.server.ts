@@ -1,11 +1,12 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { IdentityConfirmationMethod } from "@graffiti/shared/records/enums.ts";
 import { ZCscSessionItemsSchema } from "@graffiti/shared/types/csc-session.ts";
 import type { TCscSessionItems } from "@graffiti/shared/types/csc-session.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../../../db/client";
-import type { Tx } from "../../../../../db/client";
+import type { Db, Tx } from "../../../../../db/client";
 import { cscSessions } from "../../../../../db/schema/index";
 
 /**
@@ -35,6 +36,7 @@ export type CscSessionRow = {
   items: TCscSessionItems;
   encryptedSad: Uint8Array | null;
   sadExpiresAt: Date | null;
+  confirmedWith: IdentityConfirmationMethod | null;
   createdAt: Date;
 };
 
@@ -43,6 +45,7 @@ type UpsertCscSessionInput = {
   envelopeId: string;
   signingTime: Date;
   items: TCscSessionItems;
+  confirmedWith: IdentityConfirmationMethod | null;
 };
 
 /**
@@ -51,8 +54,11 @@ type UpsertCscSessionInput = {
  * Sign overwrites prior `itemsJson` + clears `encryptedSad` / `sadExpiresAt`
  * so the next credential-scope callback starts from a clean SAD slot.
  */
-export const upsertCscSession = async (input: UpsertCscSessionInput): Promise<CscSessionRow> => {
-  const { recipientId, envelopeId, signingTime, items } = input;
+export const upsertCscSession = async (
+  client: Db | Tx,
+  input: UpsertCscSessionInput,
+): Promise<CscSessionRow> => {
+  const { recipientId, envelopeId, signingTime, items, confirmedWith } = input;
 
   const values = {
     envelopeId,
@@ -60,9 +66,10 @@ export const upsertCscSession = async (input: UpsertCscSessionInput): Promise<Cs
     itemsJson: items,
     encryptedSad: null,
     sadExpiresAt: null,
+    confirmedWith,
   };
 
-  const [row] = await db
+  const [row] = await client
     .insert(cscSessions)
     .values({
       recipientId,
@@ -161,6 +168,7 @@ const toCscSessionRow = (row: {
   itemsJson: unknown;
   encryptedSad: Uint8Array | null;
   sadExpiresAt: Date | null;
+  confirmedWith: IdentityConfirmationMethod | null;
   createdAt: Date;
 }): CscSessionRow => {
   const items = ZCscSessionItemsSchema.parse(row.itemsJson);
@@ -173,6 +181,7 @@ const toCscSessionRow = (row: {
     items,
     encryptedSad: row.encryptedSad,
     sadExpiresAt: row.sadExpiresAt,
+    confirmedWith: row.confirmedWith,
     createdAt: row.createdAt,
   };
 };

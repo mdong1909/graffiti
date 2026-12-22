@@ -9,6 +9,7 @@ import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { buildEnvelopeContentCopyData } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
+import { eq } from "drizzle-orm";
 import pMap from "p-map";
 import { omit } from "remeda";
 
@@ -24,6 +25,7 @@ import {
   recipients,
 } from "../../../../db/schema/index";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
+import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 
 export interface DuplicateEnvelopeOptions {
@@ -257,6 +259,10 @@ export const duplicateEnvelope = async ({
       },
       { concurrency: 5 },
     );
+
+    await db.transaction(async (tx) => {
+      await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, duplicatedEnvelope.id));
+    });
 
     if (isAuditLogRequired) {
       const fieldAuditLogs = duplicatedRecipients.flatMap((recipient) =>

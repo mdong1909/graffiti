@@ -221,15 +221,7 @@ Control authentication requirements for accessing and signing the document.
 | **Require 2FA**     | The recipient must use two-factor authentication                         |
 | **None**            | The document can be accessed directly via the signing link               |
 
-**Recipient Authentication** allows you to require additional verification when a recipient signs a signature field:
-
-| Option              | Description                                  |
-| ------------------- | -------------------------------------------- |
-| **Require passkey** | The recipient must have a passkey configured |
-| **Require 2FA**     | The recipient must have 2FA enabled          |
-| **None**            | No additional authentication                 |
-
-You can set authentication at the document level and override it per recipient.
+**Confirming a signature** is not a setting. Someone with an account in the organisation signs in and confirms with their password or a passkey, once for each document. Everyone else signs with their link.
 
 ### Attachments
 

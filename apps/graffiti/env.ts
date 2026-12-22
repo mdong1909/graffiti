@@ -15,7 +15,7 @@ export default defineEnv({
 
   // Encrypts 2FA secrets, backup codes and CSC tokens at rest.
   ENCRYPTION_KEY: string().optional(),
-  // A separate key for `encryptSecondaryData` and the signed payloads in `crypto/sign.ts`.
+  // A separate key for `encryptSecondaryData`.
   ENCRYPTION_SECONDARY_KEY: string().optional(),
 
   // Google OAuth client for "Sign in with Google".

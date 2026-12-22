@@ -13,8 +13,15 @@ import {
 import { nanoid } from "nanoid";
 
 import type * as JsonTypes from "../json-types";
+import { users } from "./auth-tables";
 import { bytea } from "./custom-types";
-import { readStatusEnum, recipientRoleEnum, sendStatusEnum, signingStatusEnum } from "./enums";
+import {
+  identityConfirmationMethodEnum,
+  readStatusEnum,
+  recipientRoleEnum,
+  sendStatusEnum,
+  signingStatusEnum,
+} from "./enums";
 import { envelopes } from "./envelopes";
 
 export const recipients = pgTable(
@@ -24,6 +31,9 @@ export const recipients = pgTable(
     envelopeId: text()
       .notNull()
       .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // The member who is asked to sign, however their email changes later. Null for a vendor, who signs by link, and
+    // for someone who joins only after the document was sent, until they do.
+    userId: integer().references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
     email: varchar({ length: 255 }).notNull(),
     name: varchar({ length: 255 }).notNull().default(""),
     token: text().notNull(),
@@ -45,6 +55,7 @@ export const recipients = pgTable(
   },
   (t) => [
     index("Recipient_token_idx").on(t.token),
+    index("Recipient_userId_idx").on(t.userId),
     index("Recipient_email_idx").on(t.email),
     index("Recipient_envelopeId_idx").on(t.envelopeId),
     index("Recipient_signedAt_idx").on(t.signedAt),
@@ -107,6 +118,8 @@ export const cscSessions = pgTable("CscSession", {
   itemsJson: jsonb().$type<JsonTypes.CscSessionItems>().notNull(),
   encryptedSad: bytea(),
   sadExpiresAt: timestamp({ precision: 3, mode: "date" }),
+  // How a signer with an account confirmed before being sent to the provider. The confirmation itself is used up then.
+  confirmedWith: identityConfirmationMethodEnum(),
   createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   recipientId: integer()
     .notNull()

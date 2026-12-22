@@ -102,27 +102,15 @@ export const diffRecipientChanges = (
 
   const oldAuthOptions = ZRecipientAuthOptionsSchema.parse(oldRecipient.authOptions);
   const oldAccessAuth = oldAuthOptions.accessAuth;
-  const oldActionAuth = oldAuthOptions.actionAuth;
 
   const newAuthOptions = ZRecipientAuthOptionsSchema.parse(newRecipient.authOptions);
   const newAccessAuth =
     newAuthOptions?.accessAuth === undefined ? oldAccessAuth : newAuthOptions.accessAuth;
-  const newActionAuth =
-    newAuthOptions?.actionAuth === undefined ? oldActionAuth : newAuthOptions.actionAuth;
-
   if (!isDeepEqual(oldAccessAuth, newAccessAuth)) {
     diffs.push({
       type: RECIPIENT_DIFF_TYPE.ACCESS_AUTH,
       from: oldAccessAuth ?? "",
       to: newAccessAuth ?? "",
-    });
-  }
-
-  if (!isDeepEqual(oldActionAuth, newActionAuth)) {
-    diffs.push({
-      type: RECIPIENT_DIFF_TYPE.ACTION_AUTH,
-      from: oldActionAuth ?? "",
-      to: newActionAuth ?? "",
     });
   }
 
@@ -507,21 +495,29 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       user: `${user} moved the document to team`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED }, ({ data }) => {
+      const confirmation = match(data.confirmedWith)
+        .with("PASSWORD", () => ", confirmed with their password")
+        .with("PASSKEY", () => ", confirmed with their passkey")
+        .with(undefined, () => "")
+        .exhaustive();
+
+      const yourConfirmation = confirmation.replace("their", "your");
+
       return match(data.recipientRole)
         .with(RecipientRole.SIGNER, () => ({
-          anonymous: "Recipient signed the document",
-          you: "You signed the document",
-          user: `${user} signed the document`,
+          anonymous: `Recipient signed the document${confirmation}`,
+          you: `You signed the document${yourConfirmation}`,
+          user: `${user} signed the document${confirmation}`,
         }))
         .with(RecipientRole.VIEWER, () => ({
-          anonymous: "Recipient viewed the document",
-          you: "You viewed the document",
-          user: `${user} viewed the document`,
+          anonymous: `Recipient viewed the document${confirmation}`,
+          you: `You viewed the document${yourConfirmation}`,
+          user: `${user} viewed the document${confirmation}`,
         }))
         .with(RecipientRole.APPROVER, () => ({
-          anonymous: "Recipient approved the document",
-          you: "You approved the document",
-          user: `${user} approved the document`,
+          anonymous: `Recipient approved the document${confirmation}`,
+          you: `You approved the document${yourConfirmation}`,
+          user: `${user} approved the document${confirmation}`,
         }))
         .with(RecipientRole.CC, () => ({
           anonymous: `Recipient CC'd the document`,
@@ -529,9 +525,9 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
           user: `${user} CC'd the document`,
         }))
         .otherwise(() => ({
-          anonymous: "Recipient completed their task",
-          you: "You completed your task",
-          user: `${user} completed their task`,
+          anonymous: `Recipient completed their task${confirmation}`,
+          you: `You completed your task${yourConfirmation}`,
+          user: `${user} completed their task${confirmation}`,
         }));
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED }, ({ data }) => {

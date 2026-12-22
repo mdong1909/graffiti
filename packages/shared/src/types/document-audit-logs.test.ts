@@ -22,6 +22,20 @@ const fieldInsertedLog = (fieldSecurity?: unknown) => ({
   },
 });
 
+const completedLog = (confirmedWith: string) => ({
+  ...fieldInsertedLog(),
+  type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
+  data: {
+    recipientEmail: "signer@example.com",
+    recipientName: "Signer",
+    recipientId: 1,
+    recipientRole: "SIGNER",
+    // Stored by contracts signed while the sender chose how to authenticate.
+    actionAuth: "PASSWORD",
+    confirmedWith,
+  },
+});
+
 describe("ZDocumentAuditLogSchema", () => {
   it("keeps the action auth type a field was signed with", () => {
     const log = ZDocumentAuditLogSchema.parse(fieldInsertedLog({ type: "ACCOUNT" }));
@@ -45,5 +59,15 @@ describe("ZDocumentAuditLogSchema", () => {
     expect(ZDocumentAuditLogSchema.safeParse(fieldInsertedLog({ type: "NONE" })).success).toBe(
       false,
     );
+  });
+
+  it("reads how a signature was confirmed, and refuses an unknown way", () => {
+    expect(ZDocumentAuditLogSchema.parse(completedLog("PASSKEY"))).toMatchObject({
+      data: {
+        actionAuth: ["PASSWORD"],
+        confirmedWith: "PASSKEY",
+      },
+    });
+    expect(ZDocumentAuditLogSchema.safeParse(completedLog("EMAIL_CODE")).success).toBe(false);
   });
 });

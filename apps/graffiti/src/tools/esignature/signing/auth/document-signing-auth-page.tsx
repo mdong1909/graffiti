@@ -8,70 +8,61 @@ import { useState } from "react";
 import { auth } from "void/client";
 
 export type DocumentSigningAuthPageViewProps = {
-  email?: string;
-  emailHasAccount?: boolean;
+  reason: "SIGN_IN" | "WRONG_ACCOUNT";
 };
 
-export const DocumentSigningAuthPageView = ({
-  email,
-  emailHasAccount,
-}: DocumentSigningAuthPageViewProps) => {
-  const [isSigningOut, setIsSigningOut] = useState(false);
+/**
+ * In place of a document whose signer has an account. It names nobody: whoever opened the link may not be them.
+ */
+export const DocumentSigningAuthPageView = ({ reason }: DocumentSigningAuthPageViewProps) => {
+  const [isLeaving, setIsLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
-  const handleChangeAccount = async (email?: string) => {
+  const isWrongAccount = reason === "WRONG_ACCOUNT";
+
+  const goToSignIn = async () => {
+    setIsLeaving(true);
+    setSignOutError(null);
+
     try {
-      setIsSigningOut(true);
-      setSignOutError(null);
+      if (isWrongAccount) {
+        await auth.signOut();
+      }
 
-      const redirectPath = formatPath(email ? `/signin#email=${email}` : "/signin");
-
-      await auth.signOut();
-
-      window.location.assign(redirectPath);
+      window.location.assign(
+        formatPath(`/signin?returnTo=${encodeURIComponent(window.location.pathname)}`),
+      );
     } catch {
-      setSignOutError("We were unable to log you out at this time.");
+      setSignOutError("We were unable to sign you out. Please try again.");
+      setIsLeaving(false);
     }
-
-    setIsSigningOut(false);
   };
 
   return (
     <StatusPage
       icon={LockSimpleIcon}
       color="yellow"
-      title="Authentication required"
+      title={isWrongAccount ? "This document is for someone else" : "Sign in to open this document"}
       actions={
         <Stack gap={6} align="center">
-          <Button
-            type="button"
-            size="sm"
-            onClick={async () => handleChangeAccount(email)}
-            loading={isSigningOut}
-          >
-            Login
+          <Button type="button" size="sm" onClick={goToSignIn} loading={isLeaving}>
+            {isWrongAccount ? "Use another account" : "Sign in"}
           </Button>
 
           <ControlNote>{signOutError}</ControlNote>
         </Stack>
       }
     >
-      <p>
-        {email ? (
-          <>
-            You need to be logged in as <strong>{email}</strong> to view this page.
-          </>
-        ) : (
-          <>You need to be logged in to view this page.</>
-        )}
-      </p>
-
-      {emailHasAccount === false && (
+      {isWrongAccount ? (
         <p>
-          There is no account with this email. Please ask the person who sent you the document to
-          invite you.
+          The account you are signed in to can't open it. If you have another account, sign in with
+          that one.
         </p>
+      ) : (
+        <p>Use the account of the person it was sent to.</p>
       )}
+
+      <p>If you were invited but haven't joined yet, accept the invitation in your email first.</p>
     </StatusPage>
   );
 };

@@ -17,10 +17,7 @@ import {
   RecipientRole,
   SendStatus,
 } from "@graffiti/shared/records/enums.ts";
-import {
-  ZDocumentAccessAuthTypesSchema,
-  ZDocumentActionAuthTypesSchema,
-} from "@graffiti/shared/types/document-auth.ts";
+import { ZDocumentAccessAuthTypesSchema } from "@graffiti/shared/types/document-auth.ts";
 import {
   DocumentEmailEvents,
   ZDocumentEmailSettingsSchema,
@@ -42,10 +39,6 @@ import {
   DocumentGlobalAuthAccessSelect,
   DocumentGlobalAuthAccessTooltip,
 } from "@graffiti/ui/components/document/document-global-auth-access-select";
-import {
-  DocumentGlobalAuthActionSelect,
-  DocumentGlobalAuthActionTooltip,
-} from "@graffiti/ui/components/document/document-global-auth-action-select";
 import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
 import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
 import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
@@ -107,7 +100,6 @@ const ZAddSettingsFormSchema = z.object({
     .transform((val) => (val.length === 1 && val[0] === "-1" ? [] : val))
     .optional()
     .default([]),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
   meta: z.object({
     subject: z.string(),
     message: z.string(),
@@ -202,7 +194,6 @@ export const EnvelopeEditorSettingsDialog = ({
     return {
       externalId: envelope.externalId || "",
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
-      globalActionAuth: documentAuthOption?.globalActionAuth || [],
       meta: {
         subject: envelope.documentMeta.subject ?? "",
         message: envelope.documentMeta.message ?? "",
@@ -270,7 +261,6 @@ export const EnvelopeEditorSettingsDialog = ({
         data: {
           externalId: data.externalId || null,
           globalAccessAuth: parsedGlobalAccessAuth.success ? parsedGlobalAccessAuth.data : [],
-          globalActionAuth: data.globalActionAuth ?? [],
         },
         meta: {
           timezone,
@@ -808,27 +798,6 @@ export const EnvelopeEditorSettingsDialog = ({
                   )
                   .with({ activeTab: "security" }, () => (
                     <>
-                      <FormField
-                        control={form.control}
-                        name="globalActionAuth"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Recipient action authentication
-                              <DocumentGlobalAuthActionTooltip />
-                            </FormLabel>
-
-                            <FormControl>
-                              <DocumentGlobalAuthActionSelect
-                                value={field.value}
-                                disabled={field.disabled}
-                                onValueChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-
                       <FormField
                         control={form.control}
                         name="globalAccessAuth"

@@ -1,4 +1,5 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { ZConfirmSigningResponseSchema } from "@graffiti/shared/types/identity-confirmation.ts";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
 import { getAppUrl } from "./app-url";
@@ -15,7 +16,9 @@ type SignRouteAction =
   | "access-auth-external-code"
   | "report"
   | "share"
-  | "csc";
+  | "csc"
+  | "confirm"
+  | "confirm/challenge";
 
 const signRouteUrl = (token: string, action: SignRouteAction) =>
   `${getAppUrl()}/api/sign/${encodeURIComponent(token)}/${action}`;
@@ -57,6 +60,27 @@ type SigningLinkOptions = {
 
 type CompleteWithTokenOptions = SigningLinkOptions & {
   nextSigner?: { email: string; name: string };
+  confirmationId?: string;
+};
+
+/**
+ * Confirms as the signed-in signer with their password and returns the confirmation to complete with.
+ */
+export const confirmSigningViaApi = async (
+  request: APIRequestContext,
+  token: string,
+  password = "password",
+) => {
+  const response = await postSignRoute(request, token, "confirm", {
+    type: "PASSWORD",
+    password,
+  });
+
+  if (!response.ok()) {
+    throw new Error(`Confirming failed with ${response.status()}: ${await response.text()}`);
+  }
+
+  return ZConfirmSigningResponseSchema.parse(await response.json()).confirmationId;
 };
 
 /**
@@ -64,11 +88,12 @@ type CompleteWithTokenOptions = SigningLinkOptions & {
  */
 export const completeDocumentWithTokenViaApi = async (
   request: APIRequestContext,
-  { token, envelopeId, nextSigner }: CompleteWithTokenOptions,
+  { token, envelopeId, nextSigner, confirmationId }: CompleteWithTokenOptions,
 ) => {
   const response = await postSignRoute(request, token, "complete", {
     envelopeId,
     nextSigner,
+    confirmationId,
   });
 
   if (!response.ok()) {

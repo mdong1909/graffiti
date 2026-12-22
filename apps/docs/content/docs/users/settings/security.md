@@ -46,9 +46,7 @@ Google or another provider, you won't see this option.
 
 ## Two-Factor Authentication (2FA)
 
-Two-factor authentication (2FA) and passkeys are used for high-security and high-compliance signatures in addition to account login.
-
-Two-factor authentication adds a second layer of security by requiring a code from an authenticator app when you sign in or sign documents.
+Two-factor authentication adds a second layer of security by requiring a code from an authenticator app when you sign in.
 
 ![Enable two-factor authentication](/get-started-images/documenso-enable-2-factor-authentication.webp)
 
@@ -178,7 +176,7 @@ Go to **Settings**, open the **Security** tab, then click **Manage passkeys**.
 
 ### Add and name your passkey
 
-Click **Add passkey**, enter a name (e.g. "MacBook Touch ID", "YubiKey"), then follow your browser's prompts to complete registration.
+Click **Add passkey**, confirm who you are, enter a name (e.g. "MacBook Touch ID", "YubiKey"), then follow your browser's prompts to complete registration.
 
 </div>
 

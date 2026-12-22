@@ -36,7 +36,6 @@ const TEST_SETTINGS_VALUES = {
   reminderRepeatAmount: 7,
   reminderRepeatUnit: "Days",
   accessAuth: "Require account",
-  actionAuth: "Require password",
 };
 
 const DB_EXPECTED_VALUES = {
@@ -49,7 +48,6 @@ const DB_EXPECTED_VALUES = {
     repeatEvery: { unit: "day", amount: 7 },
   },
   globalAccessAuth: ["ACCOUNT"],
-  globalActionAuth: ["PASSWORD"],
   emailSettings: {
     recipientSigned: false,
     recipientSigningRequest: false,
@@ -236,17 +234,6 @@ const runSettingsFlow = async (
   await root.getByRole("button", { name: "Security" }).click();
   await selectMultiSelectOption(root, "documentAccessSelectValue", TEST_SETTINGS_VALUES.accessAuth);
 
-  const actionAuthSelect = root.locator('[data-testid="documentActionSelectValue"]');
-  const hasActionAuthSelect = (await actionAuthSelect.count()) > 0;
-
-  if (hasActionAuthSelect) {
-    await selectMultiSelectOption(
-      root,
-      "documentActionSelectValue",
-      TEST_SETTINGS_VALUES.actionAuth,
-    );
-  }
-
   await clickSettingsDialogHeader(root);
 
   await root.getByRole("button", { name: "Update" }).click();
@@ -333,29 +320,17 @@ const runSettingsFlow = async (
     TEST_SETTINGS_VALUES.accessAuth,
   );
 
-  if (hasActionAuthSelect) {
-    await expect(root.locator('[data-testid="documentActionSelectValue"]')).toContainText(
-      TEST_SETTINGS_VALUES.actionAuth,
-    );
-  }
-
   await root.getByRole("button", { name: "Update" }).click();
 
   await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-
-  return {
-    hasActionAuthSelect,
-  };
 };
 
 const assertEnvelopeSettingsPersistedInDatabase = async ({
   externalId,
   surface,
-  hasActionAuthSelect,
 }: {
   externalId: string;
   surface: TEnvelopeEditorSurface;
-  hasActionAuthSelect: boolean;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -394,28 +369,18 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   const authOptions = parseAuthOptions(envelope.authOptions);
 
   expect(authOptions.globalAccessAuth ?? []).toEqual(DB_EXPECTED_VALUES.globalAccessAuth);
-
-  if (hasActionAuthSelect) {
-    expect(authOptions.globalActionAuth ?? []).toEqual(DB_EXPECTED_VALUES.globalActionAuth);
-  }
 };
 
-const parseAuthOptions = (
-  authOptions: unknown,
-): { globalAccessAuth: Array<string>; globalActionAuth: Array<string> } => {
+const parseAuthOptions = (authOptions: unknown): { globalAccessAuth: Array<string> } => {
   if (!isRecord(authOptions)) {
     return {
       globalAccessAuth: [],
-      globalActionAuth: [],
     };
   }
 
   return {
     globalAccessAuth: Array.isArray(authOptions.globalAccessAuth)
       ? authOptions.globalAccessAuth.filter((entry): entry is string => typeof entry === "string")
-      : [],
-    globalActionAuth: Array.isArray(authOptions.globalActionAuth)
-      ? authOptions.globalActionAuth.filter((entry): entry is string => typeof entry === "string")
       : [],
   };
 };
@@ -428,14 +393,13 @@ test.describe("document editor", () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const externalId = `e2e-settings-${nanoid()}`;
 
-    const { hasActionAuthSelect } = await runSettingsFlow(surface, {
+    await runSettingsFlow(surface, {
       externalId,
     });
 
     await assertEnvelopeSettingsPersistedInDatabase({
       externalId,
       surface,
-      hasActionAuthSelect,
     });
   });
 });

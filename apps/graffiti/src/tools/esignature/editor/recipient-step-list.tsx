@@ -43,11 +43,7 @@ import classes from "./recipient-step-list.module.css";
 
 type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 
-export type RecipientStepListProps = {
-  showAdvancedSettings: boolean;
-};
-
-export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListProps) => {
+export const RecipientStepList = () => {
   const cspNonce = useCspNonce();
 
   const { envelope, editorRecipients, isCscMode } = useCurrentEnvelopeEditor();
@@ -305,7 +301,6 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   );
 
   const sharedRowProps = {
-    showAdvancedSettings,
     recipientSuggestions,
     isLoadingSuggestions: isLoading,
     onRoleChange: handleRoleChange,
@@ -316,7 +311,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
   return (
     <div>
-      {!showAdvancedSettings && !isSequential && (
+      {!isSequential && (
         <div className={classes.labels}>
           <span className={classes.label}>Email</span>
           <span className={classes.label}>Name</span>

@@ -26,7 +26,6 @@ const recipientRecord = (id: number, email: string) => ({
   rejectionReason: null,
   authOptions: JSON.stringify({
     accessAuth: [],
-    actionAuth: [],
   }),
   signedAt: "2026-01-02T03:04:05.000Z",
   expiresAt: null,

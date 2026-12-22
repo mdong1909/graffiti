@@ -13,11 +13,12 @@ const SIGN_TIMEOUT_MS = 15_000;
  */
 export const POST = defineSignTokenHandler(
   ZCscSignEnvelopeRequestSchema,
-  async ({ token, input, requestMetadata }) =>
+  async ({ token, input, viewer, requestMetadata }) =>
     await Promise.race([
       executeTspSign({
         sessionId: input.sessionId,
         recipientToken: token,
+        viewerId: viewer?.userId,
         requestMetadata,
       }),
       new Promise<never>((_, reject) => {

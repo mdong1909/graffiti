@@ -12,11 +12,9 @@ import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
-import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { ZFullFieldSchema } from "@graffiti/shared/types/field.ts";
-import type { TSignEnvelopeFieldValue } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -35,7 +33,6 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
-import { useRequiredDocumentSigningAuthContext } from "./auth/document-signing-auth-provider";
 import { useEnvelopeSigningFieldGroups } from "./envelope-signing-field-group-provider";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import { handleCheckboxFieldClick } from "./fields/checkbox-field";
@@ -67,7 +64,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } =
     useCurrentEnvelopeRender();
 
-  const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
   const {
     envelopeData,
     recipient,
@@ -319,7 +315,15 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       const foundField = localPageFields.find((f) => f.id === unparsedField.id);
       const isSigning = currentTarget.findOne(`.${FIELD_SPINNER_NAME}`) !== undefined;
 
-      if (!foundField || isSigning || foundField.fieldMeta?.readOnly) {
+      if (!foundField || foundField.fieldMeta?.readOnly) {
+        return;
+      }
+
+      // Ticks are quick to make one after another, so one made during a save waits for it instead of being dropped.
+      const isTickField =
+        foundField.type === FieldType.CHECKBOX || foundField.type === FieldType.RADIO;
+
+      if (isSigning && !isTickField) {
         return;
       }
 
@@ -344,7 +348,12 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             return;
           }
 
-          void signField(field.id, handleCheckboxFieldClick({ field, clickedCheckboxIndex }));
+          void signField(field.id, (latestField) =>
+            handleCheckboxFieldClick({
+              field: latestField,
+              clickedCheckboxIndex,
+            }),
+          );
         })
         /**
          * RADIO FIELD.
@@ -356,17 +365,17 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             return;
           }
 
-          // Uncheck the value if it's already pressed. Grouped radio fields with no
-          // selection are inserted with an empty value, so an explicit check is required.
-          const hasSelectedValue = field.inserted && field.customText !== "";
-          const isAlreadySelected =
-            hasSelectedValue && selectedRadioIndex === Number(field.customText);
+          void signField(field.id, (latestField) => {
+            // Uncheck the value if it's already pressed. Grouped radio fields with no
+            // selection are inserted with an empty value, so an explicit check is required.
+            const hasSelectedValue = latestField.inserted && latestField.customText !== "";
+            const isAlreadySelected =
+              hasSelectedValue && selectedRadioIndex === Number(latestField.customText);
 
-          const value = isAlreadySelected ? null : selectedRadioIndex;
-
-          void signField(field.id, {
-            type: FieldType.RADIO,
-            value,
+            return {
+              type: FieldType.RADIO,
+              value: isAlreadySelected ? null : selectedRadioIndex,
+            };
           });
         })
         /**
@@ -475,17 +484,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
               return;
             }
 
-            if (payload.value) {
-              await executeActionAuthProcedure({
-                onReauthFormSubmit: async (authOptions) => {
-                  await signField(field.id, payload, authOptions);
-                },
-                actionTarget: field.type,
-              });
+            await signField(field.id, payload);
 
+            if (payload.value) {
               setSignature(payload.value);
-            } else {
-              await signField(field.id, payload);
             }
           });
         })
@@ -582,15 +584,11 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     }
   };
 
-  const signField = async (
-    fieldId: string,
-    fieldValue: TSignEnvelopeFieldValue,
-    authOptions?: TRecipientActionAuth,
-  ) => {
+  const signField = async (...[fieldId, value]: Parameters<typeof signFieldInternal>) => {
     setFailedFieldId(null);
 
     try {
-      await signFieldInternal(fieldId, fieldValue, authOptions);
+      await signFieldInternal(fieldId, value);
     } catch (error) {
       logger.error(error);
 

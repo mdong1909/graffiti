@@ -23,12 +23,7 @@ import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/
 import { resolveSignatureLevel } from "@graffiti/shared/signature-level/resolve-signature-level.ts";
 import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipients.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type {
-  TDocumentAccessAuthTypes,
-  TDocumentActionAuthTypes,
-  TRecipientAccessAuthTypes,
-  TRecipientActionAuthTypes,
-} from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import type { TDocumentFormValues } from "@graffiti/shared/types/document-form-values.ts";
 import type { TEnvelopeAttachmentType } from "@graffiti/shared/types/envelope-attachment.ts";
 import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
@@ -67,6 +62,7 @@ import { recordTeamUsage } from "../../../server/team/record-team-usage";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../../../server/user/find-user-by-provided-email";
+import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { canSendInTeam } from "./team-membership.server";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
@@ -85,8 +81,7 @@ type CreateEnvelopeRecipientOptions = {
   name: string;
   role: RecipientRole;
   signingOrder?: number;
-  accessAuth?: Array<TRecipientAccessAuthTypes>;
-  actionAuth?: Array<TRecipientActionAuthTypes>;
+  accessAuth?: Array<TDocumentAccessAuthTypes>;
   fields?: Array<CreateEnvelopeRecipientFieldOptions>;
 };
 
@@ -125,7 +120,6 @@ export type CreateEnvelopeOptions = {
     publicDescription?: string;
 
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
-    globalActionAuth?: Array<TDocumentActionAuthTypes>;
     recipients?: Array<CreateEnvelopeRecipientOptions>;
     contents?: Array<CreateEnvelopeContentOptions>;
     folderId?: string;
@@ -164,7 +158,6 @@ export const createEnvelope = async ({
     folderId,
     templateType,
     globalAccessAuth,
-    globalActionAuth,
     publicTitle,
     publicDescription,
     delegatedDocumentOwner,
@@ -267,7 +260,6 @@ export const createEnvelope = async ({
 
   const authOptions = createDocumentAuthOptions({
     globalAccessAuth: globalAccessAuth || [],
-    globalActionAuth: globalActionAuth || [],
   });
 
   for (const recipient of data.recipients ?? []) {
@@ -437,7 +429,6 @@ export const createEnvelope = async ({
       recipientsToCreate.map(async (recipient) => {
         const recipientAuthOptions = createRecipientAuthOptions({
           accessAuth: recipient.accessAuth ?? [],
-          actionAuth: recipient.actionAuth ?? [],
         });
 
         const recipientFieldsToCreate = (recipient.fields || []).map((field) => {
@@ -500,6 +491,8 @@ export const createEnvelope = async ({
         }
       }),
     );
+
+    await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
 
     // Built up front so the generated IDs can be reused for the audit logs
     // without reading the rows back.

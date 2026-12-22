@@ -17,7 +17,7 @@ export const POST = defineSignTokenHandler(
       await completeRecipientSigning({
         ...input,
         token,
-        userId: viewer?.id,
+        viewer,
         requestMetadata,
       }),
     ),

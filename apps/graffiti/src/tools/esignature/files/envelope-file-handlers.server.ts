@@ -17,6 +17,7 @@ import {
 } from "../../../../db/schema/index";
 import type { DataContent, DocumentData } from "../../../../db/types";
 import { getOptionalSessionState } from "../../../server/require-session";
+import { findRecipientAccess } from "../signing/recipient-access.server";
 import { getEtag } from "./etag.server";
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from "./files.helpers.server";
 
@@ -60,6 +61,23 @@ const findEnvelopeItemByToken = async (options: { token: string; envelopeItemId:
       documentData: true,
     },
   });
+};
+
+/**
+ * Whether the person at this browser may open what a token points to. A QR token is on the finished document for anyone
+ * to check it with; a recipient's link also asks for the account of someone who has one.
+ */
+const isTokenUsableByViewer = async (token: string) => {
+  if (token.startsWith("qr_")) {
+    return true;
+  }
+
+  const recipient = await findRecipientAccess({
+    token,
+    viewerId: getOptionalSessionState()?.user.id,
+  });
+
+  return recipient?.access === "ALLOWED";
 };
 
 /**
@@ -199,7 +217,7 @@ export const handleTokenEnvelopeItemFile = async (
     envelopeItemId,
   });
 
-  if (!envelopeItem) {
+  if (!envelopeItem || !(await isTokenUsableByViewer(token))) {
     return c.json({ error: "Envelope item not found" }, 404);
   }
 
@@ -354,7 +372,7 @@ export const handleTokenEnvelopeItemPdf = async (
     },
   });
 
-  if (!envelopeItem) {
+  if (!envelopeItem || !(await isTokenUsableByViewer(token))) {
     return c.json({ error: "Not found" }, 404);
   }
 
@@ -468,7 +486,7 @@ export const handleTokenDataContentImage = async (
     },
   });
 
-  if (!envelopeContent?.dataContent) {
+  if (!envelopeContent?.dataContent || !(await isTokenUsableByViewer(token))) {
     return c.json({ error: "Not found" }, 404);
   }
 

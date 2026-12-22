@@ -1,10 +1,11 @@
-import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { Form, FormField, FormItem } from "@graffiti/ui/primitives/form/form";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
+import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Group, Stack, Text } from "@mantine/core";
 import { ArrowLeftIcon, EnvelopeIcon, KeyIcon } from "@phosphor-icons/react";
@@ -15,7 +16,6 @@ import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { requestAccessAuth2FAEmail } from "../sign-routes";
-import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
 import classes from "./access-auth-2fa-form.module.css";
 
@@ -29,15 +29,15 @@ const ZAccessAuth2FAFormSchema = z.object({
 type TAccessAuth2FAFormSchema = z.infer<typeof ZAccessAuth2FAFormSchema>;
 
 export type AccessAuth2FAFormProps = {
-  onSubmit: (accessAuthOptions: TRecipientAccessAuth) => void;
+  onSubmit: (accessAuthOptions: TDocumentAccessAuth) => void;
   token: string;
   error?: string | null;
 };
 
 export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormProps) => {
-  const { user } = useRequiredDocumentSigningAuthContext();
+  const { sessionData } = useOptionalSession();
 
-  const hasAuthenticatorEnabled = user?.twoFactorEnabled === true;
+  const hasAuthenticatorEnabled = sessionData?.user.twoFactorEnabled === true;
 
   // Email always works, so a choice exists only when the recipient also has an authenticator app.
   const hasMethodChoice = hasAuthenticatorEnabled;
@@ -102,7 +102,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     }
 
     // Prepare the auth options for the completion attempt
-    const accessAuthOptions: TRecipientAccessAuth = {
+    const accessAuthOptions: TDocumentAccessAuth = {
       type: "TWO_FACTOR_AUTH",
       token: data.token,
       method: selectedMethod,

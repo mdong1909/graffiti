@@ -53,7 +53,6 @@ test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page
       createDocumentOptions: {
         authOptions: createDocumentAuthOptions({
           globalAccessAuth: ["ACCOUNT"],
-          globalActionAuth: [],
         }),
       },
     },
@@ -64,12 +63,12 @@ test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page
   });
 
   // Check that both are denied access.
-  for (const recipient of recipients) {
-    const { email, token } = recipient;
-
+  for (const { email, token } of recipients) {
     await page.goto(`/sign/${token}`);
-    await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
-    await expect(page.getByRole("paragraph").first()).toContainText(email);
+    await expect(
+      page.getByRole("heading", { name: "Sign in to open this document" }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(email);
   }
 
   await apiSignin({
@@ -90,8 +89,10 @@ test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page
 
     // Recipient should still be denied.
     if (recipient.email !== recipientWithAccount.email) {
-      await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
-      await expect(page.getByRole("paragraph").first()).toContainText(email);
+      await expect(
+        page.getByRole("heading", { name: "This document is for someone else" }),
+      ).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(email);
     }
   }
 });
@@ -158,7 +159,6 @@ const seedTwoFactorAccessDocument = async (recipient: User | string) => {
     updateDocumentOptions: {
       authOptions: createDocumentAuthOptions({
         globalAccessAuth: ["TWO_FACTOR_AUTH"],
-        globalActionAuth: [],
       }),
     },
   });

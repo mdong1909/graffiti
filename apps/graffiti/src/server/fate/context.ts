@@ -15,11 +15,21 @@ type ActiveMembership = {
   role: TeamMemberRole;
 };
 
+type ContextSession = {
+  id: number;
+  createdAt: Date;
+};
+
 export type FateContext = {
   /**
    * The signed-in user, or null when signed out.
    */
   viewer: SessionUser | null;
+
+  /**
+   * The session the request came with, or null when signed out. Proving who one is counts for one session.
+   */
+  session: ContextSession | null;
 
   /**
    * The team the viewer works in and their role there, or null when they belong to none now. Read once per request, and
@@ -39,10 +49,12 @@ export type FateContext = {
  */
 export const createFateContext = ({
   sessionState,
+  sessionCreatedAt,
   requestMetadata,
   loadMembership,
 }: {
   sessionState: SessionState | null;
+  sessionCreatedAt: Date | null;
   requestMetadata: RequestMetadata;
   loadMembership: (userId: number) => Promise<ActiveMembership | null>;
 }): FateContext => {
@@ -60,6 +72,13 @@ export const createFateContext = ({
 
   return {
     viewer,
+    session:
+      sessionState && sessionCreatedAt
+        ? {
+            id: sessionState.session.id,
+            createdAt: sessionCreatedAt,
+          }
+        : null,
     getMembership: async () => {
       if (!viewer) {
         return null;
@@ -93,4 +112,15 @@ export const requireViewer = (ctx: FateContext | undefined): SessionUser => {
   }
 
   return ctx.viewer;
+};
+
+/**
+ * The session of the signed-in user, for what counts for one session only.
+ */
+export const requireContextSession = (ctx: FateContext): ContextSession => {
+  if (!ctx.session) {
+    throw new FateRequestError("UNAUTHORIZED", "Invalid session.");
+  }
+
+  return ctx.session;
 };

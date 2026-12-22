@@ -6,9 +6,15 @@ import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-ro
 /**
  * Reports the sender as spam from the link in the recipient's email.
  */
-export const POST = defineSignTokenHandler(z.object({}), async ({ token, requestMetadata }) => {
-  await reportSenderByToken({
-    token,
-    requestMetadata,
-  });
-});
+export const POST = defineSignTokenHandler(
+  z.object({}),
+  async ({ token, requestMetadata }) => {
+    await reportSenderByToken({
+      token,
+      requestMetadata,
+    });
+  },
+  {
+    openToAnyone: true,
+  },
+);

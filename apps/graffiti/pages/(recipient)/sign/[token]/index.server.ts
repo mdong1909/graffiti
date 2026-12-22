@@ -8,20 +8,18 @@ import { readCscSadSessionFromRequest } from "@graffiti/server/signing/csc/cooki
 import { readCscServiceSessionFromRequest } from "@graffiti/server/signing/csc/cookies/service-session-cookie.ts";
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { eq } from "drizzle-orm";
-import { match } from "ts-pattern";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
 import { toHref } from "~/client/url/href";
+import { getConfirmationMethods } from "~/server/auth/identity-confirmation";
 import { assertSenderNotDisabled } from "~/server/user/assert-user-not-disabled";
-import { getUserByEmail } from "~/server/user/get-user-by-email";
 import { getEnvelopeForRecipientSigning } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
-import { getEnvelopeRequiredAccessData } from "~/tools/esignature/signing/get-envelope-required-access-data.server";
+import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
 import { viewedDocument } from "~/tools/esignature/signing/viewed-document.server";
 
 import { getRequestInfo } from "../../../../src/server/request-state";
@@ -36,37 +34,28 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
   const user = getOptionalSessionState()?.user;
 
-  const envelopeForSigning = await getEnvelopeForRecipientSigning({
+  const recipientAccess = await findRecipientAccess({
     token,
-    userId: user?.id,
-  })
-    .then((result) => {
-      return {
-        isDocumentAccessValid: true,
-        ...result,
-      } as const;
-    })
-    .catch(async (error_: unknown) => {
-      const error = AppError.parseError(error_);
+    viewerId: user?.id,
+  });
 
-      if (error.code === AppErrorCode.UNAUTHORIZED) {
-        const requiredAccessData = await getEnvelopeRequiredAccessData({ token });
-
-        return {
-          isDocumentAccessValid: false,
-          ...requiredAccessData,
-        } as const;
-      }
-
-      return null;
-    });
-
-  if (!envelopeForSigning) {
+  if (!recipientAccess) {
     return c.notFound();
   }
 
-  if (!envelopeForSigning.isDocumentAccessValid) {
-    return envelopeForSigning;
+  if (recipientAccess.access !== "ALLOWED") {
+    return {
+      isDocumentAccessValid: false,
+      reason: recipientAccess.access,
+    } as const;
+  }
+
+  const envelopeForSigning = await getEnvelopeForRecipientSigning({
+    token,
+  }).catch(() => null);
+
+  if (!envelopeForSigning) {
+    return c.notFound();
   }
 
   const { envelope, recipient, isCompleted, isRejected, isExpired, isRecipientsTurn } =
@@ -81,25 +70,6 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     recipientAuth: recipient.authOptions,
   });
 
-  const isAccessAuthValid = derivedRecipientAccessAuth.every((accesssAuth) =>
-    match(accesssAuth)
-      .with(DocumentAccessAuth.ACCOUNT, () => user && user.email === recipient.email)
-      .with(DocumentAccessAuth.TWO_FACTOR_AUTH, () => true) // Allow without account requirement
-      .exhaustive(),
-  );
-
-  if (!isAccessAuthValid) {
-    const recipientHasAccount = await getUserByEmail({ email: recipient.email })
-      .then((foundUser) => !!foundUser)
-      .catch(() => false);
-
-    return {
-      isDocumentAccessValid: false,
-      recipientEmail: recipient.email,
-      recipientHasAccount,
-    } as const;
-  }
-
   if (isRejected) {
     return c.redirect(`/sign/${token}/rejected`);
   }
@@ -110,6 +80,20 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
   if (isExpired) {
     return c.redirect(`/sign/${token}/expired`);
+  }
+
+  const { signer } = recipientAccess;
+
+  // How they will confirm at the end. Null for a vendor, who signs by link.
+  const confirmation =
+    signer.type === "ACCOUNT" ? await getConfirmationMethods(signer.userId) : null;
+
+  // Asked for before the contract is shown, not once it has been read and filled in.
+  if (confirmation && !confirmation.hasPassword && !confirmation.hasPasskey) {
+    return {
+      isDocumentAccessValid: true,
+      isPasskeyNeeded: true,
+    } as const;
   }
 
   await viewedDocument({
@@ -137,6 +121,8 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
       return {
         isDocumentAccessValid: true,
+        isPasskeyNeeded: false,
+        confirmation,
         envelopeForSigning,
         csc: { state: "blocked", code: blockingError.code } as const,
       } as const;
@@ -160,6 +146,8 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
       if (isSadSessionValid) {
         return {
           isDocumentAccessValid: true,
+          isPasskeyNeeded: false,
+          confirmation,
           envelopeForSigning,
           csc: { state: "signing-in-progress", sessionId: sadSessionId } as const,
         } as const;
@@ -177,6 +165,8 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
   return {
     isDocumentAccessValid: true,
+    isPasskeyNeeded: false,
+    confirmation,
     envelopeForSigning,
   } as const;
 };

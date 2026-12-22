@@ -4,7 +4,7 @@ import path from "node:path";
 import { db } from "@db/client";
 import { envelopes, fields, signatures, users } from "@db/schema/index";
 import { seedOverflowTestDocument } from "@db/seed/initial-seed";
-import { seedUser } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import {
@@ -29,7 +29,6 @@ import {
   apiTeamId,
 } from "../fixtures/api-seeds";
 import { getAppUrl } from "../fixtures/app-url";
-import { apiSignin } from "../fixtures/authentication";
 import type { TestInfo } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
 
@@ -56,7 +55,7 @@ test.skip("seed overflow test document", async ({ page }) => {
     userId,
     teamId,
     recipientName: user.name || "",
-    recipientEmail: user.email,
+    recipientEmail: seedTestEmail(),
     insertFields: false,
     status: DocumentStatus.DRAFT,
   });
@@ -93,7 +92,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
     title: "Overflow Test",
     recipients: [
       {
-        email: user.email,
+        email: seedTestEmail(),
         name: user.name || "",
         role: RecipientRole.SIGNER,
         fields: overflowFields,
@@ -225,11 +224,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
   const recipientToken = envelope.recipients[0].token;
   const signUrl = `/sign/${recipientToken}`;
 
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: signUrl,
-  });
+  await page.goto(signUrl);
 
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
@@ -315,7 +310,7 @@ test.skip("download overflow images", async ({ page, request }) => {
     userId: user.id,
     teamId: team.id,
     recipientName: user.name || "",
-    recipientEmail: user.email,
+    recipientEmail: seedTestEmail(),
     insertFields: true,
     status: DocumentStatus.DRAFT,
   });
@@ -354,11 +349,7 @@ test.skip("download overflow images", async ({ page, request }) => {
 
   const signUrl = `/sign/${token}`;
 
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: signUrl,
-  });
+  await page.goto(signUrl);
 
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 

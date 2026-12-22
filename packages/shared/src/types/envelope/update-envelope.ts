@@ -1,10 +1,7 @@
 import { z } from "zod";
 
 import { TemplateType } from "../../records/enums.ts";
-import {
-  ZDocumentAccessAuthTypesSchema,
-  ZDocumentActionAuthTypesSchema,
-} from "../document-auth.ts";
+import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema } from "./envelope-schema.ts";
 
@@ -17,10 +14,6 @@ export const ZUpdateEnvelopeRequestSchema = z.object({
       globalAccessAuth: z
         .array(ZDocumentAccessAuthTypesSchema)
         .describe("The authentication methods required to access the envelope.")
-        .optional(),
-      globalActionAuth: z
-        .array(ZDocumentActionAuthTypesSchema)
-        .describe("The authentication methods required to sign the envelope.")
         .optional(),
       folderId: z.string().describe("The ID of the folder containing the envelope.").nullish(),
       templateType: z.nativeEnum(TemplateType).describe("The template type.").optional(),

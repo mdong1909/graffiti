@@ -12,7 +12,7 @@ const matchAll = sql`true`;
  * Condition on `recipients` matching recipients in the assistant's envelope
  * positioned strictly after the assistant. Same-step peers are never included.
  */
-export const getLaterSigningStepRecipientsCondition = (
+const getLaterSigningStepRecipientsCondition = (
   assistant: Pick<Recipient, "id" | "signingOrder" | "envelopeId">,
 ): SQL => {
   // A NaN or undefined bound would make the comparison match nothing or everything depending on

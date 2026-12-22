@@ -150,6 +150,11 @@ export default defineAuth(({ defaults, env }) => {
         rpID: appUrl ? new URL(appUrl).hostname : undefined,
         rpName: "Graffiti",
         origin: appUrl ? new URL(appUrl).origin : undefined,
+        // A passkey stands in for the password when a contract is signed, so the device must check who holds it.
+        authenticatorSelection: {
+          residentKey: "preferred",
+          userVerification: "required",
+        },
       }),
       ...(policy.turnstileSecretKey
         ? [
@@ -190,6 +195,11 @@ export default defineAuth(({ defaults, env }) => {
       },
     },
     hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const { guardPasskeyRegistration } = await import("./src/server/auth/hooks");
+
+        await guardPasskeyRegistration(ctx);
+      }),
       after: createAuthMiddleware(async (ctx) => {
         const { recordAuthEvent } = await import("./src/server/auth/hooks");
 

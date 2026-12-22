@@ -123,7 +123,6 @@ Each item in the `data` array:
 | `role`         | string   | Yes      | Recipient role (see Recipient Roles above) |
 | `signingOrder` | number   | No       | Position in sequential signing             |
 | `accessAuth`   | string[] | No       | Access authentication types                |
-| `actionAuth`   | string[] | No       | Action authentication types                |
 
 ### Example
 
@@ -245,7 +244,6 @@ Each item in the `data` array:
 | `role`         | string   | No       | New recipient role                 |
 | `signingOrder` | number   | No       | New position in sequential signing |
 | `accessAuth`   | string[] | No       | Access authentication types        |
-| `actionAuth`   | string[] | No       | Action authentication types        |
 
 ### Example
 
@@ -423,17 +421,9 @@ Controls who can view the document:
 | `ACCOUNT`         | Recipient must be logged in    |
 | `TWO_FACTOR_AUTH` | Recipient must verify with 2FA |
 
-### Action Authentication
+### Confirming a Signature
 
-Controls who can sign the document:
-
-| Type              | Description                              |
-| ----------------- | ---------------------------------------- |
-| `ACCOUNT`         | Recipient must be logged in              |
-| `PASSKEY`         | Require passkey authentication           |
-| `TWO_FACTOR_AUTH` | Require 2FA code                         |
-| `PASSWORD`        | Require password verification            |
-| `EXPLICIT_NONE`   | Explicitly disable action authentication |
+You can't choose how a signature is confirmed. Someone with an account in the organisation must be signed in and confirm with their password or a passkey. Everyone else signs with their link.
 
 ### Example
 
@@ -452,7 +442,6 @@ const response = await fetch("https://app.documenso.com/api/v2/envelope/recipien
         name: "John Doe",
         role: "SIGNER",
         accessAuth: ["ACCOUNT"],
-        actionAuth: ["PASSKEY", "TWO_FACTOR_AUTH"],
       },
     ],
   }),

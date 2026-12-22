@@ -2,7 +2,6 @@ import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-edi
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
-import { RecipientActionAuthSelect } from "@graffiti/ui/components/recipient/recipient-action-auth-select";
 import { RecipientAutoCompleteInput } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
 import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
 import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
@@ -26,7 +25,6 @@ export type RecipientRowProps = {
   isInputDisabled: boolean;
   canBeModified: boolean;
   isRemoveDisabled: boolean;
-  showAdvancedSettings: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   recipientSuggestions: Array<RecipientAutoCompleteOption>;
   isLoadingSuggestions: boolean;
@@ -43,7 +41,6 @@ const RecipientRowInner = ({
   isInputDisabled,
   canBeModified,
   isRemoveDisabled,
-  showAdvancedSettings,
   dragHandleProps,
   recipientSuggestions,
   isLoadingSuggestions,
@@ -180,32 +177,6 @@ const RecipientRowInner = ({
           <TrashIcon size={16} />
         </Button>
       </div>
-
-      {showAdvancedSettings && (
-        <FormField
-          control={form.control}
-          name={`signers.${signerIndex}.actionAuth`}
-          render={({ field }) => (
-            <FormItem
-              className={cn(
-                classes.actionAuth,
-                rowErrors && !rowErrors.actionAuth && classes.errorSpace,
-                isSequential && classes.indented,
-              )}
-            >
-              <FormControl>
-                <RecipientActionAuthSelect
-                  {...field}
-                  onValueChange={field.onChange}
-                  disabled={isFieldDisabled}
-                />
-              </FormControl>
-
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      )}
     </fieldset>
   );
 };

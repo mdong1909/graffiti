@@ -1,13 +1,13 @@
 import type { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
-import type { TUserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from "../../../../db/types";
+import { getConfirmationMethods } from "../../auth/identity-confirmation";
+import { getPasskeyProofSubject } from "../../auth/passkey-proof";
 import { getTeamSession } from "../../team/get-active-team";
 import { findUserSecurityAuditLogs } from "../../user/find-user-security-audit-logs";
-import { getUserAuthMethods } from "../../user/get-user-auth-methods";
-import { requireViewer } from "../context";
+import { requireContextSession, requireViewer } from "../context";
 import { fateType } from "../define";
 import {
   parseSecurityAuditLogsPageId,
@@ -19,10 +19,6 @@ export type ViewerRecord = {
   name: string;
   email: string;
   /**
-   * The ways the viewer can sign in. Loaded only when selected.
-   */
-  authMethods: Array<TUserAuthMethod>;
-  /**
    * The viewer's team as the session holds it (`ZTeamSessionSchema`), as JSON text, or null when they belong to none
    * now. Loaded only when selected.
    */
@@ -33,11 +29,30 @@ export const viewerDataView = dataView<ViewerRecord>("Viewer")({
   id: true,
   name: true,
   email: true,
-  authMethods: true,
   teamSession: true,
 });
 
 export type Viewer = Entity<typeof viewerDataView, "Viewer">;
+
+export type PasskeyProofRecord = {
+  /**
+   * The viewer's id.
+   */
+  id: string;
+  hasPassword: boolean;
+  hasPasskey: boolean;
+};
+
+/**
+ * What the viewer can prove who they are with before they add a passkey.
+ */
+export const passkeyProofDataView = dataView<PasskeyProofRecord>("PasskeyProof")({
+  id: true,
+  hasPassword: true,
+  hasPasskey: true,
+});
+
+export type PasskeyProof = Entity<typeof passkeyProofDataView, "PasskeyProof">;
 
 export type SecurityAuditLogRecord = {
   id: number;
@@ -102,12 +117,6 @@ export const viewerType = fateType<ViewerRecord>({
       return [];
     }
 
-    const authMethods = plan.selectedPaths.has("authMethods")
-      ? await getUserAuthMethods({
-          userId: viewer.id,
-        })
-      : [];
-
     const team = plan.selectedPaths.has("teamSession") ? await getTeamSession(viewer.id) : null;
 
     return [
@@ -115,7 +124,6 @@ export const viewerType = fateType<ViewerRecord>({
         id: viewer.id,
         name: viewer.name,
         email: viewer.email,
-        authMethods,
         teamSession: team && JSON.stringify(team),
       },
     ];
@@ -124,6 +132,33 @@ export const viewerType = fateType<ViewerRecord>({
     name: "viewer",
     id: (ctx) => String(requireViewer(ctx).id),
   },
+});
+
+/**
+ * Refuses a session too old to add a passkey (`SESSION_NOT_FRESH`), so the form asks to sign in again first.
+ */
+export const passkeyProofType = fateType<PasskeyProofRecord>({
+  view: passkeyProofDataView,
+  byIds: async ({ ctx, ids }) => {
+    const viewer = requireViewer(ctx);
+
+    if (!ids.includes(String(viewer.id))) {
+      return [];
+    }
+
+    const { userId } = getPasskeyProofSubject(viewer, requireContextSession(ctx));
+
+    return [await readPasskeyProof(userId)];
+  },
+  root: {
+    name: "passkeyProof",
+    id: (ctx) => String(requireViewer(ctx).id),
+  },
+});
+
+export const readPasskeyProof = async (userId: number): Promise<PasskeyProofRecord> => ({
+  id: String(userId),
+  ...(await getConfirmationMethods(userId)),
 });
 
 export const securityAuditLogType = fateType<SecurityAuditLogRecord>({
@@ -180,4 +215,4 @@ const toSecurityAuditLogRecord = (row: UserSecurityAuditLogRow): SecurityAuditLo
   createdAt: row.createdAt.toISOString(),
 });
 
-export default [viewerType, securityAuditLogType, securityAuditLogsPageType];
+export default [viewerType, passkeyProofType, securityAuditLogType, securityAuditLogsPageType];

@@ -2,7 +2,8 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { ZDocumentAccessAuthSchema } from "@graffiti/shared/types/document-auth.ts";
-import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -24,8 +25,9 @@ import {
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
 import { Input } from "@graffiti/ui/primitives/input";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Group, Paper, Stack, Text } from "@mantine/core";
+import { Anchor, Box, Group, Paper, Stack, Text } from "@mantine/core";
 import {
   CheckCircleIcon,
   EyeIcon,
@@ -40,12 +42,18 @@ import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { isPasskeyPromptError } from "~/client/auth/ask-for-passkey";
+
 import { getSigningCompletionErrorMessage } from "../documents/error-messages";
 import { AccessAuth2FAForm } from "./auth/access-auth-2fa-form";
-import { useRequiredDocumentSigningAuthContext } from "./auth/document-signing-auth-provider";
 import { DocumentSigningDisclosure } from "./document-signing-disclosure";
 
 import classes from "./document-signing.module.css";
+
+/**
+ * How a signer with an account chose to confirm that it is them.
+ */
+export type SigningProof = { type: "PASSWORD"; password: string } | { type: "PASSKEY" };
 
 export type DocumentSigningCompleteDialogProps = {
   isSubmitting: boolean;
@@ -57,8 +65,8 @@ export type DocumentSigningCompleteDialogProps = {
   fieldsValidated: () => void | Promise<void>;
   onSignatureComplete: (
     nextSigner?: { name: string; email: string },
-    accessAuthOptions?: TRecipientAccessAuth,
-    directRecipient?: { name: string; email: string },
+    accessAuthOptions?: TDocumentAccessAuth,
+    proof?: SigningProof,
   ) => void | Promise<void>;
   recipient: Pick<Recipient, "name" | "email" | "role" | "token">;
   disabled?: boolean;
@@ -67,13 +75,18 @@ export type DocumentSigningCompleteDialogProps = {
     name: string;
     email: string;
   };
-  recipientPayload?: {
-    name: string;
-    email: string;
-  };
+
+  /**
+   * Whether an emailed or authenticator code is asked for before the document is completed.
+   */
+  isCodeRequired: boolean;
+
+  /**
+   * What the signer confirms with. Null for a vendor, who signs by link.
+   */
+  confirmation: TConfirmationMethods | null;
   buttonSize?: "sm" | "lg";
   position?: "start" | "end" | "center";
-  disableNameInput?: boolean;
 
   /** When provided, replaces the confirmation form (and 2FA step) as the dialog body. */
   children?: ReactNode;
@@ -85,16 +98,10 @@ const ZNextSignerFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: zEmail("Invalid email address"),
   accessAuthOptions: ZDocumentAccessAuthSchema.optional(),
+  password: z.string().optional(),
 });
 
 type TNextSignerFormSchema = z.infer<typeof ZNextSignerFormSchema>;
-
-const ZDirectRecipientFormSchema = z.object({
-  name: z.string(),
-  email: zEmail("Invalid email address"),
-});
-
-type TDirectRecipientFormSchema = z.infer<typeof ZDirectRecipientFormSchema>;
 
 export const DocumentSigningCompleteDialog = ({
   isSubmitting,
@@ -105,11 +112,11 @@ export const DocumentSigningCompleteDialog = ({
   recipient,
   disabled = false,
   allowDictateNextSigner = false,
-  recipientPayload,
+  isCodeRequired,
+  confirmation,
   defaultNextSigner,
   buttonSize = "lg",
   position,
-  disableNameInput = false,
   children,
   onOpenChange,
 }: DocumentSigningCompleteDialogProps) => {
@@ -119,7 +126,8 @@ export const DocumentSigningCompleteDialog = ({
   const [showTwoFactorForm, setShowTwoFactorForm] = useState(false);
   const [twoFactorValidationError, setTwoFactorValidationError] = useState<string | null>(null);
 
-  const { derivedRecipientAccessAuth } = useRequiredDocumentSigningAuthContext();
+  // Set by the button pressed, so a second choice does not need its own form.
+  const [isUsingPasskey, setIsUsingPasskey] = useState(confirmation?.hasPassword === false);
 
   const canDictateNextSigner = allowDictateNextSigner && Boolean(defaultNextSigner);
 
@@ -128,18 +136,9 @@ export const DocumentSigningCompleteDialog = ({
     defaultValues: {
       name: defaultNextSigner?.name ?? "",
       email: defaultNextSigner?.email ?? "",
+      password: "",
     },
   });
-
-  const recipientForm = useForm<TDirectRecipientFormSchema>({
-    resolver: zodResolver(ZDirectRecipientFormSchema),
-    values: {
-      name: recipientPayload?.name ?? "",
-      email: recipientPayload?.email ?? "",
-    },
-  });
-
-  const completionRequires2FA = derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH");
 
   const handleOpenChange = (open: boolean) => {
     if (form.formState.isSubmitting || !isComplete) {
@@ -152,6 +151,7 @@ export const DocumentSigningCompleteDialog = ({
       form.reset({
         name: defaultNextSigner?.name ?? "",
         email: defaultNextSigner?.email ?? "",
+        password: "",
       });
     }
 
@@ -163,24 +163,16 @@ export const DocumentSigningCompleteDialog = ({
     setCompletionError(null);
 
     try {
-      let recipientOverridePayload: { name: string; email: string } | undefined;
+      if (confirmation?.hasPassword && !isUsingPasskey && !data.password) {
+        form.setError("password", {
+          message: "Enter your password",
+        });
 
-      if (recipientPayload && !recipientPayload.email) {
-        const isFormValid = await recipientForm.trigger();
-
-        if (!isFormValid) {
-          return;
-        }
-
-        recipientOverridePayload = recipientForm.getValues();
-      } else if (recipientPayload && recipientPayload.email && !recipient.email) {
-        // Form is hidden because we already have an email for the signer,
-        // but the DB recipient doesn't have one yet — send the override.
-        recipientOverridePayload = recipientPayload;
+        return;
       }
 
       // Check if 2FA is required
-      if (completionRequires2FA && !data.accessAuthOptions) {
+      if (isCodeRequired && !data.accessAuthOptions) {
         setShowTwoFactorForm(true);
         return;
       }
@@ -190,9 +182,24 @@ export const DocumentSigningCompleteDialog = ({
           ? { name: data.name, email: data.email }
           : undefined;
 
-      await onSignatureComplete(nextSigner, data.accessAuthOptions, recipientOverridePayload);
+      await onSignatureComplete(nextSigner, data.accessAuthOptions, getProof(data.password));
     } catch (error) {
       const err = AppError.parseError(error);
+
+      if (isPasskeyPromptError(error)) {
+        setCompletionError(PASSKEY_NOT_USED_ERROR);
+
+        return;
+      }
+
+      if (err.code === "IDENTITY_NOT_CONFIRMED" && !isUsingPasskey) {
+        form.setValue("password", "");
+        form.setError("password", {
+          message: "That password isn't right",
+        });
+
+        return;
+      }
 
       if (AppErrorCode.TWO_FACTOR_AUTH_FAILED === err.code) {
         // This was a 2FA validation failure - show the 2FA dialog again with error
@@ -222,7 +229,15 @@ export const DocumentSigningCompleteDialog = ({
     }
   };
 
-  const onTwoFactorFormSubmit = (validatedAuthOptions: TRecipientAccessAuth) => {
+  const getProof = (password: string | undefined): SigningProof | undefined => {
+    if (!confirmation) {
+      return undefined;
+    }
+
+    return isUsingPasskey ? { type: "PASSKEY" } : { type: "PASSWORD", password: password ?? "" };
+  };
+
+  const onTwoFactorFormSubmit = (validatedAuthOptions: TDocumentAccessAuth) => {
     form.setValue("accessAuthOptions", validatedAuthOptions);
 
     setShowTwoFactorForm(false);
@@ -295,119 +310,123 @@ export const DocumentSigningCompleteDialog = ({
           ))
           .otherwise(() => (
             <fieldset disabled={form.formState.isSubmitting} className={classes.stackFieldset}>
-              {recipientPayload && !recipientPayload.email && (
-                <Form {...recipientForm}>
-                  <div className={classes.fieldRow}>
-                    <FormField
-                      control={recipientForm.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem className={classes.grow}>
-                          <FormLabel>Your Name</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-
-                              placeholder="Enter your name"
-                              disabled={disableNameInput}
-                            />
-                          </FormControl>
-
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={recipientForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem className={classes.grow}>
-                          <FormLabel>Your Email</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="email" placeholder="Enter your email" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </Form>
-              )}
-
               <Form {...form}>
-                <Stack component="form" gap="md" onSubmit={form.handleSubmit(onFormSubmit)}>
-                  {canDictateNextSigner && (
-                    <div className={classes.fieldRow}>
+                <form method="post" onSubmit={form.handleSubmit(onFormSubmit)}>
+                  <Stack gap="md">
+                    {canDictateNextSigner && (
+                      <div className={classes.fieldRow}>
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem className={classes.grow}>
+                              <FormLabel>Next Recipient Name</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder={`Enter the next signer's name`} />
+                              </FormControl>
+
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem className={classes.grow}>
+                              <FormLabel>Next Recipient Email</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  type="email"
+
+                                  placeholder={`Enter the next signer's email`}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    )}
+
+                    {confirmation?.hasPassword && !isUsingPasskey && (
                       <FormField
                         control={form.control}
-                        name="name"
+                        name="password"
                         render={({ field }) => (
-                          <FormItem className={classes.grow}>
-                            <FormLabel>Next Recipient Name</FormLabel>
+                          <FormItem>
+                            <FormLabel>Password</FormLabel>
                             <FormControl>
-                              <Input {...field} placeholder={`Enter the next signer's name`} />
-                            </FormControl>
-
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem className={classes.grow}>
-                            <FormLabel>Next Recipient Email</FormLabel>
-                            <FormControl>
-                              <Input
+                              <PasswordInput
                                 {...field}
-                                type="email"
-
-                                placeholder={`Enter the next signer's email`}
+                                autoComplete="current-password"
+                                placeholder="Enter your password to confirm it's you"
                               />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                    </div>
-                  )}
-
-                  <DocumentSigningDisclosure />
-
-                  <DialogFooter>
-                    {completionError && (
-                      <Box flex={1}>
-                        <ControlNote>{completionError}</ControlNote>
-                      </Box>
                     )}
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setShowDialog(false)}
-                      disabled={form.formState.isSubmitting}
-                    >
-                      Cancel
-                    </Button>
+                    {confirmation && isUsingPasskey && (
+                      <Text size="sm" c="dimmed">
+                        Your device will ask for your passkey to confirm it's you.
+                      </Text>
+                    )}
 
-                    <Button
-                      type="submit"
-                      disabled={!isComplete}
-                      loading={form.formState.isSubmitting}
-                    >
-                      {match(recipient.role)
-                        .with(RecipientRole.VIEWER, () => <>Mark as Viewed</>)
-                        .with(RecipientRole.SIGNER, () => <>Sign</>)
-                        .with(RecipientRole.APPROVER, () => <>Approve</>)
-                        .with(RecipientRole.CC, () => <>Mark as Viewed</>)
-                        .with(RecipientRole.ASSISTANT, () => <>Complete</>)
-                        .exhaustive()}
-                    </Button>
-                  </DialogFooter>
-                </Stack>
+                    {confirmation?.hasPassword && confirmation.hasPasskey && (
+                      <Anchor
+                        component="button"
+                        type="button"
+                        size="sm"
+                        className={classes.switchProof}
+                        onClick={() => {
+                          setCompletionError(null);
+                          form.clearErrors("password");
+                          setIsUsingPasskey(!isUsingPasskey);
+                        }}
+                      >
+                        {isUsingPasskey ? "Use your password instead" : "Use a passkey instead"}
+                      </Anchor>
+                    )}
+
+                    <DocumentSigningDisclosure />
+
+                    <DialogFooter>
+                      {completionError && (
+                        <Box flex={1}>
+                          <ControlNote>{completionError}</ControlNote>
+                        </Box>
+                      )}
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowDialog(false)}
+                        disabled={form.formState.isSubmitting}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        disabled={!isComplete}
+                        loading={form.formState.isSubmitting}
+                      >
+                        {match(recipient.role)
+                          .with(RecipientRole.VIEWER, () => <>Mark as Viewed</>)
+                          .with(RecipientRole.SIGNER, () => <>Sign</>)
+                          .with(RecipientRole.APPROVER, () => <>Approve</>)
+                          .with(RecipientRole.CC, () => <>Mark as Viewed</>)
+                          .with(RecipientRole.ASSISTANT, () => <>Complete</>)
+                          .exhaustive()}
+                      </Button>
+                    </DialogFooter>
+                  </Stack>
+                </form>
               </Form>
             </fieldset>
           ))}
@@ -415,6 +434,9 @@ export const DocumentSigningCompleteDialog = ({
     </Dialog>
   );
 };
+
+const PASSKEY_NOT_USED_ERROR =
+  "Your passkey wasn't used, so nothing has been signed. Try again. If you no longer have it, sign out and choose “Forgot your password?” to set a password, then sign with that.";
 
 const ROLE_ICONS: Record<RecipientRole, Icon> = {
   [RecipientRole.SIGNER]: SignatureIcon,

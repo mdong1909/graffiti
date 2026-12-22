@@ -124,6 +124,10 @@ export const recipientsRelations = relations(schema.recipients, ({ many, one }) 
     fields: [schema.recipients.envelopeId],
     references: [schema.envelopes.id],
   }),
+  user: one(schema.users, {
+    fields: [schema.recipients.userId],
+    references: [schema.users.id],
+  }),
   fields: many(schema.fields),
   signatures: many(schema.signatures),
   cscCredential: one(schema.cscCredentials),

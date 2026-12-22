@@ -5,7 +5,7 @@ import type { InferProps } from "void";
 import { getEnvelopeById } from "~/tools/esignature/documents/get-envelope-by-id.server";
 import { formatDocumentPath } from "~/tools/esignature/paths";
 import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
-import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
+import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 
@@ -20,12 +20,27 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  const [document, recipient] = await Promise.all([
-    getDocumentAndSenderByToken({ token }).catch(() => null),
-    getRecipientByToken({ token }).catch(() => null),
-  ]);
+  const access = (
+    await findRecipientAccess({
+      token,
+      viewerId: getOptionalSessionState()?.user.id,
+    })
+  )?.access;
 
-  if (!document || !recipient) {
+  if (!access) {
+    return c.notFound();
+  }
+
+  if (access !== "ALLOWED") {
+    return {
+      isDocumentAccessValid: false,
+      reason: access,
+    } as const;
+  }
+
+  const document = await getDocumentAndSenderByToken({ token }).catch(() => null);
+
+  if (!document) {
     return c.notFound();
   }
 
@@ -55,6 +70,7 @@ export const loader = defineHandler(async (c) => {
     : null;
 
   return {
+    isDocumentAccessValid: true,
     documentPathForEditing,
-  };
+  } as const;
 });

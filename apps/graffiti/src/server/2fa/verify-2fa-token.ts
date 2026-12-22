@@ -16,7 +16,7 @@ type VerifyTwoFactorAuthenticationTokenOptions = {
 /**
  * Whether `totpCode` is a current TOTP for the user's enrolled authenticator, checked against the
  * secret Better Auth's `twoFactor` plugin stored. Leaves the user's session alone, which is why a
- * document recipient step-up reads the table rather than calling the plugin's `verifyTOTP`.
+ * signing link reads the table rather than calling the plugin's `verifyTOTP`.
  */
 export const verifyTwoFactorAuthenticationToken = async ({
   userId,

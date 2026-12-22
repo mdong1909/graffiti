@@ -92,9 +92,14 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         [prop("createdAt"), "desc"],
       );
 
+      // Documents signed while the sender chose how a signature was confirmed recorded it on each field.
       const actionAuthMethod = insertedAuditLogsWithFieldAuth.at(0)?.data?.fieldSecurity?.type;
 
-      let authLevel = match(actionAuthMethod)
+      const confirmedWith = auditLogs.DOCUMENT_RECIPIENT_COMPLETED.find(
+        (log) => log.data.recipientId === recipient.id,
+      )?.data.confirmedWith;
+
+      let authLevel = match(confirmedWith ?? actionAuthMethod)
         .with("ACCOUNT", () => "Account Re-Authentication")
         .with("TWO_FACTOR_AUTH", () => "Two-Factor Re-Authentication")
         .with("PASSWORD", () => "Password Re-Authentication")

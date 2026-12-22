@@ -10,14 +10,20 @@ import { SigningDocumentName } from "~/tools/esignature/signing/signing-document
 import type { Props } from "./expired.server";
 
 export default function ExpiredSigningPage(props: Props) {
+  if (!props.isDocumentAccessValid) {
+    return <DocumentSigningAuthPageView reason={props.reason} />;
+  }
+
+  return <ExpiredSigning {...props} />;
+}
+
+type AllowedProps = Extract<Props, { isDocumentAccessValid: true }>;
+
+const ExpiredSigning = (props: AllowedProps) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
 
-  const { isDocumentAccessValid, recipientEmail, title } = props;
-
-  if (!isDocumentAccessValid) {
-    return <DocumentSigningAuthPageView email={recipientEmail} />;
-  }
+  const { title } = props;
 
   return (
     <StatusPage
@@ -37,4 +43,4 @@ export default function ExpiredSigningPage(props: Props) {
       need a new copy to sign.
     </StatusPage>
   );
-}
+};

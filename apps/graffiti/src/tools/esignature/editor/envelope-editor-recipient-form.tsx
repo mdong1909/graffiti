@@ -5,7 +5,6 @@ import {
 import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentSigningOrder, RecipientRole, SendStatus } from "@graffiti/shared/records/enums.ts";
-import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
 import { canEditorRecipientBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -33,7 +32,6 @@ import { PlusIcon, QuestionIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useFormState, useWatch } from "react-hook-form";
-import { isDeepEqual } from "remeda";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 
@@ -105,23 +103,6 @@ export const EnvelopeEditorRecipientForm = () => {
 
   const { form } = editorRecipients;
 
-  const recipientHasAuthSettings = useMemo(() => {
-    const recipientHasAuthOptions = recipients.find((recipient) => {
-      const recipientAuthOptions = ZRecipientAuthOptionsSchema.parse(recipient.authOptions);
-
-      return (
-        recipientAuthOptions.accessAuth.length > 0 || recipientAuthOptions.actionAuth.length > 0
-      );
-    });
-
-    const formHasActionAuth = form
-      .getValues("signers")
-      .find((signer) => signer.actionAuth.length > 0);
-
-    return recipientHasAuthOptions !== undefined || formHasActionAuth !== undefined;
-  }, [recipients, form]);
-
-  const [showAdvancedSettings, setShowAdvancedSettings] = useState(recipientHasAuthSettings);
   const [showSigningOrderConfirmation, setShowSigningOrderConfirmation] = useState(false);
 
   const { setValue, control } = form;
@@ -208,7 +189,6 @@ export const EnvelopeEditorRecipientForm = () => {
       name: "",
       email: "",
       role: RecipientRole.SIGNER,
-      actionAuth: [],
       signingOrder: undefined,
     });
   };
@@ -225,7 +205,6 @@ export const EnvelopeEditorRecipientForm = () => {
           name: recipient.name,
           email: recipient.email,
           role: recipient.role,
-          actionAuth: [],
           signingOrder: index + 1,
         })),
       );
@@ -251,7 +230,6 @@ export const EnvelopeEditorRecipientForm = () => {
         name: recipient.name,
         email: recipient.email,
         role: recipient.role,
-        actionAuth: [],
         signingOrder: undefined,
       });
     }
@@ -278,7 +256,6 @@ export const EnvelopeEditorRecipientForm = () => {
           name: currentEditorName ?? "",
           email: currentEditorEmail ?? "",
           role: RecipientRole.SIGNER,
-          actionAuth: [],
           signingOrder: undefined,
         },
         true,
@@ -358,15 +335,11 @@ export const EnvelopeEditorRecipientForm = () => {
           return true;
         }
 
-        const signerActionAuth = signer.actionAuth;
-        const recipientActionAuth = recipient.authOptions?.actionAuth || [];
-
         return (
           signer.email !== recipient.email ||
           signer.name !== recipient.name ||
           signer.role !== recipient.role ||
-          (signer.signingOrder ?? null) !== (recipient.signingOrder ?? null) ||
-          !isDeepEqual(signerActionAuth, recipientActionAuth)
+          (signer.signingOrder ?? null) !== (recipient.signingOrder ?? null)
         );
       });
 
@@ -445,18 +418,6 @@ export const EnvelopeEditorRecipientForm = () => {
       <CardContent>
         <Form {...form}>
           <div className={classes.options}>
-            <div className={classes.checkRow}>
-              <Checkbox
-                id="showAdvancedRecipientSettings"
-                checked={showAdvancedSettings}
-                onCheckedChange={(value) => setShowAdvancedSettings(Boolean(value))}
-              />
-
-              <label className={classes.checkLabel} htmlFor="showAdvancedRecipientSettings">
-                Show advanced settings
-              </label>
-            </div>
-
             {editorConfig.recipients?.allowConfigureSigningOrder && (
               <FormField
                 control={form.control}
@@ -556,7 +517,7 @@ export const EnvelopeEditorRecipientForm = () => {
             )}
           </div>
 
-          <RecipientStepList showAdvancedSettings={showAdvancedSettings} />
+          <RecipientStepList />
 
           <FormErrorMessage
             className={classes.error}

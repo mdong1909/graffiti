@@ -44,7 +44,6 @@ const toInput = (recipient: Recipient) => ({
   name: recipient.name,
   role: recipient.role,
   signingOrder: recipient.signingOrder ?? undefined,
-  actionAuth: ZRecipientAuthOptionsSchema.parse(recipient.authOptions).actionAuth,
 });
 
 const saveRecipients = async (

@@ -1,5 +1,6 @@
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { AuthContext, MiddlewareContext, MiddlewareOptions } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, getSessionFromCtx } from "better-auth/api";
 import { eq } from "drizzle-orm";
 
 type AuthMiddlewareContext = MiddlewareContext<
@@ -180,6 +181,62 @@ export const onSessionCreated = async (session: CreatedSession) => {
     ipAddress: session.ipAddress,
     userAgent: session.userAgent,
   });
+};
+
+/**
+ * Adding a passkey takes more than an open session: the owner has to have proved who they are at this session first
+ * (`passkeyProof.confirm`). Otherwise whoever finds a signed-in browser could add a passkey of their own and sign
+ * contracts with it. One proof adds one passkey.
+ */
+export const guardPasskeyRegistration = async (
+  ctx: Parameters<typeof getSessionFromCtx>[0] & { path?: string },
+) => {
+  const isAskingForOptions = ctx.path === "/passkey/generate-register-options";
+  const isRegistering = ctx.path === "/passkey/verify-registration";
+
+  if (!isAskingForOptions && !isRegistering) {
+    return;
+  }
+
+  const session = await getSessionFromCtx(ctx);
+
+  // The endpoint itself refuses a signed-out caller.
+  if (!session) {
+    return;
+  }
+
+  const [{ db }, { IdentityConfirmationPurpose }, { hasConfirmation, spendConfirmation }] =
+    await Promise.all([
+      import("../../../db/client"),
+      import("@graffiti/shared/records/enums.ts"),
+      import("./identity-confirmation"),
+    ]);
+
+  const subject = {
+    purpose: IdentityConfirmationPurpose.ADD_PASSKEY,
+    userId: Number(session.user.id),
+    sessionId: Number(session.session.id),
+  };
+
+  const isConfirmed = isRegistering
+    ? await spendConfirmation(db, { subject }).then(
+        () => true,
+        (error: unknown) => {
+          if (AppError.parseError(error).code === "CONFIRMATION_REQUIRED") {
+            return false;
+          }
+
+          throw error;
+        },
+      )
+    : await hasConfirmation(subject);
+
+  if (!isConfirmed) {
+    throw new APIError("FORBIDDEN", {
+      code: "CONFIRMATION_REQUIRED",
+      message: "Confirm who you are to add a passkey",
+    });
+  }
 };
 
 /**

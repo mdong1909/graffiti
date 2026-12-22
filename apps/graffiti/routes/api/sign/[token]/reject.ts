@@ -5,7 +5,7 @@ import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-ro
 
 export const POST = defineSignTokenHandler(
   ZRejectDocumentWithTokenRequestSchema,
-  async ({ token, input, requestMetadata }) => {
+  async ({ token, input, viewer, requestMetadata }) => {
     await rejectDocumentWithToken({
       token,
       id: {
@@ -13,6 +13,7 @@ export const POST = defineSignTokenHandler(
         id: input.envelopeId,
       },
       reason: input.reason,
+      viewerId: viewer?.userId,
       requestMetadata,
     });
   },

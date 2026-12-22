@@ -4,10 +4,6 @@ import {
   EnvelopeType,
   RecipientRole,
 } from "@graffiti/shared/records/enums.ts";
-import {
-  ZRecipientActionAuthTypesSchema,
-  ZRecipientAuthOptionsSchema,
-} from "@graffiti/shared/types/document-auth.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { ZRecipientEmailSchema } from "@graffiti/shared/types/recipient.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
@@ -29,7 +25,6 @@ const LocalRecipientSchema = z.object({
   name: z.string(),
   role: z.nativeEnum(RecipientRole),
   signingOrder: z.number().optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
 });
 
 type TLocalRecipient = z.infer<typeof LocalRecipientSchema>;
@@ -191,7 +186,6 @@ export const useEditorRecipients = ({
       email: recipient.email,
       role: recipient.role,
       signingOrder: isCcRecipient(recipient) ? undefined : (recipient.signingOrder ?? undefined),
-      actionAuth: ZRecipientAuthOptionsSchema.parse(recipient.authOptions)?.actionAuth ?? undefined,
     }));
 
     const signers: Array<TLocalRecipient> =
@@ -207,7 +201,6 @@ export const useEditorRecipients = ({
               email: "",
               role: RecipientRole.SIGNER,
               signingOrder: 1,
-              actionAuth: [],
             },
           ];
 

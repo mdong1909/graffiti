@@ -1,12 +1,18 @@
-import { FieldType } from "@graffiti/shared/records/enums.ts";
-import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { DocumentSigningCompleteDialog } from "./document-signing-complete-dialog";
+import type { SigningProof } from "./document-signing-complete-dialog";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import { scrollToSigningField } from "./scroll-to-signing-field";
-import { completeSigning } from "./sign-routes";
+import {
+  completeSigning,
+  confirmSigningWithPasskey,
+  confirmSigningWithPassword,
+} from "./sign-routes";
 
 export const EnvelopeSignerCompleteDialog = () => {
   const {
@@ -15,8 +21,9 @@ export const EnvelopeSignerCompleteDialog = () => {
     pendingRecipientSigningItems,
     recipient,
     nextRecipient,
-    email,
     fullName,
+    confirmation,
+    waitForFieldSaves,
   } = useRequiredEnvelopeSigningContext();
 
   const { currentEnvelopeItem, setCurrentEnvelopeItem } = useCurrentEnvelopeRender();
@@ -56,17 +63,33 @@ export const EnvelopeSignerCompleteDialog = () => {
 
   const handleOnCompleteClick = async (
     nextSigner?: { name: string; email: string },
-    accessAuthOptions?: TRecipientAccessAuth,
-    recipientDetails?: { name: string; email: string },
+    accessAuthOptions?: TDocumentAccessAuth,
+    proof?: SigningProof,
   ) => {
     setIsPending(true);
 
-    const result = await completeSigning(recipient.token, {
-      envelopeId: envelope.id,
-      accessAuthOptions,
-      recipientOverride: recipientDetails,
-      ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
-    }).finally(() => setIsPending(false));
+    // Someone who fills in a field and completes at once must not sign without it.
+    if (!(await waitForFieldSaves())) {
+      setIsPending(false);
+
+      throw new AppError("FIELDS_NOT_SAVED", {
+        message: "A field could not be saved",
+      });
+    }
+
+    // The sender may leave the name empty; the document then gets the one the signer goes by.
+    const missingName = recipient.name ? undefined : fullName.trim();
+
+    const complete = async () =>
+      await completeSigning(recipient.token, {
+        envelopeId: envelope.id,
+        accessAuthOptions,
+        confirmationId: proof && (await confirmIdentity(recipient.token, proof)),
+        recipientOverride: missingName ? { name: missingName } : undefined,
+        ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
+      });
+
+    const result = await complete().finally(() => setIsPending(false));
 
     // TSP envelopes can't be completed via the SES path; the mutation returns
     // a credential-scope OAuth URL the recipient must follow to acquire a SAD
@@ -82,28 +105,18 @@ export const EnvelopeSignerCompleteDialog = () => {
     handleDocumentCompleted();
   };
 
-  const recipientPayload = useMemo(
-    () => ({
-      name:
-        recipient.name ||
-        fullName ||
-        recipient.fields.find((field) => field.type === FieldType.NAME)?.customText ||
-        "",
-      email:
-        recipient.email ||
-        email ||
-        recipient.fields.find((field) => field.type === FieldType.EMAIL)?.customText ||
-        "",
-    }),
-    [email, fullName, recipient.email, recipient.name, recipient.fields],
-  );
+  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+    documentAuth: envelope.authOptions,
+    recipientAuth: recipient.authOptions,
+  });
 
   const isSubmitting = isPending || isRedirecting;
 
   return (
     <DocumentSigningCompleteDialog
       isSubmitting={isSubmitting}
-      recipientPayload={recipientPayload}
+      confirmation={confirmation}
+      isCodeRequired={derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH")}
       onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}
       isComplete={pendingRecipientSigningItems.length === 0}
@@ -112,7 +125,6 @@ export const EnvelopeSignerCompleteDialog = () => {
       allowDictateNextSigner={Boolean(
         nextRecipient && envelope.documentMeta.allowDictateNextSigner,
       )}
-      disableNameInput={recipient.name !== ""}
       defaultNextSigner={
         nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined
       }
@@ -121,3 +133,8 @@ export const EnvelopeSignerCompleteDialog = () => {
     />
   );
 };
+
+const confirmIdentity = async (token: string, proof: SigningProof) =>
+  proof.type === "PASSWORD"
+    ? await confirmSigningWithPassword(token, proof.password)
+    : await confirmSigningWithPasskey(token);

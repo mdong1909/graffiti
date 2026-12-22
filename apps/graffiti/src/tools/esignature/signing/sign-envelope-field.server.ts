@@ -33,18 +33,12 @@ import { documentAuditLogs, fields, recipients, signatures } from "../../../../d
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
 import { getRecipientFieldsCondition } from "../documents/recipient-conditions.server";
 import { lockFieldForSigning } from "./lock-field-for-signing.server";
-import { validateFieldAuth } from "./validate-field-auth.server";
 
 export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
   /**
-   * The recipient's signing token: the credential, since signing needs no account.
+   * The recipient's signing token. Whether its holder may act as the recipient is checked by the route.
    */
   token: string;
-
-  /**
-   * The signed-in user, if any, for field auth that asks for the recipient's account.
-   */
-  userId?: number;
   requestMetadata: RequestMetadata;
 };
 
@@ -56,8 +50,6 @@ export const signEnvelopeField = async ({
   token,
   fieldId,
   fieldValue,
-  authOptions,
-  userId,
   requestMetadata,
 }: SignEnvelopeFieldOptions) => {
   const recipient = await db.query.recipients.findFirst({
@@ -135,21 +127,6 @@ export const signEnvelopeField = async ({
       message: `Recipient ${recipient.id} has already signed`,
     });
   }
-
-  // Action auth is slow, so it runs before the envelope is locked. It only applies to
-  // signature fields, which cannot be grouped, so whether this request inserts or clears
-  // the field is known from the request alone.
-  const isClearingSignature = fieldValue.type === FieldType.SIGNATURE && !fieldValue.value;
-
-  const derivedRecipientActionAuth = isClearingSignature
-    ? undefined
-    : await validateFieldAuth({
-        documentAuthOptions: envelope.authOptions,
-        recipient,
-        field,
-        userId,
-        authOptions,
-      });
 
   let signatureImageAsBase64 = null;
   let typedSignature = null;
@@ -392,11 +369,6 @@ export const signEnvelopeField = async ({
                   }),
                 )
                 .exhaustive(),
-              fieldSecurity: derivedRecipientActionAuth
-                ? {
-                    type: derivedRecipientActionAuth,
-                  }
-                : undefined,
             },
           }),
         ),

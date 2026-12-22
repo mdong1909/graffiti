@@ -99,6 +99,13 @@
       "when": 1797962681524,
       "tag": "20261222180441_three_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797968282862,
+      "tag": "20261222193802_link_and_confirm_signers",
+      "breakpoints": true
     }
   ]
 }

@@ -116,6 +116,27 @@ const decodeBase64Parts = (raw: string) =>
     (part) => Buffer.from(part[1].replaceAll(/\s/g, ""), "base64").toString("utf8"),
   );
 
+/** Waits for the email and returns its bodies as text and HTML. */
+const getDevInboxBodies = async (waitOptions: WaitForDevInboxMessageOptions) => {
+  const message = await waitForDevInboxMessage(waitOptions);
+  const raw = await getDevInboxRawMessage(message.id);
+
+  return [decodeQuotedPrintable(raw), ...decodeBase64Parts(raw)];
+};
+
+/** Waits for the email and returns the six-digit code in it. */
+export const getDevInboxCode = async (waitOptions: WaitForDevInboxMessageOptions) => {
+  for (const body of await getDevInboxBodies(waitOptions)) {
+    const code = />\s*(\d{6})\s*</.exec(body)?.[1];
+
+    if (code) {
+      return code;
+    }
+  }
+
+  throw new Error(`The email to ${waitOptions.to} has no code`);
+};
+
 type GetDevInboxLinkOptions = WaitForDevInboxMessageOptions & {
   /** A path segment the link must contain, such as `/reset-password`. */
   pathIncludes: string;
@@ -126,13 +147,7 @@ type GetDevInboxLinkOptions = WaitForDevInboxMessageOptions & {
  * emailed link the way a person would, instead of reading tokens out of the database.
  */
 export const getDevInboxLink = async ({ pathIncludes, ...waitOptions }: GetDevInboxLinkOptions) => {
-  const message = await waitForDevInboxMessage(waitOptions);
-
-  const raw = await getDevInboxRawMessage(message.id);
-
-  const bodies = [decodeQuotedPrintable(raw), ...decodeBase64Parts(raw)];
-
-  for (const body of bodies) {
+  for (const body of await getDevInboxBodies(waitOptions)) {
     for (const [link] of body.matchAll(/https?:\/\/[^\s"'<>]+/g)) {
       const decodedLink = decodeHtml(link);
 

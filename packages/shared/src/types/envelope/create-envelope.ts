@@ -2,12 +2,7 @@ import { z } from "zod";
 
 import { EnvelopeType, RecipientRole } from "../../records/enums.ts";
 import { zEmail } from "../../utils/zod.ts";
-import {
-  ZDocumentAccessAuthTypesSchema,
-  ZDocumentActionAuthTypesSchema,
-  ZRecipientAccessAuthTypesSchema,
-  ZRecipientActionAuthTypesSchema,
-} from "../document-auth.ts";
+import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentFormValuesSchema } from "../document-form-values.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
 import { ZEnvelopeAttachmentTypeSchema } from "../envelope-attachment.ts";
@@ -30,8 +25,7 @@ const ZCreateEnvelopeRecipientSchema = z.object({
   name: z.string().max(255),
   role: z.nativeEnum(RecipientRole),
   signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
+  accessAuth: z.array(ZDocumentAccessAuthTypesSchema).default([]).optional(),
 });
 
 /**
@@ -45,7 +39,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
     .optional(),
   externalId: ZDocumentExternalIdSchema.optional(),
   globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
-  globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),
   folderId: z
     .string()

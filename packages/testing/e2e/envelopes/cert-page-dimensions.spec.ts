@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { db } from "@db/client";
 import { envelopes, fields, signatures } from "@db/schema/index";
-import { seedUser } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import {
   DocumentStatus,
@@ -23,7 +23,6 @@ import {
   apiTeamId,
 } from "../fixtures/api-seeds";
 import { getAppUrl } from "../fixtures/app-url";
-import { apiSignin } from "../fixtures/authentication";
 import { expect, test } from "../fixtures/test";
 import type { APIRequestContext, Page } from "../fixtures/test";
 
@@ -63,7 +62,7 @@ const signAndVerifyPageDimensions = async ({
     title,
     recipients: [
       {
-        email: user.email,
+        email: seedTestEmail(),
         name: user.name || "",
         role: RecipientRole.SIGNER,
         fields: [
@@ -130,11 +129,7 @@ const signAndVerifyPageDimensions = async ({
   const recipientToken = envelope.recipients[0].token;
   const signUrl = `/sign/${recipientToken}`;
 
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: signUrl,
-  });
+  await page.goto(signUrl);
 
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 

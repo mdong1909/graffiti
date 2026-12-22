@@ -6,10 +6,7 @@ import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type {
-  TDocumentAccessAuthTypes,
-  TDocumentActionAuthTypes,
-} from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import {
@@ -35,7 +32,6 @@ export type UpdateEnvelopeOptions = {
     folderId?: string | null;
     externalId?: string | null;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
-    globalActionAuth?: Array<TDocumentActionAuthTypes>;
     publicTitle?: string;
     publicDescription?: string;
     templateType?: TemplateType;
@@ -108,17 +104,13 @@ export const updateEnvelope = async ({
   });
 
   const documentGlobalAccessAuth = documentAuthOption?.globalAccessAuth ?? null;
-  const documentGlobalActionAuth = documentAuthOption?.globalActionAuth ?? null;
 
   // If the new global auth values aren't passed in, fallback to the current document values.
   const newGlobalAccessAuth =
     data?.globalAccessAuth === undefined ? documentGlobalAccessAuth : data.globalAccessAuth;
-  const newGlobalActionAuth =
-    data?.globalActionAuth === undefined ? documentGlobalActionAuth : data.globalActionAuth;
 
   const authOptions = createDocumentAuthOptions({
     globalAccessAuth: newGlobalAccessAuth,
-    globalActionAuth: newGlobalActionAuth,
   });
 
   // Validate folder ID.
@@ -147,9 +139,6 @@ export const updateEnvelope = async ({
   const isGlobalAccessSame =
     documentGlobalAccessAuth === undefined ||
     isDeepEqual(documentGlobalAccessAuth, newGlobalAccessAuth);
-  const isGlobalActionSame =
-    documentGlobalActionAuth === undefined ||
-    isDeepEqual(documentGlobalActionAuth, newGlobalActionAuth);
 
   const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
@@ -200,20 +189,6 @@ export const updateEnvelope = async ({
         data: {
           from: documentGlobalAccessAuth,
           to: newGlobalAccessAuth,
-        },
-      }),
-    );
-  }
-
-  if (!isGlobalActionSame) {
-    auditLogs.push(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED,
-        envelopeId: envelope.id,
-        metadata: requestMetadata,
-        data: {
-          from: documentGlobalActionAuth,
-          to: newGlobalActionAuth,
         },
       }),
     );

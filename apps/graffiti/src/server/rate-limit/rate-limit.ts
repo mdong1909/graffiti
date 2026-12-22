@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { rateLimits } from "../../../db/schema/index";
@@ -100,6 +100,21 @@ export const createRateLimit = (config: RateLimitConfig) => {
   const windowMs = parseWindow(config.window);
 
   return {
+    /**
+     * Forgets an identifier's attempts in the current window, for a check that counts wrong answers only.
+     */
+    async reset(identifier: string) {
+      await db
+        .delete(rateLimits)
+        .where(
+          and(
+            eq(rateLimits.key, `id:${identifier}`),
+            eq(rateLimits.action, config.action),
+            eq(rateLimits.bucket, getBucket(windowMs)),
+          ),
+        );
+    },
+
     async check(params: CheckParams): Promise<RateLimitCheckResult> {
       const bucket = getBucket(windowMs);
       const reset = new Date(bucket.getTime() + windowMs);

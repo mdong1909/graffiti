@@ -71,15 +71,6 @@
     padding-inline: 0.5rem;
   }
 
-  .actionAuth {
-    width: 100%;
-    margin-top: 0.5rem;
-  }
-
-  .indented {
-    padding-left: 1.5rem;
-  }
-
   /* Leaves room under a field without an error when a sibling in the row shows one. */
   .errorSpace {
     margin-bottom: 1.5rem;

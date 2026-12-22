@@ -246,7 +246,6 @@ export const seedPartlySignedDocument = async () => {
     .set({
       authOptions: createRecipientAuthOptions({
         accessAuth: ["ACCOUNT"],
-        actionAuth: [],
       }),
     })
     .where(eq(recipients.id, signed.id));

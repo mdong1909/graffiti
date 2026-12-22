@@ -92,14 +92,13 @@ test("[USER] a viewer reads only their own security activity and sign-in methods
   const viewer = await callFate(page, {
     kind: "query",
     name: "viewer",
-    select: ["id", "authMethods"],
+    select: ["id"],
   });
 
   expect(viewer).toMatchObject({
     ok: true,
     data: {
       id: user.id,
-      authMethods: ["PASSWORD"],
     },
   });
 });
@@ -138,7 +137,22 @@ test("[USER] a signed-out caller cannot read or change a profile", async () => {
   });
 
   expect((await postAvatar(api)).status()).toBe(401);
-  expect((await api.post("/api/account/passkey-step-up", { data: {} })).status()).toBe(401);
+
+  for (const [name, input] of [
+    ["passkeyProof.createChallenge", {}],
+    ["passkeyProof.sendCode", {}],
+    ["passkeyProof.confirm", { type: "PASSWORD", password: "password" }],
+  ] as const) {
+    expect(
+      await callFate(api, { kind: "mutation", name, input, select: ["id"] }),
+      name,
+    ).toMatchObject({
+      ok: false,
+      error: {
+        code: "UNAUTHORIZED",
+      },
+    });
+  }
 });
 
 test("[USER] uploads and removes an avatar", async ({ page }) => {
@@ -220,34 +234,6 @@ test("[USER] cannot set the avatar of a team they do not manage", async () => {
   );
 
   expect(unchanged.avatarImageId).toBeNull();
-});
-
-test("[USER] passkey step-up refuses a passkey the viewer does not own", async () => {
-  const { user } = await seedUser();
-  const api = await apiSignInAs(user);
-
-  const options = await api.post("/api/account/passkey-step-up", {
-    data: {},
-  });
-
-  expect(options.ok()).toBe(true);
-  expect(await readJson(options)).toMatchObject({
-    tokenReference: expect.any(String),
-    options: {
-      challenge: expect.any(String),
-    },
-  });
-
-  const foreign = await api.post("/api/account/passkey-step-up", {
-    data: {
-      preferredPasskeyId: 999_999_999,
-    },
-  });
-
-  expect(foreign.status()).toBe(404);
-  expect(await readJson(foreign)).toMatchObject({
-    code: "NOT_FOUND",
-  });
 });
 
 test("[USER] a disabled user cannot use the account routes", async () => {

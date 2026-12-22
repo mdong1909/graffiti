@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { EnvelopeType, RecipientRole } from "../../records/enums.ts";
-import { ZRecipientActionAuthTypesSchema } from "../document-auth.ts";
 import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from "../recipient.ts";
 
 const ZSetEnvelopeRecipientSchema = z.object({
@@ -16,7 +15,6 @@ const ZSetEnvelopeRecipientSchema = z.object({
   name: z.string().max(255),
   role: z.nativeEnum(RecipientRole),
   signingOrder: ZRecipientSigningOrderSchema.optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
 });
 
 export const ZSetEnvelopeRecipientsRequestSchema = z.object({

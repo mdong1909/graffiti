@@ -1,0 +1,427 @@
+import {
+  FieldType,
+  IdentityConfirmationMethod,
+  IdentityConfirmationPurpose,
+  RecipientRole,
+  SigningStatus,
+  TeamMemberInviteStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../../db/client";
+import {
+  documentAuditLogs,
+  fields,
+  identityConfirmations,
+  recipients,
+  sessions,
+  teamMembers,
+  users,
+} from "../../../../db/schema/index";
+import { seedPendingDocumentWithFullFields } from "../../../../db/seed/documents";
+import { seedInvite, seedTeamMember } from "../../../../db/seed/teams";
+import { seedTestEmail, seedUser } from "../../../../db/seed/users";
+import { createTestDb } from "../../../../db/testing/test-db";
+import { confirmWithPassword } from "../../../server/auth/identity-confirmation";
+import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
+import { completeDocumentWithToken } from "./complete-document-with-token.server";
+import { findRecipientAccess } from "./recipient-access.server";
+import { rejectDocumentWithToken } from "./reject-document-with-token.server";
+import type { SigningViewer } from "./signer-account.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+  runJobsInProcess({ hold: ["internal.seal-document"] });
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const seedEstate = async () => {
+  const { user: owner, team } = await seedUser();
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+
+  return { owner, team, council };
+};
+
+type Estate = Awaited<ReturnType<typeof seedEstate>>;
+
+/** A contract out for signing by one person, with no signature field. */
+const sendContract = async (
+  { owner, team }: Estate,
+  email: string,
+  options: { fields?: Array<FieldType>; role?: RecipientRole } = {},
+) => {
+  const { document, recipients: seeded } = await seedPendingDocumentWithFullFields({
+    owner,
+    teamId: team.id,
+    recipients: [email],
+    recipientsCreateOptions: [{ role: options.role ?? RecipientRole.SIGNER }],
+    fields: options.fields ?? [],
+  });
+  const [recipient] = seeded;
+
+  const id = { type: "envelopeId", id: document.id } as const;
+
+  return {
+    envelopeId: document.id,
+    recipient,
+    complete: async (viewer?: SigningViewer, confirmationId?: string) =>
+      await completeDocumentWithToken({ token: recipient.token, id, viewer, confirmationId }),
+    reject: async (viewerId?: number) =>
+      await rejectDocumentWithToken({
+        token: recipient.token,
+        id,
+        reason: "Wrong price",
+        viewerId,
+      }),
+    accessFor: async (viewerId?: number) =>
+      (await findRecipientAccess({ token: recipient.token, viewerId }))?.access,
+    findRecipient: async () =>
+      await db.query.recipients.findFirst({
+        where: eq(recipients.id, recipient.id),
+      }),
+  };
+};
+
+const signIn = async (userId: number): Promise<SigningViewer> => {
+  const [session] = await db
+    .insert(sessions)
+    .values({
+      userId,
+      token: crypto.randomUUID(),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning();
+
+  return { userId, sessionId: session.id };
+};
+
+const confirm = async (viewer: SigningViewer, recipientId: number, password = "password") => {
+  const { confirmationId } = await confirmWithPassword({
+    subject: {
+      purpose: IdentityConfirmationPurpose.SIGN,
+      ...viewer,
+      recipientId,
+    },
+    password,
+    ip: "203.0.113.7",
+  });
+
+  return confirmationId;
+};
+
+const CONFIRMATION_REQUIRED = { code: "CONFIRMATION_REQUIRED" };
+const WRONG_ACCOUNT = { code: "SIGNER_WRONG_ACCOUNT" };
+const SIGN_IN_REQUIRED = { code: "SIGNER_SIGN_IN_REQUIRED" };
+
+describe("completing as someone with an account", () => {
+  it.each([
+    { name: "no fields", fields: [] },
+    { name: "only a date", fields: [FieldType.DATE] },
+    { name: "only initials", fields: [FieldType.INITIALS] },
+  ])("needs a confirmation for a contract with $name", async ({ fields: fieldTypes }) => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email, { fields: fieldTypes });
+    const viewer = await signIn(estate.council.id);
+
+    await db
+      .update(fields)
+      .set({
+        inserted: true,
+        customText: "SC",
+      })
+      .where(
+        and(eq(fields.recipientId, contract.recipient.id), eq(fields.type, FieldType.INITIALS)),
+      );
+
+    await expect(contract.complete(viewer)).rejects.toMatchObject(CONFIRMATION_REQUIRED);
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.NOT_SIGNED);
+
+    await contract.complete(viewer, await confirm(viewer, contract.recipient.id));
+
+    expect(await contract.findRecipient()).toMatchObject({
+      signingStatus: SigningStatus.SIGNED,
+      userId: estate.council.id,
+    });
+
+    const log = await db.query.documentAuditLogs.findFirst({
+      where: and(
+        eq(documentAuditLogs.envelopeId, contract.envelopeId),
+        eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
+      ),
+    });
+
+    expect(log).toMatchObject({
+      userId: estate.council.id,
+      data: {
+        confirmedWith: IdentityConfirmationMethod.PASSWORD,
+      },
+    });
+  });
+
+  it.each([RecipientRole.APPROVER, RecipientRole.VIEWER, RecipientRole.ASSISTANT])(
+    "needs a confirmation from a member who is the %s",
+    async (role) => {
+      const estate = await seedEstate();
+      const contract = await sendContract(estate, estate.council.email, { role });
+
+      await expect(contract.complete(await signIn(estate.council.id))).rejects.toMatchObject(
+        CONFIRMATION_REQUIRED,
+      );
+    },
+  );
+
+  it("asks an admin for the same", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.owner.email);
+
+    await expect(contract.complete(await signIn(estate.owner.id))).rejects.toMatchObject(
+      CONFIRMATION_REQUIRED,
+    );
+  });
+
+  it("refuses a confirmation made for another contract, at another session or by another member", async () => {
+    const estate = await seedEstate();
+    const other = await seedTeamMember({ teamId: estate.team.id, role: TeamMemberRole.COUNCIL });
+    const contract = await sendContract(estate, estate.council.email);
+    const otherContract = await sendContract(estate, estate.council.email);
+    const viewer = await signIn(estate.council.id);
+    const otherSession = await signIn(estate.council.id);
+    const otherViewer = await signIn(other.id);
+
+    const attempts = [
+      { viewer, confirmationId: await confirm(viewer, otherContract.recipient.id) },
+      { viewer, confirmationId: await confirm(otherSession, contract.recipient.id) },
+      { viewer, confirmationId: await confirm(otherViewer, contract.recipient.id) },
+      { viewer, confirmationId: "made-up" },
+    ];
+
+    for (const attempt of attempts) {
+      await expect(contract.complete(attempt.viewer, attempt.confirmationId)).rejects.toMatchObject(
+        CONFIRMATION_REQUIRED,
+      );
+    }
+
+    const ownConfirmation = await confirm(viewer, contract.recipient.id);
+
+    await expect(contract.complete(otherViewer, ownConfirmation)).rejects.toMatchObject(
+      WRONG_ACCOUNT,
+    );
+    await expect(contract.complete(undefined, ownConfirmation)).rejects.toMatchObject(
+      SIGN_IN_REQUIRED,
+    );
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.NOT_SIGNED);
+  });
+
+  it("refuses an expired or used confirmation", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+    const viewer = await signIn(estate.council.id);
+    const confirmationId = await confirm(viewer, contract.recipient.id);
+
+    const change = async (values: Partial<typeof identityConfirmations.$inferInsert>) => {
+      await db
+        .update(identityConfirmations)
+        .set(values)
+        .where(eq(identityConfirmations.id, confirmationId));
+    };
+
+    await change({ expiresAt: new Date(Date.now() - 1000) });
+    await expect(contract.complete(viewer, confirmationId)).rejects.toMatchObject(
+      CONFIRMATION_REQUIRED,
+    );
+
+    await change({ expiresAt: new Date(Date.now() + 60_000), usedAt: new Date() });
+    await expect(contract.complete(viewer, confirmationId)).rejects.toMatchObject(
+      CONFIRMATION_REQUIRED,
+    );
+
+    await change({ usedAt: null });
+    await contract.complete(viewer, confirmationId);
+  });
+
+  it("gives the confirmation back when the contract could not be completed", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email, {
+      fields: [FieldType.INITIALS],
+    });
+    const viewer = await signIn(estate.council.id);
+    const confirmationId = await confirm(viewer, contract.recipient.id);
+
+    await expect(contract.complete(viewer, confirmationId)).rejects.toThrow();
+
+    await db
+      .update(fields)
+      .set({
+        inserted: true,
+        customText: "SC",
+      })
+      .where(eq(fields.recipientId, contract.recipient.id));
+
+    await contract.complete(viewer, confirmationId);
+  });
+
+  it("refuses someone whose membership ended or account was switched off after they confirmed", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+    const viewer = await signIn(estate.council.id);
+    const confirmationId = await confirm(viewer, contract.recipient.id);
+
+    const end = async (endedAt: Date | null) =>
+      await db
+        .update(teamMembers)
+        .set({
+          endedAt,
+        })
+        .where(eq(teamMembers.userId, estate.council.id));
+
+    await end(new Date());
+    await expect(contract.complete(viewer, confirmationId)).rejects.toMatchObject(WRONG_ACCOUNT);
+    await expect(contract.complete()).rejects.toMatchObject(SIGN_IN_REQUIRED);
+    await expect(contract.reject(estate.council.id)).rejects.toMatchObject(WRONG_ACCOUNT);
+
+    await end(null);
+    await db
+      .update(users)
+      .set({
+        banned: true,
+      })
+      .where(eq(users.id, estate.council.id));
+    await expect(contract.complete(viewer, confirmationId)).rejects.toMatchObject(WRONG_ACCOUNT);
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.NOT_SIGNED);
+  });
+});
+
+describe("rejecting as someone with an account", () => {
+  it("needs them to be signed in, and stores their account", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+
+    await expect(contract.reject()).rejects.toMatchObject(SIGN_IN_REQUIRED);
+    await expect(contract.reject(estate.owner.id)).rejects.toMatchObject(WRONG_ACCOUNT);
+
+    await contract.reject(estate.council.id);
+
+    expect(await contract.findRecipient()).toMatchObject({
+      signingStatus: SigningStatus.REJECTED,
+      userId: estate.council.id,
+    });
+  });
+});
+
+describe("a vendor", () => {
+  it("signs with the link alone, signed out or in to another account", async () => {
+    const estate = await seedEstate();
+
+    for (const viewer of [undefined, await signIn(estate.council.id)]) {
+      const contract = await sendContract(estate, seedTestEmail());
+
+      await contract.complete(viewer);
+
+      expect(await contract.findRecipient()).toMatchObject({
+        signingStatus: SigningStatus.SIGNED,
+        userId: null,
+      });
+    }
+  });
+
+  it("is someone whose only account is in another team", async () => {
+    const estate = await seedEstate();
+    const { user } = await seedUser();
+    const contract = await sendContract(estate, user.email);
+
+    await contract.complete();
+  });
+
+  it("cannot complete without an email, which would hide who they are", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, "");
+
+    await expect(contract.complete()).rejects.toMatchObject({ code: "RECIPIENT_EMAIL_MISSING" });
+  });
+});
+
+describe("findRecipientAccess", () => {
+  it("finds the member whatever the case or spaces of the email", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, ` ${estate.council.email.toUpperCase()} `);
+
+    expect(await contract.accessFor()).toBe("SIGN_IN");
+    expect(await contract.accessFor(estate.owner.id)).toBe("WRONG_ACCOUNT");
+    expect(await contract.accessFor(estate.council.id)).toBe("ALLOWED");
+  });
+
+  it("asks someone invited after the contract was sent to join first", async () => {
+    const estate = await seedEstate();
+    const email = seedTestEmail();
+    const contract = await sendContract(estate, email);
+
+    expect(await contract.accessFor()).toBe("ALLOWED");
+
+    await seedInvite({
+      email: email.toUpperCase(),
+      teamId: estate.team.id,
+      expiresAt: new Date(Date.now() - 1000),
+    });
+
+    expect(await contract.accessFor()).toBe("SIGN_IN");
+    expect(await contract.accessFor(estate.council.id)).toBe("WRONG_ACCOUNT");
+    await expect(contract.complete()).rejects.toMatchObject(SIGN_IN_REQUIRED);
+  });
+
+  it("treats someone who declined their invite as a vendor", async () => {
+    const estate = await seedEstate();
+    const email = seedTestEmail();
+    const contract = await sendContract(estate, email);
+
+    await seedInvite({
+      email,
+      teamId: estate.team.id,
+      status: TeamMemberInviteStatus.DECLINED,
+    });
+
+    expect(await contract.accessFor()).toBe("ALLOWED");
+  });
+
+  it("keeps the contract with the linked member when their email changes", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+
+    await db
+      .update(recipients)
+      .set({
+        userId: estate.council.id,
+      })
+      .where(eq(recipients.id, contract.recipient.id));
+    await db
+      .update(users)
+      .set({
+        email: seedTestEmail(),
+      })
+      .where(eq(users.id, estate.council.id));
+
+    expect(await contract.accessFor()).toBe("SIGN_IN");
+    expect(await contract.accessFor(estate.council.id)).toBe("ALLOWED");
+  });
+
+  it("still opens what someone signed by link before they joined", async () => {
+    const estate = await seedEstate();
+    const email = seedTestEmail();
+    const contract = await sendContract(estate, email);
+
+    await contract.complete();
+    await seedInvite({ email, teamId: estate.team.id });
+
+    expect(await contract.accessFor()).toBe("ALLOWED");
+    await expect(contract.complete()).rejects.toThrow();
+  });
+});

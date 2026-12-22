@@ -20,7 +20,7 @@ const recipient = {
   sendStatus: "SENT",
   signingOrder: null,
   rejectionReason: null,
-  authOptions: '{"accessAuth":[],"actionAuth":[]}',
+  authOptions: '{"accessAuth":[]}',
   signedAt: null,
   expiresAt: "2026-03-01T10:00:00.000Z",
   expirationNotifiedAt: null,
@@ -65,7 +65,6 @@ describe("toDocumentRow", () => {
       expiresAt: new Date("2026-03-01T10:00:00.000Z"),
       authOptions: {
         accessAuth: [],
-        actionAuth: [],
       },
     });
   });

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { db } from "../../../../db/client";
 import { documentAuditLogs, documentMetas, recipients } from "../../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../../db/seed/documents";
+import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
@@ -54,6 +55,7 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
   const signers = await findRecipients();
 
   return {
+    teamId: team.id,
     signers,
     findRecipients,
     complete: async (index: number, nextSigner?: { name: string; email: string }) =>
@@ -146,6 +148,42 @@ describe("completeDocumentWithToken", () => {
       expect(await countRecipientUpdates()).toBe(1);
       expect((await findRequests())[2]).toEqual(ASKED);
       expect(emailsTo(signers[2].email)).toEqual([]);
+    });
+
+    it("links a member named by a vendor, without telling the vendor", async () => {
+      const { complete, findRecipients, teamId } = await seedSteps([
+        { signingOrder: 1 },
+        { signingOrder: 2 },
+      ]);
+      const council = await seedTeamMember({ teamId });
+
+      expect(await complete(0, { name: "Council", email: council.email })).toEqual({
+        status: "SIGNED",
+      });
+      expect((await findRecipients())[1]).toMatchObject({
+        email: council.email,
+        userId: council.id,
+      });
+    });
+
+    it("never takes a contract away from a member, and gives no error that says so", async () => {
+      const { signers, complete, findRecipients, teamId } = await seedSteps([
+        { signingOrder: 1 },
+        { signingOrder: 2 },
+      ]);
+      const council = await seedTeamMember({ teamId });
+
+      await db
+        .update(recipients)
+        .set({
+          email: council.email,
+        })
+        .where(eq(recipients.id, signers[1].id));
+
+      expect(await complete(0, { name: "Someone else", email: seedTestEmail() })).toEqual({
+        status: "SIGNED",
+      });
+      expect((await findRecipients())[1].email).toBe(council.email);
     });
   });
 });

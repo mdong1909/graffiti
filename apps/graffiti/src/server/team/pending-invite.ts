@@ -4,7 +4,8 @@ import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, gt, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { teamMemberInvites, teamMembers } from "../../../db/schema/index";
+import { envelopes, teamMemberInvites, teamMembers } from "../../../db/schema/index";
+import { linkRecipientsToAccounts } from "../../tools/esignature/signing/link-recipients.server";
 
 const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -67,6 +68,8 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
         isInviteForEmail(invite.email),
       ),
     );
+
+  await linkRecipientsToAccounts(tx, eq(envelopes.teamId, invite.teamId));
 
   return {
     hasJoined: !existingMember,

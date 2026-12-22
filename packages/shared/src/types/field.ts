@@ -186,8 +186,6 @@ const ZFieldCheckboxSchema = BaseFieldSchemaUsingNumbers.extend({
   fieldMeta: ZCheckboxFieldMeta,
 });
 
-export type TFieldCheckbox = z.infer<typeof ZFieldCheckboxSchema>;
-
 const ZFieldDropdownSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.DROPDOWN),
   fieldMeta: ZDropdownFieldMeta,

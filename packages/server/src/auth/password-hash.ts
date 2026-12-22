@@ -3,7 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 // The scheme Void configures for Better Auth (`voidAuthPassword` in `void/auth`): scrypt with
 // N=16384, r=16, p=1, a 64-byte key and a 16-byte salt, stored as `salt:key` in hex. Package code
 // cannot import it, and needs it to seed users that sign in through Better Auth and to check a
-// password for document step-up auth.
+// password when someone confirms who they are.
 const KEY_LENGTH = 64;
 const SALT_LENGTH = 16;
 

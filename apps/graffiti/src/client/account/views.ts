@@ -1,26 +1,16 @@
 import { view } from "react-fate";
 
-import type { SecurityAuditLog, SecurityAuditLogsPage, Viewer } from "../../server/fate/server";
+import type {
+  PasskeyProof,
+  SecurityAuditLog,
+  SecurityAuditLogsPage,
+  Viewer,
+} from "../../server/fate/server";
 
 export const ViewerProfileView = view<Viewer>()({
   id: true,
   name: true,
 });
-
-export const ViewerAuthMethodsView = view<Viewer>()({
-  id: true,
-  authMethods: true,
-});
-
-/**
- * The ways the viewer can sign in.
- */
-export const viewerAuthMethodsRequest = () =>
-  ({
-    viewer: {
-      view: ViewerAuthMethodsView,
-    },
-  }) as const;
 
 export const ViewerTeamSessionView = view<Viewer>()({
   id: true,
@@ -71,5 +61,29 @@ export const securityAuditLogsRequest = ({ page, perPage }: { page?: number; per
         perPage,
       },
       view: SecurityAuditLogsPageView,
+    },
+  }) as const;
+
+export const PasskeyProofView = view<PasskeyProof>()({
+  id: true,
+  hasPassword: true,
+  hasPasskey: true,
+});
+
+/**
+ * A plain selection, not a view: the challenge is answered once and never read from the cache.
+ */
+export const PASSKEY_CHALLENGE_SELECTION = {
+  id: true,
+  options: true,
+} as const;
+
+/**
+ * What the viewer can prove who they are with before adding a passkey.
+ */
+export const passkeyProofRequest = () =>
+  ({
+    passkeyProof: {
+      view: PasskeyProofView,
     },
   }) as const;

@@ -8,7 +8,7 @@ import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
-import { DocumentSigningAuthProvider } from "~/tools/esignature/signing/auth/document-signing-auth-provider";
+import { PasskeyNeededPage } from "~/tools/esignature/signing/auth/passkey-needed-page";
 import { CscRecipientBlockedPage } from "~/tools/esignature/signing/csc/csc-recipient-blocked-page";
 import { CscRecipientSigningInProgressPage } from "~/tools/esignature/signing/csc/csc-recipient-signing-in-progress-page";
 import { DocumentSigningPageViewV2 } from "~/tools/esignature/signing/document-signing-page-view-v2";
@@ -33,12 +33,11 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
   const user = sessionData?.user;
 
   if (!data.isDocumentAccessValid) {
-    return (
-      <DocumentSigningAuthPageView
-        email={data.recipientEmail}
-        emailHasAccount={!!data.recipientHasAccount}
-      />
-    );
+    return <DocumentSigningAuthPageView reason={data.reason} />;
+  }
+
+  if (data.isPasskeyNeeded) {
+    return <PasskeyNeededPage />;
   }
 
   if ("csc" in data && data.csc?.state === "blocked") {
@@ -91,28 +90,27 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
     );
   }
 
+  // Someone who signs with their account is known to be the recipient, whichever email the document was sent to.
+  const isRecipientSignedIn =
+    data.confirmation !== null || user?.email.toLowerCase() === recipient.email.toLowerCase();
+
   return (
     <EnvelopeSigningProvider
       envelopeData={data.envelopeForSigning}
       email={recipient.email}
-      fullName={user?.email === recipient.email ? user?.name : recipient.name}
-      signature={user?.email === recipient.email ? user?.signature : undefined}
+      fullName={isRecipientSignedIn ? user?.name : recipient.name}
+      signature={isRecipientSignedIn ? user?.signature : undefined}
+      confirmation={data.confirmation}
     >
-      <DocumentSigningAuthProvider
-        documentAuthOptions={envelope.authOptions}
-        recipient={recipient}
-        user={user}
+      <EnvelopeRenderProvider
+        version="current"
+        envelope={envelope}
+        envelopeItems={envelope.envelopeItems}
+        contents={envelope.contents}
+        token={recipient.token}
       >
-        <EnvelopeRenderProvider
-          version="current"
-          envelope={envelope}
-          envelopeItems={envelope.envelopeItems}
-          contents={envelope.contents}
-          token={recipient.token}
-        >
-          <DocumentSigningPageViewV2 />
-        </EnvelopeRenderProvider>
-      </DocumentSigningAuthProvider>
+        <DocumentSigningPageViewV2 />
+      </EnvelopeRenderProvider>
     </EnvelopeSigningProvider>
   );
 };

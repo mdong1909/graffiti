@@ -221,7 +221,6 @@ test.describe("recipient signing token routes", () => {
       .set({
         authOptions: createRecipientAuthOptions({
           accessAuth: ["TWO_FACTOR_AUTH"],
-          actionAuth: [],
         }),
       })
       .where(eq(recipients.id, first.id));

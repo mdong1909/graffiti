@@ -26,6 +26,14 @@ export const readStatusEnum = pgEnum("ReadStatus", toTuple(enums.ReadStatus));
 export const sendStatusEnum = pgEnum("SendStatus", toTuple(enums.SendStatus));
 export const signingStatusEnum = pgEnum("SigningStatus", toTuple(enums.SigningStatus));
 export const recipientRoleEnum = pgEnum("RecipientRole", toTuple(enums.RecipientRole));
+export const identityConfirmationPurposeEnum = pgEnum(
+  "IdentityConfirmationPurpose",
+  toTuple(enums.IdentityConfirmationPurpose),
+);
+export const identityConfirmationMethodEnum = pgEnum(
+  "IdentityConfirmationMethod",
+  toTuple(enums.IdentityConfirmationMethod),
+);
 export const fieldTypeEnum = pgEnum("FieldType", toTuple(enums.FieldType));
 export const teamMemberRoleEnum = pgEnum("TeamMemberRole", toTuple(enums.TeamMemberRole));
 export const teamMemberInviteStatusEnum = pgEnum(

@@ -12,10 +12,11 @@ import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-di
 import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa.server";
 import { completeDocumentWithToken } from "./complete-document-with-token.server";
 import { prepareCscRecipientSigning } from "./csc/prepare-recipient-signing.server";
+import type { SigningViewer } from "./signer-account.server";
 
 export type CompleteRecipientSigningOptions = TCompleteDocumentWithTokenRequest & {
   token: string;
-  userId?: number;
+  viewer?: SigningViewer;
   requestMetadata: RequestMetadata;
 };
 
@@ -29,7 +30,8 @@ export const completeRecipientSigning = async ({
   accessAuthOptions,
   nextSigner,
   recipientOverride,
-  userId,
+  confirmationId,
+  viewer,
   requestMetadata,
 }: CompleteRecipientSigningOptions) => {
   try {
@@ -52,6 +54,7 @@ export const completeRecipientSigning = async ({
         id: true,
         authOptions: true,
         signatureLevel: true,
+        teamId: true,
         userId: true,
       },
       with: {
@@ -79,12 +82,14 @@ export const completeRecipientSigning = async ({
         envelope,
         recipient: envelope.recipients[0],
         accessAuthOptions,
-        userId,
+        userId: viewer?.userId,
         requestMetadata,
       });
 
       return await prepareCscRecipientSigning({
         recipientToken: token,
+        viewer,
+        confirmationId,
         requestMetadata,
       });
     }
@@ -98,7 +103,8 @@ export const completeRecipientSigning = async ({
       accessAuthOptions,
       nextSigner,
       recipientOverride,
-      userId,
+      confirmationId,
+      viewer,
       requestMetadata,
     });
 

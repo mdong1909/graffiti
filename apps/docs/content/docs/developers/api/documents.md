@@ -46,7 +46,7 @@ A document object contains the following properties:
 | `teamId`            | number         | ID of the team the document belongs to                                                          |
 | `folderId`          | string \| null | ID of the folder containing the document                                                        |
 | `templateId`        | number \| null | Legacy ID of the template this document was created from                                        |
-| `authOptions`       | object \| null | Access and action authentication requirements                                                   |
+| `authOptions`       | object \| null | Access authentication requirements                                                              |
 | `formValues`        | object \| null | Pre-filled form values                                                                          |
 | `publicTitle`       | string         | Public title shown on profile and direct-link pages                                             |
 | `publicDescription` | string         | Public description shown on profile and direct-link pages                                       |

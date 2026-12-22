@@ -1,4 +1,5 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
+import { assertRecipientCanComplete } from "@graffiti/server/document/assert-recipient-can-complete.ts";
 import { policyToLibpdfSignerAlgo } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
 import { CSC_DIGESTS } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
 import { decodeCscCertChain } from "@graffiti/server/signing/csc/cert-chain.ts";
@@ -21,6 +22,10 @@ import { db } from "../../../../../db/client";
 import { documentAuditLogs, envelopes, recipients } from "../../../../../db/schema/index";
 import type { FieldWithSignature } from "../../../../../db/types";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
+import { lockEnvelope } from "../../documents/lock-envelope.server";
+import { confirmSigner } from "../confirm-signer.server";
+import { getIsRecipientsTurnToSign } from "../get-is-recipient-turn.server";
+import type { SigningViewer } from "../signer-account.server";
 import { loadCscCredential } from "./credential.server";
 import { renderRecipientOverlay } from "./render-overlay.server";
 import { upsertCscSession } from "./sign-session.server";
@@ -51,6 +56,10 @@ import { upsertCscSession } from "./sign-session.server";
 export type PrepareCscRecipientSigningOptions = {
   /** Recipient token from `/sign/{token}` URL. */
   recipientToken: string;
+  /** The signed-in person, if any. */
+  viewer?: SigningViewer;
+  /** The confirmation a signer with an account made for this document. */
+  confirmationId?: string;
   /** Forwarded for audit log attribution. */
   requestMetadata?: RequestMetadata;
 };
@@ -65,7 +74,7 @@ export type PrepareCscRecipientSigningResult = {
 export const prepareCscRecipientSigning = async (
   opts: PrepareCscRecipientSigningOptions,
 ): Promise<PrepareCscRecipientSigningResult> => {
-  const { recipientToken, requestMetadata } = opts;
+  const { recipientToken, viewer, confirmationId, requestMetadata } = opts;
 
   const recipient = await db.query.recipients
     .findFirst({
@@ -105,6 +114,15 @@ export const prepareCscRecipientSigning = async (
   if (!isTspEnvelope(envelope)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: "prepareCscRecipientSigning called for a non-TSP envelope.",
+    });
+  }
+
+  assertRecipientCanComplete(envelope, recipient);
+
+  if (!(await getIsRecipientsTurnToSign({ token: recipientToken }))) {
+    throw new AppError(AppErrorCode.RECIPIENT_OUT_OF_TURN, {
+      message: `Recipient ${recipient.id} attempted to sign before it was their turn`,
+      statusCode: 400,
     });
   }
 
@@ -241,11 +259,37 @@ export const prepareCscRecipientSigning = async (
     });
   }
 
-  const session = await upsertCscSession({
-    recipientId: recipient.id,
-    envelopeId: envelope.id,
-    signingTime,
-    items,
+  // The confirmation is used up here, because the hashes the provider is about to sign are fixed now. The session
+  // carries how the person confirmed to `executeTspSign`, which checks the person again.
+  const session = await db.transaction(async (tx) => {
+    const lockedEnvelope = await lockEnvelope(tx, envelope.id);
+
+    const lockedRecipient = await tx.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    });
+
+    if (!lockedRecipient) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: `Recipient ${recipient.id} not found.`,
+      });
+    }
+
+    assertRecipientCanComplete(lockedEnvelope, lockedRecipient);
+
+    const { confirmedWith } = await confirmSigner(tx, {
+      recipient: lockedRecipient,
+      teamId: envelope.teamId,
+      viewer,
+      confirmationId,
+    });
+
+    return await upsertCscSession(tx, {
+      recipientId: recipient.id,
+      envelopeId: envelope.id,
+      signingTime,
+      items,
+      confirmedWith: confirmedWith ?? null,
+    });
   });
 
   await db.insert(documentAuditLogs).values(

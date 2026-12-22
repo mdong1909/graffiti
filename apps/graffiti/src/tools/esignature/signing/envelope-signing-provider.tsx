@@ -3,7 +3,7 @@ import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
-import type { TRecipientActionAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
@@ -17,10 +17,11 @@ import {
 } from "@graffiti/shared/utils/signing-items.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { DateTime } from "luxon";
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
 
 import type { EnvelopeForSigningResponse } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
 
+import { createFieldSaveQueue } from "./field-save-queue";
 import { signField as signFieldWithToken } from "./sign-routes";
 
 type EnvelopeSigningContextValue = {
@@ -36,6 +37,11 @@ type EnvelopeSigningContextValue = {
 
   envelopeData: EnvelopeForSigningResponse;
   envelope: EnvelopeForSigningResponse["envelope"];
+
+  /**
+   * What the signer can confirm with when they complete. Null for a vendor, who signs by link.
+   */
+  confirmation: TConfirmationMethods | null;
 
   recipient: EnvelopeForSigningResponse["recipient"];
   recipientFields: Array<Field>;
@@ -76,11 +82,13 @@ type EnvelopeSigningContextValue = {
   /**
    * Signs a field. The rest of its group is updated with it, so every affected field is
    * returned.
+   *
+   * Pass a function for a value worked out from what the field holds now. It is called once the
+   * saves before this one are done, so a quick second click builds on the first.
    */
   signField: (
     _fieldId: string,
-    _value: TSignEnvelopeFieldValue,
-    authOptions?: TRecipientActionAuth,
+    _value: TSignEnvelopeFieldValue | GetFieldValue,
   ) => Promise<Array<Pick<Field, "id" | "type" | "inserted" | "customText">>>;
 
   /**
@@ -88,7 +96,16 @@ type EnvelopeSigningContextValue = {
    * the signed fields belong to, since the whole group is updated together.
    */
   signingFieldIds: Set<string>;
+
+  /**
+   * Waits until no field is being saved, and says whether everything it waited for was saved.
+   */
+  waitForFieldSaves: () => Promise<boolean>;
 };
+
+type GetFieldValue = (
+  _field: EnvelopeForSigningResponse["envelope"]["recipients"][number]["fields"][number],
+) => TSignEnvelopeFieldValue;
 
 const EnvelopeSigningContext = createContext<EnvelopeSigningContextValue | null>(null);
 
@@ -111,6 +128,7 @@ export interface EnvelopeSigningProviderProps {
   email?: string | null;
   signature?: string | null;
   envelopeData: EnvelopeForSigningResponse;
+  confirmation: TConfirmationMethods | null;
   children: React.ReactNode;
 }
 
@@ -167,11 +185,16 @@ export const EnvelopeSigningProvider = ({
   email: initialEmail,
   signature: initialSignature,
   envelopeData: initialEnvelopeData,
+  confirmation,
   children,
 }: EnvelopeSigningProviderProps) => {
   const [envelopeData, setEnvelopeData] = useState(() => prefillDateFields(initialEnvelopeData));
 
   const { envelope, recipient } = envelopeData;
+
+  // A queued save reads the fields as the save before it left them, which can be before React has rendered them.
+  const latestEnvelopeData = useRef(envelopeData);
+  const [fieldSaveQueue] = useState(createFieldSaveQueue);
 
   const [fullName, setFullName] = useState(initialFullName || "");
   const [email, setEmail] = useState(initialEmail || "");
@@ -190,20 +213,24 @@ export const EnvelopeSigningProvider = ({
       return signedField ? { ...field, ...signedField } : field;
     };
 
-    setEnvelopeData((prev) => ({
-      ...prev,
+    const previous = latestEnvelopeData.current;
+
+    latestEnvelopeData.current = {
+      ...previous,
       envelope: {
-        ...prev.envelope,
-        recipients: prev.envelope.recipients.map((recipient) => ({
+        ...previous.envelope,
+        recipients: previous.envelope.recipients.map((recipient) => ({
           ...recipient,
           fields: recipient.fields.map(replaceField),
         })),
       },
       recipient: {
-        ...prev.recipient,
-        fields: prev.recipient.fields.map(replaceField),
+        ...previous.recipient,
+        fields: previous.recipient.fields.map(replaceField),
       },
-    }));
+    };
+
+    setEnvelopeData(latestEnvelopeData.current);
   };
 
   // Ensure the user signature doesn't show up if it's not allowed.
@@ -346,58 +373,55 @@ export const EnvelopeSigningProvider = ({
     });
   }, [envelope.documentMeta.signingOrder, envelope.recipients, recipient.id]);
 
-  const [signingFieldIds, setSigningFieldIds] = useState<Set<string>>(new Set());
+  // One entry for each save, so a field stays marked until the last of its saves is done.
+  const [fieldIdsBySave, setFieldIdsBySave] = useState<Array<Array<string>>>([]);
 
-  /**
-   * Every field affected by signing the given field, which includes the rest of its group.
-   */
-  const resolveAffectedFieldIds = (fieldId: string): Array<string> => {
+  const signingFieldIds = useMemo(() => new Set(fieldIdsBySave.flat()), [fieldIdsBySave]);
+
+  const signField = async (fieldId: string, value: TSignEnvelopeFieldValue | GetFieldValue) => {
     const allFields = envelope.recipients.flatMap((currentRecipient) => currentRecipient.fields);
-
     const groupId = allFields.find((field) => field.id === fieldId)?.groupId;
 
-    if (!groupId) {
-      return [fieldId];
-    }
+    const affectedFieldIds = groupId
+      ? allFields.filter((field) => field.groupId === groupId).map((field) => field.id)
+      : [fieldId];
 
-    return allFields.filter((field) => field.groupId === groupId).map((field) => field.id);
-  };
-
-  const signField = async (
-    fieldId: string,
-    fieldValue: TSignEnvelopeFieldValue,
-    authOptions?: TRecipientActionAuth,
-  ) => {
-    const affectedFieldIds = resolveAffectedFieldIds(fieldId);
-
-    setSigningFieldIds((prev) => new Set([...prev, ...affectedFieldIds]));
+    setFieldIdsBySave((previous) => [...previous, affectedFieldIds]);
 
     try {
-      const { signedFields } = await signFieldWithToken(envelopeData.recipient.token, {
-        fieldId,
-        fieldValue,
-        authOptions,
+      return await fieldSaveQueue.run(groupId ?? fieldId, async () => {
+        const { signedFields } = await signFieldWithToken(recipient.token, {
+          fieldId,
+          fieldValue: typeof value === "function" ? value(getLatestField(fieldId)) : value,
+        });
+
+        setSignedFields(signedFields);
+
+        return signedFields;
       });
-
-      setSignedFields(signedFields);
-
-      return signedFields;
     } finally {
-      setSigningFieldIds((prev) => {
-        const next = new Set(prev);
-
-        for (const affectedFieldId of affectedFieldIds) {
-          next.delete(affectedFieldId);
-        }
-
-        return next;
-      });
+      setFieldIdsBySave((previous) =>
+        previous.filter((savedFieldIds) => savedFieldIds !== affectedFieldIds),
+      );
     }
+  };
+
+  const getLatestField = (fieldId: string) => {
+    const field = latestEnvelopeData.current.envelope.recipients
+      .flatMap((currentRecipient) => currentRecipient.fields)
+      .find(({ id }) => id === fieldId);
+
+    if (!field) {
+      throw new Error(`Field ${fieldId} is not on this document`);
+    }
+
+    return field;
   };
 
   return (
     <EnvelopeSigningContext.Provider
       value={{
+        confirmation,
         fullName,
         setFullName,
         email,
@@ -427,6 +451,7 @@ export const EnvelopeSigningProvider = ({
 
         signingFieldIds,
         signField,
+        waitForFieldSaves: fieldSaveQueue.waitForSaves,
       }}
     >
       {children}

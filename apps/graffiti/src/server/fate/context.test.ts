@@ -29,6 +29,7 @@ const sessionFor = ({ banned = false }: { banned?: boolean } = {}): SessionState
 const createBannedContext = () =>
   createFateContext({
     sessionState: sessionFor({ banned: true }),
+    sessionCreatedAt: null,
     requestMetadata: REQUEST_METADATA,
     loadMembership: async () => null,
   });
@@ -51,6 +52,7 @@ describe("createFateContext", () => {
   it("records the signed-in user as the audit user of the request", () => {
     const ctx = createFateContext({
       sessionState: sessionFor(),
+      sessionCreatedAt: null,
       requestMetadata: REQUEST_METADATA,
       loadMembership: async () => null,
     });
@@ -72,6 +74,7 @@ describe("requireViewer", () => {
   it("refuses a signed-out request as unauthorized", () => {
     const ctx = createFateContext({
       sessionState: null,
+      sessionCreatedAt: null,
       requestMetadata: REQUEST_METADATA,
       loadMembership: async () => null,
     });

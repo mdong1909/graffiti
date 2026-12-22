@@ -1,11 +1,11 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
-import type { TFieldCheckbox } from "@graffiti/shared/types/field.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TSignEnvelopeFieldValue } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { parseCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 
 type HandleCheckboxFieldClickOptions = {
-  field: TFieldCheckbox;
+  field: Pick<Field, "type" | "customText">;
   clickedCheckboxIndex: number;
 };
 

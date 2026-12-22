@@ -14,10 +14,9 @@ import {
   DOCUMENT_AUDIT_LOG_TYPE,
   RECIPIENT_DIFF_TYPE,
 } from "@graffiti/shared/types/document-audit-logs.ts";
-import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import {
   getRecipientsInActiveSigningStep,
@@ -40,24 +39,35 @@ import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-di
 import { unsafeBuildEnvelopeIdCondition } from "../documents/get-envelope-by-id.server";
 import { lockEnvelope } from "../documents/lock-envelope.server";
 import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa.server";
+import { confirmSigner } from "./confirm-signer.server";
 import { getIsRecipientsTurnToSign } from "./get-is-recipient-turn.server";
+import { linkRecipientsToAccounts } from "./link-recipients.server";
+import { findSigner } from "./signer-account.server";
+import type { SigningViewer } from "./signer-account.server";
 
 export type CompleteDocumentWithTokenOptions = {
   token: string;
   id: EnvelopeIdOptions;
-  userId?: number;
-  accessAuthOptions?: TRecipientAccessAuth;
+
+  /**
+   * The signed-in person, if any.
+   */
+  viewer?: SigningViewer;
+
+  /**
+   * The confirmation a signer with an account made for this document (`/api/sign/:token/confirm`).
+   */
+  confirmationId?: string;
+  accessAuthOptions?: TDocumentAccessAuth;
   requestMetadata?: RequestMetadata;
   nextSigner?: {
     email: string;
     name: string;
   };
   /**
-   * Override the recipient information. This will only work if the recipient
-   * does not have a name or email set.
+   * Used as the recipient's name when the sender left it empty.
    */
   recipientOverride?: {
-    email?: string;
     name?: string;
   };
 };
@@ -65,7 +75,8 @@ export type CompleteDocumentWithTokenOptions = {
 export const completeDocumentWithToken = async ({
   token,
   id,
-  userId,
+  viewer,
+  confirmationId,
   accessAuthOptions,
   requestMetadata,
   nextSigner: dictatedNextSigner,
@@ -130,7 +141,7 @@ export const completeDocumentWithToken = async ({
     envelope,
     recipient,
     accessAuthOptions,
-    userId,
+    userId: viewer?.userId,
     requestMetadata,
   });
 
@@ -152,6 +163,23 @@ export const completeDocumentWithToken = async ({
 
     assertRecipientCanComplete(lockedEnvelope, lockedRecipient);
 
+    // Whether an email is a member's decides how they sign, so nobody can put in their own.
+    const recipientEmail = lockedRecipient.email;
+
+    if (!recipientEmail.trim()) {
+      throw new AppError("RECIPIENT_EMAIL_MISSING", {
+        message: `Recipient ${lockedRecipient.id} has no email`,
+        statusCode: 400,
+      });
+    }
+
+    const { userId, confirmedWith } = await confirmSigner(tx, {
+      recipient: lockedRecipient,
+      teamId: envelope.teamId,
+      viewer,
+      confirmationId,
+    });
+
     let fields = await tx.query.fields.findMany({
       where: and(
         eq(fieldsTable.envelopeId, envelope.id),
@@ -165,7 +193,6 @@ export const completeDocumentWithToken = async ({
     );
 
     let recipientName = lockedRecipient.name;
-    let recipientEmail = lockedRecipient.email;
 
     // Only trim the name if it's been derived.
     if (!recipientName) {
@@ -174,23 +201,6 @@ export const completeDocumentWithToken = async ({
         fields.find((field) => field.type === FieldType.NAME)?.customText ||
         ""
       ).trim();
-    }
-
-    // Only trim the email if it's been derived.
-    if (!lockedRecipient.email) {
-      recipientEmail = (
-        recipientOverride?.email ||
-        fields.find((field) => field.type === FieldType.EMAIL)?.customText ||
-        ""
-      )
-        .trim()
-        .toLowerCase();
-    }
-
-    if (!recipientEmail) {
-      throw new AppError(AppErrorCode.INVALID_BODY, {
-        message: "Recipient email is required",
-      });
     }
 
     // Auto-insert all un-inserted date fields at completion time.
@@ -266,11 +276,11 @@ export const completeDocumentWithToken = async ({
         signingStatus: SigningStatus.SIGNED,
         signedAt: new Date(),
         name: recipientName,
-        email: recipientEmail,
+        userId,
       })
       .where(eq(recipients.id, lockedRecipient.id));
 
-    if (recipientEmail !== lockedRecipient.email || recipientName !== lockedRecipient.name) {
+    if (recipientName !== lockedRecipient.name) {
       await tx.insert(documentAuditLogs).values(
         createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
@@ -291,27 +301,18 @@ export const completeDocumentWithToken = async ({
                 from: lockedRecipient.name,
                 to: recipientName,
               },
-              {
-                type: RECIPIENT_DIFF_TYPE.EMAIL,
-                from: lockedRecipient.email,
-                to: recipientEmail,
-              },
             ],
           },
         }),
       );
     }
 
-    const authOptions = extractDocumentAuthMethods({
-      documentAuth: envelope.authOptions,
-      recipientAuth: lockedRecipient.authOptions,
-    });
-
     await tx.insert(documentAuditLogs).values(
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
         envelopeId: envelope.id,
         user: {
+          id: userId,
           name: recipientName,
           email: recipientEmail,
         },
@@ -321,7 +322,7 @@ export const completeDocumentWithToken = async ({
           recipientName,
           recipientId: lockedRecipient.id,
           recipientRole: lockedRecipient.role,
-          actionAuth: authOptions.derivedRecipientActionAuth,
+          confirmedWith,
         },
       }),
     );
@@ -343,6 +344,7 @@ export const completeDocumentWithToken = async ({
   const pendingRecipients = await db.query.recipients.findMany({
     columns: {
       id: true,
+      userId: true,
       signingOrder: true,
       signingStatus: true,
       name: true,
@@ -395,6 +397,19 @@ export const completeDocumentWithToken = async ({
           await db.transaction(async (tx) => {
             const [nextRecipient] = nextRecipients;
 
+            await lockEnvelope(tx, envelope.id);
+
+            const nextSigner = await findSigner(tx, {
+              recipient: nextRecipient,
+              teamId: envelope.teamId,
+            });
+
+            // A contract sent to someone with an account stays with them. The page does not offer this, and a request
+            // made without it gets no error, which would tell a vendor who has an account.
+            if (nextSigner.type !== "LINK") {
+              return;
+            }
+
             await tx
               .update(recipients)
               .set({
@@ -402,6 +417,8 @@ export const completeDocumentWithToken = async ({
                 email: dictatedNextSigner.email.toLowerCase(),
               })
               .where(eq(recipients.id, nextRecipient.id));
+
+            await linkRecipientsToAccounts(tx, eq(recipients.id, nextRecipient.id));
 
             await tx.insert(documentAuditLogs).values(
               createDocumentAuditLogData({

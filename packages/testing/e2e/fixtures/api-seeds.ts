@@ -74,7 +74,6 @@ export type ApiRecipient = {
   role?: "SIGNER" | "APPROVER" | "VIEWER" | "CC" | "ASSISTANT";
   signingOrder?: number;
   accessAuth?: Array<string>;
-  actionAuth?: Array<string>;
 };
 
 export type ApiField = {
@@ -103,7 +102,6 @@ export type ApiSeedEnvelopeOptions = {
   type?: "DOCUMENT";
   externalId?: string;
   globalAccessAuth?: Array<string>;
-  globalActionAuth?: Array<string>;
   folderId?: string;
   pdfFile?: { name: string; data: Buffer };
   meta?: TCreateEnvelopePayload["meta"];
@@ -209,7 +207,6 @@ export const apiCreateEnvelope = async (
     type = "DOCUMENT",
     externalId,
     globalAccessAuth,
-    globalActionAuth,
     folderId,
     pdfFile,
     meta,
@@ -230,10 +227,6 @@ export const apiCreateEnvelope = async (
 
   if (globalAccessAuth !== undefined) {
     payload.globalAccessAuth = globalAccessAuth;
-  }
-
-  if (globalActionAuth !== undefined) {
-    payload.globalActionAuth = globalActionAuth;
   }
 
   if (folderId !== undefined) {
@@ -258,10 +251,6 @@ export const apiCreateEnvelope = async (
 
       if (r.accessAuth !== undefined) {
         recipientPayload.accessAuth = r.accessAuth;
-      }
-
-      if (r.actionAuth !== undefined) {
-        recipientPayload.actionAuth = r.actionAuth;
       }
 
       if (r.fields !== undefined) {
@@ -406,7 +395,6 @@ const apiCreateRecipientsRaw = async (
         name: r.name ?? r.email,
         role: r.role ?? "SIGNER",
         signingOrder: r.signingOrder,
-        actionAuth: r.actionAuth,
       })),
     ],
   });
@@ -588,8 +576,6 @@ export type ApiSeedDocumentOptions = {
   externalId?: string;
   /** Global access auth requirements. */
   globalAccessAuth?: Array<string>;
-  /** Global action auth requirements. */
-  globalActionAuth?: Array<string>;
   /** Folder ID to place the document in. */
   folderId?: string;
   /** Document meta settings. */
@@ -625,7 +611,6 @@ export const apiSeedDraftDocument = async (
     type: "DOCUMENT",
     externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
-    globalActionAuth: options.globalActionAuth,
     folderId: options.folderId,
     meta: options.meta,
     pdfFile: options.pdfFile,
@@ -727,7 +712,6 @@ export const apiSeedPendingDocument = async (
     type: "DOCUMENT",
     externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
-    globalActionAuth: options.globalActionAuth,
     folderId: options.folderId,
     meta: options.meta,
     pdfFile: options.pdfFile,

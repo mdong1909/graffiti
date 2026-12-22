@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { FieldType } from "../../records/enums.ts";
 import { SignatureSchema } from "../../records/rows.ts";
-import { ZRecipientActionAuthSchema } from "../document-auth.ts";
 import { ZFieldSchema } from "../field.ts";
 
 const ZSignEnvelopeFieldValue = z.discriminatedUnion("type", [
@@ -54,7 +53,6 @@ const ZSignEnvelopeFieldValue = z.discriminatedUnion("type", [
 export const ZSignEnvelopeFieldRequestSchema = z.object({
   fieldId: z.string().min(1),
   fieldValue: ZSignEnvelopeFieldValue,
-  authOptions: ZRecipientActionAuthSchema.optional(),
 });
 
 export const ZSignEnvelopeFieldResponseSchema = z.object({

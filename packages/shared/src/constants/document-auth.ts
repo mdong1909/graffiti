@@ -1,30 +1,18 @@
-import type { TDocumentAuth } from "../types/document-auth.ts";
-import { DocumentAuth } from "../types/document-auth.ts";
+import { DocumentAccessAuth } from "../types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "../types/document-auth.ts";
 
 type DocumentAuthTypeData = {
-  key: TDocumentAuth;
+  key: TDocumentAccessAuthTypes;
   value: string;
 };
 
 export const DOCUMENT_AUTH_TYPES: Record<string, DocumentAuthTypeData> = {
-  [DocumentAuth.ACCOUNT]: {
-    key: DocumentAuth.ACCOUNT,
+  [DocumentAccessAuth.ACCOUNT]: {
+    key: DocumentAccessAuth.ACCOUNT,
     value: "Require account",
   },
-  [DocumentAuth.PASSKEY]: {
-    key: DocumentAuth.PASSKEY,
-    value: "Require passkey",
-  },
-  [DocumentAuth.TWO_FACTOR_AUTH]: {
-    key: DocumentAuth.TWO_FACTOR_AUTH,
+  [DocumentAccessAuth.TWO_FACTOR_AUTH]: {
+    key: DocumentAccessAuth.TWO_FACTOR_AUTH,
     value: "Require 2FA",
   },
-  [DocumentAuth.PASSWORD]: {
-    key: DocumentAuth.PASSWORD,
-    value: "Require password",
-  },
-  [DocumentAuth.EXPLICIT_NONE]: {
-    key: DocumentAuth.EXPLICIT_NONE,
-    value: "None (Overrides global settings)",
-  },
-} satisfies Record<TDocumentAuth, DocumentAuthTypeData>;
+} satisfies Record<TDocumentAccessAuthTypes, DocumentAuthTypeData>;

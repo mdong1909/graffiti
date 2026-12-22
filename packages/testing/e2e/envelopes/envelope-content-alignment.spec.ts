@@ -4,7 +4,7 @@ import path from "node:path";
 import { db } from "@db/client";
 import { envelopes, fields, signatures } from "@db/schema/index";
 import { seedContentAlignmentTestDocument } from "@db/seed/initial-seed";
-import { seedUser } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
@@ -16,7 +16,6 @@ import { PNG } from "pngjs";
 
 import { apiDistributeEnvelopeRaw, apiSignInAs } from "../fixtures/api-seeds";
 import { getAppUrl } from "../fixtures/app-url";
-import { apiSignin } from "../fixtures/authentication";
 import type { APIRequestContext, Page, TestInfo } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
 
@@ -46,7 +45,7 @@ const sealContentAlignmentDocument = async ({
     userId: user.id,
     teamId: team.id,
     recipientName: user.name || "",
-    recipientEmail: user.email,
+    recipientEmail: seedTestEmail(),
     status: DocumentStatus.DRAFT,
   });
 
@@ -81,7 +80,7 @@ const sealContentAlignmentDocument = async ({
   const recipientToken = envelope.recipients[0].token;
   const signUrl = `/sign/${recipientToken}`;
 
-  await apiSignin({ page, email: user.email, redirectPath: signUrl });
+  await page.goto(signUrl);
 
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 

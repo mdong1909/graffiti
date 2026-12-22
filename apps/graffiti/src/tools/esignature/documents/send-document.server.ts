@@ -35,7 +35,6 @@ import {
 } from "@graffiti/shared/types/field-meta.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -76,6 +75,7 @@ import {
 import type { RenderedEnvelopeItem } from "../editor/insert-contents-into-envelope-item.server";
 import { loadContentImages } from "../editor/load-content-images.server";
 import { materializeTspAnchorsForEnvelope } from "../signing/csc/materialize-anchors.server";
+import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { lockEnvelope } from "./lock-envelope.server";
 
@@ -203,20 +203,11 @@ export const sendDocument = async ({
     );
   }
 
-  // Validate that recipients with auth requirements have a valid email.
+  // The email decides whether someone signs with their account or by link, so everyone asked to act needs one.
   envelope.recipients.forEach((recipient) => {
-    const auth = extractDocumentAuthMethods({
-      documentAuth: envelope.authOptions,
-      recipientAuth: recipient.authOptions,
-    });
-
-    if (
-      recipient.role !== RecipientRole.CC &&
-      (auth.recipientAccessAuthRequired || auth.recipientActionAuthRequired) &&
-      !isRecipientEmailValidForSending(recipient)
-    ) {
+    if (recipient.role !== RecipientRole.CC && !isRecipientEmailValidForSending(recipient)) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: `Recipient ${recipient.id} requires an email because they have auth requirements.`,
+        message: `Recipient ${recipient.id} requires an email.`,
       });
     }
   });
@@ -434,6 +425,8 @@ export const sendDocument = async ({
           ),
         );
     }
+
+    await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
 
     await tx
       .update(envelopes)

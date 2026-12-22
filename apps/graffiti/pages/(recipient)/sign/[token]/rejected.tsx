@@ -10,14 +10,20 @@ import { SigningDocumentName } from "~/tools/esignature/signing/signing-document
 import type { Props } from "./rejected.server";
 
 export default function RejectedSigningPage(props: Props) {
+  if (!props.isDocumentAccessValid) {
+    return <DocumentSigningAuthPageView reason={props.reason} />;
+  }
+
+  return <RejectedSigning {...props} />;
+}
+
+type AllowedProps = Extract<Props, { isDocumentAccessValid: true }>;
+
+const RejectedSigning = (props: AllowedProps) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
 
-  const { isDocumentAccessValid, recipientReference, truncatedTitle } = props;
-
-  if (!isDocumentAccessValid) {
-    return <DocumentSigningAuthPageView email={recipientReference} />;
-  }
+  const { truncatedTitle } = props;
 
   return (
     <StatusPage
@@ -40,4 +46,4 @@ export default function RejectedSigningPage(props: Props) {
       </p>
     </StatusPage>
   );
-}
+};

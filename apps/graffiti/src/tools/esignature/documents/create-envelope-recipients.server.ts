@@ -11,10 +11,7 @@ import {
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type {
-  TRecipientAccessAuthTypes,
-  TRecipientActionAuthTypes,
-} from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -22,6 +19,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, recipients as recipientsTable } from "../../../../db/schema/index";
+import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { lockEnvelope } from "./lock-envelope.server";
@@ -35,8 +33,7 @@ export interface CreateEnvelopeRecipientsOptions {
     name: string;
     role: RecipientRole;
     signingOrder?: number | null;
-    accessAuth?: Array<TRecipientAccessAuthTypes>;
-    actionAuth?: Array<TRecipientActionAuthTypes>;
+    accessAuth?: Array<TDocumentAccessAuthTypes>;
   }>;
   requestMetadata?: ApiRequestMetadata;
 }
@@ -107,11 +104,10 @@ export const createEnvelopeRecipients = async ({
       existingRecipients,
     });
 
-    return await Promise.all(
+    const created = await Promise.all(
       normalizedRecipients.map(async (recipient) => {
         const authOptions = createRecipientAuthOptions({
           accessAuth: recipient.accessAuth ?? [],
-          actionAuth: recipient.actionAuth ?? [],
         });
 
         const [createdRecipient] = await tx
@@ -149,7 +145,6 @@ export const createEnvelopeRecipients = async ({
                 recipientId: createdRecipient.id,
                 recipientRole: createdRecipient.role,
                 accessAuth: recipient.accessAuth ?? [],
-                actionAuth: recipient.actionAuth ?? [],
               },
             }),
           );
@@ -158,6 +153,10 @@ export const createEnvelopeRecipients = async ({
         return createdRecipient;
       }),
     );
+
+    await linkRecipientsToAccounts(tx, eq(recipientsTable.envelopeId, envelope.id));
+
+    return created;
   });
 
   return {

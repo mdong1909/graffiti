@@ -6,12 +6,29 @@ import { z } from "zod";
 // data in the database.
 //
 /////////////////////////////////////////////////////////////////////////////////////////////
-import { DocumentSource, FieldType } from "../records/enums.ts";
+import { DocumentSource, FieldType, IdentityConfirmationMethod } from "../records/enums.ts";
 import { zEmail } from "../utils/zod.ts";
-import {
-  ZRecipientAccessAuthTypesSchema,
-  ZRecipientActionAuthTypesSchema,
-} from "./document-auth.ts";
+import { ZDocumentAccessAuthTypesSchema } from "./document-auth.ts";
+
+/**
+ * How a signature could be confirmed while the sender chose it. No longer written, but the history of documents signed
+ * then still reads it.
+ */
+const ZPastActionAuthTypesSchema = z.enum([
+  "ACCOUNT",
+  "PASSKEY",
+  "TWO_FACTOR_AUTH",
+  "PASSWORD",
+  "EXPLICIT_NONE",
+]);
+
+const ZPastActionAuthSchema = z.preprocess((unknownValue): Array<unknown> => {
+  if (!unknownValue) {
+    return [];
+  }
+
+  return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
+}, z.array(ZPastActionAuthTypesSchema));
 
 const ZDocumentAuditLogTypeSchema = z.enum([
   // Document actions.
@@ -403,7 +420,7 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
     ]),
     fieldSecurity: z
       .object({
-        type: ZRecipientActionAuthTypesSchema.optional(),
+        type: ZPastActionAuthTypesSchema.optional(),
       })
       .optional(),
   }),
@@ -489,7 +506,7 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
     ]),
     fieldSecurity: z
       .object({
-        type: ZRecipientActionAuthTypesSchema.optional(),
+        type: ZPastActionAuthTypesSchema.optional(),
       })
       .optional(),
   }),
@@ -538,7 +555,7 @@ const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
       }
 
       return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZRecipientAccessAuthTypesSchema)),
+    }, z.array(ZDocumentAccessAuthTypesSchema)),
   }),
 });
 
@@ -554,7 +571,7 @@ const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
       }
 
       return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZRecipientAccessAuthTypesSchema)),
+    }, z.array(ZDocumentAccessAuthTypesSchema)),
   }),
 });
 
@@ -564,13 +581,13 @@ const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
 const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
   data: ZBaseRecipientDataSchema.extend({
-    actionAuth: z.preprocess((unknownValue): Array<unknown> => {
-      if (!unknownValue) {
-        return [];
-      }
-
-      return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZRecipientActionAuthTypesSchema)),
+    /**
+     * How someone with an account proved it was them. Absent for a vendor, who signs by link.
+     */
+    confirmedWith: z
+      .enum([IdentityConfirmationMethod.PASSWORD, IdentityConfirmationMethod.PASSKEY])
+      .optional(),
+    actionAuth: ZPastActionAuthSchema.optional(),
   }),
 });
 
@@ -725,14 +742,8 @@ const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
       }
 
       return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZRecipientAccessAuthTypesSchema)),
-    actionAuth: z.preprocess((unknownValue): Array<unknown> => {
-      if (!unknownValue) {
-        return [];
-      }
-
-      return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZRecipientActionAuthTypesSchema)),
+    }, z.array(ZDocumentAccessAuthTypesSchema)),
+    actionAuth: ZPastActionAuthSchema.optional(),
   }),
 });
 

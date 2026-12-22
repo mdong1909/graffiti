@@ -21,22 +21,31 @@ import type { Props } from "./complete.server";
 import classes from "~/tools/esignature/signing/signing-complete-page.module.css";
 
 export default function CompletedSigningPage(props: Props) {
+  if (!props.isDocumentAccessValid) {
+    return <DocumentSigningAuthPageView reason={props.reason} />;
+  }
+
+  return <CompletedSigning {...props} />;
+}
+
+type AllowedProps = Extract<Props, { isDocumentAccessValid: true }>;
+
+const CompletedSigning = (props: AllowedProps) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
   const router = useRouter();
 
-  const { isDocumentAccessValid, document, recipient, recipientEmail, returnToHomePath } = props;
+  const { document, recipient, returnToHomePath } = props;
 
   const signingStatus = useSigningStatus(
-    recipient?.token ?? "",
-    match(document?.status)
+    recipient.token,
+    match(document.status)
       .with(DocumentStatus.COMPLETED, () => "COMPLETED" as const)
       .with(DocumentStatus.REJECTED, () => "REJECTED" as const)
       .otherwise(() => "PENDING" as const),
   );
 
-  const isSealedSinceLoad =
-    signingStatus === "COMPLETED" && isDocumentAccessValid && !isDocumentCompleted(document);
+  const isSealedSinceLoad = signingStatus === "COMPLETED" && !isDocumentCompleted(document);
 
   // The download is offered from the loaded document, which was still pending.
   useEffect(() => {
@@ -44,10 +53,6 @@ export default function CompletedSigningPage(props: Props) {
       void router.refresh();
     }
   }, [isSealedSinceLoad]);
-
-  if (!isDocumentAccessValid) {
-    return <DocumentSigningAuthPageView email={recipientEmail} />;
-  }
 
   return (
     <StatusPage
@@ -134,7 +139,7 @@ export default function CompletedSigningPage(props: Props) {
         ))}
     </StatusPage>
   );
-}
+};
 
 const SIGNING_STATUS_POLL_MS = 3000;
 

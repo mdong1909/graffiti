@@ -11,12 +11,11 @@ import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-ro
  */
 export const POST = defineSignTokenHandler(
   ZSignEnvelopeFieldRequestSchema,
-  async ({ token, input, viewer, requestMetadata }) =>
+  async ({ token, input, requestMetadata }) =>
     ZSignEnvelopeFieldResponseSchema.parse(
       await signEnvelopeField({
         ...input,
         token,
-        userId: viewer?.id,
         requestMetadata,
       }),
     ),

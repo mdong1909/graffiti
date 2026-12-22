@@ -47,6 +47,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   TeamEmail: "own",
 
   Viewer: "own",
+  PasskeyProof: "own",
   SecurityAuditLog: "own",
   SecurityAuditLogsPage: "own",
 
@@ -110,6 +111,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "teamEmail.delete": "own",
 
   "viewer.updateProfile": "own",
+  "passkeyProof.createChallenge": "own",
+  "passkeyProof.sendCode": "own",
+  "passkeyProof.confirm": "own",
 
   "adminUser.update": "people.manage",
   "adminUser.enable": "people.manage",

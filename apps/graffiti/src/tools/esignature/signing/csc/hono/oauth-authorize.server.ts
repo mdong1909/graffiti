@@ -16,7 +16,10 @@ import { z } from "zod";
 
 import { db } from "../../../../../../db/client";
 import { recipients } from "../../../../../../db/schema/index";
+import { getOptionalSessionState } from "../../../../../server/require-session";
 import { getRecipientByToken } from "../../get-recipient-by-token.server";
+import { findRecipientAccess } from "../../recipient-access.server";
+import { assertSignerAccess } from "../../signer-account.server";
 import { loadCscCredential } from "../credential.server";
 import { loadCscSession } from "../sign-session.server";
 
@@ -69,6 +72,8 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
         message: "Recipient not found for the provided token.",
       });
     }
+
+    await assertViewerIsSigner(query.token);
 
     logger.info({
       event: "csc.oauth.authorize.start",
@@ -126,6 +131,8 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
     });
   }
 
+  await assertViewerIsSigner(recipient.token);
+
   logger.info({
     event: "csc.oauth.authorize.start",
     scope: "credential",
@@ -159,4 +166,15 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
   });
 
   return c.redirect(authorizeUrl.toString(), 302);
+};
+
+const assertViewerIsSigner = async (token: string) => {
+  const recipient = await findRecipientAccess({
+    token,
+    viewerId: getOptionalSessionState()?.user.id,
+  });
+
+  if (recipient) {
+    assertSignerAccess(recipient.access);
+  }
 };

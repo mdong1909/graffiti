@@ -1,12 +1,13 @@
 import { z } from "zod";
 
 import { zEmail } from "../../utils/zod.ts";
-import { ZRecipientAccessAuthSchema, ZRecipientActionAuthSchema } from "../document-auth.ts";
+import { ZDocumentAccessAuthSchema } from "../document-auth.ts";
 import { ZEnvelopeAttachmentTypeSchema } from "../envelope-attachment.ts";
 
 export const ZCompleteDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
-  accessAuthOptions: ZRecipientAccessAuthSchema.optional(),
+  accessAuthOptions: ZDocumentAccessAuthSchema.optional(),
+  confirmationId: z.string().max(64).optional(),
   nextSigner: z
     .object({
       email: zEmail().max(254),
@@ -15,7 +16,6 @@ export const ZCompleteDocumentWithTokenRequestSchema = z.object({
     .optional(),
   recipientOverride: z
     .object({
-      email: zEmail().trim().toLowerCase().max(254).optional(),
       name: z.string().max(255).optional(),
     })
     .optional(),
@@ -43,7 +43,6 @@ export const ZCompleteDocumentWithTokenResponseSchema = z.discriminatedUnion("st
 export const ZRejectDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
   reason: z.string(),
-  authOptions: ZRecipientActionAuthSchema.optional(),
 });
 
 export const ZSigningStatusResponseSchema = z.object({

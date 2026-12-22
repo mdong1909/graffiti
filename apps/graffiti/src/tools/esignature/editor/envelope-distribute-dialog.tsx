@@ -3,8 +3,8 @@ import {
   DocumentDistributionMethod,
   DocumentStatus,
   EnvelopeType,
+  RecipientRole,
 } from "@graffiti/shared/records/enums.ts";
-import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -132,21 +132,10 @@ export const EnvelopeDistributeDialog = ({
     [recipientsWithIndex, envelope.fields],
   );
 
-  /**
-   * List of recipients who must have an email due to having auth enabled.
-   */
-  const recipientsMissingRequiredEmail = useMemo(() => {
-    return recipientsWithIndex.filter((recipient) => {
-      const auth = extractDocumentAuthMethods({
-        documentAuth: envelope.authOptions,
-        recipientAuth: recipient.authOptions,
-      });
-
-      return (
-        (auth.recipientAccessAuthRequired || auth.recipientActionAuthRequired) && !recipient.email
-      );
-    });
-  }, [recipientsWithIndex, envelope.authOptions]);
+  const recipientsMissingRequiredEmail = useMemo(
+    () => recipientsWithIndex.filter(({ role, email }) => role !== RecipientRole.CC && !email),
+    [recipientsWithIndex],
+  );
 
   /**
    * Whether any fields significantly overlap each other. This is surfaced as a

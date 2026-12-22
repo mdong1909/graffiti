@@ -1,4 +1,5 @@
 import { base64ToBuffer, toBuffer } from "@graffiti/server/buffer.ts";
+import { assertRecipientCanComplete } from "@graffiti/server/document/assert-recipient-can-complete.ts";
 import {
   hashOidForDigest,
   policyToLibpdfSignerAlgo,
@@ -15,10 +16,13 @@ import { resolveCscSignTimeTsa } from "@graffiti/server/signing/csc/tsa-resolver
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import {
+  IdentityConfirmationMethod,
+  RecipientRole,
+  SigningStatus,
+} from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { assertRecipientFieldsComplete } from "@graffiti/shared/utils/signing-items.ts";
 import { PDF } from "@libpdf/core";
@@ -34,9 +38,13 @@ import {
 } from "../../../../../db/schema/index";
 import { jobs } from "../../../../server/jobs/client";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
+import { lockEnvelope } from "../../documents/lock-envelope.server";
 import { getRecipientByToken } from "../get-recipient-by-token.server";
+import { lockSigner } from "../signer-account.server";
+import type { Signer } from "../signer-account.server";
 import { loadCscCredential } from "./credential.server";
 import { consumeCscSession, loadCscSession } from "./sign-session.server";
+import type { CscSessionRow } from "./sign-session.server";
 
 /**
  * CSC TSP sign-time orchestrator.
@@ -67,6 +75,8 @@ import { consumeCscSession, loadCscSession } from "./sign-session.server";
 export type ExecuteTspSignOptions = {
   sessionId: string;
   recipientToken: string;
+  /** The signed-in person, if any. */
+  viewerId?: number;
   requestMetadata?: RequestMetadata;
 };
 
@@ -89,7 +99,7 @@ type SignedItemDataUpdate = {
 export const executeTspSign = async (
   opts: ExecuteTspSignOptions,
 ): Promise<ExecuteTspSignResult> => {
-  const { sessionId, recipientToken, requestMetadata } = opts;
+  const { sessionId, recipientToken, viewerId, requestMetadata } = opts;
 
   const session = await loadCscSession(sessionId);
 
@@ -204,6 +214,15 @@ export const executeTspSign = async (
       message: `Envelope ${session.envelopeId} not found.`,
     });
   }
+
+  assertRecipientCanComplete(envelope, recipient);
+
+  assertSessionConfirmed(
+    session,
+    await db.transaction(
+      async (tx) => await lockSigner(tx, { recipient, teamId: envelope.teamId, viewerId }),
+    ),
+  );
 
   // Fields can still be changed between prep and now. Checked again before the signature
   // is requested, since the seal job would otherwise refuse the envelope after it is signed.
@@ -401,6 +420,33 @@ export const executeTspSign = async (
   // documentDataId` is preserved across the run; only `documentData.data`
   // changes. Mirrors `materializeTspAnchorsForEnvelope`.
   await db.transaction(async (tx) => {
+    const lockedEnvelope = await lockEnvelope(tx, envelope.id);
+
+    const lockedRecipient = await tx.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    });
+
+    if (!lockedRecipient) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: `Recipient ${recipient.id} not found.`,
+      });
+    }
+
+    assertRecipientCanComplete(lockedEnvelope, lockedRecipient);
+
+    const signer = await lockSigner(tx, {
+      recipient: lockedRecipient,
+      teamId: envelope.teamId,
+      viewerId,
+    });
+
+    // Read from the row being deleted: preparing again replaces how the person confirmed.
+    const { confirmedWith } = assertSessionConfirmed(
+      await consumeCscSession(sessionId, tx),
+      signer,
+    );
+    const userId = signer.type === "ACCOUNT" ? signer.userId : null;
+
     for (const { envelopeItemDataId, uploadedData } of signedItemDataUpdates) {
       await tx
         .update(documentDatas)
@@ -413,19 +459,16 @@ export const executeTspSign = async (
       .set({
         signingStatus: SigningStatus.SIGNED,
         signedAt: new Date(),
+        userId,
       })
       .where(eq(recipients.id, recipient.id));
-
-    const authOptions = extractDocumentAuthMethods({
-      documentAuth: envelope.authOptions,
-      recipientAuth: recipient.authOptions,
-    });
 
     await tx.insert(documentAuditLogs).values(
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
         envelopeId: envelope.id,
         user: {
+          id: userId,
           name: recipient.name,
           email: recipient.email,
         },
@@ -435,7 +478,7 @@ export const executeTspSign = async (
           recipientName: recipient.name,
           recipientId: recipient.id,
           recipientRole: recipient.role,
-          actionAuth: authOptions.derivedRecipientActionAuth,
+          confirmedWith,
         },
       }),
     );
@@ -444,7 +487,7 @@ export const executeTspSign = async (
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGNED,
         envelopeId: envelope.id,
-        user: { name: recipient.name, email: recipient.email },
+        user: { id: userId, name: recipient.name, email: recipient.email },
         requestMetadata,
         data: {
           recipientEmail: recipient.email,
@@ -460,8 +503,6 @@ export const executeTspSign = async (
         },
       }),
     );
-
-    await consumeCscSession(sessionId, tx);
   });
 
   // Post-tx side effects (emails, next-signer advancement, seal
@@ -547,4 +588,26 @@ export const executeTspSign = async (
   }
 
   return { outcome: "signed" };
+};
+
+/**
+ * Someone with an account confirmed when the session was prepared. A session prepared while they still counted as a
+ * vendor has no confirmation, and they have to start again.
+ */
+export const assertSessionConfirmed = (
+  { confirmedWith }: Pick<CscSessionRow, "confirmedWith">,
+  signer: Signer,
+) => {
+  if (signer.type !== "ACCOUNT") {
+    return { confirmedWith: undefined };
+  }
+
+  if (!confirmedWith || confirmedWith === IdentityConfirmationMethod.EMAIL_CODE) {
+    throw new AppError("CONFIRMATION_REQUIRED", {
+      message: "Confirm who you are to continue",
+      statusCode: 403,
+    });
+  }
+
+  return { confirmedWith };
 };

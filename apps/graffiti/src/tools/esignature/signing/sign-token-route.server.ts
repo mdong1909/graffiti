@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import type { Context } from "hono";
 import { defineHandler } from "void";
 import type { z } from "zod";
@@ -10,33 +9,45 @@ import { rateLimitMiddleware } from "../../../server/rate-limit";
 import { signTokenRateLimit } from "../../../server/rate-limit/rate-limits";
 import { getRequestInfo } from "../../../server/request-state";
 import { getOptionalSessionState } from "../../../server/require-session";
+import { findRecipientAccess } from "./recipient-access.server";
+import { assertSignerAccess } from "./signer-account.server";
+import type { Signer, SigningViewer } from "./signer-account.server";
 
 type SignTokenRequest<Input> = {
   c: Context;
 
   /**
-   * The recipient's signing token from the path: their only credential.
+   * The recipient's signing token from the path: a vendor's only credential.
    */
   token: string;
   input: Input;
 
   /**
-   * The signed-in user, if any. A disabled user is kept, as tRPC's public `procedure` kept them: field and access
-   * auth decide what an account proves.
+   * The signed-in person, if any.
    */
-  viewer: SessionUser | null;
+  viewer: SigningViewer | undefined;
+
+  /**
+   * Who the token belongs to. Null for a token no recipient has, which `run` answers itself.
+   */
+  recipient: {
+    recipientId: number;
+    signer: Signer;
+  } | null;
   requestMetadata: RequestMetadata;
 };
 
 /**
- * A route under `routes/api/sign/[token]/` that a recipient calls from their signing link, with no account. Rate
- * limited per IP, since the token is the credential. `input` is read from the query string for a GET and from the
+ * A route under `routes/api/sign/[token]/` that a recipient calls from their signing link. A vendor needs no account;
+ * someone who has one must be signed in to it (`findRecipientAccess`), unless the route is `openToAnyone` with the
+ * link. Rate limited per IP, since the token is the credential. `input` is read from the query string for a GET and from the
  * JSON body otherwise; anything that fails `schema` is refused with 400 `INVALID_BODY`. The result answers as JSON
  * (`{ ok: true }` for none) and an `AppError` as its JSON with its status and headers.
  */
 export const defineSignTokenHandler = <Schema extends z.ZodType, Result extends object | void>(
   schema: Schema,
   run: (request: SignTokenRequest<z.output<Schema>>) => Promise<Result>,
+  { openToAnyone = false }: { openToAnyone?: boolean } = {},
 ) =>
   defineHandler(rateLimitMiddleware(signTokenRateLimit), async (c) => {
     try {
@@ -50,11 +61,28 @@ export const defineSignTokenHandler = <Schema extends z.ZodType, Result extends 
         });
       }
 
+      const token = c.req.param("token") ?? "";
+      const session = getOptionalSessionState();
+      const recipient = await findRecipientAccess({
+        token,
+        viewerId: session?.user.id,
+      });
+
+      if (recipient && !openToAnyone) {
+        assertSignerAccess(recipient.access);
+      }
+
       const result = await run({
         c,
-        token: c.req.param("token") ?? "",
+        token,
         input: input.data,
-        viewer: getOptionalSessionState()?.user ?? null,
+        viewer: session
+          ? {
+              userId: session.user.id,
+              sessionId: session.session.id,
+            }
+          : undefined,
+        recipient,
         requestMetadata: getRequestInfo().requestMetadata,
       });
 

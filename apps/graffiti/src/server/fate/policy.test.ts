@@ -30,6 +30,7 @@ const contextFor = (viewer: Viewer) =>
               banned: false,
             },
           },
+    sessionCreatedAt: null,
     requestMetadata: {},
     loadMembership: async () =>
       viewer === "signed out" || viewer === "no membership" ? null : { teamId: 3, role: viewer },

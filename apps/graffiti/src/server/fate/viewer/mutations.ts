@@ -1,9 +1,33 @@
+import { ZPasskeyProofRequestSchema } from "@graffiti/shared/types/identity-confirmation.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { createPasskeyChallenge } from "../../auth/identity-confirmation";
+import { getPasskeyProofSubject, provePasskeyOwner, sendProofCode } from "../../auth/passkey-proof";
 import { updateProfile } from "../../user/update-profile";
+import { requireContextSession } from "../context";
 import { readRecord, viewerMutation } from "../define";
-import { viewerDataView } from "./types";
+import { passkeyProofDataView, readPasskeyProof, viewerDataView } from "./types";
+
+export type PasskeyChallengeRecord = {
+  id: string;
+  /**
+   * The WebAuthn request options as JSON text, which the browser checks itself.
+   */
+  options: string;
+};
+
+/**
+ * What one of the viewer's passkeys has to answer. Not a stored record: never readable by id.
+ */
+export const passkeyChallengeDataView = dataView<PasskeyChallengeRecord>("PasskeyChallenge")({
+  id: true,
+  options: true,
+});
+
+export type PasskeyChallenge = Entity<typeof passkeyChallengeDataView, "PasskeyChallenge">;
 
 export const ZUpdateProfileInputSchema = z.object({
   name: ZNameSchema,
@@ -31,9 +55,66 @@ export const viewerMutations = {
           id: viewer.id,
           name,
           email: viewer.email,
-          authMethods: [],
           teamSession: null,
         },
+        selection,
+      );
+    },
+  }),
+
+  "passkeyProof.createChallenge": viewerMutation({
+    type: "PasskeyChallenge",
+    input: z.object({}),
+    resolve: async ({ ctx, viewer, selection }) => {
+      const { challengeId, options } = await createPasskeyChallenge(
+        getPasskeyProofSubject(viewer, requireContextSession(ctx)),
+      );
+
+      return await readRecord(
+        ctx,
+        passkeyChallengeDataView,
+        {
+          id: challengeId,
+          options: JSON.stringify(options),
+        },
+        selection,
+      );
+    },
+  }),
+
+  "passkeyProof.sendCode": viewerMutation({
+    type: "PasskeyProof",
+    input: z.object({}),
+    resolve: async ({ ctx, viewer, selection }) => {
+      await sendProofCode({
+        viewer,
+        subject: getPasskeyProofSubject(viewer, requireContextSession(ctx)),
+        ip: ctx.metadata.requestMetadata.ipAddress ?? "unknown",
+      });
+
+      return await readRecord(
+        ctx,
+        passkeyProofDataView,
+        await readPasskeyProof(viewer.id),
+        selection,
+      );
+    },
+  }),
+
+  "passkeyProof.confirm": viewerMutation({
+    type: "PasskeyProof",
+    input: ZPasskeyProofRequestSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await provePasskeyOwner({
+        subject: getPasskeyProofSubject(viewer, requireContextSession(ctx)),
+        proof: input,
+        ip: ctx.metadata.requestMetadata.ipAddress ?? "unknown",
+      });
+
+      return await readRecord(
+        ctx,
+        passkeyProofDataView,
+        await readPasskeyProof(viewer.id),
         selection,
       );
     },

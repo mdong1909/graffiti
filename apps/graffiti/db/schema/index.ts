@@ -3,6 +3,7 @@ export * from "./auth-tables";
 export * from "./documents";
 export * from "./envelopes";
 export * from "./fields";
+export * from "./identity-confirmations";
 export * from "./misc";
 export * from "./recipients";
 export * from "./teams";

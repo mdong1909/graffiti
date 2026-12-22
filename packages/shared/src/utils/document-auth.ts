@@ -1,15 +1,10 @@
 import type { Envelope, Recipient } from "../records/rows.ts";
 import type {
+  TDocumentAccessAuthTypes,
   TDocumentAuthOptions,
-  TRecipientAccessAuthTypes,
-  TRecipientActionAuthTypes,
   TRecipientAuthOptions,
 } from "../types/document-auth.ts";
-import {
-  DocumentAuth,
-  ZDocumentAuthOptionsSchema,
-  ZRecipientAuthOptionsSchema,
-} from "../types/document-auth.ts";
+import { ZDocumentAuthOptionsSchema, ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
 
 type ExtractDocumentAuthMethodsOptions = {
   documentAuth: Envelope["authOptions"];
@@ -29,27 +24,16 @@ export const extractDocumentAuthMethods = ({
   const documentAuthOption = ZDocumentAuthOptionsSchema.parse(documentAuth);
   const recipientAuthOption = ZRecipientAuthOptionsSchema.parse(recipientAuth);
 
-  const derivedRecipientAccessAuth: Array<TRecipientAccessAuthTypes> =
+  const derivedRecipientAccessAuth: Array<TDocumentAccessAuthTypes> =
     recipientAuthOption.accessAuth.length > 0
       ? recipientAuthOption.accessAuth
       : documentAuthOption.globalAccessAuth;
 
-  const derivedRecipientActionAuth: Array<TRecipientActionAuthTypes> =
-    recipientAuthOption.actionAuth.length > 0
-      ? recipientAuthOption.actionAuth
-      : documentAuthOption.globalActionAuth;
-
   const recipientAccessAuthRequired = derivedRecipientAccessAuth.length > 0;
-
-  const recipientActionAuthRequired =
-    derivedRecipientActionAuth.length > 0 &&
-    !derivedRecipientActionAuth.includes(DocumentAuth.EXPLICIT_NONE);
 
   return {
     derivedRecipientAccessAuth,
-    derivedRecipientActionAuth,
     recipientAccessAuthRequired,
-    recipientActionAuthRequired,
     documentAuthOption,
     recipientAuthOption,
   };
@@ -61,7 +45,6 @@ export const extractDocumentAuthMethods = ({
 export const createDocumentAuthOptions = (options: TDocumentAuthOptions): TDocumentAuthOptions => {
   return {
     globalAccessAuth: options?.globalAccessAuth ?? [],
-    globalActionAuth: options?.globalActionAuth ?? [],
   };
 };
 
@@ -73,6 +56,5 @@ export const createRecipientAuthOptions = (
 ): TRecipientAuthOptions => {
   return {
     accessAuth: options?.accessAuth ?? [],
-    actionAuth: options?.actionAuth ?? [],
   };
 };

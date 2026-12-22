@@ -174,6 +174,7 @@ export const DocumentMetaSchema = z.object({
 export const RecipientSchema = z.object({
   id: zPostgresInteger(),
   envelopeId: z.string(),
+  userId: zPostgresInteger().nullable(),
   email: z.string().max(255),
   name: z.string().max(255),
   token: z.string(),

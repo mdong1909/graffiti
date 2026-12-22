@@ -12,9 +12,8 @@ import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type { TRecipientAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
-import type { TRecipientActionAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import {
   createDocumentAuditLogData,
@@ -39,6 +38,10 @@ import {
   users,
 } from "../../../../db/schema/index";
 import { jobs } from "../../../server/jobs/client";
+import {
+  getLinkAfterEmailChange,
+  linkRecipientsToAccounts,
+} from "../signing/link-recipients.server";
 import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { lockEnvelope } from "./lock-envelope.server";
@@ -194,10 +197,9 @@ export const setDocumentRecipients = async ({
         linkedRecipients.map(async (recipient) => {
           let authOptions = ZRecipientAuthOptionsSchema.parse(recipient._persisted?.authOptions);
 
-          if (recipient.actionAuth !== undefined || recipient.accessAuth !== undefined) {
+          if (recipient.accessAuth !== undefined) {
             authOptions = createRecipientAuthOptions({
-              accessAuth: recipient.accessAuth || authOptions.accessAuth,
-              actionAuth: recipient.actionAuth || authOptions.actionAuth,
+              accessAuth: recipient.accessAuth,
             });
           }
 
@@ -211,6 +213,9 @@ export const setDocumentRecipients = async ({
           const recipientValues = {
             name: recipient.name,
             email: recipient.email,
+            userId: recipient._persisted
+              ? getLinkAfterEmailChange(recipient._persisted, recipient.email)
+              : null,
             role: recipient.role,
             signingOrder: recipient.signingOrder,
             envelopeId: envelope.id,
@@ -292,7 +297,6 @@ export const setDocumentRecipients = async ({
                 data: {
                   ...baseAuditLog,
                   accessAuth: recipient.accessAuth || [],
-                  actionAuth: recipient.actionAuth || [],
                 },
               }),
             );
@@ -304,6 +308,8 @@ export const setDocumentRecipients = async ({
           };
         }),
       );
+
+      await linkRecipientsToAccounts(tx, eq(recipientsTable.envelopeId, envelope.id));
 
       if (removedRecipients.length > 0) {
         await tx.delete(recipientsTable).where(
@@ -397,8 +403,7 @@ type RecipientData = {
   name: string;
   role: RecipientRole;
   signingOrder?: number | null;
-  accessAuth?: Array<TRecipientAccessAuthTypes>;
-  actionAuth?: Array<TRecipientActionAuthTypes>;
+  accessAuth?: Array<TDocumentAccessAuthTypes>;
 };
 
 type RecipientDataWithClientId = Recipient & {
@@ -413,9 +418,6 @@ const hasRecipientBeenChanged = (recipient: Recipient, newRecipientData: Recipie
   const hasAccessAuthChanged =
     newRecipientData.accessAuth !== undefined &&
     !isDeepEqual(authOptions.accessAuth, newRecipientData.accessAuth);
-  const hasActionAuthChanged =
-    newRecipientData.actionAuth !== undefined &&
-    !isDeepEqual(authOptions.actionAuth, newRecipientData.actionAuth);
 
   return (
     recipient.email !== newRecipientData.email ||
@@ -424,7 +426,6 @@ const hasRecipientBeenChanged = (recipient: Recipient, newRecipientData: Recipie
     // Null and undefined both mean "no order": the request schema cannot
     // carry null, so a persisted null arrives as undefined
     (recipient.signingOrder ?? null) !== (newRecipientData.signingOrder ?? null) ||
-    hasAccessAuthChanged ||
-    hasActionAuthChanged
+    hasAccessAuthChanged
   );
 };

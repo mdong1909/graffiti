@@ -29,6 +29,7 @@ import { UAParser } from "ua-parser-js";
 import { z } from "zod";
 
 import { authClient } from "../auth/auth-client";
+import { PasskeyProofForm } from "./passkey-proof-form";
 
 import shared from "../ui/dialogs.module.css";
 import classes from "./passkey-create-dialog.module.css";
@@ -68,6 +69,7 @@ const extractDefaultPasskeyName = () => {
 
 export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCreateDialogProps) => {
   const [open, setOpen] = useState(false);
+  const [isProved, setIsProved] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<TCreatePasskeyFormSchema>({
@@ -92,6 +94,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
         return;
       }
 
+      // Each proof adds one passkey and runs out after a few minutes.
+      if (code === "CONFIRMATION_REQUIRED") {
+        setIsProved(false);
+
+        return;
+      }
+
       setFormError(code ?? "UNKNOWN");
 
       return;
@@ -113,6 +122,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       });
 
       setFormError(null);
+      setIsProved(false);
     }
 
     setOpen(value);
@@ -131,80 +141,86 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>Add passkey</DialogTitle>
+          <DialogTitle>{isProved ? "Add passkey" : "Confirm it's you"}</DialogTitle>
 
           <DialogDescription className={shared.spaced}>
-            Passkeys allow you to sign in and authenticate using biometrics, password managers, etc.
+            {isProved
+              ? "Passkeys allow you to sign in and authenticate using biometrics, password managers, etc."
+              : "Anyone with a passkey for your account can sign in and sign contracts as you, so we check first."}
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
-              <FormField
-                control={form.control}
-                name="passkeyName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Passkey name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="eg. Mac" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        {isProved ? (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onFormSubmit)}>
+              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
+                <FormField
+                  control={form.control}
+                  name="passkeyName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel required>Passkey name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="eg. Mac" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <Notice tone="neutral">
-                <p>
-                  When you click continue, you will be prompted to add the first available
-                  authenticator on your system.
-                </p>
+                <Notice tone="neutral">
+                  <p>
+                    When you click continue, you will be prompted to add the first available
+                    authenticator on your system.
+                  </p>
 
-                <p>
-                  If you do not want to use the authenticator prompted, you can close it, which will
-                  then display the next available authenticator.
-                </p>
-              </Notice>
-
-              {formError && (
-                <Notice
-                  tone="danger"
-                  title={
-                    formError === "InvalidStateError"
-                      ? "Passkey creation cancelled due to one of the following reasons:"
-                      : undefined
-                  }
-                >
-                  {match(formError)
-                    .with("ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED", () => (
-                      <>This passkey has already been registered.</>
-                    ))
-                    .with("InvalidStateError", () => (
-                      <ul className={classes.reasons}>
-                        <li>Cancelled by user</li>
-                        <li>Passkey already exists for the provided authenticator</li>
-                        <li>Exceeded timeout</li>
-                      </ul>
-                    ))
-                    .otherwise(() => (
-                      <>Something went wrong. Please try again or contact support.</>
-                    ))}
+                  <p>
+                    If you do not want to use the authenticator prompted, you can close it, which
+                    will then display the next available authenticator.
+                  </p>
                 </Notice>
-              )}
 
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
+                {formError && (
+                  <Notice
+                    tone="danger"
+                    title={
+                      formError === "InvalidStateError"
+                        ? "Passkey creation cancelled due to one of the following reasons:"
+                        : undefined
+                    }
+                  >
+                    {match(formError)
+                      .with("ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED", () => (
+                        <>This passkey has already been registered.</>
+                      ))
+                      .with("InvalidStateError", () => (
+                        <ul className={classes.reasons}>
+                          <li>Cancelled by user</li>
+                          <li>Passkey already exists for the provided authenticator</li>
+                          <li>Exceeded timeout</li>
+                        </ul>
+                      ))
+                      .otherwise(() => (
+                        <>Something went wrong. Please try again or contact support.</>
+                      ))}
+                  </Notice>
+                )}
 
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Continue
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
+                <DialogFooter>
+                  <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+                    Cancel
+                  </Button>
+
+                  <Button type="submit" loading={form.formState.isSubmitting}>
+                    Continue
+                  </Button>
+                </DialogFooter>
+              </fieldset>
+            </form>
+          </Form>
+        ) : (
+          <PasskeyProofForm onProved={() => setIsProved(true)} onCancel={() => setOpen(false)} />
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -49,6 +49,36 @@ export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDesc
       description:
         "One or more of your required fields have not been saved. Please refresh the page, complete any empty required fields, and try again.",
     }))
+    .with("FIELDS_NOT_SAVED", () => ({
+      title: "Some fields were not saved",
+      description:
+        "Some of what you filled in wasn't saved, so nothing has been signed. Close this, check your fields, and fill in the ones that are missing.",
+    }))
+    .with("IDENTITY_NOT_CONFIRMED", () => ({
+      title: "Not confirmed",
+      description:
+        "We couldn't confirm that it's you, so nothing has been signed. Please try again.",
+    }))
+    .with("CONFIRMATION_REQUIRED", () => ({
+      title: "Confirm it's you",
+      description:
+        "Your confirmation has run out, so nothing has been signed. Please confirm again.",
+    }))
+    .with(AppErrorCode.TOO_MANY_REQUESTS, () => ({
+      title: "Too many attempts",
+      description:
+        "There were too many attempts in a short time, so nothing has been signed. Please wait 15 minutes and try again.",
+    }))
+    .with("SIGNER_SIGN_IN_REQUIRED", "SIGNER_WRONG_ACCOUNT", () => ({
+      title: "Sign in again",
+      description:
+        "You are no longer signed in as the person this document was sent to. Refresh the page and sign in again.",
+    }))
+    .with("RECIPIENT_EMAIL_MISSING", () => ({
+      title: "Email missing",
+      description:
+        "The sender has to add your email address before you can sign. Please contact the sender.",
+    }))
     .with(AppErrorCode.RECIPIENT_OUT_OF_TURN, () => ({
       title: `It's not your turn to sign yet`,
       description:

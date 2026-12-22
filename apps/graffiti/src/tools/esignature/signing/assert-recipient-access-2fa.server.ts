@@ -2,8 +2,8 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
-import { DocumentAuth } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
+import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 
@@ -11,12 +11,15 @@ import { db } from "../../../../db/client";
 import { documentAuditLogs } from "../../../../db/schema/index";
 import { assertRateLimit } from "../../../server/rate-limit/rate-limit-middleware";
 import { verifyAccess2FACodeRateLimit } from "../../../server/rate-limit/rate-limits";
-import { isRecipientAuthorized } from "./is-recipient-authorized.server";
+import { isAccessCodeValid } from "./recipient-access.server";
 
 export type AssertRecipientAccess2FAOptions = {
-  envelope: Pick<Envelope, "id" | "authOptions">;
-  recipient: Pick<Recipient, "id" | "name" | "email" | "authOptions" | "envelopeId">;
-  accessAuthOptions?: TRecipientAccessAuth;
+  envelope: Pick<Envelope, "id" | "authOptions" | "teamId">;
+  recipient: Pick<
+    Recipient,
+    "id" | "name" | "email" | "authOptions" | "envelopeId" | "userId" | "role" | "signingStatus"
+  >;
+  accessAuthOptions?: TDocumentAccessAuth;
   userId?: number;
   requestMetadata?: RequestMetadata;
 };
@@ -38,7 +41,7 @@ export const assertRecipientAccess2FA = async ({
     recipientAuth: recipient.authOptions,
   });
 
-  if (!derivedRecipientAccessAuth.includes(DocumentAuth.TWO_FACTOR_AUTH)) {
+  if (!derivedRecipientAccessAuth.includes(DocumentAccessAuth.TWO_FACTOR_AUTH)) {
     return;
   }
 
@@ -61,12 +64,11 @@ export const assertRecipientAccess2FA = async ({
     }),
   );
 
-  const isValid = await isRecipientAuthorized({
-    type: "ACCESS_2FA",
-    documentAuthOptions: envelope.authOptions,
+  const isValid = await isAccessCodeValid({
     recipient,
-    userId, // Can be undefined for non-account recipients
-    authOptions: accessAuthOptions,
+    envelope,
+    viewerId: userId,
+    accessAuthOptions,
   });
 
   const auditLogData = {
@@ -99,8 +101,8 @@ export const assertRecipientAccess2FA = async ({
   );
 };
 
-const getAccessAuth2FAMethod = (accessAuthOptions: TRecipientAccessAuth) => {
-  if (accessAuthOptions.type !== DocumentAuth.TWO_FACTOR_AUTH) {
+const getAccessAuth2FAMethod = (accessAuthOptions: TDocumentAccessAuth) => {
+  if (accessAuthOptions.type !== DocumentAccessAuth.TWO_FACTOR_AUTH) {
     return undefined;
   }
 

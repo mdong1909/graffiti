@@ -6,6 +6,10 @@ import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { recipients } from "../../../db/schema/index";
 import { lockEnvelope } from "../../tools/esignature/documents/lock-envelope.server";
+import {
+  getLinkAfterEmailChange,
+  linkRecipientsToAccounts,
+} from "../../tools/esignature/signing/link-recipients.server";
 
 export type UpdateRecipientOptions = {
   id: number;
@@ -58,11 +62,14 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
       .set({
         name,
         email: email?.toLowerCase(),
+        userId: email === undefined ? undefined : getLinkAfterEmailChange(lockedRecipient, email),
         role,
         signingOrder,
       })
       .where(eq(recipients.id, id))
       .returning();
+
+    await linkRecipientsToAccounts(tx, eq(recipients.id, id));
 
     return updatedRecipient;
   });

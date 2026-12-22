@@ -26,11 +26,17 @@ import { jobs } from "../../../server/jobs/client";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
 import { unsafeBuildEnvelopeIdCondition } from "../documents/get-envelope-by-id.server";
 import { lockEnvelope } from "../documents/lock-envelope.server";
+import { lockSigner } from "./signer-account.server";
 
 export type RejectDocumentWithTokenOptions = {
   token: string;
   id: EnvelopeIdOptions;
   reason: string;
+
+  /**
+   * The signed-in person, if any.
+   */
+  viewerId?: number;
   requestMetadata?: RequestMetadata;
 };
 
@@ -38,6 +44,7 @@ export async function rejectDocumentWithToken({
   token,
   id,
   reason,
+  viewerId,
   requestMetadata,
 }: RejectDocumentWithTokenOptions) {
   // Find the recipient and document in a single query
@@ -94,9 +101,6 @@ export async function rejectDocumentWithToken({
     const [lockedRecipient, documentMeta] = await Promise.all([
       tx.query.recipients.findFirst({
         where: and(eq(recipients.id, recipient.id), eq(recipients.envelopeId, envelope.id)),
-        columns: {
-          signingStatus: true,
-        },
       }),
       tx.query.documentMetas.findFirst({
         where: eq(documentMetas.id, envelope.documentMetaId),
@@ -124,9 +128,18 @@ export async function rejectDocumentWithToken({
       });
     }
 
+    const signer = await lockSigner(tx, {
+      recipient: lockedRecipient,
+      teamId: envelope.teamId,
+      viewerId,
+    });
+
+    const userId = signer.type === "ACCOUNT" ? signer.userId : null;
+
     const [updatedRecipient] = await tx
       .update(recipients)
       .set({
+        userId,
         signedAt: new Date(),
         signingStatus: SigningStatus.REJECTED,
         rejectionReason: reason,
@@ -139,6 +152,7 @@ export async function rejectDocumentWithToken({
         envelopeId: envelope.id,
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
         user: {
+          id: userId,
           name: recipient.name,
           email: recipient.email,
         },

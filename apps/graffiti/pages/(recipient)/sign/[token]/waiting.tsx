@@ -4,10 +4,21 @@ import { HourglassMediumIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { toHref } from "~/client/url/href";
+import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 
 import type { Props } from "./waiting.server";
 
 export default function WaitingForTurnToSignPage(props: Props) {
+  if (!props.isDocumentAccessValid) {
+    return <DocumentSigningAuthPageView reason={props.reason} />;
+  }
+
+  return <WaitingForTurnToSign {...props} />;
+}
+
+type AllowedProps = Extract<Props, { isDocumentAccessValid: true }>;
+
+const WaitingForTurnToSign = (props: AllowedProps) => {
   const { documentPathForEditing } = props;
 
   return (
@@ -33,4 +44,4 @@ export default function WaitingForTurnToSignPage(props: Props) {
       your turn to sign the document, so please check your email for updates.
     </StatusPage>
   );
-}
+};

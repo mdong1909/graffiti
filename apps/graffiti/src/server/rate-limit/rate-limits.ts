@@ -40,6 +40,25 @@ export const verifyAccess2FACodeRateLimit = createRateLimit({
   window: "15m",
 });
 
+/**
+ * Bounds guessing of the password, passkey or emailed code that proves a person's identity. Counted per account and
+ * cleared by a right answer, so someone signing many documents is never stopped.
+ */
+export const confirmIdentityRateLimit = createRateLimit({
+  action: "auth.confirm-identity",
+  failClosed: true,
+  max: 5,
+  globalMax: 100,
+  window: "15m",
+});
+
+export const passkeyCodeEmailRateLimit = createRateLimit({
+  action: "auth.passkey-code-email",
+  max: 3,
+  globalMax: 20,
+  window: "15m",
+});
+
 export const reportSenderRateLimit = createRateLimit({
   action: "recipient.report-sender",
   max: 1,

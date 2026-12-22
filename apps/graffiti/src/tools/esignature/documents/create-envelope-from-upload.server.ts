@@ -48,7 +48,6 @@ export const createEnvelopeFromUpload = async ({
     type,
     externalId,
     globalAccessAuth,
-    globalActionAuth,
     formValues,
     recipients,
     folderId,
@@ -131,7 +130,6 @@ export const createEnvelopeFromUpload = async ({
     role: recipient.role,
     signingOrder: recipient.signingOrder,
     accessAuth: recipient.accessAuth,
-    actionAuth: recipient.actionAuth,
     fields: recipient.fields?.map((field) => ({
       ...field,
       documentDataId: getDocumentDataId(field.identifier),
@@ -147,7 +145,6 @@ export const createEnvelopeFromUpload = async ({
       externalId,
       formValues,
       globalAccessAuth,
-      globalActionAuth,
       recipients: recipientsToCreate,
       folderId,
       envelopeItems,

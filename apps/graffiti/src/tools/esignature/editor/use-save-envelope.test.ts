@@ -7,7 +7,7 @@ const saved = {
   title: "Contract",
   externalId: null,
   folderId: null,
-  authOptions: '{"globalAccessAuth":["ACCOUNT"],"globalActionAuth":[]}',
+  authOptions: '{"globalAccessAuth":["ACCOUNT"]}',
   status: "DRAFT",
 };
 
@@ -19,7 +19,6 @@ describe("toSavedEnvelope", () => {
       folderId: null,
       authOptions: {
         globalAccessAuth: ["ACCOUNT"],
-        globalActionAuth: [],
       },
       status: "DRAFT",
     });
