@@ -12,6 +12,11 @@ import {
 } from "./e2e/fixtures/dev-server";
 
 function calculateWorkers() {
+  // The formula below gives a 4-vCPU runner one worker. Not `CI`: local headless runs set that too.
+  if (process.env.GITHUB_ACTIONS) {
+    return 2;
+  }
+
   const total = os.cpus().length;
 
   // Reserve 2 cores for the system

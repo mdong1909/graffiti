@@ -1,7 +1,7 @@
-import { FieldType } from "@graffiti/db/enums";
-import { db } from "@graffiti/db/node";
-import { envelopeItems } from "@graffiti/db/schema";
-import { seedTestEmail } from "@graffiti/db/seed/users";
+import { db } from "@db/client";
+import { envelopeItems } from "@db/schema/index";
+import { seedTestEmail } from "@db/seed/users";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { asc, eq } from "drizzle-orm";
 
 import {
