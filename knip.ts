@@ -37,7 +37,7 @@ const config: KnipConfig = {
     },
     "packages/email": {
       ignoreDependencies: ["@graffiti/lib"],
-      entry: ["**/*.test.{ts,tsx}", "tailwind.config.{js,cjs}"],
+      entry: ["**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
     },
     "packages/lib": {

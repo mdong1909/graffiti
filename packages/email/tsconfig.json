@@ -1,5 +1,5 @@
 {
-  "extends": "@graffiti/tsconfig/react-library.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["@types/node"],
     // `fate generate` loads the app's fate server without the app's Vite config, so Vite compiles these templates

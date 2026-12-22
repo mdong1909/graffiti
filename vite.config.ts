@@ -184,13 +184,6 @@ export default defineConfig({
         },
       },
       {
-        // CommonJS config files can only load dependencies with require().
-        files: ["**/*.cjs", "packages/email/tailwind.config.js"],
-        rules: {
-          "typescript/no-require-imports": "off",
-        },
-      },
-      {
         // ctx.fill() here is CanvasRenderingContext2D#fill, which the rule mistakes for Array#fill.
         files: ["packages/ui/primitives/signature-pad/signature-pad-draw.tsx"],
         rules: {

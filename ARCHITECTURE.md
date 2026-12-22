@@ -43,18 +43,16 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 
 ### Packages (`packages/`)
 
-| Folder            | Package                     | What it holds                                                                                                                            |
-| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib`             | `@graffiti/lib`             | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
-| `db`              | `@graffiti/db`              | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds                             |
-| `ui`              | `@graffiti/ui`              | Shared components (gravity's Mantine theme, CSS Modules)                                                                                 |
-| `email`           | `@graffiti/email`           | React Email templates and `sendMail`, which renders them and calls the injected sender                                                   |
-| `signing`         | `@graffiti/signing`         | PDF signature transports: a local P12 certificate. CSC remote signing lives in `packages/lib/server-only/signing`                        |
-| `pdf-canvas`      | `@graffiti/pdf-canvas`      | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs                          |
-| `assets`          | `@graffiti/assets`          | Static images and fonts shared by the app and emails                                                                                     |
-| `testing`         | `@graffiti/testing`         | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures                                          |
-| `tailwind-config` | `@graffiti/tailwind-config` | The Tailwind preset React Email inlines into email templates                                                                             |
-| `tsconfig`        | `@graffiti/tsconfig`        | Shared TypeScript configs                                                                                                                |
+| Folder       | Package                | What it holds                                                                                                                            |
+| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib`        | `@graffiti/lib`        | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
+| `db`         | `@graffiti/db`         | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds                             |
+| `ui`         | `@graffiti/ui`         | Shared components (gravity's Mantine theme, CSS Modules)                                                                                 |
+| `email`      | `@graffiti/email`      | React Email templates and `sendMail`, which renders them and calls the injected sender                                                   |
+| `signing`    | `@graffiti/signing`    | PDF signature transports: a local P12 certificate. CSC remote signing lives in `packages/lib/server-only/signing`                        |
+| `pdf-canvas` | `@graffiti/pdf-canvas` | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs                          |
+| `assets`     | `@graffiti/assets`     | Static images and fonts shared by the app and emails                                                                                     |
+| `testing`    | `@graffiti/testing`    | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures                                          |
 
 ## The app (`apps/graffiti`)
 

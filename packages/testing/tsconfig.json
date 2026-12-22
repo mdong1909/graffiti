@@ -1,5 +1,5 @@
 {
-  "extends": "@graffiti/tsconfig/react-library.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["@types/node"],
     "moduleResolution": "Bundler"

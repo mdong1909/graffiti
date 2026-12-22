@@ -39,7 +39,6 @@
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*",
     "@types/luxon": "^3.7.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

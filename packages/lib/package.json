@@ -54,7 +54,6 @@
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*",
     "@napi-rs/canvas": "^0.1.83",
     "@types/luxon": "^3.7.1",
     "pdfjs-dist": "5.4.296",

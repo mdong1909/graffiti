@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@graffiti/db": "workspace:*",
-    "@graffiti/tailwind-config": "workspace:*",
     "@react-email/render": "2.2.0",
     "react": "catalog:",
     "react-email": "^6.11.11",
@@ -24,7 +23,6 @@
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*",
     "vite-plus": "catalog:"
   }
 }
