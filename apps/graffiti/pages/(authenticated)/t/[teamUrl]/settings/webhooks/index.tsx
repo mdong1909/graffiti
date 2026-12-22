@@ -8,8 +8,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
 import { Box, Text } from '@mantine/core';
-import { DotsThreeIcon, PencilSimpleIcon, ScrollIcon, TrashIcon } from '@phosphor-icons/react';
+import { DotsThreeIcon, PencilSimpleIcon, ScrollIcon, TrashIcon, WebhooksLogoIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
@@ -123,9 +124,9 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         emptyState={
-          <div className={pageClasses.emptyState}>
-            <p>You have no webhooks yet. Your webhooks will be shown here once you create them.</p>
-          </div>
+          <EmptyNote icon={WebhooksLogoIcon}>
+            You have no webhooks yet. Your webhooks will be shown here once you create them.
+          </EmptyNote>
         }
       />
     </div>

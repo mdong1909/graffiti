@@ -1,6 +1,6 @@
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Box, Group, Text } from '@mantine/core';
@@ -203,12 +203,10 @@ const TeamStatsContent = () => {
         </Group>
       </RadioGroup>
 
-      <Alert variant="neutral" className={classes.statsNote}>
-        <AlertDescription>
-          Documents, emails and api values may not be accurate since they record the amount of times the action was
-          attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.
-        </AlertDescription>
-      </Alert>
+      <Notice tone="neutral" className={classes.statsNote}>
+        Documents, emails and api values may not be accurate since they record the amount of times the action was
+        attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.
+      </Notice>
     </div>
   );
 };

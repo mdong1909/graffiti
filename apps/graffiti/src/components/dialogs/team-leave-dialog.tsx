@@ -2,7 +2,6 @@ import type { TeamMemberRole } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { Alert } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -15,6 +14,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Paper } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
@@ -90,7 +90,7 @@ export const TeamLeaveDialog = ({
           <DialogDescription className={classes.spaced}>You are about to leave the following team.</DialogDescription>
         </DialogHeader>
 
-        <Alert variant="neutral" padding="tight">
+        <Paper withBorder radius="lg" p="sm">
           <AvatarWithText
             avatarClass={classes.avatarLarge}
             avatarSrc={formatAvatarUrl(teamAvatarImageId)}
@@ -98,7 +98,7 @@ export const TeamLeaveDialog = ({
             primaryText={teamName}
             secondaryText={TEAM_MEMBER_ROLE_MAP[role]}
           />
-        </Alert>
+        </Paper>
 
         <fieldset disabled={isLeavingTeam}>
           <DialogFooter>

@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -9,7 +8,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { FileTextIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useFateClient, view } from 'react-fate';
 
@@ -93,9 +94,9 @@ export const EnvelopeItemDeleteDialog = ({
             </DialogDescription>
           </DialogHeader>
 
-          <Alert variant="neutral">
-            <AlertDescription className={classes.emphasis}>{envelopeItemTitle}</AlertDescription>
-          </Alert>
+          <Notice tone="neutral" icon={FileTextIcon}>
+            <p className={classes.emphasis}>{envelopeItemTitle}</p>
+          </Notice>
 
           <fieldset disabled={isDeleting}>
             <DialogFooter>

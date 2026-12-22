@@ -6,18 +6,18 @@ import { domainRegex } from '@graffiti/lib/utils/domain-regex';
 import { logger } from '@graffiti/lib/utils/logger';
 import { formatTeamCallbackUrl, formatTeamLoginUrl } from '@graffiti/lib/utils/team-authentication-portal';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Spinner } from '@graffiti/ui/primitives/spinner';
+import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Center, Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { usePageRequest } from 'void-fate/react';
@@ -69,19 +69,22 @@ function TeamSettingsSsoPageContent({ teamUrl }: { teamUrl: string }) {
   const { team: teamRef } = usePageRequest(teamAuthenticationPortalRequest(teamUrl));
   const authenticationPortal = useView(TeamAuthenticationPortalView, teamRef)?.authenticationPortal;
 
-  if (!authenticationPortal) {
-    return (
-      <Center py={128}>
-        <Spinner />
-      </Center>
-    );
-  }
-
   return (
     <div>
       <SettingsHeader hideDivider title="Team SSO Portal" subtitle="Manage a custom SSO login portal for your team." />
 
-      <SSOProviderForm authenticationPortal={authenticationPortal} />
+      {authenticationPortal ? (
+        <SSOProviderForm authenticationPortal={authenticationPortal} />
+      ) : (
+        <Stack gap="lg">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Stack key={index} gap="xs">
+              <SkeletonLine width={120} />
+              <SkeletonBlock height={36} />
+            </Stack>
+          ))}
+        </Stack>
+      )}
     </div>
   );
 }
@@ -381,11 +384,9 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             )}
           />
 
-          <Alert variant="warning">
-            <AlertDescription>
-              Please note that anyone who signs in through your portal will be added to your team as a member.
-            </AlertDescription>
-          </Alert>
+          <Notice tone="warning">
+            Please note that anyone who signs in through your portal will be added to your team as a member.
+          </Notice>
 
           <Group justify="flex-end" gap="xs">
             <Button loading={form.formState.isSubmitting} type="submit">

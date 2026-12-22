@@ -1,6 +1,6 @@
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
 import {
   SplitButton,
   SplitButtonAction,
@@ -25,7 +25,7 @@ import classes from './webhook-external-2fa-card.module.css';
 
 export const WebhookExternal2FACard = () => {
   return (
-    <Suspense fallback={<Skeleton className={classes.skeleton} />}>
+    <Suspense fallback={<SkeletonBlock height="5rem" />}>
       <WebhookExternal2FACardContent />
     </Suspense>
   );

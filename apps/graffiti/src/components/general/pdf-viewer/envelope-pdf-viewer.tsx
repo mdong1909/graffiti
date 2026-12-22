@@ -1,7 +1,9 @@
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Notice } from '@graffiti/ui/primitives/notice';
+import { FileTextIcon } from '@phosphor-icons/react';
 import { useRef } from 'react';
 
 import type { PDFViewerProps } from './pdf-viewer';
@@ -36,16 +38,17 @@ export const EnvelopePdfViewer = ({
     return (
       <div ref={$el} className={cn(classes.viewerFrame, className)} {...props}>
         {renderError ? (
-          <Alert variant="destructive" className={classes.errorAlert}>
-            <AlertTitle>{errorMessage?.title || PDF_VIEWER_ERROR_MESSAGES.default.title}</AlertTitle>
-            <AlertDescription>
-              {errorMessage?.description || PDF_VIEWER_ERROR_MESSAGES.default.description}
-            </AlertDescription>
-          </Alert>
+          <Notice
+            tone="danger"
+            title={errorMessage?.title || PDF_VIEWER_ERROR_MESSAGES.default.title}
+            className={classes.errorAlert}
+          >
+            {errorMessage?.description || PDF_VIEWER_ERROR_MESSAGES.default.description}
+          </Notice>
         ) : (
-          <div className={cn(classes.state, classes.noDocument)}>
-            <p className={classes.noDocumentText}>No document found</p>
-          </div>
+          <EmptyNote icon={FileTextIcon} bordered>
+            No document found
+          </EmptyNote>
         )}
       </div>
     );

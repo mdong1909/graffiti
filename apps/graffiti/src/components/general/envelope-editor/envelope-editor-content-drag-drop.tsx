@@ -20,7 +20,7 @@ import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { HighlighterIcon, ImageIcon, ScanIcon, SquareIcon, TextAlignLeftIcon } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -219,20 +219,18 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
   if (!canContentBeChanged(envelope)) {
     return (
-      <Alert variant="warning">
-        <AlertDescription>
-          {match(envelope.status)
-            .with(DocumentStatus.COMPLETED, () => (
-              <>This document has been completed, so its content can no longer be changed.</>
-            ))
-            .with(DocumentStatus.REJECTED, () => (
-              <>This document has been rejected, so its content can no longer be changed.</>
-            ))
-            .otherwise(() => (
-              <>Content cannot be changed because the document has already been sent.</>
-            ))}
-        </AlertDescription>
-      </Alert>
+      <Notice tone="warning">
+        {match(envelope.status)
+          .with(DocumentStatus.COMPLETED, () => (
+            <>This document has been completed, so its content can no longer be changed.</>
+          ))
+          .with(DocumentStatus.REJECTED, () => (
+            <>This document has been rejected, so its content can no longer be changed.</>
+          ))
+          .otherwise(() => (
+            <>Content cannot be changed because the document has already been sent.</>
+          ))}
+      </Notice>
     );
   }
 
@@ -240,17 +238,15 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
   // envelope which went over its plan limit can be brought back down.
   if (contentLimits.isContentLimitReached || contentLimits.isImageLimitReached) {
     return (
-      <Alert variant="warning" data-testid="content-limit-reached-alert">
-        <AlertDescription>
-          {contentLimits.isContentLimitReached
-            ? contentLimits.contentLimit === 1
-              ? `This envelope cannot have more than ${contentLimits.contentLimit} content. Remove some, or contact support if you need more.`
-              : `This envelope cannot have more than ${contentLimits.contentLimit} contents. Remove some, or contact support if you need more.`
-            : contentLimits.imageLimit === 1
-              ? `This envelope cannot have more than ${contentLimits.imageLimit} image content. Remove some, or contact support if you need more.`
-              : `This envelope cannot have more than ${contentLimits.imageLimit} image contents. Remove some, or contact support if you need more.`}
-        </AlertDescription>
-      </Alert>
+      <Notice tone="warning" data-testid="content-limit-reached-alert">
+        {contentLimits.isContentLimitReached
+          ? contentLimits.contentLimit === 1
+            ? `This envelope cannot have more than ${contentLimits.contentLimit} content. Remove some, or contact support if you need more.`
+            : `This envelope cannot have more than ${contentLimits.contentLimit} contents. Remove some, or contact support if you need more.`
+          : contentLimits.imageLimit === 1
+            ? `This envelope cannot have more than ${contentLimits.imageLimit} image content. Remove some, or contact support if you need more.`
+            : `This envelope cannot have more than ${contentLimits.imageLimit} image contents. Remove some, or contact support if you need more.`}
+      </Notice>
     );
   }
 

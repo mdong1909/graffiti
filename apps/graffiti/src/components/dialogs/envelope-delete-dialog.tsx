@@ -1,5 +1,4 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -129,10 +129,10 @@ export const EnvelopeDeleteDialog = ({
         </DialogHeader>
 
         {canManageDocument ? (
-          <Alert variant="warning" className={classes.pullUp}>
+          <Notice tone="warning" className={classes.pullUp}>
             {match(status)
               .with(DocumentStatus.DRAFT, () => (
-                <AlertDescription>
+                <p>
                   {type === EnvelopeType.DOCUMENT ? (
                     <>
                       Please note that this action is <strong>irreversible</strong>. Once confirmed, this document will
@@ -144,10 +144,10 @@ export const EnvelopeDeleteDialog = ({
                       be permanently deleted.
                     </>
                   )}
-                </AlertDescription>
+                </p>
               ))
               .with(DocumentStatus.PENDING, () => (
-                <AlertDescription>
+                <>
                   <p>
                     Please note that this action is <strong>irreversible</strong>.
                   </p>
@@ -160,24 +160,24 @@ export const EnvelopeDeleteDialog = ({
                     <li>All inserted signatures will be voided</li>
                     <li>All recipients will be notified</li>
                   </ul>
-                </AlertDescription>
+                </>
               ))
               .with(P.union(DocumentStatus.COMPLETED, DocumentStatus.REJECTED, DocumentStatus.CANCELLED), () => (
-                <AlertDescription>
+                <>
                   <p>By deleting this document, the following will occur:</p>
 
                   <ul className={classes.list}>
                     <li>The document will be hidden from your account</li>
                     <li>Recipients will still retain their copy of the document</li>
                   </ul>
-                </AlertDescription>
+                </>
               ))
               .exhaustive()}
-          </Alert>
+          </Notice>
         ) : (
-          <Alert variant="warning" className={classes.pullUp}>
-            <AlertDescription>Please contact support if you would like to revert this action.</AlertDescription>
-          </Alert>
+          <Notice tone="warning" className={classes.pullUp}>
+            Please contact support if you would like to revert this action.
+          </Notice>
         )}
 
         {status !== DocumentStatus.DRAFT && canManageDocument && (

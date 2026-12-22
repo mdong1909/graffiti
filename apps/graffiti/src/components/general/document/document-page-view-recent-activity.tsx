@@ -1,7 +1,10 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { CheckIcon, ChecksIcon, CircleNotchIcon, EnvelopeOpenIcon, WarningIcon } from '@phosphor-icons/react';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
+import { Box } from '@mantine/core';
+import { CheckIcon, ChecksIcon, ClockCounterClockwiseIcon, EnvelopeOpenIcon, WarningIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState } from 'react';
 import { useFateClient, useListView, useView, useViews } from 'react-fate';
@@ -110,9 +113,9 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
       </div>
 
       {isLoading && (
-        <div className={classes.state}>
-          <CircleNotchIcon size={24} className={classes.spinner} />
-        </div>
+        <Box p="md" aria-busy>
+          <SkeletonRows count={3} avatar={24} lines={['80%']} />
+        </Box>
       )}
 
       {isLoadingError && (
@@ -144,9 +147,11 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
             )}
 
             {hasNoActivity && (
-              <div className={classes.empty}>
-                <p className={classes.emptyText}>No recent activity</p>
-              </div>
+              <li>
+                <EmptyNote icon={ClockCounterClockwiseIcon} flush>
+                  No recent activity
+                </EmptyNote>
+              </li>
             )}
 
             {pages.map((page, pageIndex) => (

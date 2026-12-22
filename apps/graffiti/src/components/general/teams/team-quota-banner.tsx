@@ -1,5 +1,4 @@
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -82,18 +82,16 @@ export const TeamQuotaBanner = () => {
             </DialogDescription>
           </DialogHeader>
 
-          <Alert variant="neutral">
-            <AlertDescription>
-              <ul className={classes.list}>
-                {quotaFlags.isDocumentQuotaExceeded && <li>Document creation has been temporarily paused</li>}
-                {quotaFlags.isEmailQuotaExceeded && <li>Email sending has been temporarily paused</li>}
-                {quotaFlags.isApiQuotaExceeded && <li>API requests have been temporarily paused</li>}
-                {quotaFlags.isDocumentQuotaNearing && <li>Document usage is approaching fair use limits</li>}
-                {quotaFlags.isEmailQuotaNearing && <li>Email usage is approaching fair use limits</li>}
-                {quotaFlags.isApiQuotaNearing && <li>API usage is approaching fair use limits</li>}
-              </ul>
-            </AlertDescription>
-          </Alert>
+          <Notice tone="neutral">
+            <ul className={classes.list}>
+              {quotaFlags.isDocumentQuotaExceeded && <li>Document creation has been temporarily paused</li>}
+              {quotaFlags.isEmailQuotaExceeded && <li>Email sending has been temporarily paused</li>}
+              {quotaFlags.isApiQuotaExceeded && <li>API requests have been temporarily paused</li>}
+              {quotaFlags.isDocumentQuotaNearing && <li>Document usage is approaching fair use limits</li>}
+              {quotaFlags.isEmailQuotaNearing && <li>Email usage is approaching fair use limits</li>}
+              {quotaFlags.isApiQuotaNearing && <li>API usage is approaching fair use limits</li>}
+            </ul>
+          </Notice>
 
           <DialogFooter>
             <DialogClose asChild>

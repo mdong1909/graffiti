@@ -2,7 +2,6 @@ import { validateCheckboxLength } from '@graffiti/lib/advanced-fields-validation
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from '@graffiti/lib/types/field-meta';
 import type { TCheckboxFieldMeta as CheckboxFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
   checkboxValidationLength,
@@ -11,6 +10,7 @@ import {
 } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Box, Group } from '@mantine/core';
 import { useEffect, useMemo } from 'react';
@@ -314,11 +314,9 @@ export const EditorFieldCheckboxForm = ({
             </EditorFormValueList>
 
             {!isValidationRuleMetForPreselectedValues && (
-              <Alert variant="warning">
-                <AlertDescription>
-                  The preselected values will be ignored unless they meet the validation criteria.
-                </AlertDescription>
-              </Alert>
+              <Notice tone="warning">
+                The preselected values will be ignored unless they meet the validation criteria.
+              </Notice>
             )}
           </EditorFormValuesSection>
         </fieldset>

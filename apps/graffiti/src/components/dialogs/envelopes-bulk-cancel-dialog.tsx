@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -10,6 +9,7 @@ import {
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
 import { Label } from '@graffiti/ui/primitives/label';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useFateClient } from 'react-fate';
@@ -109,19 +109,17 @@ export const EnvelopesBulkCancelDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning">
-          <AlertDescription>
-            <p>Only pending documents you have permission to manage will be cancelled.</p>
+        <Notice tone="warning">
+          <p>Only pending documents you have permission to manage will be cancelled.</p>
 
-            <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
+          <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
-            <ul className={classes.list}>
-              <li>The document signing process will be stopped</li>
-              <li>Recipients will be notified that the document was cancelled</li>
-              <li>The documents will remain in your dashboard marked as Cancelled</li>
-            </ul>
-          </AlertDescription>
-        </Alert>
+          <ul className={classes.list}>
+            <li>The document signing process will be stopped</li>
+            <li>Recipients will be notified that the document was cancelled</li>
+            <li>The documents will remain in your dashboard marked as Cancelled</li>
+          </ul>
+        </Notice>
 
         <div className={classes.stackSm}>
           <Label htmlFor="bulk-cancel-reason">Reason (optional)</Label>

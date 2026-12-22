@@ -1,6 +1,5 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
@@ -14,6 +13,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
@@ -114,12 +114,10 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="destructive">
-          <AlertDescription>
-            The deletion will run in the background, and can take up to a few minutes to complete. Do not re-run this
-            deletion.
-          </AlertDescription>
-        </Alert>
+        <Notice tone="danger">
+          The deletion will run in the background, and can take up to a few minutes to complete. Do not re-run this
+          deletion.
+        </Notice>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>

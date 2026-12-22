@@ -2,7 +2,6 @@ import { TeamMemberInviteStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -13,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Group } from '@mantine/core';
 import { BellIcon } from '@phosphor-icons/react';
@@ -40,16 +40,11 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
       <AnimatePresence>
         {data.length > 0 && (
           <AnimateGenericFadeInOut>
-            <Alert variant="secondary" className={className}>
-              <div className={classes.row}>
-                <BellIcon size={20} className={classes.bell} />
-
-                <AlertDescription className={classes.description}>
-                  <span>
-                    You have <strong>{data.length}</strong> pending {data.length === 1 ? 'invitation' : 'invitations'}
-                  </span>
-                </AlertDescription>
-
+            <Notice
+              tone="info"
+              icon={BellIcon}
+              className={className}
+              action={
                 <Dialog>
                   <DialogTrigger asChild>
                     <button type="button" className={classes.viewButton}>
@@ -72,7 +67,7 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
                     <ul className={classes.list}>
                       {data.map((invitation) => (
                         <li key={invitation.id}>
-                          <Alert variant="neutral" className={classes.invitation}>
+                          <div className={classes.invitation}>
                             <AvatarWithText
                               avatarSrc={formatAvatarUrl(invitation.team.avatarImageId)}
                               className={classes.avatar}
@@ -86,14 +81,18 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
                                 </Group>
                               }
                             />
-                          </Alert>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   </DialogContent>
                 </Dialog>
-              </div>
-            </Alert>
+              }
+            >
+              <span>
+                You have <strong>{data.length}</strong> pending {data.length === 1 ? 'invitation' : 'invitations'}
+              </span>
+            </Notice>
           </AnimateGenericFadeInOut>
         )}
       </AnimatePresence>

@@ -1,5 +1,4 @@
 import { ZNameSchema } from '@graffiti/lib/types/name';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -13,6 +12,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyIcon } from '@phosphor-icons/react';
@@ -151,41 +151,41 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                 )}
               />
 
-              <Alert variant="neutral">
-                <AlertDescription>
+              <Notice tone="neutral">
+                <p>
                   When you click continue, you will be prompted to add the first available authenticator on your system.
-                </AlertDescription>
+                </p>
 
-                <AlertDescription className={shared.spacedSm}>
+                <p>
                   If you do not want to use the authenticator prompted, you can close it, which will then display the
                   next available authenticator.
-                </AlertDescription>
-              </Alert>
+                </p>
+              </Notice>
 
               {formError && (
-                <Alert variant="destructive">
+                <Notice
+                  tone="danger"
+                  title={
+                    formError === 'InvalidStateError'
+                      ? 'Passkey creation cancelled due to one of the following reasons:'
+                      : undefined
+                  }
+                >
                   {match(formError)
                     .with('ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED', () => (
-                      <AlertDescription>This passkey has already been registered.</AlertDescription>
+                      <>This passkey has already been registered.</>
                     ))
                     .with('InvalidStateError', () => (
-                      <>
-                        <AlertTitle className={classes.alertTitle}>
-                          Passkey creation cancelled due to one of the following reasons:
-                        </AlertTitle>
-                        <AlertDescription>
-                          <ul className={classes.reasons}>
-                            <li>Cancelled by user</li>
-                            <li>Passkey already exists for the provided authenticator</li>
-                            <li>Exceeded timeout</li>
-                          </ul>
-                        </AlertDescription>
-                      </>
+                      <ul className={classes.reasons}>
+                        <li>Cancelled by user</li>
+                        <li>Passkey already exists for the provided authenticator</li>
+                        <li>Exceeded timeout</li>
+                      </ul>
                     ))
                     .otherwise(() => (
-                      <AlertDescription>Something went wrong. Please try again or contact support.</AlertDescription>
+                      <>Something went wrong. Please try again or contact support.</>
                     ))}
-                </Alert>
+                </Notice>
               )}
 
               <DialogFooter>

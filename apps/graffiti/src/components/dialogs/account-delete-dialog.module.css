@@ -1,8 +1,4 @@
 @layer app {
-  .summary {
-    margin-right: 0.5rem;
-  }
-
   /* Doubled to outrank the dialog primitive's header gap, which sits in this same layer. */
   .header.header {
     gap: 1rem;

@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Stack } from '@mantine/core';
 
 import { PasswordSetupRequest } from '~/components/forms/password-setup-request';
@@ -20,13 +20,10 @@ export type DocumentSigningAuthSetPasswordProps = {
 export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigningAuthSetPasswordProps) => {
   return (
     <Stack gap="md">
-      <Alert variant="neutral">
-        <AlertTitle>No password set</AlertTitle>
-        <AlertDescription>
-          Signing this field requires a password, but your account does not have one. We can email you a link to set
-          one. Once done, sign in again and return to this document to continue.
-        </AlertDescription>
-      </Alert>
+      <Notice tone="neutral" title="No password set">
+        Signing this field requires a password, but your account does not have one. We can email you a link to set one.
+        Once done, sign in again and return to this document to continue.
+      </Notice>
 
       <PasswordSetupRequest />
 

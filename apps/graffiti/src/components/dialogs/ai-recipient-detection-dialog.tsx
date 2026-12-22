@@ -1,9 +1,10 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
 import type { TDetectedRecipientSchema } from '@graffiti/lib/server-only/ai/envelope/detect-recipients/schema';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Box, Text, VisuallyHidden } from '@mantine/core';
 import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
@@ -143,12 +144,9 @@ export const AiRecipientDetectionDialog = ({
                 will be suggested for you to review.
               </Text>
 
-              <Alert className={dialogs.spaced} variant="neutral">
-                <ShieldCheckIcon size={20} className={classes.shield} />
-                <AlertDescription>
-                  Your document is processed securely using AI services that don't retain your data.
-                </AlertDescription>
-              </Alert>
+              <Notice tone="neutral" icon={ShieldCheckIcon} className={dialogs.spaced}>
+                Your document is processed securely using AI services that don't retain your data.
+              </Notice>
             </div>
 
             <DialogFooter>
@@ -203,15 +201,9 @@ export const AiRecipientDetectionDialog = ({
 
             <div className={classes.results}>
               {detectedRecipients.length === 0 ? (
-                <div className={classes.processing}>
-                  <UserIcon size={24} weight="duotone" className={classes.emptyIcon} />
-                  <Text c="dimmed" size="sm" ta="center" mt="md">
-                    No recipients were detected in your document.
-                  </Text>
-                  <Text c="dimmed" size="xs" opacity={0.7} ta="center" mt={4}>
-                    You can add recipients manually in the editor.
-                  </Text>
-                </div>
+                <EmptyNote icon={UserIcon} bordered>
+                  No recipients were detected in your document. You can add recipients manually in the editor.
+                </EmptyNote>
               ) : (
                 <>
                   <Text c="dimmed" size="sm">

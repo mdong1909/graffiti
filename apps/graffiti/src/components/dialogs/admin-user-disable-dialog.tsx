@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
@@ -19,6 +19,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserDisableDialogProps = {
@@ -69,16 +70,9 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
 
   return (
     <div className={className}>
-      <Alert className={classes.alertRow} variant="neutral">
-        <div>
-          <AlertTitle>Disable Account</AlertTitle>
-          <AlertDescription className={classes.alertSummary}>
-            Disabling the user results in the user not being able to use the account. It also disables all the related
-            contents such as subscription, webhooks, teams, and API keys.
-          </AlertDescription>
-        </div>
-
-        <div className={classes.noShrink}>
+      <SettingsActionAlert
+        title="Disable Account"
+        action={
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">Disable Account</Button>
@@ -88,12 +82,10 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Disable Account</DialogTitle>
 
-                <Alert variant="destructive">
-                  <AlertDescription className={classes.dangerSelection}>
-                    This action is reversible, but please be careful as the account may be affected permanently (e.g.
-                    their settings and contents not being restored properly).
-                  </AlertDescription>
-                </Alert>
+                <Notice tone="danger" className={classes.dangerSelection}>
+                  This action is reversible, but please be careful as the account may be affected permanently (e.g.
+                  their settings and contents not being restored properly).
+                </Notice>
               </DialogHeader>
 
               <div>
@@ -122,8 +114,11 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
-      </Alert>
+        }
+      >
+        Disabling the user results in the user not being able to use the account. It also disables all the related
+        contents such as subscription, webhooks, teams, and API keys.
+      </SettingsActionAlert>
     </div>
   );
 };

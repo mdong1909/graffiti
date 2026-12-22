@@ -333,16 +333,6 @@
     filter: invert(1);
   }
 
-  .emptyState {
-    height: 15rem;
-    color: var(--mantine-color-dimmed);
-    opacity: 0.6;
-  }
-
-  .emptyStateText {
-    text-align: center;
-  }
-
   .loadingOverlay {
     position: absolute;
     inset: 0;
@@ -355,10 +345,6 @@
   .spinner {
     color: var(--mantine-color-dimmed);
     animation: tables-spin 1s linear infinite;
-  }
-
-  .spinnerBox {
-    padding-block: 4rem;
   }
 
   @keyframes tables-spin {

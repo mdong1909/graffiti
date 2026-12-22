@@ -1,23 +1,5 @@
 @layer app {
-  .row {
-    display: flex;
-    align-items: center;
-    height: 100%;
-    padding: 0.5rem;
-  }
-
-  .bell {
-    flex-shrink: 0;
-    margin-right: 1rem;
-    color: var(--mantine-color-blue-8);
-  }
-
-  .description {
-    margin-right: 0.5rem;
-  }
-
   .viewButton {
-    margin-left: auto;
     padding: 0;
     border: 0;
     background: none;

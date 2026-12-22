@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useState } from 'react';
 import classes from './dialogs.module.css';
 
@@ -64,25 +64,23 @@ export const BrandingPreferencesResetDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning">
-          <AlertDescription>
-            <p>Once confirmed, the following will be reset:</p>
+        <Notice tone="warning">
+          <p>Once confirmed, the following will be reset:</p>
 
-            <ul className={classes.list}>
-              <li>Custom branding enabled setting</li>
-              <li>Branding logo</li>
-              <li>Brand website and brand details</li>
-              <li>Brand colours, including background, foreground, primary, and border colours</li>
+          <ul className={classes.list}>
+            <li>Custom branding enabled setting</li>
+            <li>Branding logo</li>
+            <li>Brand website and brand details</li>
+            <li>Brand colours, including background, foreground, primary, and border colours</li>
 
-              {hasAdvancedBranding && (
-                <>
-                  <li>Border radius</li>
-                  <li>Custom CSS</li>
-                </>
-              )}
-            </ul>
-          </AlertDescription>
-        </Alert>
+            {hasAdvancedBranding && (
+              <>
+                <li>Border radius</li>
+                <li>Custom CSS</li>
+              </>
+            )}
+          </ul>
+        </Notice>
 
         <DialogFooter>
           <DialogClose asChild>

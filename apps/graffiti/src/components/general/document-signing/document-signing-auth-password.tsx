@@ -3,14 +3,14 @@ import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
+import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack } from '@mantine/core';
-import { CircleNotchIcon } from '@phosphor-icons/react';
+import { Group, Stack } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -20,8 +20,6 @@ import { ViewerAuthMethodsView, viewerAuthMethodsRequest } from '~/client/viewer
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningAuthSetPassword } from './document-signing-auth-set-password';
-
-import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthPasswordProps = {
   open: boolean;
@@ -119,11 +117,7 @@ export const DocumentSigningAuthPassword = ({
   }, [open]);
 
   if (user && isAuthMethodsPending) {
-    return (
-      <div className={classes.loaderPadded}>
-        <CircleNotchIcon size={24} className={classes.spinner} />
-      </div>
-    );
+    return <PasswordFormSkeleton />;
   }
 
   if (isPasswordSetupRequired) {
@@ -137,12 +131,9 @@ export const DocumentSigningAuthPassword = ({
         <fieldset disabled={isCurrentlyAuthenticating}>
           <Stack gap="md">
             {formErrorCode && (
-              <Alert variant="destructive">
-                <AlertTitle>Unauthorized</AlertTitle>
-                <AlertDescription>
-                  We were unable to verify your details. Please try again or contact support
-                </AlertDescription>
-              </Alert>
+              <Notice tone="danger" title="Unauthorized">
+                We were unable to verify your details. Please try again or contact support
+              </Notice>
             )}
 
             <FormField
@@ -181,3 +172,17 @@ export const DocumentSigningAuthPassword = ({
     </Form>
   );
 };
+
+const PasswordFormSkeleton = () => (
+  <Stack gap="md" aria-busy>
+    <Stack gap="xs">
+      <SkeletonLine width={80} />
+      <SkeletonBlock height={36} />
+    </Stack>
+
+    <Group justify="flex-end" gap="sm">
+      <SkeletonLine width={80} height={36} />
+      <SkeletonLine width={80} height={36} />
+    </Group>
+  </Stack>
+);

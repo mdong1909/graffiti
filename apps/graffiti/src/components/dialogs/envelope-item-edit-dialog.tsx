@@ -4,7 +4,6 @@ import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-sche
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { logger } from '@graffiti/lib/utils/logger';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -19,10 +18,11 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Text } from '@mantine/core';
-import { FileIcon, UploadSimpleIcon, WarningIcon, XIcon } from '@phosphor-icons/react';
+import { FileIcon, UploadSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
@@ -262,14 +262,11 @@ export const EnvelopeItemEditDialog = ({
                     </div>
 
                     {fieldsOnExcessPages.length > 0 && (
-                      <Alert variant="warning" padding="tight">
-                        <WarningIcon size={16} />
-                        <AlertDescription data-testid="envelope-item-edit-field-warning">
-                          {fieldsOnExcessPages.length === 1
-                            ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
-                            : `${fieldsOnExcessPages.length} fields will be deleted because the new PDF has fewer pages than the current one.`}
-                        </AlertDescription>
-                      </Alert>
+                      <Notice tone="warning" data-testid="envelope-item-edit-field-warning">
+                        {fieldsOnExcessPages.length === 1
+                          ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
+                          : `${fieldsOnExcessPages.length} fields will be deleted because the new PDF has fewer pages than the current one.`}
+                      </Notice>
                     )}
                   </div>
                 ) : (

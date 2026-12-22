@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Text } from '@mantine/core';
@@ -77,13 +77,13 @@ export default function SettingsSecurityLinkedAccounts() {
             component: (
               <>
                 <TableCell>
-                  <Skeleton className={classes.skeletonWide} />
+                  <SkeletonLine width={160} />
                 </TableCell>
                 <TableCell>
-                  <Skeleton className={classes.skeletonNarrow} />
+                  <SkeletonLine width={96} />
                 </TableCell>
                 <TableCell>
-                  <Skeleton className={classes.skeletonButton} />
+                  <SkeletonLine width={64} height={30} />
                 </TableCell>
               </>
             ),

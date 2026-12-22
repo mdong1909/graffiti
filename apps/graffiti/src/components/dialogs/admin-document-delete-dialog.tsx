@@ -1,4 +1,3 @@
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import { useFateClient } from 'react-fate';
 
 import { AdminResultView } from '~/client/admin/documents-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminDocumentDeleteDialogProps = {
@@ -74,15 +75,9 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
   return (
     <div>
       <div>
-        <Alert className={classes.alertRow} variant="neutral">
-          <div>
-            <AlertTitle>Delete Document</AlertTitle>
-            <AlertDescription className={classes.alertSummary}>
-              Delete the document. This action is irreversible so proceed with caution.
-            </AlertDescription>
-          </div>
-
-          <div className={classes.noShrink}>
+        <SettingsActionAlert
+          title="Delete Document"
+          action={
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="destructive">Delete Document</Button>
@@ -92,11 +87,9 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
                 <DialogHeader className={classes.headerLoose}>
                   <DialogTitle>Delete Document</DialogTitle>
 
-                  <Alert variant="destructive">
-                    <AlertDescription className={classes.dangerSelection}>
-                      This action is not reversible. Please be certain.
-                    </AlertDescription>
-                  </Alert>
+                  <Notice tone="danger" className={classes.dangerSelection}>
+                    This action is not reversible. Please be certain.
+                  </Notice>
                 </DialogHeader>
 
                 <div>
@@ -122,8 +115,10 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </div>
-        </Alert>
+          }
+        >
+          Delete the document. This action is irreversible so proceed with caution.
+        </SettingsActionAlert>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import { Anchor, Box, Text } from '@mantine/core';
+import { Anchor, Box } from '@mantine/core';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import type {
   ColumnDef,
   PaginationState,
@@ -12,7 +13,8 @@ import type React from 'react';
 import { useMemo } from 'react';
 
 import { cn } from '../lib/utils';
-import { Skeleton } from './skeleton';
+import { EmptyNote } from './empty-note';
+import { SkeletonLine } from './skeletons';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 import classes from './data-table.module.css';
 
@@ -170,21 +172,31 @@ export function DataTable<TData, TValue>({
               </TableRow>
             ) : skeleton?.enable ? (
               Array.from({ length: skeleton.rows }).map((_, i) => (
-                <TableRow key={`skeleton-row-${i}`}>{skeleton.component ?? <Skeleton />}</TableRow>
+                <TableRow key={`skeleton-row-${i}`}>
+                  {skeleton.component ?? (
+                    <TableCell colSpan={columns.length}>
+                      <SkeletonLine />
+                    </TableCell>
+                  )}
+                </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className={classes.message}>
+                <TableCell colSpan={columns.length} truncate={false} className={classes.empty}>
                   {emptyState ?? (
-                    <>
-                      <Text size="sm">No results found</Text>
-
-                      {hasFilters && onClearFilters !== undefined && (
-                        <Anchor component="button" type="button" size="sm" mt={4} onClick={() => onClearFilters()}>
-                          Clear filters
-                        </Anchor>
-                      )}
-                    </>
+                    <EmptyNote
+                      icon={MagnifyingGlassIcon}
+                      action={
+                        hasFilters &&
+                        onClearFilters !== undefined && (
+                          <Anchor component="button" type="button" size="sm" onClick={() => onClearFilters()}>
+                            Clear filters
+                          </Anchor>
+                        )
+                      }
+                    >
+                      No results found
+                    </EmptyNote>
                   )}
                 </TableCell>
               </TableRow>

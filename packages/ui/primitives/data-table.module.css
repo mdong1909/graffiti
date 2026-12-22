@@ -10,4 +10,9 @@
     height: 8rem;
     text-align: center;
   }
+
+  /* The empty note pads itself like a row. */
+  .empty {
+    padding: 0;
+  }
 }

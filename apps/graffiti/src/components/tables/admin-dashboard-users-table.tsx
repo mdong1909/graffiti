@@ -6,7 +6,7 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { SkeletonLines } from '@graffiti/ui/primitives/skeletons';
 import { Box } from '@mantine/core';
 import { CircleNotchIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
@@ -98,7 +98,7 @@ export const AdminDashboardUsersTable = () => {
       </div>
 
       <Box pos="relative">
-        <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
+        <Suspense fallback={<SkeletonLines lines={5} gap={38} />}>
           <AdminUsersResults filters={shownFilters} onPaginationChange={onPaginationChange} />
         </Suspense>
 

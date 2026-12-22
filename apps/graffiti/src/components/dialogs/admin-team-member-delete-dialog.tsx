@@ -1,6 +1,5 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -12,8 +11,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
+import { Paper, Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -90,11 +90,9 @@ export const AdminTeamMemberDeleteDialog = ({
         <DialogHeader className={classes.headerLoose}>
           <DialogTitle>Remove Team Member</DialogTitle>
 
-          <Alert variant="destructive">
-            <AlertDescription className={classes.dangerSelection}>
-              This action is not reversible. Please be certain.
-            </AlertDescription>
-          </Alert>
+          <Notice tone="danger" className={classes.dangerSelection}>
+            This action is not reversible. Please be certain.
+          </Notice>
         </DialogHeader>
 
         <div>
@@ -106,7 +104,7 @@ export const AdminTeamMemberDeleteDialog = ({
             :
           </DialogDescription>
 
-          <Alert className={classes.spaced} variant="neutral" padding="tight">
+          <Paper withBorder radius="lg" p="sm" className={classes.spaced}>
             <AvatarWithText
               avatarClass={classes.avatarLarge}
               avatarFallback={memberName.slice(0, 1).toUpperCase()}
@@ -117,7 +115,7 @@ export const AdminTeamMemberDeleteDialog = ({
               }
               secondaryText={memberEmail}
             />
-          </Alert>
+          </Paper>
         </div>
 
         <fieldset disabled={isPending}>

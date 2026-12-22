@@ -10,7 +10,6 @@ import { getRecipientsWithMissingFields } from '@graffiti/lib/utils/recipients';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -24,13 +23,14 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { Notice } from '@graffiti/ui/primitives/notice';
+import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Group, Stack, Text } from '@mantine/core';
-import { InfoIcon, WarningIcon } from '@phosphor-icons/react';
+import { Stack, Text } from '@mantine/core';
+import { InfoIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
@@ -290,19 +290,10 @@ export const EnvelopeDistributeDialog = ({
             <form onSubmit={handleSubmit(onFormSubmit)}>
               <fieldset className={classes.form} disabled={isSubmitting}>
                 {hasOverlappingEnvelopeFields && (
-                  <Alert variant="warning">
-                    <Group align="flex-start" gap="sm" wrap="nowrap">
-                      <WarningIcon size={20} className={styles.warningIcon} />
-
-                      <Stack gap={4}>
-                        <AlertTitle>Overlapping fields detected</AlertTitle>
-                        <AlertDescription>
-                          Some fields are placed on top of each other. This may complicate the signing process or cause
-                          fields to not work as expected.
-                        </AlertDescription>
-                      </Stack>
-                    </Group>
-                  </Alert>
+                  <Notice tone="warning" title="Overlapping fields detected">
+                    Some fields are placed on top of each other. This may complicate the signing process or cause fields
+                    to not work as expected.
+                  </Notice>
                 )}
 
                 <Tabs
@@ -330,7 +321,7 @@ export const EnvelopeDistributeDialog = ({
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
                       >
-                        <SpinnerBox spinnerProps={{ size: 'sm' }} className={styles.loading} />
+                        <EmailFormSkeleton />
                       </motion.div>
                     ) : distributionMethod === DocumentDistributionMethod.EMAIL ? (
                       <motion.div
@@ -443,14 +434,12 @@ export const EnvelopeDistributeDialog = ({
           </Form>
         ) : (
           <>
-            <Alert variant="warning">
+            <Notice tone="warning">
               {match(invalidEnvelopeCode)
-                .with('MISSING_RECIPIENTS', () => (
-                  <AlertDescription>You need at least one recipient to send a document</AlertDescription>
-                ))
+                .with('MISSING_RECIPIENTS', () => <>You need at least one recipient to send a document</>)
                 .with('MISSING_SIGNATURES', () => (
-                  <AlertDescription>
-                    The following signers are missing signature fields:
+                  <>
+                    <p>The following signers are missing signature fields:</p>
                     <ul className={styles.list}>
                       {recipientsMissingSignatureFields.map((recipient) => (
                         <li key={recipient.id}>
@@ -458,11 +447,11 @@ export const EnvelopeDistributeDialog = ({
                         </li>
                       ))}
                     </ul>
-                  </AlertDescription>
+                  </>
                 ))
                 .with('MISSING_REQUIRED_EMAIL', () => (
-                  <AlertDescription>
-                    The following recipients require an email address:
+                  <>
+                    <p>The following recipients require an email address:</p>
                     <ul className={styles.list}>
                       {recipientsMissingRequiredEmail.map((recipient) => (
                         <li key={recipient.id}>
@@ -470,31 +459,31 @@ export const EnvelopeDistributeDialog = ({
                         </li>
                       ))}
                     </ul>
-                  </AlertDescription>
+                  </>
                 ))
                 .with('MISSING_CONTENT_IMAGES', () => (
-                  <AlertDescription>
+                  <>
                     {contentsMissingImages.length === 1
                       ? 'An image content has no image. Upload an image for it, or remove it.'
                       : `${contentsMissingImages.length} image contents have no image. Upload an image for each, or remove them.`}
-                  </AlertDescription>
+                  </>
                 ))
                 .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => (
-                  <AlertDescription>
+                  <>
                     {contentLimits.contentLimit === 1
                       ? `This envelope cannot have more than ${contentLimits.contentLimit} content item. Remove some, or contact support if you need more.`
                       : `This envelope cannot have more than ${contentLimits.contentLimit} content items. Remove some, or contact support if you need more.`}
-                  </AlertDescription>
+                  </>
                 ))
                 .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => (
-                  <AlertDescription>
+                  <>
                     {contentLimits.imageLimit === 1
                       ? `This envelope cannot have more than ${contentLimits.imageLimit} image content item. Remove some, or contact support if you need more.`
                       : `This envelope cannot have more than ${contentLimits.imageLimit} image content items. Remove some, or contact support if you need more.`}
-                  </AlertDescription>
+                  </>
                 ))
                 .exhaustive()}
-            </Alert>
+            </Notice>
 
             <DialogFooter>
               <DialogClose asChild>
@@ -509,3 +498,14 @@ export const EnvelopeDistributeDialog = ({
     </Dialog>
   );
 };
+
+const EmailFormSkeleton = () => (
+  <Stack gap="md" mt="sm" aria-busy>
+    {[36, 36, 72].map((height, index) => (
+      <Stack key={index} gap="xs">
+        <SkeletonLine width={120} />
+        <SkeletonBlock height={height} />
+      </Stack>
+    ))}
+  </Stack>
+);

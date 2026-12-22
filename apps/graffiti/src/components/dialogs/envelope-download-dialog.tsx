@@ -2,7 +2,6 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import type { EnvelopeItem } from '@graffiti/db/types';
 import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { SkeletonAvatar, SkeletonLine, SkeletonLines } from '@graffiti/ui/primitives/skeletons';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
@@ -143,15 +142,14 @@ export const EnvelopeDownloadDialog = ({
         <div className={classes.list}>
           {isLoadingEnvelopeItems
             ? Array.from({ length: 1 }).map((_, index) => (
-                <div key={index} className={cn(classes.item, classes.loadingItem)}>
-                  <Skeleton className={classes.boneIcon} />
+                <div key={index} className={classes.item}>
+                  <SkeletonAvatar size={40} />
 
-                  <div className={classes.boneLines}>
-                    <Skeleton className={classes.boneTitle} />
-                    <Skeleton className={classes.boneSubtitle} />
+                  <div className={classes.details}>
+                    <SkeletonLines widths={[112, 80]} />
                   </div>
 
-                  <Skeleton className={classes.boneButton} />
+                  <SkeletonLine width={96} height={36} />
                 </div>
               ))
             : envelopeItems.map((item) => (

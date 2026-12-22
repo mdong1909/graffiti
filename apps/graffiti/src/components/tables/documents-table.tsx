@@ -6,8 +6,9 @@ import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import type { DataTableColumnDef, RowSelectionState } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { SkeletonAvatar, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { Box, Group, Skeleton } from '@mantine/core';
+import { Box, Group } from '@mantine/core';
 import { CircleNotchIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { DateTime } from 'luxon';
@@ -175,25 +176,23 @@ export const DocumentsTable = ({
             <>
               {enableSelection && (
                 <TableCell>
-                  <Skeleton h={16} w={16} radius="sm" />
+                  <SkeletonLine width={16} height={16} />
                 </TableCell>
               )}
               <TableCell>
-                <Skeleton h={16} w={160} radius="xl" />
+                <SkeletonLine width={160} />
               </TableCell>
               <TableCell>
-                <Skeleton h={16} w={80} radius="xl" />
+                <SkeletonLine width={80} />
               </TableCell>
               <TableCell className={classes.skeletonCell}>
-                <Group w="100%" gap={0} wrap="nowrap">
-                  <Skeleton h={40} w={40} circle className={classes.noShrink} />
-                </Group>
+                <SkeletonAvatar size={40} />
               </TableCell>
               <TableCell>
-                <Skeleton h={16} w={80} radius="xl" />
+                <SkeletonLine width={80} />
               </TableCell>
               <TableCell>
-                <Skeleton h={40} w={96} radius="sm" />
+                <SkeletonLine width={96} height={36} />
               </TableCell>
             </>
           ),

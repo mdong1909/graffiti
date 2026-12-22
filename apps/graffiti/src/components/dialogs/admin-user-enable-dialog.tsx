@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,6 +18,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserEnableDialogProps = {
@@ -68,16 +68,9 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
 
   return (
     <div className={className}>
-      <Alert className={classes.alertRow} variant="neutral">
-        <div>
-          <AlertTitle>Enable Account</AlertTitle>
-          <AlertDescription className={classes.alertSummary}>
-            Enabling the account results in the user being able to use the account again, and all the related features
-            such as webhooks, teams, and API keys for example.
-          </AlertDescription>
-        </div>
-
-        <div className={classes.noShrink}>
+      <SettingsActionAlert
+        title="Enable Account"
+        action={
           <Dialog>
             <DialogTrigger asChild>
               <Button>Enable Account</Button>
@@ -113,8 +106,11 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
-      </Alert>
+        }
+      >
+        Enabling the account results in the user being able to use the account again, and all the related features such
+        as webhooks, teams, and API keys for example.
+      </SettingsActionAlert>
     </div>
   );
 };

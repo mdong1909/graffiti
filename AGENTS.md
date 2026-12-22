@@ -73,6 +73,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - CSS layers, lowest first: `reset, words, mantine, ui, app` (`apps/graffiti/src/app.css`). Primitives' modules go in `@layer ui`; every other module goes in `@layer app`, so a caller's class beats the primitive it styles
 - Mobile-first: write the base rule for small screens and add `@media (min-width: …)` for larger ones. Dark mode is `[data-mantine-color-scheme='dark']` or `light-dark()`
 - Put on/off states in `data-*` attributes styled by the module, not in conditional class names
+- Gravity's foundations: `Notice` for a note in a page or dialog (tone `info`, `warning`, `danger`, `positive`, `neutral`), `EmptyNote` when a list or section has nothing, the `Skeletons` set for content still loading (drawn at its real size), and `Mark` for a tinted icon that says what something is. Keep spinners for an action running (a submit, an upload), never for content loading
 - Use `<Form>` `<FormItem>` elements, with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
 - Icons come from Phosphor (`@phosphor-icons/react`), imported by their `…Icon` names (`HouseIcon`, not `House`), following gravity's rules:
   - Sizes: 16px in rows and buttons, 14px in menus and small buttons, 18px for icon-only buttons

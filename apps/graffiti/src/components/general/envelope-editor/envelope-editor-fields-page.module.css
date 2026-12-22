@@ -69,11 +69,9 @@
   }
 
   .missingRecipients {
+    width: 100%;
     max-width: 800px;
     margin-bottom: 1rem;
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-sm);
-    background-color: var(--mantine-color-body);
   }
 
   .overlapping {
@@ -81,45 +79,11 @@
     max-width: 800px;
     margin-top: 5rem;
     margin-bottom: 1rem;
-    border-radius: var(--mantine-radius-sm);
-  }
-
-  .alertRow {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .alertStart {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .alertIcon {
-    flex-shrink: 0;
-    margin-top: 0.125rem;
-  }
-
-  .alertText {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
   }
 
   .empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-block: 8rem;
-  }
-
-  .emptyIcon {
-    color: var(--mantine-color-dimmed);
+    width: 100%;
+    max-width: 800px;
   }
 
   .panel {

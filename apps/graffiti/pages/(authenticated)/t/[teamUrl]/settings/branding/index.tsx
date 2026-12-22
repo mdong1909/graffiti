@@ -1,5 +1,5 @@
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Text } from '@mantine/core';
 import { useState } from 'react';
@@ -111,20 +111,16 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
         {cssWarnings.length > 0 && (
           <Box mt="lg">
-            <Alert variant="warning">
-              <AlertTitle>CSS rules were dropped during sanitisation</AlertTitle>
-
-              <AlertDescription>
-                <ul className={classes.bulletList}>
-                  {cssWarnings.map((warning, index) => (
-                    <li key={index}>
-                      {warning.detail}
-                      {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
-                    </li>
-                  ))}
-                </ul>
-              </AlertDescription>
-            </Alert>
+            <Notice tone="warning" title="CSS rules were dropped during sanitisation">
+              <ul className={classes.bulletList}>
+                {cssWarnings.map((warning, index) => (
+                  <li key={index}>
+                    {warning.detail}
+                    {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
+                  </li>
+                ))}
+              </ul>
+            </Notice>
           </Box>
         )}
       </section>

@@ -1,8 +1,8 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { logger } from '@graffiti/lib/utils/logger';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
@@ -66,12 +66,10 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
             retain your data for training.
           </Text>
 
-          <Alert variant="neutral">
-            <AlertDescription>
-              Your document content will be sent securely to our AI provider solely for detection and will not be stored
-              or used for training.
-            </AlertDescription>
-          </Alert>
+          <Notice tone="neutral">
+            Your document content will be sent securely to our AI provider solely for detection and will not be stored
+            or used for training.
+          </Notice>
 
           {canEnableAiFeatures ? (
             <Text c="dimmed" size="sm">

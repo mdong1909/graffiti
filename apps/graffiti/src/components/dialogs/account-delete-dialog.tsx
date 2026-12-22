@@ -1,5 +1,4 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
 import { useState } from 'react';
@@ -21,6 +21,7 @@ import { auth } from 'void/client';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { ViewerProfileView } from '~/client/viewer/views';
 
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './account-delete-dialog.module.css';
 import shared from './dialogs.module.css';
 
@@ -74,16 +75,9 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
   return (
     <div className={className}>
-      <Alert className={shared.alertRow} variant="neutral">
-        <div>
-          <AlertTitle>Delete Account</AlertTitle>
-          <AlertDescription className={classes.summary}>
-            Delete your account and all its contents, including completed documents. This action is irreversible and
-            will cancel your subscription, so proceed with caution.
-          </AlertDescription>
-        </div>
-
-        <div className={shared.noShrink}>
+      <SettingsActionAlert
+        title="Delete Account"
+        action={
           <Dialog onOpenChange={() => setEnteredEmail('')}>
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
@@ -93,18 +87,14 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
               <DialogHeader className={classes.header}>
                 <DialogTitle>Delete Account</DialogTitle>
 
-                <Alert variant="destructive">
-                  <AlertDescription className={shared.dangerSelection}>
-                    This action is not reversible. Please be certain.
-                  </AlertDescription>
-                </Alert>
+                <Notice tone="danger" className={shared.dangerSelection}>
+                  This action is not reversible. Please be certain.
+                </Notice>
 
                 {hasTwoFactorAuthentication && (
-                  <Alert variant="destructive">
-                    <AlertDescription className={shared.dangerSelection}>
-                      Disable Two Factor Authentication before deleting your account.
-                    </AlertDescription>
-                  </Alert>
+                  <Notice tone="danger" className={shared.dangerSelection}>
+                    Disable Two Factor Authentication before deleting your account.
+                  </Notice>
                 )}
 
                 <DialogDescription>
@@ -148,8 +138,11 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
-      </Alert>
+        }
+      >
+        Delete your account and all its contents, including completed documents. This action is irreversible and will
+        cancel your subscription, so proceed with caution.
+      </SettingsActionAlert>
     </div>
   );
 };

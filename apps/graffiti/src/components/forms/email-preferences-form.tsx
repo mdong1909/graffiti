@@ -4,7 +4,6 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
-import { Alert } from '@graffiti/ui/primitives/alert';
 import {
   Form,
   FormControl,
@@ -15,9 +14,11 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Fieldset, Paper, Text } from '@mantine/core';
+import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -148,13 +149,15 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                       Preview
                     </Text>
 
-                    <Alert variant="neutral" className={classes.previewAlert}>
-                      {field.value ? (
-                        <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
-                      ) : (
-                        <>"Team Name" has invited you to sign "example document".</>
-                      )}
-                    </Alert>
+                    <Notice tone="neutral" icon={EnvelopeSimpleIcon} className={classes.previewAlert}>
+                      <p>
+                        {field.value ? (
+                          <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
+                        ) : (
+                          <>"Team Name" has invited you to sign "example document".</>
+                        )}
+                      </p>
+                    </Notice>
                   </Box>
 
                   <FormDescription>

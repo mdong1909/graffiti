@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useState } from 'react';
 import classes from './dialogs.module.css';
 
@@ -62,23 +62,21 @@ export const DocumentPreferencesResetDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning">
-          <AlertDescription>
-            <p>Once confirmed, the following will be reset:</p>
+        <Notice tone="warning">
+          <p>Once confirmed, the following will be reset:</p>
 
-            <ul className={classes.list}>
-              {showDocumentVisibility && <li>Default document visibility</li>}
-              <li>Default document language</li>
-              <li>Default date format</li>
-              <li>Default time zone</li>
-              <li>Default signature settings</li>
-              <li>Default recipients</li>
-              <li>Delegate document ownership</li>
-              <li>Allow document rejection</li>
-              {showAiFeatures && <li>AI features</li>}
-            </ul>
-          </AlertDescription>
-        </Alert>
+          <ul className={classes.list}>
+            {showDocumentVisibility && <li>Default document visibility</li>}
+            <li>Default document language</li>
+            <li>Default date format</li>
+            <li>Default time zone</li>
+            <li>Default signature settings</li>
+            <li>Default recipients</li>
+            <li>Delegate document ownership</li>
+            <li>Allow document rejection</li>
+            {showAiFeatures && <li>AI features</li>}
+          </ul>
+        </Notice>
 
         <DialogFooter>
           <DialogClose asChild>

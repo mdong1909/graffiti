@@ -18,19 +18,12 @@ import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
 import type { FieldGroupAutoCompleteOption } from '@graffiti/ui/components/field/field-group-autocomplete-input';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { Text } from '@mantine/core';
-import {
-  CursorIcon,
-  FileTextIcon,
-  PencilSimpleIcon,
-  SparkleIcon,
-  SquaresFourIcon,
-  WarningIcon,
-} from '@phosphor-icons/react';
+import { CursorIcon, FileTextIcon, PencilSimpleIcon, SparkleIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { useRouter } from '@void/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isDeepEqual } from 'remeda';
@@ -348,34 +341,25 @@ export const EnvelopeEditorFieldsPage = () => {
             {/* Document View */}
             <div className={classes.document}>
               {envelope.recipients.length === 0 && (
-                <Alert variant="neutral" className={classes.missingRecipients}>
-                  <div className={classes.alertRow}>
-                    <div className={classes.alertText}>
-                      <AlertTitle>Missing Recipients</AlertTitle>
-                      <AlertDescription>You need at least one recipient to add fields</AlertDescription>
-                    </div>
-
+                <Notice
+                  tone="neutral"
+                  title="Missing Recipients"
+                  className={classes.missingRecipients}
+                  action={
                     <Button variant="outline" onClick={() => void navigateToStep('upload')}>
                       Add Recipients
                     </Button>
-                  </div>
-                </Alert>
+                  }
+                >
+                  You need at least one recipient to add fields
+                </Notice>
               )}
 
               {overlappingFieldPairs.length > 0 && (
-                <Alert variant="warning" className={classes.overlapping}>
-                  <div className={classes.alertStart}>
-                    <WarningIcon className={classes.alertIcon} size={20} />
-
-                    <div className={classes.alertText}>
-                      <AlertTitle>Overlapping fields detected</AlertTitle>
-                      <AlertDescription>
-                        Some fields are placed on top of each other. This may complicate the signing process or cause
-                        fields to not work as expected.
-                      </AlertDescription>
-                    </div>
-                  </div>
-                </Alert>
+                <Notice tone="warning" title="Overlapping fields detected" className={classes.overlapping}>
+                  Some fields are placed on top of each other. This may complicate the signing process or cause fields
+                  to not work as expected.
+                </Notice>
               )}
 
               {currentEnvelopeItem !== null ? (
@@ -386,15 +370,9 @@ export const EnvelopeEditorFieldsPage = () => {
                   toolbar={allowContents ? ['zoom', 'fields', 'contents'] : ['zoom', 'fields']}
                 />
               ) : (
-                <div className={classes.empty}>
-                  <FileTextIcon className={classes.emptyIcon} size={40} weight="duotone" />
-                  <Text mt={4} size="sm">
-                    No documents found
-                  </Text>
-                  <Text mt={4} size="sm" c="dimmed">
-                    Please upload a document to continue
-                  </Text>
-                </div>
+                <EmptyNote icon={FileTextIcon} bordered className={classes.empty}>
+                  No documents found. Please upload a document to continue.
+                </EmptyNote>
               )}
             </div>
           </div>
@@ -437,12 +415,10 @@ export const EnvelopeEditorFieldsPage = () => {
 
                     {editorFields.selectedRecipient &&
                       !canRecipientFieldsBeModified(editorFields.selectedRecipient, envelope.fields) && (
-                        <Alert className={classes.recipientAlert} variant="warning">
-                          <AlertDescription>
-                            This recipient can no longer be modified as they have signed a field, or completed the
-                            document.
-                          </AlertDescription>
-                        </Alert>
+                        <Notice tone="warning" className={classes.recipientAlert}>
+                          This recipient can no longer be modified as they have signed a field, or completed the
+                          document.
+                        </Notice>
                       )}
                   </section>
 
@@ -618,20 +594,18 @@ export const EnvelopeEditorFieldsPage = () => {
                           />
 
                           {selectedFieldGroups.errors.length > 0 && (
-                            <Alert
-                              variant="destructive"
+                            <Notice
+                              tone="danger"
+                              title="Invalid field group"
                               className={classes.groupErrors}
                               data-testid="field-form-group-errors"
                             >
-                              <AlertTitle>Invalid field group</AlertTitle>
-                              <AlertDescription>
-                                <ul className={classes.errorList}>
-                                  {selectedFieldGroups.errors.map((error) => (
-                                    <li key={error}>{error}</li>
-                                  ))}
-                                </ul>
-                              </AlertDescription>
-                            </Alert>
+                              <ul className={classes.errorList}>
+                                {selectedFieldGroups.errors.map((error) => (
+                                  <li key={error}>{error}</li>
+                                ))}
+                              </ul>
+                            </Notice>
                           )}
                         </div>
                       </section>

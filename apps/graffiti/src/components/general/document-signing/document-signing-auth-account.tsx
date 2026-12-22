@@ -1,8 +1,8 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import { formatPath } from '@graffiti/lib/constants/app';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
@@ -52,64 +52,62 @@ export const DocumentSigningAuthAccount = ({
 
   return (
     <fieldset disabled={isSigningOut} className={classes.stackFieldset}>
-      <Alert variant="warning">
-        <AlertDescription>
-          <span>
-            {match({ role: recipient.role, actionTarget })
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                <>
-                  To sign this field, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                <>
-                  To sign this document, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                <>
-                  To approve this field, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                <>
-                  To approve this document, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                <>
-                  To view this field, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                <>
-                  To mark this document as viewed, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                <>
-                  To view this field, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                <>
-                  To view this document, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                <>
-                  To assist with this field, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                <>
-                  To assist with this document, you need to be logged in as <strong>{recipient.email}</strong>
-                </>
-              ))
-              .exhaustive()}
-          </span>
-        </AlertDescription>
-      </Alert>
+      <Notice tone="warning">
+        <p>
+          {match({ role: recipient.role, actionTarget })
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+              <>
+                To sign this field, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+              <>
+                To sign this document, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+              <>
+                To approve this field, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+              <>
+                To approve this document, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+              <>
+                To view this field, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+              <>
+                To mark this document as viewed, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+              <>
+                To view this field, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+              <>
+                To view this document, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+              <>
+                To assist with this field, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+              <>
+                To assist with this document, you need to be logged in as <strong>{recipient.email}</strong>
+              </>
+            ))
+            .exhaustive()}
+        </p>
+      </Notice>
 
       <DialogFooter>
         <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>

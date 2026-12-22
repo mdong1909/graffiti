@@ -127,27 +127,6 @@
     height: 1rem;
   }
 
-  .loaderBox {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 7rem;
-  }
-
-  .loaderPadded {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem 0;
-  }
-
-  .spinner {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--mantine-color-dimmed);
-    animation: spin 1s linear infinite;
-  }
-
   .boxH28 {
     height: 7rem;
   }
@@ -187,11 +166,5 @@
 
   .methodText {
     text-align: left;
-  }
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 }

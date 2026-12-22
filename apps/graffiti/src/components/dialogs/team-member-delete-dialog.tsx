@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -10,8 +9,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
+import { Paper, Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -107,16 +107,14 @@ export const TeamMemberDeleteDialog = ({
         </DialogHeader>
 
         {disableReason ? (
-          <Alert variant="neutral">
-            <AlertDescription>
-              {match(disableReason)
-                .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
-                .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
-                .exhaustive()}
-            </AlertDescription>
-          </Alert>
+          <Notice tone="neutral">
+            {match(disableReason)
+              .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
+              .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
+              .exhaustive()}
+          </Notice>
         ) : (
-          <Alert variant="neutral" padding="tight">
+          <Paper withBorder radius="lg" p="sm">
             <AvatarWithText
               avatarClass={classes.avatarLarge}
               avatarFallback={memberName.slice(0, 1).toUpperCase()}
@@ -127,7 +125,7 @@ export const TeamMemberDeleteDialog = ({
               }
               secondaryText={memberEmail}
             />
-          </Alert>
+          </Paper>
         )}
 
         <fieldset disabled={isDeletingTeamMember}>

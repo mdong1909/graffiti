@@ -1,7 +1,6 @@
 import type { Team, TeamEmail, TeamEmailVerification } from '@graffiti/db/types';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { Alert } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,7 +13,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
+import { Paper, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -144,7 +143,7 @@ export const TeamEmailDeleteDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="neutral" padding="tight">
+        <Paper withBorder radius="lg" p="sm">
           <AvatarWithText
             avatarClass={classes.avatarLarge}
             avatarSrc={formatAvatarUrl(team.avatarImageId)}
@@ -160,7 +159,7 @@ export const TeamEmailDeleteDialog = ({
               </Text>
             }
           />
-        </Alert>
+        </Paper>
 
         <fieldset disabled={isDeletingTeamEmail || isDeletingTeamEmailVerification}>
           <DialogFooter>

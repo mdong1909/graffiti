@@ -1,6 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Box } from '@mantine/core';
 import { match } from 'ts-pattern';
 import { usePasswordSetupRequest } from '../../../src/client/use-password-setup-request';
@@ -21,24 +21,18 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
 
   if (isSuccess) {
     return (
-      <Alert className={className} variant="neutral">
-        <AlertTitle>Check your email</AlertTitle>
-        <AlertDescription>
-          We've sent a link to {user.email}. Follow it to set your password, then sign in again to continue.
-        </AlertDescription>
-      </Alert>
+      <Notice tone="neutral" title="Check your email" className={className}>
+        <p>We've sent a link to {user.email}. Follow it to set your password, then sign in again to continue.</p>
+      </Notice>
     );
   }
 
   return (
     <Box className={className}>
       {errorCode && (
-        <Alert className={classes.spaceBelow} variant="destructive">
-          <AlertTitle>An error occurred</AlertTitle>
-          <AlertDescription>
-            {match(errorCode).otherwise(() => 'We were unable to send the email. Please try again or contact support.')}
-          </AlertDescription>
-        </Alert>
+        <Notice tone="danger" title="An error occurred" className={classes.spaceBelow}>
+          {match(errorCode).otherwise(() => 'We were unable to send the email. Please try again or contact support.')}
+        </Notice>
       )}
 
       <Button type="button" loading={isPending} onClick={requestSetupLink}>

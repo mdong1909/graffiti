@@ -1,33 +1,39 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
+import { Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import classes from './settings-action-alert.module.css';
 
 export type SettingsActionAlertProps = {
   title: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
   action?: ReactNode;
   variant?: 'neutral' | 'destructive' | 'warning';
   className?: string;
 };
 
-/** A settings row drawn as an alert: what it is on the left, its action on the right (stacked on phones). */
+/**
+ * A settings row: what it is on the left, its action on the right (stacked on phones). It's a row
+ * rather than a `Notice`, so a page of them doesn't repeat the same icon down its side.
+ */
 export const SettingsActionAlert = ({
   title,
   description,
+  children,
   action,
   variant = 'neutral',
   className,
 }: SettingsActionAlertProps) => (
-  <Alert variant={variant} className={cn(classes.root, className)}>
-    <div className={classes.row}>
-      <div className={classes.text}>
-        <AlertTitle>{title}</AlertTitle>
-        <AlertDescription>{description}</AlertDescription>
-      </div>
-
-      {action}
+  <div className={className ? `${classes.root} ${className}` : classes.root} data-variant={variant}>
+    <div className={classes.text}>
+      <Text component="h5" size="sm" fw={600} className={classes.title}>
+        {title}
+      </Text>
+      <Text component="div" size="sm" className={classes.description}>
+        {description ?? children}
+      </Text>
     </div>
-  </Alert>
+
+    {action}
+  </div>
 );

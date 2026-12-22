@@ -177,22 +177,6 @@
     list-style: disc inside;
   }
 
-  /* The alert lays its children out inside Mantine's message element, so the row is set there. */
-  .alertRow {
-    padding: 1.5rem;
-  }
-
-  .alertRow :global(.mantine-Alert-message) {
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .alertSummary {
-    margin-right: 0.5rem;
-  }
-
   .headerLoose.headerLoose {
     gap: 1rem;
   }
@@ -220,10 +204,6 @@
 
   @media (min-width: 768px) {
     .splitRow {
-      flex-direction: row;
-    }
-
-    .alertRow :global(.mantine-Alert-message) {
       flex-direction: row;
     }
   }

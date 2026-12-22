@@ -1,8 +1,9 @@
 import type { NormalizedFieldWithContext } from '@graffiti/lib/server-only/ai/envelope/detect-fields/types';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
 import { Label } from '@graffiti/ui/primitives/label';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Box, Stack, Text } from '@mantine/core';
 import { CheckIcon, ShieldCheckIcon, TextboxIcon } from '@phosphor-icons/react';
@@ -166,12 +167,9 @@ export const AiFieldDetectionDialog = ({
                 Detected fields will be suggested for you to review.
               </Text>
 
-              <Alert variant="neutral">
-                <ShieldCheckIcon size={20} className={classes.shield} />
-                <AlertDescription>
-                  Your document is processed securely using AI services that don't retain your data.
-                </AlertDescription>
-              </Alert>
+              <Notice tone="neutral" icon={ShieldCheckIcon}>
+                Your document is processed securely using AI services that don't retain your data.
+              </Notice>
 
               <Stack gap={6}>
                 <Label htmlFor="context">Context</Label>
@@ -241,15 +239,9 @@ export const AiFieldDetectionDialog = ({
 
             <div className={classes.results}>
               {detectedFields.length === 0 ? (
-                <div className={classes.processing}>
-                  <TextboxIcon size={24} weight="duotone" className={classes.emptyIcon} />
-                  <Text c="dimmed" size="sm" ta="center" mt="md">
-                    No fields were detected in your document.
-                  </Text>
-                  <Text c="dimmed" size="xs" opacity={0.7} ta="center" mt={4}>
-                    You can add fields manually in the editor.
-                  </Text>
-                </div>
+                <EmptyNote icon={TextboxIcon} bordered>
+                  No fields were detected in your document. You can add fields manually in the editor.
+                </EmptyNote>
               ) : (
                 <>
                   <Text c="dimmed" size="sm">

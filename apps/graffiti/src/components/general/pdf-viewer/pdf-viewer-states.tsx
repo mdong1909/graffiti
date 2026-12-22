@@ -1,12 +1,12 @@
 import { cn } from '@graffiti/ui/lib/utils';
-import { Spinner } from '@graffiti/ui/primitives/spinner';
+import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
 
 import classes from './pdf-viewer.module.css';
 
 export const PdfViewerLoadingState = () => {
   return (
-    <div className={cn(classes.state, classes.loadingState)}>
-      <Spinner />
+    <div className={classes.state}>
+      <SkeletonBlock height="100%" />
     </div>
   );
 };

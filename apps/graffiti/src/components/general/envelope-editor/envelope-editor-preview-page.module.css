@@ -19,6 +19,7 @@
   }
 
   .alert {
+    width: 100%;
     max-width: 800px;
     margin-inline: auto;
   }
@@ -33,14 +34,7 @@
   }
 
   .empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-block: 8rem;
-  }
-
-  .emptyIcon {
-    color: var(--mantine-color-dimmed);
+    width: 100%;
+    max-width: 800px;
   }
 }

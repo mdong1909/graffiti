@@ -10,13 +10,13 @@ import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { normalizeGroupedSigningOrders } from '@graffiti/lib/utils/recipient-groups';
 import { canEditorRecipientBeModified } from '@graffiti/lib/utils/recipients';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { SigningOrderConfirmation } from '@graffiti/ui/primitives/document-flow/signing-order-confirmation';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { FormErrorMessage } from '@graffiti/ui/primitives/form/form-error-message';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { PlusIcon, QuestionIcon, SparkleIcon } from '@phosphor-icons/react';
@@ -417,12 +417,10 @@ export const EnvelopeEditorRecipientForm = () => {
 
       <CardContent>
         {isOverRecipientLimit && (
-          <Alert variant="destructive" className={classes.limitAlert}>
-            <AlertDescription>
-              This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
-              more.
-            </AlertDescription>
-          </Alert>
+          <Notice tone="danger" className={classes.limitAlert}>
+            This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
+            more.
+          </Notice>
         )}
 
         <Form {...form}>

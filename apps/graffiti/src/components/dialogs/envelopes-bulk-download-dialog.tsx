@@ -5,7 +5,6 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { fetchPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -16,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Text } from '@mantine/core';
@@ -271,12 +271,12 @@ export const EnvelopesBulkDownloadDialog = ({
         </DialogHeader>
 
         {isOverDownloadLimit && (
-          <Alert variant="warning">
-            <AlertDescription>
+          <Notice tone="warning">
+            <p>
               You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect some documents to
               continue.
-            </AlertDescription>
-          </Alert>
+            </p>
+          </Notice>
         )}
 
         <fieldset disabled={isDownloading} className={shared.form}>

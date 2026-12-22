@@ -2,14 +2,14 @@ import { RecipientRole } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack } from '@mantine/core';
-import { CircleNotchIcon } from '@phosphor-icons/react';
+import { Group, Stack } from '@mantine/core';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -117,42 +117,40 @@ export const DocumentSigningAuthPasskey = ({
   if (!browserSupportsWebAuthn()) {
     return (
       <Stack gap="md">
-        <Alert variant="warning">
-          <AlertDescription>
-            {match({ role: recipient.role, actionTarget })
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                <>Your browser does not support passkeys, which is required to sign this field.</>
-              ))
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                <>Your browser does not support passkeys, which is required to sign this document.</>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                <>Your browser does not support passkeys, which is required to approve this field.</>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                <>Your browser does not support passkeys, which is required to approve this document.</>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                <>Your browser does not support passkeys, which is required to view this field.</>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                <>Your browser does not support passkeys, which is required to mark this document as viewed.</>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                <>Your browser does not support passkeys, which is required to view this field.</>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                <>Your browser does not support passkeys, which is required to view this document.</>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                <>Your browser does not support passkeys, which is required to assist with this field.</>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                <>Your browser does not support passkeys, which is required to assist with this document.</>
-              ))
-              .exhaustive()}
-          </AlertDescription>
-        </Alert>
+        <Notice tone="warning">
+          {match({ role: recipient.role, actionTarget })
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+              <>Your browser does not support passkeys, which is required to sign this field.</>
+            ))
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+              <>Your browser does not support passkeys, which is required to sign this document.</>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+              <>Your browser does not support passkeys, which is required to approve this field.</>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+              <>Your browser does not support passkeys, which is required to approve this document.</>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+              <>Your browser does not support passkeys, which is required to view this field.</>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+              <>Your browser does not support passkeys, which is required to mark this document as viewed.</>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+              <>Your browser does not support passkeys, which is required to view this field.</>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+              <>Your browser does not support passkeys, which is required to view this document.</>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+              <>Your browser does not support passkeys, which is required to assist with this field.</>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+              <>Your browser does not support passkeys, which is required to assist with this document.</>
+            ))
+            .exhaustive()}
+        </Notice>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
@@ -164,19 +162,13 @@ export const DocumentSigningAuthPasskey = ({
   }
 
   if (passkeyData.isInitialLoading || (passkeyData.isError && passkeyData.passkeys.length === 0)) {
-    return (
-      <div className={classes.loaderBox}>
-        <CircleNotchIcon size={24} className={classes.spinner} />
-      </div>
-    );
+    return <PasskeyFormSkeleton />;
   }
 
   if (passkeyData.isError) {
     return (
       <Stack gap="md" h={112}>
-        <Alert variant="destructive">
-          <AlertDescription>Something went wrong while loading your passkeys.</AlertDescription>
-        </Alert>
+        <Notice tone="danger">Something went wrong while loading your passkeys.</Notice>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
@@ -194,42 +186,40 @@ export const DocumentSigningAuthPasskey = ({
   if (passkeyData.passkeys.length === 0) {
     return (
       <Stack gap="md">
-        <Alert variant="warning">
-          <AlertDescription>
-            {match({ role: recipient.role, actionTarget })
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                <>You need to setup a passkey to sign this field.</>
-              ))
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                <>You need to setup a passkey to sign this document.</>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                <>You need to setup a passkey to approve this field.</>
-              ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                <>You need to setup a passkey to approve this document.</>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                <>You need to setup a passkey to view this field.</>
-              ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                <>You need to setup a passkey to mark this document as viewed.</>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                <>You need to setup a passkey to view this field.</>
-              ))
-              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                <>You need to setup a passkey to view this document.</>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                <>You need to setup a passkey to assist with this field.</>
-              ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                <>You need to setup a passkey to assist with this document.</>
-              ))
-              .exhaustive()}
-          </AlertDescription>
-        </Alert>
+        <Notice tone="warning">
+          {match({ role: recipient.role, actionTarget })
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+              <>You need to setup a passkey to sign this field.</>
+            ))
+            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+              <>You need to setup a passkey to sign this document.</>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+              <>You need to setup a passkey to approve this field.</>
+            ))
+            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+              <>You need to setup a passkey to approve this document.</>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+              <>You need to setup a passkey to view this field.</>
+            ))
+            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+              <>You need to setup a passkey to mark this document as viewed.</>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+              <>You need to setup a passkey to view this field.</>
+            ))
+            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+              <>You need to setup a passkey to view this document.</>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+              <>You need to setup a passkey to assist with this field.</>
+            ))
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+              <>You need to setup a passkey to assist with this document.</>
+            ))
+            .exhaustive()}
+        </Notice>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
@@ -276,12 +266,9 @@ export const DocumentSigningAuthPasskey = ({
             />
 
             {formErrorCode && (
-              <Alert variant="destructive">
-                <AlertTitle>Unauthorized</AlertTitle>
-                <AlertDescription>
-                  We were unable to verify your details. Please try again or contact support
-                </AlertDescription>
-              </Alert>
+              <Notice tone="danger" title="Unauthorized">
+                We were unable to verify your details. Please try again or contact support
+              </Notice>
             )}
 
             <DialogFooter>
@@ -299,3 +286,17 @@ export const DocumentSigningAuthPasskey = ({
     </Form>
   );
 };
+
+const PasskeyFormSkeleton = () => (
+  <Stack gap="md" aria-busy>
+    <Stack gap="xs">
+      <SkeletonLine width={80} />
+      <SkeletonBlock height={36} />
+    </Stack>
+
+    <Group justify="flex-end" gap="sm">
+      <SkeletonLine width={80} height={36} />
+      <SkeletonLine width={80} height={36} />
+    </Group>
+  </Stack>
+);

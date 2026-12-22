@@ -1,4 +1,3 @@
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -17,6 +16,7 @@ import { useFateClient } from 'react-fate';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamEmailIdView } from '~/client/team/views';
 
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './teams.module.css';
 
 export type TeamEmailUsageProps = {
@@ -70,31 +70,9 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
   };
 
   return (
-    <Alert variant="neutral" className={classes.alert}>
-      <div className={classes.row}>
-        <div>
-          <AlertTitle>Team Email</AlertTitle>
-          <AlertDescription>
-            <p>
-              Your email is currently being used by team{' '}
-              <Text component="span" inherit fw={600}>
-                {teamEmail.teamName}
-              </Text>{' '}
-              ({teamEmail.teamUrl}
-              ).
-            </p>
-
-            <Text mt={4} inherit>
-              They have permission on your behalf to:
-            </Text>
-
-            <ul className={classes.list}>
-              <li>Display your name and email in documents</li>
-              <li>View all documents sent to your account</li>
-            </ul>
-          </AlertDescription>
-        </div>
-
+    <SettingsActionAlert
+      title="Team Email"
+      action={
         <Dialog open={open} onOpenChange={(value) => !isDeletingTeamEmail && setOpen(value)}>
           <DialogTrigger asChild>
             <Button variant="destructive">Revoke access</Button>
@@ -126,7 +104,23 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
             </fieldset>
           </DialogContent>
         </Dialog>
-      </div>
-    </Alert>
+      }
+    >
+      <p>
+        Your email is currently being used by team{' '}
+        <Text component="span" inherit fw={600}>
+          {teamEmail.teamName}
+        </Text>{' '}
+        ({teamEmail.teamUrl}
+        ).
+      </p>
+
+      <Text inherit>They have permission on your behalf to:</Text>
+
+      <ul className={classes.list}>
+        <li>Display your name and email in documents</li>
+        <li>View all documents sent to your account</li>
+      </ul>
+    </SettingsActionAlert>
   );
 };

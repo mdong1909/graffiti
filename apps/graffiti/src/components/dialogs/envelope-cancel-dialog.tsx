@@ -1,4 +1,3 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Label } from '@graffiti/ui/primitives/label';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
@@ -94,17 +94,15 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning" className={classes.pullUp}>
-          <AlertDescription>
-            <p>Once confirmed, the following will occur:</p>
+        <Notice tone="warning" className={classes.pullUp}>
+          <p>Once confirmed, the following will occur:</p>
 
-            <ul className={classes.list}>
-              <li>The document signing process will be stopped</li>
-              <li>Recipients will be notified that the document was cancelled</li>
-              <li>The document will remain in your dashboard marked as Cancelled</li>
-            </ul>
-          </AlertDescription>
-        </Alert>
+          <ul className={classes.list}>
+            <li>The document signing process will be stopped</li>
+            <li>Recipients will be notified that the document was cancelled</li>
+            <li>The document will remain in your dashboard marked as Cancelled</li>
+          </ul>
+        </Notice>
 
         <div className={classes.stackSm}>
           <Label htmlFor="cancel-reason">Reason (optional)</Label>

@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Anchor, Box, Divider, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 
@@ -23,9 +23,7 @@ export default function SignIn({
       <div className={classes.card}>
         {signupError && (
           <Box mb="md">
-            <Alert variant="destructive">
-              <AlertDescription>{signupError}</AlertDescription>
-            </Alert>
+            <Notice tone="danger">{signupError}</Notice>
           </Box>
         )}
 

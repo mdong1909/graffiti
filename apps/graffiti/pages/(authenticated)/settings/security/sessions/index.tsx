@@ -3,7 +3,7 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Group } from '@mantine/core';
@@ -16,7 +16,6 @@ import { authClient } from '../../../../../src/client/auth-client';
 import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { SessionLogoutAllDialog } from '../../../../../src/components/dialogs/session-logout-all-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
-import classes from '../../../../../src/components/pages/settings/settings-pages.module.css';
 
 const parser = new UAParser();
 
@@ -133,19 +132,19 @@ const SessionsTable = ({ columns, data, isLoading, isLoadingError }: SessionsTab
         component: (
           <>
             <TableCell>
-              <Skeleton className={classes.skeletonWide} />
+              <SkeletonLine width={160} />
             </TableCell>
             <TableCell>
-              <Skeleton className={classes.skeletonNarrow} />
+              <SkeletonLine width={96} />
             </TableCell>
             <TableCell>
-              <Skeleton className={classes.skeletonNarrow} />
+              <SkeletonLine width={96} />
             </TableCell>
             <TableCell>
-              <Skeleton className={classes.skeletonNarrow} />
+              <SkeletonLine width={96} />
             </TableCell>
             <TableCell>
-              <Skeleton className={classes.skeletonButton} />
+              <SkeletonLine width={64} height={30} />
             </TableCell>
           </>
         ),

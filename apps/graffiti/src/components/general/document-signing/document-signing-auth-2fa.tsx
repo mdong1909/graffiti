@@ -2,13 +2,13 @@ import { RecipientRole } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack, Text } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -87,48 +87,46 @@ export const DocumentSigningAuth2FA = ({
   if (!user?.twoFactorEnabled && !is2FASetupSuccessful) {
     return (
       <Stack gap="md">
-        <Alert variant="warning">
-          <AlertDescription>
-            <p>
-              {match({ role: recipient.role, actionTarget })
-                .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                  <>You need to setup 2FA to sign this field.</>
-                ))
-                .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                  <>You need to setup 2FA to sign this document.</>
-                ))
-                .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                  <>You need to setup 2FA to approve this field.</>
-                ))
-                .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                  <>You need to setup 2FA to approve this document.</>
-                ))
-                .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                  <>You need to setup 2FA to view this field.</>
-                ))
-                .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                  <>You need to setup 2FA to mark this document as viewed.</>
-                ))
-                .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                  <>You need to setup 2FA to view this field.</>
-                ))
-                .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                  <>You need to setup 2FA to view this document.</>
-                ))
-                .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                  <>You need to setup 2FA to assist with this field.</>
-                ))
-                .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                  <>You need to setup 2FA to assist with this document.</>
-                ))
-                .exhaustive()}
-            </p>
-            <Text inherit mt="xs">
-              By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
-              using email password.
-            </Text>
-          </AlertDescription>
-        </Alert>
+        <Notice tone="warning">
+          <p>
+            {match({ role: recipient.role, actionTarget })
+              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+                <>You need to setup 2FA to sign this field.</>
+              ))
+              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+                <>You need to setup 2FA to sign this document.</>
+              ))
+              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+                <>You need to setup 2FA to approve this field.</>
+              ))
+              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+                <>You need to setup 2FA to approve this document.</>
+              ))
+              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+                <>You need to setup 2FA to view this field.</>
+              ))
+              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+                <>You need to setup 2FA to mark this document as viewed.</>
+              ))
+              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+                <>You need to setup 2FA to view this field.</>
+              ))
+              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+                <>You need to setup 2FA to view this document.</>
+              ))
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+                <>You need to setup 2FA to assist with this field.</>
+              ))
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+                <>You need to setup 2FA to assist with this document.</>
+              ))
+              .exhaustive()}
+          </p>
+          <p>
+            By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
+            using email password.
+          </p>
+        </Notice>
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Close
@@ -170,12 +168,9 @@ export const DocumentSigningAuth2FA = ({
             />
 
             {formErrorCode && (
-              <Alert variant="destructive">
-                <AlertTitle>Unauthorized</AlertTitle>
-                <AlertDescription>
-                  We were unable to verify your details. Please try again or contact support
-                </AlertDescription>
-              </Alert>
+              <Notice tone="danger" title="Unauthorized">
+                We were unable to verify your details. Please try again or contact support
+              </Notice>
             )}
 
             <DialogFooter>

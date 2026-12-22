@@ -3,12 +3,12 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/constants/keyboard-shortcuts';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
+import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
 import { VisuallyHidden } from '@mantine/core';
 import {
   ArrowBendDownLeftIcon,
   ArrowLeftIcon,
   CheckIcon,
-  CircleNotchIcon,
   FileTextIcon,
   GearIcon,
   GlobeIcon,
@@ -389,13 +389,11 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
               <>
                 {isSearchLoading && (
                   // The single loading state, replacing the results while any
-                  // search is in flight. Mirrors the padding and content
-                  // height of the no results state below so swapping between
-                  // them doesn't change the height of the prompt.
+                  // search is in flight. As tall as the no results state below
+                  // so swapping between them doesn't change the height of the
+                  // prompt.
                   <div className={classes.loading}>
-                    <div className={classes.loadingInner}>
-                      <CircleNotchIcon size={16} className={classes.spinner} />
-                    </div>
+                    <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
                   </div>
                 )}
 

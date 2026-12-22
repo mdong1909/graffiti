@@ -1,9 +1,9 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Alert } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormField, FormItem } from '@graffiti/ui/primitives/form/form';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -200,9 +200,9 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
   return (
     <Stack gap="md" className={classes.root}>
       {error && (
-        <Alert variant="destructive" padding="tight" className={classes.alert}>
+        <Notice tone="danger" className={classes.alert}>
           {error}
-        </Alert>
+        </Notice>
       )}
 
       {step === 'method-selection' && (
@@ -311,7 +311,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
           </Text>
 
           {externalCodeError && (
-            <Alert variant="destructive" padding="tight" className={classes.alert}>
+            <Notice tone="danger" className={classes.alert}>
               {match(externalCodeError)
                 .with('not-sent', () => (
                   <>We could not send your code. Try again, or contact the sender of this document.</>
@@ -320,7 +320,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                   <>You have requested too many codes. Enter the most recent code, or wait 15 minutes and try again.</>
                 ))
                 .exhaustive()}
-            </Alert>
+            </Notice>
           )}
 
           <Form {...form}>

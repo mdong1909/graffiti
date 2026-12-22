@@ -1,6 +1,6 @@
 import type { ImageLoadingState } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Spinner } from '@graffiti/ui/primitives/spinner';
+import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
 
 import classes from './pdf-viewer.module.css';
 
@@ -22,8 +22,8 @@ export const PdfViewerPageImage = ({ imageLoadingState, isPageReady, imageProps 
     <>
       {/* Loading State */}
       {isLoading && (
-        <div className={cn(classes.pageOverlay, classes.pageLoader)} data-testid="page-loader">
-          <Spinner />
+        <div className={classes.pageOverlay} data-testid="page-loader">
+          <SkeletonBlock height="100%" />
         </div>
       )}
 

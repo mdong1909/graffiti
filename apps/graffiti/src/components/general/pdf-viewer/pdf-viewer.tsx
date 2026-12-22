@@ -9,6 +9,8 @@ import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { FileTextIcon } from '@phosphor-icons/react';
 import type { ScrollTarget } from '../virtual-list/use-virtual-list';
 import { useVirtualList } from '../virtual-list/use-virtual-list';
 import { PdfViewerPageImage } from './pdf-viewer-page-image';
@@ -195,7 +197,9 @@ export default function PDFViewer({
   if (!data) {
     return (
       <div ref={$el} className={cn(classes.root, className)} {...props}>
-        <p className={classes.emptyMessage}>No document found</p>
+        <EmptyNote icon={FileTextIcon} bordered>
+          No document found
+        </EmptyNote>
       </div>
     );
   }

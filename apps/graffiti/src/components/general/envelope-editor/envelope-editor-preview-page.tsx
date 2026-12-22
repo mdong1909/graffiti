@@ -10,8 +10,8 @@ import { ZFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
 import { extractFieldInsertionValues } from '@graffiti/lib/utils/envelope-signing';
 import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
-import { Text } from '@mantine/core';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { FileTextIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -224,10 +224,9 @@ export const EnvelopeEditorPreviewPage = () => {
           {/* Horizontal envelope item selector */}
           <EnvelopeRendererFileSelector className={classes.fileSelector} fields={editorFields.localFields} />
 
-          <Alert variant="warning" className={classes.alert}>
-            <AlertTitle>Preview Mode</AlertTitle>
-            <AlertDescription>Preview what the signed document will look like with placeholder data</AlertDescription>
-          </Alert>
+          <Notice tone="warning" title="Preview Mode" className={classes.alert}>
+            Preview what the signed document will look like with placeholder data
+          </Notice>
 
           {/* Document View */}
           <div className={classes.document}>
@@ -239,15 +238,9 @@ export const EnvelopeEditorPreviewPage = () => {
                 toolbar={['zoom']}
               />
             ) : (
-              <div className={classes.empty}>
-                <FileTextIcon className={classes.emptyIcon} size={40} weight="duotone" />
-                <Text mt={4} size="sm">
-                  No documents found
-                </Text>
-                <Text mt={4} size="sm" c="dimmed">
-                  Please upload a document to continue
-                </Text>
-              </div>
+              <EmptyNote icon={FileTextIcon} bordered className={classes.empty}>
+                No documents found. Please upload a document to continue.
+              </EmptyNote>
             )}
           </div>
         </div>

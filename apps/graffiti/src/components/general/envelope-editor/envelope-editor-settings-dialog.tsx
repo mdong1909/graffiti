@@ -36,7 +36,6 @@ import {
 } from '@graffiti/ui/components/document/document-visibility-select';
 import { ExpirationPeriodPicker } from '@graffiti/ui/components/document/expiration-period-picker';
 import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminder-settings-picker';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
 import { Combobox } from '@graffiti/ui/primitives/combobox';
@@ -60,6 +59,7 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
@@ -731,12 +731,10 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                       />
 
                       {!isEmailDistribution && (
-                        <Alert variant="warning">
-                          <AlertDescription>
-                            Email distribution needs to be enabled in the general settings tab to configure recipient
-                            email related settings.
-                          </AlertDescription>
-                        </Alert>
+                        <Notice tone="warning">
+                          Email distribution needs to be enabled in the general settings tab to configure recipient
+                          email related settings.
+                        </Notice>
                       )}
                     </>
                   ))

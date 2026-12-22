@@ -1,8 +1,4 @@
 @layer app {
-  .shield {
-    color: var(--mantine-color-green-6);
-  }
-
   .noResize {
     resize: none;
   }
@@ -31,13 +27,6 @@
   .dot[data-active] {
     width: 1rem;
     background-color: var(--mantine-primary-color-filled);
-  }
-
-  .emptyIcon {
-    width: 3rem;
-    height: 3rem;
-    color: var(--mantine-color-dimmed);
-    opacity: 0.5;
   }
 
   .results {

@@ -23,9 +23,10 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Fieldset, Loader, SimpleGrid, Stack } from '@mantine/core';
+import { Box, Fieldset, SimpleGrid, Stack } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -235,15 +236,10 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                     <div className={classes.logoPreview}>
                       {previewUrl ? (
                         <img src={previewUrl} alt="Logo preview" className={classes.logoImage} />
+                      ) : hasLoadedPreview ? (
+                        <div className={classes.logoEmpty}>Please upload a logo</div>
                       ) : (
-                        <div className={classes.logoEmpty}>
-                          Please upload a logo
-                          {!hasLoadedPreview && (
-                            <div className={classes.logoLoading}>
-                              <Loader size="md" color="dimmed" />
-                            </div>
-                          )}
-                        </div>
+                        <SkeletonBlock height="100%" />
                       )}
                     </div>
 

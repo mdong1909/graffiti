@@ -2,7 +2,6 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
 import { cn } from '@graffiti/ui/lib/utils';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import {
   DropdownMenu,
@@ -10,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Box, Group, Stack, Text } from '@mantine/core';
 import {
@@ -37,7 +37,6 @@ import { SettingsActionAlert } from '~/components/pages/settings/settings-action
 import { useCurrentTeam } from '~/providers/team';
 import type { Props } from './index.server';
 import pageClasses from '~/components/pages/page.module.css';
-import actionAlertClasses from '~/components/pages/settings/settings-action-alert.module.css';
 import classes from '~/components/pages/team/team-settings.module.css';
 
 export default function TeamsSettingsPage({ teamEmail, emailVerification }: Props) {
@@ -90,15 +89,9 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
 
       <Stack component="section" mt="lg" gap="lg">
         {(teamEmail || emailVerification) && (
-          <Alert className={actionAlertClasses.root} variant="neutral">
-            <AlertTitle>Team email</AlertTitle>
-
-            <AlertDescription>
-              You can view documents associated with this email and use this identity when sending documents.
-            </AlertDescription>
-
+          <Notice tone="neutral" title="Team email">
+            You can view documents associated with this email and use this identity when sending documents.
             <hr className={classes.emailDivider} />
-
             <Group justify="space-between" wrap="nowrap" pt="md">
               <AvatarWithText
                 avatarClass={classes.avatarLarge}
@@ -202,7 +195,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                 </DropdownMenu>
               </Group>
             </Group>
-          </Alert>
+          </Notice>
         )}
 
         {!teamEmail && !emailVerification && (

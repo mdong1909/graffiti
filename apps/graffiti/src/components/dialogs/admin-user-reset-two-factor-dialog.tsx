@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
@@ -19,6 +19,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserResetTwoFactorDialogProps = {
@@ -82,16 +83,9 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
 
   return (
     <div className={className}>
-      <Alert className={classes.alertRow} variant="neutral">
-        <div>
-          <AlertTitle>Reset Two Factor Authentication</AlertTitle>
-          <AlertDescription className={classes.alertSummary}>
-            Reset the users two factor authentication. This action is irreversible and will disable two factor
-            authentication for the user.
-          </AlertDescription>
-        </div>
-
-        <div className={classes.noShrink}>
+      <SettingsActionAlert
+        title="Reset Two Factor Authentication"
+        action={
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
               <Button variant="destructive">Reset 2FA</Button>
@@ -102,11 +96,9 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                 <DialogTitle>Reset Two Factor Authentication</DialogTitle>
               </DialogHeader>
 
-              <Alert variant="destructive">
-                <AlertDescription className={classes.dangerSelection}>
-                  This action is irreversible. Please ensure you have informed the user before proceeding.
-                </AlertDescription>
-              </Alert>
+              <Notice tone="danger" className={classes.dangerSelection}>
+                This action is irreversible. Please ensure you have informed the user before proceeding.
+              </Notice>
 
               <div>
                 <DialogDescription>
@@ -133,8 +125,11 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
-      </Alert>
+        }
+      >
+        Reset the users two factor authentication. This action is irreversible and will disable two factor
+        authentication for the user.
+      </SettingsActionAlert>
     </div>
   );
 };

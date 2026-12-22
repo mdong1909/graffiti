@@ -8,11 +8,6 @@
     padding-block: 4rem;
   }
 
-  .spinner {
-    color: var(--mantine-color-dimmed);
-    animation: spin 1s linear infinite;
-  }
-
   .errorText {
     margin: 0;
     color: color-mix(in srgb, var(--mantine-color-text) 80%, transparent);
@@ -108,19 +103,6 @@
     border-radius: 50%;
   }
 
-  .empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-block: 1rem;
-  }
-
-  .emptyText {
-    margin: 0;
-    color: color-mix(in srgb, var(--mantine-color-dimmed) 70%, transparent);
-    font-size: var(--mantine-font-size-sm);
-  }
-
   .description,
   .time {
     margin: 0;
@@ -139,11 +121,5 @@
 
   .time {
     flex: none;
-  }
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 }

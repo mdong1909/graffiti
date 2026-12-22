@@ -22,10 +22,6 @@
     background-color: var(--mantine-color-default-hover);
   }
 
-  .loadingItem {
-    gap: 0.5rem;
-  }
-
   .fileIcon {
     display: flex;
     flex-shrink: 0;
@@ -52,38 +48,5 @@
 
   .buttonIcon {
     margin-right: 0.5rem;
-  }
-
-  .boneIcon {
-    flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--mantine-radius-lg);
-  }
-
-  .boneLines {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-  }
-
-  .boneTitle {
-    width: 7rem;
-    height: 1rem;
-    border-radius: var(--mantine-radius-lg);
-  }
-
-  .boneSubtitle {
-    width: 5rem;
-    height: 1rem;
-    border-radius: var(--mantine-radius-lg);
-  }
-
-  .boneButton {
-    flex-shrink: 0;
-    width: 5rem;
-    height: 2.5rem;
-    border-radius: var(--mantine-radius-lg);
   }
 }

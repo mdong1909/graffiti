@@ -120,27 +120,8 @@
   }
 
   .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1.25rem 2.75rem;
-  }
-
-  .loadingInner {
-    display: flex;
-    align-items: center;
-    height: 2.75rem;
-  }
-
-  .spinner {
-    color: var(--mantine-color-dimmed);
-    animation: spin 1s linear infinite;
-  }
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+    min-height: 8.5rem;
+    padding: 0.5rem 0.625rem;
   }
 
   .inlineGroup {

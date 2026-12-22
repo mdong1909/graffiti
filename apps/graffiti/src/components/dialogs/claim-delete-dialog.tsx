@@ -1,5 +1,4 @@
 import { logger } from '@graffiti/lib/utils/logger';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -79,11 +79,9 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
           <DialogDescription>Are you sure you want to delete the following claim?</DialogDescription>
         </DialogHeader>
 
-        <Alert variant="neutral">
-          <AlertDescription className={classes.emphasis}>
-            {claimLocked ? <>This claim is locked and cannot be deleted.</> : claimName}
-          </AlertDescription>
-        </Alert>
+        <Notice tone="neutral" className={classes.emphasis}>
+          {claimLocked ? <>This claim is locked and cannot be deleted.</> : claimName}
+        </Notice>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)}>

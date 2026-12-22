@@ -1,5 +1,4 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -10,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useFateClient } from 'react-fate';
 
@@ -104,30 +104,28 @@ export const EnvelopesBulkDeleteDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning">
-          <AlertDescription>
-            <p>
-              Please note that this action is <strong>irreversible</strong>.
-            </p>
+        <Notice tone="warning">
+          <p>
+            Please note that this action is <strong>irreversible</strong>.
+          </p>
 
-            <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
+          <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
-            <ul className={classes.list}>
-              {isDocument ? (
-                <>
-                  <li>Selected documents will be permanently deleted</li>
-                  <li>Pending documents will have their signing process cancelled</li>
-                  <li>All recipients will be notified</li>
-                </>
-              ) : (
-                <>
-                  <li>Selected templates will be permanently deleted</li>
-                  <li>Direct links associated with templates will be removed</li>
-                </>
-              )}
-            </ul>
-          </AlertDescription>
-        </Alert>
+          <ul className={classes.list}>
+            {isDocument ? (
+              <>
+                <li>Selected documents will be permanently deleted</li>
+                <li>Pending documents will have their signing process cancelled</li>
+                <li>All recipients will be notified</li>
+              </>
+            ) : (
+              <>
+                <li>Selected templates will be permanently deleted</li>
+                <li>Direct links associated with templates will be removed</li>
+              </>
+            )}
+          </ul>
+        </Notice>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>

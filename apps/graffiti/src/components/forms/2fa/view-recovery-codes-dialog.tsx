@@ -1,5 +1,4 @@
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
@@ -123,15 +123,13 @@ export const ViewRecoveryCodesDialog = () => {
                 />
 
                 {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      {error === 'INVALID_PASSWORD' ? (
-                        <>Password is incorrect. Please try again.</>
-                      ) : (
-                        <>Something went wrong. Please try again or contact support.</>
-                      )}
-                    </AlertDescription>
-                  </Alert>
+                  <Notice tone="danger">
+                    {error === 'INVALID_PASSWORD' ? (
+                      <>Password is incorrect. Please try again.</>
+                    ) : (
+                      <>Something went wrong. Please try again or contact support.</>
+                    )}
+                  </Notice>
                 )}
 
                 <DialogFooter>

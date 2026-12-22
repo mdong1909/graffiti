@@ -2,7 +2,6 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { ZTeamUrlSchema } from '@graffiti/lib/types/team-url';
 import { logger } from '@graffiti/lib/utils/logger';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Notice } from '@graffiti/ui/primitives/notice';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
@@ -146,11 +146,9 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
                 )}
               />
 
-              <Alert variant="neutral">
-                <AlertDescription>
-                  You will need to configure any claims or subscription after creating this team
-                </AlertDescription>
-              </Alert>
+              <Notice tone="neutral">
+                You will need to configure any claims or subscription after creating this team
+              </Notice>
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
