@@ -168,7 +168,7 @@ const API_TEAM_IDS = new WeakMap<APIRequestContext, number>();
 /**
  * The URL of the team a context signed in with, which the `envelope` root is read in.
  */
-export const apiTeamUrl = async (api: APIRequestContext): Promise<string> => {
+const apiTeamUrl = async (api: APIRequestContext): Promise<string> => {
   const team = await db.query.teams.findFirst({
     where: eq(teams.id, apiTeamId(api)),
     columns: {
@@ -408,8 +408,7 @@ export const apiGetEnvelope = async (
 
 /**
  * Add recipients to an existing envelope, the same way the editor saves them.
- * Existing recipients are preserved. Returns fate's answer, for tests that
- * assert on failures.
+ * Existing recipients are preserved. Returns fate's answer.
  */
 export const apiCreateRecipientsRaw = async (
   api: APIRequestContext,
@@ -464,15 +463,14 @@ const apiCreateRecipients = async (
   };
 };
 
-export type ApiSetFieldInput = Record<string, unknown> & { id?: string };
+type ApiSetFieldInput = Record<string, unknown> & { id?: string };
 
 /**
  * Replace the fields of an envelope, the same way the editor saves them. `edit`
  * receives the stored fields (with ids) and returns the full list to save, so
- * fields it leaves out are deleted. Returns fate's answer, for tests that
- * assert on failures.
+ * fields it leaves out are deleted. Returns fate's answer.
  */
-export const apiSetFieldsRaw = async (
+const apiSetFieldsRaw = async (
   api: APIRequestContext,
   envelopeId: string,
   edit: (existing: Array<ApiSetFieldInput>) => Array<ApiSetFieldInput>,

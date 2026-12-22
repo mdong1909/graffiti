@@ -24,13 +24,19 @@ const ZFateResult = z.discriminatedUnion("ok", [
     error: z.object({
       code: z.string(),
       message: z.string(),
-      // Invalid input has a list of zod issues here instead, which its code already says.
+      // The `AppError` of a refusal, or what zod found wrong with invalid input.
       issues: z
-        .object({
-          appError: z.unknown(),
-        })
-        .optional()
-        .catch(undefined),
+        .union([
+          z.array(
+            z.object({
+              message: z.string(),
+            }),
+          ),
+          z.object({
+            appError: z.unknown(),
+          }),
+        ])
+        .optional(),
     }),
   }),
 ]);
@@ -101,10 +107,16 @@ export const callFateBatchAs = async (userId: number | null, operations: Array<F
 };
 
 /** The `AppError` code of a refusal, or fate's own code when it carries none. `null` for an answer. */
-export const refusalCodeOf = (result: FateResult) =>
-  result.ok
-    ? null
-    : (AppError.parseFromJSON(result.error.issues?.appError)?.code ?? result.error.code);
+export const refusalCodeOf = (result: FateResult) => {
+  if (result.ok) {
+    return null;
+  }
+
+  const { code, issues } = result.error;
+  const appError = issues && "appError" in issues ? issues.appError : undefined;
+
+  return AppError.parseFromJSON(appError)?.code ?? code;
+};
 
 /** The session Better Auth would load for the user, from their row, so a role or a ban in the database counts. */
 const sessionOf = async (userId: number): Promise<AuthState> => {
