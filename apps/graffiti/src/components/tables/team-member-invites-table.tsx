@@ -2,10 +2,8 @@ import { TeamMemberInviteStatus } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
+import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,9 +11,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { ListRow, ListRowMenuButton, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Text } from '@mantine/core';
-import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from '@phosphor-icons/react';
+import { Stack } from '@mantine/core';
+import { ClockCounterClockwiseIcon, MagnifyingGlassIcon, TrashIcon } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useFateClient, useRequest, useView } from 'react-fate';
 
@@ -30,7 +30,7 @@ import { useUpdateSearchParams } from '../../../src/client/use-update-search-par
 import classes from './tables.module.css';
 
 export const TeamMemberInvitesTable = () => (
-  <Suspense fallback={<TeamMemberInvitesDataTable rows={[]} perPage={10} currentPage={1} totalPages={1} />}>
+  <Suspense fallback={<TeamMemberInvitesTableSkeleton />}>
     <TeamMemberInvitesTableContent />
   </Suspense>
 );
@@ -114,110 +114,82 @@ const TeamMemberInvitesTableContent = () => {
     totalPages: invitesPage?.totalPages ?? 1,
   };
 
-  const columns = [
-    {
-      header: 'Team Member',
-      cell: ({ row }) => {
-        return (
-          <AvatarWithText
-            avatarClass={classes.avatarLarge}
-            avatarFallback={row.original.email.slice(0, 1).toUpperCase()}
-            primaryText={
-              <Text span fw={600} inherit>
-                {row.original.email}
-              </Text>
-            }
-          />
-        );
-      },
-    },
-    {
-      header: 'Role',
-      accessorKey: 'role',
-      cell: ({ row }) => TEAM_MEMBER_ROLE_MAP[row.original.role],
-    },
-    {
-      header: 'Invited At',
-      accessorKey: 'createdAt',
-      cell: ({ row }) => formatDate(row.original.createdAt),
-    },
-    {
-      header: 'Actions',
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <DotsThreeIcon size={20} className={classes.dimmedIcon} />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent className={classes.menu} align="start" forceMount>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
-            <DropdownMenuItem
-              onClick={async () =>
-                resendTeamMemberInvite({
-                  teamId: team.id,
-                  invitationId: row.original.id,
-                })
-              }
-            >
-              <ClockCounterClockwiseIcon size={16} className={classes.itemIcon} />
-              Resend
-            </DropdownMenuItem>
-
-            {isTeamRoleWithinUserHierarchy(team.currentTeamRole, row.original.role) && (
-              <DropdownMenuItem
-                onClick={async () =>
-                  deleteTeamMemberInvites({
-                    teamId: team.id,
-                    invitationIds: [row.original.id],
-                  })
-                }
-              >
-                <TrashIcon size={16} className={classes.itemIcon} />
-                Remove
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-
   return (
-    <TeamMemberInvitesDataTable
-      columns={columns}
-      rows={results.data}
-      perPage={results.perPage}
-      currentPage={results.currentPage}
-      totalPages={results.totalPages}
-      onPaginationChange={onPaginationChange}
-    />
+    <Stack gap="xl">
+      {results.data.length === 0 ? (
+        <EmptyNote icon={MagnifyingGlassIcon} bordered>
+          No results found
+        </EmptyNote>
+      ) : (
+        <RowList bordered data-testid="team-member-invites-list">
+          {results.data.map((invite) => (
+            <ListRow
+              key={invite.id}
+              mark={
+                <Avatar size={28}>
+                  <AvatarFallback>{invite.email.slice(0, 1).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              }
+              title={invite.email}
+              summary={TEAM_MEMBER_ROLE_MAP[invite.role]}
+              time={`Invited ${formatDate(invite.createdAt)}`}
+              end={
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <ListRowMenuButton label={invite.email} />
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent className={classes.menu} align="end" forceMount>
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
+                    <DropdownMenuItem
+                      onClick={async () =>
+                        resendTeamMemberInvite({
+                          teamId: team.id,
+                          invitationId: invite.id,
+                        })
+                      }
+                    >
+                      <ClockCounterClockwiseIcon size={14} className={classes.itemIcon} />
+                      Resend
+                    </DropdownMenuItem>
+
+                    {isTeamRoleWithinUserHierarchy(team.currentTeamRole, invite.role) && (
+                      <DropdownMenuItem
+                        onClick={async () =>
+                          deleteTeamMemberInvites({
+                            teamId: team.id,
+                            invitationIds: [invite.id],
+                          })
+                        }
+                      >
+                        <TrashIcon size={14} className={classes.itemIcon} />
+                        Remove
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
+            />
+          ))}
+        </RowList>
+      )}
+
+      {results.totalPages > 1 && (
+        <ListPagination
+          visibleCount={results.data.length}
+          currentPage={results.currentPage}
+          perPage={results.perPage}
+          totalPages={results.totalPages}
+          onPaginationChange={onPaginationChange}
+        />
+      )}
+    </Stack>
   );
 };
 
-const TeamMemberInvitesDataTable = <Row,>({
-  columns = [],
-  rows,
-  perPage,
-  currentPage,
-  totalPages,
-  onPaginationChange,
-}: {
-  columns?: Array<DataTableColumnDef<Row>>;
-  rows: Array<Row>;
-  perPage: number;
-  currentPage: number;
-  totalPages: number;
-  onPaginationChange?: (page: number, perPage: number) => void;
-}) => (
-  <DataTable
-    columns={columns}
-    data={rows}
-    perPage={perPage}
-    currentPage={currentPage}
-    totalPages={totalPages}
-    onPaginationChange={onPaginationChange}
-  >
-    {(table) => totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-  </DataTable>
+const TeamMemberInvitesTableSkeleton = () => (
+  <RowList bordered>
+    <PlaceholderRows rows={3} time />
+  </RowList>
 );

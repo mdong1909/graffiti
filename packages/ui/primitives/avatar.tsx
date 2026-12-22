@@ -22,36 +22,38 @@ const AvatarFallback = (_props: AvatarFallbackProps) => null;
 
 // Radix's parts on Mantine's avatar, which takes the picture as `src` and the fallback as children and swaps one
 // for the other itself, so the parts given as children are read for those.
-const Avatar = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, children, ...props }, ref) => {
-    let image: AvatarImageProps | undefined;
-    let fallback: AvatarFallbackProps | undefined;
+type AvatarProps = React.HTMLAttributes<HTMLDivElement> & {
+  size?: number;
+};
 
-    React.Children.forEach(children, (child) => {
-      if (React.isValidElement<AvatarImageProps>(child) && child.type === AvatarImage) {
-        image = child.props;
-      }
+const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(({ className, children, size = 40, ...props }, ref) => {
+  let image: AvatarImageProps | undefined;
+  let fallback: AvatarFallbackProps | undefined;
 
-      if (React.isValidElement<AvatarFallbackProps>(child) && child.type === AvatarFallback) {
-        fallback = child.props;
-      }
-    });
+  React.Children.forEach(children, (child) => {
+    if (React.isValidElement<AvatarImageProps>(child) && child.type === AvatarImage) {
+      image = child.props;
+    }
 
-    return (
-      <MantineAvatar
-        ref={ref}
-        size={40}
-        src={image?.src}
-        alt={image?.alt}
-        className={cn(classes.root, className)}
-        classNames={{ placeholder: fallback?.className }}
-        {...props}
-      >
-        {fallback?.children}
-      </MantineAvatar>
-    );
-  },
-);
+    if (React.isValidElement<AvatarFallbackProps>(child) && child.type === AvatarFallback) {
+      fallback = child.props;
+    }
+  });
+
+  return (
+    <MantineAvatar
+      ref={ref}
+      size={size}
+      src={image?.src}
+      alt={image?.alt}
+      className={cn(classes.root, className)}
+      classNames={{ placeholder: fallback?.className }}
+      {...props}
+    >
+      {fallback?.children}
+    </MantineAvatar>
+  );
+});
 
 Avatar.displayName = 'Avatar';
 

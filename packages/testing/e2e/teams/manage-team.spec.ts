@@ -37,7 +37,12 @@ test('[TEAMS]: create team', async ({ page }) => {
   await page.getByTestId('dialog-create-team-button').waitFor({ state: 'hidden' });
 
   // Goto new team settings page.
-  await page.getByRole('row').filter({ hasText: teamId }).getByRole('link').nth(1).click();
+  await page
+    .getByTestId('user-teams-list')
+    .getByRole('listitem')
+    .filter({ hasText: teamId })
+    .getByRole('link', { name: 'Manage', exact: true })
+    .click();
 });
 
 test('[TEAMS]: delete team', async ({ page }) => {

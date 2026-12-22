@@ -3,37 +3,35 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { formatDate } from '@graffiti/lib/utils/format-date';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Group, Skeleton, Stack, Text } from '@mantine/core';
+import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
+import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
+import { Stack } from '@mantine/core';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { Suspense, useCallback, useMemo } from 'react';
+import { Suspense, useCallback } from 'react';
 import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
 
 import { useSearchParams } from '~/client/use-search-params';
 import { useUpdateSearchParams } from '~/client/use-update-search-params';
 import { parseTeamTableSearchParams } from '~/shared/team-table-search-params';
 
-import classes from './tables.module.css';
-
 import { TeamSummaryListView, TeamSummaryView, TeamsPageView, teamsRequest } from '../../client/team/views';
 import { TeamLeaveDialog } from '../dialogs/team-leave-dialog';
 
 export const UserTeamsTable = () => (
-  <Suspense fallback={<TeamsDataTable teams={[]} isLoading onTeamLeft={ignoreTeamLeft} />}>
+  <Suspense fallback={<UserTeamsSkeleton />}>
     <LoadedUserTeamsTable />
   </Suspense>
 );
 
 /**
  * The viewer's teams request for the current search params. The create dialog refetches the same request so the
- * table shows a new team.
+ * list shows a new team.
  */
 export const useUserTeamsRequest = () => {
   const [searchParams] = useSearchParams();
@@ -56,7 +54,7 @@ const LoadedUserTeamsTable = () => {
   );
 
   return (
-    <TeamsDataTable
+    <UserTeamsList
       teams={teams}
       perPage={teamsPage?.perPage}
       currentPage={teamsPage?.currentPage}
@@ -66,23 +64,15 @@ const LoadedUserTeamsTable = () => {
   );
 };
 
-type TeamsDataTableProps = {
+type UserTeamsListProps = {
   teams: ReadonlyArray<TTeamRow>;
   perPage?: number;
   currentPage?: number;
   totalPages?: number;
-  isLoading?: boolean;
   onTeamLeft: () => void;
 };
 
-const TeamsDataTable = ({
-  teams,
-  perPage = 10,
-  currentPage = 1,
-  totalPages = 1,
-  isLoading = false,
-  onTeamLeft,
-}: TeamsDataTableProps) => {
+const UserTeamsList = ({ teams, perPage = 10, currentPage = 1, totalPages = 1, onTeamLeft }: UserTeamsListProps) => {
   const { user } = useSession();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -93,122 +83,78 @@ const TeamsDataTable = ({
     });
   };
 
-  const results = {
-    data: teams,
-    perPage,
-    currentPage,
-    totalPages,
-  };
-
-  const columns = useMemo(() => {
-    return [
-      {
-        header: 'Team',
-        accessorKey: 'name',
-        cell: ({ row }) => (
-          <Link href={`/t/${row.original.url}`} preserveScroll={true}>
-            <AvatarWithText
-              avatarSrc={formatAvatarUrl(row.original.avatarImageId)}
-              avatarClass={classes.avatarLarge}
-              avatarFallback={row.original.name.slice(0, 1).toUpperCase()}
-              primaryText={
-                <Text span fw={600} inherit>
-                  {row.original.name}
-                </Text>
-              }
-              secondaryText={`${getAppUrl()}/t/${row.original.url}`}
-            />
-          </Link>
-        ),
-      },
-      {
-        header: 'Role',
-        accessorKey: 'currentTeamRole',
-        cell: ({ row }) =>
-          row.original.ownerUserId === user.id ? 'Owner' : TEAM_MEMBER_ROLE_MAP[row.original.currentTeamRole],
-      },
-      {
-        header: 'Created',
-        accessorKey: 'createdAt',
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-      {
-        id: 'actions',
-        cell: ({ row }) => (
-          <Group justify="flex-end" gap="xs" wrap="nowrap">
-            {canExecuteTeamAction('MANAGE_TEAM', row.original.currentTeamRole) && (
-              <Button variant="outline" asChild>
-                <Link href={`/t/${row.original.url}/settings/general`}>Manage</Link>
-              </Button>
-            )}
-
-            <TeamLeaveDialog
-              teamId={row.original.id}
-              teamName={row.original.name}
-              teamAvatarImageId={row.original.avatarImageId}
-              role={row.original.currentTeamRole}
-              onLeft={onTeamLeft}
-              trigger={
-                <Button
-                  variant="destructive"
-                  disabled={row.original.ownerUserId === user.id}
-                  onSelect={(e) => e.preventDefault()}
-                >
-                  Leave
-                </Button>
-              }
-            />
-          </Group>
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<TTeamRow>>;
-  }, [onTeamLeft, user.id]);
-
   return (
-    <DataTable
-      columns={columns}
-      data={[...results.data]}
-      perPage={results.perPage}
-      currentPage={results.currentPage}
-      totalPages={results.totalPages}
-      onPaginationChange={onPaginationChange}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell className={classes.skeletonCellThird}>
-              <Group w="100%" gap={0} wrap="nowrap">
-                <Skeleton h={48} w={48} circle className={classes.noShrink} />
+    <Stack gap="xl">
+      {teams.length === 0 ? (
+        <EmptyNote icon={MagnifyingGlassIcon} bordered>
+          No results found
+        </EmptyNote>
+      ) : (
+        <RowList bordered data-testid="user-teams-list">
+          {teams.map((team) => (
+            <ListRow
+              key={team.id}
+              href={`/t/${team.url}`}
+              component={Link}
+              mark={
+                <Avatar size={28}>
+                  {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
+                  <AvatarFallback>{team.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              }
+              title={team.name}
+              summary={`${getAppUrl()}/t/${team.url}`}
+              time={team.ownerUserId === user.id ? 'Owner' : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
+              end={
+                <>
+                  {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
+                    </Button>
+                  )}
 
-                <Stack ml="xs" gap={0} flex={1}>
-                  <Skeleton h={16} w="50%" maw={128} />
-                  <Skeleton mt={4} h={16} w="67%" maw={192} />
-                </Stack>
-              </Group>
-            </TableCell>
-            <TableCell>
-              <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell>
-              <Skeleton h={16} w={80} radius="xl" />
-            </TableCell>
-            <TableCell>
-              <Group justify="flex-end" gap="xs" wrap="nowrap">
-                <Skeleton h={40} w={80} radius="sm" />
-                <Skeleton h={40} w={64} radius="sm" />
-              </Group>
-            </TableCell>
-          </>
-        ),
-      }}
-    >
-      {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-    </DataTable>
+                  <TeamLeaveDialog
+                    teamId={team.id}
+                    teamName={team.name}
+                    teamAvatarImageId={team.avatarImageId}
+                    role={team.currentTeamRole}
+                    onLeft={onTeamLeft}
+                    trigger={
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        disabled={team.ownerUserId === user.id}
+                        onSelect={(e) => e.preventDefault()}
+                      >
+                        Leave
+                      </Button>
+                    }
+                  />
+                </>
+              }
+            />
+          ))}
+        </RowList>
+      )}
+
+      {totalPages > 1 && (
+        <ListPagination
+          visibleCount={teams.length}
+          currentPage={currentPage}
+          perPage={perPage}
+          totalPages={totalPages}
+          onPaginationChange={onPaginationChange}
+        />
+      )}
+    </Stack>
   );
 };
 
-const ignoreTeamLeft = () => undefined;
+const UserTeamsSkeleton = () => (
+  <RowList bordered>
+    <PlaceholderRows rows={3} time end={<SkeletonLine width={120} height={30} />} />
+  </RowList>
+);
 
 type TTeamRow = {
   id: number;
@@ -217,5 +163,4 @@ type TTeamRow = {
   avatarImageId: string | null;
   ownerUserId: number;
   currentTeamRole: TeamMemberRole;
-  createdAt: string;
 };

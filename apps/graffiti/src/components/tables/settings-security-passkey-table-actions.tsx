@@ -121,7 +121,9 @@ export const SettingsSecurityPasskeyTableActions = ({
     <Group justify="flex-end" gap="xs" wrap="nowrap" className={className}>
       <Dialog open={isUpdateDialogOpen} onOpenChange={(value) => !isUpdatingPasskey && setIsUpdateDialogOpen(value)}>
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-          <Button variant="outline">Edit</Button>
+          <Button variant="outline" size="sm">
+            Edit
+          </Button>
         </DialogTrigger>
 
         <DialogContent position="center">
@@ -169,7 +171,9 @@ export const SettingsSecurityPasskeyTableActions = ({
 
       <Dialog open={isDeleteDialogOpen} onOpenChange={(value) => !isDeletingPasskey && setIsDeleteDialogOpen(value)}>
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
-          <Button variant="destructive">Delete</Button>
+          <Button variant="destructive" size="sm">
+            Delete
+          </Button>
         </DialogTrigger>
 
         <DialogContent position="center">

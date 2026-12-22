@@ -1,9 +1,10 @@
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Group, Skeleton } from '@mantine/core';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { Mark } from '@graffiti/ui/primitives/mark';
+import { Notice } from '@graffiti/ui/primitives/notice';
+import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
+import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
+import { KeyIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
-import { useMemo } from 'react';
 import { authClient } from '../../client/auth-client';
 
 import { SettingsSecurityPasskeyTableActions } from './settings-security-passkey-table-actions';
@@ -23,60 +24,48 @@ export const SettingsSecurityPasskeyTable = ({
 }: SettingsSecurityPasskeyTableProps) => {
   const results = passkeys ?? [];
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: 'Name',
-        accessorKey: 'name',
-      },
-      {
-        header: 'Created',
-        accessorKey: 'createdAt',
-        cell: ({ row }) =>
-          row.original.createdAt ? DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative() : 'Unknown',
-      },
-      {
-        id: 'actions',
-        cell: ({ row }) => (
-          <SettingsSecurityPasskeyTableActions
-            passkeyId={row.original.id}
-            passkeyName={row.original.name ?? 'Unnamed passkey'}
-            onChange={onChange}
-          />
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
-  }, []);
+  if (results.length === 0 && isLoadingError) {
+    return <Notice tone="danger">Something went wrong.</Notice>;
+  }
+
+  if (results.length === 0 && isLoading) {
+    return (
+      <RowList bordered>
+        <PlaceholderRows rows={3} end={<SkeletonLine width={120} height={30} />} />
+      </RowList>
+    );
+  }
+
+  if (results.length === 0) {
+    return (
+      <EmptyNote icon={KeyIcon} bordered>
+        You have no passkeys yet.
+      </EmptyNote>
+    );
+  }
 
   return (
-    <DataTable
-      columns={columns}
-      data={results}
-      hasFilters={false}
-      error={{
-        enable: isLoadingError,
-      }}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell>
-              <Skeleton h={16} w={80} radius="xl" />
-            </TableCell>
-            <TableCell>
-              <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell>
-              <Group gap="xs">
-                <Skeleton h={32} w={64} radius="sm" />
-                <Skeleton h={32} w={64} radius="sm" />
-              </Group>
-            </TableCell>
-          </>
-        ),
-      }}
-    />
+    <RowList bordered data-testid="passkeys-list">
+      {results.map((passkey) => (
+        <ListRow
+          key={passkey.id}
+          mark={<Mark color="gray" icon={KeyIcon} />}
+          title={passkey.name ?? 'Unnamed passkey'}
+          summary={
+            passkey.createdAt
+              ? `Created ${DateTime.fromJSDate(new Date(passkey.createdAt)).toRelative()}`
+              : 'Created at an unknown time'
+          }
+          end={
+            <SettingsSecurityPasskeyTableActions
+              passkeyId={passkey.id}
+              passkeyName={passkey.name ?? 'Unnamed passkey'}
+              onChange={onChange}
+            />
+          }
+        />
+      ))}
+    </RowList>
   );
 };
 

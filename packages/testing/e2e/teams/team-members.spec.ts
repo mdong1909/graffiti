@@ -22,7 +22,7 @@ test('[TEAMS]: can remove a team member', async ({ page }) => {
     redirectPath: `/t/${team.url}/settings/members`,
   });
 
-  const memberRow = page.getByRole('row').filter({ hasText: member.email });
+  const memberRow = page.getByTestId('team-members-list').getByRole('listitem').filter({ hasText: member.email });
 
   await expect(memberRow).toBeVisible();
 
@@ -38,8 +38,12 @@ test('[TEAMS]: can remove a team member', async ({ page }) => {
   await expect(page.getByText('You have successfully removed this user from the team.').first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('row').filter({ hasText: owner.email })).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: member.email })).toHaveCount(0);
+  await expect(
+    page.getByTestId('team-members-list').getByRole('listitem').filter({ hasText: owner.email }),
+  ).toBeVisible();
+  await expect(
+    page.getByTestId('team-members-list').getByRole('listitem').filter({ hasText: member.email }),
+  ).toHaveCount(0);
 });
 
 test('[TEAMS]: member invites', async ({ page }) => {
@@ -65,7 +69,11 @@ test('[TEAMS]: member invites', async ({ page }) => {
   await expect(page.getByText(user2.email)).toBeVisible();
   await expect(page.getByText(user3.email)).toBeVisible();
 
-  const inviteActionBtn = page.getByRole('row', { name: user3.email }).getByRole('button');
+  const inviteActionBtn = page
+    .getByTestId('team-member-invites-list')
+    .getByRole('listitem')
+    .filter({ hasText: user3.email })
+    .getByRole('button');
   await clickDropdownMenuItem(page, inviteActionBtn, 'Remove');
 
   await expect(page.getByText('Invitation has been deleted').first()).toBeVisible();
@@ -83,7 +91,11 @@ test('[TEAMS]: member invites', async ({ page }) => {
   await expect(page.getByText(user.email)).toBeVisible();
   await expect(page.getByText(user2.email)).toBeVisible();
 
-  const memberActionBtn = page.getByRole('row', { name: user2.email }).getByRole('button');
+  const memberActionBtn = page
+    .getByTestId('team-members-list')
+    .getByRole('listitem')
+    .filter({ hasText: user2.email })
+    .getByRole('button');
   await clickDropdownMenuItem(page, memberActionBtn, 'Remove');
 
   await page.getByRole('button', { name: 'Remove' }).click();
@@ -115,7 +127,12 @@ test('[TEAMS]: leave team', async ({ page }) => {
     redirectPath: `/settings/teams`,
   });
 
-  await page.getByRole('row').filter({ hasText: team.name }).getByRole('button', { name: 'Leave' }).click();
+  await page
+    .getByTestId('user-teams-list')
+    .getByRole('listitem')
+    .filter({ hasText: team.name })
+    .getByRole('button', { name: 'Leave' })
+    .click();
   await page.getByRole('button', { name: 'Leave' }).click();
 
   await expect(page.getByText('You have successfully left this team').first()).toBeVisible();

@@ -104,24 +104,6 @@
     margin-right: 0.375rem;
   }
 
-  .idCard {
-    width: auto;
-    font-family: var(--mantine-font-family-monospace);
-    font-size: var(--mantine-font-size-xs);
-    color: var(--mantine-color-dimmed);
-  }
-
-  .idList {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 0.75rem;
-    margin: 0;
-  }
-
-  .idList dd {
-    margin: 0;
-  }
-
   .noShrink {
     flex-shrink: 0;
   }
@@ -165,12 +147,6 @@
 
   .expandIcon[data-expanded] {
     transform: rotate(180deg);
-  }
-
-  .avatarLarge {
-    width: 3rem;
-    min-width: 3rem;
-    height: 3rem;
   }
 
   .sortHeader {
@@ -269,12 +245,6 @@
 
   .skeletonCellHalf {
     width: 50%;
-    padding-block: 1rem;
-    padding-right: 1rem;
-  }
-
-  .skeletonCellThird {
-    width: 33.333%;
     padding-block: 1rem;
     padding-right: 1rem;
   }

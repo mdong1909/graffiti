@@ -6,7 +6,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Stack } from '@mantine/core';
@@ -30,7 +29,7 @@ import { AdminUserEnableDialog } from '~/components/dialogs/admin-user-enable-di
 import { AdminUserResetTwoFactorDialog } from '~/components/dialogs/admin-user-reset-two-factor-dialog';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
-import { AdminUserTeamsTable } from '~/components/tables/admin-user-teams-table';
+import { AdminUserTeamsTable, AdminUserTeamsTableSkeleton } from '~/components/tables/admin-user-teams-table';
 import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './[id].server';
@@ -215,7 +214,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
             />
           }
         >
-          <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
+          <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
             <AdminUserTeamsTable userId={user.id} />
           </Suspense>
         </Section>

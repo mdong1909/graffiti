@@ -1,11 +1,11 @@
+import type { TeamMemberRole } from '@graffiti/db/enums';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
+import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,9 +13,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Group, Skeleton, Stack, Text } from '@mantine/core';
-import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { ListRow, ListRowMenuButton, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
+import { Stack } from '@mantine/core';
+import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import { useListView, useRequest, useView, useViews } from 'react-fate';
 import { useSearchParams } from '../../../src/client/use-search-params';
@@ -79,7 +80,7 @@ const TeamMembersTableContent = () => {
   };
 
   // The owner cannot be removed, and nobody can act on a role above their own.
-  const getDeleteDisableReason = (member: (typeof results)['data'][number]): TeamMemberDeleteDisableReason | null => {
+  const getDeleteDisableReason = (member: TeamMemberRow): TeamMemberDeleteDisableReason | null => {
     if (team.ownerUserId === member.userId) {
       return 'TEAM_OWNER';
     }
@@ -91,133 +92,119 @@ const TeamMembersTableContent = () => {
     return null;
   };
 
-  const columns = [
-    {
-      header: 'Team Member',
-      cell: ({ row }) => {
-        const avatarFallbackText = row.original.name
-          ? extractInitials(row.original.name)
-          : row.original.email.slice(0, 1).toUpperCase();
-
-        return (
-          <AvatarWithText
-            avatarClass={classes.avatarLarge}
-            avatarFallback={avatarFallbackText}
-            primaryText={
-              <Text span fw={600} inherit>
-                {row.original.name}
-              </Text>
-            }
-            secondaryText={row.original.email}
-          />
-        );
-      },
-    },
-    {
-      header: 'Role',
-      accessorKey: 'role',
-      cell: ({ row }) => EXTENDED_TEAM_MEMBER_ROLE_MAP[row.original.teamRole],
-    },
-    {
-      header: 'Actions',
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <DotsThreeIcon size={20} className={classes.dimmedIcon} />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent className={classes.menu} align="start" forceMount>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
-            <TeamMemberUpdateDialog
-              currentUserTeamRole={team.currentTeamRole}
-              teamId={team.id}
-              memberId={row.original.id}
-              memberName={row.original.name ?? ''}
-              memberTeamRole={row.original.teamRole}
-              trigger={
-                <DropdownMenuItem
-                  disabled={
-                    team.ownerUserId === row.original.userId ||
-                    !isTeamRoleWithinUserHierarchy(team.currentTeamRole, row.original.teamRole)
-                  }
-                  onSelect={(e) => e.preventDefault()}
-                  title="Update team member role"
-                >
-                  <PencilSimpleIcon size={16} className={classes.itemIcon} />
-                  Update role
-                </DropdownMenuItem>
-              }
-            />
-
-            <TeamMemberDeleteDialog
-              teamId={team.id}
-              teamName={team.name}
-              memberId={row.original.id}
-              memberName={row.original.name ?? ''}
-              memberEmail={row.original.email}
-              disableReason={getDeleteDisableReason(row.original)}
-              trigger={
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
-                  <TrashIcon size={16} className={classes.itemIcon} />
-                  Remove
-                </DropdownMenuItem>
-              }
-            />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-
   return (
     <Stack gap="xl">
-      <DataTable
-        columns={columns}
-        data={results.data}
-        perPage={results.perPage}
+      {members.length === 0 ? (
+        <EmptyNote icon={MagnifyingGlassIcon} bordered>
+          No results found
+        </EmptyNote>
+      ) : (
+        <RowList bordered data-testid="team-members-list">
+          {members.map((member) => (
+            <ListRow
+              key={member.id}
+              mark={
+                <Avatar size={28}>
+                  {member.avatarImageId && <AvatarImage src={formatAvatarUrl(member.avatarImageId)} />}
+                  <AvatarFallback>
+                    {member.name ? extractInitials(member.name) : member.email.slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              }
+              title={member.name || member.email}
+              summary={member.name ? member.email : undefined}
+              time={EXTENDED_TEAM_MEMBER_ROLE_MAP[member.teamRole]}
+              end={
+                <TeamMemberActions
+                  member={member}
+                  deleteDisableReason={getDeleteDisableReason(member)}
+                  isUpdateDisabled={
+                    team.ownerUserId === member.userId ||
+                    !isTeamRoleWithinUserHierarchy(team.currentTeamRole, member.teamRole)
+                  }
+                />
+              }
+            />
+          ))}
+        </RowList>
+      )}
+
+      <ListPagination
+        visibleCount={results.data.length}
         currentPage={results.currentPage}
+        perPage={results.perPage}
         totalPages={results.totalPages}
         onPaginationChange={onPaginationChange}
-      >
-        {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-      </DataTable>
+      />
     </Stack>
   );
 };
 
-const TeamMembersTableSkeleton = () => {
-  return (
-    <DataTable
-      columns={[]}
-      data={[]}
-      perPage={10}
-      currentPage={1}
-      totalPages={1}
-      skeleton={{
-        enable: true,
-        rows: 3,
-        component: (
-          <>
-            <TableCell className={classes.skeletonCellHalf}>
-              <Group w="100%" gap={0} wrap="nowrap">
-                <Skeleton h={48} w={48} circle className={classes.noShrink} />
+type TeamMemberActionsProps = {
+  member: TeamMemberRow;
+  deleteDisableReason: TeamMemberDeleteDisableReason | null;
+  isUpdateDisabled: boolean;
+};
 
-                <Stack ml="xs" gap={0} flex={1}>
-                  <Skeleton h={16} w="33%" maw={128} />
-                  <Skeleton mt={4} h={16} w="50%" maw={192} />
-                </Stack>
-              </Group>
-            </TableCell>
-            <TableCell>
-              <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell>
-              <Skeleton h={16} w={24} radius="xl" />
-            </TableCell>
-          </>
-        ),
-      }}
-    />
+const TeamMemberActions = ({ member, deleteDisableReason, isUpdateDisabled }: TeamMemberActionsProps) => {
+  const team = useCurrentTeam();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <ListRowMenuButton label={member.name || member.email} />
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent className={classes.menu} align="end" forceMount>
+        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
+        <TeamMemberUpdateDialog
+          currentUserTeamRole={team.currentTeamRole}
+          teamId={team.id}
+          memberId={member.id}
+          memberName={member.name ?? ''}
+          memberTeamRole={member.teamRole}
+          trigger={
+            <DropdownMenuItem
+              disabled={isUpdateDisabled}
+              onSelect={(e) => e.preventDefault()}
+              title="Update team member role"
+            >
+              <PencilSimpleIcon size={14} className={classes.itemIcon} />
+              Update role
+            </DropdownMenuItem>
+          }
+        />
+
+        <TeamMemberDeleteDialog
+          teamId={team.id}
+          teamName={team.name}
+          memberId={member.id}
+          memberName={member.name ?? ''}
+          memberEmail={member.email}
+          disableReason={deleteDisableReason}
+          trigger={
+            <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
+              <TrashIcon size={14} className={classes.itemIcon} />
+              Remove
+            </DropdownMenuItem>
+          }
+        />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
+};
+
+const TeamMembersTableSkeleton = () => (
+  <RowList bordered>
+    <PlaceholderRows rows={3} time />
+  </RowList>
+);
+
+type TeamMemberRow = {
+  id: string;
+  userId: number;
+  teamRole: TeamMemberRole;
+  email: string;
+  name: string | null;
 };

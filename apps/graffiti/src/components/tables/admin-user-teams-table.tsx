@@ -2,13 +2,14 @@ import { TeamType } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
+import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
 import { Badge } from '@graffiti/ui/primitives/badge';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@graffiti/ui/primitives/hover-card';
+import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
+import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
+import { Stack } from '@mantine/core';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
-import { useMemo } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
 
@@ -20,7 +21,6 @@ import {
 } from '~/client/admin/users-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './tables.module.css';
 
 type AdminUserTeamsTableProps = {
   userId: number;
@@ -56,67 +56,58 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
   };
 
   const results = {
-    data: [...teams],
     perPage: teamsPage?.perPage ?? 10,
     currentPage: teamsPage?.currentPage ?? 1,
     totalPages: teamsPage?.totalPages ?? 1,
   };
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: 'Team',
-        accessorKey: 'name',
-        cell: ({ row }) => (
-          <HoverCard>
-            <HoverCardTrigger asChild>
-              <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
-                {row.original.name}
-              </Link>
-            </HoverCardTrigger>
-            <HoverCardContent className={classes.idCard} align="start">
-              <dl className={classes.idList}>
-                <dt>id</dt>
-                <dd>{row.original.teamId}</dd>
-                <dt>url</dt>
-                <dd>{row.original.url}</dd>
-              </dl>
-            </HoverCardContent>
-          </HoverCard>
-        ),
-      },
-      {
-        header: 'Type',
-        accessorKey: 'type',
-        cell: ({ row }) => (
-          <Badge variant="neutral">{row.original.type === TeamType.PERSONAL ? 'Personal' : 'Team'}</Badge>
-        ),
-      },
-      {
-        header: 'Role',
-        accessorKey: 'teamRole',
-        cell: ({ row }) => <Badge variant="neutral">{TEAM_MEMBER_ROLE_MAP[row.original.teamRole]}</Badge>,
-      },
-      {
-        header: 'Created At',
-        accessorKey: 'createdAt',
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, []);
-
   return (
-    <DataTable
-      columns={columns}
-      data={results.data}
-      perPage={results.perPage}
-      currentPage={results.currentPage}
-      totalPages={results.totalPages}
-      onPaginationChange={onPaginationChange}
-    >
-      {(table) =>
-        table.getPageCount() > 1 ? <DataTablePagination additionalInformation="VisibleCount" table={table} /> : null
-      }
-    </DataTable>
+    <Stack gap="xl">
+      {teams.length === 0 ? (
+        <EmptyNote icon={MagnifyingGlassIcon} bordered>
+          No results found
+        </EmptyNote>
+      ) : (
+        <RowList bordered data-testid="admin-user-teams-list">
+          {teams.map((team) => (
+            <ListRow
+              key={team.id}
+              href={`/admin/teams/${team.teamId}`}
+              component={Link}
+              mark={
+                <Avatar size={28}>
+                  <AvatarFallback>{team.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              }
+              title={team.name}
+              summary={`${team.type === TeamType.PERSONAL ? 'Personal team' : 'Team'} · ${team.url} · id ${team.teamId}`}
+              time={formatDate(team.createdAt)}
+              status={
+                <Badge variant="neutral" size="small">
+                  {TEAM_MEMBER_ROLE_MAP[team.teamRole]}
+                </Badge>
+              }
+            />
+          ))}
+        </RowList>
+      )}
+
+      {results.totalPages > 1 && (
+        <ListPagination
+          visibleCount={teams.length}
+          currentPage={results.currentPage}
+          perPage={results.perPage}
+          totalPages={results.totalPages}
+          onPaginationChange={onPaginationChange}
+        />
+      )}
+    </Stack>
   );
 };
+
+/** What the user's teams draw while they load, inside the page's `Suspense`. */
+export const AdminUserTeamsTableSkeleton = () => (
+  <RowList bordered>
+    <PlaceholderRows rows={3} time />
+  </RowList>
+);

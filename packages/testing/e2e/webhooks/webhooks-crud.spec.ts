@@ -145,7 +145,7 @@ test('[WEBHOOKS]: delete webhook', async ({ page }) => {
   await expect(page.getByText(webhookUrl)).toBeVisible();
 
   // Find the row with the webhook and click the action dropdown
-  const webhookRow = page.locator('tr', { hasText: webhookUrl });
+  const webhookRow = page.getByTestId('webhooks-list').getByRole('listitem').filter({ hasText: webhookUrl });
   const actionBtn = webhookRow.getByTestId('webhook-table-action-btn');
   // Click Delete menu item
   await clickDropdownMenuItem(page, actionBtn, 'Delete');
@@ -193,7 +193,7 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   await expect(page.getByText('2 Events')).toBeVisible();
 
   // Find the row with the webhook and click the action dropdown
-  const webhookRow = page.locator('tr', { hasText: originalWebhookUrl });
+  const webhookRow = page.getByTestId('webhooks-list').getByRole('listitem').filter({ hasText: originalWebhookUrl });
   const actionBtn = webhookRow.getByTestId('webhook-table-action-btn');
   // Click Edit menu item
   await clickDropdownMenuItem(page, actionBtn, 'Edit');
