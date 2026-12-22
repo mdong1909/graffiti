@@ -155,6 +155,24 @@ export const fateSetContents = async (
   });
 
 /**
+ * Renames or reorders envelope items (`envelope.updateItems`).
+ */
+export const fateUpdateEnvelopeItems = async (
+  api: APIRequestContext | Page,
+  input: {
+    teamId: number;
+    envelopeId: string;
+    data: Array<{ envelopeItemId: string; title?: string; order?: number }>;
+  },
+) =>
+  await callFate(api, {
+    kind: "mutation",
+    name: "envelope.updateItems",
+    input,
+    select: ["id"],
+  });
+
+/**
  * Deletes an envelope item (`envelopeItem.delete`).
  */
 export const fateDeleteEnvelopeItem = async (
