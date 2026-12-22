@@ -3,7 +3,7 @@ import { FormRow } from "@graffiti/ui/primitives/form-row";
 import { Section, Sections } from "@graffiti/ui/primitives/section";
 import { Switch } from "@graffiti/ui/primitives/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -23,6 +23,12 @@ export default function PublicProfilePage({ profile }: Props) {
   const { refreshSession } = useSession();
 
   const [isPublicProfileVisible, setIsPublicProfileVisible] = useState(profile.enabled);
+  const [prevProfileEnabled, setPrevProfileEnabled] = useState(profile.enabled);
+
+  if (profile.enabled !== prevProfileEnabled) {
+    setPrevProfileEnabled(profile.enabled);
+    setIsPublicProfileVisible(profile.enabled);
+  }
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
   const [visibilityError, setVisibilityError] = useState<string | null>(null);
 
@@ -86,10 +92,6 @@ export default function PublicProfilePage({ profile }: Props) {
       setIsPublicProfileVisible(!isVisible);
     }
   };
-
-  useEffect(() => {
-    setIsPublicProfileVisible(profile.enabled);
-  }, [profile.enabled]);
 
   return (
     <div>

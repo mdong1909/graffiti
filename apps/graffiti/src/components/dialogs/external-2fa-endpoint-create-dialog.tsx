@@ -88,10 +88,19 @@ export const External2FAEndpointCreateDialog = ({
     }
   };
 
+  const [wasOpen, setWasOpen] = useState(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+
+    if (open) {
+      setCreatedSecret(null);
+    }
+  }
+
   useEffect(() => {
     if (open) {
       form.reset();
-      setCreatedSecret(null);
     }
   }, [open, form]);
 

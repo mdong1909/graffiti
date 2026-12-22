@@ -1,3 +1,4 @@
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
 import { ONE_DAY, ONE_SECOND } from "@graffiti/lib/constants/time";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -20,8 +21,18 @@ export type VerifyEmailBannerProps = {
 
 const RESEND_CONFIRMATION_EMAIL_TIMEOUT = 20 * ONE_SECOND;
 
+const LAST_SHOWN_STORAGE_KEY = "emailVerificationDialogLastShown";
+
 export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const isMounted = useIsMounted();
+
+  const [isAutoOpenDue] = useState(
+    () => typeof window !== "undefined" && isAutoOpenDueAt(Date.now()),
+  );
+  const [openChoice, setIsOpen] = useState<boolean | null>(null);
+
+  // Held back until hydrated, so the server and the first client render agree.
+  const isOpen = openChoice ?? (isMounted && isAutoOpenDue);
   const [isPending, setIsPending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
@@ -51,25 +62,10 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
   };
 
   useEffect(() => {
-    // Check localStorage to see if we've recently automatically displayed the dialog
-    // if it was within the past 24 hours, don't show it again
-    // otherwise, show it again and update the localStorage timestamp
-    const emailVerificationDialogLastShown = localStorage.getItem(
-      "emailVerificationDialogLastShown",
-    );
-
-    if (emailVerificationDialogLastShown) {
-      const lastShownTimestamp = Number.parseInt(emailVerificationDialogLastShown);
-
-      if (Date.now() - lastShownTimestamp < ONE_DAY) {
-        return;
-      }
+    if (isAutoOpenDue) {
+      localStorage.setItem(LAST_SHOWN_STORAGE_KEY, Date.now().toString());
     }
-
-    setIsOpen(true);
-
-    localStorage.setItem("emailVerificationDialogLastShown", Date.now().toString());
-  }, []);
+  }, [isAutoOpenDue]);
 
   return (
     <>
@@ -118,4 +114,15 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
       </Dialog>
     </>
   );
+};
+
+// The dialog opens by itself at most once a day.
+const isAutoOpenDueAt = (now: number) => {
+  const lastShown = localStorage.getItem(LAST_SHOWN_STORAGE_KEY);
+
+  if (!lastShown) {
+    return true;
+  }
+
+  return now - Number.parseInt(lastShown) >= ONE_DAY;
 };

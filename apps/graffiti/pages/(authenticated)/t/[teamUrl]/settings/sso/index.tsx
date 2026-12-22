@@ -39,7 +39,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useFateClient, useView } from "react-fate";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { usePageRequest } from "void-fate/react";
 import { z } from "zod";
 
@@ -211,7 +211,10 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
     }
   };
 
-  const isSsoEnabled = form.watch("enabled");
+  const isSsoEnabled = useWatch({
+    control: form.control,
+    name: "enabled",
+  });
 
   return (
     <Form {...form}>

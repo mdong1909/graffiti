@@ -19,7 +19,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 
 import { toHref } from "~/client/href";
@@ -125,34 +125,46 @@ export const EnvelopeEditor = () => {
     searchParamsStep,
   );
 
-  const latestStepChangeTime = useRef(0);
+  const [stepRequest, setStepRequest] = useState<{ step: EnvelopeEditorStep } | null>(null);
 
-  const handleStepChange = async (step: EnvelopeEditorStep) => {
-    setPageToRender("loading");
+  const stepParam = searchParams.get("step") || envelopeEditorSteps[0].id;
+  const [previousStepParam, setPreviousStepParam] = useState<string | null>(null);
 
-    const currentTime = Date.now();
-    latestStepChangeTime.current = currentTime;
-
-    await flushAutosave().then(() => {
-      if (currentTime !== latestStepChangeTime.current) {
-        return;
-      }
-
-      resetForms();
-      setPageToRender(step);
-    });
-  };
-
-  // Watch the URL params and setStep if the step changes.
-  useEffect(() => {
-    const stepParam = searchParams.get("step") || envelopeEditorSteps[0].id;
+  // Follow the URL's step, showing the loader while pending edits are saved.
+  if (stepParam !== previousStepParam) {
+    setPreviousStepParam(stepParam);
 
     const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
 
     if (foundStep && foundStep.id !== pageToRender) {
-      void handleStepChange(foundStep.id);
+      setPageToRender("loading");
+      setStepRequest({
+        step: foundStep.id,
+      });
     }
-  }, [searchParams]);
+  }
+
+  useEffect(() => {
+    if (!stepRequest) {
+      return;
+    }
+
+    // A newer step request supersedes this one while its save is still running.
+    let isSuperseded = false;
+
+    void flushAutosave().then(() => {
+      if (isSuperseded) {
+        return;
+      }
+
+      resetForms();
+      setPageToRender(stepRequest.step);
+    });
+
+    return () => {
+      isSuperseded = true;
+    };
+  }, [stepRequest]);
 
   const currentStepData =
     envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];

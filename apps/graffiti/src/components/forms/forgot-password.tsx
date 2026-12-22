@@ -70,7 +70,13 @@ export const ForgotPasswordForm = () => {
   };
 
   return (
-    <Stack component="form" gap="md" onSubmit={form.handleSubmit(onFormSubmit)}>
+    <Stack
+      component="form"
+      gap="md"
+      onSubmit={(event) => {
+        void form.handleSubmit(onFormSubmit)(event);
+      }}
+    >
       {form.formState.errors.root && (
         <Notice tone="danger" title="Human verification required">
           {form.formState.errors.root.message}

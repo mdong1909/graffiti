@@ -33,7 +33,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives
 import { PlusIcon, QuestionIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFieldArray, useWatch } from "react-hook-form";
+import { useFieldArray, useFormState, useWatch } from "react-hook-form";
 import { isDeepEqual } from "remeda";
 
 import { AiFeaturesEnableDialog } from "~/components/dialogs/ai-features-enable-dialog";
@@ -125,19 +125,24 @@ export const EnvelopeEditorRecipientForm = () => {
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(recipientHasAuthSettings);
   const [showSigningOrderConfirmation, setShowSigningOrderConfirmation] = useState(false);
 
-  const {
-    setValue,
-    formState: { errors, isSubmitting },
+  const { setValue, control } = form;
+  const { errors, isSubmitting } = useFormState({
     control,
-    watch,
-  } = form;
+  });
 
   const formValues = useWatch({
     control,
   });
 
-  const watchedSigners = watch("signers");
-  const isSigningOrderSequential = watch("signingOrder") === DocumentSigningOrder.SEQUENTIAL;
+  const watchedSigners = useWatch({
+    control,
+    name: "signers",
+  });
+  const signingOrder = useWatch({
+    control,
+    name: "signingOrder",
+  });
+  const isSigningOrderSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
 
   const hasAssistantRole = useMemo(() => {
     return watchedSigners.some((signer) => signer.role === RecipientRole.ASSISTANT);

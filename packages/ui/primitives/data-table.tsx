@@ -108,6 +108,7 @@ export function DataTable<TData, TValue>({
     }
   };
 
+  // oxlint-disable-next-line react/incompatible-library -- TanStack Table returns a mutable instance whose methods the compiler cannot memoize, so it skips this component.
   const table = useReactTable({
     data,
     columns,

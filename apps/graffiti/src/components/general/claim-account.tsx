@@ -126,7 +126,11 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
   return (
     <div className={classes.root}>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onFormSubmit)}>
+        <form
+          onSubmit={(event) => {
+            void form.handleSubmit(onFormSubmit)(event);
+          }}
+        >
           <fieldset disabled={form.formState.isSubmitting} className={classes.fieldset}>
             <FormField
               name="name"

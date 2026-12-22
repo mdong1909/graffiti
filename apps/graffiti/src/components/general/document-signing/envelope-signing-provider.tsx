@@ -343,7 +343,7 @@ export const EnvelopeSigningProvider = ({
       recipients: envelope.recipients,
       currentRecipientId: recipient.id,
     });
-  }, [envelope.documentMeta?.signingOrder, envelope.recipients, recipient.id]);
+  }, [envelope.documentMeta.signingOrder, envelope.recipients, recipient.id]);
 
   const [signingFieldIds, setSigningFieldIds] = useState<Set<string>>(new Set());
 

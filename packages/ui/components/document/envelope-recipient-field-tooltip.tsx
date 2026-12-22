@@ -107,10 +107,6 @@ export function EnvelopeRecipientFieldTooltip({
   }, [field.height, field.page, field.positionX, field.positionY, field.width]);
 
   useEffect(() => {
-    calculateCoords();
-  }, [calculateCoords]);
-
-  useEffect(() => {
     const onResize = () => {
       calculateCoords();
     };
@@ -131,6 +127,7 @@ export function EnvelopeRecipientFieldTooltip({
       return;
     }
 
+    // Observing reports the page's size once straight away, which places the tooltip on mount.
     const observer = new ResizeObserver(() => {
       calculateCoords();
     });

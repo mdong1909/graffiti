@@ -55,13 +55,13 @@ export const usePageRenderer = (
    * tears down a live page, e.g. when the editor's contents gain a new image
    * which is then drawn progressively.
    */
-  const hasBeenReady = useRef(false);
+  const [hasBeenReady, setHasBeenReady] = useState(false);
 
-  if (!hasBeenReady.current && areContentImagesReady(pageContentImagesOptions)) {
-    hasBeenReady.current = true;
+  if (!hasBeenReady && areContentImagesReady(pageContentImagesOptions)) {
+    setHasBeenReady(true);
   }
 
-  const isReady = imageLoadingState === "loaded" && hasBeenReady.current;
+  const isReady = imageLoadingState === "loaded" && hasBeenReady;
 
   useEffect(() => {
     onReadyChange?.(isReady);

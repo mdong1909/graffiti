@@ -13,7 +13,7 @@ import { FormControl, FormField, FormItem, FormMessage } from "@graffiti/ui/prim
 import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
 import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import { memo } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useFormState } from "react-hook-form";
 
 import { useCurrentTeam } from "~/providers/team";
 
@@ -59,11 +59,13 @@ const RecipientRowInner = ({
 
   const form = useFormContext<TEditorRecipientsFormSchema>();
 
-  const { isSubmitting } = form.formState;
+  const { isSubmitting, errors } = useFormState({
+    control: form.control,
+  });
 
   const isFieldDisabled = isInputDisabled || isSubmitting || !canBeModified;
 
-  const rowErrors = form.formState.errors.signers?.[signerIndex];
+  const rowErrors = errors.signers?.[signerIndex];
 
   return (
     <fieldset

@@ -12,7 +12,7 @@ import {
 import { Label } from "@graffiti/ui/primitives/label";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
@@ -44,13 +44,17 @@ export const EnvelopesBulkCancelDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [partialResult, setPartialResult] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+
     if (open) {
       setReason("");
       setError(null);
       setPartialResult(null);
     }
-  }, [open]);
+  }
 
   const setIsOpen = (value: boolean) => {
     if (!value && partialResult) {

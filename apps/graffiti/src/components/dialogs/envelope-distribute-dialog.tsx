@@ -43,9 +43,9 @@ import { Stack, Text } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import * as z from "zod";
 
@@ -109,11 +109,13 @@ export const EnvelopeDistributeDialog = ({
   const {
     handleSubmit,
     setValue,
-    watch,
     formState: { isSubmitting },
   } = form;
 
-  const distributionMethod = watch("meta.distributionMethod");
+  const distributionMethod = useWatch({
+    control: form.control,
+    name: "meta.distributionMethod",
+  });
 
   const recipientsWithIndex = useMemo(
     () =>
@@ -254,6 +256,15 @@ export const EnvelopeDistributeDialog = ({
       form.clearErrors("root");
     }
 
+    if (open && envelope.documentMeta) {
+      setValue("meta.distributionMethod", envelope.documentMeta.distributionMethod);
+    }
+
+    // Resync the whole envelope if the envelope is mid saving.
+    if (open && (isAutosaving || autosaveError)) {
+      void handleSync();
+    }
+
     setIsOpen(open);
   };
 
@@ -272,18 +283,6 @@ export const EnvelopeDistributeDialog = ({
 
     setIsSyncing(false);
   };
-
-  useEffect(() => {
-    // Default the distribution method tab to the envelope's configured setting.
-    if (isOpen && envelope.documentMeta) {
-      setValue("meta.distributionMethod", envelope.documentMeta.distributionMethod);
-    }
-
-    // Resync the whole envelope if the envelope is mid saving.
-    if (isOpen && (isAutosaving || autosaveError)) {
-      void handleSync();
-    }
-  }, [isOpen]);
 
   if (envelope.status !== DocumentStatus.DRAFT || envelope.type !== EnvelopeType.DOCUMENT) {
     return null;

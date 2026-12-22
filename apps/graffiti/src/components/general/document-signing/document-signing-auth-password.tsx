@@ -119,12 +119,17 @@ export const DocumentSigningAuthPassword = ({
     }
   };
 
+  const [previousOpen, setPreviousOpen] = useState(open);
+
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    setFormErrorCode(null);
+  }
+
   useEffect(() => {
     form.reset({
       password: "",
     });
-
-    setFormErrorCode(null);
   }, [open]);
 
   if (user && isAuthMethodsPending) {

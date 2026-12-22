@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-export const useIsMounted = () => {
-  const [isMounted, setIsMounted] = useState(false);
+const subscribe = () => () => {};
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  return isMounted;
-};
+/**
+ * False during SSR and hydration, true on the client afterwards.
+ */
+export const useIsMounted = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );

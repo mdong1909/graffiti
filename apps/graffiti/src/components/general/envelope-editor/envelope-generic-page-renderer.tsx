@@ -148,7 +148,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
   /**
    * Initialize the Konva page canvas and all fields and interactions.
    */
-  const createPageCanvas = (_currentStage: Konva.Stage, currentPageLayer: Konva.Layer) => {
+  function createPageCanvas(_currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
     // Contents must be rendered before the fields so they sit beneath them.
     if (shouldRenderContents) {
       renderContents(currentPageLayer);
@@ -160,7 +160,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     }
 
     currentPageLayer.batchDraw();
-  };
+  }
 
   const renderContents = (currentPageLayer: Konva.Layer) => {
     try {

@@ -11,7 +11,7 @@ import {
 import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";
 import { VisuallyHidden } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { usePendingAction } from "~/client/envelope/use-pending-action";
@@ -43,12 +43,16 @@ export const EnvelopeRenameDialog = ({
   const [title, setTitle] = useState(initialTitle);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+
     if (open) {
       setTitle(initialTitle);
       setError(null);
     }
-  }, [open, initialTitle]);
+  }
 
   const isTemplate = envelopeType === "template";
 

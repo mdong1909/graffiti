@@ -30,7 +30,7 @@ import { Notice } from "@graffiti/ui/primitives/notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Text } from "@mantine/core";
 import { FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 import { useForm } from "react-hook-form";
@@ -197,21 +197,23 @@ export const EnvelopeItemEditDialog = ({
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) {
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    if (value) {
       form.reset({ title: envelopeItem.title });
       setReplacementFile(null);
       setIsDropping(false);
       setFileError(null);
     }
-  }, [isOpen, form, envelopeItem.title]);
+
+    setIsOpen(value);
+  };
 
   return (
-    <Dialog
-      {...props}
-      open={isOpen}
-      onOpenChange={(value) => !form.formState.isSubmitting && setIsOpen(value)}
-    >
+    <Dialog {...props} open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger}
       </DialogTrigger>

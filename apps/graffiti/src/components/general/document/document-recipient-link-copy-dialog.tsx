@@ -56,12 +56,22 @@ export const DocumentRecipientLinkCopyDialog = ({
     await copy(generatedString).then(() => bulkCopied.flash());
   };
 
-  useEffect(() => {
-    if (actionSearchParam === "view-signing-links") {
+  const isViewSigningLinksRequested = actionSearchParam === "view-signing-links";
+  const [wasViewSigningLinksRequested, setWasViewSigningLinksRequested] = useState(false);
+
+  if (isViewSigningLinksRequested !== wasViewSigningLinksRequested) {
+    setWasViewSigningLinksRequested(isViewSigningLinksRequested);
+
+    if (isViewSigningLinksRequested) {
       setOpen(true);
+    }
+  }
+
+  useEffect(() => {
+    if (isViewSigningLinksRequested) {
       updateSearchParams({ action: null });
     }
-  }, [actionSearchParam, open]);
+  }, [isViewSigningLinksRequested]);
 
   return (
     <Dialog open={open} onOpenChange={(value) => setOpen(value)}>

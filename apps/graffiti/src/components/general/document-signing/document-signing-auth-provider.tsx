@@ -9,7 +9,7 @@ import type {
 import { DocumentAuth } from "@graffiti/lib/types/document-auth";
 import type { SessionUser } from "@graffiti/lib/types/session-user";
 import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 
 import { useAuthClientData } from "~/client/use-auth-client-data";
 import { listUserPasskeys } from "~/utils/passkeys";
@@ -163,13 +163,15 @@ export const DocumentSigningAuthProvider = ({
     });
   };
 
-  useEffect(() => {
-    const { passkeys } = passkeyData;
+  const [previousPasskeys, setPreviousPasskeys] = useState<typeof passkeyQuery.data>(undefined);
 
-    if (!preferredPasskeyId && passkeys.length > 0) {
-      setPreferredPasskeyId(passkeys[0].id);
+  if (passkeyQuery.data !== previousPasskeys) {
+    setPreviousPasskeys(passkeyQuery.data);
+
+    if (!preferredPasskeyId && passkeyQuery.data && passkeyQuery.data.length > 0) {
+      setPreferredPasskeyId(passkeyQuery.data[0].id);
     }
-  }, [passkeyData.passkeys]);
+  }
 
   // Assume that a user must be logged in for any auth requirements.
   const isAuthRedirectRequired = Boolean(

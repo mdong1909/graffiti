@@ -2,7 +2,7 @@ import { RecipientRole } from "@graffiti/db/enums";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Group, Stack, Text } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE } from "~/utils/scroll-to-signing-field";
@@ -15,19 +15,11 @@ import { formatFieldsRemaining, SigningProgress } from "./signing-progress";
 import classes from "./document-signing-mobile-widget.module.css";
 
 export const DocumentSigningMobileWidget = () => {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   const { recipientFieldsRemaining, recipient, requiredRecipientFields } =
     useRequiredEnvelopeSigningContext();
 
-  /**
-   * Pre open the widget for assistants to let them know it's there.
-   */
-  useEffect(() => {
-    if (recipient.role === RecipientRole.ASSISTANT) {
-      setIsExpanded(true);
-    }
-  }, []);
+  // Assistants start with the widget open so they know it's there.
+  const [isExpanded, setIsExpanded] = useState(() => recipient.role === RecipientRole.ASSISTANT);
 
   return (
     <div className={classes.dock}>

@@ -24,7 +24,7 @@ import { PasswordInput } from "@graffiti/ui/primitives/password-input";
 import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Fieldset, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { renderSVG } from "uqr";
 import { z } from "zod";
@@ -127,19 +127,20 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     }
   };
 
-  useEffect(() => {
-    enable2FAForm.reset();
-    passwordForm.reset();
-
-    if (!isOpen) {
+  const onOpenChange = (value: boolean) => {
+    if (value) {
+      enable2FAForm.reset();
+      passwordForm.reset();
       setRecoveryCodes(null);
       setPendingRecoveryCodes([]);
       setSetup2FAData(null);
     }
-  }, [isOpen]);
+
+    setIsOpen(value);
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild={true}>
         <Button className={formClasses.noShrink}>Enable 2FA</Button>
       </DialogTrigger>

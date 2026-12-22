@@ -72,42 +72,15 @@ export const SessionProvider = ({
 }: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
 
-  const refreshSession = useCallback(async () => {
-    const newSession = await loadSession();
-
-    if (!newSession) {
-      setSession(null);
-      return;
-    }
-
-    const teams = await loadTeams().catch((error: unknown) => {
-      const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
-
-      const isNetworkError =
-        errorMessage.includes("networkerror") || errorMessage.includes("failed to fetch");
-
-      // If the error is a transient network/abort error (e.g. page refresh while
-      // fetch was in-flight), return null to signal we should skip the state update.
-      if (isNetworkError) {
-        return null;
-      }
-
-      // Todo: (RR7) Log
-      return [];
-    });
-
-    // Skip session update if the teams fetch was aborted due to a transient
-    // network error (e.g. page refresh while fetch was in-flight).
-    if (teams === null) {
-      return;
-    }
-
-    setSession({
-      session: newSession.session,
-      user: newSession.user,
-      teams,
-    });
-  }, [loadSession, loadTeams]);
+  const refreshSession = useCallback(
+    () =>
+      readSession(loadSession, loadTeams).then((nextSession) => {
+        if (nextSession !== undefined) {
+          setSession(nextSession);
+        }
+      }),
+    [loadSession, loadTeams],
+  );
 
   useEffect(() => {
     const onFocus = () => {
@@ -138,4 +111,47 @@ export const SessionProvider = ({
       {children}
     </SessionContext.Provider>
   );
+};
+
+/**
+ * Resolves to the fresh session, `null` when signed out, or `undefined` when the teams fetch
+ * failed on a transient network error and the current session should stay as it is.
+ */
+const readSession = async (
+  loadSession: SessionProviderProps["loadSession"],
+  loadTeams: SessionProviderProps["loadTeams"],
+): Promise<AppSession | null | undefined> => {
+  const newSession = await loadSession();
+
+  if (!newSession) {
+    return null;
+  }
+
+  const teams = await loadTeams().catch((error: unknown) => {
+    const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
+
+    const isNetworkError =
+      errorMessage.includes("networkerror") || errorMessage.includes("failed to fetch");
+
+    // If the error is a transient network/abort error (e.g. page refresh while
+    // fetch was in-flight), return null to signal we should skip the state update.
+    if (isNetworkError) {
+      return null;
+    }
+
+    // Todo: (RR7) Log
+    return [];
+  });
+
+  // Skip session update if the teams fetch was aborted due to a transient
+  // network error (e.g. page refresh while fetch was in-flight).
+  if (teams === null) {
+    return undefined;
+  }
+
+  return {
+    session: newSession.session,
+    user: newSession.user,
+    teams,
+  };
 };

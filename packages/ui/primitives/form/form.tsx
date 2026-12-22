@@ -1,7 +1,7 @@
 import { Input, Stack } from "@mantine/core";
 import * as React from "react";
 import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
-import { Controller, FormProvider, useFormContext } from "react-hook-form";
+import { Controller, FormProvider, useFormContext, useFormState } from "react-hook-form";
 
 import { Label } from "../label";
 import type { SlotProps } from "../slot";
@@ -34,7 +34,12 @@ const FormField = <
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);
-  const { getFieldState, formState } = useFormContext();
+  const { getFieldState } = useFormContext();
+  // Subscribe here rather than reading the context's formState, whose identity can stay
+  // the same while the field's error changes, so a memoized field would miss the update.
+  const formState = useFormState({
+    name: fieldContext.name,
+  });
 
   const fieldState = getFieldState(fieldContext.name, formState);
 

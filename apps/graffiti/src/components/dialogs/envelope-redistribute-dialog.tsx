@@ -26,7 +26,7 @@ import {
   FormLabel,
 } from "@graffiti/ui/primitives/form/form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
@@ -117,19 +117,21 @@ export const EnvelopeRedistributeDialog = ({
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) {
+  const onOpenChange = (value: boolean) => {
+    if (value) {
       form.reset();
       setSentMessage(null);
     }
-  }, [isOpen]);
+
+    setIsOpen(value);
+  };
 
   if (envelope.status !== DocumentStatus.PENDING || envelope.type !== EnvelopeType.DOCUMENT) {
     return null;
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent className={classes.narrow} hideClose>

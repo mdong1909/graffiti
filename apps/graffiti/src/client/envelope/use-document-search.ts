@@ -10,18 +10,27 @@ type DocumentSearchResults = Awaited<ReturnType<typeof searchDocuments>>;
  */
 export const useDocumentSearch = ({ query, enabled }: { query: string; enabled: boolean }) => {
   const [data, setData] = useState<DocumentSearchResults | undefined>(undefined);
-  const [isFetching, setIsFetching] = useState(false);
+  const [isFetching, setIsFetching] = useState(enabled);
   const [isError, setIsError] = useState(false);
+  const [previousSearch, setPreviousSearch] = useState({
+    query,
+    enabled,
+  });
+
+  if (query !== previousSearch.query || enabled !== previousSearch.enabled) {
+    setPreviousSearch({
+      query,
+      enabled,
+    });
+    setIsFetching(enabled);
+  }
 
   useEffect(() => {
     if (!enabled) {
-      setIsFetching(false);
       return;
     }
 
     const controller = new AbortController();
-
-    setIsFetching(true);
 
     searchDocuments(query, controller.signal)
       .then((results) => {

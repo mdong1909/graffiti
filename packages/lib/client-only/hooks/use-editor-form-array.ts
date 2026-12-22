@@ -1,7 +1,7 @@
 import { getPdfPagesCount } from "@graffiti/lib/constants/pdf-viewer";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { z } from "zod";
@@ -59,16 +59,11 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   const onChangeRef = useLatestRef(onChange);
 
   const toDefaultValues = useCallback(
-    (items: Array<TSource>): EditorFormArrayValues => ({
-      items: items.map((source) => ({
-        ...mapSourceRef.current(source),
-        formId: createLocalFormId(),
-      })),
-    }),
+    (items: Array<TSource>) => toFormValues(items, mapSourceRef.current),
     [],
   );
 
-  const [initialValues] = useState(() => toDefaultValues(sources));
+  const [initialValues] = useState(() => toFormValues(sources, mapSource));
 
   const form = useForm<EditorFormArrayValues>({
     defaultValues: initialValues,
@@ -183,11 +178,9 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
     [items, selectedFormId],
   );
 
-  useEffect(() => {
-    if (selectedFormId && !items.some((item) => item.formId === selectedFormId)) {
-      setSelectedFormId(null);
-    }
-  }, [items, selectedFormId]);
+  if (selectedFormId && !items.some((item) => item.formId === selectedFormId)) {
+    setSelectedFormId(null);
+  }
 
   const sourcesRef = useLatestRef(sources);
 
@@ -213,6 +206,16 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 };
 
 export const createLocalFormId = () => nanoid(LOCAL_FORM_ID_LENGTH);
+
+const toFormValues = <TSource>(
+  sources: Array<TSource>,
+  mapSource: (source: TSource) => object,
+): EditorFormArrayValues => ({
+  items: sources.map((source) => ({
+    ...mapSource(source),
+    formId: createLocalFormId(),
+  })),
+});
 
 export const getOtherPageNumbers = (currentPage: number) => {
   const totalPages = getPdfPagesCount();

@@ -237,7 +237,9 @@ const useEnvelopeItemsToDownload = ({
   const [envelopeItems, setEnvelopeItems] = useState<Array<EnvelopeItemToDownload> | undefined>(
     initialEnvelopeItems,
   );
-  const [isLoadingEnvelopeItems, setIsLoadingEnvelopeItems] = useState(false);
+  const [settledRequest, setSettledRequest] = useState<string | null>(null);
+
+  const request = JSON.stringify([envelopeId, token, teamUrl]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -258,8 +260,6 @@ const useEnvelopeItemsToDownload = ({
       return await loadEnvelopeItems(fate, teamUrl, envelopeId);
     };
 
-    setIsLoadingEnvelopeItems(true);
-
     load()
       .then((items) => {
         if (isCurrent) {
@@ -271,17 +271,17 @@ const useEnvelopeItemsToDownload = ({
       })
       .finally(() => {
         if (isCurrent) {
-          setIsLoadingEnvelopeItems(false);
+          setSettledRequest(request);
         }
       });
 
     return () => {
       isCurrent = false;
     };
-  }, [isOpen, envelopeId, token, teamUrl, fate]);
+  }, [isOpen, envelopeId, token, teamUrl, fate, request]);
 
   return {
     envelopeItems: envelopeItems ?? [],
-    isLoadingEnvelopeItems: isLoadingEnvelopeItems && !envelopeItems,
+    isLoadingEnvelopeItems: isOpen && settledRequest !== request && !envelopeItems,
   };
 };

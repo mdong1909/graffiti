@@ -139,7 +139,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
  */
 const useAdminSearch = ({ query, enabled }: { query: string; enabled: boolean }) => {
   const [data, setData] = useState<TAdminSearchResponse | null>(null);
-  const [isFetching, setIsFetching] = useState(false);
+  const [settledQuery, setSettledQuery] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
@@ -148,8 +148,6 @@ const useAdminSearch = ({ query, enabled }: { query: string; enabled: boolean })
     }
 
     const controller = new AbortController();
-
-    setIsFetching(true);
 
     fetch(`/api/admin/search?${new URLSearchParams({ query }).toString()}`, {
       signal: controller.signal,
@@ -163,7 +161,7 @@ const useAdminSearch = ({ query, enabled }: { query: string; enabled: boolean })
 
         setData(result);
         setIsError(false);
-        setIsFetching(false);
+        setSettledQuery(query);
       })
       .catch(() => {
         if (controller.signal.aborted) {
@@ -171,7 +169,7 @@ const useAdminSearch = ({ query, enabled }: { query: string; enabled: boolean })
         }
 
         setIsError(true);
-        setIsFetching(false);
+        setSettledQuery(query);
       });
 
     return () => {
@@ -181,7 +179,7 @@ const useAdminSearch = ({ query, enabled }: { query: string; enabled: boolean })
 
   return {
     data,
-    isFetching: enabled && isFetching,
+    isFetching: enabled && settledQuery !== query,
     isError: enabled && isError,
   };
 };

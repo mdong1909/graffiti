@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@graffiti/ui/primitives/dialog";
 import { Notice } from "@graffiti/ui/primitives/notice";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
@@ -46,12 +46,16 @@ export const EnvelopesBulkDeleteDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [partialResult, setPartialResult] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+
+  if (open !== wasOpen) {
+    setWasOpen(open);
+
     if (open) {
       setError(null);
       setPartialResult(null);
     }
-  }, [open]);
+  }
 
   const setIsOpen = (value: boolean) => {
     if (!value && partialResult) {

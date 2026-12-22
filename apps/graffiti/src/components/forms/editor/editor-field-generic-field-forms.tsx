@@ -22,7 +22,7 @@ import {
 } from "@graffiti/ui/primitives/select";
 import { Group, Text } from "@mantine/core";
 import { useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import type { Control } from "react-hook-form";
 
 // Can't seem to get the non-any type to work with correct types.
@@ -199,9 +199,12 @@ export const EditorGenericRequiredField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { watch, setValue } = useFormContext();
+  const { control, setValue } = useFormContext();
 
-  const readOnly: unknown = watch("readOnly");
+  const readOnly: unknown = useWatch({
+    control,
+    name: "readOnly",
+  });
 
   useEffect(() => {
     if (readOnly) {
@@ -243,9 +246,12 @@ export const EditorGenericReadOnlyField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { watch, setValue } = useFormContext();
+  const { control, setValue } = useFormContext();
 
-  const required: unknown = watch("required");
+  const required: unknown = useWatch({
+    control,
+    name: "required",
+  });
 
   useEffect(() => {
     if (required) {

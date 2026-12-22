@@ -1,6 +1,6 @@
 import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
 import { useRouter } from "@void/react";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 
 import { toHref } from "~/client/href";
 
@@ -80,7 +80,9 @@ export const useDocumentsSearchParams = () => {
   const router = useRouter();
   const routerRef = useRef(router);
 
-  routerRef.current = router;
+  useLayoutEffect(() => {
+    routerRef.current = router;
+  });
 
   const queryString = router.query.toString();
 

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useLatestRef } from "./use-latest-ref";
+
 /**
  * Debounced autosave for the envelope editor (recipients, fields, settings).
  *
@@ -22,8 +24,7 @@ export function useEnvelopeAutosave<T>(saveFn: (data: T) => Promise<void>, delay
 
   // saveFn closes over editor state, so keep the latest one around without
   // making triggerSave/flush depend on it.
-  const saveFnRef = useRef(saveFn);
-  saveFnRef.current = saveFn;
+  const saveFnRef = useLatestRef(saveFn);
 
   const [isPending, setIsPending] = useState(false);
   const [isCommiting, setIsCommiting] = useState(false);

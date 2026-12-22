@@ -1,5 +1,4 @@
 import type { FloatingPosition, PopoverProps } from "@mantine/core";
-import { useIsomorphicEffect } from "@mantine/hooks";
 import * as React from "react";
 
 export type FloatingPlacement = {
@@ -60,12 +59,12 @@ export const useReportPlacement = (
   // Callers pass the padding as an inline object, new on every render, so it is compared by value.
   const paddingKey = JSON.stringify(collisionPadding ?? null);
 
-  const padding = React.useRef(collisionPadding);
+  const reportPlacement = React.useEffectEvent(() => {
+    setPlacement({ side, align, sideOffset, collisionPadding });
+  });
 
-  padding.current = collisionPadding;
-
-  useIsomorphicEffect(() => {
-    setPlacement({ side, align, sideOffset, collisionPadding: padding.current });
+  React.useLayoutEffect(() => {
+    reportPlacement();
   }, [setPlacement, side, align, sideOffset, paddingKey]);
 };
 
@@ -103,12 +102,37 @@ type UseDismissOnOutsideOptions = {
  * Closes on a press (and optionally focus) outside, as Radix's dismissable layer did. Mantine's own
  * click-outside also fires inside a dialog opened from the menu, which would unmount that dialog with it.
  */
-export const useDismissOnOutside = (options: UseDismissOnOutsideOptions) => {
-  const latest = React.useRef(options);
+export const useDismissOnOutside = ({
+  isOpen,
+  getOwnNodes,
+  onDismiss,
+  onInteractOutside,
+  isFocusOutsideDismissing = false,
+}: UseDismissOnOutsideOptions) => {
+  const handleOutside = React.useEffectEvent((event: Event) => {
+    const target = event.target;
 
-  latest.current = options;
+    if (!(target instanceof Element)) {
+      return;
+    }
 
-  const { isOpen, isFocusOutsideDismissing = false } = options;
+    const ownNodes = getOwnNodes().filter((node): node is Element => node !== null);
+
+    if (ownNodes.some((node) => node.contains(target)) || isInLayerAbove(target, ownNodes)) {
+      return;
+    }
+
+    const outsideEvent = new CustomEvent("floating.interactOutside", { cancelable: true });
+
+    if (onInteractOutside) {
+      target.addEventListener(outsideEvent.type, onInteractOutside, { once: true });
+      target.dispatchEvent(outsideEvent);
+    }
+
+    if (!outsideEvent.defaultPrevented) {
+      onDismiss();
+    }
+  });
 
   React.useEffect(() => {
     if (!isOpen) {
@@ -116,30 +140,7 @@ export const useDismissOnOutside = (options: UseDismissOnOutsideOptions) => {
     }
 
     const onOutside = (event: Event) => {
-      const { getOwnNodes, onDismiss, onInteractOutside } = latest.current;
-
-      const target = event.target;
-
-      if (!(target instanceof Element)) {
-        return;
-      }
-
-      const ownNodes = getOwnNodes().filter((node): node is Element => node !== null);
-
-      if (ownNodes.some((node) => node.contains(target)) || isInLayerAbove(target, ownNodes)) {
-        return;
-      }
-
-      const outsideEvent = new CustomEvent("floating.interactOutside", { cancelable: true });
-
-      if (onInteractOutside) {
-        target.addEventListener(outsideEvent.type, onInteractOutside, { once: true });
-        target.dispatchEvent(outsideEvent);
-      }
-
-      if (!outsideEvent.defaultPrevented) {
-        onDismiss();
-      }
+      handleOutside(event);
     };
 
     document.addEventListener("pointerdown", onOutside);

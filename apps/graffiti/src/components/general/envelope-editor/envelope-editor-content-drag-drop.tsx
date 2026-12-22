@@ -29,7 +29,7 @@ import {
   TextAlignLeftIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/providers/team";
@@ -119,10 +119,29 @@ export const EnvelopeEditorContentDragDrop = ({
     y: 0,
   });
 
-  const contentBounds = useRef({
+  const [contentBounds, setContentBounds] = useState({
     height: 0,
     width: 0,
   });
+
+  const measureContentBounds = useCallback((item: ContentDragDropItem | null) => {
+    const $page = document.querySelector(PDF_VIEWER_PAGE_SELECTOR);
+
+    if (!$page) {
+      return;
+    }
+
+    const next = resolveDragBounds(item, $page);
+
+    setContentBounds((previous) =>
+      previous.width === next.width && previous.height === next.height ? previous : next,
+    );
+  }, []);
+
+  const selectContent = (content: ContentDragDropItem) => {
+    setSelectedContent(content);
+    measureContentBounds(content);
+  };
 
   const onMouseMove = useCallback(
     (event: MouseEvent) => {
@@ -130,17 +149,17 @@ export const EnvelopeEditorContentDragDrop = ({
         isWithinPageBounds(
           event,
           PDF_VIEWER_PAGE_SELECTOR,
-          contentBounds.current.width,
-          contentBounds.current.height,
+          contentBounds.width,
+          contentBounds.height,
         ),
       );
 
       setCoords({
-        x: event.clientX - contentBounds.current.width / 2,
-        y: event.clientY - contentBounds.current.height / 2,
+        x: event.clientX - contentBounds.width / 2,
+        y: event.clientY - contentBounds.height / 2,
       });
     },
-    [isWithinPageBounds],
+    [isWithinPageBounds, contentBounds],
   );
 
   const onMouseClick = useCallback(
@@ -156,8 +175,8 @@ export const EnvelopeEditorContentDragDrop = ({
         !isWithinPageBounds(
           event,
           PDF_VIEWER_PAGE_SELECTOR,
-          contentBounds.current.width,
-          contentBounds.current.height,
+          contentBounds.width,
+          contentBounds.height,
         )
       ) {
         setSelectedContent(null);
@@ -171,8 +190,8 @@ export const EnvelopeEditorContentDragDrop = ({
       let pageX = ((event.pageX - left) / width) * 100;
       let pageY = ((event.pageY - top) / height) * 100;
 
-      const contentPageWidth = (contentBounds.current.width / width) * 100;
-      const contentPageHeight = (contentBounds.current.height / height) * 100;
+      const contentPageWidth = (contentBounds.width / width) * 100;
+      const contentPageHeight = (contentBounds.height / height) * 100;
 
       pageX -= contentPageWidth / 2;
       pageY -= contentPageHeight / 2;
@@ -192,20 +211,21 @@ export const EnvelopeEditorContentDragDrop = ({
       setIsContentWithinBounds(false);
       setSelectedContent(null);
     },
-    [isWithinPageBounds, selectedContent, selectedEnvelopeItemId, getPage, editorContents],
+    [
+      isWithinPageBounds,
+      contentBounds,
+      selectedContent,
+      selectedEnvelopeItemId,
+      getPage,
+      editorContents,
+    ],
   );
 
   const selectedContentRef = useLatestRef(selectedContent);
 
   useEffect(() => {
     const observer = new MutationObserver((_mutations) => {
-      const $page = document.querySelector(PDF_VIEWER_PAGE_SELECTOR);
-
-      if (!$page) {
-        return;
-      }
-
-      contentBounds.current = resolveDragBounds(selectedContentRef.current, $page);
+      measureContentBounds(selectedContentRef.current);
     });
 
     observer.observe(document.body, {
@@ -216,16 +236,10 @@ export const EnvelopeEditorContentDragDrop = ({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [measureContentBounds]);
 
   useEffect(() => {
     if (selectedContent) {
-      const $page = document.querySelector(PDF_VIEWER_PAGE_SELECTOR);
-
-      if ($page) {
-        contentBounds.current = resolveDragBounds(selectedContent, $page);
-      }
-
       window.addEventListener("mousemove", onMouseMove);
       window.addEventListener("mouseup", onMouseClick);
     }
@@ -276,8 +290,8 @@ export const EnvelopeEditorContentDragDrop = ({
           <button
             key={content.key}
             type="button"
-            onClick={() => setSelectedContent(content)}
-            onMouseDown={() => setSelectedContent(content)}
+            onClick={() => selectContent(content)}
+            onMouseDown={() => selectContent(content)}
             data-selected={selectedContent?.key === content.key ? true : undefined}
             className={classes.button}
           >
@@ -296,8 +310,8 @@ export const EnvelopeEditorContentDragDrop = ({
           style={{
             top: coords.y,
             left: coords.x,
-            height: contentBounds.current.height,
-            width: contentBounds.current.width,
+            height: contentBounds.height,
+            width: contentBounds.width,
           }}
         >
           <span className={classes.ghostLabel}>{selectedContent.name}</span>

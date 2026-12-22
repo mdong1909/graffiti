@@ -1,4 +1,5 @@
 import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
 import { getAppUrl } from "@graffiti/lib/constants/app";
 import {
   BRANDING_LOGO_ALLOWED_TYPES,
@@ -40,7 +41,7 @@ import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, SimpleGrid, Stack } from "@mantine/core";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { BrandingPreferencesResetDialog } from "~/components/dialogs/branding-preferences-reset-dialog";
@@ -102,8 +103,24 @@ export function BrandingPreferencesForm({
 
   const team = useCurrentTeam();
 
-  const [previewUrl, setPreviewUrl] = useState<string>("");
-  const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
+  const isMounted = useIsMounted();
+  // null shows the saved logo; a string is a picked file's blob URL, or "" once removed.
+  const [previewOverride, setPreviewOverride] = useState<string | null>(null);
+  // Busts the browser's cache of the logo URL; bumped whenever the saved logo changes.
+  const [logoVersion, setLogoVersion] = useState(() => Date.now());
+  const [savedLogo, setSavedLogo] = useState(settings.brandingLogo);
+
+  if (savedLogo !== settings.brandingLogo) {
+    setSavedLogo(settings.brandingLogo);
+    setLogoVersion((version) => version + 1);
+    setPreviewOverride(null);
+  }
+
+  const savedLogoPreviewUrl =
+    isMounted && settings.brandingLogo
+      ? `${getAppUrl()}/api/branding/logo/team/${team.id}?v=${logoVersion}`
+      : "";
+  const previewUrl = previewOverride ?? savedLogoPreviewUrl;
   const [colorPickerKey, setColorPickerKey] = useState(0);
 
   const parsedColors = ZCssVarsSchema.safeParse(settings.brandingColors);
@@ -129,7 +146,10 @@ export function BrandingPreferencesForm({
     resolver: zodResolver(ZBrandingPreferencesFormSchema),
   });
 
-  const isBrandingEnabled = form.watch("brandingEnabled");
+  const isBrandingEnabled = useWatch({
+    control: form.control,
+    name: "brandingEnabled",
+  });
 
   const hasResetBrandingColors =
     settings.brandingColors === null ||
@@ -162,34 +182,16 @@ export function BrandingPreferencesForm({
       URL.revokeObjectURL(previewUrl);
     }
 
-    setPreviewUrl("");
+    setPreviewOverride("");
     setColorPickerKey((key) => key + 1);
     form.reset(data);
   };
-
-  const getSavedLogoPreviewUrl = () => {
-    if (!settings.brandingLogo) {
-      return "";
-    }
-
-    return `${getAppUrl()}/api/branding/logo/team/${team.id}?v=${Date.now()}`;
-  };
-
-  useEffect(() => {
-    const savedLogoPreviewUrl = getSavedLogoPreviewUrl();
-
-    if (savedLogoPreviewUrl) {
-      setPreviewUrl(savedLogoPreviewUrl);
-    }
-
-    setHasLoadedPreview(true);
-  }, [settings.brandingLogo]);
 
   // Reset the form to the saved values. The form is driven by the `values` prop (no
   // `defaultValues`), so `reset()` with no argument doesn't re-baseline the dirty check;
   // passing the saved values clears the per-field dirty tracking (dirtyFields).
   const handleReset = () => {
-    setPreviewUrl(getSavedLogoPreviewUrl());
+    setPreviewOverride(null);
     form.reset(savedValues);
   };
 
@@ -291,7 +293,7 @@ export function BrandingPreferencesForm({
                               alt="Logo preview"
                               className={classes.logoImage}
                             />
-                          ) : hasLoadedPreview ? (
+                          ) : isMounted ? (
                             <div className={classes.logoEmpty}>Please upload a logo</div>
                           ) : (
                             <SkeletonBlock height="100%" />
@@ -314,7 +316,7 @@ export function BrandingPreferencesForm({
 
                                   const objectUrl = URL.createObjectURL(file);
 
-                                  setPreviewUrl(objectUrl);
+                                  setPreviewOverride(objectUrl);
 
                                   onChange(file);
                                 }
@@ -331,7 +333,7 @@ export function BrandingPreferencesForm({
                               size="sm"
                               className={classes.fileRemoveButton}
                               onClick={() => {
-                                setPreviewUrl("");
+                                setPreviewOverride("");
                                 onChange(null);
                               }}
                             >

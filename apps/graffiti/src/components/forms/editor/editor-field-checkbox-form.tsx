@@ -94,22 +94,18 @@ export const EditorFieldCheckboxForm = ({
   const { editorFields } = useCurrentEnvelopeEditor();
   const { selectedField, localFields } = editorFields;
 
-  const siblingValues = useMemo(() => {
-    if (!selectedField?.groupId) {
-      return [];
-    }
+  const siblingValues = selectedField?.groupId
+    ? localFields.flatMap((field) => {
+        const isSibling =
+          field.formId !== selectedField.formId &&
+          field.groupId === selectedField.groupId &&
+          field.recipientId === selectedField.recipientId;
 
-    return localFields.flatMap((field) => {
-      const isSibling =
-        field.formId !== selectedField.formId &&
-        field.groupId === selectedField.groupId &&
-        field.recipientId === selectedField.recipientId;
-
-      return isSibling && field.fieldMeta?.type === "checkbox"
-        ? (field.fieldMeta.values ?? [])
-        : [];
-    });
-  }, [localFields, selectedField?.formId, selectedField?.groupId, selectedField?.recipientId]);
+        return isSibling && field.fieldMeta?.type === "checkbox"
+          ? (field.fieldMeta.values ?? [])
+          : [];
+      })
+    : [];
 
   const form = useForm<TCheckboxFieldFormSchema>({
     resolver: zodFormResolver<TCheckboxFieldFormSchema>(ZCheckboxFieldFormSchema),

@@ -23,7 +23,7 @@ import {
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from "@graffiti/ui/primitives/radio-group";
 import { Text } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
 
@@ -116,17 +116,17 @@ export const EnvelopesBulkDownloadDialog = ({
 
   const isOverDownloadLimit = envelopes.length > MAX_BULK_DOWNLOAD_ENVELOPES;
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
+  const [wasOpen, setWasOpen] = useState(open);
 
-    setVersionMap(
-      Object.fromEntries(envelopes.map((envelope) => [envelope.id, getDefaultVersion(envelope)])),
-    );
-    setProgress(0);
-    setNote(null);
-  }, [open]);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+
+    if (open) {
+      setVersionMap({});
+      setProgress(0);
+      setNote(null);
+    }
+  }
 
   const getDownloadVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
     versionMap[envelope.id] ?? getDefaultVersion(envelope);

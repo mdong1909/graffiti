@@ -55,6 +55,13 @@ export const FieldGroupAutoCompleteInput = ({
   ...props
 }: CombinedProps) => {
   const [searchQuery, setSearchQuery] = useState(value);
+  const [previousValue, setPreviousValue] = useState(value);
+
+  // Reflect changes made outside the input, such as the field leaving its group.
+  if (value !== previousValue) {
+    setPreviousValue(value);
+    setSearchQuery(value);
+  }
 
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
 
@@ -68,9 +75,7 @@ export const FieldGroupAutoCompleteInput = ({
    */
   const lastCommittedGroupIdRef = useRef(value);
 
-  // Reflect changes made outside the input, such as the field leaving its group.
   useEffect(() => {
-    setSearchQuery(value);
     lastCommittedGroupIdRef.current = value;
   }, [value]);
 

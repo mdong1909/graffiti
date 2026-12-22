@@ -21,7 +21,7 @@ import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Stack } from "@mantine/core";
 import { ProhibitIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -50,7 +50,7 @@ export function DocumentSigningRejectDialog({
 }: DocumentSigningRejectDialogProps) {
   const [searchParams] = useSearchParams();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(() => searchParams?.get("reject") === "true");
   const [rejectError, setRejectError] = useState<string | null>(null);
 
   const form = useForm<TRejectDocumentFormSchema>({
@@ -59,6 +59,15 @@ export function DocumentSigningRejectDialog({
       reason: "",
     },
   });
+
+  const onOpenChange = (open: boolean) => {
+    setIsOpen(open);
+
+    if (!open) {
+      form.reset();
+      setRejectError(null);
+    }
+  };
 
   const onRejectDocument = async ({ reason }: TRejectDocumentFormSchema) => {
     setRejectError(null);
@@ -69,33 +78,20 @@ export function DocumentSigningRejectDialog({
         reason,
       });
 
-      setIsOpen(false);
+      onOpenChange(false);
 
       if (onRejected) {
         await onRejected(reason);
       } else {
-        window.location.href = `/sign/${token}/rejected`;
+        window.location.assign(`/sign/${token}/rejected`);
       }
     } catch {
       setRejectError("An error occurred while rejecting the document. Please try again.");
     }
   };
 
-  useEffect(() => {
-    if (searchParams?.get("reject") === "true") {
-      setIsOpen(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) {
-      form.reset();
-      setRejectError(null);
-    }
-  }, [isOpen]);
-
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? <Button variant="outline">Reject Document</Button>}
       </DialogTrigger>
@@ -141,7 +137,7 @@ export function DocumentSigningRejectDialog({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setIsOpen(false)}
+                onClick={() => onOpenChange(false)}
                 disabled={form.formState.isSubmitting}
               >
                 Cancel

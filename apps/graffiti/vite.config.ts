@@ -47,9 +47,7 @@ export default defineConfig({
   },
   plugins: [
     voidPlugin(),
-    // The React Compiler memoizes components that read `form.watch()`, so react-hook-form updates never re-render them
-    // (the envelope editor's "Add Signer" added no row). Re-enable it once the forms stop using `watch`.
-    voidReact({ react: { compiler: false } }),
+    voidReact({ react: { compiler: true } }),
     fate({
       module: "./src/server/fate/server.ts",
       transport: "void",

@@ -13,7 +13,7 @@ import {
 } from "@graffiti/ui/primitives/dialog";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 import { match, P } from "ts-pattern";
 
@@ -49,9 +49,9 @@ export const EnvelopeDeleteDialog = ({
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isDeleteEnabled, setIsDeleteEnabled] = useState(status === DocumentStatus.DRAFT);
 
   const isDocument = type === EnvelopeType.DOCUMENT;
+  const isDeleteEnabled = status === DocumentStatus.DRAFT || inputValue === deleteMessage;
 
   const [deleteEnvelope, isPending] = usePendingAction(async () => {
     setError(null);
@@ -81,21 +81,21 @@ export const EnvelopeDeleteDialog = ({
     setOpen(false);
   });
 
-  useEffect(() => {
-    if (open) {
+  const onOpenChange = (value: boolean) => {
+    if (isPending) {
+      return;
+    }
+
+    if (value) {
       setInputValue("");
       setError(null);
-      setIsDeleteEnabled(status === DocumentStatus.DRAFT);
     }
-  }, [open, status]);
 
-  const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(event.target.value);
-    setIsDeleteEnabled(event.target.value === deleteMessage);
+    setOpen(value);
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent>
@@ -178,7 +178,7 @@ export const EnvelopeDeleteDialog = ({
           <Input
             type="text"
             value={inputValue}
-            onChange={onInputChange}
+            onChange={(event) => setInputValue(event.target.value)}
             placeholder={`Please type ${`'${deleteMessage}'`} to confirm`}
           />
         )}

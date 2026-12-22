@@ -257,7 +257,12 @@ export const SignUpForm = ({
         <Divider className={classes.rule} />
 
         <Form {...form}>
-          <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
+          <form
+            className={classes.form}
+            onSubmit={(event) => {
+              void form.handleSubmit(onFormSubmit)(event);
+            }}
+          >
             <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting}>
               {signUpError && (
                 <Notice tone="danger" title={signUpError.title}>

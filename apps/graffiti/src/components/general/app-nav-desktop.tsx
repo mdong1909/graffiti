@@ -1,3 +1,4 @@
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
 import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -5,7 +6,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { toHref } from "~/client/href";
 import { useOptionalCurrentTeam } from "~/providers/team";
@@ -27,16 +28,13 @@ export const AppNavDesktop = ({
 
   const pathname = router.path;
 
-  const [modifierKey, setModifierKey] = useState(() => "Ctrl");
+  const isMounted = useIsMounted();
+
+  // Read only once hydrated: the server cannot know the platform, so it renders "Ctrl".
+  const modifierKey =
+    isMounted && /Macintosh|Mac\s+OS\s+X/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
   const currentTeam = useOptionalCurrentTeam();
-
-  useEffect(() => {
-    const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "unknown";
-    const isMacOS = /Macintosh|Mac\s+OS\s+X/i.test(userAgent);
-
-    setModifierKey(isMacOS ? "⌘" : "Ctrl");
-  }, []);
 
   const menuNavigationLinks = useMemo(() => {
     let teamUrl = currentTeam?.url || null;

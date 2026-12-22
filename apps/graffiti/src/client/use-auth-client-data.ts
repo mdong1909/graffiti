@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type AuthClientDataState<T> = {
   data: T | undefined;
@@ -23,15 +23,26 @@ export const useAuthClientData = <T>(
   const loadRef = useRef(load);
   const latestLoadId = useRef(0);
 
-  loadRef.current = load;
+  useLayoutEffect(() => {
+    loadRef.current = load;
+  });
 
-  const refetch = useCallback(async () => {
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+
+  if (enabled !== wasEnabled) {
+    setWasEnabled(enabled);
+
+    if (enabled) {
+      setState((previous) => ({
+        ...previous,
+        isFetching: true,
+      }));
+    }
+  }
+
+  // Leaves `isFetching` to its caller, which has already set it by the time this runs.
+  const runLoad = useCallback(async () => {
     const loadId = ++latestLoadId.current;
-
-    setState((previous) => ({
-      ...previous,
-      isFetching: true,
-    }));
 
     try {
       const data = await loadRef.current();
@@ -54,11 +65,20 @@ export const useAuthClientData = <T>(
     }
   }, []);
 
+  const refetch = useCallback(async () => {
+    setState((previous) => ({
+      ...previous,
+      isFetching: true,
+    }));
+
+    await runLoad();
+  }, [runLoad]);
+
   useEffect(() => {
     if (enabled) {
-      void refetch();
+      void runLoad();
     }
-  }, [enabled, refetch]);
+  }, [enabled, runLoad]);
 
   const hasData = state.data !== undefined;
 

@@ -140,11 +140,11 @@ type QuotaFlags = {
 const useTeamQuotaFlags = (teamUrl: string | undefined) => {
   const fate = useFateClient();
 
-  const [quotaFlags, setQuotaFlags] = useState<QuotaFlags | null>(null);
+  const [loaded, setLoaded] = useState<{ teamUrl: string; quotaFlags: QuotaFlags | null } | null>(
+    null,
+  );
 
   useEffect(() => {
-    setQuotaFlags(null);
-
     if (!teamUrl) {
       return;
     }
@@ -164,7 +164,10 @@ const useTeamQuotaFlags = (teamUrl: string | undefined) => {
         const { data } = await fate.readView(TeamQuotaFlagsView, team);
 
         if (!isCancelled) {
-          setQuotaFlags(data.quotaFlags);
+          setLoaded({
+            teamUrl,
+            quotaFlags: data.quotaFlags,
+          });
         }
       } catch {
         return;
@@ -185,5 +188,5 @@ const useTeamQuotaFlags = (teamUrl: string | undefined) => {
     };
   }, [fate, teamUrl]);
 
-  return quotaFlags;
+  return loaded !== null && loaded.teamUrl === teamUrl ? loaded.quotaFlags : null;
 };

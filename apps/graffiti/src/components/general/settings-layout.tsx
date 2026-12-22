@@ -219,13 +219,16 @@ const SettingsNavParent = ({ parent, childItems, activeItem, scope }: SettingsNa
   const hasActiveChild = activeItem !== null && childItems.includes(activeItem);
 
   const [isOpen, setIsOpen] = useState(hasActiveChild);
+  const [hadActiveChild, setHadActiveChild] = useState(hasActiveChild);
 
   // Opens on arriving at a child page; closing it there is kept until the user leaves and returns.
-  useEffect(() => {
+  if (hasActiveChild !== hadActiveChild) {
+    setHadActiveChild(hasActiveChild);
+
     if (hasActiveChild) {
       setIsOpen(true);
     }
-  }, [hasActiveChild]);
+  }
 
   const ParentIcon = parent.icon;
 

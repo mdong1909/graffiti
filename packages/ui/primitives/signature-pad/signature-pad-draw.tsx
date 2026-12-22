@@ -5,7 +5,7 @@ import { ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import type { StrokeOptions } from "perfect-freehand";
 import { getStroke } from "perfect-freehand";
 import type { MouseEvent, PointerEvent, TouchEvent } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "../../lib/utils";
 import { checkSignatureValidity, getSvgPathFromStroke } from "./helper";
@@ -38,20 +38,6 @@ export const SignaturePadDraw = ({
   const [isSignatureValid, setIsSignatureValid] = useState<boolean | null>(null);
 
   const [selectedColor, setSelectedColor] = useState("black");
-
-  const perfectFreehandOptions = useMemo(() => {
-    const size = $el.current ? Math.min($el.current.height, $el.current.width) * 0.03 : 10;
-
-    return {
-      size,
-      thinning: 0.25,
-      streamline: 0.5,
-      smoothing: 0.5,
-      end: {
-        taper: size * 2,
-      },
-    } satisfies StrokeOptions;
-  }, []);
 
   const onMouseDown = (event: MouseEvent | PointerEvent | TouchEvent) => {
     if (event.cancelable) {
@@ -103,14 +89,14 @@ export const SignaturePadDraw = ({
 
           lines.forEach((line) => {
             const pathData = new Path2D(
-              getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)),
+              getSvgPathFromStroke(getStroke(line, PERFECT_FREEHAND_OPTIONS)),
             );
 
             ctx.fill(pathData);
           });
 
           const pathData = new Path2D(
-            getSvgPathFromStroke(getStroke([...currentLine, point], perfectFreehandOptions)),
+            getSvgPathFromStroke(getStroke([...currentLine, point], PERFECT_FREEHAND_OPTIONS)),
           );
           ctx.fill(pathData);
         }
@@ -147,7 +133,7 @@ export const SignaturePadDraw = ({
 
         newLines.forEach((line) => {
           const pathData = new Path2D(
-            getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)),
+            getSvgPathFromStroke(getStroke(line, PERFECT_FREEHAND_OPTIONS)),
           );
           ctx.fill(pathData);
         });
@@ -226,7 +212,7 @@ export const SignaturePadDraw = ({
     }
 
     newLines.forEach((line) => {
-      const pathData = new Path2D(getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)));
+      const pathData = new Path2D(getSvgPathFromStroke(getStroke(line, PERFECT_FREEHAND_OPTIONS)));
       ctx?.fill(pathData);
     });
 
@@ -329,3 +315,15 @@ export const SignaturePadDraw = ({
     </div>
   );
 };
+
+const STROKE_SIZE = 10;
+
+const PERFECT_FREEHAND_OPTIONS = {
+  size: STROKE_SIZE,
+  thinning: 0.25,
+  streamline: 0.5,
+  smoothing: 0.5,
+  end: {
+    taper: STROKE_SIZE * 2,
+  },
+} satisfies StrokeOptions;

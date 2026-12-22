@@ -38,13 +38,11 @@ export const EnvelopeItemMatchTitlePopover = ({
 
   const [isRevealed, setIsRevealed] = useState(false);
 
-  useEffect(() => {
-    if (prompt === null) {
-      setIsRevealed(false);
-    } else if (!isPointerHeld) {
-      setIsRevealed(true);
-    }
-  }, [prompt, isPointerHeld]);
+  const shouldBeRevealed = prompt !== null && (isRevealed || !isPointerHeld);
+
+  if (shouldBeRevealed !== isRevealed) {
+    setIsRevealed(shouldBeRevealed);
+  }
 
   const isOpen = prompt !== null && (isRevealed || !isPointerHeld);
 

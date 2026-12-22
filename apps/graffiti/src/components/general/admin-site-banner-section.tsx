@@ -25,7 +25,7 @@ import { Group } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
 import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
@@ -63,7 +63,10 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
     },
   });
 
-  const enabled = form.watch("enabled");
+  const enabled = useWatch({
+    control: form.control,
+    name: "enabled",
+  });
 
   const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 

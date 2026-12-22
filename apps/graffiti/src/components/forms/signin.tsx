@@ -372,7 +372,12 @@ export const SignInForm = ({
 
   return (
     <Form {...form}>
-      <form className={cn(formClasses.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <form
+        className={cn(formClasses.form, className)}
+        onSubmit={(event) => {
+          void form.handleSubmit(onFormSubmit)(event);
+        }}
+      >
         <Fieldset
           variant="unstyled"
           className={formClasses.stack}
@@ -505,7 +510,11 @@ export const SignInForm = ({
             <DialogTitle>Two-Factor Authentication</DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
+          <form
+            onSubmit={(event) => {
+              void form.handleSubmit(onFormSubmit)(event);
+            }}
+          >
             <Fieldset variant="unstyled" disabled={isSubmitting}>
               {twoFactorAuthenticationMethod === "totp" && (
                 <FormField

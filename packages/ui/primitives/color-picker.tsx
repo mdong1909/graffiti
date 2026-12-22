@@ -27,21 +27,24 @@ export const ColorPicker = ({
   trigger,
   ...props
 }: ColorPickerProps) => {
-  const [color, setColor] = useState(value || defaultValue);
-  const [inputColor, setInputColor] = useState(value || defaultValue);
+  const externalColor = value || defaultValue;
+
+  const [color, setColor] = useState(externalColor);
+  const [inputColor, setInputColor] = useState(externalColor);
   const [isOpen, setIsOpen] = useState(false);
+  const [previousExternalColor, setPreviousExternalColor] = useState(externalColor);
+  const [wasOpen, setWasOpen] = useState(isOpen);
 
   // External value changes are ignored while open so they do not fight the user's edits.
-  useEffect(() => {
-    if (isOpen) {
-      return;
+  if (externalColor !== previousExternalColor || isOpen !== wasOpen) {
+    setPreviousExternalColor(externalColor);
+    setWasOpen(isOpen);
+
+    if (!isOpen) {
+      setColor(externalColor);
+      setInputColor(externalColor);
     }
-
-    const nextColor = value || defaultValue;
-
-    setColor(nextColor);
-    setInputColor(nextColor);
-  }, [value, defaultValue, isOpen]);
+  }
 
   const onColorChange = (newColor: string) => {
     setColor(newColor);

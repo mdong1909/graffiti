@@ -22,7 +22,7 @@ import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { UAParser } from "ua-parser-js";
@@ -102,24 +102,24 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
     setOpen(false);
   };
 
-  useEffect(() => {
-    if (!open) {
-      const defaultPasskeyName = extractDefaultPasskeyName();
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
 
+    if (value) {
       form.reset({
-        passkeyName: defaultPasskeyName,
+        passkeyName: extractDefaultPasskeyName(),
       });
 
       setFormError(null);
     }
-  }, [open, form]);
+
+    setOpen(value);
+  };
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
+    <Dialog {...props} open={open} onOpenChange={onOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button variant="secondary">

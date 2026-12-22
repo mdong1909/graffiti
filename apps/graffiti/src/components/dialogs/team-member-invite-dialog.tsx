@@ -50,7 +50,7 @@ import {
 } from "@phosphor-icons/react";
 import Papa from "papaparse";
 import type { ParseResult } from "papaparse";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useFateClient } from "react-fate";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -197,13 +197,19 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
     }
   };
 
-  useEffect(() => {
-    if (!open) {
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    if (value) {
       form.reset();
       setInvitationType("INDIVIDUAL");
       setCsvError(null);
     }
-  }, [open, form]);
+
+    setOpen(value);
+  };
 
   const onFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) {
@@ -249,11 +255,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
   };
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
+    <Dialog {...props} open={open} onOpenChange={onOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button variant="secondary">Invite member</Button>}
       </DialogTrigger>

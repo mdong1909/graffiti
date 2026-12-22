@@ -17,7 +17,7 @@ import { Label } from "@graffiti/ui/primitives/label";
 import { useRouter } from "@void/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { usePendingAction } from "~/client/envelope/use-pending-action";
 import { EnvelopeIdView } from "~/client/envelope/views";
@@ -56,7 +56,10 @@ export const EnvelopeDuplicateDialog = ({
     },
   });
 
-  const includeRecipients = form.watch("includeRecipients");
+  const includeRecipients = useWatch({
+    control: form.control,
+    name: "includeRecipients",
+  });
 
   const [onDuplicate, isDuplicating] = usePendingAction(async () => {
     const { includeRecipients, includeFields, includeContents } = form.getValues();

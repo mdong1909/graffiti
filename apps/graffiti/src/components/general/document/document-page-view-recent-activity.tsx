@@ -51,8 +51,8 @@ export const DocumentPageViewRecentActivity = ({
   const refreshCount = useEnvelopeScreenRefreshCount();
 
   const [pages, setPages] = useState<Array<AuditLogsPageRef>>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingError, setIsLoadingError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [settled, setSettled] = useState<{ request: string; isError: boolean } | null>(null);
   const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
 
   const fetchPage = useCallback(
@@ -78,23 +78,38 @@ export const DocumentPageViewRecentActivity = ({
     [fate, team.url, envelopeId],
   );
 
-  const refetch = useCallback(async () => {
-    setIsLoading(true);
-    setIsLoadingError(false);
-
-    try {
-      setPages([await fetchPage()]);
-    } catch {
-      setIsLoadingError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchPage]);
-
   // Reloads after a write from the page's dialogs (a resend adds an email event), not only on mount.
+  const request = JSON.stringify([team.url, envelopeId, refreshCount, retryCount]);
+
   useEffect(() => {
-    void refetch();
-  }, [refetch, refreshCount]);
+    let isCurrent = true;
+
+    fetchPage()
+      .then((page) => {
+        if (isCurrent) {
+          setPages([page]);
+          setSettled({
+            request,
+            isError: false,
+          });
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setSettled({
+            request,
+            isError: true,
+          });
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [fetchPage, request]);
+
+  const isLoading = settled?.request !== request;
+  const isLoadingError = !isLoading && settled?.isError === true;
 
   const lastPage = useView(DocumentAuditLogsPageView, pages.at(-1) ?? null);
   const nextCursor = lastPage?.nextCursor ?? null;
@@ -132,7 +147,12 @@ export const DocumentPageViewRecentActivity = ({
         <Notice
           tone="danger"
           action={
-            <Button variant="outline" size="sm" type="button" onClick={async () => refetch()}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
               Try again
             </Button>
           }

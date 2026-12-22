@@ -99,7 +99,7 @@ import {
   ShieldIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
@@ -245,8 +245,14 @@ export const EnvelopeEditorSettingsDialog = ({
         recipient.role !== RecipientRole.CC && recipient.sendStatus === SendStatus.SENT,
     );
 
-  const emailSettings = form.watch("meta.emailSettings");
-  const distributionMethod = form.watch("meta.distributionMethod");
+  const emailSettings = useWatch({
+    control: form.control,
+    name: "meta.emailSettings",
+  });
+  const distributionMethod = useWatch({
+    control: form.control,
+    name: "meta.distributionMethod",
+  });
   const isEmailDistribution = distributionMethod === DocumentDistributionMethod.EMAIL;
 
   const canUpdateVisibility = canAccessTeamDocument(team.currentTeamRole, envelope.visibility);
@@ -327,11 +333,19 @@ export const EnvelopeEditorSettingsDialog = ({
     envelope.documentMeta.timezone,
   ]);
 
-  useEffect(() => {
-    form.reset(createDefaultValues());
-    setActiveTab("general");
-    setSaveError(null);
-  }, [open, form]);
+  const handleOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    if (value) {
+      form.reset(createDefaultValues());
+      setActiveTab("general");
+      setSaveError(null);
+    }
+
+    setOpen(value);
+  };
 
   const selectedTab = tabs.find((tab) => tab.id === activeTab);
 
@@ -340,11 +354,7 @@ export const EnvelopeEditorSettingsDialog = ({
   }
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
+    <Dialog {...props} open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className={classes.trigger} variant="secondary">

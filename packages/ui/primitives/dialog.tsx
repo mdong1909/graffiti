@@ -178,9 +178,9 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       return () => window.removeEventListener("keydown", onKeyDown, true);
     }, [isOpen, onEscapeKeyDown, setIsOpen]);
 
-    const onOpenAutoFocusRef = React.useRef(onOpenAutoFocus);
-
-    onOpenAutoFocusRef.current = onOpenAutoFocus;
+    const callOpenAutoFocus = React.useEffectEvent((event: Event) => {
+      onOpenAutoFocus?.(event);
+    });
 
     const hasOpenAutoFocus = onOpenAutoFocus !== undefined;
 
@@ -194,7 +194,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       const runOpenAutoFocus = () => {
         const event = new CustomEvent("dialog.openAutoFocus", { cancelable: true });
 
-        onOpenAutoFocusRef.current?.(event);
+        callOpenAutoFocus(event);
 
         if (!event.defaultPrevented) {
           contentNode

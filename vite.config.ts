@@ -60,13 +60,6 @@ export default defineConfig({
       "react/no-unescaped-entities": "off",
       // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.
       "react/exhaustive-deps": "off",
-      // These rules check code for React Compiler, which this app does not use.
-      "react/set-state-in-effect": "off",
-      "react/refs": "off",
-      "react/immutability": "off",
-      "react/purity": "off",
-      "react/preserve-manual-memoization": "off",
-      "react/incompatible-library": "off",
       // React, pdf.js and the Drizzle schema are imported as namespaces.
       "import-x/no-namespace": "off",
       // Database errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.

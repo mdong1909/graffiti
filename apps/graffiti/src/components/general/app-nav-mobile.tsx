@@ -4,7 +4,7 @@ import { Sheet, SheetContent } from "@graffiti/ui/primitives/sheet";
 import { ThemeSwitcher } from "@graffiti/ui/primitives/theme-switcher";
 import { Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { auth } from "void/client";
 
 import { toHref } from "~/client/href";
@@ -21,6 +21,8 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
   const { teams } = useSession();
 
   const currentTeam = useOptionalCurrentTeam();
+
+  const [currentYear] = useState(() => new Date().getFullYear());
 
   const handleMenuItemClick = () => {
     onMenuOpenChange?.(false);
@@ -88,7 +90,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
           </div>
 
           <Text size="sm" c="dimmed">
-            © {new Date().getFullYear()} Graffiti, Inc.
+            © {currentYear} Graffiti, Inc.
             <br />
             All rights reserved.
           </Text>

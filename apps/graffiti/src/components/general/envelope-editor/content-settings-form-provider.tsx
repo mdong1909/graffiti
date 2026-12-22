@@ -70,6 +70,7 @@ export const ContentSettingsFormProvider = ({
       return;
     }
 
+    // oxlint-disable-next-line react/incompatible-library -- react-hook-form's watch callback is a plain subscription; nothing it returns is read during render.
     const subscription = form.watch((values) => {
       const parsed = config.schema.safeParse(values);
 

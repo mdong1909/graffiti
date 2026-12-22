@@ -157,7 +157,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     pageLayer.current?.batchDraw();
   }, [isPlacingItem]);
 
-  const createPageCanvas = (currentStage: Konva.Stage, currentPageLayer: Konva.Layer) => {
+  function createPageCanvas(currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
     selection.attach(currentPageLayer);
 
     // Render the contents first so they sit beneath the fields.
@@ -230,7 +230,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     currentStage.on("mouseleave", () => fields.setHoveredGroupedFieldFormId(null));
 
     currentPageLayer.batchDraw();
-  };
+  }
 
   if (!currentEnvelopeItem) {
     return null;

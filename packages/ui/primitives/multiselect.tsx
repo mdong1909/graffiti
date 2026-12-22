@@ -60,17 +60,20 @@ export const MultiSelect = ({
   "data-testid": dataTestId,
 }: MultiSelectProps) => {
   const [selected, setSelected] = React.useState<Array<Option>>(value ?? []);
+  const [previousValue, setPreviousValue] = React.useState(value);
   const [search, setSearch] = React.useState("");
+
+  if (value !== previousValue) {
+    setPreviousValue(value);
+
+    if (value) {
+      setSelected(value);
+    }
+  }
 
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
 
   const { dropdownOpened, selectFirstOption } = combobox;
-
-  React.useEffect(() => {
-    if (value) {
-      setSelected(value);
-    }
-  }, [value]);
 
   const typed = search.trim();
   const available = options ?? defaultOptions;

@@ -21,7 +21,7 @@ import {
   TextAlignLeftIcon,
   UserIcon,
 } from "@phosphor-icons/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import classes from "./envelope-editor-drag-drop.module.css";
 
@@ -30,6 +30,11 @@ const MIN_WIDTH_PX = 36;
 
 const DEFAULT_HEIGHT_PX = MIN_HEIGHT_PX * 2.5;
 const DEFAULT_WIDTH_PX = MIN_WIDTH_PX * 2.5;
+
+const FIELD_BOUNDS = {
+  height: DEFAULT_HEIGHT_PX,
+  width: DEFAULT_WIDTH_PX,
+};
 
 export const fieldButtonList = [
   {
@@ -135,25 +140,20 @@ export const EnvelopeEditorFieldDragDrop = ({
     y: 0,
   });
 
-  const fieldBounds = useRef({
-    height: 0,
-    width: 0,
-  });
-
   const onMouseMove = useCallback(
     (event: MouseEvent) => {
       setIsFieldWithinBounds(
         isWithinPageBounds(
           event,
           PDF_VIEWER_PAGE_SELECTOR,
-          fieldBounds.current.width,
-          fieldBounds.current.height,
+          FIELD_BOUNDS.width,
+          FIELD_BOUNDS.height,
         ),
       );
 
       setCoords({
-        x: event.clientX - fieldBounds.current.width / 2,
-        y: event.clientY - fieldBounds.current.height / 2,
+        x: event.clientX - FIELD_BOUNDS.width / 2,
+        y: event.clientY - FIELD_BOUNDS.height / 2,
       });
     },
     [isWithinPageBounds],
@@ -172,8 +172,8 @@ export const EnvelopeEditorFieldDragDrop = ({
         !isWithinPageBounds(
           event,
           PDF_VIEWER_PAGE_SELECTOR,
-          fieldBounds.current.width,
-          fieldBounds.current.height,
+          FIELD_BOUNDS.width,
+          FIELD_BOUNDS.height,
         )
       ) {
         setSelectedField(null);
@@ -189,8 +189,8 @@ export const EnvelopeEditorFieldDragDrop = ({
       let pageY = ((event.pageY - top) / height) * 100;
 
       // Get the bounds as a percentage of the page width and height
-      const fieldPageWidth = (fieldBounds.current.width / width) * 100;
-      const fieldPageHeight = (fieldBounds.current.height / height) * 100;
+      const fieldPageWidth = (FIELD_BOUNDS.width / width) * 100;
+      const fieldPageHeight = (FIELD_BOUNDS.height / height) * 100;
 
       // And center it based on the bounds
       pageX -= fieldPageWidth / 2;
@@ -223,30 +223,6 @@ export const EnvelopeEditorFieldDragDrop = ({
       editorFields,
     ],
   );
-
-  useEffect(() => {
-    const observer = new MutationObserver((_mutations) => {
-      const $page = document.querySelector(PDF_VIEWER_PAGE_SELECTOR);
-
-      if (!$page) {
-        return;
-      }
-
-      fieldBounds.current = {
-        height: Math.max(DEFAULT_HEIGHT_PX),
-        width: Math.max(DEFAULT_WIDTH_PX),
-      };
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
 
   useEffect(() => {
     if (selectedField) {
@@ -303,8 +279,8 @@ export const EnvelopeEditorFieldDragDrop = ({
           style={{
             top: coords.y,
             left: coords.x,
-            height: fieldBounds.current.height,
-            width: fieldBounds.current.width,
+            height: FIELD_BOUNDS.height,
+            width: FIELD_BOUNDS.width,
           }}
         >
           <span className={classes.ghostLabel}>{FRIENDLY_FIELD_TYPE[selectedField]}</span>

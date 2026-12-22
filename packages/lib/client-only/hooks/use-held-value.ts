@@ -8,7 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * as a popover the pointer needs a moment to travel to.
  */
 export const useHeldValue = <T>(value: T | null, holdMs: number): [T | null, () => void] => {
-  const [lingeringValue, setLingeringValue] = useState<T | null>(null);
+  const [lingeringValue, setLingeringValue] = useState<T | null>(value);
+  const [previousValue, setPreviousValue] = useState(value);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearHoldTimeout = () => {
@@ -18,11 +19,18 @@ export const useHeldValue = <T>(value: T | null, holdMs: number): [T | null, () 
     }
   };
 
+  if (value !== previousValue) {
+    setPreviousValue(value);
+
+    if (value !== null) {
+      setLingeringValue(value);
+    }
+  }
+
   useEffect(() => {
     clearHoldTimeout();
 
     if (value !== null) {
-      setLingeringValue(value);
       return;
     }
 

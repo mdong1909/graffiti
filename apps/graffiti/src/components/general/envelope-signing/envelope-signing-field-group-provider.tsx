@@ -4,15 +4,7 @@ import { useHeldValue } from "@graffiti/lib/client-only/hooks/use-held-value";
 import { getSigningItems } from "@graffiti/lib/utils/signing-items";
 import type { SigningItem } from "@graffiti/lib/utils/signing-items";
 import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "@graffiti/ui/components/field/envelope-field-group-bar";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
 
@@ -45,6 +37,11 @@ export type TFieldGroupNavigation = {
   position: number;
   previousField: Field;
   nextField: Field;
+};
+
+type TPinnedGroupValidity = {
+  groupId: string;
+  isValid: boolean;
 };
 
 type EnvelopeSigningFieldGroupContextValue = {
@@ -259,37 +256,41 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
    * becomes valid while pinned, since a group which is already complete would otherwise
    * drop its bar the moment the recipient navigates through it.
    */
-  const pinnedGroupValidityRef = useRef<{ groupId: string; isValid: boolean } | null>(null);
+  const [checkedPinnedGroupValidity, setCheckedPinnedGroupValidity] =
+    useState<TPinnedGroupValidity | null>(null);
 
   // Release the pinned bar once the recipient completes its group. An optional group which
   // has not been touched yet is not considered valid, so the bar stays until the recipient
   // acts on it.
-  useEffect(() => {
-    if (pinnedGroupFieldId === null) {
-      pinnedGroupValidityRef.current = null;
-      return;
-    }
+  const pinnedGroupItem =
+    pinnedGroupFieldId === null ? undefined : groupItemByFieldId.get(pinnedGroupFieldId);
 
-    const item = groupItemByFieldId.get(pinnedGroupFieldId);
+  if (pinnedGroupFieldId !== null && !pinnedGroupItem?.groupId) {
+    setPinnedGroupFieldId(null);
+  }
 
-    if (!item?.groupId) {
-      pinnedGroupValidityRef.current = null;
-      setPinnedGroupFieldId(null);
-      return;
-    }
+  const pinnedGroupValidity = pinnedGroupItem?.groupId
+    ? {
+        groupId: pinnedGroupItem.groupId,
+        isValid: pinnedGroupItem.isInserted && pinnedGroupItem.validationError === null,
+      }
+    : null;
 
-    const isValid = item.isInserted && item.validationError === null;
-    const previousValidity = pinnedGroupValidityRef.current;
+  if (
+    pinnedGroupValidity?.groupId !== checkedPinnedGroupValidity?.groupId ||
+    pinnedGroupValidity?.isValid !== checkedPinnedGroupValidity?.isValid
+  ) {
+    setCheckedPinnedGroupValidity(pinnedGroupValidity);
 
     const hasBecomeValid =
-      isValid && previousValidity?.groupId === item.groupId && !previousValidity.isValid;
-
-    pinnedGroupValidityRef.current = { groupId: item.groupId, isValid };
+      pinnedGroupValidity?.isValid === true &&
+      checkedPinnedGroupValidity?.groupId === pinnedGroupValidity.groupId &&
+      !checkedPinnedGroupValidity.isValid;
 
     if (hasBecomeValid) {
       setPinnedGroupFieldId(null);
     }
-  }, [pinnedGroupFieldId, groupItemByFieldId]);
+  }
 
   /**
    * The next pending grouped field while it is being pointed out, so touch devices,

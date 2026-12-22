@@ -119,12 +119,26 @@ export const DocumentSigningAuthPasskey = ({
     }
   };
 
+  const [previousResetTrigger, setPreviousResetTrigger] = useState({
+    open,
+    preferredPasskeyId,
+  });
+
+  if (
+    open !== previousResetTrigger.open ||
+    preferredPasskeyId !== previousResetTrigger.preferredPasskeyId
+  ) {
+    setPreviousResetTrigger({
+      open,
+      preferredPasskeyId,
+    });
+    setFormErrorCode(null);
+  }
+
   useEffect(() => {
     form.reset({
       passkeyId: preferredPasskeyId ? String(preferredPasskeyId) : "",
     });
-
-    setFormErrorCode(null);
   }, [open, form, preferredPasskeyId]);
 
   if (!browserSupportsWebAuthn()) {

@@ -18,13 +18,17 @@ export const useEnvelopeAttachments = (teamUrl: string, envelopeId: string) => {
 
   const [envelopeRef, setEnvelopeRef] = useState<ViewRef<"Envelope"> | null>(null);
 
-  const reload = useCallback(async () => {
-    const { envelope } = await fate.request(envelopeAttachmentsRequest(teamUrl, envelopeId), {
-      mode: "network-only",
-    });
-
-    setEnvelopeRef(envelope);
-  }, [fate, teamUrl, envelopeId]);
+  const reload = useCallback(
+    () =>
+      fate
+        .request(envelopeAttachmentsRequest(teamUrl, envelopeId), {
+          mode: "network-only",
+        })
+        .then(({ envelope }) => {
+          setEnvelopeRef(envelope);
+        }),
+    [fate, teamUrl, envelopeId],
+  );
 
   useEffect(() => {
     void reload();

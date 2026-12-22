@@ -1,5 +1,6 @@
 import { FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
 import type { Field, Recipient, Signature } from "@graffiti/db/types";
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
 import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
 import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
@@ -261,8 +262,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   // Read through a ref so the render path, which may run from a stale closure when the
   // stage is recreated, always paints the current highlight.
-  const groupHighlightLevelsRef = useRef(groupHighlightLevels);
-  groupHighlightLevelsRef.current = groupHighlightLevels;
+  const groupHighlightLevelsRef = useLatestRef(groupHighlightLevels);
 
   const unsafeRenderFieldOnLayer = (
     unparsedField: Field & { signature?: Signature | null },
@@ -631,7 +631,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   /**
    * Initialize the Konva page canvas and all fields and interactions.
    */
-  const createPageCanvas = (currentStage: Konva.Stage, currentPageLayer: Konva.Layer) => {
+  function createPageCanvas(currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
     renderContents();
     renderFields();
     currentPageLayer.batchDraw();
@@ -653,7 +653,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     });
 
     currentStage.on("mouseleave", () => onCanvasPointer(null));
-  };
+  }
 
   /**
    * Render fields when they are changed or inserted.

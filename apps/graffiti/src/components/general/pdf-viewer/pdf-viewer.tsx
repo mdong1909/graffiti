@@ -90,7 +90,9 @@ export default function PDFViewer({
 
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
 
+  // The ref is what the effect destroys; the state is what renders.
   const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
+  const [pdf, setPdf] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
 
   const [pages, setPages] = useState<Array<PageMeta>>([]);
 
@@ -140,6 +142,7 @@ export default function PDFViewer({
         }
 
         pdfRef.current = loadedPdf;
+        setPdf(loadedPdf);
 
         // Fetch the pages
         const pages = await pMap(
@@ -213,13 +216,13 @@ export default function PDFViewer({
       {hasError && <PdfViewerErrorState />}
 
       {/* Loaded State */}
-      {loadingState === "loaded" && pages.length > 0 && pdfRef.current && (
+      {loadingState === "loaded" && pages.length > 0 && pdf && (
         <VirtualizedPageList
           scrollParentRef={scrollParentRef}
           constraintRef={$el}
           numPages={pages.length}
           pages={pages}
-          pdf={pdfRef.current}
+          pdf={pdf}
           zoom={zoom}
           maxPageWidth={maxPageWidth}
           customPageRenderer={customPageRenderer}
@@ -320,8 +323,10 @@ const VirtualizedPageList = ({
 
     const newCenterY = newMetrics.offsets[pageIndex] + pageFraction * newMetrics.sizes[pageIndex];
 
-    scrollEl.scrollTop = Math.max(0, newCenterY + contentOffsetTop - viewportHeight / 2);
-    scrollEl.scrollLeft = Math.max(0, (scrollEl.scrollWidth - scrollEl.clientWidth) / 2);
+    scrollEl.scrollTo({
+      top: Math.max(0, newCenterY + contentOffsetTop - viewportHeight / 2),
+      left: Math.max(0, (scrollEl.scrollWidth - scrollEl.clientWidth) / 2),
+    });
   }, [displayWidth, pages, scrollParentRef]);
 
   return (

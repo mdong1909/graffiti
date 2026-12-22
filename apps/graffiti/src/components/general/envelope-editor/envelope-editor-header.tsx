@@ -11,7 +11,7 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 
 import { EnvelopeDistributeDialog } from "~/components/dialogs/envelope-distribute-dialog";
@@ -44,32 +44,12 @@ export default function EnvelopeEditorHeader() {
     null,
   );
 
-  useEffect(() => {
-    if (!matchTitlePrompt) {
-      return;
-    }
+  // Follows the item while the prompt is up, and drops it once it no longer applies.
+  const liveMatchTitlePrompt = followMatchTitlePrompt(matchTitlePrompt, envelope.envelopeItems);
 
-    const [envelopeItem] = envelope.envelopeItems;
-
-    if (
-      envelope.envelopeItems.length !== 1 ||
-      envelopeItem.id !== matchTitlePrompt.envelopeItemId
-    ) {
-      setMatchTitlePrompt(null);
-      return;
-    }
-
-    const currentTitle = removePdfExtension(envelopeItem.title);
-
-    if (currentTitle === matchTitlePrompt.newTitle) {
-      setMatchTitlePrompt(null);
-      return;
-    }
-
-    if (currentTitle !== matchTitlePrompt.currentTitle) {
-      setMatchTitlePrompt((prev) => (prev ? { ...prev, currentTitle } : null));
-    }
-  }, [envelope.envelopeItems, matchTitlePrompt]);
+  if (liveMatchTitlePrompt !== matchTitlePrompt) {
+    setMatchTitlePrompt(liveMatchTitlePrompt);
+  }
 
   // Downloads and emails are named after the envelope item, not the envelope.
   const onEnvelopeTitleCommit = (title: string) => {
@@ -222,3 +202,33 @@ export default function EnvelopeEditorHeader() {
     </nav>
   );
 }
+
+const followMatchTitlePrompt = (
+  prompt: EnvelopeItemMatchTitlePrompt | null,
+  envelopeItems: Array<{ id: string; title: string }>,
+): EnvelopeItemMatchTitlePrompt | null => {
+  if (!prompt) {
+    return null;
+  }
+
+  const [envelopeItem] = envelopeItems;
+
+  if (envelopeItems.length !== 1 || envelopeItem.id !== prompt.envelopeItemId) {
+    return null;
+  }
+
+  const currentTitle = removePdfExtension(envelopeItem.title);
+
+  if (currentTitle === prompt.newTitle) {
+    return null;
+  }
+
+  if (currentTitle !== prompt.currentTitle) {
+    return {
+      ...prompt,
+      currentTitle,
+    };
+  }
+
+  return prompt;
+};

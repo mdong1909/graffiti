@@ -9,7 +9,7 @@ import { Input } from "@graffiti/ui/primitives/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
 import { Box, Stack } from "@mantine/core";
 import { Link } from "@void/react";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -44,14 +44,17 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   const updateSearchParams = useUpdateSearchParams();
 
-  const [term, setTerm] = useState(() => searchParams.get("term") ?? "");
-  const debouncedTerm = useDebouncedValue(term, 500);
-
   const urlTerm = searchParams.get("term") ?? "";
 
-  useEffect(() => {
+  const [term, setTerm] = useState(urlTerm);
+  const [prevUrlTerm, setPrevUrlTerm] = useState(urlTerm);
+
+  if (urlTerm !== prevUrlTerm) {
+    setPrevUrlTerm(urlTerm);
     setTerm(urlTerm);
-  }, [urlTerm]);
+  }
+
+  const debouncedTerm = useDebouncedValue(term, 500);
 
   // While the next search loads, the deferred term keeps the last results on screen instead of suspending the page.
   const shownTerm = useDeferredValue(debouncedTerm);

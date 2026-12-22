@@ -111,12 +111,22 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
     }
   };
 
-  useEffect(() => {
-    if (actionSearchParam === "add-team") {
+  const isAddTeamRequested = actionSearchParam === "add-team";
+  const [wasAddTeamRequested, setWasAddTeamRequested] = useState(false);
+
+  if (isAddTeamRequested !== wasAddTeamRequested) {
+    setWasAddTeamRequested(isAddTeamRequested);
+
+    if (isAddTeamRequested) {
       setOpen(true);
+    }
+  }
+
+  useEffect(() => {
+    if (isAddTeamRequested) {
       updateSearchParams({ action: null });
     }
-  }, [actionSearchParam, open]);
+  }, [isAddTeamRequested]);
 
   useEffect(() => {
     form.reset();

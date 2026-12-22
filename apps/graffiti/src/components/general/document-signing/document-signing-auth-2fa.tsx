@@ -82,13 +82,18 @@ export const DocumentSigningAuth2FA = ({
     }
   };
 
+  const [previousOpen, setPreviousOpen] = useState(open);
+
+  if (open !== previousOpen) {
+    setPreviousOpen(open);
+    setIs2FASetupSuccessful(false);
+    setFormErrorCode(null);
+  }
+
   useEffect(() => {
     form.reset({
       token: "",
     });
-
-    setIs2FASetupSuccessful(false);
-    setFormErrorCode(null);
   }, [open]);
 
   if (!user?.twoFactorEnabled && !is2FASetupSuccessful) {

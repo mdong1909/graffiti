@@ -25,6 +25,7 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Stack } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
+import { useFormState, useWatch } from "react-hook-form";
 
 import {
   RecipientSuggestionsView,
@@ -69,9 +70,18 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
     debouncedRecipientSearchQuery,
   );
 
-  const watchedSigners = form.watch("signers");
-  const isSequential = form.watch("signingOrder") === DocumentSigningOrder.SEQUENTIAL;
-  const { isSubmitting } = form.formState;
+  const watchedSigners = useWatch({
+    control: form.control,
+    name: "signers",
+  });
+  const signingOrder = useWatch({
+    control: form.control,
+    name: "signingOrder",
+  });
+  const isSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
+  const { isSubmitting } = useFormState({
+    control: form.control,
+  });
 
   const { steps, ccRecipients } = useMemo(
     () => groupRecipientsBySigningOrder(watchedSigners),

@@ -28,6 +28,8 @@ const config: KnipConfig = {
       vite: false,
       vitest: false,
       project: ["{src,pages,routes,middleware,crons,workflows,db}/**/*.{ts,tsx,css}", "*.ts"],
+      // @vitejs/plugin-react imports it at run time once `compiler: true` turns React Compiler on.
+      ignoreDependencies: ["oxc-transform-react"],
     },
     "packages/testing": {
       entry: ["e2e/**/*.spec.ts", "**/*.test.ts", "scripts/*.{ts,mjs}"],

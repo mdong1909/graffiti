@@ -55,19 +55,24 @@ export const DocumentPageViewRecipients = ({
   const recipients = envelope.recipients;
   const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
 
-  // Check for action=view-tokens query parameter and set highlighting state
-  useEffect(() => {
-    const hasViewTokensAction = searchParams.get("action") === "copy-links";
+  const hasCopyLinksAction = searchParams.get("action") === "copy-links";
+  const [hadCopyLinksAction, setHadCopyLinksAction] = useState(false);
 
-    if (hasViewTokensAction) {
+  if (hasCopyLinksAction !== hadCopyLinksAction) {
+    setHadCopyLinksAction(hasCopyLinksAction);
+
+    if (hasCopyLinksAction) {
       setShouldHighlightCopyButtons(true);
+    }
+  }
 
-      // Remove the query parameter immediately
+  useEffect(() => {
+    if (hasCopyLinksAction) {
       const params = new URLSearchParams(searchParams);
       params.delete("action");
       void setSearchParams(params);
     }
-  }, [searchParams, setSearchParams]);
+  }, [hasCopyLinksAction, searchParams, setSearchParams]);
 
   return (
     <Section

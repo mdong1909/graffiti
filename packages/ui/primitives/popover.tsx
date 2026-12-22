@@ -162,9 +162,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
 
     const panelRef = useMergedRef<HTMLDivElement>(ref, zIndexRef, setPanel);
 
-    const onOpenAutoFocusRef = React.useRef(onOpenAutoFocus);
-
-    onOpenAutoFocusRef.current = onOpenAutoFocus;
+    const callOpenAutoFocus = React.useEffectEvent((event: Event) => {
+      onOpenAutoFocus?.(event);
+    });
 
     useDismissOnOutside({
       isOpen,
@@ -222,7 +222,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       const frame = requestAnimationFrame(() => {
         const event = new CustomEvent("popover.openAutoFocus", { cancelable: true });
 
-        onOpenAutoFocusRef.current?.(event);
+        callOpenAutoFocus(event);
 
         if (!event.defaultPrevented) {
           (panel.querySelector<HTMLElement>(FOCUSABLE) ?? panel).focus({ preventScroll: true });

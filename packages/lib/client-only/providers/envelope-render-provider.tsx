@@ -4,15 +4,7 @@ import { getDocumentDataUrl } from "@graffiti/lib/utils/envelope-download";
 import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
 import { getRecipientColor } from "@graffiti/ui/lib/recipient-colors";
 import type React from "react";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { clamp } from "remeda";
 
 import type { TEnvelope } from "../../types/envelope";
@@ -291,16 +283,10 @@ export const EnvelopeRenderProvider = ({
     setCurrentItemId(foundItem?.id ?? null);
   };
 
-  // Set the selected item to the first item if none is set.
-  useEffect(() => {
-    if (currentItem && !envelopeItems.some((item) => item.id === currentItem.id)) {
-      setCurrentItemId(null);
-    }
-
-    if (!currentItem && envelopeItems.length > 0) {
-      setCurrentEnvelopeItem(envelopeItems[0].id);
-    }
-  }, [currentItem, envelopeItems]);
+  // Fall back to the first item when none is selected or the selected one was removed.
+  if (!currentItem && envelopeItems.length > 0) {
+    setCurrentItemId(envelopeItems[0].id);
+  }
 
   const isContentsImprinted = version === "current" && areContentsImprinted(envelope.status);
 

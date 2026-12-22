@@ -55,10 +55,6 @@ export const useFieldPageCoords = (
   }, [field.height, field.page, field.positionX, field.positionY, field.width, relativeToPage]);
 
   useEffect(() => {
-    calculateCoords();
-  }, [calculateCoords]);
-
-  useEffect(() => {
     const onResize = () => {
       calculateCoords();
     };
@@ -72,7 +68,8 @@ export const useFieldPageCoords = (
 
   // Watch for the page element to appear in the DOM (e.g. after a virtual list
   // scroll) and recalculate coords. Also attach a ResizeObserver once the page
-  // element exists.
+  // element exists. A ResizeObserver reports once as soon as it observes, which
+  // makes the first measurement whenever the field or page changes.
   useEffect(() => {
     const pageSelector = `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`;
 

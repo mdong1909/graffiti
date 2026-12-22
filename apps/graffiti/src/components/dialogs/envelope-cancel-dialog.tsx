@@ -13,7 +13,7 @@ import {
 import { Label } from "@graffiti/ui/primitives/label";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
@@ -72,15 +72,21 @@ export const EnvelopeCancelDialog = ({
     setOpen(false);
   });
 
-  useEffect(() => {
-    if (open) {
+  const onOpenChange = (value: boolean) => {
+    if (isPending) {
+      return;
+    }
+
+    if (value) {
       setReason("");
       setError(null);
     }
-  }, [open]);
+
+    setOpen(value);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent>
