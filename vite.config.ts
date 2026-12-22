@@ -301,7 +301,7 @@ export default defineConfig({
       },
       {
         // Unit tests run in one process: code under test takes its dependencies as parameters, and
-        // anything that needs the real database, server or browser is a Playwright test instead.
+        // anything that needs the running server or a browser is a Playwright test instead.
         files: ["**/*.test.ts", "**/*.test.tsx"],
         rules: {
           "no-restricted-properties": [

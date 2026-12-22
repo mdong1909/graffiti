@@ -25,11 +25,13 @@ const ZFateResponse = z.object({
         error: z.object({
           code: z.string(),
           message: z.string(),
+          // Invalid input has a list of zod issues here instead, which its code already says.
           issues: z
             .object({
               appError: z.unknown(),
             })
-            .optional(),
+            .optional()
+            .catch(undefined),
         }),
       }),
     ]),
