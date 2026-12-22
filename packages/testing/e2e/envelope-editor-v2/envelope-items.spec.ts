@@ -69,7 +69,7 @@ const openPendingDocumentEditor = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${pendingDocument.id}/edit`,
+    redirectPath: `/esignature/${pendingDocument.id}/edit`,
   });
 
   await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
@@ -314,7 +314,7 @@ test.describe("pending envelope title editing", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${pendingDocument.id}/edit`,
+      redirectPath: `/esignature/${pendingDocument.id}/edit`,
     });
 
     // Verify the envelope editor loaded with the upload step visible.

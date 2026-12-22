@@ -39,12 +39,12 @@ const getDocumentByToken = async (token: string) => {
 };
 
 test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Upload document.
@@ -63,7 +63,7 @@ test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }
   await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
   // Wait to be redirected to the edit page.
-  await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
+  await page.waitForURL(new RegExp("/esignature/envelope_.*"));
 });
 
 test("[DOCUMENT_FLOW]: should be able to approve a document", async ({ page }) => {

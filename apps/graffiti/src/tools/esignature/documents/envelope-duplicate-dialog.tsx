@@ -1,5 +1,4 @@
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -22,6 +21,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { usePendingAction } from "./use-pending-action";
 import { EnvelopeIdView } from "./views";
@@ -81,9 +81,7 @@ export const EnvelopeDuplicateDialog = ({
         }),
       );
 
-      const path = isDocument ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
-
-      await router.visit(toHref(`${path}/${duplicate.envelopeId}/edit`));
+      await router.visit(toHref(formatDocumentEditPath(`${duplicate.envelopeId}`)));
       setOpen(false);
     } catch {
       setError(

@@ -16,7 +16,7 @@ const USAGE = `Creates this installation's estate and its first admin.
   --name         The estate's name
   --admin-name   The first admin's full name
   --admin-email  The first admin's email
-  --url          The estate's part of the address, /t/<url> (default: estate)
+  --url          The estate's short name, in small letters (default: estate)
 
 It writes to DATABASE_URL, from the environment or else from apps/graffiti/.env. Running it again changes nothing.`;
 
@@ -76,7 +76,7 @@ const run = async () => {
   });
 
   if (isCreated) {
-    console.log(`Created the estate "${estate.name}" at /t/${estate.url}.`);
+    console.log(`Created the estate "${estate.name}".`);
     console.log(
       `${owner.email} is its first admin and has no password yet. They choose one at /forgot-password.`,
     );

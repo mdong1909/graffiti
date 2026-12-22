@@ -43,14 +43,11 @@ export const readTeamSettings = (teamSettings: string): TTeamSettings => {
 };
 
 /**
- * The team with its own settings, for the team settings pages.
+ * The viewer's team with its own settings, for the team settings pages.
  */
-export const teamSettingsRequest = (teamUrl: string) =>
+export const teamSettingsRequest = () =>
   ({
     team: {
-      args: {
-        url: teamUrl,
-      },
       view: TeamSettingsView,
     },
   }) as const;
@@ -78,14 +75,11 @@ export const TeamWithMembersView = view<Team>()({
 });
 
 /**
- * Every member of the team, for pickers.
+ * Every member of the viewer's team, for pickers.
  */
-export const teamWithMembersRequest = (teamUrl: string) =>
+export const teamWithMembersRequest = () =>
   ({
     team: {
-      args: {
-        url: teamUrl,
-      },
       view: TeamWithMembersView,
     },
   }) as const;
@@ -170,7 +164,6 @@ export const TeamInvitationsView = view<TeamInvitations>()({
         team: {
           id: true,
           name: true,
-          url: true,
           avatarImageId: true,
         },
       },
@@ -194,7 +187,6 @@ export const teamInvitationsRequest = (status: TeamMemberInviteStatus) =>
 export const TeamSummaryView = view<TeamSummary>()({
   id: true,
   name: true,
-  url: true,
   ownerUserId: true,
   avatarImageId: true,
   createdAt: true,
@@ -242,7 +234,6 @@ export const TeamEmailView = view<TeamEmail>()({
   email: true,
   name: true,
   teamName: true,
-  teamUrl: true,
 });
 
 /**

@@ -57,7 +57,7 @@ const setupSendableDocument = async (page: Page) => {
   const { user, team } = await seedUser();
   const document = await seedBlankDocument(user, team.id);
 
-  await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
+  await apiSignin({ page, email: user.email, redirectPath: "/esignature" });
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

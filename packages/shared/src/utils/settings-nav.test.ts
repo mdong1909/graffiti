@@ -7,6 +7,7 @@ import {
   getAdminNavGroups,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
+  getSettingsScope,
 } from "./settings-nav.ts";
 import type { SettingsNavGroup, SettingsNavItem } from "./settings-nav.ts";
 
@@ -26,20 +27,14 @@ const getCrumbMessages = (groups: Array<SettingsNavGroup>, pathname: string) =>
 describe("getSettingsNavCrumbs", () => {
   it("prefixes sub-nav pages with their parent, which shares its first child path", () => {
     const { team } = getSettingsNavGroups({
-      team: {
-        url: "acme",
-        currentTeamRole: TeamMemberRole.ADMIN,
-      },
+      role: TeamMemberRole.ADMIN,
     });
 
     const groups = team ? [team] : [];
 
-    expect(getCrumbMessages(groups, "/t/acme/settings/email")).toEqual(["Preferences", "Email"]);
-    expect(getCrumbMessages(groups, "/t/acme/settings/document")).toEqual([
-      "Preferences",
-      "General",
-    ]);
-    expect(getCrumbMessages(groups, "/t/acme/settings/members")).toEqual(["Members"]);
+    expect(getCrumbMessages(groups, "/settings/email")).toEqual(["Preferences", "Email"]);
+    expect(getCrumbMessages(groups, "/settings/document")).toEqual(["Preferences", "General"]);
+    expect(getCrumbMessages(groups, "/settings/members")).toEqual(["Members"]);
   });
 
   it("uses the nearest parent when a list has several sub-nav sections", () => {
@@ -55,5 +50,30 @@ describe("getSettingsNavCrumbs", () => {
       "Second",
       "Second child",
     ]);
+  });
+});
+
+const hasTeamSettings = (role: TeamMemberRole | null) =>
+  getSettingsNavGroups({ role }).team !== null;
+
+describe("getSettingsNavGroups", () => {
+  it("offers the team's settings only to a role that manages the estate", () => {
+    expect(hasTeamSettings(TeamMemberRole.ADMIN)).toBe(true);
+    expect(hasTeamSettings(TeamMemberRole.AGENT)).toBe(false);
+    expect(hasTeamSettings(TeamMemberRole.COUNCIL)).toBe(false);
+    expect(hasTeamSettings(null)).toBe(false);
+  });
+});
+
+describe("getSettingsScope", () => {
+  it("counts every page of the team's group as the team's, and the account's as the person's", () => {
+    const { team, account } = getSettingsNavGroups({ role: TeamMemberRole.ADMIN });
+
+    expect(new Set(team?.items.map((item) => getSettingsScope(item.path)))).toEqual(
+      new Set(["team"]),
+    );
+    expect(new Set(account.items.map((item) => getSettingsScope(item.path)))).toEqual(
+      new Set(["account"]),
+    );
   });
 });

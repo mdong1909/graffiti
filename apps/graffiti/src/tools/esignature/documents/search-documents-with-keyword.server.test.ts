@@ -80,7 +80,7 @@ describe("searchDocumentsWithKeyword", () => {
     });
 
     expect(ownResult).toEqual([
-      { title: "Supplier contract", path: `/t/${team.url}/documents/${document.id}`, value },
+      { title: "Supplier contract", path: `/esignature/${document.id}`, value },
     ]);
     expect(recipientResult).toEqual([
       { title: "Supplier contract", path: `/sign/${tokenOf(recipient.email)}`, value },

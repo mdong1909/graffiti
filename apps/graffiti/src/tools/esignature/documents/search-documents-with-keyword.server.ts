@@ -1,18 +1,13 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import {
-  envelopes as envelopesTable,
-  recipients,
-  teamMembers,
-  users,
-} from "../../../../db/schema/index";
-import { isActiveMember } from "../../../server/team/active-member";
+import { envelopes as envelopesTable, recipients, users } from "../../../../db/schema/index";
+import { getActiveMembership } from "../../../server/team/get-active-team";
+import { formatDocumentPath } from "../paths";
 
 export type SearchDocumentsWithKeywordOptions = {
   query: string;
@@ -35,17 +30,11 @@ export const searchDocumentsWithKeyword = async ({
     return [];
   }
 
-  const [user, memberships] = await Promise.all([
+  const [user, membership] = await Promise.all([
     db.query.users.findFirst({
       where: eq(users.id, userId),
     }),
-    db.query.teamMembers.findMany({
-      where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
-      columns: {
-        teamId: true,
-        role: true,
-      },
-    }),
+    getActiveMembership(userId),
   ]);
 
   if (!user) {
@@ -54,9 +43,8 @@ export const searchDocumentsWithKeyword = async ({
     });
   }
 
-  const teamIds = memberships
-    .filter((membership) => hasPermission(membership.role, "esignature.view"))
-    .map((membership) => membership.teamId);
+  const teamId =
+    membership && hasPermission(membership.role, "esignature.view") ? membership.teamId : null;
 
   // The term is matched literally, so the LIKE wildcards are escaped.
   const likeTerm = `%${query.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
@@ -78,9 +66,9 @@ export const searchDocumentsWithKeyword = async ({
   ];
 
   // Team documents the user has access to.
-  if (teamIds.length > 0) {
+  if (teamId !== null) {
     filters.push(
-      and(inArray(envelopesTable.teamId, teamIds), isNull(envelopesTable.deletedAt), matchesQuery),
+      and(eq(envelopesTable.teamId, teamId), isNull(envelopesTable.deletedAt), matchesQuery),
     );
   }
 
@@ -98,11 +86,6 @@ export const searchDocumentsWithKeyword = async ({
         columns: {
           email: true,
           token: true,
-        },
-      },
-      team: {
-        columns: {
-          url: true,
         },
       },
     },
@@ -125,11 +108,11 @@ export const searchDocumentsWithKeyword = async ({
 
   const results = envelopes
     .flatMap((envelope) => {
-      if (teamIds.includes(envelope.teamId)) {
+      if (envelope.teamId === teamId) {
         return [
           {
             envelope,
-            path: `${formatDocumentsPath(envelope.team.url)}/${envelope.id}`,
+            path: formatDocumentPath(envelope.id),
           },
         ];
       }

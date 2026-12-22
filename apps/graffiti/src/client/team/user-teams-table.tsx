@@ -1,4 +1,3 @@
-import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
@@ -90,7 +89,7 @@ const UserTeamsList = ({
           {teams.map((team) => (
             <ListRow
               key={team.id}
-              href={`/t/${team.url}`}
+              href="/"
               component={Link}
               mark={
                 <Avatar size={28}>
@@ -99,14 +98,13 @@ const UserTeamsList = ({
                 </Avatar>
               }
               title={team.name}
-              summary={`${getAppUrl()}/t/${team.url}`}
               time={
                 team.ownerUserId === user.id ? "Owner" : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]
               }
               end={
                 hasPermission(team.currentTeamRole, "estate.manage") && (
                   <Button variant="outline" size="sm" asChild>
-                    <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
+                    <Link href="/settings/general">Manage</Link>
                   </Button>
                 )
               }
@@ -137,7 +135,6 @@ const UserTeamsSkeleton = () => (
 type TTeamRow = {
   id: number;
   name: string;
-  url: string;
   avatarImageId: string | null;
   ownerUserId: number;
   currentTeamRole: TeamMemberRole;

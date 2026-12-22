@@ -27,7 +27,7 @@ import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
 import classes from "./envelope-editor-header.module.css";
 
 export default function EnvelopeEditorHeader() {
-  const { envelope, isDocument, updateEnvelope, autosaveError, relativePath, editorConfig } =
+  const { envelope, isDocument, updateEnvelope, autosaveError, editorConfig } =
     useCurrentEnvelopeEditor();
 
   const {
@@ -176,7 +176,6 @@ export default function EnvelopeEditorHeader() {
             .with({ isDocument: true, allowDistributing: true }, () => (
               <>
                 <EnvelopeDistributeDialog
-                  documentRootPath={relativePath.documentRootPath}
                   trigger={
                     <Button size="sm">
                       <PaperPlaneTiltIcon className={classes.icon} size={16} />

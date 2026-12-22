@@ -10,6 +10,11 @@ import { FateRequestError } from "@nkzw/fate/server";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { toFateError } from "./errors";
 
+type ActiveMembership = {
+  teamId: number;
+  role: TeamMemberRole;
+};
+
 export type FateContext = {
   /**
    * The signed-in user, or null when signed out.
@@ -17,9 +22,10 @@ export type FateContext = {
   viewer: SessionUser | null;
 
   /**
-   * The roles the viewer holds now, read once per request and only when a rule in `policy.ts` needs them.
+   * The team the viewer works in and their role there, or null when they belong to none now. Read once per request, and
+   * only when something needs it.
    */
-  getRoles: () => Promise<Array<TeamMemberRole>>;
+  getMembership: () => Promise<ActiveMembership | null>;
 
   /**
    * What the library's writes put in audit logs, as tRPC's `ctx.metadata`.
@@ -34,11 +40,11 @@ export type FateContext = {
 export const createFateContext = ({
   sessionState,
   requestMetadata,
-  loadRoles,
+  loadMembership,
 }: {
   sessionState: SessionState | null;
   requestMetadata: RequestMetadata;
-  loadRoles: (userId: number) => Promise<Array<TeamMemberRole>>;
+  loadMembership: (userId: number) => Promise<ActiveMembership | null>;
 }): FateContext => {
   const viewer = sessionState?.user ?? null;
 
@@ -50,18 +56,18 @@ export const createFateContext = ({
     }
   }
 
-  let roles: Promise<Array<TeamMemberRole>> | null = null;
+  let membership: Promise<ActiveMembership | null> | null = null;
 
   return {
     viewer,
-    getRoles: async () => {
+    getMembership: async () => {
       if (!viewer) {
-        return [];
+        return null;
       }
 
-      roles ??= loadRoles(viewer.id);
+      membership ??= loadMembership(viewer.id);
 
-      return await roles;
+      return await membership;
     },
     metadata: {
       requestMetadata,

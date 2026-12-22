@@ -8,7 +8,6 @@ export default function SharePage({ document, token }: Props) {
       <DocumentCertificateQRView
         envelopeId={document.id}
         title={document.title}
-        documentTeamUrl={document.documentTeamUrl}
         envelopeItems={document.envelopeItems}
         recipientCount={document.recipientCount}
         completedDate={document.completedAt ?? undefined}

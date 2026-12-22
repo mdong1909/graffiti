@@ -32,7 +32,7 @@ test.describe("Find Documents UI - Personal Context", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents?page=3&perPage=1`,
+      redirectPath: "/esignature?page=3&perPage=1",
     });
 
     await page.getByPlaceholder("Search documents...").fill("Quarterly");
@@ -86,7 +86,7 @@ test.describe("Find Documents UI - Team with Team Email", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // Should show received pending and completed docs but not noise
@@ -128,7 +128,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     await checkDocumentTabCount(page, "Rejected", 1);
@@ -158,7 +158,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // Expired doc is still PENDING, so it appears under both Pending and Expired.
@@ -181,7 +181,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // count === 0 asserts the empty-document-state is visible.
@@ -209,7 +209,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     const expiredRow = page.getByRole("row").filter({ hasText: "Self Expired Doc" });

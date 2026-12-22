@@ -25,7 +25,6 @@ import { requireViewer } from "../../../server/fate/context";
 import type { FateContext } from "../../../server/fate/context";
 import { fateType } from "../../../server/fate/define";
 import { nullWhenNotFound } from "../../../server/fate/errors";
-import { getTeamByUrl } from "../../../server/team/get-team";
 import {
   envelopeContentDataView,
   fieldDataView,
@@ -144,7 +143,6 @@ export type EnvelopeRecord = {
   id: string;
   envelopeId: string;
   teamId: number;
-  teamUrl: string;
   type: EnvelopeType;
   templateType: TemplateType;
   title: string;
@@ -187,7 +185,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   id: true,
   envelopeId: true,
   teamId: true,
-  teamUrl: true,
   type: true,
   templateType: true,
   title: true,
@@ -236,7 +233,6 @@ export type DocumentRowRecord = {
   id: string;
   envelopeId: string;
   teamId: number;
-  teamUrl: string;
   title: string;
   status: DocumentStatus;
   source: DocumentSource;
@@ -256,7 +252,6 @@ export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   id: true,
   envelopeId: true,
   teamId: true,
-  teamUrl: true,
   title: true,
   status: true,
   source: true,
@@ -425,11 +420,11 @@ export const envelopeType = fateType<EnvelopeRecord>({
   root: {
     name: "envelope",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== "string" || typeof args.id !== "string") {
+      if (typeof args?.id !== "string") {
         return null;
       }
 
-      const teamId = await resolveTeamId(ctx, args.teamUrl);
+      const teamId = await getViewerTeamId(ctx);
 
       return teamId === null ? null : envelopeRecordId(teamId, args.id);
     },
@@ -530,20 +525,14 @@ const documentsPageType = fateType<DocumentsPageRecord>({
   root: {
     name: "documents",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== "string") {
-        return null;
-      }
-
-      const teamId = await resolveTeamId(ctx, args.teamUrl);
+      const teamId = await getViewerTeamId(ctx);
 
       if (teamId === null) {
         return null;
       }
 
-      const { teamUrl: _teamUrl, ...filters } = args;
-
       return pageRecordId(ZDocumentsPageFiltersSchema, {
-        ...filters,
+        ...args,
         teamId,
       });
     },
@@ -702,20 +691,14 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
   root: {
     name: "documentAuditLogs",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== "string") {
-        return null;
-      }
-
-      const teamId = await resolveTeamId(ctx, args.teamUrl);
+      const teamId = await getViewerTeamId(ctx);
 
       if (teamId === null) {
         return null;
       }
 
-      const { teamUrl: _teamUrl, ...filters } = args;
-
       return pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
-        ...filters,
+        ...args,
         teamId,
       });
     },
@@ -780,7 +763,6 @@ export const loadEnvelopeRecord = async ({
     id,
     envelopeId: envelope.id,
     teamId: envelope.teamId,
-    teamUrl: envelope.team.url,
     type: envelope.type,
     templateType: envelope.templateType,
     title: envelope.title,
@@ -866,13 +848,15 @@ export const toEnvelopeAttachmentRecord = (row: {
   data: row.data,
 });
 
-const resolveTeamId = async (ctx: FateContext, teamUrl: string): Promise<number | null> => {
-  const team = await getTeamByUrl({
-    userId: requireViewer(ctx).id,
-    teamUrl,
-  }).catch(nullWhenNotFound);
+/**
+ * The team a root is read in: the one the viewer works in, whatever the request says.
+ */
+const getViewerTeamId = async (ctx: FateContext): Promise<number | null> => {
+  requireViewer(ctx);
 
-  return team ? team.id : null;
+  const membership = await ctx.getMembership();
+
+  return membership?.teamId ?? null;
 };
 
 const toIso = (date: Date | null) => (date ? date.toISOString() : null);
@@ -951,7 +935,6 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   id,
   envelopeId: envelope.id,
   teamId: envelope.teamId,
-  teamUrl: envelope.team.url,
   title: envelope.title,
   status: envelope.status,
   source: envelope.source,

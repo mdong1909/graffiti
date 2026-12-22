@@ -75,6 +75,5 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
     completedAt: result.completedAt,
     envelopeItems: result.envelopeItems,
     recipientCount,
-    documentTeamUrl: result.team.url,
   };
 };

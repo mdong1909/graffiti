@@ -1,4 +1,3 @@
-import { getAppUrl } from "../constants/app.ts";
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "../constants/date-formats.ts";
 import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from "../constants/envelope-expiration.ts";
 import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from "../constants/envelope-reminder.ts";
@@ -13,20 +12,6 @@ export enum DocumentSignatureType {
   TYPE = "type",
   UPLOAD = "upload",
 }
-
-export const formatTeamUrl = (teamUrl: string, baseUrl?: string) => {
-  const formattedBaseUrl = (baseUrl ?? getAppUrl()).replace(/https?:\/\//, "");
-
-  return `${formattedBaseUrl}/t/${teamUrl}`;
-};
-
-export const formatDocumentsPath = (teamUrl: string) => {
-  return `/t/${teamUrl}/documents`;
-};
-
-export const formatTemplatesPath = (teamUrl: string) => {
-  return `/t/${teamUrl}/templates`;
-};
 
 export const extractTeamSignatureSettings = (
   settings?: {

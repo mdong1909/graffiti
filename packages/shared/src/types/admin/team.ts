@@ -2,14 +2,12 @@ import { z } from "zod";
 
 import { TeamMemberRole } from "../../records/enums.ts";
 import { ZNameSchema } from "../name.ts";
-import { ZTeamUrlSchema } from "../team-url.ts";
 
 /**
  * What an admin may change on a team.
  */
 export const ZAdminTeamDataSchema = z.object({
   name: ZNameSchema.optional(),
-  url: ZTeamUrlSchema.optional(),
 });
 
 export type TAdminTeamData = z.infer<typeof ZAdminTeamDataSchema>;

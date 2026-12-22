@@ -761,7 +761,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=addFields`,
+      redirectPath: `/esignature/${document.id}/edit?step=addFields`,
     });
 
     await expect(getPageCanvas(page)).toBeVisible();
@@ -807,7 +807,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=addFields`,
+      redirectPath: `/esignature/${document.id}/edit?step=addFields`,
     });
 
     await expect(getPageCanvas(page)).toBeVisible();

@@ -25,7 +25,7 @@ const SpinnerBox = React.forwardRef<HTMLDivElement, SpinnerBoxProps>(
 
 SpinnerBox.displayName = "SpinnerBox";
 
-export { Spinner, SpinnerBox };
+export { SpinnerBox };
 
 const SIZES = {
   default: 24,

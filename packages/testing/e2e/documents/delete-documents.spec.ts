@@ -44,7 +44,7 @@ test("[DOCUMENTS]: deleting a completed document should not remove it from recip
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Open document action menu.
@@ -67,7 +67,7 @@ test("[DOCUMENTS]: deleting a completed document should not remove it from recip
     await apiSignin({
       page,
       email: recipient.user.email,
-      redirectPath: `/t/${recipient.team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     await expect(page.getByRole("link", { name: "Document 1 - Completed" })).toBeVisible();
@@ -86,7 +86,7 @@ test("[DOCUMENTS]: deleting a pending document should remove it from recipients"
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Open document action menu.
@@ -124,7 +124,7 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Open document action menu.
@@ -154,7 +154,7 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
   await apiSignin({
     page,
     email: recipientA.user.email,
-    redirectPath: `/t/${recipientA.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Open document action menu.
@@ -187,7 +187,7 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Check document counts for sender.
@@ -198,7 +198,7 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
   await apiSignin({
     page,
     email: recipientB.user.email,
-    redirectPath: `/t/${recipientB.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   // Check document counts for other recipient.

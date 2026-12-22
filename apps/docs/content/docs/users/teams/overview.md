@@ -28,7 +28,7 @@ There are two kinds of team:
 | **Personal** | Created for you when you sign up. You own it and you are its only member until you invite someone. |
 | **Team**     | Created by you to work with other people. You own it and start as its Admin.                       |
 
-You can belong to as many teams as you like: your personal team, the teams you create, and the teams you are invited to. Switch between them from the team switcher at the top of the page.
+You can belong to as many teams as you like: your personal team, the teams you create, and the teams you are invited to.
 
 ::: info
 Your personal team cannot be deleted while it is your only team.

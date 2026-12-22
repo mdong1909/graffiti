@@ -37,6 +37,7 @@ import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import type { TDocumentPageEnvelope } from "./records";
@@ -45,13 +46,9 @@ import classes from "./document-page-view-recipients.module.css";
 
 export type DocumentPageViewRecipientsProps = {
   envelope: TDocumentPageEnvelope;
-  documentRootPath: string;
 };
 
-export const DocumentPageViewRecipients = ({
-  envelope,
-  documentRootPath,
-}: DocumentPageViewRecipientsProps) => {
+export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipientsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const team = useCurrentTeam();
@@ -92,7 +89,7 @@ export const DocumentPageViewRecipients = ({
             title="Modify recipients"
             renderRoot={(props) => (
               <Link
-                href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)}
+                href={toHref(`${formatDocumentEditPath(envelope.id)}?step=signers`)}
                 {...props}
               />
             )}

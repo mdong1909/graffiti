@@ -9,7 +9,7 @@ test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings`,
+    redirectPath: "/settings/general",
   });
 
   await expect(page.getByLabel("Team Name*")).toBeVisible();
@@ -47,7 +47,7 @@ test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page
 });
 
 test("[TEAMS]: settings save bar floats when the form footer is off-screen", async ({ page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
 
   // Short (but still md+) viewport so the document preferences form overflows
   // the internally-scrolling settings content pane.
@@ -56,7 +56,7 @@ test("[TEAMS]: settings save bar floats when the form footer is off-screen", asy
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/document`,
+    redirectPath: "/settings/document",
   });
 
   // Wait for the long document-preferences form to load.

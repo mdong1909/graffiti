@@ -3,24 +3,23 @@ import { describe, expect, it } from "vite-plus/test";
 import { getLayoutMode, shouldHideAppHeader, shouldHideRecipientHeader } from "./layout-mode";
 
 describe("getLayoutMode", () => {
-  it("uses the settings layout for user, admin and team settings", () => {
+  it("uses the settings layout for account, team and admin settings", () => {
     expect(getLayoutMode("/settings/profile")).toBe("settings");
     expect(getLayoutMode("/admin/users/1")).toBe("settings");
-    expect(getLayoutMode("/t/acme/settings/members")).toBe("settings");
+    expect(getLayoutMode("/settings/members")).toBe("settings");
   });
 
   it("keeps the default layout for the documents pages and for look-alike paths", () => {
-    expect(getLayoutMode("/t/acme/documents")).toBeNull();
+    expect(getLayoutMode("/esignature")).toBeNull();
     expect(getLayoutMode("/settingsx")).toBeNull();
-    expect(getLayoutMode("/t/settings/documents")).toBeNull();
   });
 });
 
 describe("shouldHideAppHeader", () => {
   it("hides the header on the document editor only", () => {
-    expect(shouldHideAppHeader("/t/acme/documents/12/edit")).toBe(true);
-    expect(shouldHideAppHeader("/t/acme/documents/12")).toBe(false);
-    expect(shouldHideAppHeader("/t/acme/documents/12/logs")).toBe(false);
+    expect(shouldHideAppHeader("/esignature/envelope_12/edit")).toBe(true);
+    expect(shouldHideAppHeader("/esignature/envelope_12")).toBe(false);
+    expect(shouldHideAppHeader("/esignature/envelope_12/logs")).toBe(false);
   });
 });
 

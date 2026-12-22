@@ -3,8 +3,6 @@ import { z } from "zod";
 import { zEmail } from "../../utils/zod.ts";
 import { ZNameSchema } from "../name.ts";
 
-export { ZTeamUrlSchema } from "../team-url.ts";
-
 export const ZCreateTeamEmailVerificationMutationSchema = z.object({
   teamId: z.number(),
   name: ZNameSchema,

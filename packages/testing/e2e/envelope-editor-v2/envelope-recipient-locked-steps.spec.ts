@@ -45,7 +45,7 @@ test("[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
   });
 
   await expect(getRecipientStepCards(page)).toHaveCount(3);
@@ -106,7 +106,7 @@ test("[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it"
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
   });
 
   await expect(getRecipientStepCards(page)).toHaveCount(3);
@@ -143,7 +143,7 @@ test("[LOCKED_STEPS]: every step stays draggable when nobody has signed", async 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
   });
 
   await expect(getRecipientStepCards(page)).toHaveCount(2);

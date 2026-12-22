@@ -3,7 +3,6 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { findRecipientByEmail } from "@graffiti/shared/utils/recipients.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import type { DataTableColumnDef, RowSelectionState } from "@graffiti/ui/primitives/data-table";
 import { DataTable } from "@graffiti/ui/primitives/data-table";
@@ -20,6 +19,7 @@ import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentPath } from "~/tools/esignature/paths";
 
 import { DocumentStatus } from "../document-status";
 import type { TDocumentRow } from "../records";
@@ -58,7 +58,7 @@ export const DocumentsTable = ({
 
   // The session reload hands back a new team object. Keyed on the object, the columns would be rebuilt,
   // every cell would remount as a new component, and an open row menu would close under the user.
-  const teamUrl = team?.url;
+  const teamId = team.id;
   const teamEmail = hasPermission(team.currentTeamRole, "esignature.send")
     ? team.teamEmail?.email
     : undefined;
@@ -110,7 +110,7 @@ export const DocumentsTable = ({
       {
         header: "Title",
         cell: ({ row }) => (
-          <DataTableTitle row={row.original} teamUrl={teamUrl} teamEmail={teamEmail} />
+          <DataTableTitle row={row.original} teamId={teamId} teamEmail={teamEmail} />
         ),
       },
       {
@@ -147,7 +147,7 @@ export const DocumentsTable = ({
     );
 
     return cols;
-  }, [teamUrl, teamEmail, enableSelection, isMounted]);
+  }, [teamId, teamEmail, enableSelection, isMounted]);
 
   const onPaginationChange = (page: number, perPage: number) => {
     startTransition(() => {
@@ -227,11 +227,11 @@ export const DocumentsTable = ({
 
 type DataTableTitleProps = {
   row: DocumentsTableRow;
-  teamUrl: string;
+  teamId: number;
   teamEmail?: string;
 };
 
-const DataTableTitle = ({ row, teamUrl, teamEmail }: DataTableTitleProps) => {
+const DataTableTitle = ({ row, teamId, teamEmail }: DataTableTitleProps) => {
   const { user } = useSession();
 
   const recipient = findRecipientByEmail({
@@ -242,10 +242,9 @@ const DataTableTitle = ({ row, teamUrl, teamEmail }: DataTableTitleProps) => {
 
   const isOwner = row.user.id === user.id;
   const isRecipient = !!recipient;
-  const isCurrentTeamDocument = teamUrl && row.team?.url === teamUrl;
+  const isCurrentTeamDocument = row.team.id === teamId;
 
-  const documentsPath = formatDocumentsPath(teamUrl);
-  const formatPath = `${documentsPath}/${row.envelopeId}`;
+  const formatPath = formatDocumentPath(row.envelopeId);
 
   return match({
     isOwner,

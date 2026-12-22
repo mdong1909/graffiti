@@ -3,13 +3,13 @@ import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-ex
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
 import { db } from "../../../../db/client";
 import { envelopes, recipients } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
+import { formatDocumentPath } from "../paths";
 import type { TSendOwnerRecipientExpiredEmailJobDefinition } from "./send-owner-recipient-expired-email.server";
 
 export const run = async ({
@@ -78,7 +78,7 @@ export const run = async ({
     return;
   }
 
-  const documentLink = `${getAppUrl()}${formatDocumentsPath(envelope.team.url)}/${envelope.id}`;
+  const documentLink = `${getAppUrl()}${formatDocumentPath(envelope.id)}`;
 
   const template = createElement(RecipientExpiredTemplate, {
     documentName: envelope.title,

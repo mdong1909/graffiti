@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { findUserTeams } from "../../../admin/find-user-teams";
 import { findUsers } from "../../../admin/find-users";
-import { getActiveRoles } from "../../../team/get-active-roles";
+import { getActiveMembership } from "../../../team/get-active-team";
 import { getUserById } from "../../../user/get-user-by-id";
 import { fateType } from "../../define";
 import { nullWhenNotFound } from "../../errors";
@@ -250,11 +250,11 @@ export const adminUserTeamsPageType = fateType<AdminUserTeamsPageRecord>({
 });
 
 export const loadAdminUserRecord = async (id: number): Promise<AdminUserRecord> => {
-  const [user, roles] = await Promise.all([getUserById({ id }), getActiveRoles(id)]);
+  const [user, membership] = await Promise.all([getUserById({ id }), getActiveMembership(id)]);
 
   return {
     ...user,
-    role: roles[0] ?? null,
+    role: membership?.role ?? null,
   };
 };
 

@@ -43,7 +43,7 @@ Two rules bound everything here. **Every type and mutation has a rule in `src/se
 
 ## Pages
 
-1. The loader checks the session and the team first (`requireTeamSettingsAccess(c)`), then `loadFatePage(c, (fate) => fate.request(request))`, and returns that with what the page needs to rebuild its requests (`teamUrl`).
+1. The loader checks the session and the permission first (`await requirePermission(c, "estate.manage")`), then `loadFatePage(c, (fate) => fate.request(request))`, and returns that with what the page needs to rebuild its requests (an envelope's id). A root about the viewer's team takes no team argument: it asks `ctx.getMembership()`.
 2. The page renders `<AppFatePage {...page} record={id}>{(mode) => <Content mode={mode} />}</AppFatePage>`; `Content` calls `usePageRequest(request, { mode })` and `useView`. Components further down call `usePageRequest(request)` and inherit the mode.
 3. A full load renders from the snapshot; a client navigation (`loadFatePage` returns `navigated`) fetches in the browser behind the preview spinner.
 4. Server-rendered rows are visible before React hydrates them: an E2E test that clicks one right after `goto` or `reload` waits with `waitForHydration(page, 'tbody tr')`.

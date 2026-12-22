@@ -11,7 +11,7 @@ const ZSearchQuerySchema = z.string().trim().min(1).max(1024);
 
 /**
  * The command menu's document search: `?query=` against the titles, recipients and external ids of the documents
- * the user may see in any of their teams. Answers `[{ title, path, value }]`.
+ * the user may see in their team. Answers `[{ title, path, value }]`.
  */
 export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
   try {

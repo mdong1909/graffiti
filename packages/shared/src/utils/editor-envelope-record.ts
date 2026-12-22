@@ -91,7 +91,6 @@ const recordList = <Node extends z.ZodType>(node: Node) =>
 export type EditorEnvelopeRecordData = {
   envelopeId: string;
   teamId: number;
-  teamUrl: string;
   type: string;
   templateType: string;
   title: string;
@@ -159,7 +158,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     })),
     team: {
       id: record.teamId,
-      url: record.teamUrl,
     },
     user: {
       id: record.userId,

@@ -98,12 +98,11 @@ describe("envelope.setFields", () => {
       expect((await saveFields(document, [], council.id)).ok).toBe(false);
       expect(await findFields(document.envelopeId)).toEqual(before);
 
-      const readEnvelope = async (userId: number | null, teamUrl: string) =>
+      const readEnvelope = async (userId: number | null) =>
         await callFateAs(userId, {
           kind: "query",
           name: "envelope",
           args: {
-            teamUrl,
             id: document.envelopeId,
           },
           select: ["id", "envelopeId", "fields.id"],
@@ -111,13 +110,12 @@ describe("envelope.setFields", () => {
 
       const nothing = { ok: true, data: null };
 
-      expect(await readEnvelope(document.owner.id, document.team.url)).toMatchObject({
+      expect(await readEnvelope(document.owner.id)).toMatchObject({
         data: { envelopeId: document.envelopeId },
       });
-      expect(refusalCodeOf(await readEnvelope(null, document.team.url))).toBe("UNAUTHORIZED");
-      expect(await readEnvelope(outsider.id, document.team.url)).toEqual(nothing);
-      expect(await readEnvelope(outsider.id, outsiderTeam.url)).toEqual(nothing);
-      expect(await readEnvelope(council.id, document.team.url)).toMatchObject({
+      expect(refusalCodeOf(await readEnvelope(null))).toBe("UNAUTHORIZED");
+      expect(await readEnvelope(outsider.id)).toEqual(nothing);
+      expect(await readEnvelope(council.id)).toMatchObject({
         data: { envelopeId: document.envelopeId },
       });
     });

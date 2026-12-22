@@ -45,11 +45,11 @@ const toDocumentRows = (rows: unknown): Array<FateDocumentRow> =>
   }));
 
 /**
- * The `documents` root: a page of the team's documents table, as `teamUrl` and the filters pick it.
+ * The `documents` root: a page of the documents table of the signed-in user's team, as the filters pick it.
  */
 export const fateDocuments = async (
   api: APIRequestContext | Page,
-  args: Record<string, unknown>,
+  args: Record<string, unknown> = {},
 ) => {
   const result = await callFate(api, {
     kind: "query",
@@ -75,17 +75,16 @@ export const fateDocuments = async (
 };
 
 /**
- * The `envelope` root: one envelope as the signed-in user reads it in the team at `teamUrl`, or `null`.
+ * The `envelope` root: one envelope as the signed-in user reads it in their team, or `null`.
  */
 export const fateEnvelope = async (
   api: APIRequestContext | Page,
-  { teamUrl, envelopeId }: { teamUrl: string; envelopeId: string },
+  { envelopeId }: { envelopeId: string },
 ) => {
   const result = await callFate(api, {
     kind: "query",
     name: "envelope",
     args: {
-      teamUrl,
       id: envelopeId,
     },
     select: [

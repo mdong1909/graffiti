@@ -58,16 +58,13 @@ export const teamMutations = {
     input: ZUpdateTeamRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, data } = input;
-      const { name, url } = data;
+      const { name } = data;
 
-      if (name || url) {
+      if (name) {
         await updateTeam({
           userId: viewer.id,
           teamId,
-          data: {
-            name,
-            url,
-          },
+          name,
         });
       }
 

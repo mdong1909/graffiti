@@ -59,9 +59,9 @@ export type UseAdminSearchCategoriesOptions = {
  * search route is additionally guarded server side.
  */
 export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategoriesOptions) => {
-  const { teams } = useSession();
+  const { team } = useSession();
 
-  const isUserAdmin = teams.some((team) => hasPermission(team.currentTeamRole, "site.manage"));
+  const isUserAdmin = team !== null && hasPermission(team.currentTeamRole, "site.manage");
 
   // Admin searches hit every resource table, so require a longer query unless
   // it is a number, which could be a resource ID of any length. Queries over

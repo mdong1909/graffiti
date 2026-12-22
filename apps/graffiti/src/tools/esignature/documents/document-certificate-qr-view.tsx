@@ -2,7 +2,6 @@ import type { DocumentData } from "@db/types";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
@@ -21,6 +20,8 @@ import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 
+import { formatDocumentPath } from "~/tools/esignature/paths";
+
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
@@ -33,7 +34,6 @@ export type DocumentCertificateQRViewProps = {
   envelopeId: string;
   title: string;
   envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
-  documentTeamUrl: string;
   recipientCount?: number;
   completedDate?: Date;
   token: string;
@@ -43,7 +43,6 @@ export const DocumentCertificateQRView = ({
   envelopeId,
   title,
   envelopeItems,
-  documentTeamUrl,
   recipientCount = 0,
   completedDate,
   token,
@@ -63,7 +62,6 @@ export const DocumentCertificateQRView = ({
     const request = {
       envelope: {
         args: {
-          teamUrl: documentTeamUrl,
           id: envelopeId,
         },
         view: EnvelopeIdView,
@@ -85,7 +83,7 @@ export const DocumentCertificateQRView = ({
     return () => {
       isCurrent = false;
     };
-  }, [fate, documentTeamUrl, envelopeId]);
+  }, [fate, envelopeId]);
 
   return (
     <div className={classes.root}>
@@ -103,11 +101,7 @@ export const DocumentCertificateQRView = ({
 
             <DialogFooter className={classes.dialogFooter}>
               <Button asChild>
-                <a
-                  href={`${formatDocumentsPath(documentTeamUrl)}/${envelopeId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={formatDocumentPath(envelopeId)} target="_blank" rel="noopener noreferrer">
                   Go to document
                 </a>
               </Button>

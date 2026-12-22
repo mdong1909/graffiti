@@ -3,13 +3,11 @@ import {
   findActiveSettingsNav,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
+  getSettingsScope,
 } from "@graffiti/shared/utils/settings-nav.ts";
-import type { UnifiedSettingsScope } from "@graffiti/shared/utils/settings-nav.ts";
 import { Button } from "@graffiti/ui/primitives/button";
-import { useSession } from "@graffiti/ui/providers/session";
 import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
 import { match } from "ts-pattern";
 
 import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
@@ -17,64 +15,18 @@ import { useOptionalCurrentTeam } from "~/client/team/team-provider";
 
 import { SettingsLayout } from "./settings-layout";
 import { SettingsScopeBreadcrumb } from "./settings-scope-breadcrumb";
-import { SettingsTeamSwitcher } from "./settings-team-switcher";
 import { UnifiedSettingsSidebarMobile } from "./unified-settings-sidebar-mobile";
 
-export type UnifiedSettingsLayoutProps = {
-  activeScope: UnifiedSettingsScope;
-
-  /**
-   * The team the user last worked in, read from the `preferred-team-url` cookie by the
-   * layout's loader. Used to keep the sidebar's team switcher stable at account scope, where the
-   * URL carries no team.
-   */
-  preferredTeamUrl?: string | null;
-
-  children: ReactNode;
-};
-
-export const UnifiedSettingsLayout = ({
-  activeScope,
-  preferredTeamUrl = null,
-  children,
-}: UnifiedSettingsLayoutProps) => {
-  const { teams } = useSession();
+export const UnifiedSettingsLayout = ({ children }: { children: ReactNode }) => {
   const pathname = useRouter().path;
+  const activeScope = getSettingsScope(pathname);
 
   const team = useOptionalCurrentTeam();
 
-  const manageableTeams = teams.filter((t) => hasPermission(t.currentTeamRole, "estate.manage"));
-
-  const teamForSidebar =
-    team ?? manageableTeams.find((t) => t.url === preferredTeamUrl) ?? manageableTeams[0] ?? null;
-
-  const sidebarTeamUrl = teamForSidebar?.url ?? null;
-
-  // Sync the selected team URL in the sidebar into the preferred team URL cookie.
-  useEffect(() => {
-    if (!sidebarTeamUrl) {
-      return;
-    }
-
-    const body = new FormData();
-
-    body.append("teamUrl", sidebarTeamUrl);
-
-    void fetch("/api/preferred-team", { method: "POST", body });
-  }, [sidebarTeamUrl]);
-
   const groups = getSettingsNavGroups({
-    team: teamForSidebar
-      ? {
-          url: teamForSidebar.url,
-          currentTeamRole: teamForSidebar.currentTeamRole,
-        }
-      : null,
+    role: team?.currentTeamRole ?? null,
   });
 
-  // Must be derived from the team in the URL context, NOT from `teamForSidebar` — the
-  // latter falls back to any manageable team, and `useOptionalCurrentTeam()` resolves for any
-  // member regardless of role, which would let a plain member through the team guard.
   const canManageCurrentTeam =
     team !== null && hasPermission(team.currentTeamRole, "estate.manage");
 
@@ -127,7 +79,6 @@ export const UnifiedSettingsLayout = ({
           ? [
               {
                 heading: "Team settings",
-                switcher: <SettingsTeamSwitcher currentTeamUrl={teamForSidebar?.url ?? null} />,
                 items: groups.team.items,
                 scope: groups.team.scope,
               },
@@ -145,7 +96,6 @@ export const UnifiedSettingsLayout = ({
           groups={groups}
           activeItem={activeItem}
           activeScope={activeScope}
-          currentTeamUrl={teamForSidebar?.url ?? null}
         />
       }
     >

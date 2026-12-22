@@ -46,7 +46,9 @@ export const normalizeReturnTo = (returnTo?: string) => {
 
     const basePath = getBasePath();
 
-    let pathname = returnToUrl.pathname;
+    // "/..//evil.test" resolves to this app's origin with the path "//evil.test", which a browser reads as another
+    // host.
+    let pathname = returnToUrl.pathname.replace(/^\/+/, "/");
 
     // A root-relative returnTo ("/inbox") resolves to a pathname without the
     // sub-path, so re-apply it when it is missing.

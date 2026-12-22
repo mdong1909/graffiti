@@ -77,7 +77,6 @@ describe("envelope attachments", () => {
         kind: "query",
         name: "envelope",
         args: {
-          teamUrl: team.url,
           id,
         },
         select: ["id", "attachments.data"],

@@ -18,8 +18,6 @@ import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
 
-import { useOptionalCurrentTeam } from "~/client/team/team-provider";
-
 import { fetchEnvelopeItemsByToken } from "../signing/sign-routes";
 import { loadEnvelopeItems } from "./envelope-items";
 
@@ -233,14 +231,13 @@ const useEnvelopeItemsToDownload = ({
   isOpen,
 }: UseEnvelopeItemsToDownloadOptions) => {
   const fate = useFateClient();
-  const teamUrl = useOptionalCurrentTeam()?.url;
 
   const [envelopeItems, setEnvelopeItems] = useState<Array<EnvelopeItemToDownload> | undefined>(
     initialEnvelopeItems,
   );
   const [settledRequest, setSettledRequest] = useState<string | null>(null);
 
-  const request = JSON.stringify([envelopeId, token, teamUrl]);
+  const request = JSON.stringify([envelopeId, token]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -254,11 +251,7 @@ const useEnvelopeItemsToDownload = ({
         return await fetchEnvelopeItemsByToken(token, envelopeId);
       }
 
-      if (!teamUrl) {
-        throw new Error("Downloading without a token needs the team the envelope is in");
-      }
-
-      return await loadEnvelopeItems(fate, teamUrl, envelopeId);
+      return await loadEnvelopeItems(fate, envelopeId);
     };
 
     load()
@@ -279,7 +272,7 @@ const useEnvelopeItemsToDownload = ({
     return () => {
       isCurrent = false;
     };
-  }, [isOpen, envelopeId, token, teamUrl, fate, request]);
+  }, [isOpen, envelopeId, token, fate, request]);
 
   return {
     envelopeItems: envelopeItems ?? [],

@@ -3,14 +3,13 @@ import fs from "node:fs";
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
-import { seedTeamForOwner } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { unzipSync } from "fflate";
 
-import { apiSignin } from "../fixtures/authentication";
+import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -43,7 +42,7 @@ test("[BULK_ACTIONS]: can select multiple documents with checkboxes", async ({ p
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
@@ -59,7 +58,7 @@ test("[BULK_ACTIONS]: header checkbox selects all documents on page", async ({ p
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("thead").getByRole("checkbox").click();
@@ -73,7 +72,7 @@ test("[BULK_ACTIONS]: can clear selection with X button", async ({ page }) => {
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("thead").getByRole("checkbox").click();
@@ -84,35 +83,34 @@ test("[BULK_ACTIONS]: can clear selection with X button", async ({ page }) => {
   await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
 });
 
-test("[BULK_ACTIONS]: selection does not leak between teams", async ({ page }) => {
+test("[BULK_ACTIONS]: selection does not leak to a person of another team in the same tab", async ({
+  page,
+}) => {
   const { sender } = await seedBulkActionsTestRequirements();
+  const { user: outsider, team: outsiderTeam } = await seedUser();
 
-  const teamB = await seedTeamForOwner({
-    ownerUserId: sender.user.id,
-    name: "Team B",
-  });
-
-  await seedDraftDocument(sender.user, teamB.id, [], {
-    createDocumentOptions: { title: "Team B Doc" },
+  await seedDraftDocument(outsider, outsiderTeam.id, [], {
+    createDocumentOptions: { title: "Another team's document" },
   });
 
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
   await expect(page.getByText(/1\s*selected/)).toBeVisible();
 
-  // The selection made in team A must not appear in team B.
-  await page.goto(`/t/${teamB.url}/documents`);
-  await expect(page.getByRole("link", { name: "Team B Doc" })).toBeVisible();
-  await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
+  await apiSignout({ page });
+  await apiSignin({
+    page,
+    email: outsider.email,
+    redirectPath: "/esignature",
+  });
 
-  // Returning to team A restores its selection.
-  await page.goto(`/t/${sender.team.url}/documents`);
-  await expect(page.getByText(/1\s*selected/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Another team's document" })).toBeVisible();
+  await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
 });
 
 test("[BULK_ACTIONS]: escape clears selection unless a dialog is open", async ({ page }) => {
@@ -121,7 +119,7 @@ test("[BULK_ACTIONS]: escape clears selection unless a dialog is open", async ({
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
@@ -150,7 +148,7 @@ test("[BULK_ACTIONS]: can bulk download multiple documents as a zip", async ({ p
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
@@ -200,7 +198,7 @@ test("[BULK_ACTIONS]: can delete multiple draft documents", async ({ page }) => 
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
@@ -229,7 +227,7 @@ test("[BULK_ACTIONS]: selection clears after successful delete", async ({ page }
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
@@ -258,7 +256,7 @@ test("[BULK_ACTIONS]: can cancel multiple pending documents", async ({ page }) =
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("tr", { hasText: "Bulk Cancel Pending 1" }).getByRole("checkbox").click();
@@ -315,7 +313,7 @@ test("[BULK_ACTIONS]: bulk cancel only affects pending documents", async ({ page
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await page.locator("thead").getByRole("checkbox").click();

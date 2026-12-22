@@ -25,11 +25,6 @@ export type SettingsSidebarMobileProps = {
    * The item for the current page, from `findActiveSettingsNav`.
    */
   activeItem: SettingsNavItem | null;
-
-  /**
-   * Rendered between the heading and the section picker, e.g. switchers.
-   */
-  children?: ReactNode;
   "data-testid"?: string;
 };
 
@@ -37,7 +32,6 @@ export const SettingsSidebarMobile = ({
   heading,
   groups,
   activeItem,
-  children,
   "data-testid": testId,
 }: SettingsSidebarMobileProps) => {
   // The heading may be a full-bleed tab row (its bottom border acts as a full-width divider); the
@@ -46,7 +40,6 @@ export const SettingsSidebarMobile = ({
   return (
     <Stack gap="sm" pb="md" data-testid={testId}>
       {heading}
-      {children}
 
       <Box px="md">
         <SettingsNavJumpSelect groups={groups} activeItem={activeItem} />

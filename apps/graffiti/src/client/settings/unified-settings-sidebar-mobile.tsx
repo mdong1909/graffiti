@@ -3,14 +3,12 @@ import type {
   SettingsNavItem,
   UnifiedSettingsScope,
 } from "@graffiti/shared/utils/settings-nav.ts";
-import { Stack } from "@mantine/core";
 import { useRouter } from "@void/react";
 import { useMemo } from "react";
 
 import { toHref } from "~/client/url/href";
 
 import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from "./settings-sidebar-mobile";
-import { SettingsTeamSwitcher } from "./settings-team-switcher";
 
 import classes from "./unified-settings-sidebar-mobile.module.css";
 
@@ -18,14 +16,12 @@ export type UnifiedSettingsSidebarMobileProps = {
   groups: SettingsNavGroups;
   activeItem: SettingsNavItem | null;
   activeScope: UnifiedSettingsScope;
-  currentTeamUrl: string | null;
 };
 
 export const UnifiedSettingsSidebarMobile = ({
   groups,
   activeItem,
   activeScope,
-  currentTeamUrl,
 }: UnifiedSettingsSidebarMobileProps) => {
   const router = useRouter();
 
@@ -90,12 +86,6 @@ export const UnifiedSettingsSidebarMobile = ({
       heading={heading}
       groups={[activeGroup]}
       activeItem={activeItem}
-    >
-      {activeScope === "team" && (
-        <Stack gap="xs" px="md">
-          <SettingsTeamSwitcher currentTeamUrl={currentTeamUrl} />
-        </Stack>
-      )}
-    </SettingsSidebarMobile>
+    />
   );
 };

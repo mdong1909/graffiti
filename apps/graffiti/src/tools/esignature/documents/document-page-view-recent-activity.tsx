@@ -25,8 +25,6 @@ import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { match } from "ts-pattern";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { useEnvelopeScreenRefreshCount } from "./envelope-screen-refresh";
 import { toDocumentAuditLog } from "./records";
 import {
@@ -48,7 +46,6 @@ export const DocumentPageViewRecentActivity = ({
   userId,
 }: DocumentPageViewRecentActivityProps) => {
   const fate = useFateClient();
-  const team = useCurrentTeam();
   const refreshCount = useEnvelopeScreenRefreshCount();
 
   const [pages, setPages] = useState<Array<AuditLogsPageRef>>([]);
@@ -59,7 +56,7 @@ export const DocumentPageViewRecentActivity = ({
   const fetchPage = useCallback(
     async (cursor?: string) => {
       const { documentAuditLogs } = await fate.request(
-        documentAuditLogsRequest(team.url, {
+        documentAuditLogsRequest({
           envelopeId,
           filterForRecentActivity: true,
           orderByColumn: "createdAt",
@@ -76,11 +73,11 @@ export const DocumentPageViewRecentActivity = ({
 
       return documentAuditLogs;
     },
-    [fate, team.url, envelopeId],
+    [fate, envelopeId],
   );
 
   // Reloads after a write from the page's dialogs (a resend adds an email event), not only on mount.
-  const request = JSON.stringify([team.url, envelopeId, refreshCount, retryCount]);
+  const request = JSON.stringify([envelopeId, refreshCount, retryCount]);
 
   useEffect(() => {
     let isCurrent = true;

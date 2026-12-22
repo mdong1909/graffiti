@@ -19,7 +19,6 @@ import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envel
 import type { TUpdateEnvelopeItemsRequest } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/shared/utils/teams.ts";
 import type React from "react";
 import {
   createContext,
@@ -143,14 +142,6 @@ type EnvelopeEditorProviderValue = {
   flushAutosave: () => Promise<TEditorEnvelope>;
   autosaveError: boolean;
   resetForms: () => void;
-
-  relativePath: {
-    basePath: string;
-    envelopePath: string;
-    editorPath: string;
-    documentRootPath: string;
-    templateRootPath: string;
-  };
 
   navigateToStep: (step: EnvelopeEditorStep) => void;
   syncEnvelope: () => Promise<void>;
@@ -607,23 +598,6 @@ export const EnvelopeEditorProvider = ({
     isEnvelopeItemsMutationPending,
   ]);
 
-  const relativePath = useMemo(() => {
-    const documentRootPath = formatDocumentsPath(envelope.team.url);
-    const templateRootPath = formatTemplatesPath(envelope.team.url);
-
-    const basePath = envelope.type === EnvelopeType.DOCUMENT ? documentRootPath : templateRootPath;
-    const envelopePath = `${basePath}/${envelope.id}`;
-    const editorPath = `${basePath}/${envelope.id}/edit`;
-
-    return {
-      basePath,
-      envelopePath,
-      editorPath,
-      documentRootPath,
-      templateRootPath,
-    };
-  }, [envelope.type, envelope.id]);
-
   const navigateToStep = (step: EnvelopeEditorStep) => {
     onStepChange(step === "upload" ? null : step);
   };
@@ -684,7 +658,6 @@ export const EnvelopeEditorProvider = ({
         autosaveError,
         flushAutosave,
         isAutosaving,
-        relativePath,
         syncEnvelope,
         navigateToStep,
         resetForms,

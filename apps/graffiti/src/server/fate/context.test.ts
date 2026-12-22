@@ -30,7 +30,7 @@ const createBannedContext = () =>
   createFateContext({
     sessionState: sessionFor({ banned: true }),
     requestMetadata: REQUEST_METADATA,
-    loadRoles: async () => [],
+    loadMembership: async () => null,
   });
 
 describe("createFateContext", () => {
@@ -52,7 +52,7 @@ describe("createFateContext", () => {
     const ctx = createFateContext({
       sessionState: sessionFor(),
       requestMetadata: REQUEST_METADATA,
-      loadRoles: async () => [],
+      loadMembership: async () => null,
     });
 
     expect(ctx.metadata).toEqual({
@@ -73,7 +73,7 @@ describe("requireViewer", () => {
     const ctx = createFateContext({
       sessionState: null,
       requestMetadata: REQUEST_METADATA,
-      loadRoles: async () => [],
+      loadMembership: async () => null,
     });
 
     expect(() => requireViewer(ctx)).toThrow(

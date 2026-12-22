@@ -8,13 +8,13 @@ import { EnvelopeType, SendStatus, SigningStatus } from "@graffiti/shared/record
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
 import { db } from "../../../../db/client";
 import { recipients } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
+import { formatDocumentPath } from "../paths";
 import { buildEnvelopeIdWhere } from "./envelope-id-where.server";
 import type { TSendSigningRejectionEmailsJobDefinition } from "./send-rejection-emails.server";
 
@@ -133,7 +133,7 @@ export const run = async ({
     const ownerTemplate = createElement(DocumentRejectedEmail, {
       recipientName: recipient.name,
       documentName: envelope.title,
-      documentUrl: `${getAppUrl()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`,
+      documentUrl: `${getAppUrl()}${formatDocumentPath(envelope.id)}`,
       rejectionReason: recipient.rejectionReason || "",
       assetBaseUrl: getAppUrl(),
     });

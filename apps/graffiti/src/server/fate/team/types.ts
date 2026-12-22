@@ -5,8 +5,7 @@ import type { Entity } from "@nkzw/fate/server";
 import { findTeamMemberInvites } from "../../team/find-team-member-invites";
 import { findTeamMembers } from "../../team/find-team-members";
 import { findTeams } from "../../team/find-teams";
-import type { getTeam } from "../../team/get-team";
-import { getTeamById, getTeamByUrl } from "../../team/get-team";
+import { getTeamById } from "../../team/get-team";
 import { getTeamMemberInvitesForEmail } from "../../team/get-team-member-invites-for-email";
 import { getTeamMembers } from "../../team/get-team-members";
 import { requireViewer } from "../context";
@@ -88,7 +87,8 @@ export type Team = Entity<
 >;
 
 /**
- * Teams the viewer belongs to. Any other id loads nothing, the same as a team that does not exist.
+ * Teams the viewer belongs to. Any other id loads nothing, the same as a team that does not exist. The root is the
+ * team the viewer works in.
  */
 export const teamType = fateType<TeamRecord>({
   view: teamDataView,
@@ -125,17 +125,12 @@ export const teamType = fateType<TeamRecord>({
   },
   root: {
     name: "team",
-    id: async (ctx, args) => {
-      if (typeof args?.url !== "string") {
-        return null;
-      }
+    id: async (ctx) => {
+      requireViewer(ctx);
 
-      const team = await getTeamByUrl({
-        userId: requireViewer(ctx).id,
-        teamUrl: args.url,
-      }).catch(nullWhenNotFound);
+      const membership = await ctx.getMembership();
 
-      return team ? String(team.id) : null;
+      return membership ? String(membership.teamId) : null;
     },
   },
 });
@@ -521,7 +516,7 @@ export const teamsPageType = fateType<TeamsPageRecord>({
   },
 });
 
-export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeam>>): TeamRecord => {
+export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeamById>>): TeamRecord => {
   const { id: _settingsId, ...teamSettings } = team.teamSettings;
 
   return {

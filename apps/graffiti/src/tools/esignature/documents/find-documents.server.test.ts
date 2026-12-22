@@ -9,14 +9,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes, folders, recipients } from "../../../../db/schema/index";
+import { envelopes, folders, recipients, teamMembers } from "../../../../db/schema/index";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
 } from "../../../../db/seed/documents";
-import { seedTeam, seedTeamEmail, seedTeamMembers } from "../../../../db/seed/teams";
+import {
+  seedTeam,
+  seedTeamEmail,
+  seedTeamMember,
+  seedTeamMembers,
+} from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
@@ -34,18 +39,15 @@ afterAll(async () => {
 const YESTERDAY = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
 type Viewer = { id: number };
-type Team = { url: string };
 
 const callDocuments = async (
   userId: number | null,
-  team: Team,
-  filters: { query?: string; status?: string; senderIds?: Array<number> } = {},
+  filters: { teamId?: number; query?: string; status?: string; senderIds?: Array<number> } = {},
 ) =>
   await callFateAs(userId, {
     kind: "query",
     name: "documents",
     args: {
-      teamUrl: team.url,
       ...filters,
     },
     select: ["count", "stats", "rows.envelopeId", "rows.title"],
@@ -67,12 +69,8 @@ const ZDocuments = z.object({
   }),
 });
 
-const readDocuments = async (
-  viewer: Viewer,
-  team: Team,
-  filters?: Parameters<typeof callDocuments>[2],
-) => {
-  const { data } = ZDocuments.parse(await callDocuments(viewer.id, team, filters));
+const readDocuments = async (viewer: Viewer, filters?: Parameters<typeof callDocuments>[1]) => {
+  const { data } = ZDocuments.parse(await callDocuments(viewer.id, filters));
   const stats: unknown = JSON.parse(data.stats);
 
   return {
@@ -133,7 +131,7 @@ describe("documents", () => {
     });
 
     for (const viewer of [owner, agent]) {
-      const { titles, stats } = await readDocuments(viewer, team);
+      const { titles, stats } = await readDocuments(viewer);
 
       expect(titles).toEqual(["Member pending", "Owner draft"]);
       expect(stats).toMatchObject({ DRAFT: 1, PENDING: 1, ALL: 2 });
@@ -158,7 +156,7 @@ describe("documents", () => {
       createDocumentOptions: { title: "In a folder", folderId: folder.id },
     });
 
-    const { titles, stats } = await readDocuments(owner, team);
+    const { titles, stats } = await readDocuments(owner);
 
     expect(titles).toEqual(["At the root", "In a folder"]);
     expect(stats).toMatchObject({ DRAFT: 2, ALL: 2 });
@@ -178,25 +176,42 @@ describe("documents", () => {
       createDocumentOptions: { title: "Own draft" },
     });
 
-    const { titles, stats } = await readDocuments(recipient, recipientTeam);
+    const { titles, stats } = await readDocuments(recipient);
 
     expect(titles).toEqual(["Own draft"]);
     expect(stats).toMatchObject({ INBOX: 0, PENDING: 0, COMPLETED: 0, DRAFT: 1, ALL: 1 });
   });
 
-  it("gives someone outside the team nothing", async () => {
+  it("gives someone outside the team nothing, whatever team the request names", async () => {
     const { user: owner, team } = await seedUser();
     const { user: outsider } = await seedUser();
 
-    await seedDraftDocument(owner, team.id, []);
+    await seedDraftDocument(owner, team.id, [], titled("Private"));
 
-    expect(await callDocuments(outsider.id, team)).toEqual({ ok: true, data: null });
+    expect((await readDocuments(outsider)).titles).toEqual([]);
+    expect((await readDocuments(outsider, { teamId: team.id })).titles).toEqual([]);
+  });
+
+  it("gives nothing to a member whose membership ended", async () => {
+    const { user: owner, team } = await seedUser();
+    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+
+    await seedDraftDocument(owner, team.id, [], titled("Private"));
+
+    expect((await readDocuments(agent)).titles).toEqual(["Private"]);
+
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date(),
+      })
+      .where(eq(teamMembers.userId, agent.id));
+
+    expect(refusalCodeOf(await callDocuments(agent.id))).toBe("UNAUTHORIZED");
   });
 
   it("refuses a signed-out caller", async () => {
-    const { team } = await seedUser();
-
-    expect(refusalCodeOf(await callDocuments(null, team))).toBe("UNAUTHORIZED");
+    expect(refusalCodeOf(await callDocuments(null))).toBe("UNAUTHORIZED");
   });
 
   it("neither lists nor counts a deleted document", async () => {
@@ -209,7 +224,7 @@ describe("documents", () => {
       createDocumentOptions: { title: "Deleted", deletedAt: new Date() },
     });
 
-    const { titles, stats } = await readDocuments(owner, team);
+    const { titles, stats } = await readDocuments(owner);
 
     expect(titles).toEqual(["Kept"]);
     expect(stats).toMatchObject({ DRAFT: 1, ALL: 1 });
@@ -225,13 +240,13 @@ describe("documents", () => {
     const titles = ["Visible completed", "Visible draft"];
 
     for (const viewer of [admin, agent, council]) {
-      const listed = await readDocuments(viewer, team);
+      const listed = await readDocuments(viewer);
 
       expect(listed.titles).toEqual(titles);
       expect(listed.stats).toMatchObject({ DRAFT: 1, COMPLETED: 1, ALL: 2 });
 
-      expect((await readDocuments(viewer, team, { query: "Visible" })).titles).toEqual(titles);
-      expect((await readDocuments(viewer, team, { query: "Rosalind" })).titles).toEqual(titles);
+      expect((await readDocuments(viewer, { query: "Visible" })).titles).toEqual(titles);
+      expect((await readDocuments(viewer, { query: "Rosalind" })).titles).toEqual(titles);
     }
   });
 
@@ -258,7 +273,7 @@ describe("documents", () => {
       createDocumentOptions: { title: "Own pending" },
     });
 
-    const { titles, stats } = await readDocuments(owner, team);
+    const { titles, stats } = await readDocuments(owner);
 
     expect(titles).toEqual(["Own pending", "Received completed", "Received pending"]);
     expect(stats).toMatchObject({ INBOX: 1, PENDING: 1, COMPLETED: 1, DRAFT: 0, ALL: 3 });
@@ -280,7 +295,7 @@ describe("documents", () => {
       createDocumentOptions: { title: "Drafted by the owner" },
     });
 
-    const filtered = await readDocuments(members[0], team, { senderIds: [members[0].id] });
+    const filtered = await readDocuments(members[0], { senderIds: [members[0].id] });
 
     expect(filtered.titles).toEqual(["Sent by the agent"]);
     expect(filtered.stats).toMatchObject({ INBOX: 0, PENDING: 1, DRAFT: 0, ALL: 1 });
@@ -308,10 +323,10 @@ describe("documents", () => {
     };
 
     for (const [status, titles] of Object.entries(expectedTitles)) {
-      expect((await readDocuments(owner, team, { status })).titles, status).toEqual(titles);
+      expect((await readDocuments(owner, { status })).titles, status).toEqual(titles);
     }
 
-    expect((await readDocuments(owner, team)).stats).toMatchObject({
+    expect((await readDocuments(owner)).stats).toMatchObject({
       DRAFT: 1,
       PENDING: 1,
       COMPLETED: 1,
@@ -354,7 +369,7 @@ describe("documents", () => {
 
     await rejectEnvelope(rejected.id);
 
-    const { titles, stats } = await readDocuments(owner, team, { status: "EXPIRED" });
+    const { titles, stats } = await readDocuments(owner, { status: "EXPIRED" });
 
     expect(titles).toEqual(["Expired"]);
     // An expired document is still pending.

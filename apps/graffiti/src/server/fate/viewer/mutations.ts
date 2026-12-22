@@ -32,7 +32,7 @@ export const viewerMutations = {
           name,
           email: viewer.email,
           authMethods: [],
-          teamsSession: "[]",
+          teamSession: null,
         },
         selection,
       );

@@ -53,6 +53,7 @@ import * as z from "zod";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentPath } from "~/tools/esignature/paths";
 
 import { getDistributeErrorMessage } from "../documents/error-messages";
 import { EnvelopeIdView } from "../documents/views";
@@ -63,7 +64,6 @@ import styles from "./envelope-distribute-dialog.module.css";
 
 export type EnvelopeDistributeDialogProps = {
   onDistribute?: () => Promise<void>;
-  documentRootPath: string;
   trigger?: React.ReactNode;
 };
 
@@ -83,7 +83,6 @@ export type TEnvelopeDistributeFormSchema = z.infer<typeof ZEnvelopeDistributeFo
 
 export const EnvelopeDistributeDialog = ({
   trigger,
-  documentRootPath,
   onDistribute,
 }: EnvelopeDistributeDialogProps) => {
   const { envelope, syncEnvelope, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
@@ -215,7 +214,7 @@ export const EnvelopeDistributeDialog = ({
 
       await onDistribute?.();
 
-      let redirectPath = `${documentRootPath}/${envelope.id}`;
+      let redirectPath = formatDocumentPath(envelope.id);
 
       if (meta.distributionMethod === DocumentDistributionMethod.NONE) {
         redirectPath += "?action=copy-links";

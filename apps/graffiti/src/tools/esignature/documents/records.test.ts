@@ -30,7 +30,6 @@ const recipient = {
 const row = (overrides: Partial<DocumentRowData> = {}): DocumentRowData => ({
   envelopeId: "envelope_1",
   teamId: 3,
-  teamUrl: "acme",
   title: "Contract",
   status: "PENDING",
   source: "DOCUMENT",
@@ -58,7 +57,6 @@ describe("toDocumentRow", () => {
     });
     expect(document.team).toEqual({
       id: 3,
-      url: "acme",
     });
     expect(document.createdAt).toEqual(new Date("2026-01-01T10:00:00.000Z"));
     expect(document.recipients[0]).toMatchObject({

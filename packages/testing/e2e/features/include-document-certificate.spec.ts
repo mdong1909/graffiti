@@ -210,7 +210,7 @@ test.describe("Signing Certificate Tests", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/settings/certificates`,
+      redirectPath: "/settings/certificates",
     });
 
     await page.getByTestId("include-signing-certificate-trigger").click();

@@ -23,7 +23,6 @@ export type TeamEmailUsageProps = {
   teamEmail: {
     id: number;
     teamName: string;
-    teamUrl: string;
   };
   onRevoked: () => void;
 };
@@ -76,7 +75,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
                 <Text component="span" inherit fw={600}>
                   {teamEmail.teamName}
                 </Text>{" "}
-                ({teamEmail.teamUrl}) to use your email.
+                to use your email.
               </DialogDescription>
             </DialogHeader>
             <fieldset disabled={isDeletingTeamEmail}>
@@ -109,9 +108,8 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
             Your email is currently being used by team{" "}
             <Text component="span" inherit fw={600}>
               {teamEmail.teamName}
-            </Text>{" "}
-            ({teamEmail.teamUrl}
-            ).
+            </Text>
+            .
           </p>
 
           <Text inherit>They have permission on your behalf to:</Text>

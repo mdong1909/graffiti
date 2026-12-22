@@ -1,4 +1,3 @@
-import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { ZAdminTeamDataSchema } from "@graffiti/shared/types/admin/team.ts";
@@ -228,7 +227,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
     <EntityPage
       mark={<Mark size="lg" color="blue" icon={UsersThreeIcon} />}
       title={team.name}
-      handle={`/t/${team.url}`}
+      handle={team.url}
       facts={[
         [
           {
@@ -275,7 +274,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         </Button>
       }
     >
-      <Section title="Name and URL">
+      <Section title="Name">
         <GenericTeamAdminForm team={team} />
       </Section>
 
@@ -342,7 +341,6 @@ const TeamNotFound = () => (
 
 const ZUpdateGenericTeamDataFormSchema = ZAdminTeamDataSchema.pick({
   name: true,
-  url: true,
 });
 
 type TUpdateGenericTeamDataFormSchema = z.infer<typeof ZUpdateGenericTeamDataFormSchema>;
@@ -351,7 +349,6 @@ type TeamAdminFormOptions = {
   team: {
     id: number;
     name: string;
-    url: string;
   };
 };
 
@@ -371,7 +368,6 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
     resolver: zodResolver(ZUpdateGenericTeamDataFormSchema),
     defaultValues: {
       name: team.name,
-      url: team.url,
     },
   });
 
@@ -405,30 +401,6 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
               <FormControl>
                 <Input {...field} />
               </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="url"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel required>Team URL</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              {!form.formState.errors.url && (
-                <Text span size="xs" fw={400} className={classes.urlHint}>
-                  {field.value ? (
-                    `${getAppUrl()}/t/${field.value}`
-                  ) : (
-                    <>A unique URL to identify the team</>
-                  )}
-                </Text>
-              )}
-
               <FormMessage />
             </FormItem>
           )}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getPageRedirect, getSection, getTeamUrlFromPath } from "./sections";
+import { getPageRedirect, getSection } from "./sections";
 
 describe("getSection", () => {
   it("guards the admin tree as admin, and only that tree", () => {
@@ -9,10 +9,11 @@ describe("getSection", () => {
     expect(getSection("/administrator")).toBe("public");
   });
 
-  it("guards settings and team pages", () => {
+  it("guards settings and every page of a tool, and no look-alike path", () => {
     expect(getSection("/settings/profile")).toBe("authenticated");
-    expect(getSection("/t/acme/documents/4")).toBe("authenticated");
-    expect(getSection("/t/acme/settings/general")).toBe("authenticated");
+    expect(getSection("/esignature")).toBe("authenticated");
+    expect(getSection("/esignature/envelope_1/edit")).toBe("authenticated");
+    expect(getSection("/esignatures")).toBe("public");
   });
 
   it("leaves sign-in, signing and share pages public", () => {
@@ -25,23 +26,9 @@ describe("getSection", () => {
 });
 
 describe("getPageRedirect", () => {
-  it("sends section roots to their first page", () => {
+  it("sends the settings root to its first page and leaves real pages alone", () => {
     expect(getPageRedirect("/settings")).toBe("/settings/profile");
-    expect(getPageRedirect("/t/acme/settings")).toBe("/t/acme/settings/general");
-    expect(getPageRedirect("/documents")).toBe("/");
-  });
-
-  it("leaves real pages alone", () => {
     expect(getPageRedirect("/settings/security")).toBeNull();
-    expect(getPageRedirect("/t/acme/documents")).toBeNull();
-  });
-});
-
-describe("getTeamUrlFromPath", () => {
-  it("reads the team URL of a team page and nothing else", () => {
-    expect(getTeamUrlFromPath("/t/acme/documents")).toBe("acme");
-    expect(getTeamUrlFromPath("/t/acme")).toBe("acme");
-    expect(getTeamUrlFromPath("/settings/teams")).toBeNull();
-    expect(getTeamUrlFromPath("/team/verify/email/x")).toBeNull();
+    expect(getPageRedirect("/esignature")).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
   await apiSignin({
     page,
     email: owner.email,
-    redirectPath: `/t/${team.url}/settings/members`,
+    redirectPath: "/settings/members",
   });
 
   const memberRow = page
@@ -49,14 +49,14 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
 });
 
 test("[TEAMS]: member invites", async ({ page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
   const { user: user2 } = await seedUser();
   const { user: user3 } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/members`,
+    redirectPath: "/settings/members",
   });
 
   await page.getByRole("button", { name: "Invite member" }).click();
@@ -81,13 +81,13 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await expect(page.getByText(user3.email)).not.toBeVisible();
 
   await apiSignout({ page });
-  await apiSignin({ page, email: user2.email, redirectPath: `/settings/teams` });
+  await apiSignin({ page, email: user2.email, redirectPath: "/settings/teams" });
   await page.getByRole("button", { name: "View invites" }).click();
   await page.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeHidden();
 
   await apiSignout({ page });
-  await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/settings/members` });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/members" });
 
   await expect(page.getByText(user.email)).toBeVisible();
   await expect(page.getByText(user2.email)).toBeVisible();

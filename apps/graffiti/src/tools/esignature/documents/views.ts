@@ -58,7 +58,6 @@ export const DocumentPageEnvelopeView = view<Envelope>()({
   id: true,
   envelopeId: true,
   teamId: true,
-  teamUrl: true,
   type: true,
   title: true,
   status: true,
@@ -74,13 +73,12 @@ export const DocumentPageEnvelopeView = view<Envelope>()({
 });
 
 /**
- * One envelope as read in the team at `teamUrl`, or null when the viewer may not read it there.
+ * One envelope as read in the viewer's team, or null when the viewer may not read it there.
  */
-export const envelopeRequest = (teamUrl: string, envelopeId: string) =>
+export const envelopeRequest = (envelopeId: string) =>
   ({
     envelope: {
       args: {
-        teamUrl,
         id: envelopeId,
       },
       view: DocumentPageEnvelopeView,
@@ -105,11 +103,10 @@ export const EnvelopeAttachmentsView = view<Envelope>()({
   attachments: EnvelopeAttachmentListView,
 });
 
-export const envelopeAttachmentsRequest = (teamUrl: string, envelopeId: string) =>
+export const envelopeAttachmentsRequest = (envelopeId: string) =>
   ({
     envelope: {
       args: {
-        teamUrl,
         id: envelopeId,
       },
       view: EnvelopeAttachmentsView,
@@ -128,7 +125,6 @@ export const DocumentRowView = view<DocumentRow>()({
   id: true,
   envelopeId: true,
   teamId: true,
-  teamUrl: true,
   title: true,
   status: true,
   source: true,
@@ -163,14 +159,17 @@ export const DocumentsPageView = view<DocumentsPage>()({
 /**
  * A page of the team's documents table with the count per status tab, as the page's URL filters pick it.
  */
-export const documentsRequest = (
-  teamUrl: string,
-  { status, period, senderIds, page, perPage, query }: DocumentsSearchParams,
-) =>
+export const documentsRequest = ({
+  status,
+  period,
+  senderIds,
+  page,
+  perPage,
+  query,
+}: DocumentsSearchParams) =>
   ({
     documents: {
       args: {
-        teamUrl,
         status: status ?? undefined,
         period: period ?? undefined,
         senderIds: senderIds ?? undefined,
@@ -224,14 +223,10 @@ export type TDocumentAuditLogsRequestFilters = {
 /**
  * A page of an envelope's audit log, or null when the viewer may not read the envelope in the team.
  */
-export const documentAuditLogsRequest = (
-  teamUrl: string,
-  filters: TDocumentAuditLogsRequestFilters,
-) =>
+export const documentAuditLogsRequest = (filters: TDocumentAuditLogsRequestFilters) =>
   ({
     documentAuditLogs: {
       args: {
-        teamUrl,
         ...filters,
       },
       view: DocumentAuditLogsPageView,

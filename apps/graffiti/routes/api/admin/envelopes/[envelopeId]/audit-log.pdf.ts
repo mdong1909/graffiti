@@ -7,7 +7,7 @@ import { adminGenerateAuditLogPdf } from "~/server/admin/admin-generate-audit-lo
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 import { getOptionalSessionState } from "~/server/require-session";
-import { hasActivePermission } from "~/server/team/get-active-roles";
+import { hasActivePermission } from "~/server/team/get-active-team";
 import { assertUserNotDisabled } from "~/server/user/assert-user-not-disabled";
 
 /**

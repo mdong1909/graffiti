@@ -38,8 +38,7 @@ team.
 
 ### Open API Tokens
 
-Go to **Team Settings** → **API Tokens**, or open
-`/t/{teamUrl}/settings/tokens` after replacing `{teamUrl}` with your team's URL.
+Go to **Team Settings** → **API Tokens**.
 
 ![API tokens page](/public-api-images/api-tokens-page-documenso.webp)
 

@@ -1,5 +1,3 @@
-import { formatTeamUrl } from "@graffiti/shared/utils/teams.ts";
-
 import {
   Body,
   Button,
@@ -20,7 +18,6 @@ export type ConfirmTeamEmailProps = {
   assetBaseUrl: string;
   baseUrl: string;
   teamName: string;
-  teamUrl: string;
   token: string;
 };
 
@@ -28,7 +25,6 @@ export const ConfirmTeamEmailTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   baseUrl = "https://example.com",
   teamName = "Team Name",
-  teamUrl = "demo",
   token = "",
 }: ConfirmTeamEmailProps) => {
   const previewText = `Accept team email request for ${teamName} on Graffiti`;
@@ -60,10 +56,6 @@ export const ConfirmTeamEmailTemplate = ({
                 <span className="font-bold">{teamName}</span> has requested to use your email
                 address for their team on Graffiti.
               </Text>
-
-              <div className="mx-auto mt-6 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
-                {formatTeamUrl(teamUrl, baseUrl)}
-              </div>
 
               <Section className="mt-6">
                 <Text className="my-0 text-sm">

@@ -2,7 +2,8 @@ import { defineMiddleware } from "void";
 import { requireAuth } from "void/auth";
 
 import { getPageRedirect, getSection } from "../src/server/sections";
-import { hasActivePermission } from "../src/server/team/get-active-roles";
+import { getSignInPath } from "../src/server/sign-in-path";
+import { hasActivePermission } from "../src/server/team/get-active-team";
 
 // Guards whole page sections by path, so a page that forgets its own check is still closed. Void
 // has no per-directory middleware under `pages/`, and the guard must also hold when a client
@@ -25,7 +26,9 @@ export default defineMiddleware(async (c, next) => {
     return;
   }
 
-  const user = requireAuth(c, { throwRedirect: "/signin" });
+  const user = requireAuth(c, {
+    throwRedirect: getSignInPath(c.req),
+  });
 
   if (section === "admin" && !(await hasActivePermission(Number(user.id), "site.manage"))) {
     return c.redirect("/");

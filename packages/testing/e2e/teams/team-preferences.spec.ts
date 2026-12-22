@@ -15,7 +15,7 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/document`,
+    redirectPath: "/settings/document",
   });
 
   await page.getByTestId("document-timezone-trigger").click();
@@ -35,13 +35,13 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   await page.getByRole("button", { name: "Save changes" }).first().click();
   await expect(page.getByText("Your document preferences have been updated").first()).toBeVisible();
 
-  await page.goto(`/t/${team.url}/settings/email`);
+  await page.goto("/settings/email");
   await page.getByTestId("include-sender-details-trigger").click();
   await page.getByRole("option", { name: "No" }).click();
   await page.getByRole("button", { name: "Save changes" }).first().click();
   await expect(page.getByText("Your email preferences have been updated").first()).toBeVisible();
 
-  await page.goto(`/t/${team.url}/settings/certificates`);
+  await page.goto("/settings/certificates");
   await page.getByTestId("include-signing-certificate-trigger").click();
   await page.getByRole("option", { name: "No" }).click();
   await page.getByRole("button", { name: "Save changes" }).first().click();
@@ -83,7 +83,7 @@ test("[TEAMS]: manage email preferences", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/email`,
+    redirectPath: "/settings/email",
   });
 
   await page.getByRole("textbox", { name: "Reply to email" }).click();

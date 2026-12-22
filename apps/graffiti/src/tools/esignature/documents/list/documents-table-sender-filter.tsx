@@ -13,22 +13,18 @@ import {
 import { useDocumentsSearchParams } from "./documents-search-params";
 import { FilterPill } from "./filter-pill";
 
-type DocumentsTableSenderFilterProps = {
-  teamUrl: string;
-};
-
-export const DocumentsTableSenderFilter = ({ teamUrl }: DocumentsTableSenderFilterProps) => {
+export const DocumentsTableSenderFilter = () => {
   return (
     <Suspense fallback={<SenderFilterPill options={[]} isLoading />}>
-      <DocumentsTableSenderFilterContent teamUrl={teamUrl} />
+      <DocumentsTableSenderFilterContent />
     </Suspense>
   );
 };
 
-const DocumentsTableSenderFilterContent = ({ teamUrl }: DocumentsTableSenderFilterProps) => {
+const DocumentsTableSenderFilterContent = () => {
   const isMounted = useIsMounted();
 
-  const { team: teamRef } = useRequest(teamWithMembersRequest(teamUrl));
+  const { team: teamRef } = useRequest(teamWithMembersRequest());
   const team = useView(TeamWithMembersView, teamRef);
   const [items = []] = useListView(TeamMemberListView, team?.members);
   const members = useViews(

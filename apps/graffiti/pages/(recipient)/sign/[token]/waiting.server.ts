@@ -1,11 +1,9 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import type { Team } from "@graffiti/shared/records/rows.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { getTeamById } from "~/server/team/get-team";
 import { getEnvelopeById } from "~/tools/esignature/documents/get-envelope-by-id.server";
+import { formatDocumentPath } from "~/tools/esignature/paths";
 import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
 import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
 
@@ -37,8 +35,6 @@ export const loader = defineHandler(async (c) => {
 
   let isOwnerOrTeamMember = false;
 
-  let team: Team | null = null;
-
   if (user) {
     isOwnerOrTeamMember = await getEnvelopeById({
       id: {
@@ -52,17 +48,11 @@ export const loader = defineHandler(async (c) => {
     })
       .then((envelope) => !!envelope)
       .catch(() => false);
-
-    if (document.teamId) {
-      team = await getTeamById({
-        userId: user.id,
-        teamId: document.teamId,
-      });
-    }
   }
 
-  const documentPathForEditing =
-    isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + "/" + document.envelopeId : null;
+  const documentPathForEditing = isOwnerOrTeamMember
+    ? formatDocumentPath(document.envelopeId)
+    : null;
 
   return {
     documentPathForEditing,

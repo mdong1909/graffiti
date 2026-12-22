@@ -5,7 +5,6 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/shared/utils/teams.ts";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Notice } from "@graffiti/ui/primitives/notice";
@@ -18,6 +17,7 @@ import type { FileRejection } from "react-dropzone";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { uploadEnvelope } from "../envelope-files";
 import { getUploadErrorMessage } from "../error-messages";
@@ -64,14 +64,9 @@ export const EnvelopeDropZoneWrapper = ({
 
       const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
 
-      const pathPrefix =
-        type === EnvelopeType.DOCUMENT
-          ? formatDocumentsPath(team.url)
-          : formatTemplatesPath(team.url);
-
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? "?ai=true" : "";
 
-      await router.visit(toHref(`${pathPrefix}/${id}/edit${aiQueryParam}`));
+      await router.visit(toHref(`${formatDocumentEditPath(id)}${aiQueryParam}`));
     } catch (error_) {
       const error = AppError.parseError(error_);
 

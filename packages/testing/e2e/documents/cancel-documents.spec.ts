@@ -62,7 +62,7 @@ test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
@@ -100,7 +100,7 @@ test("[DOCUMENTS]: cancelling a pending document retains it for recipients", asy
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
@@ -114,7 +114,7 @@ test("[DOCUMENTS]: cancelling a pending document retains it for recipients", asy
     await apiSignin({
       page,
       email: recipient.user.email,
-      redirectPath: `/t/${recipient.team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
@@ -131,7 +131,7 @@ test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
@@ -174,7 +174,7 @@ test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
   await apiSignin({
     page,
     email: recipients[0].user.email,
-    redirectPath: `/t/${recipients[0].team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
@@ -196,7 +196,7 @@ test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document the
   await apiSignin({
     page,
     email: adminUser.email,
-    redirectPath: `/t/${team.url}/documents?status=PENDING`,
+    redirectPath: "/esignature?status=PENDING",
   });
 
   await cancelDocumentViaUi(page, "Admin Cancellable Document");

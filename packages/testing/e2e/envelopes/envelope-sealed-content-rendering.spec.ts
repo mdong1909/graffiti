@@ -71,12 +71,12 @@ const countFieldGroups = async (page: Page) =>
   });
 
 test("a rejected document with an image content still draws its fields", async ({ page }) => {
-  const { user, team, documentId } = await seedSealedDocumentWithImageContent();
+  const { user, documentId } = await seedSealedDocumentWithImageContent();
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${documentId}`,
+    redirectPath: `/esignature/${documentId}`,
   });
 
   await expect(getPageCanvas(page)).toBeVisible();

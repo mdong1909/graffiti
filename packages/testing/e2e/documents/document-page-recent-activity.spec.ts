@@ -16,7 +16,7 @@ test("[DOCUMENTS]: resending from the document page shows the new email in recen
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}`,
+    redirectPath: `/esignature/${document.id}`,
   });
 
   const resentEntry = page.getByText(`You resent an email to ${recipientEmail}`);

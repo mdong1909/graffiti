@@ -28,16 +28,19 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 ## Tools (`src/tools`)
 
 - A feature is a tool, with its code together in `src/tools/<tool>/`. Signing is the first, `esignature`.
+- **A tool's `tool.ts` default-exports `defineTool({...})`** (`src/tools/define.ts`): its name, `href`, icon, colour, description and the permission needed to see it, never a role. `src/tools/registry.ts` collects them, and the navigation, the command menu, `/` and the sign-in guard read it, so don't list tools anywhere else. The permission only decides who is shown the tool; its pages and data check for themselves.
+- A tool's pages are in `pages/(tools)/<tool>/`, at `/<tool>`. `esignature` builds its links with `src/tools/esignature/paths.ts`.
 - **A file that only runs in the Worker ends in `.server.ts`**, its test in `.server.test.ts` and a job's handler in `.handler.server.ts`. Lint stops browser code importing one, except for its types.
 - `esignature` has a folder for each large part, browser and Worker code side by side: `documents/` (envelopes, recipients, folders, sending; the documents list is in `list/`), `editor/` (fields and page content, with the Konva `canvas/` and the settings `forms/`), `signing/` (what a recipient's token reaches, with `auth/`, `fields/` and `csc/` remote signing), `viewer/` (a PDF's pages on screen, for all three), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
-- `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and registering from an invite), `fate/`, `layouts/` (page shells, header, banner, error screens), `navigation/` (nav bars, team switcher, command menu), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
+- `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and registering from an invite), `fate/`, `layouts/` (page shells, header, banner, error screens), `navigation/` (nav bars, account menu, command menu), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
 - `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`) and the admin pages' code call into the tool.
 
 ## Pages and loaders
 
-- Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`) and `(share)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
+- Page groups: `(authenticated)` (`/settings`, `/admin`), `(tools)` (a folder per tool, such as `/esignature`), `(unauthenticated)` (sign-in, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`) and `(share)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
-- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `await requirePermission(c, "site.manage")` (`src/server/require-permission.ts`). `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
+- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), or `await requirePermission(c, permission)` (`src/server/require-permission.ts`) when the page needs one: the tool's own (`esignature.view`), `estate.manage` for the estate's settings, `site.manage` for the admin pages. `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too.
+- **No address names a team.** `requirePermission` returns the person's team; elsewhere on the server ask `src/server/team/get-active-team.ts`, and in fate `ctx.getMembership()`. All of them give null, or refuse, once the membership ended. In the browser it is `useCurrentTeam()`. Never take the team from the request, except to check a record in the record's own team.
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
@@ -62,9 +65,9 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 ## Middleware
 
-- `middleware/*.ts` runs on every request in filename order: `00.request`, `01.same-site`, `02.sections`, `03.shared`, `04.preferred-team`, `05.password-change-two-factor`. [`ARCHITECTURE.md`](../../ARCHITECTURE.md#request-flow) says what each does.
+- `middleware/*.ts` runs on every request in filename order: `00.request`, `01.same-site`, `02.sections`, `03.shared`, `04.password-change-two-factor`. [`ARCHITECTURE.md`](../../ARCHITECTURE.md#request-flow) says what each does.
 - Each file has its own number. A new one takes the number at the point it must run, never one another file uses. Per-request setup that cannot refuse a request goes in `00.request`, not a new file.
-- Void runs global middleware after its session middleware and before the `/api/auth/*` handler, so middleware can read `getSession()` and can refuse an auth request before Better Auth sees it (as `05` does).
+- Void runs global middleware after its session middleware and before the `/api/auth/*` handler, so middleware can read `getSession()` and can refuse an auth request before Better Auth sees it (as `04` does).
 - Keep middleware cheap for API calls: `03.shared.ts` only loads page data when `c.isPageRequest()`.
 
 ## `src/server/setup.ts`

@@ -63,7 +63,7 @@ test.describe("Default Recipients", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // Upload document via UI - this triggers document creation with default recipients
@@ -82,7 +82,7 @@ test.describe("Default Recipients", () => {
     await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
     // Wait to be redirected to the edit page (v2 envelope editor)
-    await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
+    await page.waitForURL(new RegExp("/esignature/envelope_.*"));
 
     // Extract document ID from URL
     const urlParts = page.url().split("/");

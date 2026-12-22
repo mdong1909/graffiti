@@ -78,7 +78,6 @@ export const run = async ({
           memberName: invitedMember.user.name || "",
           memberEmail: invitedMember.user.email,
           teamName: team.name,
-          teamUrl: team.url,
         });
 
         await sendMail({

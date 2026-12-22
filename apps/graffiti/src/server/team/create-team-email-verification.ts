@@ -97,7 +97,6 @@ export const createTeamEmailVerification = async ({
  * @param email The email address to use for the team.
  * @param token The token used to authenticate that the user has granted access.
  * @param teamName The name of the team the user is being invited to.
- * @param teamUrl The url of the team the user is being invited to.
  */
 export const sendTeamEmailVerificationEmail = async (email: string, token: string, team: Team) => {
   const assetBaseUrl = getAppUrl();
@@ -106,7 +105,6 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
     assetBaseUrl,
     baseUrl: getAppUrl(),
     teamName: team.name,
-    teamUrl: team.url,
     token,
   });
 

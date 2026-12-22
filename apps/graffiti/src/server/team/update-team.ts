@@ -1,66 +1,33 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, eq, ne } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { isUniqueViolation } from "../../../db/errors";
 import { teams } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamOptions = {
   userId: number;
   teamId: number;
-  data: {
-    name?: string;
-    url?: string;
-  };
+  name: string;
 };
 
-export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): Promise<void> => {
-  try {
-    // An undefined `url` filter would match every team, so without this guard a name-only update would
-    // match any other team and always be rejected.
-    if (data.url) {
-      const foundTeamWithUrl = await db.query.teams.findFirst({
-        where: and(eq(teams.url, data.url), ne(teams.id, teamId)),
-      });
+export const updateTeam = async ({ userId, teamId, name }: UpdateTeamOptions): Promise<void> => {
+  const updatedTeams = await db
+    .update(teams)
+    .set({
+      name,
+    })
+    .where(
+      buildTeamAccessCondition(teams, {
+        teamId,
+        userId,
+        permission: "estate.manage",
+      }),
+    )
+    .returning({ id: teams.id });
 
-      if (foundTeamWithUrl) {
-        throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-          message: "Team URL already exists.",
-        });
-      }
-    }
-
-    const updatedTeams = await db
-      .update(teams)
-      .set({
-        url: data.url,
-        name: data.name,
-      })
-      .where(
-        buildTeamAccessCondition(teams, {
-          teamId,
-          userId,
-          permission: "estate.manage",
-        }),
-      )
-      .returning({ id: teams.id });
-
-    if (updatedTeams.length === 0) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Team not found",
-      });
-    }
-  } catch (error) {
-    logger.error(error);
-
-    if (isUniqueViolation(error)) {
-      throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-        message: "Team URL already exists.",
-      });
-    }
-
-    throw error;
+  if (updatedTeams.length === 0) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: "Team not found",
+    });
   }
 };

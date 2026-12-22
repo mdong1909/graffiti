@@ -57,7 +57,7 @@ const setupUserAndSignIn = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents`,
+    redirectPath: "/esignature",
   });
 
   return { user, team };
@@ -79,7 +79,7 @@ const uploadPdf = async (page: Page, team: { url: string }, pdfPath: string) => 
   await fileChooser.setFiles(pdfPath);
 
   // Wait for redirect to v2 envelope editor.
-  await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
+  await page.waitForURL(new RegExp("/esignature/envelope_.*"));
 
   // Extract envelope ID from URL.
   const urlParts = page.url().split("/");
@@ -115,7 +115,7 @@ test.describe("PDF Placeholders with single recipient", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     const envelopeId = await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);

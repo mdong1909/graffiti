@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Separator } from "@graffiti/ui/primitives/separator";
@@ -22,7 +21,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 
-import { toHref } from "~/client/url/href";
+import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { EnvelopeDeleteDialog } from "../documents/envelope-delete-dialog";
@@ -73,7 +72,6 @@ export const EnvelopeEditor = () => {
     envelope,
     editorConfig,
     isDocument,
-    relativePath,
     navigateToStep,
     flushAutosave,
     isAutosaving,
@@ -304,7 +302,6 @@ export const EnvelopeEditor = () => {
             {isDocument && allowDistributing && (
               <>
                 <EnvelopeDistributeDialog
-                  documentRootPath={relativePath.documentRootPath}
                   trigger={
                     <Button
                       variant="ghost"
@@ -406,13 +403,7 @@ export const EnvelopeEditor = () => {
                   </Button>
                 }
                 onDelete={async () => {
-                  await router.visit(
-                    toHref(
-                      envelope.type === EnvelopeType.DOCUMENT
-                        ? relativePath.documentRootPath
-                        : relativePath.templateRootPath,
-                    ),
-                  );
+                  await router.visit(ESIGNATURE_PATH);
                 }}
               />
             )}
@@ -421,7 +412,7 @@ export const EnvelopeEditor = () => {
           {/* Footer of left sidebar. */}
           <div className={classes.footer}>
             <Button variant="ghost" className={classes.action} asChild>
-              <Link href={toHref(relativePath.basePath)}>
+              <Link href={ESIGNATURE_PATH}>
                 <ArrowLeftIcon className={classes.actionIcon} size={16} />
 
                 {!minimizeLeftSidebar && (

@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { loadSession } from "../src/client/auth/load-session";
 import { applyPublicConfig } from "../src/client/public-config";
-import { loadTeams } from "../src/client/team/load-teams";
+import { loadTeam } from "../src/client/team/load-team";
 
 // Zod 4 probes `new Function` the first time it parses an object. The CSP reports the probe as a
 // `script-src eval` violation even though Zod catches the error, and Workers forbid eval anyway.
@@ -60,21 +60,21 @@ export default function Layout({ children }: { children: ReactNode }) {
 // `persistence`), so documents and signer emails never stay on a shared machine.
 const NO_DURABLE_MUTATIONS: Array<never> = [];
 
-// Inside `VoidFateClient`, because the session's teams are read through fate.
+// Inside `VoidFateClient`, because the session's team is read through fate.
 const AppSessionProvider = ({
   children,
   initialSession,
   pathname,
-}: Omit<ComponentProps<typeof SessionProvider>, "loadSession" | "loadTeams">) => {
+}: Omit<ComponentProps<typeof SessionProvider>, "loadSession" | "loadTeam">) => {
   const fate = useFateClient();
 
-  const loadSessionTeams = useCallback(async () => await loadTeams(fate), [fate]);
+  const loadSessionTeam = useCallback(async () => await loadTeam(fate), [fate]);
 
   return (
     <SessionProvider
       initialSession={initialSession}
       loadSession={loadSession}
-      loadTeams={loadSessionTeams}
+      loadTeam={loadSessionTeam}
       pathname={pathname}
     >
       {children}

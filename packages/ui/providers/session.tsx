@@ -1,10 +1,13 @@
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
-import type { TGetTeamsSessionResponse } from "@graffiti/shared/types/team/team-session.ts";
+import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 export type AppSession = SessionState & {
-  teams: TGetTeamsSessionResponse;
+  /**
+   * The team the person works in, or null when they belong to none now.
+   */
+  team: TeamSession | null;
 };
 
 interface SessionProviderProps {
@@ -18,9 +21,9 @@ interface SessionProviderProps {
   loadSession: () => Promise<SessionState | null>;
 
   /**
-   * Reads the signed-in user's teams, as the server puts them in the shared page data.
+   * Reads the signed-in user's team, as the server puts them in the shared page data.
    */
-  loadTeams: () => Promise<TGetTeamsSessionResponse>;
+  loadTeam: () => Promise<TeamSession | null>;
 
   /**
    * The current path. The session refreshes in the background whenever it changes.
@@ -66,19 +69,19 @@ export const SessionProvider = ({
   children,
   initialSession,
   loadSession,
-  loadTeams,
+  loadTeam,
   pathname,
 }: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
 
   const refreshSession = useCallback(
     () =>
-      readSession(loadSession, loadTeams).then((nextSession) => {
+      readSession(loadSession, loadTeam).then((nextSession) => {
         if (nextSession !== undefined) {
           setSession(nextSession);
         }
       }),
-    [loadSession, loadTeams],
+    [loadSession, loadTeam],
   );
 
   useEffect(() => {
@@ -121,12 +124,12 @@ export const SessionProvider = ({
 };
 
 /**
- * Resolves to the fresh session, `null` when signed out, or `undefined` when the teams fetch
+ * Resolves to the fresh session, `null` when signed out, or `undefined` when the team fetch
  * failed on a transient network error and the current session should stay as it is.
  */
 const readSession = async (
   loadSession: SessionProviderProps["loadSession"],
-  loadTeams: SessionProviderProps["loadTeams"],
+  loadTeam: SessionProviderProps["loadTeam"],
 ): Promise<AppSession | null | undefined> => {
   const newSession = await loadSession();
 
@@ -134,31 +137,31 @@ const readSession = async (
     return null;
   }
 
-  const teams = await loadTeams().catch((error: unknown) => {
+  const team = await loadTeam().catch((error: unknown) => {
     const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
 
     const isNetworkError =
       errorMessage.includes("networkerror") || errorMessage.includes("failed to fetch");
 
     // If the error is a transient network/abort error (e.g. page refresh while
-    // fetch was in-flight), return null to signal we should skip the state update.
+    // fetch was in-flight), return undefined to signal we should skip the state update.
     if (isNetworkError) {
-      return null;
+      return undefined;
     }
 
     // Todo: (RR7) Log
-    return [];
+    return null;
   });
 
-  // Skip session update if the teams fetch was aborted due to a transient
+  // Skip session update if the team fetch was aborted due to a transient
   // network error (e.g. page refresh while fetch was in-flight).
-  if (teams === null) {
+  if (team === undefined) {
     return undefined;
   }
 
   return {
     session: newSession.session,
     user: newSession.user,
-    teams,
+    team,
   };
 };

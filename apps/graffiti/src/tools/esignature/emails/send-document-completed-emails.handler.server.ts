@@ -11,13 +11,13 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { removePdfExtension, unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { createElement } from "react";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
+import { formatDocumentPath } from "../paths";
 import { buildEnvelopeIdWhere } from "./envelope-id-where.server";
 import type { TSendDocumentCompletedEmailsJobDefinition } from "./send-document-completed-emails.server";
 
@@ -126,11 +126,7 @@ export const run = async ({
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
-  let documentOwnerDownloadLink = `${getAppUrl()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`;
-
-  if (envelope.team?.url) {
-    documentOwnerDownloadLink = `${getAppUrl()}/t/${envelope.team.url}/documents/${envelope.id}`;
-  }
+  const documentOwnerDownloadLink = `${getAppUrl()}${formatDocumentPath(envelope.id)}`;
 
   // Each delivery is its own durable step, keyed by who it goes to: a failed send is retried on its
   // own, and a restarted run does not resend mail that already went out.

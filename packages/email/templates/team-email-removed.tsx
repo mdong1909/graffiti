@@ -1,5 +1,3 @@
-import { formatTeamUrl } from "@graffiti/shared/utils/teams.ts";
-
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
 import { TemplateFooter } from "../template-components/template-footer";
@@ -7,18 +5,14 @@ import { TemplateImage } from "../template-components/template-image";
 
 export type TeamEmailRemovedTemplateProps = {
   assetBaseUrl: string;
-  baseUrl: string;
   teamEmail: string;
   teamName: string;
-  teamUrl: string;
 };
 
 export const TeamEmailRemovedTemplate = ({
   assetBaseUrl = "http://localhost:3002",
-  baseUrl = "https://example.com",
   teamEmail = "example@example.com",
   teamName = "Team Name",
-  teamUrl = "demo",
 }: TeamEmailRemovedTemplateProps) => {
   const previewText = `Team email removed for ${teamName} on Graffiti`;
 
@@ -51,7 +45,7 @@ export const TeamEmailRemovedTemplate = ({
               </Text>
 
               <div className="mx-auto mt-2 mb-6 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
-                {formatTeamUrl(teamUrl, baseUrl)}
+                {teamName}
               </div>
             </Section>
           </Container>

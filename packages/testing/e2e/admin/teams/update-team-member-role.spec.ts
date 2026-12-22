@@ -277,7 +277,7 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   await apiSignin({
     page,
     email: memberUser.email,
-    redirectPath: `/t/${team.url}/settings/general`,
+    redirectPath: "/settings/general",
   });
 
   // Should be able to access team settings
@@ -289,7 +289,7 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   await apiSignin({
     page,
     email: originalOwner.email,
-    redirectPath: `/t/${team.url}/settings/general`,
+    redirectPath: "/settings/general",
   });
 
   // Should still be able to access settings (as they should now be an admin)

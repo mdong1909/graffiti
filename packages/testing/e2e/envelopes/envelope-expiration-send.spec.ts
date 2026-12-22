@@ -248,7 +248,7 @@ test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) =>
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents?status=PENDING`,
+    redirectPath: "/esignature?status=PENDING",
   });
 
   // Open the document action menu and click Resend.

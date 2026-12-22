@@ -53,7 +53,7 @@ test("sending an AES envelope puts the contents and the tsp anchors into the sam
     },
   });
 
-  await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
+  await apiSignin({ page, email: user.email, redirectPath: "/esignature" });
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

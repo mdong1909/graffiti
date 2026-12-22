@@ -13,7 +13,7 @@ import {
  * An envelope's attachments as the viewer reads them in the team, loaded without suspending the screen around them.
  * `reload` reads them again after a write.
  */
-export const useEnvelopeAttachments = (teamUrl: string, envelopeId: string) => {
+export const useEnvelopeAttachments = (envelopeId: string) => {
   const fate = useFateClient();
 
   const [envelopeRef, setEnvelopeRef] = useState<ViewRef<"Envelope"> | null>(null);
@@ -21,13 +21,13 @@ export const useEnvelopeAttachments = (teamUrl: string, envelopeId: string) => {
   const reload = useCallback(
     () =>
       fate
-        .request(envelopeAttachmentsRequest(teamUrl, envelopeId), {
+        .request(envelopeAttachmentsRequest(envelopeId), {
           mode: "network-only",
         })
         .then(({ envelope }) => {
           setEnvelopeRef(envelope);
         }),
-    [fate, teamUrl, envelopeId],
+    [fate, envelopeId],
   );
 
   useEffect(() => {

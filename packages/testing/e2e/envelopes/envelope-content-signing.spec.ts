@@ -78,7 +78,7 @@ test("contents are not rendered again on a completed document", async ({ page })
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}`,
+    redirectPath: `/esignature/${document.id}`,
   });
 
   await expect(getPageCanvas(page)).toBeVisible();

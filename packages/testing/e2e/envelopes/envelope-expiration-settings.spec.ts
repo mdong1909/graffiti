@@ -26,7 +26,7 @@ test("[ENVELOPE_EXPIRATION]: set custom expiration period for a team", async ({ 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/reminders`,
+    redirectPath: "/settings/reminders",
   });
 
   // Wait for the form to load.
@@ -62,7 +62,7 @@ test("[ENVELOPE_EXPIRATION]: disable expiration for a team", async ({ page }) =>
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings/reminders`,
+    redirectPath: "/settings/reminders",
   });
 
   // Find the mode select (shows "Custom duration") and change to "Never expires".

@@ -10,13 +10,13 @@ import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: send team email request", async ({ page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
     password: "password",
-    redirectPath: `/t/${team.url}/settings`,
+    redirectPath: "/settings/general",
   });
 
   await page.getByRole("button", { name: "Add email" }).click();
@@ -77,14 +77,14 @@ test("[TEAMS]: team email verification link is invalid once completed", async ({
 });
 
 test("[TEAMS]: delete team email", async ({ page }) => {
-  const { user, team } = await seedUser({
+  const { user } = await seedUser({
     setTeamEmailAsOwner: true,
   });
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings`,
+    redirectPath: "/settings/general",
   });
 
   const settingsBtn = page.getByRole("region", { name: "Team email" }).getByRole("button");
@@ -107,7 +107,7 @@ test("[TEAMS]: team email owner removes access", async ({ page }) => {
   await apiSignin({
     page,
     email: teamEmailOwner.user.email,
-    redirectPath: `/settings/profile`,
+    redirectPath: "/settings/profile",
   });
 
   await page.getByRole("button", { name: "Revoke access" }).click();

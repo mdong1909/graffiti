@@ -128,7 +128,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
 };
 
 /**
- * Refuses the viewer unless a role they hold now satisfies `rule`. A missing rule refuses everyone.
+ * Refuses the viewer unless their role in the team they work in now satisfies `rule`. A missing rule refuses everyone.
  */
 export const enforcePolicy = async (ctx: FateContext | undefined, rule: PolicyRule | undefined) => {
   requireViewer(ctx);
@@ -137,9 +137,9 @@ export const enforcePolicy = async (ctx: FateContext | undefined, rule: PolicyRu
     return;
   }
 
-  const roles = (await ctx?.getRoles()) ?? [];
+  const membership = await ctx?.getMembership();
 
-  if (!rule || !roles.some((role) => hasPermission(role, rule))) {
+  if (!rule || !membership || !hasPermission(membership.role, rule)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });

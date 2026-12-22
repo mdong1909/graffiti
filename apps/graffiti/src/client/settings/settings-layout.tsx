@@ -10,8 +10,6 @@ import classes from "./settings-layout.module.css";
 
 type SettingsLayoutGroup = {
   heading: string | null;
-  /** Under the heading, e.g. the team switcher. */
-  switcher?: ReactNode;
   items: Array<SettingsNavItem>;
   scope: SettingsNavScope;
 };
@@ -161,7 +159,6 @@ const SettingsNavGroup = ({ group, activeItem }: SettingsNavGroupProps) => (
         {group.heading}
       </Text>
     )}
-    {group.switcher}
 
     <nav className={classes.nav} aria-label={group.heading ?? "Settings"}>
       {groupNavEntries(group.items).map((entry) =>

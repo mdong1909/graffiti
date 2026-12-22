@@ -8,7 +8,7 @@ import type { Theme } from "remix-themes";
 import { defineMiddleware } from "void";
 
 import { getSiteSettings } from "~/server/site-settings/get-site-settings";
-import { getTeamsSession } from "~/server/team/get-teams-session";
+import { getTeamSession } from "~/server/team/get-active-team";
 
 import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";
@@ -27,7 +27,7 @@ declare module "void" {
 
 /**
  * Shared page data: what `root.tsx` and `_authenticated+/_layout.tsx` used to load. Only page
- * requests pay for the session's teams and the banner, so API calls stay cheap.
+ * requests pay for the session's team and the banner, so API calls stay cheap.
  */
 export default defineMiddleware(async (c, next) => {
   const cookieHeader = c.req.header("cookie");
@@ -38,8 +38,8 @@ export default defineMiddleware(async (c, next) => {
 
   const sessionState = isPage ? getOptionalSessionState() : null;
 
-  const [teams, banner] = await Promise.all([
-    sessionState ? getTeamsSession({ userId: sessionState.user.id }) : null,
+  const [team, banner] = await Promise.all([
+    sessionState ? getTeamSession(sessionState.user.id) : null,
     isPage ? getBanner() : null,
   ]);
 
@@ -59,7 +59,7 @@ export default defineMiddleware(async (c, next) => {
     session: sessionState
       ? {
           ...sessionState,
-          teams: teams ?? [],
+          team,
         }
       : null,
     banner,

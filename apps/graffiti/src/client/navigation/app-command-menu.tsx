@@ -1,8 +1,5 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
-import {
-  DOCUMENTS_PAGE_SHORTCUT,
-  SETTINGS_PAGE_SHORTCUT,
-} from "@graffiti/shared/constants/keyboard-shortcuts.ts";
+import { SETTINGS_PAGE_SHORTCUT } from "@graffiti/shared/constants/keyboard-shortcuts.ts";
 import { rankBySearch } from "@graffiti/ui/lib/search-match";
 import {
   SearchDialog,
@@ -33,9 +30,9 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { Theme, useTheme } from "remix-themes";
 import { match } from "ts-pattern";
 
-import { useOptionalCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 import { useDocumentSearch } from "~/tools/esignature/documents/use-document-search";
+import { getVisibleTools } from "~/tools/registry";
 
 import type { PromptCategory, PromptItem } from "./app-command-menu.types";
 import { useAdminSearchCategories } from "./use-admin-search-categories";
@@ -55,10 +52,10 @@ export type AppCommandMenuProps = {
 const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${count}` : `${count}`);
 
 export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
-  const { teams } = useSession();
+  const { team } = useSession();
+  const role = team?.currentTeamRole ?? null;
 
   const router = useRouter();
-  const currentTeam = useOptionalCurrentTeam();
 
   const [isOpen, setIsOpen] = useState(() => open ?? false);
   const [search, setSearch] = useState("");
@@ -150,11 +147,6 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     setSearch("");
   }, []);
 
-  // Fall back to the first available team so the default view always shows
-  // the document page links, even outside a team context such as the
-  // admin pages.
-  const teamUrl = useMemo(() => currentTeam?.url || teams[0]?.url || null, [currentTeam, teams]);
-
   // Abbreviations such as "setg" still find "Settings".
   const filterBySearch = useCallback(
     (items: Array<PromptItem>) => rankBySearch(items, trimmedSearch, (item) => item.label),
@@ -162,41 +154,33 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   );
 
   const categories = useMemo(() => {
-    const documentPageLinks: Array<PromptItem> = teamUrl
-      ? [
-          {
-            id: "documents-all",
-            label: "All documents",
-            path: `/t/${teamUrl}/documents?status=ALL`,
-            icon: FileTextIcon,
-            shortcut: DOCUMENTS_PAGE_SHORTCUT.replace("+", ""),
-          },
-          {
-            id: "documents-draft",
-            label: "Draft documents",
-            path: `/t/${teamUrl}/documents?status=DRAFT`,
-            icon: FileTextIcon,
-          },
-          {
-            id: "documents-completed",
-            label: "Completed documents",
-            path: `/t/${teamUrl}/documents?status=COMPLETED`,
-            icon: FileTextIcon,
-          },
-          {
-            id: "documents-pending",
-            label: "Pending documents",
-            path: `/t/${teamUrl}/documents?status=PENDING`,
-            icon: FileTextIcon,
-          },
-          {
-            id: "documents-inbox",
-            label: "Inbox documents",
-            path: `/t/${teamUrl}/documents?status=INBOX`,
-            icon: FileTextIcon,
-          },
-        ]
-      : [];
+    const toolCategories: Array<PromptCategory> = getVisibleTools(role).map((tool) => {
+      const items = filterBySearch([
+        {
+          id: `tool-${tool.href}`,
+          label: tool.name,
+          path: tool.href,
+          icon: tool.icon,
+          shortcut: tool.shortcut?.replace("+", ""),
+        },
+        ...(tool.links ?? []).map((link) => ({
+          id: `tool-${link.href}`,
+          label: link.label,
+          path: link.href,
+          icon: tool.icon,
+        })),
+      ]);
+
+      return {
+        id: tool.href,
+        label: tool.name,
+        items,
+        count: items.length,
+        chipCount: null,
+        isCapped: false,
+        isGlobal: false,
+      };
+    });
 
     const settingsLinks: Array<PromptItem> = [
       {
@@ -226,17 +210,16 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
           }))
         : [];
 
-    const documentItems = [...filterBySearch(documentPageLinks), ...personalDocumentItems];
-
     const settingsItems = filterBySearch(settingsLinks);
 
     const allCategories: Array<PromptCategory> = [
       ...adminSearchCategories,
+      ...toolCategories,
       {
         id: "documents",
         label: "Documents",
-        items: documentItems,
-        count: documentItems.length,
+        items: personalDocumentItems,
+        count: personalDocumentItems.length,
         chipCount: personalDocumentItems.length > 0 ? personalDocumentItems.length : null,
         isCapped: personalDocumentItems.length >= PERSONAL_SEARCH_RESULTS_CAP,
         isGlobal: false,
@@ -253,14 +236,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     ];
 
     return allCategories.filter((category) => category.items.length > 0);
-  }, [
-    teamUrl,
-    hasValidSearch,
-    searchDocumentsData,
-    adminSearchCategories,
-    filterBySearch,
-    goToPage,
-  ]);
+  }, [role, hasValidSearch, searchDocumentsData, adminSearchCategories, filterBySearch, goToPage]);
 
   const effectiveChip = categories.some(
     (category) => category.id === activeChip && category.chipCount !== null,
@@ -287,15 +263,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const hasSearchError = isDocumentsSearchError || isAdminSearchError;
 
   const goToSettings = useCallback(() => push("/settings/profile"), [push]);
-  const goToDocuments = useCallback(() => {
-    if (teamUrl) {
-      push(`/t/${teamUrl}/documents?status=ALL`);
-    }
-  }, [push, teamUrl]);
 
   useHotkeys(["ctrl+k", "meta+k"], toggleOpen, { preventDefault: true });
   useHotkeys(SETTINGS_PAGE_SHORTCUT, goToSettings);
-  useHotkeys(DOCUMENTS_PAGE_SHORTCUT, goToDocuments);
 
   const goBackOrClose = () => {
     if (activePage === null) {
@@ -377,175 +347,190 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     );
 
   return (
-    <SearchDialog
-      label="Command menu"
-      open={isPromptOpen}
-      onOpenChange={setOpen}
-      overlayClassName={classes.overlay}
-      className={classes.dialog}
-    >
-      <SearchList
-        size="lg"
-        label={placeholder}
-        placeholder={placeholder}
-        query={search}
-        onQueryChange={setSearch}
-        onOptionSubmit={onOptionSubmit}
-        onEscape={goBackOrClose}
-        onKeyDown={handleKeyDown}
-        resultsKey={`${activePage}:${shownItems.map((item) => item.id).join("|")}`}
-        listClassName={classes.list}
-        inputProps={{ rightSectionWidth: 56, rightSectionPointerEvents: "all" }}
-        rightSection={
-          // Mirrors the escape key: back on sub pages, otherwise close.
-          <button type="button" onClick={goBackOrClose} className={classes.escButton}>
-            esc
-          </button>
-        }
-        header={
-          activePage === null && (
-            <div className={classes.chips}>
-              <PromptChip
-                label="All"
-                count={formatChipCount(totalAllCount, isAllCountCapped)}
-                isActive={effectiveChip === "all"}
-                onSelect={() => setActiveChip("all")}
-              />
+    <>
+      {getVisibleTools(role).map(
+        (tool) =>
+          tool.shortcut && (
+            <ToolShortcut key={tool.href} keys={tool.shortcut} onPress={() => push(tool.href)} />
+          ),
+      )}
 
-              {categories
-                .filter((category) => category.chipCount !== null)
-                .map((category) => (
-                  <PromptChip
-                    key={category.id}
-                    label={category.label}
-                    count={formatChipCount(category.chipCount ?? 0, category.isCapped)}
-                    isActive={effectiveChip === category.id}
-                    isGlobal={category.isGlobal}
-                    onSelect={() => setActiveChip(category.id)}
-                  />
-                ))}
-            </div>
-          )
-        }
-        footer={
-          <div className={classes.footer}>
-            <div className={classes.hints}>
-              <span className={classes.inlineGroup}>
-                <PromptKbd>↑</PromptKbd>
-                <PromptKbd>↓</PromptKbd>
-                Navigate
-              </span>
-              <span className={classes.inlineGroup}>
-                <PromptKbd>↵</PromptKbd>
-                Open
-              </span>
-              <span className={classes.inlineGroup}>
-                <PromptKbd>esc</PromptKbd>
-                {activePage === null ? <>Close</> : <>Back</>}
-              </span>
-            </div>
-
-            <span className={classes.count}>
-              {hasValidSearch
-                ? isVisibleCountCapped
-                  ? totalVisibleCount === 1
-                    ? `≥${totalVisibleCount} result`
-                    : `≥${totalVisibleCount} results`
-                  : totalVisibleCount === 1
-                    ? `${totalVisibleCount} result`
-                    : `${totalVisibleCount} results`
-                : totalVisibleCount === 1
-                  ? `${totalVisibleCount} item`
-                  : `${totalVisibleCount} items`}
-            </span>
-          </div>
-        }
+      <SearchDialog
+        label="Command menu"
+        open={isPromptOpen}
+        onOpenChange={setOpen}
+        overlayClassName={classes.overlay}
+        className={classes.dialog}
       >
-        {activePage === null && (
-          <>
-            {isSearchLoading && (
-              // The single loading state, replacing the results while any
-              // search is in flight. As tall as the no results state below
-              // so swapping between them doesn't change the height of the
-              // prompt.
-              <div className={classes.loading}>
-                <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
-              </div>
-            )}
+        <SearchList
+          size="lg"
+          label={placeholder}
+          placeholder={placeholder}
+          query={search}
+          onQueryChange={setSearch}
+          onOptionSubmit={onOptionSubmit}
+          onEscape={goBackOrClose}
+          onKeyDown={handleKeyDown}
+          resultsKey={`${activePage}:${shownItems.map((item) => item.id).join("|")}`}
+          listClassName={classes.list}
+          inputProps={{ rightSectionWidth: 56, rightSectionPointerEvents: "all" }}
+          rightSection={
+            // Mirrors the escape key: back on sub pages, otherwise close.
+            <button type="button" onClick={goBackOrClose} className={classes.escButton}>
+              esc
+            </button>
+          }
+          header={
+            activePage === null && (
+              <div className={classes.chips}>
+                <PromptChip
+                  label="All"
+                  count={formatChipCount(totalAllCount, isAllCountCapped)}
+                  isActive={effectiveChip === "all"}
+                  onSelect={() => setActiveChip("all")}
+                />
 
-            {!isSearchLoading &&
-              visibleCategories.map((category) => (
-                <SearchGroup
-                  key={category.id}
-                  label={
-                    category.isGlobal ? (
-                      <span className={classes.inlineGroup}>
-                        <GlobeIcon aria-hidden="true" size={12} weight="bold" />
-                        <VisuallyHidden component="span">Global </VisuallyHidden>
-                        {category.label}
-                      </span>
-                    ) : (
-                      category.label
-                    )
-                  }
-                  className={classes.group}
-                  labelClassName={classes.groupLabel}
-                >
-                  {category.items.map((item) => (
-                    <PromptOption key={item.id} item={item} query={trimmedSearch} />
+                {categories
+                  .filter((category) => category.chipCount !== null)
+                  .map((category) => (
+                    <PromptChip
+                      key={category.id}
+                      label={category.label}
+                      count={formatChipCount(category.chipCount ?? 0, category.isCapped)}
+                      isActive={effectiveChip === category.id}
+                      isGlobal={category.isGlobal}
+                      onSelect={() => setActiveChip(category.id)}
+                    />
                   ))}
-                </SearchGroup>
-              ))}
-
-            {showSearchError && totalVisibleCount > 0 && (
-              // Partial failure: the results from the searches that
-              // succeeded stay visible, flagged as incomplete.
-              <div className={classes.partialError}>
-                Some searches failed — results may be incomplete.
               </div>
-            )}
+            )
+          }
+          footer={
+            <div className={classes.footer}>
+              <div className={classes.hints}>
+                <span className={classes.inlineGroup}>
+                  <PromptKbd>↑</PromptKbd>
+                  <PromptKbd>↓</PromptKbd>
+                  Navigate
+                </span>
+                <span className={classes.inlineGroup}>
+                  <PromptKbd>↵</PromptKbd>
+                  Open
+                </span>
+                <span className={classes.inlineGroup}>
+                  <PromptKbd>esc</PromptKbd>
+                  {activePage === null ? <>Close</> : <>Back</>}
+                </span>
+              </div>
 
-            {showSearchError && totalVisibleCount === 0 && (
-              // Total failure: an honest error state instead of a
-              // misleading "No results", height-matched to it so the
-              // prompt doesn't jump.
-              <div className={classes.state}>
-                <div className={classes.stateTitle}>Something went wrong</div>
-                <div className={classes.stateDescription}>
-                  We couldn’t complete the search. Try again.
+              <span className={classes.count}>
+                {hasValidSearch
+                  ? isVisibleCountCapped
+                    ? totalVisibleCount === 1
+                      ? `≥${totalVisibleCount} result`
+                      : `≥${totalVisibleCount} results`
+                    : totalVisibleCount === 1
+                      ? `${totalVisibleCount} result`
+                      : `${totalVisibleCount} results`
+                  : totalVisibleCount === 1
+                    ? `${totalVisibleCount} item`
+                    : `${totalVisibleCount} items`}
+              </span>
+            </div>
+          }
+        >
+          {activePage === null && (
+            <>
+              {isSearchLoading && (
+                // The single loading state, replacing the results while any
+                // search is in flight. As tall as the no results state below
+                // so swapping between them doesn't change the height of the
+                // prompt.
+                <div className={classes.loading}>
+                  <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
                 </div>
-              </div>
-            )}
+              )}
 
-            {showNoResults && (
-              <div className={classes.state}>
-                <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
-                <div className={classes.stateDescription}>
-                  Try a different search or switch category.
+              {!isSearchLoading &&
+                visibleCategories.map((category) => (
+                  <SearchGroup
+                    key={category.id}
+                    label={
+                      category.isGlobal ? (
+                        <span className={classes.inlineGroup}>
+                          <GlobeIcon aria-hidden="true" size={12} weight="bold" />
+                          <VisuallyHidden component="span">Global </VisuallyHidden>
+                          {category.label}
+                        </span>
+                      ) : (
+                        category.label
+                      )
+                    }
+                    className={classes.group}
+                    labelClassName={classes.groupLabel}
+                  >
+                    {category.items.map((item) => (
+                      <PromptOption key={item.id} item={item} query={trimmedSearch} />
+                    ))}
+                  </SearchGroup>
+                ))}
+
+              {showSearchError && totalVisibleCount > 0 && (
+                // Partial failure: the results from the searches that
+                // succeeded stay visible, flagged as incomplete.
+                <div className={classes.partialError}>
+                  Some searches failed — results may be incomplete.
                 </div>
-              </div>
-            )}
-          </>
-        )}
+              )}
 
-        {activePage === "theme" && (
-          <>
-            <PromptOption item={backItem} query="" />
+              {showSearchError && totalVisibleCount === 0 && (
+                // Total failure: an honest error state instead of a
+                // misleading "No results", height-matched to it so the
+                // prompt doesn't jump.
+                <div className={classes.state}>
+                  <div className={classes.stateTitle}>Something went wrong</div>
+                  <div className={classes.stateDescription}>
+                    We couldn’t complete the search. Try again.
+                  </div>
+                </div>
+              )}
 
-            <SearchGroup
-              label="Theme"
-              className={classes.group}
-              labelClassName={classes.groupLabel}
-            >
-              {themeItems.map((item) => (
-                <PromptOption key={item.id} item={item} query={trimmedSearch} />
-              ))}
-            </SearchGroup>
-          </>
-        )}
-      </SearchList>
-    </SearchDialog>
+              {showNoResults && (
+                <div className={classes.state}>
+                  <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
+                  <div className={classes.stateDescription}>
+                    Try a different search or switch category.
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {activePage === "theme" && (
+            <>
+              <PromptOption item={backItem} query="" />
+
+              <SearchGroup
+                label="Theme"
+                className={classes.group}
+                labelClassName={classes.groupLabel}
+              >
+                {themeItems.map((item) => (
+                  <PromptOption key={item.id} item={item} query={trimmedSearch} />
+                ))}
+              </SearchGroup>
+            </>
+          )}
+        </SearchList>
+      </SearchDialog>
+    </>
   );
+};
+
+const ToolShortcut = ({ keys, onPress }: { keys: string; onPress: () => void }) => {
+  useHotkeys(keys, onPress);
+
+  return null;
 };
 
 const PromptChip = ({

@@ -55,7 +55,7 @@ test("a page waiting on its content images shows a loader", async ({ page }) => 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${envelope.id}/edit?step=addFields`,
+    redirectPath: `/esignature/${envelope.id}/edit?step=addFields`,
   });
 
   const pageLoader = page.getByTestId("page-loader").first();

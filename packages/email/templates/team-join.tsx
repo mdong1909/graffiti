@@ -9,7 +9,6 @@ type TeamJoinEmailProps = {
   memberName: string;
   memberEmail: string;
   teamName: string;
-  teamUrl: string;
 };
 
 export const TeamJoinEmailTemplate = ({
@@ -18,7 +17,6 @@ export const TeamJoinEmailTemplate = ({
   memberName = "John Doe",
   memberEmail = "johndoe@example.com",
   teamName = "Team Name",
-  teamUrl = "demo",
 }: TeamJoinEmailProps) => {
   const previewText = "A member has joined your team on Graffiti";
 

@@ -89,7 +89,6 @@ const ZRecipientDataListSchema = z.array(
 export type DocumentRowData = {
   envelopeId: string;
   teamId: number;
-  teamUrl: string;
   title: string;
   status: DocumentStatus;
   source: DocumentSource;
@@ -128,7 +127,6 @@ export type TDocumentRow = {
   };
   team: {
     id: number;
-    url: string;
   };
   recipients: Array<TRecipientLite>;
 };
@@ -153,7 +151,6 @@ export const toDocumentRow = (row: DocumentRowData): TDocumentRow => ({
   },
   team: {
     id: row.teamId,
-    url: row.teamUrl,
   },
   recipients: ZJsonTextSchema.pipe(ZRecipientDataListSchema)
     .catch([])
@@ -241,7 +238,6 @@ export type TDocumentPageEnvelope = {
   };
   team: {
     id: number;
-    url: string;
   };
   recipients: Array<TRecipientLite>;
   envelopeItems: Array<{
@@ -256,7 +252,6 @@ export type TDocumentPageEnvelope = {
 type DocumentPageEnvelopeData = {
   envelopeId: string;
   teamId: number;
-  teamUrl: string;
   type: EnvelopeType;
   title: string;
   status: DocumentStatus;
@@ -291,7 +286,6 @@ export const toDocumentPageEnvelope = (
   },
   team: {
     id: envelope.teamId,
-    url: envelope.teamUrl,
   },
   recipients: recipients.map(toRecipientLite),
   envelopeItems: [...envelopeItems],

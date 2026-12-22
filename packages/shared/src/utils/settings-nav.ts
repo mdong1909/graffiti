@@ -36,7 +36,7 @@ export type SettingsNavGroup = {
   scope: SettingsNavScope;
   /**
    * Heading for scopes split into several groups, such as admin. The team and account headings
-   * are rendered by the sidebar itself, next to their switchers.
+   * are rendered by the sidebar itself.
    */
   label?: string;
   items: Array<SettingsNavItem>;
@@ -50,75 +50,74 @@ export type SettingsNavGroups = {
 export type UnifiedSettingsScope = keyof SettingsNavGroups;
 
 export type GetSettingsNavGroupsArgs = {
-  team: {
-    url: string;
-    currentTeamRole: TeamMemberRole;
-  } | null;
+  /**
+   * The viewer's role in their team, or null when they belong to none now.
+   */
+  role: TeamMemberRole | null;
 };
 
 /**
  * Build the nav-group structure for the unified settings sidebar.
  *
- * Pure data helper: given the current team, returns the items that should appear in each scope group. A group the
+ * Pure data helper: given the viewer's role, returns the items that should appear in each scope group. A group the
  * user has no manage permission for is `null` (not an empty array) so consumers can branch on visibility.
  *
  * Item ordering and which sections are scope-specific are encoded here as the
  * single source of truth for the unified-settings sidebar.
  */
-export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const canManageTeam = team !== null && hasPermission(team.currentTeamRole, "estate.manage");
+export const getSettingsNavGroups = ({ role }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
+  const canManageTeam = role !== null && hasPermission(role, "estate.manage");
 
-  const teamGroup: SettingsNavGroup | null =
-    canManageTeam && team
-      ? {
-          scope: "team",
-          items: [
-            {
-              key: "general",
-              path: `/t/${team.url}/settings/general`,
-              label: "General",
-              icon: GearIcon,
-            },
-            {
-              key: "preferences",
-              path: `/t/${team.url}/settings/document`,
-              label: "Preferences",
-              icon: SlidersHorizontalIcon,
-              isSubNavParent: true,
-            },
-            {
-              key: "preferences-document",
-              path: `/t/${team.url}/settings/document`,
-              label: "General",
-              isSubNav: true,
-            },
-            {
-              key: "preferences-email",
-              path: `/t/${team.url}/settings/email`,
-              label: "Email",
-              isSubNav: true,
-            },
-            {
-              key: "preferences-reminders",
-              path: `/t/${team.url}/settings/reminders`,
-              label: "Reminders",
-              isSubNav: true,
-            },
-            {
-              key: "preferences-certificates",
-              path: `/t/${team.url}/settings/certificates`,
-              label: "Certificates",
-              isSubNav: true,
-            },
-            {
-              key: "members",
-              path: `/t/${team.url}/settings/members`,
-              label: "Members",
-              icon: UsersIcon,
-            },
-          ],
-        }
-      : null;
+  const teamGroup: SettingsNavGroup | null = canManageTeam
+    ? {
+        scope: "team",
+        items: [
+          {
+            key: "general",
+            path: "/settings/general",
+            label: "General",
+            icon: GearIcon,
+          },
+          {
+            key: "preferences",
+            path: "/settings/document",
+            label: "Preferences",
+            icon: SlidersHorizontalIcon,
+            isSubNavParent: true,
+          },
+          {
+            key: "preferences-document",
+            path: "/settings/document",
+            label: "General",
+            isSubNav: true,
+          },
+          {
+            key: "preferences-email",
+            path: "/settings/email",
+            label: "Email",
+            isSubNav: true,
+          },
+          {
+            key: "preferences-reminders",
+            path: "/settings/reminders",
+            label: "Reminders",
+            isSubNav: true,
+          },
+          {
+            key: "preferences-certificates",
+            path: "/settings/certificates",
+            label: "Certificates",
+            isSubNav: true,
+          },
+          {
+            key: "members",
+            path: "/settings/members",
+            label: "Members",
+            icon: UsersIcon,
+          },
+        ],
+      }
+    : null;
 
   const accountGroup: SettingsNavGroup = {
     scope: "account",
@@ -146,6 +145,21 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
 
   return { team: teamGroup, account: accountGroup };
 };
+
+const TEAM_SETTINGS_PATHS = [
+  "/settings/general",
+  "/settings/document",
+  "/settings/email",
+  "/settings/reminders",
+  "/settings/certificates",
+  "/settings/members",
+];
+
+/**
+ * Whether a settings page is about the team, which takes `estate.manage`, or about the person's own account.
+ */
+export const getSettingsScope = (pathname: string): UnifiedSettingsScope =>
+  TEAM_SETTINGS_PATHS.some((path) => isPathWithin(pathname, path)) ? "team" : "account";
 
 export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
   {

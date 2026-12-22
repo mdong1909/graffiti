@@ -17,15 +17,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { db } from "@db/client";
-import { teams } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import type { TDistributeEnvelopeMeta } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
-import { eq } from "drizzle-orm";
 
 import { FIELD_GROUPS_TEST_FIELDS } from "../../constants/field-groups-pdf";
 import { getAppUrl } from "./app-url";
@@ -163,24 +160,6 @@ export const apiTeamId = (api: APIRequestContext): number => {
 };
 
 const API_TEAM_IDS = new WeakMap<APIRequestContext, number>();
-
-/**
- * The URL of the team a context signed in with, which the `envelope` root is read in.
- */
-const apiTeamUrl = async (api: APIRequestContext): Promise<string> => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, apiTeamId(api)),
-    columns: {
-      url: true,
-    },
-  });
-
-  if (!team) {
-    throw new Error("The team this request context signed in with does not exist.");
-  }
-
-  return team.url;
-};
 
 const signInAs = async (
   user: { email: string },
@@ -388,7 +367,6 @@ export const apiGetEnvelope = async (
   envelopeId: string,
 ): Promise<TGetEnvelopeResponse> => {
   const { result, envelope } = await fateGetEditorEnvelope(api, {
-    teamUrl: await apiTeamUrl(api),
     envelopeId,
   });
 

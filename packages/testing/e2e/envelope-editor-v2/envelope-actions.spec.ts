@@ -85,7 +85,7 @@ test.describe("document editor", () => {
 
     // Sending opens the document's page.
     await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith(`/documents/${surface.envelopeId}`),
+      url.pathname.endsWith(`/esignature/${surface.envelopeId}`),
     );
 
     // Assert the document status was changed in the database.
@@ -130,12 +130,12 @@ test.describe("document editor", () => {
   });
 
   test("resend document sends reminder", async ({ page }) => {
-    const { user, team, envelopeId, recipientEmail } = await createPendingEnvelopeViaApi();
+    const { user, envelopeId, recipientEmail } = await createPendingEnvelopeViaApi();
 
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${envelopeId}/edit`,
+      redirectPath: `/esignature/${envelopeId}/edit`,
     });
 
     await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
@@ -213,7 +213,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
+      redirectPath: `/esignature/${document.id}/edit`,
     });
 
     await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
@@ -263,7 +263,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
+      redirectPath: `/esignature/${document.id}/edit`,
     });
 
     await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
@@ -327,7 +327,7 @@ test.describe("document editor", () => {
     await page.getByRole("button", { name: "Delete" }).click();
 
     // The page should navigate back to the documents list.
-    await expect(page).toHaveURL(/\/documents$/);
+    await expect(page).toHaveURL("/esignature");
 
     // Verify the document was deleted from the database.
     const deletedDocument = await db.query.envelopes.findFirst({

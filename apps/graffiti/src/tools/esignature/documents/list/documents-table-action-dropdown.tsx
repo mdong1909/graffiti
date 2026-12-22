@@ -8,7 +8,6 @@ import {
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +35,7 @@ import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { DocumentRecipientLinkCopyDialog } from "../document-recipient-link-copy-dialog";
 import { DocumentShareButton } from "../document-share-button";
@@ -79,7 +79,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const isExpired =
     recipient?.signingStatus === SigningStatus.NOT_SIGNED && isRecipientExpired(recipient);
   // const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
-  const isCurrentTeamDocument = team && row.team?.url === team.url;
+  const isCurrentTeamDocument = team && row.team.id === team.id;
   const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
   // Hiding a document only takes it out of someone's own list, and the estate's documents are in everyone's.
   const canRemoveDocument = canManageDocument || (!isCurrentTeamDocument && recipient);
@@ -96,8 +96,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
     [],
   );
 
-  const documentsPath = formatDocumentsPath(team.url);
-  const formatPath = `${documentsPath}/${row.envelopeId}/edit`;
+  const formatPath = formatDocumentEditPath(row.envelopeId);
 
   return (
     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>

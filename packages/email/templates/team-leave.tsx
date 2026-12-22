@@ -9,7 +9,6 @@ type TeamLeaveEmailProps = {
   memberName: string;
   memberEmail: string;
   teamName: string;
-  teamUrl: string;
 };
 
 export const TeamLeaveEmailTemplate = ({
@@ -18,7 +17,6 @@ export const TeamLeaveEmailTemplate = ({
   memberName = "John Doe",
   memberEmail = "johndoe@example.com",
   teamName = "Team Name",
-  teamUrl = "demo",
 }: TeamLeaveEmailProps) => {
   const previewText = "A member has left your team on Graffiti";
 

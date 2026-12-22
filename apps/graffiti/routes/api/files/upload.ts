@@ -3,7 +3,7 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { defineHandler } from "void";
 import { requireAuth } from "void/auth";
 
-import { hasActivePermission } from "~/server/team/get-active-roles";
+import { hasActivePermission } from "~/server/team/get-active-team";
 import { putFileServerSide } from "~/server/upload/put-file";
 
 const PDF_MAGIC = "%PDF-";

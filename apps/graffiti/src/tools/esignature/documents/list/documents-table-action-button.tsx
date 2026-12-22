@@ -2,7 +2,6 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { useSession } from "@graffiti/ui/providers/session";
 import {
@@ -17,6 +16,7 @@ import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { EnvelopeDownloadDialog } from "../envelope-download-dialog";
 import type { TDocumentRow } from "../records";
@@ -48,10 +48,9 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
   const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isExpired = recipient ? isRecipientExpired(recipient) : false;
   const role = recipient?.role;
-  const isCurrentTeamDocument = team && row.team?.url === team.url;
+  const isCurrentTeamDocument = team && row.team.id === team.id;
 
-  const documentsPath = formatDocumentsPath(team.url);
-  const formatPath = `${documentsPath}/${row.envelopeId}/edit`;
+  const formatPath = formatDocumentEditPath(row.envelopeId);
 
   // TODO: Consider if want to keep this logic for hiding viewing for CC'ers
   if (recipient?.role === RecipientRole.CC && isComplete === false) {

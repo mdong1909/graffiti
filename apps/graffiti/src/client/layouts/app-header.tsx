@@ -1,16 +1,13 @@
-import { getRootHref } from "@graffiti/shared/utils/params.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { ListIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { Link, useParams } from "@void/react";
+import { Link } from "@void/react";
 import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
 
-import { toHref } from "~/client/url/href";
-
+import { AccountMenu } from "../navigation/account-menu";
 import { AppCommandMenu } from "../navigation/app-command-menu";
 import { AppNavDesktop } from "../navigation/app-nav-desktop";
 import { AppNavMobile } from "../navigation/app-nav-mobile";
-import { TeamMenuSwitcher } from "../navigation/team-menu-switcher";
 import { BrandingLogo } from "./branding-logo";
 
 import classes from "./app-header.module.css";
@@ -21,8 +18,6 @@ export type HeaderProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) => {
-  const params = useParams();
-
   const [isCommandMenuOpen, setIsCommandMenuOpen] = useState(false);
   const [isHamburgerMenuOpen, setIsHamburgerMenuOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
@@ -48,14 +43,14 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
         data-full-width={fullWidth}
         data-testid="app-header-container"
       >
-        <Link href={toHref(getRootHref(params))} className={classes.logoLink}>
+        <Link href="/" className={classes.logoLink}>
           <BrandingLogo className={classes.logo} />
         </Link>
 
         <AppNavDesktop setIsCommandMenuOpen={setIsCommandMenuOpen} />
 
-        <div className={classes.teamSwitcher}>
-          <TeamMenuSwitcher />
+        <div className={classes.accountMenu}>
+          <AccountMenu />
         </div>
 
         <div className={classes.mobileActions}>

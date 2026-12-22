@@ -185,11 +185,9 @@ const tokensOf = (recipients: Array<{ email: string; token: string }> | undefine
 
 test("[ROLES]: a council member reads every document and changes none of them", async () => {
   const estate = await seedEstate(TeamMemberRole.COUNCIL);
-  const { api, team, draft } = estate;
+  const { api, draft } = estate;
 
-  expect(
-    (await fateEnvelope(api, { teamUrl: team.url, envelopeId: draft.id })).envelope?.title,
-  ).toBe(draft.title);
+  expect((await fateEnvelope(api, { envelopeId: draft.id })).envelope?.title).toBe(draft.title);
 
   await expectMutationsRefused(api, [...documentMutations(estate), ...estateMutations(estate)]);
 
@@ -203,7 +201,7 @@ test("[ROLES]: a council member reads every document and changes none of them", 
 });
 
 test("[ROLES]: a council member gets their own signing link and nobody else's", async () => {
-  const { api, team, member, pending } = await seedEstate(TeamMemberRole.COUNCIL);
+  const { api, member, pending } = await seedEstate(TeamMemberRole.COUNCIL);
 
   const ownToken = pending.recipients.find((recipient) => recipient.email === member.email)?.token;
   const expected = [
@@ -211,9 +209,8 @@ test("[ROLES]: a council member gets their own signing link and nobody else's", 
     { email: member.email, token: ownToken },
   ];
 
-  const list = await fateDocuments(api, { teamUrl: team.url });
+  const list = await fateDocuments(api);
   const { envelope } = await fateGetEditorEnvelope(api, {
-    teamUrl: team.url,
     envelopeId: pending.id,
   });
 
@@ -301,8 +298,8 @@ test("[ROLES]: an open session does nothing once the membership has ended, whate
     await expectMutationsRefused(api, [...documentMutations(estate), ...estateMutations(estate)]);
 
     for (const read of [
-      { name: "documents", args: { teamUrl: team.url }, select: ["count"] },
-      { name: "envelope", args: { teamUrl: team.url, id: draft.id }, select: ["title"] },
+      { name: "documents", args: {}, select: ["count"] },
+      { name: "envelope", args: { id: draft.id }, select: ["title"] },
       { name: "teamMembers", args: { teamId: team.id }, select: ["count"] },
       ...ADMIN_READS,
     ]) {

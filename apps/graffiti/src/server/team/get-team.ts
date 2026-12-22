@@ -11,47 +11,17 @@ export type GetTeamByIdOptions = {
   teamId: number;
 };
 
+/**
+ * A team the person is an active member of, for code that starts from a record's team. For the team they work in, use
+ * `getActiveTeam`.
+ */
 export const getTeamById = async ({ userId, teamId }: GetTeamByIdOptions) => {
-  return await getTeam({
-    teamReference: teamId,
-    userId,
-  });
-};
-
-export type GetTeamByUrlOptions = {
-  userId: number;
-  teamUrl: string;
-};
-
-export type TGetTeamByUrlResponse = Awaited<ReturnType<typeof getTeamByUrl>>;
-
-/**
- * Get a team given a team URL.
- */
-export const getTeamByUrl = async ({ userId, teamUrl }: GetTeamByUrlOptions) => {
-  return await getTeam({
-    teamReference: teamUrl,
-    userId,
-  });
-};
-
-/**
- * Get a team the user belongs to by its ID or URL.
- */
-export const getTeam = async ({
-  teamReference,
-  userId,
-}: {
-  teamReference: number | string;
-  userId: number;
-}) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
-      and(
-        buildTeamAccessCondition(team, { teamId: undefined, userId }),
-        typeof teamReference === "number" ? eq(team.id, teamReference) : undefined,
-        typeof teamReference === "string" ? eq(team.url, teamReference) : undefined,
-      ),
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+      }),
     with: {
       teamEmail: true,
       members: {

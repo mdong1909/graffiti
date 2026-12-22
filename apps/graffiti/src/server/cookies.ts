@@ -1,9 +1,8 @@
-import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/shared/constants/cookies.ts";
 import { Theme } from "remix-themes";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
-export const readCookie = (cookieHeader: string | null | undefined, name: string) => {
+const readCookie = (cookieHeader: string | null | undefined, name: string) => {
   if (!cookieHeader) {
     return null;
   }
@@ -39,12 +38,6 @@ export const readTheme = (cookieHeader: string | null | undefined): Theme | null
 
 export const isAnimationsDisabled = (cookieHeader: string | null | undefined) =>
   readCookie(cookieHeader, "__disable_animations") === "true";
-
-/**
- * The team a browser last visited: a session cookie on the root path, Lax, readable by scripts.
- */
-export const serializePreferredTeamCookie = (teamUrl: string) =>
-  `${PREFERRED_TEAM_URL_COOKIE}=${encodeURIComponent(teamUrl)}; Path=/; SameSite=Lax`;
 
 type CookieOptions = {
   isSecure: boolean;

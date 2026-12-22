@@ -14,8 +14,6 @@ import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { UAParser } from "ua-parser-js";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { useUpdateSearchParams } from "../../../client/url/use-update-search-params";
 import { toDocumentAuditLog } from "./records";
@@ -45,8 +43,6 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
   const fate = useFateClient();
-  const team = useCurrentTeam();
-
   const [pageRef, setPageRef] = useState<AuditLogsPageRef>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingError, setIsLoadingError] = useState(false);
@@ -59,7 +55,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     // The table keeps showing the last page while the next one loads, as it did with tRPC's placeholder data.
     fate
       .request(
-        documentAuditLogsRequest(team.url, {
+        documentAuditLogsRequest({
           envelopeId,
           page,
           perPage,
@@ -86,7 +82,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     return () => {
       isCurrent = false;
     };
-  }, [fate, team.url, envelopeId, page, perPage]);
+  }, [fate, envelopeId, page, perPage]);
 
   const auditLogsPage = useView(DocumentAuditLogsPageView, pageRef);
   const [items = []] = useListView(DocumentAuditLogListView, auditLogsPage?.logs);

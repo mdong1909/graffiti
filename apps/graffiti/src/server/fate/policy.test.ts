@@ -7,30 +7,36 @@ import { withMutationPolicy } from "./define";
 import { enforcePolicy, MUTATION_POLICY, TYPE_POLICY } from "./policy";
 import type { PolicyRule } from "./policy";
 
-const contextFor = (roles: Array<TeamMemberRole> | null) =>
+type Viewer = TeamMemberRole | "no membership" | "signed out";
+
+const contextFor = (viewer: Viewer) =>
   createFateContext({
-    sessionState: roles && {
-      session: {
-        id: 1,
-        expiresAt: new Date("2027-01-01T00:00:00.000Z"),
-      },
-      user: {
-        id: 7,
-        name: "Ada",
-        email: "ada@example.com",
-        emailVerified: true,
-        avatarImageId: null,
-        twoFactorEnabled: false,
-        signature: null,
-        banned: false,
-      },
-    },
+    sessionState:
+      viewer === "signed out"
+        ? null
+        : {
+            session: {
+              id: 1,
+              expiresAt: new Date("2027-01-01T00:00:00.000Z"),
+            },
+            user: {
+              id: 7,
+              name: "Ada",
+              email: "ada@example.com",
+              emailVerified: true,
+              avatarImageId: null,
+              twoFactorEnabled: false,
+              signature: null,
+              banned: false,
+            },
+          },
     requestMetadata: {},
-    loadRoles: async () => roles ?? [],
+    loadMembership: async () =>
+      viewer === "signed out" || viewer === "no membership" ? null : { teamId: 3, role: viewer },
   });
 
-const isAllowed = async (roles: Array<TeamMemberRole> | null, rule: PolicyRule | undefined) =>
-  await enforcePolicy(contextFor(roles), rule).then(
+const isAllowed = async (viewer: Viewer, rule: PolicyRule | undefined) =>
+  await enforcePolicy(contextFor(viewer), rule).then(
     () => true,
     () => false,
   );
@@ -59,20 +65,20 @@ describe("MUTATION_POLICY", () => {
 
 describe("enforcePolicy", () => {
   it("allows a role that holds the permission and refuses one that does not", async () => {
-    expect(await isAllowed([TeamMemberRole.AGENT], "esignature.send")).toBe(true);
-    expect(await isAllowed([TeamMemberRole.COUNCIL], "esignature.send")).toBe(false);
-    expect(await isAllowed([TeamMemberRole.COUNCIL], "esignature.view")).toBe(true);
-    expect(await isAllowed([TeamMemberRole.AGENT], "people.manage")).toBe(false);
+    expect(await isAllowed(TeamMemberRole.AGENT, "esignature.send")).toBe(true);
+    expect(await isAllowed(TeamMemberRole.COUNCIL, "esignature.send")).toBe(false);
+    expect(await isAllowed(TeamMemberRole.COUNCIL, "esignature.view")).toBe(true);
+    expect(await isAllowed(TeamMemberRole.AGENT, "people.manage")).toBe(false);
   });
 
   it("leaves someone whose membership ended only their own records", async () => {
-    expect(await isAllowed([], "esignature.view")).toBe(false);
-    expect(await isAllowed([], "own")).toBe(true);
+    expect(await isAllowed("no membership", "esignature.view")).toBe(false);
+    expect(await isAllowed("no membership", "own")).toBe(true);
   });
 
   it("refuses a signed-out request, and everyone when there is no rule", async () => {
-    expect(await isAllowed(null, "own")).toBe(false);
-    expect(await isAllowed([TeamMemberRole.ADMIN], undefined)).toBe(false);
+    expect(await isAllowed("signed out", "own")).toBe(false);
+    expect(await isAllowed(TeamMemberRole.ADMIN, undefined)).toBe(false);
   });
 });
 
@@ -88,12 +94,12 @@ describe("withMutationPolicy", () => {
       },
     });
 
-    await expect(update.resolve({ ctx: contextFor([TeamMemberRole.AGENT]) })).rejects.toThrow(
+    await expect(update.resolve({ ctx: contextFor(TeamMemberRole.AGENT) })).rejects.toThrow(
       "Not authorized to perform this action.",
     );
     expect(written).toEqual([]);
 
-    await update.resolve({ ctx: contextFor([TeamMemberRole.ADMIN]) });
+    await update.resolve({ ctx: contextFor(TeamMemberRole.ADMIN) });
     expect(written).toEqual(["team"]);
   });
 });

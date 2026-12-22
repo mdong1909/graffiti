@@ -4,11 +4,11 @@ import { ThemeSwitcher } from "@graffiti/ui/primitives/theme-switcher";
 import { useSession } from "@graffiti/ui/providers/session";
 import { Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { auth } from "void/client";
 
-import { useOptionalCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { getVisibleTools } from "~/tools/registry";
 
 import classes from "./app-nav-mobile.module.css";
 
@@ -18,9 +18,7 @@ export type AppNavMobileProps = {
 };
 
 export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps) => {
-  const { teams } = useSession();
-
-  const currentTeam = useOptionalCurrentTeam();
+  const { team } = useSession();
 
   const [currentYear] = useState(() => new Date().getFullYear());
 
@@ -28,31 +26,13 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     onMenuOpenChange?.(false);
   };
 
-  const menuNavigationLinks = useMemo(() => {
-    const navigationTeam = currentTeam ?? (teams.length === 1 ? teams[0] : null);
-
-    if (!navigationTeam) {
-      return [
-        {
-          href: "/settings/profile",
-          text: "Settings",
-        },
-      ];
-    }
-
-    const teamUrl = navigationTeam.url;
-
-    return [
-      {
-        href: `/t/${teamUrl}/documents`,
-        text: "Documents",
-      },
-      {
-        href: "/settings/profile",
-        text: "Settings",
-      },
-    ];
-  }, [currentTeam, teams]);
+  const links = [
+    ...getVisibleTools(team?.currentTeamRole ?? null),
+    {
+      name: "Settings",
+      href: "/settings/profile",
+    },
+  ];
 
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
@@ -68,14 +48,14 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
         </Link>
 
         <Stack mt="xl" w="100%" align="flex-start" gap="md">
-          {menuNavigationLinks.map(({ href, text }) => (
+          {links.map(({ href, name }) => (
             <Link
               key={href}
               className={classes.navItem}
               href={toHref(href)}
               onClick={() => handleMenuItemClick()}
             >
-              {text}
+              {name}
             </Link>
           ))}
 

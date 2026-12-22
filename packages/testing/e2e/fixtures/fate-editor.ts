@@ -54,7 +54,6 @@ const EDITOR_ENVELOPE_SELECT = [
   "id",
   "envelopeId",
   "teamId",
-  "teamUrl",
   "type",
   "templateType",
   "title",
@@ -79,24 +78,16 @@ const EDITOR_ENVELOPE_SELECT = [
 ];
 
 /**
- * The `envelope` root as the editor reads it, in the team at `teamUrl`. `envelope` is null when the viewer may not
- * read it there.
+ * The `envelope` root as the editor reads it, in the signed-in user's team. `envelope` is null when they may not read it.
  */
 export const fateGetEditorEnvelope = async (
   api: APIRequestContext | Page,
-  {
-    teamUrl,
-    envelopeId,
-  }: {
-    teamUrl: string;
-    envelopeId: string;
-  },
+  { envelopeId }: { envelopeId: string },
 ): Promise<{ result: FateResult; envelope: TEditorEnvelope | null }> => {
   const result = await callFate(api, {
     kind: "query",
     name: "envelope",
     args: {
-      teamUrl,
       id: envelopeId,
     },
     select: EDITOR_ENVELOPE_SELECT,

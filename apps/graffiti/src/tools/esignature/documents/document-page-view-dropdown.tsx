@@ -2,7 +2,6 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +27,11 @@ import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import {
+  ESIGNATURE_PATH,
+  formatDocumentEditPath,
+  formatDocumentPath,
+} from "~/tools/esignature/paths";
 
 import { DocumentRecipientLinkCopyDialog } from "./document-recipient-link-copy-dialog";
 import { DocumentShareButton } from "./document-share-button";
@@ -69,8 +73,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
   const { canTitleBeChanged } = getEnvelopeItemPermissions(envelope, []);
 
-  const documentsPath = formatDocumentsPath(team.url);
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -89,7 +91,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         {canManageDocument && !isComplete && (
           <DropdownMenuItem asChild>
-            <Link href={toHref(`${documentsPath}/${envelope.id}/edit`)}>
+            <Link href={toHref(formatDocumentEditPath(envelope.id))}>
               <PencilSimpleIcon size={16} className={classes.itemIcon} />
               Edit
             </Link>
@@ -119,7 +121,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         />
 
         <DropdownMenuItem asChild>
-          <Link href={toHref(`${documentsPath}/${envelope.id}/logs`)}>
+          <Link href={toHref(`${formatDocumentPath(envelope.id)}/logs`)}>
             <ScrollIcon size={16} className={classes.itemIcon} />
             Audit Logs
           </Link>
@@ -148,7 +150,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             title={envelope.title}
             canManageDocument={canManageDocument}
             onDelete={() => {
-              void router.visit(toHref(documentsPath));
+              void router.visit(ESIGNATURE_PATH);
             }}
             trigger={
               <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>

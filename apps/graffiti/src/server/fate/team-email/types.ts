@@ -15,7 +15,6 @@ export type TeamEmailRecord = {
   email: string;
   name: string;
   teamName: string;
-  teamUrl: string;
 };
 
 export const teamEmailDataView = dataView<TeamEmailRecord>("TeamEmail")({
@@ -23,7 +22,6 @@ export const teamEmailDataView = dataView<TeamEmailRecord>("TeamEmail")({
   email: true,
   name: true,
   teamName: true,
-  teamUrl: true,
 });
 
 export type TeamEmail = Entity<typeof teamEmailDataView, "TeamEmail">;
@@ -54,7 +52,6 @@ export const teamEmailType = fateType<TeamEmailRecord>({
       email: row.email,
       name: row.name,
       teamName: row.team.name,
-      teamUrl: row.team.url,
     }));
   },
   root: {

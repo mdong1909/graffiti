@@ -6,10 +6,9 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
-import { useMemo } from "react";
 
-import { useOptionalCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import classes from "./app-nav-desktop.module.css";
 
@@ -22,11 +21,9 @@ export const AppNavDesktop = ({
   setIsCommandMenuOpen,
   ...props
 }: AppNavDesktopProps) => {
-  const { teams } = useSession();
+  const { team } = useSession();
 
   const router = useRouter();
-
-  const pathname = router.path;
 
   const isMounted = useIsMounted();
 
@@ -34,46 +31,28 @@ export const AppNavDesktop = ({
   const modifierKey =
     isMounted && /Macintosh|Mac\s+OS\s+X/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
-  const currentTeam = useOptionalCurrentTeam();
-
-  const menuNavigationLinks = useMemo(() => {
-    let teamUrl = currentTeam?.url || null;
-
-    if (!teamUrl && teams.length === 1) {
-      teamUrl = teams[0].url;
-    }
-
-    if (!teamUrl) {
-      return [];
-    }
-
-    return [
-      {
-        href: `/t/${teamUrl}/documents`,
-        label: "Documents",
-      },
-    ];
-  }, [currentTeam, teams]);
+  const tools = getVisibleTools(team?.currentTeamRole ?? null);
+  const activeTool = getToolForPath(router.path);
 
   return (
     <div className={cn(classes.root, className)} {...props}>
       <div>
         <AnimatePresence>
-          {menuNavigationLinks.length > 0 && (
+          {tools.length > 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className={classes.links}
             >
-              {menuNavigationLinks.map(({ href, label }) => (
+              {tools.map((tool) => (
                 <Link
-                  key={href}
-                  href={toHref(href)}
+                  key={tool.href}
+                  href={toHref(tool.href)}
                   className={classes.link}
-                  data-active={pathname?.startsWith(href) ?? false}
+                  data-active={tool === activeTool}
                 >
-                  {label}
+                  {tool.name}
                 </Link>
               ))}
             </motion.div>

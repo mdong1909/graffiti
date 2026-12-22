@@ -13,15 +13,14 @@ const EnvelopeItemsView = view<Envelope>()({
 });
 
 /**
- * The items of an envelope as the signed-in viewer reads them in the team at `teamUrl`, for downloading. A
+ * The items of an envelope as the signed-in viewer reads them in their team, for downloading. A
  * recipient reads theirs by token from `/api/sign/:token/items`.
  */
-export const loadEnvelopeItems = async (fate: FateClient, teamUrl: string, envelopeId: string) => {
+export const loadEnvelopeItems = async (fate: FateClient, envelopeId: string) => {
   const { envelope } = await fate.request(
     {
       envelope: {
         args: {
-          teamUrl,
           id: envelopeId,
         },
         view: EnvelopeItemsView,

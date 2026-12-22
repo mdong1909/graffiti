@@ -7,15 +7,15 @@ import type { Page } from "../fixtures/test";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test("[USER] can sign in using email and password", async ({ page }: { page: Page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
 
   await page.goto("/signin");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill("password");
   await page.getByRole("button", { name: "Sign In" }).click();
 
-  await page.waitForURL(`/t/${team.url}/documents`);
-  await expect(page).toHaveURL(`/t/${team.url}/documents`);
+  await page.waitForURL("/esignature");
+  await expect(page).toHaveURL("/esignature");
 });
 
 test("[USER] cannot sign in with a wrong password", async ({ page }: { page: Page }) => {

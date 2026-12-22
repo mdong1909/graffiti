@@ -63,10 +63,8 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
 
     const template = createElement(TeamEmailRemovedTemplate, {
       assetBaseUrl,
-      baseUrl: getAppUrl(),
       teamEmail: team.teamEmail?.email ?? "",
       teamName: team.name,
-      teamUrl: team.url,
     });
 
     await sendMail({

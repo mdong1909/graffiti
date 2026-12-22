@@ -55,7 +55,7 @@ export const DocumentAttachmentsPopover = ({
   const fate = useFateClient();
   const team = useCurrentTeam();
 
-  const [attachments, reloadAttachments] = useEnvelopeAttachments(team.url, envelopeId);
+  const [attachments, reloadAttachments] = useEnvelopeAttachments(envelopeId);
 
   const form = useForm<TAttachmentFormSchema>({
     resolver: zodResolver(ZAttachmentFormSchema),

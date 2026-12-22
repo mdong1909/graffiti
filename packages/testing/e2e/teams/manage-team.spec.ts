@@ -1,31 +1,24 @@
 import { seedUser } from "@db/seed/users";
 
-import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
-import { test } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: update team", async ({ page }) => {
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/settings`,
+    redirectPath: "/settings/general",
   });
 
-  const updatedTeamId = `team-${Date.now()}`;
+  const updatedName = `Estate ${Date.now()}`;
 
-  // Update team.
-  await page.getByLabel("Team Name*").click();
-  await page.getByLabel("Team Name*").clear();
-  await page.getByLabel("Team Name*").fill(updatedTeamId);
-  await page.getByLabel("Team URL*").click();
-  await page.getByLabel("Team URL*").clear();
-  await page.getByLabel("Team URL*").fill(updatedTeamId);
-
+  await page.getByLabel("Team Name*").fill(updatedName);
   await page.getByRole("button", { name: "Save changes" }).click();
 
-  // Check we have been redirected to the new team URL and the name is updated.
-  // The team settings index redirects to the explicit General route.
-  await page.waitForURL(`${getAppUrl()}/t/${updatedTeamId}/settings/general`);
+  await expect(page.getByText("Your team has been successfully updated.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Team Name*")).toHaveValue(updatedName);
 });

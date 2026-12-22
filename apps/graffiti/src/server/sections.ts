@@ -1,7 +1,6 @@
-export type Section = "public" | "authenticated" | "admin";
+import { getTools } from "../tools/registry";
 
-// `/` decides for itself where to send a visitor.
-const AUTHENTICATED_PREFIXES = ["/settings", "/t"];
+export type Section = "public" | "authenticated" | "admin";
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
@@ -10,7 +9,8 @@ export const getSection = (path: string): Section => {
     return "admin";
   }
 
-  if (AUTHENTICATED_PREFIXES.some((prefix) => isUnder(path, prefix))) {
+  // `/` decides for itself where to send a visitor.
+  if (isUnder(path, "/settings") || getTools().some((tool) => isUnder(path, tool.href))) {
     return "authenticated";
   }
 
@@ -18,32 +18,8 @@ export const getSection = (path: string): Section => {
 };
 
 /**
- * Direct visits to a settings section without an index page land on its first page. In-app links
- * already point at the subpages.
+ * `/settings` has no page of its own, so a direct visit lands on its first one. In-app links already point at the
+ * subpages.
  */
-export const getPageRedirect = (path: string): string | null => {
-  if (path === "/documents" || path === "/documents/folders") {
-    return "/";
-  }
-
-  if (path === "/settings" || path === "/settings/") {
-    return "/settings/profile";
-  }
-
-  const teamSettingsMatch = path.match(/^\/t\/([^/]+)\/settings\/?$/);
-
-  if (teamSettingsMatch) {
-    return `/t/${teamSettingsMatch[1]}/settings/general`;
-  }
-
-  return null;
-};
-
-/**
- * The team URL in `/t/:teamUrl/...`, or null.
- */
-export const getTeamUrlFromPath = (path: string): string | null => {
-  const match = path.match(/^\/t\/([^/]+)/);
-
-  return match ? match[1] : null;
-};
+export const getPageRedirect = (path: string): string | null =>
+  path === "/settings" || path === "/settings/" ? "/settings/profile" : null;

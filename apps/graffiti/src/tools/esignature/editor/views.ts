@@ -57,7 +57,6 @@ const editorEnvelopeSelection = {
   id: true,
   envelopeId: true,
   teamId: true,
-  teamUrl: true,
   type: true,
   templateType: true,
   title: true,
@@ -118,13 +117,12 @@ const editorEnvelopeSelection = {
 export const EditorEnvelopeView = view<Envelope>()(editorEnvelopeSelection);
 
 /**
- * The envelope as the editor reads it in the team at `teamUrl`, or null when the viewer may not read it there.
+ * The envelope as the editor reads it in the viewer's team, or null when the viewer may not read it there.
  */
-export const editorEnvelopeRequest = (teamUrl: string, envelopeId: string) =>
+export const editorEnvelopeRequest = (envelopeId: string) =>
   ({
     envelope: {
       args: {
-        teamUrl,
         id: envelopeId,
       },
       view: EditorEnvelopeView,
@@ -147,11 +145,10 @@ export const DocumentRendererView = view<Envelope>()({
   },
 });
 
-export const documentRendererRequest = (teamUrl: string, envelopeId: string) =>
+export const documentRendererRequest = (envelopeId: string) =>
   ({
     envelope: {
       args: {
-        teamUrl,
         id: envelopeId,
       },
       view: DocumentRendererView,

@@ -22,9 +22,9 @@ export const adminUpdateTeam = async ({ teamId, data }: AdminUpdateTeamOptions) 
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const { name, url } = data;
+  const { name } = data;
 
-  if (name === undefined && url === undefined) {
+  if (name === undefined) {
     return;
   }
 
@@ -32,7 +32,6 @@ export const adminUpdateTeam = async ({ teamId, data }: AdminUpdateTeamOptions) 
     .update(teams)
     .set({
       name,
-      url,
     })
     .where(eq(teams.id, teamId));
 };

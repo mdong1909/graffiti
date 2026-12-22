@@ -57,14 +57,14 @@ test.describe("PDF Viewer Rendering", () => {
       await apiSignin({
         page,
         email: user.email,
-        redirectPath: `/t/${team.url}/documents/${document.id}`,
+        redirectPath: `/esignature/${document.id}`,
       });
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`/t/${team.url}/documents/${document.id}/edit?step=addFields`);
+      await page.goto(`/esignature/${document.id}/edit?step=addFields`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });

@@ -7,14 +7,9 @@
  */
 export type LayoutMode = "settings" | null;
 
-const SETTINGS_PATHS = [
-  /^\/settings(\/|$)/,
-  /^\/admin(\/|$)/,
-  /^\/o\/[^/]+\/settings(\/|$)/,
-  /^\/t\/[^/]+\/settings(\/|$)/,
-];
+const SETTINGS_PATHS = [/^\/settings(\/|$)/, /^\/admin(\/|$)/];
 
-const EDITOR_PATH = /^\/t\/[^/]+\/documents\/[^/]+\/edit\/?$/;
+const EDITOR_PATH = /^\/esignature\/[^/]+\/edit\/?$/;
 
 /**
  * Replaces React Router's route `handle` flags (`layoutMode`, `hideAppHeader`): every page under

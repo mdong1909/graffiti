@@ -10,14 +10,14 @@ import { clickDropdownMenuItem, expectStatusTextToBeVisible } from "../fixtures/
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: check team documents count", async ({ page }) => {
-  const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
+  const { teamOwner, teamMember2 } = await seedTeamDocuments();
 
   // Run the test twice, once with the team owner and once with a team member to ensure the counts are the same.
   for (const user of [teamOwner, teamMember2]) {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // Check document counts.
@@ -34,12 +34,12 @@ test("[TEAMS]: check team documents count", async ({ page }) => {
 });
 
 test("[TEAMS]: resend pending team document", async ({ page }) => {
-  const { team, teamMember2: currentUser } = await seedTeamDocuments();
+  const { teamMember2: currentUser } = await seedTeamDocuments();
 
   await apiSignin({
     page,
     email: currentUser.email,
-    redirectPath: `/t/${team.url}/documents?status=PENDING`,
+    redirectPath: "/esignature?status=PENDING",
   });
 
   const actionBtn = page.getByTestId("document-table-action-btn").first();
@@ -53,12 +53,12 @@ test("[TEAMS]: resend pending team document", async ({ page }) => {
 });
 
 test("[TEAMS]: delete draft team document", async ({ page }) => {
-  const { team, teamOwner, teamMember2: teamEmailMember, teamMember3 } = await seedTeamDocuments();
+  const { teamOwner, teamMember2: teamEmailMember, teamMember3 } = await seedTeamDocuments();
 
   await apiSignin({
     page,
     email: teamMember3.email,
-    redirectPath: `/t/${team.url}/documents?status=DRAFT`,
+    redirectPath: "/esignature?status=DRAFT",
   });
 
   const actionBtn = page.getByTestId("document-table-action-btn").first();
@@ -77,7 +77,7 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents`,
+      redirectPath: "/esignature",
     });
 
     // Check document counts.

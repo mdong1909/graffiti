@@ -138,7 +138,7 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
   await page.context().addCookies(initialCookies);
 
   await page.goto(`${WEBAPP_BASE_URL}/settings/profile`);
-  await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/signin`);
+  await expect(page).toHaveURL(/\/signin\?returnTo=/);
 
   expect(await checkSessionValid(page)).toBe(false);
 
@@ -198,7 +198,7 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
   await page.context().clearCookies();
   await page.context().addCookies(initialCookies);
   await page.goto(`${WEBAPP_BASE_URL}/settings/profile`);
-  await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/signin`);
+  await expect(page).toHaveURL(/\/signin\?returnTo=/);
   expect(await checkSessionValid(page)).toBe(false);
 
   await page.context().clearCookies();

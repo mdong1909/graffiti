@@ -11,8 +11,8 @@ import { readTeamSettings, TeamSettingsView, teamSettingsRequest } from "./views
  * The team's own settings for a team settings page, or null when the team cannot be read. The settings keep their
  * identity until the saved text changes, so forms do not reset on every render.
  */
-export const useTeamSettings = (teamUrl: string, mode: FatePageMode) => {
-  const { team: teamRef } = usePageRequest(teamSettingsRequest(teamUrl), { mode });
+export const useTeamSettings = (mode: FatePageMode) => {
+  const { team: teamRef } = usePageRequest(teamSettingsRequest(), { mode });
   const team = useView(TeamSettingsView, teamRef);
   const teamSettings = team?.teamSettings;
 

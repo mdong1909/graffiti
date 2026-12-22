@@ -30,7 +30,7 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
   });
 
   return {

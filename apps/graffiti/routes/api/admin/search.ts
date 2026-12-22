@@ -5,7 +5,7 @@ import { getSession } from "void/auth";
 
 import { adminGlobalSearch } from "~/server/admin/admin-global-search";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
-import { hasActivePermission } from "~/server/team/get-active-roles";
+import { hasActivePermission } from "~/server/team/get-active-team";
 
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { toSessionState } from "../../../src/shared/session-state";

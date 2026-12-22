@@ -1,21 +1,10 @@
-import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
+import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+
+import { getVisibleTools } from "../tools/registry";
 
 /**
- * Where `/` sends a signed-in user: the team they last visited if they still belong to it, else
- * their first team, else the teams page so they can create or join one.
+ * Where `/` sends a signed-in person: the first tool their role may see. Without a membership there is nothing to
+ * open, so they go to the page that shows invitations waiting for them.
  */
-export const getLandingPath = ({
-  teams,
-  preferredTeamUrl,
-}: {
-  teams: Array<{ url: string }>;
-  preferredTeamUrl: string | null;
-}) => {
-  const currentTeam = teams.find((team) => team.url === preferredTeamUrl) ?? teams.at(0);
-
-  if (!currentTeam) {
-    return "/settings/teams";
-  }
-
-  return formatDocumentsPath(currentTeam.url);
-};
+export const getLandingPath = (role: TeamMemberRole | null) =>
+  getVisibleTools(role).at(0)?.href ?? "/settings/teams";

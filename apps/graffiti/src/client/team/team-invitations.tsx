@@ -92,7 +92,6 @@ type InvitationItemProps = {
     token: string;
     team: {
       name: string;
-      url: string;
       avatarImageId: string | null;
     };
   };
@@ -109,7 +108,6 @@ const InvitationItem = ({ invitation }: InvitationItemProps) => {
           className={classes.avatar}
           avatarFallback={invitation.team.name.slice(0, 1)}
           primaryText={<span className={classes.teamName}>{invitation.team.name}</span>}
-          secondaryText={`/t/${invitation.team.url}`}
           rightSideComponent={
             <Group gap="xs" wrap="nowrap" className={classes.actions}>
               <DeclineTeamInvitationButton token={invitation.token} onError={setError} />

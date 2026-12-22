@@ -640,7 +640,7 @@ const seedAnalytics = async () => {
     const verified = await verifyTeam(summary.url);
 
     console.log("");
-    console.log(`  ${summary.name} - ${WEBAPP_URL}/t/${summary.url}/analytics`);
+    console.log(`  ${summary.name} (${summary.url})`);
     console.log(`    Members:            ${verified.memberCount}`);
     console.log(
       `    Documents:          ${verified.totalDocuments} ${JSON.stringify(verified.byStatus)}`,
@@ -655,9 +655,7 @@ const seedAnalytics = async () => {
   console.log(`  Admin email:    ${ADMIN_EMAIL}`);
   console.log(`  Admin password: ${ADMIN_PASSWORD}`);
 
-  for (const summary of summaries) {
-    console.log(`  ${WEBAPP_URL}/t/${summary.url}/analytics`);
-  }
+  console.log(`  ${WEBAPP_URL}/esignature`);
 };
 
 const main = async () => {

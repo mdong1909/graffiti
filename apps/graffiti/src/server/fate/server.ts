@@ -4,7 +4,7 @@ import { getSession } from "void/auth";
 
 import { toSessionState } from "../../shared/session-state";
 import { getRequestInfo } from "../request-state";
-import { getActiveRoles } from "../team/get-active-roles";
+import { getActiveMembership } from "../team/get-active-team";
 import { AREA_MUTATIONS, AREA_TYPES } from "./areas";
 import { createFateContext } from "./context";
 import { fateTypeServer, withMutationPolicy } from "./define";
@@ -26,7 +26,7 @@ export const fateServer = createFateServer({
     createFateContext({
       sessionState: toSessionState(getSession()),
       requestMetadata: getRequestInfo().requestMetadata,
-      loadRoles: getActiveRoles,
+      loadMembership: getActiveMembership,
     }),
   complexity: {
     breadth: 300,

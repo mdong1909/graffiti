@@ -23,13 +23,7 @@ import {
  * The editor's loads and saves through fate, in the team the editor runs in. No save is optimistic: the editor's
  * own store already shows the change.
  */
-export const useEnvelopeEditorTransport = ({
-  teamId,
-  teamUrl,
-}: {
-  teamId: number;
-  teamUrl: string;
-}): EnvelopeEditorTransport => {
+export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransport => {
   const fate = useFateClient();
   const saveEnvelope = useSaveEnvelope(teamId);
 
@@ -87,7 +81,7 @@ export const useEnvelopeEditorTransport = ({
         );
       },
       loadEnvelope: async (envelopeId) => {
-        const { envelope } = await fate.request(editorEnvelopeRequest(teamUrl, envelopeId), {
+        const { envelope } = await fate.request(editorEnvelopeRequest(envelopeId), {
           mode: "network-only",
         });
 
@@ -100,6 +94,6 @@ export const useEnvelopeEditorTransport = ({
         return toEditorEnvelope(data);
       },
     }),
-    [fate, saveEnvelope, teamId, teamUrl],
+    [fate, saveEnvelope, teamId],
   );
 };

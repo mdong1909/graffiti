@@ -29,7 +29,7 @@ test("[DOCUMENTS]: the document pages show an outsider nothing, whatever the doc
   const anonymousApi = await newAnonymousApi();
 
   for (const { id } of documents) {
-    const path = `/t/${team.url}/documents/${id}`;
+    const path = `/esignature/${id}`;
 
     for (const page of [path, `${path}/edit`, `${path}/logs`]) {
       expect(await (await ownerApi.get(page)).text(), page).toContain(TITLE);

@@ -24,8 +24,6 @@ import { useRef, useState } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { loadEnvelopeItems } from "../envelope-items";
 
 import shared from "../../../../client/ui/dialogs.module.css";
@@ -110,8 +108,6 @@ export const EnvelopesBulkDownloadDialog = ({
   const abortRef = useRef(false);
 
   const fate = useFateClient();
-  const team = useCurrentTeam();
-
   const isOverDownloadLimit = envelopes.length > MAX_BULK_DOWNLOAD_ENVELOPES;
 
   const [wasOpen, setWasOpen] = useState(open);
@@ -153,7 +149,7 @@ export const EnvelopesBulkDownloadDialog = ({
         try {
           const downloadVersion = getDownloadVersion(envelope);
 
-          const envelopeItems = await loadEnvelopeItems(fate, team.url, envelope.id);
+          const envelopeItems = await loadEnvelopeItems(fate, envelope.id);
 
           // Each envelope's items are grouped in their own folder. The id
           // prefix guarantees uniqueness, the truncated title keeps it

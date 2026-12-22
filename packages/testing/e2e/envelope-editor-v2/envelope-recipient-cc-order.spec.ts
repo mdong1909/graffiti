@@ -143,7 +143,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/t/${team.url}/documents/${document.id}/edit?step=uploadAndRecipients`,
+      redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
     });
 
     await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();

@@ -69,7 +69,6 @@ export const run = async ({
         memberName: oldMember.name || "",
         memberEmail: oldMember.email,
         teamName: team.name,
-        teamUrl: team.url,
       });
 
       await sendMail({

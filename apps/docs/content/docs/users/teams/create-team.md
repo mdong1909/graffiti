@@ -38,7 +38,7 @@ Set up a new team to collaborate on documents, templates, and settings.
 Fill in the required information:
 
 - **Team Name**: A display name for your team (3-30 characters)
-- **Team URL**: A unique identifier used in URLs like `app.documenso.com/t/your-team-url`
+- **Team URL**: A unique identifier for your team
 
 The Team URL is automatically generated from your team name, but you can customize it.
 
@@ -65,7 +65,6 @@ After creating a team, you can configure additional settings from **Team Setting
 | Setting         | Description                                                               |
 | --------------- | ------------------------------------------------------------------------- |
 | **Team Name**   | Update the display name.                                                  |
-| **Team URL**    | Change the URL identifier (this changes all team links).                  |
 | **Team Avatar** | Upload an image to identify your team.                                    |
 | **Team Email**  | Add an email address for your team (see [Team Email](#team-email) below). |
 

@@ -1,11 +1,10 @@
 import type { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
-import { ZGetTeamsSessionResponseSchema } from "@graffiti/shared/types/team/team-session.ts";
 import type { TUserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from "../../../../db/types";
-import { getTeamsSession } from "../../team/get-teams-session";
+import { getTeamSession } from "../../team/get-active-team";
 import { findUserSecurityAuditLogs } from "../../user/find-user-security-audit-logs";
 import { getUserAuthMethods } from "../../user/get-user-auth-methods";
 import { requireViewer } from "../context";
@@ -24,10 +23,10 @@ export type ViewerRecord = {
    */
   authMethods: Array<TUserAuthMethod>;
   /**
-   * The viewer's teams as the session holds them (`ZGetTeamsSessionResponseSchema`), as JSON text: fate would
-   * read the array of teams as a list of records. Loaded only when selected.
+   * The viewer's team as the session holds it (`ZTeamSessionSchema`), as JSON text, or null when they belong to none
+   * now. Loaded only when selected.
    */
-  teamsSession: string;
+  teamSession: string | null;
 };
 
 export const viewerDataView = dataView<ViewerRecord>("Viewer")({
@@ -35,7 +34,7 @@ export const viewerDataView = dataView<ViewerRecord>("Viewer")({
   name: true,
   email: true,
   authMethods: true,
-  teamsSession: true,
+  teamSession: true,
 });
 
 export type Viewer = Entity<typeof viewerDataView, "Viewer">;
@@ -109,15 +108,7 @@ export const viewerType = fateType<ViewerRecord>({
         })
       : [];
 
-    const teamsSession = plan.selectedPaths.has("teamsSession")
-      ? JSON.stringify(
-          ZGetTeamsSessionResponseSchema.parse(
-            await getTeamsSession({
-              userId: viewer.id,
-            }),
-          ),
-        )
-      : "[]";
+    const team = plan.selectedPaths.has("teamSession") ? await getTeamSession(viewer.id) : null;
 
     return [
       {
@@ -125,7 +116,7 @@ export const viewerType = fateType<ViewerRecord>({
         name: viewer.name,
         email: viewer.email,
         authMethods,
-        teamsSession,
+        teamSession: team && JSON.stringify(team),
       },
     ];
   },

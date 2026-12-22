@@ -22,18 +22,18 @@ export const viewerAuthMethodsRequest = () =>
     },
   }) as const;
 
-export const ViewerTeamsSessionView = view<Viewer>()({
+export const ViewerTeamSessionView = view<Viewer>()({
   id: true,
-  teamsSession: true,
+  teamSession: true,
 });
 
 /**
- * The viewer's teams, for the session's background refresh.
+ * The viewer's team, for the session's background refresh.
  */
-export const viewerTeamsSessionRequest = () =>
+export const viewerTeamSessionRequest = () =>
   ({
     viewer: {
-      view: ViewerTeamsSessionView,
+      view: ViewerTeamSessionView,
     },
   }) as const;
 
