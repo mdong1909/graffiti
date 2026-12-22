@@ -166,7 +166,7 @@ Use `${{Postgres.DATABASE_URL}}` to reference the Railway-managed PostgreSQL con
 | `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP` | Disable email/password signup only                          | `false` |
 | `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP`         | Block new accounts via Google OAuth                         | `false` |
 | `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP`      | Block new accounts via Microsoft OAuth                      | `false` |
-| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`           | Block new accounts via OIDC (incl. team SSO portal)         | `false` |
+| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`           | Block new accounts via OIDC                                 | `false` |
 | `NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS`       | Comma-separated list of allowed signup email domains        |         |
 | `NEXT_PUBLIC_DISABLE_SIGNIN`                | Master switch — disable all signin methods                  | `false` |
 | `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN` | Disable email/password signin only                          | `false` |

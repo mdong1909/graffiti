@@ -13,7 +13,7 @@ export default defineEnv({
   // E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits.
   AUTH_TRUSTED_KEY: string().optional(),
 
-  // Encrypts 2FA secrets, backup codes, OIDC client secrets and CSC tokens at rest.
+  // Encrypts 2FA secrets, backup codes and CSC tokens at rest.
   ENCRYPTION_KEY: string().optional(),
   // A separate key for `encryptSecondaryData` and the signed payloads in `crypto/sign.ts`.
   ENCRYPTION_SECONDARY_KEY: string().optional(),

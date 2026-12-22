@@ -43,13 +43,6 @@ export const teams = pgTable(
       .notNull()
       .unique()
       .references(() => teamGlobalSettings.id, { onDelete: "restrict", onUpdate: "cascade" }),
-    teamAuthenticationPortalId: text()
-      .notNull()
-      .unique()
-      .references(() => teamAuthenticationPortals.id, {
-        onDelete: "restrict",
-        onUpdate: "cascade",
-      }),
   },
   (t) => [index("Team_name_idx").on(t.name), index("Team_ownerUserId_idx").on(t.ownerUserId)],
 );
@@ -134,18 +127,6 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   envelopeExpirationPeriod: jsonb().$type<JsonTypes.EnvelopeExpirationPeriod>(),
   reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
   aiFeaturesEnabled: boolean().notNull().default(false),
-});
-
-export const teamAuthenticationPortals = pgTable("TeamAuthenticationPortal", {
-  id: text().primaryKey(),
-  enabled: boolean().notNull().default(false),
-  clientId: text().notNull().default(""),
-  clientSecret: text().notNull().default(""),
-  wellKnownUrl: text().notNull().default(""),
-  defaultTeamRole: teamMemberRoleEnum().notNull().default("MEMBER"),
-  autoProvisionUsers: boolean().notNull().default(true),
-  allowedDomains: text().array().notNull().default([]),
-  allowPersonalTeams: boolean().notNull().default(false),
 });
 
 export const teamMonthlyStats = pgTable(

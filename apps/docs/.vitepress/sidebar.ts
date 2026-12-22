@@ -141,21 +141,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
           ],
         },
         {
-          text: "Single Sign-On",
-          link: "/docs/users/teams/single-sign-on/",
-          collapsed: true,
-          items: [
-            {
-              text: "Configuration",
-              link: "/docs/users/teams/single-sign-on/configuration",
-            },
-            {
-              text: "Microsoft Entra ID",
-              link: "/docs/users/teams/single-sign-on/microsoft-entra-id",
-            },
-          ],
-        },
-        {
           text: "Billing",
           link: "/docs/users/teams/billing",
         },

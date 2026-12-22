@@ -1,14 +1,12 @@
 import { db } from "@db/client";
-import { accounts, envelopes, teams, users } from "@db/schema/index";
+import { envelopes, teams, users } from "@db/schema/index";
 import { seedBlankDocument } from "@db/seed/documents";
 import { seedTeamMembers } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
-import { teamSsoProviderId } from "@graffiti/shared/utils/team-authentication-portal.ts";
-import { eq, like, sql } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
@@ -337,66 +335,6 @@ test("[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps memb
       where: eq(teams.id, team.id),
     }),
   ).toBeUndefined();
-  expect(
-    await db.query.users.findFirst({
-      where: eq(users.id, owner.id),
-    }),
-  ).toBeUndefined();
-});
-
-// ─── Owned team account (SSO) rows are cleaned up, members survive ───────────
-
-test("[USER][DELETE_ACCOUNT]: team-linked account rows are removed when an owned team is torn down", async ({
-  page,
-}) => {
-  const { user: owner, team } = await seedUser();
-
-  const [member] = await seedTeamMembers({
-    teamId: team.id,
-    members: [{ role: TeamMemberRole.MEMBER }],
-  });
-
-  // Simulate a member who signed in through the team's SSO provider. Their account row is keyed by
-  // the provider's `providerId`, with no foreign key to the team, so teardown must delete it
-  // explicitly. The provider id is the one team SSO gives the team's provider.
-  const providerId = teamSsoProviderId(team.id);
-
-  await db.execute(sql`
-    INSERT INTO "ssoProvider" ("issuer", "userId", "providerId", "domain")
-    VALUES ('https://idp.example.com', ${owner.id}, ${providerId}, 'example.com')
-  `);
-
-  const now = new Date();
-
-  const [ssoAccount] = await db
-    .insert(accounts)
-    .values({
-      accountId: `oidc-${nanoid()}`,
-      providerId,
-      userId: member.id,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .returning();
-
-  await deleteAccountViaUi(page, owner.email);
-
-  await waitForTeamToBeGone(team.id);
-
-  // The team-linked account row is gone...
-  expect(
-    await db.query.accounts.findFirst({
-      where: eq(accounts.id, ssoAccount.id),
-    }),
-  ).toBeUndefined();
-  expect(await db.$count(accounts, eq(accounts.providerId, providerId))).toBe(0);
-
-  // ...but the member user it belonged to survives (only the team + owner are removed).
-  expect(
-    await db.query.users.findFirst({
-      where: eq(users.id, member.id),
-    }),
-  ).toBeDefined();
   expect(
     await db.query.users.findFirst({
       where: eq(users.id, owner.id),

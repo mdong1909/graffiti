@@ -18,12 +18,6 @@ test("[SECTIONS]: a signed-out visitor to a guarded page is sent to sign in", as
   }
 });
 
-test("[SECTIONS]: the team sign-in page stays open to a signed-out visitor", async ({ page }) => {
-  await page.goto("/t/some-team/signin");
-
-  await expect(page).toHaveURL(/\/t\/some-team\/signin/);
-});
-
 test("[SECTIONS]: an ordinary user is turned away from the admin section", async ({ page }) => {
   const { user } = await seedUser();
 

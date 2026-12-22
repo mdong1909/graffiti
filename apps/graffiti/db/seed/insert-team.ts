@@ -3,7 +3,7 @@ import { TeamMemberRole, TeamType } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 
 import { db } from "../client";
-import { teamAuthenticationPortals, teamGlobalSettings, teamMembers, teams } from "../schema/index";
+import { teamGlobalSettings, teamMembers, teams } from "../schema/index";
 
 type InsertSeedTeamOptions = {
   ownerUserId: number;
@@ -13,8 +13,7 @@ type InsertSeedTeamOptions = {
 };
 
 /**
- * A team as `createTeam` makes one: default settings, an authentication portal, and the owner as
- * an ADMIN member. Written directly so seeding skips the admin rules.
+ * A team as `createTeam` makes one: default settings and the owner as an ADMIN member. Written directly so seeding skips the admin rules.
  */
 export const insertSeedTeam = async ({
   ownerUserId,
@@ -31,13 +30,6 @@ export const insertSeedTeam = async ({
       })
       .returning();
 
-    const [authenticationPortal] = await tx
-      .insert(teamAuthenticationPortals)
-      .values({
-        id: generateDatabaseId("team_sso"),
-      })
-      .returning();
-
     const [team] = await tx
       .insert(teams)
       .values({
@@ -46,7 +38,6 @@ export const insertSeedTeam = async ({
         url,
         ownerUserId,
         teamGlobalSettingsId: settings.id,
-        teamAuthenticationPortalId: authenticationPortal.id,
       })
       .returning();
 

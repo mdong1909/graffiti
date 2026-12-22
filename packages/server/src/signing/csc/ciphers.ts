@@ -11,7 +11,7 @@ import { symmetricDecrypt, symmetricEncrypt } from "../../crypto/symmetric.ts";
  * - `CscSession.encryptedSad` — credential-scope SAD.
  *
  * Both use the primary `getEncryptionKey()` (same key family as 2FA
- * secrets, OIDC client secrets, DKIM private keys). The underlying cipher
+ * secrets, DKIM private keys). The underlying cipher
  * returns hex; we round-trip through `bytesToHex` / `hexToBytes` so the
  * persisted bytes are the raw XChaCha20-Poly1305 ciphertext (nonce + tag +
  * payload), not a hex-string-as-bytes inflation.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { createAuthPolicy, isEmailDomainAllowed } from "./policy";
+import { createAuthPolicy } from "./policy";
 
 describe("createAuthPolicy", () => {
   it("turns a provider off when only half its credentials are set", () => {
@@ -20,17 +20,6 @@ describe("createAuthPolicy", () => {
     expect(
       createAuthPolicy(fromValues({ ...base, OIDC_SKIP_VERIFY: "true" })).trustedProviders,
     ).toEqual(["oidc"]);
-  });
-});
-
-describe("isEmailDomainAllowed", () => {
-  it("allows anyone when no domains are listed", () => {
-    expect(isEmailDomainAllowed([], "a@anywhere.test")).toBe(true);
-  });
-
-  it("refuses a lookalike domain", () => {
-    expect(isEmailDomainAllowed(["example.com"], "a@evilexample.com")).toBe(false);
-    expect(isEmailDomainAllowed(["example.com"], "a@example.com")).toBe(true);
   });
 });
 

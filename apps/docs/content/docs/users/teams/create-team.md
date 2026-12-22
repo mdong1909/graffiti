@@ -125,4 +125,3 @@ see this email address in signing notifications.
 
 - [Manage Members](/docs/users/teams/members) - Invite team members and configure their roles
 - [Create Templates](/docs/users/templates/create) - Set up reusable document templates for your team
-- [Single Sign-On](/docs/users/teams/single-sign-on/) - Configure SSO for your team

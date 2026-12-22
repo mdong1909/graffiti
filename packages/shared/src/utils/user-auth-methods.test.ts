@@ -32,14 +32,14 @@ describe("deriveUserAuthMethods", () => {
     ).toEqual([UserAuthMethod.GOOGLE, UserAuthMethod.MICROSOFT, UserAuthMethod.OIDC]);
   });
 
-  it("treats unknown providers as team SSO", () => {
+  it("leaves out providers the app does not have", () => {
     expect(
       deriveUserAuthMethods({
         hasPassword: false,
         passkeyCount: 0,
         accountProviders: ["team-12"],
       }),
-    ).toEqual([UserAuthMethod.TEAM_SSO]);
+    ).toEqual([]);
   });
 
   it("deduplicates repeated providers", () => {
@@ -47,8 +47,8 @@ describe("deriveUserAuthMethods", () => {
       deriveUserAuthMethods({
         hasPassword: true,
         passkeyCount: 0,
-        accountProviders: ["google", "google", "team-1", "team-2"],
+        accountProviders: ["google", "google"],
       }),
-    ).toEqual([UserAuthMethod.PASSWORD, UserAuthMethod.GOOGLE, UserAuthMethod.TEAM_SSO]);
+    ).toEqual([UserAuthMethod.PASSWORD, UserAuthMethod.GOOGLE]);
   });
 });

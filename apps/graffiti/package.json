@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.31",
-    "@better-auth/sso": "1.7.31",
     "@better-auth/utils": "0.5.3",
     "@faker-js/faker": "^10.1.0",
     "@graffiti/assets": "workspace:*",

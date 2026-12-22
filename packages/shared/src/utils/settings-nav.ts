@@ -5,7 +5,6 @@ import {
   FilesIcon,
   GearIcon,
   LockIcon,
-  ShieldCheckIcon,
   SlidersHorizontalIcon,
   TrophyIcon,
   UserIcon,
@@ -116,12 +115,6 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               path: `/t/${team.url}/settings/members`,
               label: "Members",
               icon: UsersIcon,
-            },
-            {
-              key: "sso",
-              path: `/t/${team.url}/settings/sso`,
-              label: "SSO",
-              icon: ShieldCheckIcon,
             },
           ],
         }

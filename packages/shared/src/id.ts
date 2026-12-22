@@ -21,7 +21,6 @@ type DatabaseIdPrefix =
   | "email_domain"
   | "email_transport"
   | "team_monthly_stat"
-  | "team_sso"
   | "team_setting"
   | "member"
   | "member_invite"

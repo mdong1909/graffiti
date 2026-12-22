@@ -191,34 +191,6 @@ export const teamInvitationsRequest = (status: TeamMemberInviteStatus) =>
     },
   }) as const;
 
-export const TeamAuthenticationPortalView = view<Team>()({
-  id: true,
-  authenticationPortal: {
-    id: true,
-    defaultTeamRole: true,
-    enabled: true,
-    clientId: true,
-    wellKnownUrl: true,
-    autoProvisionUsers: true,
-    allowedDomains: true,
-    allowPersonalTeams: true,
-    clientSecretProvided: true,
-  },
-});
-
-/**
- * The team's SSO portal: null for a viewer who cannot manage it.
- */
-export const teamAuthenticationPortalRequest = (teamUrl: string) =>
-  ({
-    team: {
-      args: {
-        url: teamUrl,
-      },
-      view: TeamAuthenticationPortalView,
-    },
-  }) as const;
-
 export const TeamSummaryView = view<TeamSummary>()({
   id: true,
   name: true,

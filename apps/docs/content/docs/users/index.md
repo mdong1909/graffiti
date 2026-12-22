@@ -44,7 +44,6 @@ Collaborate with your team on document signing.
 - [About Teams](/docs/users/teams/overview): Learn about teams and how they work.
 - [Create a Team](/docs/users/teams/create-team): Set up a team to work with other people.
 - [Manage Members](/docs/users/teams/members): Invite members and assign roles.
-- [Single Sign-On](/docs/users/teams/single-sign-on/): Configure SSO for your team.
 
 ---
 

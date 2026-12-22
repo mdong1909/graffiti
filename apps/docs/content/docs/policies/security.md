@@ -80,7 +80,6 @@ Documenso encrypts sensitive data at the application level:
 | **Email and password**        | Traditional authentication with hashed passwords |
 | **OAuth providers**           | Google and Microsoft authentication              |
 | **Generic OIDC**              | Any OpenID Connect provider                      |
-| **Team SSO**                  | SAML-based single sign-on for enterprise teams   |
 | **Two-factor authentication** | TOTP-based 2FA with recovery codes               |
 | **Passkeys**                  | WebAuthn-based passwordless authentication       |
 

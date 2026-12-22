@@ -3,7 +3,6 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { ZCreateTeamRequestSchema } from "@graffiti/shared/types/team/create-team.types.ts";
 import { ZDeleteTeamRequestSchema } from "@graffiti/shared/types/team/delete-team.types.ts";
-import { ZUpdateTeamAuthenticationPortalRequestSchema } from "@graffiti/shared/types/team/update-team-authentication-portal.types.ts";
 import { ZUpdateTeamMemberRequestSchema } from "@graffiti/shared/types/team/update-team-member.types.ts";
 import { ZUpdateTeamSettingsRequestSchema } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { ZUpdateTeamRequestSchema } from "@graffiti/shared/types/team/update-team.types.ts";
@@ -21,7 +20,6 @@ import { getTeamById, getTeamByUrl } from "../../team/get-team";
 import { leaveTeam } from "../../team/leave-team";
 import { resendTeamMemberInvite } from "../../team/resend-team-member-invite";
 import { updateTeam } from "../../team/update-team";
-import { updateTeamAuthenticationPortal } from "../../team/update-team-authentication-portal";
 import { updateTeamMember } from "../../team/update-team-member";
 import { updateTeamSettings } from "../../team/update-team-settings";
 import type { FateContext } from "../context";
@@ -208,22 +206,6 @@ export const teamMutations = {
       await leaveTeam({
         userId: viewer.id,
         teamId,
-      });
-
-      return await readTeamId(ctx, teamId, selection);
-    },
-  }),
-
-  "team.updateAuthenticationPortal": viewerMutation({
-    type: "Team",
-    input: ZUpdateTeamAuthenticationPortalRequestSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, data } = input;
-
-      await updateTeamAuthenticationPortal({
-        userId: viewer.id,
-        teamId,
-        data,
       });
 
       return await readTeamId(ctx, teamId, selection);

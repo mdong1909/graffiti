@@ -55,19 +55,6 @@ export const createAuthPolicy = (readEnv: ReadEnv) => {
   };
 };
 
-/**
- * Whether `email` is in `allowedDomains`. An empty list allows any.
- */
-export const isEmailDomainAllowed = (allowedDomains: Array<string>, email: string) => {
-  if (allowedDomains.length === 0) {
-    return true;
-  }
-
-  const domain = email.toLowerCase().split("@").pop();
-
-  return domain !== undefined && allowedDomains.includes(domain);
-};
-
 const OIDC_PROMPTS = [
   "consent",
   "create",

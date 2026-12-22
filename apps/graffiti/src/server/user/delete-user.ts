@@ -34,7 +34,7 @@ export const deleteUser = async ({ id }: DeleteUserOptions) => {
   }
 
   // Teams the user owns are torn down fully. Left to the cascade from the user row, they would leave their
-  // settings and SSO accounts behind.
+  // settings behind.
   for (const team of user.ownedTeams) {
     await deleteTeamData({ team });
   }

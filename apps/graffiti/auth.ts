@@ -1,5 +1,4 @@
 import { passkey } from "@better-auth/passkey";
-import { sso } from "@better-auth/sso";
 import { createAuthMiddleware } from "better-auth/api";
 import { admin, captcha, genericOAuth, twoFactor } from "better-auth/plugins";
 import { defineAuth } from "void/auth";
@@ -130,25 +129,6 @@ export default defineAuth(({ defaults, env }) => {
         rpName: "Graffiti",
         origin: appUrl ? new URL(appUrl).origin : undefined,
       }),
-      sso({
-        provisionUser: async ({ user, provider }) => {
-          const [{ getTeamIdFromSsoProviderId }, { provisionTeamSsoUser }] = await Promise.all([
-            import("@graffiti/shared/utils/team-authentication-portal.ts"),
-            import("./src/server/auth/team-sso"),
-          ]);
-
-          const teamId = getTeamIdFromSsoProviderId(provider.providerId);
-
-          if (teamId === null) {
-            return;
-          }
-
-          await provisionTeamSsoUser({
-            userId: Number(user.id),
-            teamId,
-          });
-        },
-      }),
       ...(policy.turnstileSecretKey
         ? [
             captcha({
@@ -197,14 +177,10 @@ export default defineAuth(({ defaults, env }) => {
     databaseHooks: {
       user: {
         create: {
-          before: async (user, ctx) => {
-            const [{ assertSignupAllowed }, { assertTeamSsoEmailAllowed }] = await Promise.all([
-              import("./src/server/auth/hooks"),
-              import("./src/server/auth/team-sso"),
-            ]);
+          before: async (user) => {
+            const { assertSignupAllowed } = await import("./src/server/auth/hooks");
 
             await assertSignupAllowed(user.email);
-            await assertTeamSsoEmailAllowed(ctx, user.email);
           },
           after: async (user, ctx) => {
             const { onUserCreated } = await import("./src/server/auth/hooks");
@@ -215,13 +191,6 @@ export default defineAuth(({ defaults, env }) => {
       },
       session: {
         create: {
-          // An existing account signing in again through team SSO creates no user, so the
-          // portal's allowed domains are checked here as well.
-          before: async (session, ctx) => {
-            const { assertTeamSsoSessionAllowed } = await import("./src/server/auth/team-sso");
-
-            await assertTeamSsoSessionAllowed(ctx, Number(session.userId));
-          },
           after: async (session) => {
             const { onSessionCreated } = await import("./src/server/auth/hooks");
 

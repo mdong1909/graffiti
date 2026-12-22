@@ -11,7 +11,6 @@ import { findTeamMembers } from "../../team/find-team-members";
 import { findTeams } from "../../team/find-teams";
 import type { getTeam } from "../../team/get-team";
 import { getTeamById, getTeamByUrl } from "../../team/get-team";
-import { getTeamAuthenticationPortal } from "../../team/get-team-authentication-portal";
 import { getTeamMemberInvitesForEmail } from "../../team/get-team-member-invites-for-email";
 import { getTeamMembers } from "../../team/get-team-members";
 import { requireViewer } from "../context";
@@ -50,40 +49,6 @@ export const teamMemberDataView = dataView<TeamMemberRecord>("TeamMember")({
 
 export type TeamMember = Entity<typeof teamMemberDataView, "TeamMember">;
 
-/**
- * The team's SSO portal, without its client secret. Its id is the team's.
- */
-export type TeamAuthenticationPortalRecord = {
-  id: number;
-  defaultTeamRole: TeamMemberRole;
-  enabled: boolean;
-  clientId: string;
-  wellKnownUrl: string;
-  autoProvisionUsers: boolean;
-  allowedDomains: Array<string>;
-  allowPersonalTeams: boolean;
-  clientSecretProvided: boolean;
-};
-
-export const teamAuthenticationPortalDataView = dataView<TeamAuthenticationPortalRecord>(
-  "TeamAuthenticationPortal",
-)({
-  id: true,
-  defaultTeamRole: true,
-  enabled: true,
-  clientId: true,
-  wellKnownUrl: true,
-  autoProvisionUsers: true,
-  allowedDomains: true,
-  allowPersonalTeams: true,
-  clientSecretProvided: true,
-});
-
-export type TeamAuthenticationPortal = Entity<
-  typeof teamAuthenticationPortalDataView,
-  "TeamAuthenticationPortal"
->;
-
 export type TeamRecord = {
   id: number;
   name: string;
@@ -105,10 +70,6 @@ export type TeamRecord = {
    * Every member, loaded only when selected.
    */
   members: Array<TeamMemberRecord>;
-  /**
-   * Null unless the viewer can manage the team. Loaded only when selected.
-   */
-  authenticationPortal: TeamAuthenticationPortalRecord | null;
 };
 
 export const teamDataView = dataView<TeamRecord>("Team")({
@@ -122,7 +83,6 @@ export const teamDataView = dataView<TeamRecord>("Team")({
   currentTeamRole: true,
   teamSettings: true,
   members: list(teamMemberDataView),
-  authenticationPortal: teamAuthenticationPortalDataView,
 });
 
 export type Team = Entity<
@@ -130,7 +90,6 @@ export type Team = Entity<
   "Team",
   {
     members: Array<TeamMember>;
-    authenticationPortal: TeamAuthenticationPortal | null;
   }
 >;
 
@@ -142,7 +101,6 @@ export const teamType = fateType<TeamRecord>({
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
     const withMembers = hasNestedSelection(plan.selectedPaths, "members");
-    const withAuthenticationPortal = hasNestedSelection(plan.selectedPaths, "authenticationPortal");
 
     const teams = await Promise.all(
       ids.map(async (id) => {
@@ -155,28 +113,16 @@ export const teamType = fateType<TeamRecord>({
           return null;
         }
 
-        const [members, authenticationPortal] = await Promise.all([
-          withMembers
-            ? getTeamMembers({
-                userId: viewer.id,
-                teamId: team.id,
-              }).catch(nullWhenRefused)
-            : null,
-          withAuthenticationPortal
-            ? getTeamAuthenticationPortal({
-                userId: viewer.id,
-                teamId: team.id,
-              }).catch(nullWhenRefused)
-            : null,
-        ]);
+        const members = withMembers
+          ? await getTeamMembers({
+              userId: viewer.id,
+              teamId: team.id,
+            }).catch(nullWhenRefused)
+          : null;
 
         return {
           ...toTeamRecord(team),
           members: (members ?? []).map((member) => toTeamMemberRecord(team.id, member)),
-          authenticationPortal: authenticationPortal && {
-            id: team.id,
-            ...authenticationPortal,
-          },
         };
       }),
     );
@@ -202,11 +148,6 @@ export const teamType = fateType<TeamRecord>({
 
 export const teamMemberType = fateType<TeamMemberRecord>({
   view: teamMemberDataView,
-  byIds: async () => [],
-});
-
-export const teamAuthenticationPortalType = fateType<TeamAuthenticationPortalRecord>({
-  view: teamAuthenticationPortalDataView,
   byIds: async () => [],
 });
 
@@ -603,7 +544,6 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeam>>): TeamRec
     currentTeamRole: team.currentTeamRole,
     teamSettings: JSON.stringify(teamSettings),
     members: [],
-    authenticationPortal: null,
   };
 };
 
@@ -648,7 +588,6 @@ const toPage = (
 export default [
   teamType,
   teamMemberType,
-  teamAuthenticationPortalType,
   teamMembersPageType,
   teamMemberInviteType,
   teamMemberInvitesPageType,

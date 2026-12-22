@@ -181,5 +181,3 @@ NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET=<your-client-secret-value>
 ## See Also
 
 - [Environment Variables](/docs/self-hosting/configuration/environment) - All configuration options
-- [Single Sign-On](/docs/users/teams/single-sign-on/) - Configure SSO for your team
-- [Microsoft Entra ID](/docs/users/teams/single-sign-on/microsoft-entra-id) - Detailed Entra ID setup guide

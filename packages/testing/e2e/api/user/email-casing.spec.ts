@@ -14,7 +14,7 @@ import { expect, test } from "../../fixtures/test";
 const nanoid = customAlphabet("1234567890abcdef", 10);
 
 /**
- * Mirrors what SSO left behind before emails were normalised: a mixed-case account sharing
+ * Mirrors what identity providers left behind before emails were normalised: a mixed-case account sharing
  * its address with a lowercase account.
  */
 const seedCaseVariantUsers = async () => {

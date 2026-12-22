@@ -13,12 +13,11 @@ A team is the workspace where documents and templates live. Everything you send,
 
 Each team has its own:
 
-| Part           | Description                                                                        |
-| -------------- | ---------------------------------------------------------------------------------- |
-| **Members**    | People you invite, each with an Admin, Manager, or Member role.                    |
-| **Settings**   | Document and email preferences that apply to the team's documents.                 |
-| **Plan**       | The features, limits, and monthly usage that apply to the team.                    |
-| **SSO portal** | An optional sign-in page that adds people from your identity provider to the team. |
+| Part         | Description                                                        |
+| ------------ | ------------------------------------------------------------------ |
+| **Members**  | People you invite, each with an Admin, Manager, or Member role.    |
+| **Settings** | Document and email preferences that apply to the team's documents. |
+| **Plan**     | The features, limits, and monthly usage that apply to the team.    |
 
 ## Personal and Shared Teams
 
@@ -47,12 +46,11 @@ Go to **Settings > Teams** to see every team you belong to. From there you can:
 
 Each team's settings are complete on their own. Changing one team's preferences or email settings never affects another team.
 
-| Setting            | Where                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| **General**        | Team name, URL, avatar, and team email.                        |
-| **Members**        | [Members and invites](/docs/users/teams/members).              |
-| **Preferences**    | [Document and email](/docs/users/teams/preferences/) defaults. |
-| **Single Sign-On** | The team's [SSO portal](/docs/users/teams/single-sign-on/).    |
+| Setting         | Where                                                          |
+| --------------- | -------------------------------------------------------------- |
+| **General**     | Team name, URL, avatar, and team email.                        |
+| **Members**     | [Members and invites](/docs/users/teams/members).              |
+| **Preferences** | [Document and email](/docs/users/teams/preferences/) defaults. |
 
 ## Best Practices
 

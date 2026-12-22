@@ -34,8 +34,6 @@ import {
  */
 const zPostgresInteger = () => z.int().gte(-2_147_483_648).lte(2_147_483_647);
 
-export const TeamMemberRoleSchema = z.nativeEnum(TeamMemberRole);
-
 export const UserSchema = z.object({
   id: zPostgresInteger(),
   name: z.string(),
@@ -65,7 +63,6 @@ export const TeamSchema = z.object({
   avatarImageId: z.string().nullable(),
   ownerUserId: zPostgresInteger(),
   teamGlobalSettingsId: z.string(),
-  teamAuthenticationPortalId: z.string(),
 });
 
 export const TeamMemberSchema = z.object({

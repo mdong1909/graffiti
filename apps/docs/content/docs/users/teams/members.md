@@ -11,12 +11,12 @@ Invite and remove team members, change their roles, and transfer team ownership.
 
 Every team member has one of three roles. The person who created the team is also its **owner**.
 
-| Role        | Manage Settings and SSO | Manage Members | Billing | Delete Team |
-| ----------- | ----------------------- | -------------- | ------- | ----------- |
-| **Owner**   | Yes                     | Yes            | Yes     | Yes         |
-| **Admin**   | Yes                     | Yes            | Yes     | Yes         |
-| **Manager** | Yes                     | Yes            | No      | No          |
-| **Member**  | No                      | No             | No      | No          |
+| Role        | Manage Settings | Manage Members | Billing | Delete Team |
+| ----------- | --------------- | -------------- | ------- | ----------- |
+| **Owner**   | Yes             | Yes            | Yes     | Yes         |
+| **Admin**   | Yes             | Yes            | Yes     | Yes         |
+| **Manager** | Yes             | Yes            | No      | No          |
+| **Member**  | No              | No             | No      | No          |
 
 Members can access team documents and templates shared with everyone in the team. See [Document Visibility](#document-visibility).
 
@@ -30,7 +30,7 @@ Higher roles can manage users at or below their level:
 
 ## Inviting Members
 
-People join a team by accepting an invitation, or by signing in through the team's [SSO portal](/docs/users/teams/single-sign-on/).
+People join a team by accepting an invitation.
 
 <div class="steps">
 
@@ -225,5 +225,4 @@ Admins can set default visibility for new documents in the team's [document pref
 
 ## See Also
 
-- [Single Sign-On](/docs/users/teams/single-sign-on/) - Add members through your identity provider
 - [Create a Team](/docs/users/teams/create-team) - Set up additional teams

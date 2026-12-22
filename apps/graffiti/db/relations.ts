@@ -230,10 +230,6 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
     fields: [schema.teams.teamGlobalSettingsId],
     references: [schema.teamGlobalSettings.id],
   }),
-  teamAuthenticationPortal: one(schema.teamAuthenticationPortals, {
-    fields: [schema.teams.teamAuthenticationPortalId],
-    references: [schema.teamAuthenticationPortals.id],
-  }),
 }));
 
 export const teamEmailsRelations = relations(schema.teamEmails, ({ one }) => ({
@@ -261,10 +257,3 @@ export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) =
   team: many(schema.teams),
   user: many(schema.users),
 }));
-
-export const teamAuthenticationPortalsRelations = relations(
-  schema.teamAuthenticationPortals,
-  ({ one }) => ({
-    team: one(schema.teams),
-  }),
-);

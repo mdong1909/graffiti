@@ -65,7 +65,7 @@ export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOption
 /**
  * Adds the user to the team with the role, and tells the team's managers unless `bypassEmail` is set.
  */
-export const addUserToTeam = async ({
+const addUserToTeam = async ({
   userId,
   teamId,
   role,

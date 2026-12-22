@@ -15,9 +15,7 @@ describe("getSection", () => {
     expect(getSection("/t/acme/settings/general")).toBe("authenticated");
   });
 
-  it("leaves team sign-in, sign-in, signing and share pages public", () => {
-    expect(getSection("/t/acme/signin")).toBe("public");
-    expect(getSection("/t/acme/signin/")).toBe("public");
+  it("leaves sign-in, signing and share pages public", () => {
     expect(getSection("/signin")).toBe("public");
     expect(getSection("/sign/abc123")).toBe("public");
     expect(getSection("/share/xyz")).toBe("public");

@@ -1,20 +1,13 @@
 export type Section = "public" | "authenticated" | "admin";
 
-// `/t/:teamUrl/signin` is a team's SSO sign-in page, for people who are not signed in yet. `/`
-// decides for itself where to send a visitor.
+// `/` decides for itself where to send a visitor.
 const AUTHENTICATED_PREFIXES = ["/settings", "/t"];
-
-const TEAM_SIGNIN_PATH = /^\/t\/[^/]+\/signin\/?$/;
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
 export const getSection = (path: string): Section => {
   if (isUnder(path, "/admin")) {
     return "admin";
-  }
-
-  if (TEAM_SIGNIN_PATH.test(path)) {
-    return "public";
   }
 
   if (AUTHENTICATED_PREFIXES.some((prefix) => isUnder(path, prefix))) {

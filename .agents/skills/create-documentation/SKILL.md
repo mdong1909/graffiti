@@ -28,8 +28,7 @@ apps/docs/content/docs/
 │   ├── documents/         # Upload, recipients, fields, send
 │   │   └── advanced/      # AI detection, visibility, placeholders
 │   ├── templates/         # Create and use templates
-│   ├── teams/             # Overview, members, SSO, preferences, billing
-│   │   ├── single-sign-on/
+│   ├── teams/             # Overview, members, preferences, billing
 │   │   └── preferences/
 │   └── settings/          # Profile, security, API tokens
 ├── developers/            # API and integration docs

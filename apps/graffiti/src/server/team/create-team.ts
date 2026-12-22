@@ -6,12 +6,7 @@ import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
-import {
-  teamAuthenticationPortals,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
-} from "../../../db/schema/index";
+import { teamGlobalSettings, teamMembers, teams } from "../../../db/schema/index";
 
 export type CreateTeamOptions = {
   /**
@@ -50,13 +45,6 @@ export const createTeam = async ({
         })
         .returning();
 
-      const [teamAuthenticationPortal] = await tx
-        .insert(teamAuthenticationPortals)
-        .values({
-          id: generateDatabaseId("team_sso"),
-        })
-        .returning();
-
       const [team] = await tx
         .insert(teams)
         .values({
@@ -65,7 +53,6 @@ export const createTeam = async ({
           url: teamUrl,
           ownerUserId: userId,
           teamGlobalSettingsId: teamSettings.id,
-          teamAuthenticationPortalId: teamAuthenticationPortal.id,
         })
         .returning();
 
