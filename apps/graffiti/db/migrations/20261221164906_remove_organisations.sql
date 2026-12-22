@@ -1,3 +1,4 @@
+-- void:allow-destructive
 -- Organisations are removed without a data migration: the app had not been deployed. The new
 -- NOT NULL columns on "Team" and "TeamGlobalSettings" fail on a database that has teams, so reset a
 -- local one with `pnpm run db:seed`.
