@@ -19,7 +19,7 @@ import { asc, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { documentAuditLogs, recipients } from "../../../db/schema/index";
-import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
+import { assertEnvelopeMutable } from "../../tools/esignature/documents/assert-envelope-mutable.server";
 import { jobs } from "../jobs/client";
 
 export type AdminDeleteRecipientOptions = {

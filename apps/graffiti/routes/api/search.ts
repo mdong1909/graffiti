@@ -1,11 +1,11 @@
 import { defineHandler } from "void";
 import { z } from "zod";
 
-import { searchDocumentsWithKeyword } from "~/server/document/search-documents-with-keyword";
-import { appErrorResponse } from "~/server/envelope/app-error-response";
-import { requireRouteSession } from "~/server/envelope/route-session";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
+import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
+import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
+import { searchDocumentsWithKeyword } from "~/tools/esignature/documents/search-documents-with-keyword.server";
 
 const ZSearchQuerySchema = z.string().trim().min(1).max(1024);
 

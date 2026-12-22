@@ -3,8 +3,8 @@ import {
   ZSignEnvelopeFieldResponseSchema,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 
-import { signEnvelopeField } from "~/server/field/sign-envelope-field";
-import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
+import { signEnvelopeField } from "~/tools/esignature/signing/sign-envelope-field.server";
+import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 /**
  * Inserts or clears one field's value. Answers `{ signedFields }`: every field the request changed.

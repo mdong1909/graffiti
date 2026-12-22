@@ -5,7 +5,7 @@ import { eq, max } from "drizzle-orm";
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { recipients } from "../../../db/schema/index";
-import { lockEnvelope } from "../envelope/lock-envelope";
+import { lockEnvelope } from "../../tools/esignature/documents/lock-envelope.server";
 
 export type UpdateRecipientOptions = {
   id: number;

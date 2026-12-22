@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { requestAccessAuth2FAEmail } from "~/server/2fa/email/request-access-auth-2fa-email";
-import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
+import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 /**
  * Emails the recipient the two-factor code their document's access auth asks for. Answers `{ success, expiresAt }`.

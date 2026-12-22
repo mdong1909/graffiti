@@ -10,20 +10,27 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 ## Where things go
 
-| What                                    | Where                                                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                 |
-| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                      |
-| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                      |
-| Code that queries the database          | `src/server/<area>/`, importing by relative path                                                                                       |
-| Logic that needs no table               | `packages/shared`, `packages/server` or `packages/client`, the lowest it can run in                                                    |
-| A table                                 | `db/schema/`, then `void db generate`; if packages read its rows, also `packages/shared/src/records/rows.ts`                           |
-| Server-only app code                    | `src/server/`                                                                                                                          |
-| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                         |
-| Code and types used on both sides       | `src/shared/`                                                                                                                          |
-| A background job                        | A definition and handler in `src/server/jobs/definitions/`, registered in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
-| A schedule                              | `crons/<job>.ts`                                                                                                                       |
-| An environment key                      | `env.ts`, one comment per key                                                                                                          |
+| What                                    | Where                                                                                                                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                                                                                       |
+| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                                                                                            |
+| Data a page reads or writes             | A fate type or mutation: a tool's in its `fate.server.ts` and `mutations.server.ts`, the rest in `src/server/fate/<area>/`. Register both in `src/server/fate/areas.ts`; served at `/fate`                   |
+| Code that queries the database          | A tool's in `src/tools/<tool>/`, the rest in `src/server/<area>/`, importing by relative path                                                                                                                |
+| Logic that needs no table               | `packages/shared`, `packages/server` or `packages/client`, the lowest it can run in                                                                                                                          |
+| A table                                 | `db/schema/`, then `void db generate`; if packages read its rows, also `packages/shared/src/records/rows.ts`                                                                                                 |
+| Server-only app code                    | `.server.ts` files in `src/tools/<tool>/` when one tool needs it, `src/server/` when the app or several tools do                                                                                             |
+| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                                                                                               |
+| Code and types used on both sides       | `src/shared/`                                                                                                                                                                                                |
+| A background job                        | A definition and handler: a tool's beside its code (`src/tools/esignature/emails/`), the rest in `src/server/jobs/definitions/`. Register it in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
+| A schedule                              | `crons/<job>.ts`                                                                                                                                                                                             |
+| An environment key                      | `env.ts`, one comment per key                                                                                                                                                                                |
+
+## Tools (`src/tools`)
+
+- A feature is a tool, with its code together in `src/tools/<tool>/`. Signing is the first, `esignature`. Its components and browser code are still in `src/components`, `src/client`, `src/utils` and `src/shared`.
+- **A file that only runs in the Worker ends in `.server.ts`**, its test in `.server.test.ts` and a job's handler in `.handler.server.ts`. Lint stops browser code importing one, except for its types.
+- `esignature` has a folder for each large part: `documents/` (envelopes, recipients, folders, sending), `editor/` (fields and page content), `signing/` (what a recipient's token reaches, and CSC remote signing), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
+- `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`), the admin pages' code and team deletion call into the tool.
 
 ## Pages and loaders
 
@@ -33,13 +40,13 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
-## Data through fate (`src/server/fate`, `/fate`)
+## Data through fate (`/fate`)
 
 Pages read and write data through [fate](https://fate.technology) at `/fate` (`routes/fate.ts`). The `fate` skill (`.agents/skills/fate/SKILL.md`) is the recipe; the rules:
 
 - **Data goes through fate, not routes.** A route under `routes/api` is only for what fate cannot carry: file and image responses, uploads, OAuth callbacks, cron triggers, and the public API. A page never fetches its own JSON route.
-- **Resolvers and mutations call `src/server/<area>` and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called before it, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
-- **An area is a folder** with `types.ts` (data views, `Entity` types, `fateType(...)`s, default-exporting its types) and, when it writes, `mutations.ts` (an `<area>Mutations` object of `viewerMutation(...)`s). List both in `areas.ts`; `areas.test.ts` fails until you do, because fate's generator cannot follow `import.meta.glob`.
+- **Resolvers and mutations call the area's library code and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called before it, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
+- **An area is a folder** in `src/server/fate/` with `types.ts` (data views, `Entity` types, `fateType(...)`s, default-exporting its types) and, when it writes, `mutations.ts` (an `<area>Mutations` object of `viewerMutation(...)`s). A tool's are `fate.server.ts` and `mutations.server.ts` in the folder they belong to, or `<name>.fate.server.ts` when a folder has several. List both in `areas.ts`; `areas.test.ts` fails until you do, because fate's generator cannot follow `import.meta.glob`.
 - **A page loader prefetches** with `loadFatePage(c, (fate) => fate.request(...))` (`src/server/fate/page-reads.ts`) after its session and team checks, and the page renders `<AppFatePage>` (`src/client/fate/app-fate-page.tsx`) with `usePageRequest` inside. A client navigation skips the server read and fetches in the browser.
 - **A mutation's errors** arrive as `AppError`s: wrap the call in `unwrapMutation(...)` (`src/client/fate/unwrap-mutation.ts`) and read the code with `AppError.parseError(error)`.
 - **No live updates and no saved data yet.** There is no `/fate-live` route and no `persistence`; refetch with `useRefetch` after a write that changes a list fate cannot update itself.

@@ -8,14 +8,18 @@ import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { asc } from "drizzle-orm";
 import { defineHandler } from "void";
 
-import { UNSAFE_replaceEnvelopeItemPdf } from "~/server/envelope-item/replace-envelope-item-pdf";
-import { appErrorResponse } from "~/server/envelope/app-error-response";
-import { assertEnvelopeMutable } from "~/server/envelope/assert-envelope-mutable";
-import { getEnvelopeWhere } from "~/server/envelope/get-envelope-by-id";
-import { requireRouteSession } from "~/server/envelope/route-session";
-import { parseUploadFile, parseUploadTeamId, readUploadForm } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
+import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
+import { assertEnvelopeMutable } from "~/tools/esignature/documents/assert-envelope-mutable.server";
+import { getEnvelopeWhere } from "~/tools/esignature/documents/get-envelope-by-id.server";
+import { UNSAFE_replaceEnvelopeItemPdf } from "~/tools/esignature/documents/replace-envelope-item-pdf.server";
+import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
+import {
+  parseUploadFile,
+  parseUploadTeamId,
+  readUploadForm,
+} from "~/tools/esignature/files/upload-form.server";
 
 /**
  * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.

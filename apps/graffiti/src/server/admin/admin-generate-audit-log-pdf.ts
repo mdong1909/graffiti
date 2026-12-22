@@ -5,7 +5,7 @@ import { asc } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { recipients } from "../../../db/schema/index";
-import { generateAuditLogPdf } from "../pdf/generate-audit-log-pdf";
+import { generateAuditLogPdf } from "../../tools/esignature/pdf/generate-audit-log-pdf.server";
 import { unsafeBuildEnvelopeIdCondition } from "./build-envelope-id-condition";
 
 /**

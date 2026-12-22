@@ -71,7 +71,6 @@ const packageBoundary = (name: string, allowed: ReadonlyArray<string>) => [
 // `setup.ts`, so unit tests can run it on Node.
 const VOID_ADAPTERS = [
   "apps/graffiti/src/server/account-route.ts",
-  "apps/graffiti/src/server/ai/stream-detection.ts",
   "apps/graffiti/src/server/fate/page-reads.ts",
   "apps/graffiti/src/server/fate/server.ts",
   "apps/graffiti/src/server/r2-storage-provider.ts",
@@ -79,9 +78,23 @@ const VOID_ADAPTERS = [
   "apps/graffiti/src/server/request-state.ts",
   "apps/graffiti/src/server/require-session.ts",
   "apps/graffiti/src/server/setup.ts",
-  "apps/graffiti/src/server/signing/sign-token-route.ts",
   "apps/graffiti/src/server/site-settings-cache.ts",
+  "apps/graffiti/src/tools/esignature/ai/stream-detection.server.ts",
+  "apps/graffiti/src/tools/esignature/signing/sign-token-route.server.ts",
 ];
+
+// A tool keeps its browser and Worker code in one folder, so the file name says which is which.
+const TOOL_SERVER_FILES = [
+  "apps/graffiti/src/tools/**/*.server.ts",
+  "apps/graffiti/src/tools/**/*.server.test.ts",
+];
+
+// Types are erased from the build, so a page can still take its loader's.
+const SERVER_FILE_PATTERN = {
+  group: ["**/*.server", "**/*.server.ts"],
+  allowTypeImports: true,
+  message: "A .server.ts file runs only in the Worker. Browser code may import only its types.",
+};
 
 export default defineConfig({
   staged: {
@@ -195,8 +208,12 @@ export default defineConfig({
           "apps/graffiti/pages/**/*.tsx",
           "apps/graffiti/src/client/**",
           "apps/graffiti/src/components/**",
+          "apps/graffiti/src/providers/**",
           "apps/graffiti/src/shared/**",
+          "apps/graffiti/src/utils/**",
+          "apps/graffiti/src/tools/**",
         ],
+        excludeFiles: TOOL_SERVER_FILES,
         rules: {
           "no-restricted-imports": [
             "error",
@@ -209,13 +226,14 @@ export default defineConfig({
                   message:
                     "@graffiti/server runs only in the Worker. Put shared code in @graffiti/shared.",
                 },
+                SERVER_FILE_PATTERN,
               ],
             },
           ],
         },
       },
       {
-        files: ["apps/graffiti/src/server/**"],
+        files: ["apps/graffiti/src/server/**", ...TOOL_SERVER_FILES],
         excludeFiles: VOID_ADAPTERS,
         rules: {
           "no-restricted-imports": [
@@ -228,7 +246,10 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/graffiti/src/server/pdf/**"],
+        files: [
+          "apps/graffiti/src/tools/esignature/pdf/*.server.ts",
+          "apps/graffiti/src/tools/esignature/pdf/*.server.test.ts",
+        ],
         rules: {
           "no-restricted-imports": [
             "error",
@@ -253,6 +274,7 @@ export default defineConfig({
             "error",
             {
               paths: [...CHILD_PROCESS_PATHS],
+              patterns: [SERVER_FILE_PATTERN],
             },
           ],
         },
@@ -261,7 +283,7 @@ export default defineConfig({
         // These unit tests rasterize a PDF with pdf.js and a Node canvas to check where things landed.
         // They run on Node under Vitest and are never bundled.
         files: [
-          "apps/graffiti/src/server/pdf/*.test.ts",
+          "apps/graffiti/src/tools/esignature/pdf/*.server.test.ts",
           "packages/server/src/pdf/*.test.ts",
           "packages/pdf-canvas/src/*.test.ts",
         ],

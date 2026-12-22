@@ -25,7 +25,7 @@ import {
 } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
 
-// Can't use the function in src/server/document due to it indirectly using
+// Can't use the function in src/tools/esignature/signing due to it indirectly using
 // require imports.
 const getDocumentByToken = async (token: string) => {
   const recipient = await db.query.recipients.findFirst({

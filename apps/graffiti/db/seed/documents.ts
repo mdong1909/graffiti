@@ -28,7 +28,7 @@ import { asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { match } from "ts-pattern";
 
-import { createEnvelope } from "../../src/server/envelope/create-envelope";
+import { createEnvelope } from "../../src/tools/esignature/documents/create-envelope.server";
 import { db } from "../client";
 import {
   documentDatas,

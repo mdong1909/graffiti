@@ -1,6 +1,6 @@
 import { defineHandler } from "void";
 
-import { handleSessionEnvelopeItemFile } from "~/server/files/envelope-file-handlers";
+import { handleSessionEnvelopeItemFile } from "~/tools/esignature/files/envelope-file-handlers.server";
 
 export const GET = defineHandler(async (c) => {
   return await handleSessionEnvelopeItemFile(c, {

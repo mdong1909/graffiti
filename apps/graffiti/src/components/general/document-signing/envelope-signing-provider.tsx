@@ -20,7 +20,7 @@ import { DateTime } from "luxon";
 import { createContext, useContext, useMemo, useState } from "react";
 
 import { signField as signFieldWithToken } from "~/client/signing/sign-routes";
-import type { EnvelopeForSigningResponse } from "~/server/envelope/get-envelope-for-recipient-signing";
+import type { EnvelopeForSigningResponse } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
 
 type EnvelopeSigningContextValue = {
   fullName: string;

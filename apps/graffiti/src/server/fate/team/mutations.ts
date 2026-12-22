@@ -9,8 +9,8 @@ import { ZUpdateTeamRequestSchema } from "@graffiti/shared/types/team/update-tea
 import { dataView } from "@nkzw/fate/server";
 import { z } from "zod";
 
-import { orphanEnvelopes } from "../../envelope/orphan-envelopes";
-import { transferTeamEnvelopes } from "../../envelope/transfer-team-envelopes";
+import { orphanEnvelopes } from "../../../tools/esignature/documents/orphan-envelopes.server";
+import { transferTeamEnvelopes } from "../../../tools/esignature/documents/transfer-team-envelopes.server";
 import { createTeam } from "../../team/create-team";
 import { createTeamMemberInvites } from "../../team/create-team-member-invites";
 import { assertTeamCanBeDeleted, deleteTeam } from "../../team/delete-team";

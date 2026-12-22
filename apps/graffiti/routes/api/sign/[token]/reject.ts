@@ -1,7 +1,7 @@
 import { ZRejectDocumentWithTokenRequestSchema } from "@graffiti/shared/types/signing/recipient-signing.ts";
 
-import { rejectDocumentWithToken } from "~/server/document/reject-document-with-token";
-import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
+import { rejectDocumentWithToken } from "~/tools/esignature/signing/reject-document-with-token.server";
+import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 export const POST = defineSignTokenHandler(
   ZRejectDocumentWithTokenRequestSchema,

@@ -1,12 +1,15 @@
 import { ZCreateEnvelopePayloadSchema } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { defineHandler } from "void";
 
-import { appErrorResponse } from "~/server/envelope/app-error-response";
-import { createEnvelopeFromUpload } from "~/server/envelope/create-envelope-from-upload";
-import { requireRouteSession } from "~/server/envelope/route-session";
-import { parseEnvelopeUploadForm, parseEnvelopeUploadPayload } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
+import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
+import { createEnvelopeFromUpload } from "~/tools/esignature/documents/create-envelope-from-upload.server";
+import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
+import {
+  parseEnvelopeUploadForm,
+  parseEnvelopeUploadPayload,
+} from "~/tools/esignature/files/upload-form.server";
 
 /**
  * Creates a document from a multipart upload: `teamId`, the JSON `payload` and the PDFs as `files`. Answers

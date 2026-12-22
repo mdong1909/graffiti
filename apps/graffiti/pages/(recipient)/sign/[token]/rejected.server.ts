@@ -2,10 +2,10 @@ import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { getDocumentAndSenderByToken } from "~/server/document/get-document-by-token";
-import { isRecipientAuthorized } from "~/server/document/is-recipient-authorized";
-import { getFieldsForToken } from "~/server/field/get-fields-for-token";
-import { getRecipientByToken } from "~/server/recipient/get-recipient-by-token";
+import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
+import { getFieldsForToken } from "~/tools/esignature/signing/get-fields-for-token.server";
+import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
+import { isRecipientAuthorized } from "~/tools/esignature/signing/is-recipient-authorized.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 import { truncateTitle } from "../../../../src/utils/truncate-title";

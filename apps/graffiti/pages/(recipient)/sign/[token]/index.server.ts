@@ -17,11 +17,11 @@ import { defineHandler } from "void";
 import type { InferProps } from "void";
 
 import { toHref } from "~/client/href";
-import { viewedDocument } from "~/server/document/viewed-document";
-import { getEnvelopeForRecipientSigning } from "~/server/envelope/get-envelope-for-recipient-signing";
-import { getEnvelopeRequiredAccessData } from "~/server/envelope/get-envelope-required-access-data";
 import { assertSenderNotDisabled } from "~/server/user/assert-user-not-disabled";
 import { getUserByEmail } from "~/server/user/get-user-by-email";
+import { getEnvelopeForRecipientSigning } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
+import { getEnvelopeRequiredAccessData } from "~/tools/esignature/signing/get-envelope-required-access-data.server";
+import { viewedDocument } from "~/tools/esignature/signing/viewed-document.server";
 
 import { getRequestInfo } from "../../../../src/server/request-state";
 import { getOptionalSessionState } from "../../../../src/server/require-session";

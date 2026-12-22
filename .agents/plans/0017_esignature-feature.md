@@ -1,7 +1,7 @@
 ---
 date: 2026-12-22
 title: Make signing the first feature, "esignature", of an estate app
-status: approved, step 1 done, step 2 in review
+status: approved, steps 1 and 2 done, step 3 in review
 ---
 
 ## Goal

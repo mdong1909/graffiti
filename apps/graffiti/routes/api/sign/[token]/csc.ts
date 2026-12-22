@@ -1,8 +1,8 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZCscSignEnvelopeRequestSchema } from "@graffiti/shared/types/signing/recipient-signing.ts";
 
-import { executeTspSign } from "~/server/signing/csc/execute-tsp-sign";
-import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
+import { executeTspSign } from "~/tools/esignature/signing/csc/execute-tsp-sign.server";
+import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 const SIGN_TIMEOUT_MS = 15_000;
 

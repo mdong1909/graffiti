@@ -4,8 +4,8 @@ import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { getEnvelopeById } from "~/server/envelope/get-envelope-by-id";
 import { getTeamByUrl } from "~/server/team/get-team";
+import { getEnvelopeById } from "~/tools/esignature/documents/get-envelope-by-id.server";
 
 import { requireSession } from "../../../../../../src/server/require-session";
 

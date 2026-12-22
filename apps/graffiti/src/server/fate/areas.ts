@@ -1,13 +1,13 @@
+import envelopeTypes from "../../tools/esignature/documents/fate.server";
+import folderTypes from "../../tools/esignature/documents/folders.fate.server";
+import { envelopeMutations } from "../../tools/esignature/documents/mutations.server";
+import recipientSuggestionsTypes from "../../tools/esignature/documents/recipient-suggestions.fate.server";
+import envelopeEditorTypes from "../../tools/esignature/editor/fate.server";
+import { envelopeEditorMutations } from "../../tools/esignature/editor/mutations.server";
 import { adminMutations } from "./admin/mutations";
-// Every area's fate types and mutations. fate's client generator runs `server.ts` in Node, where
+// Every area's fate types and mutations, the tools' included. fate's client generator runs `server.ts` in Node, where
 // `import.meta.glob` does not exist, so an area is listed here by hand; `areas.test.ts` fails until it is.
 import adminTypes from "./admin/types";
-import { envelopeEditorMutations } from "./envelope-editor/mutations";
-import envelopeEditorTypes from "./envelope-editor/types";
-import { envelopeMutations } from "./envelope/mutations";
-import envelopeTypes from "./envelope/types";
-import folderTypes from "./folder/types";
-import recipientSuggestionsTypes from "./recipient-suggestions/types";
 import teamAnalyticsTypes from "./team-analytics/types";
 import { teamEmailMutations } from "./team-email/mutations";
 import teamEmailTypes from "./team-email/types";
@@ -18,12 +18,12 @@ import viewerTypes from "./viewer/types";
 
 export * from "./admin/mutations";
 export * from "./admin/types";
-export * from "./envelope-editor/mutations";
-export * from "./envelope-editor/types";
-export * from "./envelope/mutations";
-export * from "./envelope/types";
-export * from "./folder/types";
-export * from "./recipient-suggestions/types";
+export * from "../../tools/esignature/editor/mutations.server";
+export * from "../../tools/esignature/editor/fate.server";
+export * from "../../tools/esignature/documents/mutations.server";
+export * from "../../tools/esignature/documents/fate.server";
+export * from "../../tools/esignature/documents/folders.fate.server";
+export * from "../../tools/esignature/documents/recipient-suggestions.fate.server";
 export * from "./team-analytics/types";
 export * from "./team-email/mutations";
 export * from "./team-email/types";

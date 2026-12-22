@@ -6,11 +6,11 @@ import {
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { z } from "zod";
 
+import { sendDeleteEmail } from "../../../../tools/esignature/documents/send-delete-email.server";
 import { adminDeleteRecipient } from "../../../admin/admin-delete-recipient";
 import { adminSuperDeleteDocument } from "../../../admin/admin-super-delete-document";
 import { unsafeGetEntireEnvelope } from "../../../admin/get-entire-document";
 import { updateRecipient } from "../../../admin/update-recipient";
-import { sendDeleteEmail } from "../../../document/send-delete-email";
 import { jobs } from "../../../jobs/client";
 import { readRecord } from "../../define";
 import { adminMutation } from "../guard";

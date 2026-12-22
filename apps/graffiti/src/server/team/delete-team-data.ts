@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { teamGlobalSettings, teams } from "../../../db/schema/index";
-import { orphanEnvelopes } from "../envelope/orphan-envelopes";
+import { orphanEnvelopes } from "../../tools/esignature/documents/orphan-envelopes.server";
 
 export type DeleteTeamDataOptions = {
   team: {

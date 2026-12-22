@@ -2,7 +2,7 @@ import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { getDocumentByAccessToken } from "~/server/document/get-document-by-access-token";
+import { getDocumentByAccessToken } from "~/tools/esignature/documents/get-document-by-access-token.server";
 
 export type Props = InferProps<typeof loader>;
 

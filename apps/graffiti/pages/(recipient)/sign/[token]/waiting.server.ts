@@ -4,10 +4,10 @@ import { formatDocumentsPath } from "@graffiti/shared/utils/teams.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { getDocumentAndSenderByToken } from "~/server/document/get-document-by-token";
-import { getEnvelopeById } from "~/server/envelope/get-envelope-by-id";
-import { getRecipientByToken } from "~/server/recipient/get-recipient-by-token";
 import { getTeamById } from "~/server/team/get-team";
+import { getEnvelopeById } from "~/tools/esignature/documents/get-envelope-by-id.server";
+import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
+import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 

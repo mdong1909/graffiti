@@ -1,11 +1,11 @@
 import { defineHandler } from "void";
 
-import { detectFieldsFromEnvelope } from "~/server/ai/envelope/detect-fields/index";
 import { aiRateLimit } from "~/server/rate-limit/rate-limits";
+import { detectFieldsFromEnvelope } from "~/tools/esignature/ai/detect-fields.server";
 
-import { streamDetection } from "../../../src/server/ai/stream-detection";
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { ZDetectFieldsRequestSchema } from "../../../src/shared/ai/detect-fields.types";
+import { streamDetection } from "../../../src/tools/esignature/ai/stream-detection.server";
 
 export const POST = defineHandler(rateLimitMiddleware(aiRateLimit), async (c) => {
   return await streamDetection({

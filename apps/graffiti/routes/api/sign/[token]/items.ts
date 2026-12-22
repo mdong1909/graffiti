@@ -1,7 +1,7 @@
 import { ZEnvelopeIdQuerySchema } from "@graffiti/shared/types/signing/recipient-signing.ts";
 
-import { getEnvelopeItemsByToken } from "~/server/envelope/get-envelope-items-by-token";
-import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
+import { getEnvelopeItemsByToken } from "~/tools/esignature/signing/get-envelope-items-by-token.server";
+import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 /**
  * The items of the recipient's document, for downloading: `?envelopeId=`. Answers `{ data }`.

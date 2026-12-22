@@ -3,7 +3,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Hono } from "hono";
 import { defineHandler } from "void";
 
-import { csc } from "~/server/signing/csc/hono/index";
+import { csc } from "~/tools/esignature/signing/csc/hono/index.server";
 
 import { getRequestInfo } from "../../../src/server/request-state";
 

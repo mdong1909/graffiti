@@ -1,6 +1,6 @@
 import { defineHandler } from "void";
 
-import { handleTokenEnvelopeItemPdf } from "~/server/files/envelope-file-handlers";
+import { handleTokenEnvelopeItemPdf } from "~/tools/esignature/files/envelope-file-handlers.server";
 
 export const GET = defineHandler(async (c) => {
   return await handleTokenEnvelopeItemPdf(c, {

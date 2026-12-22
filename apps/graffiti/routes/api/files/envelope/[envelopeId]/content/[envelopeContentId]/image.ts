@@ -6,13 +6,17 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { defineHandler } from "void";
 
-import { uploadEnvelopeContentImage } from "~/server/envelope-content/upload-envelope-content-image";
-import { appErrorResponse } from "~/server/envelope/app-error-response";
-import { requireRouteSession } from "~/server/envelope/route-session";
-import { parseUploadFile, parseUploadTeamId, readUploadForm } from "~/server/envelope/upload-form";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { assertRateLimit } from "~/server/rate-limit/rate-limit-middleware";
 import { apiFateRateLimit, envelopeContentRateLimit } from "~/server/rate-limit/rate-limits";
+import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
+import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
+import { uploadEnvelopeContentImage } from "~/tools/esignature/editor/upload-envelope-content-image.server";
+import {
+  parseUploadFile,
+  parseUploadTeamId,
+  readUploadForm,
+} from "~/tools/esignature/files/upload-form.server";
 
 /**
  * Attaches an image to an image content from a multipart upload: `teamId` and the image as `file`. Answers

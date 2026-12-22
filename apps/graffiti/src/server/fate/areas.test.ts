@@ -6,13 +6,20 @@ type AreaMutation = (typeof AREA_MUTATIONS)[keyof typeof AREA_MUTATIONS];
 
 type AreaType = (typeof AREA_TYPES)[number];
 
-const typeModules = import.meta.glob<{ default: ReadonlyArray<AreaType> }>("./*/types.ts", {
-  eager: true,
-});
+const typeModules = import.meta.glob<{ default: ReadonlyArray<AreaType> }>(
+  ["./*/types.ts", "../../tools/**/fate.server.ts", "../../tools/**/*.fate.server.ts"],
+  {
+    eager: true,
+  },
+);
 
 // Typed as a map of mutation maps, but only exports named `<area>Mutations` are read as one.
 const mutationModules = import.meta.glob<Record<string, Readonly<Record<string, AreaMutation>>>>(
-  "./*/mutations.ts",
+  [
+    "./*/mutations.ts",
+    "../../tools/**/mutations.server.ts",
+    "../../tools/**/*.mutations.server.ts",
+  ],
   {
     eager: true,
   },

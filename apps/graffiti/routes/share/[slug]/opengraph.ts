@@ -3,10 +3,10 @@ import { defineHandler } from "void";
 import { html } from "void/html";
 import { renderOgImage } from "void/image";
 
-import { getRecipientOrSenderByShareLinkSlug } from "~/server/document/get-recipient-or-sender-by-share-link-slug";
+import { getRecipientOrSenderByShareLinkSlug } from "~/tools/esignature/documents/get-recipient-or-sender-by-share-link-slug.server";
 
 import { loadAssetBytes, loadAssetDataUrl } from "../../../src/server/assets";
-import { getShareImageSignature } from "../../../src/server/share-image";
+import { getShareImageSignature } from "../../../src/tools/esignature/documents/share-image.server";
 
 const CARD_OFFSET_TOP = 173;
 const CARD_OFFSET_LEFT = 307;
