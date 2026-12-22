@@ -21,7 +21,7 @@ import { auth } from 'void/client';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { ViewerProfileView } from '~/client/viewer/views';
 
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import classes from './account-delete-dialog.module.css';
 import shared from './dialogs.module.css';
 
@@ -75,28 +75,25 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
   return (
     <div className={className}>
-      <SettingsActionAlert
-        title="Delete Account"
-        action={
+      <SettingsRow
+        tone="danger"
+        label="Delete Account"
+        actions={
           <Dialog onOpenChange={() => setEnteredEmail('')}>
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
-
             <DialogContent>
               <DialogHeader className={classes.header}>
                 <DialogTitle>Delete Account</DialogTitle>
-
                 <Notice tone="danger" className={shared.dangerSelection}>
                   This action is not reversible. Please be certain.
                 </Notice>
-
                 {hasTwoFactorAuthentication && (
                   <Notice tone="danger" className={shared.dangerSelection}>
                     Disable Two Factor Authentication before deleting your account.
                   </Notice>
                 )}
-
                 <DialogDescription>
                   Graffiti will delete{' '}
                   <Text span fw={600}>
@@ -106,7 +103,6 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                   Account.
                 </DialogDescription>
               </DialogHeader>
-
               {!hasTwoFactorAuthentication && (
                 <div>
                   <Label>
@@ -116,10 +112,8 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                     </Text>{' '}
                     to confirm.
                   </Label>
-
                   <Input
                     type="text"
-                    className={shared.spacedSm}
                     aria-label="Confirm Email"
                     value={enteredEmail}
                     onChange={(e) => setEnteredEmail(e.target.value)}
@@ -130,7 +124,6 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                 <Button
                   onClick={onDeleteAccount}
                   loading={isDeletingAccount}
-                  variant="destructive"
                   disabled={hasTwoFactorAuthentication || enteredEmail !== user.email}
                 >
                   {isDeletingAccount ? 'Deleting account...' : 'Confirm Deletion'}
@@ -139,10 +132,13 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
             </DialogContent>
           </Dialog>
         }
-      >
-        Delete your account and all its contents, including completed documents. This action is irreversible and will
-        cancel your subscription, so proceed with caution.
-      </SettingsActionAlert>
+        description={
+          <>
+            Delete your account and all its contents, including completed documents. This action is irreversible and
+            will cancel your subscription, so proceed with caution.
+          </>
+        }
+      />
     </div>
   );
 };

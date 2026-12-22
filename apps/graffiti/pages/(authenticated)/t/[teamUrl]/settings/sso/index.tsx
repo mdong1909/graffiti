@@ -7,17 +7,19 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { formatTeamCallbackUrl, formatTeamLoginUrl } from '@graffiti/lib/utils/team-authentication-portal';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Button } from '@graffiti/ui/primitives/button';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { Notice } from '@graffiti/ui/primitives/notice';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { usePageRequest } from 'void-fate/react';
@@ -197,203 +199,233 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <fieldset disabled={form.formState.isSubmitting} className={classes.fieldset}>
-          <Stack gap="xs">
-            <Label>Team authentication portal URL</Label>
+        <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+          <Sections>
+            <Section title="Portal">
+              <Stack gap="lg">
+                <Stack gap="xs">
+                  <Label>Team authentication portal URL</Label>
 
-            <div className={classes.copyField}>
-              <Input className={classes.copyInput} disabled value={formatTeamLoginUrl(team.url)} />
-              <div className={classes.copyButton}>
-                <CopyTextButton
-                  value={formatTeamLoginUrl(team.url)}
-                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                />
-              </div>
-            </div>
+                  <div className={classes.copyField}>
+                    <Input className={classes.copyInput} disabled value={formatTeamLoginUrl(team.url)} />
+                    <div className={classes.copyButton}>
+                      <CopyTextButton
+                        value={formatTeamLoginUrl(team.url)}
+                        onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
+                      />
+                    </div>
+                  </div>
 
-            <Text c="dimmed" size="xs">
-              This is the URL which users will use to sign in to your team.
-            </Text>
-          </Stack>
-
-          <Stack gap="xs">
-            <Label>Redirect URI</Label>
-
-            <div className={classes.copyField}>
-              <Input className={classes.copyInput} disabled value={formatTeamCallbackUrl(team.id)} />
-              <div className={classes.copyButton}>
-                <CopyTextButton
-                  value={formatTeamCallbackUrl(team.id)}
-                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
-                />
-              </div>
-            </div>
-
-            <Text c="dimmed" size="xs">
-              Add this URL to your provider's allowed redirect URIs
-            </Text>
-          </Stack>
-
-          <Stack gap="xs">
-            <Label>Required scopes</Label>
-
-            <Input className={classes.copyInput} disabled value={`openid profile email`} />
-
-            <Text c="dimmed" size="xs">
-              This is the required scopes you must set in your provider's settings
-            </Text>
-          </Stack>
-
-          <FormField
-            control={form.control}
-            name="wellKnownUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required={isSsoEnabled}>Issuer URL</FormLabel>
-                <FormControl>
-                  <Input placeholder="https://your-provider.com/.well-known/openid-configuration" {...field} />
-                </FormControl>
-
-                {!form.formState.errors.wellKnownUrl && (
                   <Text c="dimmed" size="xs">
-                    The OpenID discovery endpoint URL for your provider
-                  </Text>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-            <FormField
-              control={form.control}
-              name="clientId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required={isSsoEnabled}>Client ID</FormLabel>
-                  <FormControl>
-                    <Input id="client-id" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="clientSecret"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required={isSsoEnabled}>Client Secret</FormLabel>
-                  <FormControl>
-                    <Input
-                      id="client-secret"
-                      type="password"
-                      {...field}
-                      value={field.value ?? ''}
-                      placeholder="**********************"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </SimpleGrid>
-
-          <FormField
-            control={form.control}
-            name="defaultTeamRole"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Default Team Role for New Users</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select default role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TEAM_MEMBER_ROLE_HIERARCHY[TeamMemberRole.MANAGER].map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {TEAM_MEMBER_ROLE_MAP[role]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="allowedDomains"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Allowed Email Domains</FormLabel>
-                <FormControl>
-                  <Textarea {...field} placeholder="your-domain.com another-domain.com" className={classes.textarea} />
-                </FormControl>
-
-                {!form.formState.errors.allowedDomains && (
-                  <Text c="dimmed" size="xs">
-                    Space-separated list of domains. Leave empty to allow all domains.
-                  </Text>
-                )}
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="allowPersonalTeams"
-            render={({ field }) => (
-              <FormItem className={classes.switchRow}>
-                <Stack gap={2}>
-                  <FormLabel>Allow Personal Teams</FormLabel>
-                  <Text c="dimmed" size="sm">
-                    When enabled, users signing in via SSO for the first time will also receive their own personal team.
+                    This is the URL which users will use to sign in to your team.
                   </Text>
                 </Stack>
-                <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
-          <FormField
-            control={form.control}
-            name="enabled"
-            render={({ field }) => (
-              <FormItem className={classes.switchRow}>
-                <Stack gap={2}>
-                  <FormLabel>Enable SSO portal</FormLabel>
-                  <Text c="dimmed" size="sm">
-                    Whether to enable the SSO portal for your team
+                <Stack gap="xs">
+                  <Label>Redirect URI</Label>
+
+                  <div className={classes.copyField}>
+                    <Input className={classes.copyInput} disabled value={formatTeamCallbackUrl(team.id)} />
+                    <div className={classes.copyButton}>
+                      <CopyTextButton
+                        value={formatTeamCallbackUrl(team.id)}
+                        onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
+                      />
+                    </div>
+                  </div>
+
+                  <Text c="dimmed" size="xs">
+                    Add this URL to your provider's allowed redirect URIs
                   </Text>
                 </Stack>
-                <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
-          <Notice tone="warning">
-            Please note that anyone who signs in through your portal will be added to your team as a member.
-          </Notice>
+                <Stack gap="xs">
+                  <Label>Required scopes</Label>
 
-          <Group justify="flex-end" gap="xs">
-            <Button loading={form.formState.isSubmitting} type="submit">
-              Update
-            </Button>
-          </Group>
-        </fieldset>
+                  <Input className={classes.copyInput} disabled value={`openid profile email`} />
+
+                  <Text c="dimmed" size="xs">
+                    This is the required scopes you must set in your provider's settings
+                  </Text>
+                </Stack>
+              </Stack>
+            </Section>
+
+            <Section title="Provider">
+              <Stack gap="lg">
+                <FormField
+                  control={form.control}
+                  name="wellKnownUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel required={isSsoEnabled}>Issuer URL</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://your-provider.com/.well-known/openid-configuration" {...field} />
+                      </FormControl>
+
+                      {!form.formState.errors.wellKnownUrl && (
+                        <Text c="dimmed" size="xs">
+                          The OpenID discovery endpoint URL for your provider
+                        </Text>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  <FormField
+                    control={form.control}
+                    name="clientId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel required={isSsoEnabled}>Client ID</FormLabel>
+                        <FormControl>
+                          <Input id="client-id" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="clientSecret"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel required={isSsoEnabled}>Client Secret</FormLabel>
+                        <FormControl>
+                          <Input
+                            id="client-secret"
+                            type="password"
+                            {...field}
+                            value={field.value ?? ''}
+                            placeholder="**********************"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </SimpleGrid>
+
+                <FormField
+                  control={form.control}
+                  name="allowedDomains"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Allowed Email Domains</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          placeholder="your-domain.com another-domain.com"
+                          className={classes.textarea}
+                        />
+                      </FormControl>
+
+                      {!form.formState.errors.allowedDomains && (
+                        <Text c="dimmed" size="xs">
+                          Space-separated list of domains. Leave empty to allow all domains.
+                        </Text>
+                      )}
+
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </Stack>
+            </Section>
+
+            <Section title="Sign-in" card>
+              <FormField
+                control={form.control}
+                name="defaultTeamRole"
+                render={({ field, fieldState }) => (
+                  <FormRow label="Default team role for new users" error={fieldState.error?.message}>
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger aria-labelledby={labelId} aria-describedby={descriptionId}>
+                              <SelectValue placeholder="Select default role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {TEAM_MEMBER_ROLE_HIERARCHY[TeamMemberRole.MANAGER].map((role) => (
+                                <SelectItem key={role} value={role}>
+                                  {TEAM_MEMBER_ROLE_MAP[role]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="allowPersonalTeams"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Allow personal teams"
+                    description="When enabled, users signing in via SSO for the first time will also receive their own personal team."
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Switch
+                            aria-labelledby={labelId}
+                            aria-describedby={descriptionId}
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="enabled"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Enable SSO portal"
+                    description="Whether to enable the SSO portal for your team"
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Switch
+                            aria-labelledby={labelId}
+                            aria-describedby={descriptionId}
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+            </Section>
+
+            <Notice tone="warning">
+              Please note that anyone who signs in through your portal will be added to your team as a member.
+            </Notice>
+
+            <Group justify="flex-end" gap="xs">
+              <Button loading={form.formState.isSubmitting} type="submit">
+                Update
+              </Button>
+            </Group>
+          </Sections>
+        </Fieldset>
       </form>
     </Form>
   );

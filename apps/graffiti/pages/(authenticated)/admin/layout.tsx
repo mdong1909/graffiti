@@ -3,9 +3,8 @@ import { VisuallyHidden } from '@mantine/core';
 import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 
-import { SettingsLayoutShell } from '~/components/general/settings-layout-shell';
+import { SettingsLayout } from '~/components/general/settings-layout';
 import { SettingsScopeBreadcrumb } from '~/components/general/settings-scope-breadcrumb';
-import { SettingsSidebar, SettingsSidebarGroup } from '~/components/general/settings-sidebar';
 import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from '~/components/general/settings-sidebar-mobile';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -20,23 +19,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const crumbs = getSettingsNavCrumbs(activeNav).map((label) => label);
 
   return (
-    <SettingsLayoutShell
+    <SettingsLayout
       width="wide"
       // The rule form's sticky panel sizes itself to the pane with `cqh`.
       isSizeContainer
-      sidebar={
-        <SettingsSidebar data-testid="admin-sidebar">
-          {navGroups.map((group, index) => (
-            <SettingsSidebarGroup
-              key={group.label ?? index}
-              heading={group.label ? group.label : null}
-              items={group.items}
-              activeItem={activeItem}
-              scope={group.scope}
-            />
-          ))}
-        </SettingsSidebar>
-      }
+      data-testid="admin-sidebar"
+      groups={navGroups.map((group) => ({
+        heading: group.label ? group.label : null,
+        items: group.items,
+        scope: group.scope,
+      }))}
+      activeItem={activeItem}
       mobileSidebar={
         <SettingsSidebarMobile
           data-testid="admin-sidebar-mobile"
@@ -56,6 +49,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       />
 
       {children}
-    </SettingsLayoutShell>
+    </SettingsLayout>
   );
 }

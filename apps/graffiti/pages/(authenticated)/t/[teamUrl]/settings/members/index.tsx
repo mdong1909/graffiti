@@ -1,4 +1,5 @@
 import { Input } from '@graffiti/ui/primitives/input';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Box, Group } from '@mantine/core';
 import { Link, useRouter } from '@void/react';
@@ -26,25 +27,29 @@ export default function TeamsSettingsMembersPage() {
         <TeamMemberInviteDialog />
       </SettingsHeader>
 
-      <Group my="md" justify="space-between" wrap="nowrap" gap="md">
-        <Box flex={1}>
-          <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search" />
-        </Box>
+      <Sections>
+        <Section>
+          <Group justify="space-between" wrap="nowrap" gap="md">
+            <Box flex={1}>
+              <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search" />
+            </Box>
 
-        <Tabs value={currentTab} className={classes.tabs}>
-          <TabsList>
-            <TabsTrigger className={classes.tab} value="members" asChild>
-              <Link href={toHref(path)}>Active</Link>
-            </TabsTrigger>
+            <Tabs value={currentTab} className={classes.tabs}>
+              <TabsList>
+                <TabsTrigger className={classes.tab} value="members" asChild>
+                  <Link href={toHref(path)}>Active</Link>
+                </TabsTrigger>
 
-            <TabsTrigger className={classes.tab} value="invites" asChild>
-              <Link href={toHref(`${path}?tab=invites`)}>Pending</Link>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </Group>
+                <TabsTrigger className={classes.tab} value="invites" asChild>
+                  <Link href={toHref(`${path}?tab=invites`)}>Pending</Link>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </Group>
 
-      {currentTab === 'invites' ? <TeamMemberInvitesTable key="invites" /> : <TeamMembersTable key="members" />}
+          {currentTab === 'invites' ? <TeamMemberInvitesTable key="invites" /> : <TeamMembersTable key="members" />}
+        </Section>
+      </Sections>
     </div>
   );
 }

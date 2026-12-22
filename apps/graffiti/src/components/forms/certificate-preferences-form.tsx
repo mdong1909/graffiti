@@ -1,5 +1,7 @@
 import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { Form, FormControl, FormField, FormItem } from '@graffiti/ui/primitives/form/form';
+import { Section } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset } from '@mantine/core';
@@ -48,69 +50,81 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
         <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
-          <FormField
-            control={form.control}
-            name="includeSigningCertificate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Include the Signing Certificate in the Document</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value.toString()}
-                    onValueChange={(value) => field.onChange(value === 'true')}
-                  >
-                    <SelectTrigger data-testid="include-signing-certificate-trigger">
-                      <SelectValue />
-                    </SelectTrigger>
+          <Section title="Downloads" card>
+            <FormField
+              control={form.control}
+              name="includeSigningCertificate"
+              render={({ field }) => (
+                <FormRow
+                  label="Include the signing certificate in the document"
+                  description="Controls whether the signing certificate will be included in the document when it is downloaded. The signing certificate can still be downloaded from the logs page separately."
+                >
+                  {({ labelId, descriptionId }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Select
+                          {...field}
+                          value={field.value.toString()}
+                          onValueChange={(value) => field.onChange(value === 'true')}
+                        >
+                          <SelectTrigger
+                            data-testid="include-signing-certificate-trigger"
+                            aria-labelledby={labelId}
+                            aria-describedby={descriptionId}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
 
-                    <SelectContent>
-                      <SelectItem value="true">Yes</SelectItem>
+                          <SelectContent>
+                            <SelectItem value="true">Yes</SelectItem>
 
-                      <SelectItem value="false">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
+                            <SelectItem value="false">No</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                </FormRow>
+              )}
+            />
 
-                <FormDescription>
-                  Controls whether the signing certificate will be included in the document when it is downloaded. The
-                  signing certificate can still be downloaded from the logs page separately.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="includeAuditLog"
+              render={({ field }) => (
+                <FormRow
+                  label="Include the audit logs in the document"
+                  description="Controls whether the audit logs will be included in the document when it is downloaded. The audit logs can still be downloaded from the logs page separately."
+                >
+                  {({ labelId, descriptionId }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Select
+                          {...field}
+                          value={field.value.toString()}
+                          onValueChange={(value) => field.onChange(value === 'true')}
+                        >
+                          <SelectTrigger
+                            data-testid="include-audit-log-trigger"
+                            aria-labelledby={labelId}
+                            aria-describedby={descriptionId}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
 
-          <FormField
-            control={form.control}
-            name="includeAuditLog"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Include the Audit Logs in the Document</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value.toString()}
-                    onValueChange={(value) => field.onChange(value === 'true')}
-                  >
-                    <SelectTrigger data-testid="include-audit-log-trigger">
-                      <SelectValue />
-                    </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="true">Yes</SelectItem>
 
-                    <SelectContent>
-                      <SelectItem value="true">Yes</SelectItem>
-
-                      <SelectItem value="false">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-
-                <FormDescription>
-                  Controls whether the audit logs will be included in the document when it is downloaded. The audit logs
-                  can still be downloaded from the logs page separately.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
+                            <SelectItem value="false">No</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                </FormRow>
+              )}
+            />
+          </Section>
 
           <FormStickySaveBar
             isDirty={form.formState.isDirty}

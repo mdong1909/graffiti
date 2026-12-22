@@ -1,0 +1,16 @@
+@layer app {
+  .select {
+    min-width: 16rem;
+  }
+
+  .picker {
+    width: 16rem;
+    margin-block: 0;
+  }
+
+  /* Part of the row above it, so it drops the card's divider and the gap a new row would have. */
+  .rowDetail {
+    padding: 0 var(--gravity-row-padding-inline) var(--gravity-row-padding-block);
+    border-top: 0;
+  }
+}

@@ -46,6 +46,30 @@
     display: none;
   }
 
+  .groups {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .group {
+    padding: var(--mantine-spacing-md) 12px;
+  }
+
+  .group + .group {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .heading {
+    padding-inline: 8px;
+    user-select: none;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   .main {
     position: relative;
     flex: 1;
@@ -71,14 +95,10 @@
     }
 
     .sidebar {
-      width: 20rem;
+      width: 16rem;
       overflow-y: auto;
       border-right: 1px solid var(--mantine-color-default-border);
       border-bottom: 0;
-    }
-
-    .root[data-width='wide'] .sidebar {
-      width: 16rem;
     }
 
     .desktopSidebar {

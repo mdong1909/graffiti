@@ -76,9 +76,9 @@ test.describe('Unified Settings', () => {
 
     const contentBox = await content.boundingBox();
 
-    // The pane spans from the sidebar's right edge (fixed 320px aside) to the
+    // The pane spans from the sidebar's right edge (fixed 256px aside) to the
     // viewport edge. The content container should be centered within it.
-    const paneCenter = (320 + 1600) / 2;
+    const paneCenter = (256 + 1600) / 2;
     const contentCenter = (contentBox?.x ?? 0) + (contentBox?.width ?? 0) / 2;
 
     expect(Math.abs(contentCenter - paneCenter)).toBeLessThan(24);

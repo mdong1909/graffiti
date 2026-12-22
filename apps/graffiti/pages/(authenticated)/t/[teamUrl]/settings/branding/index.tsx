@@ -102,28 +102,26 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
     <div>
       <SettingsHeader title="Branding Preferences" subtitle="Here you can set preferences and defaults for branding." />
 
-      <section>
-        <BrandingPreferencesForm
-          hasAdvancedBranding
-          settings={teamSettings}
-          onFormSubmit={onBrandingPreferencesFormSubmit}
-        />
+      <BrandingPreferencesForm
+        hasAdvancedBranding
+        settings={teamSettings}
+        onFormSubmit={onBrandingPreferencesFormSubmit}
+      />
 
-        {cssWarnings.length > 0 && (
-          <Box mt="lg">
-            <Notice tone="warning" title="CSS rules were dropped during sanitisation">
-              <ul className={classes.bulletList}>
-                {cssWarnings.map((warning, index) => (
-                  <li key={index}>
-                    {warning.detail}
-                    {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
-                  </li>
-                ))}
-              </ul>
-            </Notice>
-          </Box>
-        )}
-      </section>
+      {cssWarnings.length > 0 && (
+        <Box mt="lg">
+          <Notice tone="warning" title="CSS rules were dropped during sanitisation">
+            <ul className={classes.bulletList}>
+              {cssWarnings.map((warning, index) => (
+                <li key={index}>
+                  {warning.detail}
+                  {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        </Box>
+      )}
     </div>
   );
 };

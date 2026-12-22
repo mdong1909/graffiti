@@ -1,13 +1,15 @@
 import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
 import { Button } from '@graffiti/ui/primitives/button';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Divider, Group, Stack, Text } from '@mantine/core';
+import { Box, Stack } from '@mantine/core';
 import { Link } from '@void/react';
 import { Suspense } from 'react';
 import { useFateClient, useView } from 'react-fate';
@@ -124,101 +126,110 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
         subtitle="Update the user's details and roles"
       />
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <Stack component="fieldset" mt="md" w="100%" gap="md" className={classes.fieldset}>
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={classes.dimmedLabel}>Name</FormLabel>
-                  <FormControl>
-                    <Input type="text" {...field} value={field.value ?? ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+      <Sections>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <Stack component="fieldset" w="100%" gap="var(--gravity-section-gap)" className={classes.fieldset}>
+              <Section title="Details">
+                <Stack gap="md">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input type="text" {...field} value={field.value ?? ''} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input type="text" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </Stack>
+              </Section>
+
+              <Section title="Access" card>
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field, fieldState }) => (
+                    <FormRow
+                      label="Role"
+                      description="Admins can open this panel and manage every user, team and document."
+                      error={fieldState.error?.message}
+                    >
+                      {({ labelId, descriptionId }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger
+                            aria-labelledby={labelId}
+                            aria-describedby={descriptionId}
+                            aria-invalid={!!fieldState.error}
+                            className={classes.roleSelect}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={USER_ROLE}>User</SelectItem>
+                            <SelectItem value={ADMIN_ROLE}>Admin</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </FormRow>
+                  )}
+                />
+              </Section>
+
+              <Box>
+                <Button type="submit" loading={form.formState.isSubmitting}>
+                  Update user
+                </Button>
+              </Box>
+            </Stack>
+          </form>
+        </Form>
+
+        <Section
+          title="Teams"
+          description="Teams that this user is a member of and their roles."
+          action={
+            <AdminTeamCreateDialog
+              ownerUserId={user.id}
+              trigger={
+                <Button variant="outline" size="sm">
+                  Create Team
+                </Button>
+              }
             />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={classes.dimmedLabel}>Email</FormLabel>
-                  <FormControl>
-                    <Input type="text" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          }
+        >
+          <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
+            <AdminUserTeamsTable userId={user.id} />
+          </Suspense>
+        </Section>
 
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={classes.dimmedLabel}>Role</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className={classes.roleSelect}>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value={USER_ROLE}>User</SelectItem>
-                      <SelectItem value={ADMIN_ROLE}>Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Box mt="md">
-              <Button type="submit" loading={form.formState.isSubmitting}>
-                Update user
-              </Button>
-            </Box>
-          </Stack>
-        </form>
-      </Form>
-
-      <Divider my="xl" />
-
-      <div>
-        <Group justify="space-between" mb="md">
-          <div>
-            <Text component="h3" fw={600} size="lg" lh={1} className={classes.sectionTitle}>
-              User Teams
-            </Text>
-            <Text c="dimmed" size="sm" mt={6}>
-              Teams that this user is a member of and their roles.
-            </Text>
-          </div>
-
-          <AdminTeamCreateDialog
-            ownerUserId={user.id}
-            trigger={
-              <Button variant="outline" size="sm">
-                Create Team
-              </Button>
-            }
-          />
-        </Group>
-
-        <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
-          <AdminUserTeamsTable userId={user.id} />
-        </Suspense>
-      </div>
-
-      <Stack mt="4rem" gap="md">
-        {user && user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
-        {user && user.banned && <AdminUserEnableDialog userToEnable={user} />}
-        {user && !user.banned && <AdminUserDisableDialog userToDisable={user} />}
-        {user && <AdminUserDeleteDialog user={user} />}
-      </Stack>
+        <Section title="Account" card>
+          {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
+          {user.banned ? (
+            <AdminUserEnableDialog userToEnable={user} />
+          ) : (
+            <AdminUserDisableDialog userToDisable={user} />
+          )}
+          <AdminUserDeleteDialog user={user} />
+        </Section>
+      </Sections>
     </div>
   );
 };

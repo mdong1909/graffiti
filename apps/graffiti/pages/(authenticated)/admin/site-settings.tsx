@@ -1,4 +1,4 @@
-import { Stack } from '@mantine/core';
+import { Sections } from '@graffiti/ui/primitives/section';
 import { AdminEmailBlocklistSection } from '~/components/general/admin-email-blocklist-section';
 import { AdminSiteBannerSection } from '~/components/general/admin-site-banner-section';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -10,11 +10,11 @@ export default function AdminSiteSettingsPage({ banner, emailBlocklist }: Props)
     <div>
       <SettingsHeader title="Site Settings" subtitle="Manage your site settings here" />
 
-      <Stack gap="3rem" mt="xl">
+      <Sections>
         <AdminSiteBannerSection banner={banner} />
 
         <AdminEmailBlocklistSection emailBlocklist={emailBlocklist} />
-      </Stack>
+      </Sections>
     </div>
   );
 }

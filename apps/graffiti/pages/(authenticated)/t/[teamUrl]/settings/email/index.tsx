@@ -63,9 +63,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
     <div>
       <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
 
-      <section>
-        <EmailPreferencesForm settings={teamSettings} onFormSubmit={onEmailPreferencesSubmit} />
-      </section>
+      <EmailPreferencesForm settings={teamSettings} onFormSubmit={onEmailPreferencesSubmit} />
     </div>
   );
 };

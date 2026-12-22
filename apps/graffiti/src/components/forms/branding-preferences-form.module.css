@@ -7,10 +7,6 @@
     width: 100%;
   }
 
-  .sectionLoose {
-    gap: 1.5rem;
-  }
-
   .disabledVeil {
     position: absolute;
     inset: 0;

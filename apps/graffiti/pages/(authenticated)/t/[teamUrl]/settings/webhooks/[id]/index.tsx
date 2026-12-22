@@ -1,6 +1,7 @@
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Box, Group } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { Group } from '@mantine/core';
 import { PencilSimpleIcon, TerminalIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { useView } from 'react-fate';
@@ -46,9 +47,11 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
       <div>
         <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />
 
-        <Box mt="md">
-          <WebhookCallsTable webhookId={webhookId} hasEventFilter={false} />
-        </Box>
+        <Sections>
+          <Section>
+            <WebhookCallsTable webhookId={webhookId} hasEventFilter={false} />
+          </Section>
+        </Sections>
       </div>
     );
   }
@@ -107,9 +110,11 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
         </Group>
       </SettingsHeader>
 
-      <Box mt="md">
-        <WebhookCallsTable webhookId={webhookId} />
-      </Box>
+      <Sections>
+        <Section>
+          <WebhookCallsTable webhookId={webhookId} />
+        </Section>
+      </Sections>
     </div>
   );
 };

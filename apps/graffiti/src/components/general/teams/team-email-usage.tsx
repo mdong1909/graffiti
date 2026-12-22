@@ -16,7 +16,7 @@ import { useFateClient } from 'react-fate';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamEmailIdView } from '~/client/team/views';
 
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import classes from './teams.module.css';
 
 export type TeamEmailUsageProps = {
@@ -70,18 +70,17 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
   };
 
   return (
-    <SettingsActionAlert
-      title="Team Email"
-      action={
+    <SettingsRow
+      tone="danger"
+      label="Team Email"
+      actions={
         <Dialog open={open} onOpenChange={(value) => !isDeletingTeamEmail && setOpen(value)}>
           <DialogTrigger asChild>
             <Button variant="destructive">Revoke access</Button>
           </DialogTrigger>
-
           <DialogContent position="center">
             <DialogHeader>
               <DialogTitle>Are you sure?</DialogTitle>
-
               <DialogDescription className={classes.dialogDescription}>
                 You are about to revoke access for team{' '}
                 <Text component="span" inherit fw={600}>
@@ -90,13 +89,11 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
                 ({teamEmail.teamUrl}) to use your email.
               </DialogDescription>
             </DialogHeader>
-
             <fieldset disabled={isDeletingTeamEmail}>
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-
                 <Button type="submit" variant="destructive" loading={isDeletingTeamEmail} onClick={deleteTeamEmail}>
                   Revoke
                 </Button>
@@ -105,22 +102,25 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
           </DialogContent>
         </Dialog>
       }
-    >
-      <p>
-        Your email is currently being used by team{' '}
-        <Text component="span" inherit fw={600}>
-          {teamEmail.teamName}
-        </Text>{' '}
-        ({teamEmail.teamUrl}
-        ).
-      </p>
+      description={
+        <>
+          <p>
+            Your email is currently being used by team{' '}
+            <Text component="span" inherit fw={600}>
+              {teamEmail.teamName}
+            </Text>{' '}
+            ({teamEmail.teamUrl}
+            ).
+          </p>
 
-      <Text inherit>They have permission on your behalf to:</Text>
+          <Text inherit>They have permission on your behalf to:</Text>
 
-      <ul className={classes.list}>
-        <li>Display your name and email in documents</li>
-        <li>View all documents sent to your account</li>
-      </ul>
-    </SettingsActionAlert>
+          <ul className={classes.list}>
+            <li>Display your name and email in documents</li>
+            <li>View all documents sent to your account</li>
+          </ul>
+        </>
+      }
+    />
   );
 };

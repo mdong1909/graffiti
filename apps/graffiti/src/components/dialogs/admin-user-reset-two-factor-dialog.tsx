@@ -16,10 +16,10 @@ import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserResetTwoFactorDialogProps = {
@@ -83,39 +83,29 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
 
   return (
     <div className={className}>
-      <SettingsActionAlert
-        title="Reset Two Factor Authentication"
-        action={
+      <SettingsRow
+        tone="danger"
+        label="Reset Two Factor Authentication"
+        actions={
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
               <Button variant="destructive">Reset 2FA</Button>
             </DialogTrigger>
-
             <DialogContent>
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Reset Two Factor Authentication</DialogTitle>
               </DialogHeader>
-
               <Notice tone="danger" className={classes.dangerSelection}>
                 This action is irreversible. Please ensure you have informed the user before proceeding.
               </Notice>
-
               <div>
                 <DialogDescription>
                   To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
-
-                <Input
-                  className={classes.spacedSm}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-
               <DialogFooter>
                 <Button
-                  variant="destructive"
                   disabled={email !== user.email}
                   onClick={() => startTransition(onResetTwoFactor)}
                   loading={isResettingTwoFactor}
@@ -126,10 +116,13 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
             </DialogContent>
           </Dialog>
         }
-      >
-        Reset the users two factor authentication. This action is irreversible and will disable two factor
-        authentication for the user.
-      </SettingsActionAlert>
+        description={
+          <>
+            Reset the users two factor authentication. This action is irreversible and will disable two factor
+            authentication for the user.
+          </>
+        }
+      />
     </div>
   );
 };

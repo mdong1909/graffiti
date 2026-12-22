@@ -15,10 +15,10 @@ import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserEnableDialogProps = {
@@ -68,33 +68,24 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
 
   return (
     <div className={className}>
-      <SettingsActionAlert
-        title="Enable Account"
-        action={
+      <SettingsRow
+        label="Enable Account"
+        actions={
           <Dialog>
             <DialogTrigger asChild>
               <Button>Enable Account</Button>
             </DialogTrigger>
-
             <DialogContent>
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Enable Account</DialogTitle>
               </DialogHeader>
-
               <div>
                 <DialogDescription>
                   To confirm, please enter the accounts email address <br />({userToEnable.email}
                   ).
                 </DialogDescription>
-
-                <Input
-                  className={classes.spacedSm}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-
               <DialogFooter>
                 <Button
                   onClick={() => startTransition(onEnableAccount)}
@@ -107,10 +98,13 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
             </DialogContent>
           </Dialog>
         }
-      >
-        Enabling the account results in the user being able to use the account again, and all the related features such
-        as webhooks, teams, and API keys for example.
-      </SettingsActionAlert>
+        description={
+          <>
+            Enabling the account results in the user being able to use the account again, and all the related features
+            such as webhooks, teams, and API keys for example.
+          </>
+        }
+      />
     </div>
   );
 };

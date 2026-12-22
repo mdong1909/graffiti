@@ -3,10 +3,11 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Box, Group } from '@mantine/core';
+import { Group } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { UAParser } from 'ua-parser-js';
@@ -103,9 +104,11 @@ export default function SettingsSecuritySessions() {
         <SessionLogoutAllDialog onSuccess={refetch} disabled={results.length === 1 || isLoading} />
       </SettingsHeader>
 
-      <Box mt="md">
-        <SessionsTable columns={columns} data={results} isLoading={isLoading} isLoadingError={isLoadingError} />
-      </Box>
+      <Sections>
+        <Section>
+          <SessionsTable columns={columns} data={results} isLoading={isLoading} isLoadingError={isLoadingError} />
+        </Section>
+      </Sections>
     </div>
   );
 }

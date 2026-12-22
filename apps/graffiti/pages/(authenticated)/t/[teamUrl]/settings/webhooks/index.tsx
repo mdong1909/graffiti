@@ -9,7 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Box, Text } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { Text } from '@mantine/core';
 import { DotsThreeIcon, PencilSimpleIcon, ScrollIcon, TrashIcon, WebhooksLogoIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { useMemo } from 'react';
@@ -113,22 +114,24 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
         <WebhookCreateDialog onCreated={() => void refetch()} />
       </SettingsHeader>
 
-      <Box mb="md">
+      <Sections>
         <WebhookExternal2FACard />
-      </Box>
 
-      <DataTable
-        columns={columns}
-        data={[...results.data]}
-        perPage={results.perPage}
-        currentPage={results.currentPage}
-        totalPages={results.totalPages}
-        emptyState={
-          <EmptyNote icon={WebhooksLogoIcon}>
-            You have no webhooks yet. Your webhooks will be shown here once you create them.
-          </EmptyNote>
-        }
-      />
+        <Section title="Webhooks">
+          <DataTable
+            columns={columns}
+            data={[...results.data]}
+            perPage={results.perPage}
+            currentPage={results.currentPage}
+            totalPages={results.totalPages}
+            emptyState={
+              <EmptyNote icon={WebhooksLogoIcon}>
+                You have no webhooks yet. Your webhooks will be shown here once you create them.
+              </EmptyNote>
+            }
+          />
+        </Section>
+      </Sections>
     </div>
   );
 };

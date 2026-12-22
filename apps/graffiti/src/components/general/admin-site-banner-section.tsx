@@ -5,6 +5,7 @@ import {
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
   FormControl,
@@ -14,11 +15,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
+import { Section } from '@graffiti/ui/primitives/section';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
@@ -86,35 +87,34 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
   };
 
   return (
-    <div>
-      <Title order={2} size="h5">
-        Site Banner
-      </Title>
-      <Text mt="xs" size="sm" c="dimmed">
-        The site banner is a message that is shown at the top of the site. It can be used to display important
-        information to your users.
-      </Text>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onBannerUpdate)} className={classes.form}>
+        <Section
+          title="Site banner"
+          description="The site banner is a message that is shown at the top of the site. It can be used to display important information to your users."
+          card
+        >
+          <FormField
+            control={form.control}
+            name="enabled"
+            render={({ field }) => (
+              <FormRow label="Enabled" description="Show the banner at the top of every page.">
+                {({ labelId, descriptionId }) => (
+                  <Switch
+                    aria-labelledby={labelId}
+                    aria-describedby={descriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              </FormRow>
+            )}
+          />
+        </Section>
 
-      <Form {...form}>
-        <Stack component="form" gap={0} mt="md" onSubmit={form.handleSubmit(onBannerUpdate)}>
-          <div className={classes.bannerRow}>
-            <FormField
-              control={form.control}
-              name="enabled"
-              render={({ field }) => (
-                <FormItem className={classes.grow}>
-                  <FormLabel>Enabled</FormLabel>
-
-                  <FormControl>
-                    <div>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    </div>
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            <fieldset className={classes.bannerColors} disabled={!enabled} aria-disabled={!enabled}>
+        <Section title="Banner content">
+          <fieldset className={classes.fields} disabled={!enabled} aria-disabled={!enabled}>
+            <div className={classes.bannerColors}>
               <FormField
                 control={form.control}
                 name="data.bgColor"
@@ -150,10 +150,8 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                   </FormItem>
                 )}
               />
-            </fieldset>
-          </div>
+            </div>
 
-          <fieldset disabled={!enabled} aria-disabled={!enabled}>
             <FormField
               control={form.control}
               name="data.content"
@@ -176,8 +174,8 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
           <Button type="submit" loading={isUpdateSiteSettingLoading} className={classes.submit}>
             Update Banner
           </Button>
-        </Stack>
-      </Form>
-    </div>
+        </Section>
+      </form>
+    </Form>
   );
 };

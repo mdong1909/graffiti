@@ -83,9 +83,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         subtitle="Here you can set preferences and defaults for your team."
       />
 
-      <section>
-        <DocumentPreferencesForm settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
-      </section>
+      <DocumentPreferencesForm settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
     </div>
   );
 };

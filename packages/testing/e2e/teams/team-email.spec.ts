@@ -87,7 +87,7 @@ test('[TEAMS]: delete team email', async ({ page }) => {
     redirectPath: `/t/${team.url}/settings`,
   });
 
-  const settingsBtn = page.locator('section div').filter({ hasText: 'Team email' }).getByRole('button');
+  const settingsBtn = page.getByRole('region', { name: 'Team email' }).getByRole('button');
   await clickDropdownMenuItem(page, settingsBtn, 'Remove');
 
   await page.getByRole('button', { name: 'Remove' }).click();

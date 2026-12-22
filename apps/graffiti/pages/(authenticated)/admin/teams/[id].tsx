@@ -13,6 +13,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
   FormControl,
@@ -23,6 +24,8 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -54,13 +57,11 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { AdminTeamDeleteDialog } from '~/components/dialogs/admin-team-delete-dialog';
 import { AdminTeamMemberDeleteDialog } from '~/components/dialogs/admin-team-member-delete-dialog';
 import { AdminTeamMemberUpdateDialog } from '~/components/dialogs/admin-team-member-update-dialog';
-import { DetailsCard, DetailsValue } from '~/components/general/admin-details';
 import { AdminGlobalSettingsSection } from '~/components/general/admin-global-settings-section';
 import { ClaimLimitFields } from '~/components/general/claim-limit-fields';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { TeamUsagePanel } from '~/components/general/team-usage-panel';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './[id].server';
@@ -231,20 +232,12 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         </Button>
       </SettingsHeader>
 
-      <Box mt="xl" className={classes.panel}>
-        <div>
-          <Text fw={500} size="sm">
-            Team details
-          </Text>
-          <Text mt={4} c="dimmed" size="sm">
-            Key identifiers for this team.
-          </Text>
-        </div>
-
-        <Box mt="md" className={classes.detailsGrid}>
-          <DetailsCard
+      <Sections>
+        <Section title="Details" description="Key identifiers for this team." card>
+          <SettingsRow
             label="Team ID"
-            action={
+            value={<span className={classes.selectable}>{team.id}</span>}
+            actions={
               <Button
                 type="button"
                 variant="outline"
@@ -256,132 +249,73 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                 <CopyIcon size={16} />
               </Button>
             }
-          >
-            <DetailsValue isSelectable>{team.id}</DetailsValue>
-          </DetailsCard>
-
-          <DetailsCard label="Type">
-            <DetailsValue>{team.type === TeamType.PERSONAL ? 'Personal' : 'Team'}</DetailsValue>
-          </DetailsCard>
-
-          <DetailsCard label="Created">
-            <DetailsValue>{formatDate(team.createdAt)}</DetailsValue>
-          </DetailsCard>
-
+          />
+          <SettingsRow label="Type" value={team.type === TeamType.PERSONAL ? 'Personal' : 'Team'} />
+          <SettingsRow label="Created" value={formatDate(team.createdAt)} />
           {team.teamEmail && (
-            <>
-              <DetailsCard label="Team email">
-                <DetailsValue isSelectable>{team.teamEmail}</DetailsValue>
-              </DetailsCard>
-
-              <DetailsCard label="Team email name">
-                <DetailsValue>{team.teamEmailName}</DetailsValue>
-              </DetailsCard>
-            </>
+            <SettingsRow label="Team email" value={<span className={classes.selectable}>{team.teamEmail}</span>} />
           )}
-        </Box>
-      </Box>
+          {team.teamEmail && <SettingsRow label="Team email name" value={team.teamEmailName} />}
+        </Section>
 
-      <Box mt="xl">
-        <GenericTeamAdminForm team={team} />
-      </Box>
+        <Section title="Name and URL">
+          <GenericTeamAdminForm team={team} />
+        </Section>
 
-      <SettingsHeader
-        hideDivider
-        title="Team usage"
-        subtitle="Current usage against team limits."
-        className={classes.usageHeader}
-      />
+        <Section title="Usage" description="Current usage against team limits.">
+          <TeamUsagePanel
+            teamId={team.id}
+            monthlyStats={team.monthlyStats}
+            teamClaim={team.teamClaim}
+            capacityUsage={{
+              members: members.length,
+            }}
+          />
+        </Section>
 
-      <TeamUsagePanel
-        teamId={team.id}
-        monthlyStats={team.monthlyStats}
-        teamClaim={team.teamClaim}
-        capacityUsage={{
-          members: members.length,
-        }}
-      />
-
-      <Box mt="lg" className={classes.panel}>
-        <Accordion type="single" collapsible>
-          <AccordionItem value="global-settings" className={classes.accordionItem}>
-            <AccordionTrigger className={classes.accordionControl}>
-              <Box ta="left">
-                <Text fw={600}>Global Settings</Text>
-                <Text mt={4} c="dimmed" size="sm">
-                  Default settings applied to this team.
-                </Text>
-              </Box>
-            </AccordionTrigger>
-            <AccordionContent>
-              <Box mt="md">
-                <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
-              </Box>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </Box>
-
-      <SettingsHeader
-        hideDivider
-        title="Manage claims"
-        subtitle={`Manage the ${team.name} team limits and features`}
-        className={classes.sectionHeader}
-      />
-
-      <TeamAdminForm team={team} />
-
-      <Stack mt="4rem" gap="2.5rem">
-        <div>
-          <Text component="h3" fw={600}>
-            Team Members
-          </Text>
-          <Text mt={4} c="dimmed" size="sm">
-            People with access to this team.
-          </Text>
-
-          <Box mt="sm">
-            <DataTable columns={membersColumns} data={[...members]} />
+        <Section title="Global settings" description="Default settings applied to this team.">
+          <Box className={classes.panel}>
+            <Accordion type="single" collapsible>
+              <AccordionItem value="global-settings" className={classes.accordionItem}>
+                <AccordionTrigger className={classes.accordionControl}>
+                  <Text component="span" fw={500} size="sm">
+                    Show settings
+                  </Text>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <Box mt="md">
+                    <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
+                  </Box>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </Box>
-        </div>
+        </Section>
 
-        <div>
-          <Text component="h3" fw={600}>
-            Pending Invites
-          </Text>
-          <Text mt={4} c="dimmed" size="sm">
-            Invites to this team that have not been answered yet.
-          </Text>
+        <TeamAdminForm team={team} />
 
-          <Box mt="sm">
-            <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
-          </Box>
-        </div>
-      </Stack>
+        <Section title="Members" description="People with access to this team.">
+          <DataTable columns={membersColumns} data={[...members]} />
+        </Section>
 
-      <SettingsHeader
-        hideDivider
-        title="Danger Zone"
-        subtitle="Irreversible actions for this team"
-        className={classes.sectionHeader}
-      />
+        <Section title="Pending invites" description="Invites to this team that have not been answered yet.">
+          <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
+        </Section>
 
-      <SettingsActionAlert
-        variant="destructive"
-        className={classes.dangerAlert}
-        title="Delete team"
-        description={
-          <>
-            Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
-            deleted-account service account.
-          </>
-        }
-        action={
-          <div>
-            <AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />
-          </div>
-        }
-      />
+        <Section title="Team" card>
+          <SettingsRow
+            tone="danger"
+            label="Delete team"
+            description={
+              <>
+                Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
+                deleted-account service account.
+              </>
+            }
+            actions={<AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />}
+          />
+        </Section>
+      </Sections>
     </div>
   );
 };
@@ -589,215 +523,209 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
-        <FormField
-          control={form.control}
-          name="originalSubscriptionClaimId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className={classes.labelWithIcon}>
-                Inherited subscription claim
-                <Tooltip>
-                  <TooltipTrigger type="button">
-                    <InfoIcon size={24} className={classes.labelIcon} />
-                  </TooltipTrigger>
+      <form onSubmit={form.handleSubmit(onSubmit)} className={classes.sectionsForm}>
+        <Section title="Claims" description={`Manage the ${team.name} team limits and features`}>
+          <div className={classes.form}>
+            <FormField
+              control={form.control}
+              name="originalSubscriptionClaimId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={classes.labelWithIcon}>
+                    Inherited subscription claim
+                    <Tooltip>
+                      <TooltipTrigger type="button">
+                        <InfoIcon size={24} className={classes.labelIcon} />
+                      </TooltipTrigger>
 
-                  <TooltipContent className={classes.claimTooltip}>
-                    <h2>
-                      <strong>Inherited subscription claim</strong>
-                    </h2>
+                      <TooltipContent className={classes.claimTooltip}>
+                        <h2>
+                          <strong>Inherited subscription claim</strong>
+                        </h2>
 
-                    <p>
-                      This is the claim that this team was initially created with. Any feature flag changes to this
-                      claim will be backported into this team.
-                    </p>
+                        <p>
+                          This is the claim that this team was initially created with. Any feature flag changes to this
+                          claim will be backported into this team.
+                        </p>
 
-                    <p>
-                      For example, if the claim has a new flag "FLAG_1" set to true, then this team will get that flag
-                      added.
-                    </p>
-                    <p>
-                      This will ONLY backport feature flags which are set to true, anything disabled in the initial
-                      claim will not be backported
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </FormLabel>
-              <div className={classes.claimValue}>
-                {field.value ? (
-                  <Text span inherit ff="monospace">
-                    {field.value}
-                  </Text>
-                ) : (
-                  <Text span inherit c="dimmed">
-                    No inherited claim
-                  </Text>
+                        <p>
+                          For example, if the claim has a new flag "FLAG_1" set to true, then this team will get that
+                          flag added.
+                        </p>
+                        <p>
+                          This will ONLY backport feature flags which are set to true, anything disabled in the initial
+                          claim will not be backported
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </FormLabel>
+                  <div className={classes.claimValue}>
+                    {field.value ? (
+                      <Text span inherit ff="monospace">
+                        {field.value}
+                      </Text>
+                    ) : (
+                      <Text span inherit c="dimmed">
+                        No inherited claim
+                      </Text>
+                    )}
+                  </div>
+                </FormItem>
+              )}
+            />
+
+            <div className={classes.formGrid}>
+              <FormField
+                control={form.control}
+                name="claims.memberCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Member Count</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        {...field}
+                        onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
+                      />
+                    </FormControl>
+                    <FormDescription>Number of members allowed. 0 = Unlimited</FormDescription>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </div>
-            </FormItem>
-          )}
-        />
+              />
 
-        <div className={classes.formGrid}>
-          <FormField
-            control={form.control}
-            name="claims.memberCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Member Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Number of members allowed. 0 = Unlimited</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="claims.envelopeItemCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Envelope Item Count</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={1}
+                        {...field}
+                        onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
+                      />
+                    </FormControl>
+                    <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="claims.envelopeItemCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Envelope Item Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={1}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="claims.recipientCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Recipient Count</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        {...field}
+                        onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
+                      />
+                    </FormControl>
+                    <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="claims.recipientCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Recipient Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="claims.envelopeContentCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Envelope Content Count</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        {...field}
+                        onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
+                      />
+                    </FormControl>
+                    <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="claims.envelopeContentCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Envelope Content Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="claims.envelopeContentImageCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Envelope Content Image Count</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={0}
+                        {...field}
+                        onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Maximum number of image contents per envelope allowed. 0 = Unlimited
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-          <FormField
-            control={form.control}
-            name="claims.envelopeContentImageCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Envelope Content Image Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Maximum number of image contents per envelope allowed. 0 = Unlimited</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+            <ClaimLimitFields control={form.control} prefix="claims." />
+          </div>
+        </Section>
 
-        <div>
-          <Text component="h3" fw={600}>
-            Feature Flags
-          </Text>
-          <Text mt={4} c="dimmed" size="sm">
-            Capabilities enabled for this team.
-          </Text>
-
-          <Box mt="sm" className={classes.flagsPanel}>
-            {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => {
-              return (
-                <FormField
-                  key={key}
-                  control={form.control}
-                  name={`claims.flags.${key}`}
-                  render={({ field }) => (
-                    <FormItem className={classes.flagItem}>
-                      <FormControl>
-                        <Group gap="xs" wrap="nowrap">
-                          <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
-
-                          <Text component="label" c="dimmed" size="sm" htmlFor={`flag-${key}`}>
-                            {label}
-                          </Text>
-                        </Group>
-                      </FormControl>
-                    </FormItem>
+        <Section title="Feature flags" description="Capabilities enabled for this team." card>
+          {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => (
+            <FormField
+              key={key}
+              control={form.control}
+              name={`claims.flags.${key}`}
+              render={({ field }) => (
+                <FormRow label={label}>
+                  {({ labelId }) => (
+                    <Checkbox
+                      id={`flag-${key}`}
+                      aria-labelledby={labelId}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
                   )}
-                />
-              );
-            })}
-          </Box>
-        </div>
+                </FormRow>
+              )}
+            />
+          ))}
+        </Section>
 
-        <ClaimLimitFields control={form.control} prefix="claims." />
-
-        <FormField
-          control={form.control}
-          name="notifyTeam"
-          render={({ field }) => (
-            <FormItem>
-              <Group gap="xs" wrap="nowrap">
-                <FormControl>
-                  <Checkbox id="notify-team" checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-
-                <Text component="label" c="dimmed" size="sm" htmlFor="notify-team">
-                  Notify the team about limit changes
-                </Text>
-              </Group>
-              <FormDescription>
-                Emails the team owner to let them know their limits have been updated. No email is sent if no limits
-                changed.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <Section title="Notifications" card>
+          <FormField
+            control={form.control}
+            name="notifyTeam"
+            render={({ field }) => (
+              <FormRow
+                label="Notify the team about limit changes"
+                description="Emails the team owner to let them know their limits have been updated. No email is sent if no limits changed."
+              >
+                {({ labelId, descriptionId }) => (
+                  <Checkbox
+                    id="notify-team"
+                    aria-labelledby={labelId}
+                    aria-describedby={descriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              </FormRow>
+            )}
+          />
+        </Section>
 
         <Group justify="flex-end">
           <Button type="submit" loading={form.formState.isSubmitting}>

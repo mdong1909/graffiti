@@ -1,4 +1,4 @@
-import { Box } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { AppFatePage } from '../../../../../src/client/fate/app-fate-page';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
 import { SettingsSecurityActivityTable } from '../../../../../src/components/tables/settings-security-activity-table';
@@ -14,11 +14,13 @@ export default function SettingsSecurityActivity({ userId, ...page }: Props) {
         subtitle="View all security activity related to your account."
       />
 
-      <Box mt="md">
-        <AppFatePage {...page} record={userId}>
-          {(mode) => <SettingsSecurityActivityTable mode={mode} />}
-        </AppFatePage>
-      </Box>
+      <Sections>
+        <Section>
+          <AppFatePage {...page} record={userId}>
+            {(mode) => <SettingsSecurityActivityTable mode={mode} />}
+          </AppFatePage>
+        </Section>
+      </Sections>
     </div>
   );
 }

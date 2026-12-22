@@ -51,7 +51,7 @@ test('[ADMIN][DELETE_TEAM]: admin can delete a team via the dialog', async ({ pa
 
   await waitForTeamPage(page);
 
-  await expect(page.getByRole('heading', { name: 'Danger Zone' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team', exact: true })).toBeVisible();
 
   // Open the dialog
   await page.getByRole('button', { name: 'Delete' }).first().click();
@@ -452,7 +452,7 @@ test('[ADMIN][DELETE_TEAM]: non-admin user cannot access /admin/teams/$id', asyn
   // The admin layout loader redirects non-admins to "/". They must not see the
   // admin panel or any Delete affordance.
   await expect(page).not.toHaveURL(/\/admin/);
-  await expect(page.getByRole('heading', { name: 'Danger Zone' })).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team', exact: true })).not.toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible();
 
   // The team must still exist.
@@ -470,7 +470,7 @@ test('[ADMIN][DELETE_TEAM]: unauthenticated user cannot access /admin/teams/$id'
 
   // Unauthenticated requests should be redirected away from any /admin/* route.
   await expect(page).not.toHaveURL(new RegExp(`/admin/teams/${team.id}`));
-  await expect(page.getByRole('heading', { name: 'Danger Zone' })).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team', exact: true })).not.toBeVisible();
 
   const stillExists = await db.query.teams.findFirst({
     where: eq(teams.id, team.id),
@@ -492,7 +492,7 @@ test('[ADMIN][DELETE_TEAM]: a team owner without admin role cannot reach the adm
     redirectPath: `/admin/teams/${team.id}`,
   });
 
-  await expect(page.getByRole('heading', { name: 'Danger Zone' })).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team', exact: true })).not.toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible();
 
   const stillExists = await db.query.teams.findFirst({

@@ -1,4 +1,4 @@
-import { Box } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { PasskeyCreateDialog } from '../../../../../src/components/dialogs/passkey-create-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
@@ -16,14 +16,16 @@ export default function SettingsPasskeys() {
         <PasskeyCreateDialog onSuccess={refetch} />
       </SettingsHeader>
 
-      <Box mt="md">
-        <SettingsSecurityPasskeyTable
-          passkeys={data}
-          isLoading={isLoading}
-          isLoadingError={isLoadingError}
-          onChange={refetch}
-        />
-      </Box>
+      <Sections>
+        <Section>
+          <SettingsSecurityPasskeyTable
+            passkeys={data}
+            isLoading={isLoading}
+            isLoadingError={isLoadingError}
+            onChange={refetch}
+          />
+        </Section>
+      </Sections>
     </div>
   );
 }

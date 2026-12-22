@@ -34,23 +34,6 @@
     height: 100vh;
   }
 
-  .emailDivider {
-    margin-top: 0.5rem;
-    border-color: color-mix(in srgb, var(--mantine-color-default-border) 50%, transparent);
-  }
-
-  .avatarLarge {
-    width: 3rem;
-    height: 3rem;
-    min-width: 3rem;
-  }
-
-  .emailName {
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
-    opacity: 0.8;
-  }
-
   .emailStatus {
     display: flex;
     align-items: center;
@@ -89,28 +72,6 @@
     margin: 0;
     padding-left: 1.25rem;
     list-style: disc;
-  }
-
-  .insideList {
-    margin: 0.125rem 0 0;
-    padding: 0;
-    list-style: disc inside;
-    font-size: var(--mantine-font-size-sm);
-    color: var(--mantine-color-dimmed);
-  }
-
-  .visibilityToggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-size: var(--mantine-font-size-xs);
-    color: color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent);
-  }
-
-  .visibilityHidden > :first-child,
-  .visibilityShown > :last-child {
-    color: var(--mantine-color-dimmed);
   }
 
   .visibilityTooltip {

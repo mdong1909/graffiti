@@ -10,10 +10,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Box, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 
@@ -63,33 +64,35 @@ export default function SettingsSecurityLinkedAccounts() {
     <div>
       <SettingsHeader title="Linked Accounts" subtitle="View and manage all login methods linked to your account." />
 
-      <Box mt="md">
-        <DataTable
-          columns={columns}
-          data={results}
-          hasFilters={false}
-          error={{
-            enable: isLoadingError,
-          }}
-          skeleton={{
-            enable: isLoading,
-            rows: 3,
-            component: (
-              <>
-                <TableCell>
-                  <SkeletonLine width={160} />
-                </TableCell>
-                <TableCell>
-                  <SkeletonLine width={96} />
-                </TableCell>
-                <TableCell>
-                  <SkeletonLine width={64} height={30} />
-                </TableCell>
-              </>
-            ),
-          }}
-        />
-      </Box>
+      <Sections>
+        <Section>
+          <DataTable
+            columns={columns}
+            data={results}
+            hasFilters={false}
+            error={{
+              enable: isLoadingError,
+            }}
+            skeleton={{
+              enable: isLoading,
+              rows: 3,
+              component: (
+                <>
+                  <TableCell>
+                    <SkeletonLine width={160} />
+                  </TableCell>
+                  <TableCell>
+                    <SkeletonLine width={96} />
+                  </TableCell>
+                  <TableCell>
+                    <SkeletonLine width={64} height={30} />
+                  </TableCell>
+                </>
+              ),
+            }}
+          />
+        </Section>
+      </Sections>
     </div>
   );
 }

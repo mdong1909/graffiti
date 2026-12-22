@@ -15,9 +15,9 @@ import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { AdminResultView } from '~/client/admin/documents-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminDocumentDeleteDialogProps = {
@@ -75,50 +75,35 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
   return (
     <div>
       <div>
-        <SettingsActionAlert
-          title="Delete Document"
-          action={
+        <SettingsRow
+          tone="danger"
+          label="Delete Document"
+          actions={
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="destructive">Delete Document</Button>
               </DialogTrigger>
-
               <DialogContent>
                 <DialogHeader className={classes.headerLoose}>
                   <DialogTitle>Delete Document</DialogTitle>
-
                   <Notice tone="danger" className={classes.dangerSelection}>
                     This action is not reversible. Please be certain.
                   </Notice>
                 </DialogHeader>
-
                 <div>
                   <DialogDescription>To confirm, please enter the reason</DialogDescription>
-
-                  <Input
-                    className={classes.spacedSm}
-                    type="text"
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                  />
+                  <Input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
                 </div>
-
                 <DialogFooter>
-                  <Button
-                    onClick={handleDeleteDocument}
-                    loading={isDeletingDocument}
-                    variant="destructive"
-                    disabled={!reason}
-                  >
+                  <Button onClick={handleDeleteDocument} loading={isDeletingDocument} disabled={!reason}>
                     Delete document
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
           }
-        >
-          Delete the document. This action is irreversible so proceed with caution.
-        </SettingsActionAlert>
+          description={<>Delete the document. This action is irreversible so proceed with caution.</>}
+        />
       </div>
     </div>
   );

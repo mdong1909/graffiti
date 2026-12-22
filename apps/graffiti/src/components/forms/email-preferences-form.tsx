@@ -4,6 +4,7 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
 import {
   Form,
   FormControl,
@@ -15,9 +16,10 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Notice } from '@graffiti/ui/primitives/notice';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Fieldset, Paper, Text } from '@mantine/core';
+import { Fieldset, Paper, Stack, Text } from '@mantine/core';
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -26,6 +28,7 @@ import { useCurrentTeam } from '~/providers/team';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
 import classes from './form.module.css';
+import preferencesClasses from './preferences-form.module.css';
 
 const ZEmailPreferencesFormSchema = z.object({
   emailReplyTo: zEmail().nullable(),
@@ -75,103 +78,124 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
         <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
-          <FormField
-            control={form.control}
-            name="emailReplyTo"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Reply to email</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    value={field.value ?? ''}
-                    onChange={(value) => field.onChange(value.target.value || null)}
-                    placeholder="noreply@example.com"
-                    type="email"
-                  />
-                </FormControl>
-                <FormMessage />
-                <FormDescription>
-                  The email address which will show up in the "Reply To" field in emails
-                </FormDescription>
-              </FormItem>
-            )}
-          />
+          <Sections>
+            <Section title="Replies">
+              <FormField
+                control={form.control}
+                name="emailReplyTo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reply to email</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        value={field.value ?? ''}
+                        onChange={(value) => field.onChange(value.target.value || null)}
+                        placeholder="noreply@example.com"
+                        type="email"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                    <FormDescription>
+                      The email address which will show up in the "Reply To" field in emails
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+            </Section>
 
-          <FormField
-            control={form.control}
-            name="emailDocumentSettings"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Default Email Settings</FormLabel>
-                <Paper withBorder radius="md" p="md" className={classes.stackSm}>
-                  <DocumentEmailCheckboxes
-                    value={{ ...DEFAULT_DOCUMENT_EMAIL_SETTINGS, ...field.value }}
-                    onChange={(value) => field.onChange(value)}
-                  />
-                </Paper>
+            <Section title="Notifications">
+              <FormField
+                control={form.control}
+                name="emailDocumentSettings"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Default Email Settings</FormLabel>
+                    <Paper withBorder radius="md" p="md" className={classes.stackSm}>
+                      <DocumentEmailCheckboxes
+                        value={{ ...DEFAULT_DOCUMENT_EMAIL_SETTINGS, ...field.value }}
+                        onChange={(value) => field.onChange(value)}
+                      />
+                    </Paper>
 
-                <FormDescription>
-                  Controls the default email settings when new documents or templates are created. Updating these
-                  settings will not affect existing documents or templates.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
+                    <FormDescription>
+                      Controls the default email settings when new documents or templates are created. Updating these
+                      settings will not affect existing documents or templates.
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+            </Section>
 
-          {!isPersonalTeam && (
-            <FormField
-              control={form.control}
-              name="includeSenderDetails"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Include Sender Details</FormLabel>
-                  <FormControl>
-                    <Select
-                      {...field}
-                      value={field.value.toString()}
-                      onValueChange={(value) => field.onChange(value === 'true')}
-                    >
-                      <SelectTrigger data-testid="include-sender-details-trigger">
-                        <SelectValue />
-                      </SelectTrigger>
+            {!isPersonalTeam && (
+              <Section title="Invitations" card>
+                <FormField
+                  control={form.control}
+                  name="includeSenderDetails"
+                  render={({ field, fieldState }) => (
+                    <>
+                      <FormRow
+                        label="Include Sender Details"
+                        description="Choose Yes to show the individual sender's name alongside the team name in signing invitations. Choose No to show only the team name."
+                        error={fieldState.error?.message}
+                      >
+                        {({ labelId, descriptionId }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Select
+                                {...field}
+                                aria-describedby={descriptionId}
+                                value={field.value.toString()}
+                                onValueChange={(value) => field.onChange(value === 'true')}
+                              >
+                                <SelectTrigger
+                                  aria-labelledby={labelId}
+                                  className={preferencesClasses.select}
+                                  data-testid="include-sender-details-trigger"
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
 
-                      <SelectContent>
-                        <SelectItem value="true">Yes</SelectItem>
+                                <SelectContent>
+                                  <SelectItem value="true">Yes</SelectItem>
 
-                        <SelectItem value="false">No</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-
-                  <Box pt="xs">
-                    <Text size="xs" fw={500} c="dimmed">
-                      Preview
-                    </Text>
-
-                    <Notice tone="neutral" icon={EnvelopeSimpleIcon} className={classes.previewAlert}>
-                      <p>
-                        {field.value ? (
-                          <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
-                        ) : (
-                          <>"Team Name" has invited you to sign "example document".</>
+                                  <SelectItem value="false">No</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                          </FormItem>
                         )}
-                      </p>
-                    </Notice>
-                  </Box>
+                      </FormRow>
 
-                  <FormDescription>
-                    Choose Yes to show the individual sender's name alongside the team name in signing invitations.
-                    Choose No to show only the team name.
-                    <Text span display="block" mt="xs" inherit>
-                      If a custom message has been provided while configuring the document, it replaces the default body
-                      text, but the heading still follows this setting.
-                    </Text>
-                  </FormDescription>
-                </FormItem>
-              )}
-            />
-          )}
+                      <Stack gap="xs" className={preferencesClasses.rowDetail}>
+                        <Text size="xs" fw={500} c="dimmed">
+                          Preview
+                        </Text>
+
+                        <Notice tone="neutral" icon={EnvelopeSimpleIcon} className={classes.previewAlert}>
+                          <p>
+                            {field.value ? (
+                              <>
+                                "{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example
+                                document".
+                              </>
+                            ) : (
+                              <>"Team Name" has invited you to sign "example document".</>
+                            )}
+                          </p>
+                        </Notice>
+
+                        <Text size="xs" c="dimmed">
+                          If a custom message has been provided while configuring the document, it replaces the default
+                          body text, but the heading still follows this setting.
+                        </Text>
+                      </Stack>
+                    </>
+                  )}
+                />
+              </Section>
+            )}
+          </Sections>
 
           <FormStickySaveBar
             isDirty={form.formState.isDirty}

@@ -1,5 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { cn } from '@graffiti/ui/lib/utils';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
@@ -94,51 +95,55 @@ export default function PublicProfilePage({ profile }: Props) {
   return (
     <div>
       <SettingsHeader
-        hideDivider
         title="Public Profile"
         subtitle="You can choose to enable or disable the profile for public view."
-      >
-        <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
-          <TooltipTrigger asChild>
-            <div
-              className={cn(
-                classes.visibilityToggle,
-                isPublicProfileVisible ? classes.visibilityShown : classes.visibilityHidden,
-              )}
-            >
-              <span>Hide</span>
-              <Switch
-                disabled={isUpdating}
-                checked={isPublicProfileVisible}
-                onCheckedChange={togglePublicProfileVisibility}
-              />
-              <span>Show</span>
-            </div>
-          </TooltipTrigger>
+      />
 
-          <TooltipContent className={classes.visibilityTooltip}>
-            {isPublicProfileVisible ? (
-              <>
-                <p>
-                  Profile is currently <strong>visible</strong>.
-                </p>
+      <Sections>
+        <Section title="Visibility" card>
+          <FormRow label="Show public profile" description="Let anyone with the link see your team's profile.">
+            {({ labelId, descriptionId }) => (
+              <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
+                <TooltipTrigger asChild>
+                  <div>
+                    <Switch
+                      aria-labelledby={labelId}
+                      aria-describedby={descriptionId}
+                      disabled={isUpdating}
+                      checked={isPublicProfileVisible}
+                      onCheckedChange={togglePublicProfileVisibility}
+                    />
+                  </div>
+                </TooltipTrigger>
 
-                <p>Toggle the switch to hide your profile from the public.</p>
-              </>
-            ) : (
-              <>
-                <p>
-                  Profile is currently <strong>hidden</strong>.
-                </p>
+                <TooltipContent className={classes.visibilityTooltip}>
+                  {isPublicProfileVisible ? (
+                    <>
+                      <p>
+                        Profile is currently <strong>visible</strong>.
+                      </p>
 
-                <p>Toggle the switch to show your profile to the public.</p>
-              </>
+                      <p>Toggle the switch to hide your profile from the public.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        Profile is currently <strong>hidden</strong>.
+                      </p>
+
+                      <p>Toggle the switch to show your profile to the public.</p>
+                    </>
+                  )}
+                </TooltipContent>
+              </Tooltip>
             )}
-          </TooltipContent>
-        </Tooltip>
-      </SettingsHeader>
+          </FormRow>
+        </Section>
 
-      <PublicProfileForm profile={profile} onProfileUpdate={onProfileUpdate} />
+        <Section title="Profile">
+          <PublicProfileForm profile={profile} onProfileUpdate={onProfileUpdate} />
+        </Section>
+      </Sections>
     </div>
   );
 }

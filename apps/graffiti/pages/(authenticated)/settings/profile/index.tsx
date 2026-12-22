@@ -1,7 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { isPersonalLayout } from '@graffiti/lib/utils/teams';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { Stack } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { AnimatePresence } from 'framer-motion';
 import { useRefetch, useView } from 'react-fate';
 import type { FatePageMode } from 'void-fate/react';
@@ -22,16 +22,20 @@ export default function SettingsProfile({ userId, ...page }: Props) {
     <div>
       <SettingsHeader title="Profile" subtitle="Here you can edit your personal details." />
 
-      <Stack gap="xl" maw="36rem">
-        <AvatarImageForm />
-        <ProfileForm />
+      <Sections maw="36rem">
+        <Section title="Details">
+          <AvatarImageForm />
+          <ProfileForm />
+        </Section>
 
         <AppFatePage {...page} record={userId} preview={null}>
           {(mode) => <ViewerTeamEmail mode={mode} />}
         </AppFatePage>
 
-        <AccountDeleteDialog />
-      </Stack>
+        <Section title="Account" card>
+          <AccountDeleteDialog />
+        </Section>
+      </Sections>
     </div>
   );
 }
@@ -52,7 +56,9 @@ const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
     <AnimatePresence>
       {(!isPersonalLayoutMode || user.email !== teamEmail?.email) && teamEmail && (
         <AnimateGenericFadeInOut>
-          <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />
+          <Section title="Team email" card>
+            <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />
+          </Section>
         </AnimateGenericFadeInOut>
       )}
     </AnimatePresence>

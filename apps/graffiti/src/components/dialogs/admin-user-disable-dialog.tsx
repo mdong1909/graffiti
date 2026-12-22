@@ -16,10 +16,10 @@ import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserDisableDialogProps = {
@@ -70,43 +70,33 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
 
   return (
     <div className={className}>
-      <SettingsActionAlert
-        title="Disable Account"
-        action={
+      <SettingsRow
+        tone="danger"
+        label="Disable Account"
+        actions={
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">Disable Account</Button>
             </DialogTrigger>
-
             <DialogContent>
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Disable Account</DialogTitle>
-
                 <Notice tone="danger" className={classes.dangerSelection}>
                   This action is reversible, but please be careful as the account may be affected permanently (e.g.
                   their settings and contents not being restored properly).
                 </Notice>
               </DialogHeader>
-
               <div>
                 <DialogDescription>
                   To confirm, please enter the accounts email address <br />({userToDisable.email}
                   ).
                 </DialogDescription>
-
-                <Input
-                  className={classes.spacedSm}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-
               <DialogFooter>
                 <Button
                   onClick={() => startTransition(onDisableAccount)}
                   loading={isDisablingUser}
-                  variant="destructive"
                   disabled={email !== userToDisable.email}
                 >
                   Disable account
@@ -115,10 +105,13 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
             </DialogContent>
           </Dialog>
         }
-      >
-        Disabling the user results in the user not being able to use the account. It also disables all the related
-        contents such as subscription, webhooks, teams, and API keys.
-      </SettingsActionAlert>
+        description={
+          <>
+            Disabling the user results in the user not being able to use the account. It also disables all the related
+            contents such as subscription, webhooks, teams, and API keys.
+          </>
+        }
+      />
     </div>
   );
 };

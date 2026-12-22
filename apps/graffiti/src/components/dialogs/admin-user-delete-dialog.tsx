@@ -17,10 +17,10 @@ import { useState, useTransition } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { AdminResultView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import classes from './dialogs.module.css';
 
 export type AdminUserDeleteDialogProps = {
@@ -73,41 +73,31 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
 
   return (
     <div className={className}>
-      <SettingsActionAlert
-        title="Delete Account"
-        action={
+      <SettingsRow
+        tone="danger"
+        label="Delete Account"
+        actions={
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
-
             <DialogContent>
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Delete Account</DialogTitle>
-
                 <Notice tone="danger" className={classes.dangerSelection}>
                   This action is not reversible. Please be certain.
                 </Notice>
               </DialogHeader>
-
               <div>
                 <DialogDescription>
                   To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
-
-                <Input
-                  className={classes.spacedSm}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-
               <DialogFooter>
                 <Button
                   onClick={() => startTransition(onDeleteAccount)}
                   loading={isDeletingUser}
-                  variant="destructive"
                   disabled={email !== user.email}
                 >
                   Delete account
@@ -116,10 +106,13 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
             </DialogContent>
           </Dialog>
         }
-      >
-        Delete the users account and all its contents. This action is irreversible and will cancel their subscription,
-        so proceed with caution.
-      </SettingsActionAlert>
+        description={
+          <>
+            Delete the users account and all its contents. This action is irreversible and will cancel their
+            subscription, so proceed with caution.
+          </>
+        }
+      />
     </div>
   );
 };

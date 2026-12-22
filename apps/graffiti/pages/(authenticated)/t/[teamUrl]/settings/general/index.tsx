@@ -1,17 +1,15 @@
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
 import { cn } from '@graffiti/ui/lib/utils';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Notice } from '@graffiti/ui/primitives/notice';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Box, Group, Stack, Text } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import {
   CheckCircleIcon,
   CircleNotchIcon,
@@ -33,7 +31,6 @@ import { TeamEmailUpdateDialog } from '~/components/dialogs/team-email-update-di
 import { AvatarImageForm } from '~/components/forms/avatar-image';
 import { TeamUpdateForm } from '~/components/forms/team-update-form';
 import { SettingsHeader } from '~/components/general/settings-header';
-import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import { useCurrentTeam } from '~/providers/team';
 import type { Props } from './index.server';
 import pageClasses from '~/components/pages/page.module.css';
@@ -81,31 +78,24 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
     <div>
       <SettingsHeader title="General settings" subtitle={`Here you can edit your team's details.`} />
 
-      <Box mb="xl">
-        <AvatarImageForm team={team} />
-      </Box>
+      <Sections>
+        <Section title="Details">
+          <Stack gap="xl">
+            <AvatarImageForm team={team} />
+            <TeamUpdateForm teamId={team.id} teamName={team.name} teamUrl={team.url} />
+          </Stack>
+        </Section>
 
-      <TeamUpdateForm teamId={team.id} teamName={team.name} teamUrl={team.url} />
-
-      <Stack component="section" mt="lg" gap="lg">
-        {(teamEmail || emailVerification) && (
-          <Notice tone="neutral" title="Team email">
-            You can view documents associated with this email and use this identity when sending documents.
-            <hr className={classes.emailDivider} />
-            <Group justify="space-between" wrap="nowrap" pt="md">
-              <AvatarWithText
-                avatarClass={classes.avatarLarge}
-                avatarSrc={formatAvatarUrl(team.avatarImageId)}
-                avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
-                primaryText={<span className={classes.emailName}>{teamEmail?.name || emailVerification?.name}</span>}
-                secondaryText={
-                  <Text span size="sm">
-                    {teamEmail?.email || emailVerification?.email}
-                  </Text>
-                }
-              />
-
-              <Group gap={0} wrap="nowrap" pr="xs">
+        <Section
+          title="Team email"
+          description="View documents associated with this email and use this identity when sending documents."
+          card
+        >
+          {teamEmail || emailVerification ? (
+            <SettingsRow
+              label={teamEmail?.name || emailVerification?.name}
+              description={teamEmail?.email || emailVerification?.email}
+              value={
                 <div className={classes.emailStatus}>
                   {match({
                     teamEmail,
@@ -142,7 +132,8 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                     ))
                     .otherwise(() => null)}
                 </div>
-
+              }
+              actions={
                 <DropdownMenu>
                   <DropdownMenuTrigger>
                     <DotsThreeIcon size={24} className={classes.moreIcon} />
@@ -193,31 +184,28 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                     />
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </Group>
-            </Group>
-          </Notice>
-        )}
-
-        {!teamEmail && !emailVerification && (
-          <SettingsActionAlert
-            title="Team email"
-            description={
-              <ul className={classes.insideList}>
-                <span>View documents associated with this email</span>
-              </ul>
-            }
-            action={<TeamEmailAddDialog teamId={team.id} />}
-          />
-        )}
+              }
+            />
+          ) : (
+            <SettingsRow
+              label="No team email"
+              description="Add an email to view the documents sent to it."
+              actions={<TeamEmailAddDialog teamId={team.id} />}
+            />
+          )}
+        </Section>
 
         {canExecuteTeamAction('DELETE_TEAM', team.currentTeamRole) && (
-          <SettingsActionAlert
-            title="Delete team"
-            description="This team, and any associated data excluding billing invoices will be permanently deleted."
-            action={<TeamDeleteDialog teamId={team.id} teamName={team.name} redirectTo="/" />}
-          />
+          <Section title="Team" card>
+            <SettingsRow
+              tone="danger"
+              label="Delete team"
+              description="This team, and any associated data excluding billing invoices will be permanently deleted."
+              actions={<TeamDeleteDialog teamId={team.id} teamName={team.name} redirectTo="/" />}
+            />
+          </Section>
         )}
-      </Stack>
+      </Sections>
     </div>
   );
 }

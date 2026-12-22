@@ -65,9 +65,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         subtitle="Here you can set expiration and signing reminder preferences for your team."
       />
 
-      <section>
-        <ReminderPreferencesForm settings={teamSettings} onFormSubmit={onReminderPreferencesFormSubmit} />
-      </section>
+      <ReminderPreferencesForm settings={teamSettings} onFormSubmit={onReminderPreferencesFormSubmit} />
     </div>
   );
 };

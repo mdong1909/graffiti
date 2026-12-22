@@ -9,9 +9,9 @@ import { useEffect } from 'react';
 import { match } from 'ts-pattern';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { useOptionalCurrentTeam } from '~/providers/team';
-import { SettingsLayoutShell } from './settings-layout-shell';
+import { SettingsLayout } from './settings-layout';
 import { SettingsScopeBreadcrumb } from './settings-scope-breadcrumb';
-import { UnifiedSettingsSidebar } from './unified-settings-sidebar';
+import { SettingsTeamSwitcher } from './settings-team-switcher';
 import { UnifiedSettingsSidebarMobile } from './unified-settings-sidebar-mobile';
 
 export type UnifiedSettingsLayoutProps = {
@@ -113,10 +113,26 @@ export const UnifiedSettingsLayout = ({
   const crumbs = getSettingsNavCrumbs(activeNav).map((label) => label);
 
   return (
-    <SettingsLayoutShell
-      sidebar={
-        <UnifiedSettingsSidebar groups={groups} activeItem={activeItem} currentTeamUrl={teamForSidebar?.url ?? null} />
-      }
+    <SettingsLayout
+      data-testid="unified-settings-sidebar"
+      groups={[
+        ...(groups.team
+          ? [
+              {
+                heading: 'Team settings',
+                switcher: <SettingsTeamSwitcher currentTeamUrl={teamForSidebar?.url ?? null} />,
+                items: groups.team.items,
+                scope: groups.team.scope,
+              },
+            ]
+          : []),
+        {
+          heading: 'Account settings',
+          items: groups.account.items,
+          scope: groups.account.scope,
+        },
+      ]}
+      activeItem={activeItem}
       mobileSidebar={
         <UnifiedSettingsSidebarMobile
           groups={groups}
@@ -128,6 +144,6 @@ export const UnifiedSettingsLayout = ({
     >
       <SettingsScopeBreadcrumb scope={activeScope} scopeName={scopeName} crumbs={crumbs} />
       {children}
-    </SettingsLayoutShell>
+    </SettingsLayout>
   );
 };

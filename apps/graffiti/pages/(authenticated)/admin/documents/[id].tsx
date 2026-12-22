@@ -3,9 +3,10 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
+import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Box, Divider, Group, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@void/react';
 import { DateTime } from 'luxon';
@@ -102,24 +103,28 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         subtitle={<>Document ID: {envelope.id}</>}
       />
 
-      <Text component="div" c="dimmed" size="sm">
-        <div>Created on: {formatDate(envelope.createdAt, DateTime.DATETIME_MED)}</div>
+      <Sections>
+        <Section title="Details" card>
+          <SettingsRow label="Created" value={formatDate(envelope.createdAt, DateTime.DATETIME_MED)} />
+          <SettingsRow label="Last updated" value={formatDate(envelope.updatedAt, DateTime.DATETIME_MED)} />
+          <SettingsRow
+            label="Owner"
+            actions={
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/admin/users/${envelope.userId}`}>Go to owner</Link>
+              </Button>
+            }
+          />
+        </Section>
 
-        <div>Last updated at: {formatDate(envelope.updatedAt, DateTime.DATETIME_MED)}</div>
-      </Text>
-
-      <Divider my="md" />
-
-      <Text component="h2" fw={600} size="lg">
-        Admin Actions
-      </Text>
-
-      <Group mt="xs" gap="md">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
+        <Section title="Sealing" card>
+          <SettingsRow
+            label="Reseal document"
+            description="Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous document. Every signer must have signed or rejected first."
+            actions={
               <Button
                 variant="outline"
+                size="sm"
                 loading={isResealDocumentLoading}
                 disabled={envelope.recipients.some(
                   (recipient) =>
@@ -131,63 +136,51 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
               >
                 Reseal document
               </Button>
-            </TooltipTrigger>
+            }
+          />
+        </Section>
 
-            <TooltipContent className={classes.narrowTooltip}>
-              Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous
-              document.
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Section title="Recipients">
+          <AdminDocumentRecipientsTable
+            envelopeId={envelope.id}
+            isDocumentCompleted={Boolean(envelope.completedAt)}
+            recipients={envelope.recipients}
+          />
+        </Section>
 
-        <Button variant="outline" asChild>
-          <Link href={`/admin/users/${envelope.userId}`}>Go to owner</Link>
-        </Button>
-      </Group>
+        <Section
+          title="Audit logs"
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              loading={isDownloadAuditLogsLoading}
+              onClick={() => void onDownloadAuditLogsClick()}
+            >
+              {!isDownloadAuditLogsLoading && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
+              Download Audit Logs
+            </Button>
+          }
+        >
+          <Accordion type="single" collapsible className={classes.auditAccordion}>
+            <AccordionItem value="audit-logs" className={classes.auditItem}>
+              <AccordionTrigger className={classes.auditControl}>
+                <Text component="span" fw={500} size="sm">
+                  View Audit Logs
+                </Text>
+              </AccordionTrigger>
 
-      <Divider my="md" />
-      <Text component="h2" fw={600} size="lg">
-        Recipients
-      </Text>
+              <AccordionContent className={classes.auditContent}>
+                <AdminDocumentLogsTable envelopeId={envelope.id} />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Section>
 
-      <Box mt="md">
-        <AdminDocumentRecipientsTable
-          envelopeId={envelope.id}
-          isDocumentCompleted={Boolean(envelope.completedAt)}
-          recipients={envelope.recipients}
-        />
-      </Box>
-
-      <Divider my="md" />
-
-      <Group justify="space-between">
-        <Text component="h2" fw={600} size="lg">
-          Audit Logs
-        </Text>
-
-        <Button variant="outline" loading={isDownloadAuditLogsLoading} onClick={() => void onDownloadAuditLogsClick()}>
-          {!isDownloadAuditLogsLoading && <DownloadSimpleIcon size={24} className={classes.buttonIcon} />}
-          Download Audit Logs
-        </Button>
-      </Group>
-
-      <Accordion type="single" collapsible className={classes.auditAccordion}>
-        <AccordionItem value="audit-logs" className={classes.auditItem}>
-          <AccordionTrigger className={classes.auditControl}>
-            <Text component="h2" fw={600} size="lg">
-              View Audit Logs
-            </Text>
-          </AccordionTrigger>
-
-          <AccordionContent className={classes.auditContent}>
-            <AdminDocumentLogsTable envelopeId={envelope.id} />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-
-      <Divider my="md" />
-
-      {envelope && <AdminDocumentDeleteDialog envelopeId={envelope.id} />}
+        <Section title="Document" card>
+          <AdminDocumentDeleteDialog envelopeId={envelope.id} />
+        </Section>
+      </Sections>
     </div>
   );
 }

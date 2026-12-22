@@ -16,16 +16,10 @@ import { DocumentSignatureSettingsTooltip } from '@graffiti/ui/components/docume
 import { RecipientRoleSelect } from '@graffiti/ui/components/recipient/recipient-role-select';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Combobox } from '@graffiti/ui/primitives/combobox';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@graffiti/ui/primitives/form/form';
+import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Fieldset, Group, Paper, Stack, Text } from '@mantine/core';
@@ -36,6 +30,7 @@ import { useCurrentTeam } from '~/providers/team';
 import { DefaultRecipientsMultiSelectCombobox } from '../general/default-recipients-multiselect-combobox';
 import { FormStickySaveBar } from './form-sticky-save-bar';
 import classes from './form.module.css';
+import preferencesClasses from './preferences-form.module.css';
 
 /**
  * Can't infer this from the schema since we need to keep the schema inside the component to allow
@@ -149,277 +144,319 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
         <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
-          {!isPersonalLayoutMode && (
-            <FormField
-              control={form.control}
-              name="documentVisibility"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Default Document Visibility</FormLabel>
-                  <FormControl>
-                    <Select {...field} value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger data-testid="document-visibility-trigger">
-                        <SelectValue />
-                      </SelectTrigger>
-
-                      <SelectContent>
-                        <SelectItem value={DocumentVisibility.EVERYONE}>
-                          Everyone can access and view the document
-                        </SelectItem>
-                        <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
-                          Only managers and above can access and view the document
-                        </SelectItem>
-                        <SelectItem value={DocumentVisibility.ADMIN}>
-                          Only admins can access and view the document
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-
-                  <FormDescription>Controls the default visibility of an uploaded document.</FormDescription>
-                </FormItem>
-              )}
-            />
-          )}
-
-          <FormField
-            control={form.control}
-            name="documentDateFormat"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Default Date Format</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="document-date-format-trigger">
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {DATE_FORMATS.map((format) => (
-                        <SelectItem key={format.key} value={format.value}>
-                          {format.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="documentTimezone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Default Time Zone</FormLabel>
-                <FormControl>
-                  <Combobox
-                    triggerPlaceholder="Local timezone"
-                    placeholder="Select a time zone"
-                    options={TIME_ZONES}
-                    value={field.value}
-                    onChange={(value) => field.onChange(value)}
-                    testId="document-timezone-trigger"
-                  />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="signatureTypes"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  <span className={classes.inlineCenter}>
-                    Default Signature Settings
-                    <DocumentSignatureSettingsTooltip />
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <MultiSelectCombobox
-                    options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
-                      label: option.label,
-                      value: option.value,
-                    }))}
-                    selectedValues={field.value}
-                    onChange={field.onChange}
-                    className={classes.fullWidth}
-                    enableSearch={false}
-                    emptySelectionPlaceholder="Select signature types"
-                    testId="signature-types-trigger"
-                  />
-                </FormControl>
-
-                {form.formState.errors.signatureTypes ? (
-                  <FormMessage />
-                ) : (
-                  <FormDescription>
-                    Controls which signatures are allowed to be used when signing a document.
-                  </FormDescription>
-                )}
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="defaultRecipients"
-            render={({ field }) => {
-              const recipients = field.value;
-
-              return (
-                <FormItem>
-                  <FormLabel>Default Recipients</FormLabel>
-                  <Stack gap="md">
-                    <DefaultRecipientsMultiSelectCombobox
-                      listValues={recipients}
-                      onChange={field.onChange}
-                      teamId={team.id}
-                    />
-
-                    {recipients.map((recipient, index) => {
-                      return (
-                        <Paper key={recipient.email} withBorder radius="lg" p="sm" className={classes.recipientRow}>
-                          <AvatarWithText
-                            avatarFallback={recipientAbbreviation(recipient)}
-                            primaryText={
-                              <Text span size="sm" fw={500}>
-                                {recipient.name || recipient.email}
-                              </Text>
-                            }
-                            secondaryText={
-                              recipient.name ? (
-                                <Text span size="xs" c="dimmed">
-                                  {recipient.email}
-                                </Text>
-                              ) : undefined
-                            }
-                            className={classes.grow}
-                          />
-                          <Group gap="xs">
-                            <RecipientRoleSelect
-                              value={recipient.role}
-                              onValueChange={(role: RecipientRole) => {
-                                field.onChange(
-                                  recipients.map((recipient, idx) =>
-                                    idx === index ? { ...recipient, role } : recipient,
-                                  ),
-                                );
-                              }}
-                            />
-                          </Group>
-                        </Paper>
-                      );
-                    })}
-                  </Stack>
-
-                  <FormDescription>Recipients that will be automatically added to new documents.</FormDescription>
-                </FormItem>
-              );
-            }}
-          />
-
-          <FormField
-            control={form.control}
-            name="delegateDocumentOwnership"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Delegate Document Ownership</FormLabel>
-                <Select
-                  {...field}
-                  value={field.value.toString()}
-                  onValueChange={(value) => field.onChange(value === 'true')}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    <SelectItem value="true">Yes</SelectItem>
-
-                    <SelectItem value="false">No</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <FormDescription>
-                  Enable team API tokens to delegate document ownership to another team member.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="allowDocumentRejection"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Allow Document Rejection</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value.toString()}
-                    onValueChange={(value) => field.onChange(value === 'true')}
-                  >
-                    <SelectTrigger data-testid="allow-document-rejection-trigger">
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      <SelectItem value="true">Yes</SelectItem>
-
-                      <SelectItem value="false">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-
-                <FormDescription>
-                  Controls whether recipients can reject documents from the signing page.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
-
-          {isAiFeaturesConfigured && (
-            <FormField
-              control={form.control}
-              name="aiFeaturesEnabled"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>AI Features</FormLabel>
-                  <FormControl>
-                    <Select
-                      {...field}
-                      value={field.value.toString()}
-                      onValueChange={(value) => field.onChange(value === 'true')}
+          <Sections>
+            <Section title="Documents" card>
+              {!isPersonalLayoutMode && (
+                <FormField
+                  control={form.control}
+                  name="documentVisibility"
+                  render={({ field, fieldState }) => (
+                    <FormRow
+                      label="Default Document Visibility"
+                      description="Controls the default visibility of an uploaded document."
+                      error={fieldState.error?.message}
                     >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
+                      {({ labelId, descriptionId }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Select
+                              {...field}
+                              aria-describedby={descriptionId}
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger
+                                aria-labelledby={labelId}
+                                className={preferencesClasses.select}
+                                data-testid="document-visibility-trigger"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
 
-                      <SelectContent>
-                        <SelectItem value="true">Enabled</SelectItem>
-
-                        <SelectItem value="false">Disabled</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-
-                  <FormDescription>
-                    Enable AI-powered features such as automatic recipient detection. When enabled, document content
-                    will be sent to AI providers. We only use providers that do not retain data for training and prefer
-                    European regions where available.
-                  </FormDescription>
-                </FormItem>
+                              <SelectContent>
+                                <SelectItem value={DocumentVisibility.EVERYONE}>
+                                  Everyone can access and view the document
+                                </SelectItem>
+                                <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
+                                  Only managers and above can access and view the document
+                                </SelectItem>
+                                <SelectItem value={DocumentVisibility.ADMIN}>
+                                  Only admins can access and view the document
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    </FormRow>
+                  )}
+                />
               )}
-            />
-          )}
+
+              <FormField
+                control={form.control}
+                name="documentDateFormat"
+                render={({ field, fieldState }) => (
+                  <FormRow label="Default Date Format" error={fieldState.error?.message}>
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select aria-describedby={descriptionId} value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger
+                              aria-labelledby={labelId}
+                              className={preferencesClasses.select}
+                              data-testid="document-date-format-trigger"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                              {DATE_FORMATS.map((format) => (
+                                <SelectItem key={format.key} value={format.value}>
+                                  {format.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="documentTimezone"
+                render={({ field, fieldState }) => (
+                  <FormRow label="Default Time Zone" error={fieldState.error?.message}>
+                    <FormItem>
+                      <FormControl>
+                        <Combobox
+                          triggerPlaceholder="Local timezone"
+                          placeholder="Select a time zone"
+                          options={TIME_ZONES}
+                          value={field.value}
+                          onChange={(value) => field.onChange(value)}
+                          className={preferencesClasses.picker}
+                          testId="document-timezone-trigger"
+                        />
+                      </FormControl>
+                    </FormItem>
+                  </FormRow>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="delegateDocumentOwnership"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Delegate Document Ownership"
+                    description="Enable team API tokens to delegate document ownership to another team member."
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select
+                            {...field}
+                            aria-describedby={descriptionId}
+                            value={field.value.toString()}
+                            onValueChange={(value) => field.onChange(value === 'true')}
+                          >
+                            <SelectTrigger aria-labelledby={labelId} className={preferencesClasses.select}>
+                              <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                              <SelectItem value="true">Yes</SelectItem>
+
+                              <SelectItem value="false">No</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+            </Section>
+
+            <Section title="Signing" card>
+              <FormField
+                control={form.control}
+                name="signatureTypes"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label={
+                      <span className={classes.inlineCenter}>
+                        Default Signature Settings
+                        <DocumentSignatureSettingsTooltip />
+                      </span>
+                    }
+                    description="Controls which signatures are allowed to be used when signing a document."
+                    error={fieldState.error?.message}
+                  >
+                    <FormItem>
+                      <FormControl>
+                        <MultiSelectCombobox
+                          options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
+                            label: option.label,
+                            value: option.value,
+                          }))}
+                          selectedValues={field.value}
+                          onChange={field.onChange}
+                          className={preferencesClasses.picker}
+                          enableSearch={false}
+                          emptySelectionPlaceholder="Select signature types"
+                          testId="signature-types-trigger"
+                        />
+                      </FormControl>
+                    </FormItem>
+                  </FormRow>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="allowDocumentRejection"
+                render={({ field, fieldState }) => (
+                  <FormRow
+                    label="Allow Document Rejection"
+                    description="Controls whether recipients can reject documents from the signing page."
+                    error={fieldState.error?.message}
+                  >
+                    {({ labelId, descriptionId }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select
+                            {...field}
+                            aria-describedby={descriptionId}
+                            value={field.value.toString()}
+                            onValueChange={(value) => field.onChange(value === 'true')}
+                          >
+                            <SelectTrigger
+                              aria-labelledby={labelId}
+                              className={preferencesClasses.select}
+                              data-testid="allow-document-rejection-trigger"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                              <SelectItem value="true">Yes</SelectItem>
+
+                              <SelectItem value="false">No</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  </FormRow>
+                )}
+              />
+            </Section>
+
+            <Section title="Recipients">
+              <FormField
+                control={form.control}
+                name="defaultRecipients"
+                render={({ field }) => {
+                  const recipients = field.value;
+
+                  return (
+                    <FormItem>
+                      <FormLabel>Default Recipients</FormLabel>
+                      <Stack gap="md">
+                        <DefaultRecipientsMultiSelectCombobox
+                          listValues={recipients}
+                          onChange={field.onChange}
+                          teamId={team.id}
+                        />
+
+                        {recipients.map((recipient, index) => {
+                          return (
+                            <Paper key={recipient.email} withBorder radius="lg" p="sm" className={classes.recipientRow}>
+                              <AvatarWithText
+                                avatarFallback={recipientAbbreviation(recipient)}
+                                primaryText={
+                                  <Text span size="sm" fw={500}>
+                                    {recipient.name || recipient.email}
+                                  </Text>
+                                }
+                                secondaryText={
+                                  recipient.name ? (
+                                    <Text span size="xs" c="dimmed">
+                                      {recipient.email}
+                                    </Text>
+                                  ) : undefined
+                                }
+                                className={classes.grow}
+                              />
+                              <Group gap="xs">
+                                <RecipientRoleSelect
+                                  value={recipient.role}
+                                  onValueChange={(role: RecipientRole) => {
+                                    field.onChange(
+                                      recipients.map((recipient, idx) =>
+                                        idx === index ? { ...recipient, role } : recipient,
+                                      ),
+                                    );
+                                  }}
+                                />
+                              </Group>
+                            </Paper>
+                          );
+                        })}
+                      </Stack>
+
+                      <FormDescription>Recipients that will be automatically added to new documents.</FormDescription>
+                    </FormItem>
+                  );
+                }}
+              />
+            </Section>
+
+            {isAiFeaturesConfigured && (
+              <Section title="AI" card>
+                <FormField
+                  control={form.control}
+                  name="aiFeaturesEnabled"
+                  render={({ field, fieldState }) => (
+                    <FormRow
+                      label="AI Features"
+                      description="Enable AI-powered features such as automatic recipient detection. When enabled, document content will be sent to AI providers. We only use providers that do not retain data for training and prefer European regions where available."
+                      error={fieldState.error?.message}
+                    >
+                      {({ labelId, descriptionId }) => (
+                        <FormItem>
+                          <FormControl>
+                            <Select
+                              {...field}
+                              aria-describedby={descriptionId}
+                              value={field.value.toString()}
+                              onValueChange={(value) => field.onChange(value === 'true')}
+                            >
+                              <SelectTrigger aria-labelledby={labelId} className={preferencesClasses.select}>
+                                <SelectValue />
+                              </SelectTrigger>
+
+                              <SelectContent>
+                                <SelectItem value="true">Enabled</SelectItem>
+
+                                <SelectItem value="false">Disabled</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    </FormRow>
+                  )}
+                />
+              </Section>
+            )}
+          </Sections>
 
           <FormStickySaveBar
             isDirty={form.formState.isDirty}

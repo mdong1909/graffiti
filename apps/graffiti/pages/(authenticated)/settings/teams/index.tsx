@@ -1,4 +1,4 @@
-import { Box } from '@mantine/core';
+import { Section, Sections } from '@graffiti/ui/primitives/section';
 import { useRefetch } from 'react-fate';
 
 import { AppFatePage } from '~/client/fate/app-fate-page';
@@ -30,11 +30,13 @@ const TeamsSettingsContent = () => {
         />
       </SettingsHeader>
 
-      <UserTeamsTable />
+      <Sections>
+        <Section>
+          <UserTeamsTable />
+        </Section>
 
-      <Box mt="xl">
         <TeamInvitations />
-      </Box>
+      </Sections>
     </div>
   );
 };

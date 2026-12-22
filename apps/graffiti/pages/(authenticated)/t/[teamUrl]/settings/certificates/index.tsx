@@ -65,9 +65,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         subtitle="Here you can set certificate and audit log preferences for your team."
       />
 
-      <section>
-        <CertificatePreferencesForm settings={teamSettings} onFormSubmit={onCertificatePreferencesFormSubmit} />
-      </section>
+      <CertificatePreferencesForm settings={teamSettings} onFormSubmit={onCertificatePreferencesFormSubmit} />
     </div>
   );
 };
