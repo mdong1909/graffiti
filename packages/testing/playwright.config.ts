@@ -93,13 +93,9 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
-    // API Tests e2e/api/**/*.spec.ts
-    {
-      name: "api",
-      testMatch: /e2e\/api\/.*\.spec\.ts/,
-      // Limited by DB connections locally. A CI runner's single dev server is CPU-bound well before that.
-      workers: process.env.CI ? 4 : 10,
-    },
+    // Playwright hands out the global worker slots in project order, so the slow UI project
+    // goes first and API tests fill the slots it leaves free. Listed the other way round,
+    // API tests take every slot and UI tests wait for them.
     // Run UI Tests
     {
       name: "ui",
@@ -109,6 +105,13 @@ export default defineConfig({
         viewport: { width: 1920, height: 1200 },
       },
       workers: calculateWorkers(),
+    },
+    // API Tests e2e/api/**/*.spec.ts
+    {
+      name: "api",
+      testMatch: /e2e\/api\/.*\.spec\.ts/,
+      // Limited by DB connections locally. A CI runner's single dev server is CPU-bound well before that.
+      workers: process.env.CI ? 4 : 10,
     },
 
     // {
