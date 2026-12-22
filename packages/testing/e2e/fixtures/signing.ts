@@ -1,7 +1,6 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
-import { newAnonymousApi } from "./api-contexts";
 import { getAppUrl } from "./app-url";
 import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 
@@ -77,15 +76,4 @@ export const completeDocumentWithTokenViaApi = async (
       `Completing with the token failed with ${response.status()}: ${await response.text()}`,
     );
   }
-};
-
-/**
- * Completes a recipient's signing from a fresh context with no session.
- */
-export const completeAsRecipient = async (options: SigningLinkOptions) => {
-  const api = await newAnonymousApi();
-
-  await completeDocumentWithTokenViaApi(api, options);
-
-  await api.dispose();
 };

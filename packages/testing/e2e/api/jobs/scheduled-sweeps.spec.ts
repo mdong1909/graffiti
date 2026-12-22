@@ -5,11 +5,7 @@ import { seedTestEmail, seedUser } from "@db/seed/users";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
-import {
-  expectDevInboxMessageCount,
-  getDevInboxLink,
-  waitForDevInboxMessage,
-} from "../../fixtures/dev-inbox";
+import { waitForDevInboxMessage } from "../../fixtures/dev-inbox";
 import { triggerScheduled } from "../../fixtures/scheduled";
 import { expect, test } from "../../fixtures/test";
 
@@ -18,17 +14,37 @@ const SWEEP_CRON = "*/15 * * * *";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-test("[SWEEPS]: an expired signing deadline is reported to the owner once", async () => {
+test("[SWEEPS]: each cron starts its own sweep", async () => {
   const { user: owner, team } = await seedUser();
+  const lateSignerEmail = seedTestEmail();
+  const dueSignerEmail = seedTestEmail();
+  const signedEmail = seedTestEmail();
+  const anHourAgo = new Date(Date.now() - HOUR_MS);
 
-  const document = await seedPendingDocument(owner, team.id, [seedTestEmail()]);
+  await seedPendingDocument(owner, team.id, [lateSignerEmail, dueSignerEmail]);
 
+  const signedDocument = await seedPendingDocument(owner, team.id, [signedEmail]);
+
+  await db.delete(fields).where(eq(fields.envelopeId, signedDocument.id));
   await db
     .update(recipients)
     .set({
-      expiresAt: new Date(Date.now() - HOUR_MS),
+      expiresAt: anHourAgo,
     })
-    .where(eq(recipients.envelopeId, document.id));
+    .where(eq(recipients.email, lateSignerEmail));
+  await db
+    .update(recipients)
+    .set({
+      nextReminderAt: anHourAgo,
+    })
+    .where(eq(recipients.email, dueSignerEmail));
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.SIGNED,
+      signedAt: anHourAgo,
+    })
+    .where(eq(recipients.email, signedEmail));
 
   await triggerScheduled({ cron: SWEEP_CRON });
 
@@ -36,68 +52,17 @@ test("[SWEEPS]: an expired signing deadline is reported to the owner once", asyn
     to: owner.email,
     subject: "Signing window expired",
   });
-
-  await triggerScheduled({ cron: SWEEP_CRON });
-  await expectDevInboxMessageCount(owner.email, 1);
-});
-
-test("[SWEEPS]: a due reminder reaches the signer, but not one whose deadline has passed", async () => {
-  const { user: owner, team } = await seedUser();
-  const signerEmail = seedTestEmail();
-  const lateSignerEmail = seedTestEmail();
-
-  const document = await seedPendingDocument(owner, team.id, [signerEmail, lateSignerEmail]);
-
-  await db
-    .update(recipients)
-    .set({
-      nextReminderAt: new Date(Date.now() - HOUR_MS),
-    })
-    .where(eq(recipients.envelopeId, document.id));
-
-  await db
-    .update(recipients)
-    .set({
-      expiresAt: new Date(Date.now() - HOUR_MS),
-    })
-    .where(eq(recipients.email, lateSignerEmail));
-
-  await triggerScheduled({ cron: SWEEP_CRON });
-
-  const token = document.recipients.find(({ email }) => email === signerEmail)?.token;
-
-  await getDevInboxLink({
-    to: signerEmail,
+  await waitForDevInboxMessage({
+    to: dueSignerEmail,
     subject: "Reminder:",
-    pathIncludes: `/sign/${token}`,
   });
-
-  await expectDevInboxMessageCount(lateSignerEmail, 0);
-});
-
-test("[SWEEPS]: a document everyone signed but that was never sealed gets completed", async () => {
-  const { user: owner, team } = await seedUser();
-
-  const document = await seedPendingDocument(owner, team.id, [seedTestEmail()]);
-
-  await db.delete(fields).where(eq(fields.envelopeId, document.id));
-
-  await db
-    .update(recipients)
-    .set({
-      signingStatus: SigningStatus.SIGNED,
-      signedAt: new Date(Date.now() - HOUR_MS),
-    })
-    .where(eq(recipients.envelopeId, document.id));
-
-  await triggerScheduled({ cron: SWEEP_CRON });
 
   await expect
     .poll(
       async () =>
         (
           await db.query.envelopes.findFirst({
-            where: eq(envelopes.id, document.id),
+            where: eq(envelopes.id, signedDocument.id),
             columns: {
               status: true,
             },

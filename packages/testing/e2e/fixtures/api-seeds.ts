@@ -410,7 +410,7 @@ export const apiGetEnvelope = async (
  * Add recipients to an existing envelope, the same way the editor saves them.
  * Existing recipients are preserved. Returns fate's answer.
  */
-export const apiCreateRecipientsRaw = async (
+const apiCreateRecipientsRaw = async (
   api: APIRequestContext,
   envelopeId: string,
   recipients: Array<ApiRecipient>,

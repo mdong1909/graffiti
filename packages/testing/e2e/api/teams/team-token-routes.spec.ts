@@ -1,7 +1,7 @@
 import { db } from "@db/client";
 import { teamEmails, teamMemberInvites } from "@db/schema/index";
 import { seedInvite, seedTeam, seedTeamEmailVerification } from "@db/seed/teams";
-import { seedTestEmail } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
@@ -56,21 +56,38 @@ test("[TEAM_TOKEN_ROUTES]: the team email verify route needs a real token and ac
   expect(teamEmail?.email).toBe(verification.email);
 });
 
-test("[TEAM_TOKEN_ROUTES]: an invite is declined by its token", async ({ request }) => {
+const seedTeamInvite = async (email: string) => {
   const { team } = await seedTeam();
-  const { token } = await seedInvite({ email: seedTestEmail(), teamId: team.id });
+  const { token } = await seedInvite({ email, teamId: team.id });
 
-  const decline = await request.post(`${getAppUrl()}/api/invite/${token}/decline`, {
+  return {
+    token,
+    findStatus: async () =>
+      (
+        await db.query.teamMemberInvites.findFirst({
+          where: eq(teamMemberInvites.token, token),
+        })
+      )?.status,
+  };
+};
+
+test("[TEAM_TOKEN_ROUTES]: an invite is accepted or declined by its token", async ({ request }) => {
+  const { user } = await seedUser();
+  const accepted = await seedTeamInvite(user.email);
+  const declined = await seedTeamInvite(seedTestEmail());
+
+  const accept = await request.post(`${getAppUrl()}/api/invite/${accepted.token}/accept`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+  });
+  const decline = await request.post(`${getAppUrl()}/api/invite/${declined.token}/decline`, {
     headers: WEBAPP_ORIGIN_HEADERS,
   });
 
+  expect(accept.ok()).toBe(true);
+  expect(await accepted.findStatus()).toBe(TeamMemberInviteStatus.ACCEPTED);
+
   expect(decline.ok()).toBe(true);
-
-  const invite = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.token, token),
-  });
-
-  expect(invite?.status).toBe(TeamMemberInviteStatus.DECLINED);
+  expect(await declined.findStatus()).toBe(TeamMemberInviteStatus.DECLINED);
 });
 
 test("[TEAM_TOKEN_ROUTES]: the invite token routes refuse an unknown token and a cross-site post", async ({

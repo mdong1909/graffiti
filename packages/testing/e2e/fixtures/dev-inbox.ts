@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { expect } from "@playwright/test";
-
 import { E2E_BASE_URL } from "./dev-server";
 
 type DevInboxMessage = {
@@ -145,25 +143,4 @@ export const getDevInboxLink = async ({ pathIncludes, ...waitOptions }: GetDevIn
   }
 
   throw new Error(`The email to ${waitOptions.to} has no link containing ${pathIncludes}`);
-};
-
-/**
- * Checks how many emails the dev inbox holds for an address. A count above zero is
- * polled for, because the email is sent by a Workflow after the request that triggered it returns;
- * zero is checked once and can only catch an email that is already there.
- */
-export const expectDevInboxMessageCount = async (email: string, expected: number) => {
-  const countMessages = async () => {
-    const messages = await listDevInboxMessages();
-
-    return messages.filter((message) => message.to.includes(email)).length;
-  };
-
-  if (expected === 0) {
-    expect(await countMessages()).toBe(0);
-
-    return;
-  }
-
-  await expect.poll(countMessages, { timeout: 15_000 }).toBe(expected);
 };

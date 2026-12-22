@@ -111,6 +111,21 @@ test.describe("recipient signing token routes", () => {
     });
   });
 
+  test("a recipient rejects the document with their token", async ({ request }) => {
+    const { envelopeId, first } = await seedTwoSignerDocument();
+
+    const response = await postSignRoute(request, first.token, "reject", {
+      envelopeId,
+      reason: "Incorrect payment terms",
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await findRecipient(first.id)).toMatchObject({
+      signingStatus: SigningStatus.REJECTED,
+      rejectionReason: "Incorrect payment terms",
+    });
+  });
+
   test("a wrong token reads and changes nothing", async ({ request }) => {
     const { envelopeId, first } = await seedTwoSignerDocument();
 
