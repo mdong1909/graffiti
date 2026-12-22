@@ -28,7 +28,6 @@ import {
   FormLabel,
 } from "@graffiti/ui/primitives/form/form";
 import { FormErrorMessage } from "@graffiti/ui/primitives/form/form-error-message";
-import { Notice } from "@graffiti/ui/primitives/notice";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
 import { PlusIcon, QuestionIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
@@ -385,10 +384,6 @@ export const EnvelopeEditorRecipientForm = () => {
     }
   }, [formValues]);
 
-  const recipientCountLimit = team.teamClaim.recipientCount;
-  const isOverRecipientLimit =
-    recipientCountLimit > 0 && watchedSigners.length > recipientCountLimit;
-
   return (
     <Card backdropBlur={false} className={classes.card}>
       <CardHeader className={classes.header}>
@@ -448,35 +443,19 @@ export const EnvelopeEditorRecipientForm = () => {
       </CardHeader>
 
       <CardContent>
-        {isOverRecipientLimit && (
-          <Notice tone="danger" className={classes.limitAlert}>
-            This envelope cannot have more than {recipientCountLimit} recipients. Please contact
-            support if you need more.
-          </Notice>
-        )}
-
         <Form {...form}>
-          <div
-            data-hidden={
-              (!editorConfig.recipients?.allowConfigureSigningOrder &&
-                !team.teamClaim.flags.cfr21) ||
-              undefined
-            }
-            className={classes.options}
-          >
-            {team.teamClaim.flags.cfr21 && (
-              <div className={classes.checkRow}>
-                <Checkbox
-                  id="showAdvancedRecipientSettings"
-                  checked={showAdvancedSettings}
-                  onCheckedChange={(value) => setShowAdvancedSettings(Boolean(value))}
-                />
+          <div className={classes.options}>
+            <div className={classes.checkRow}>
+              <Checkbox
+                id="showAdvancedRecipientSettings"
+                checked={showAdvancedSettings}
+                onCheckedChange={(value) => setShowAdvancedSettings(Boolean(value))}
+              />
 
-                <label className={classes.checkLabel} htmlFor="showAdvancedRecipientSettings">
-                  Show advanced settings
-                </label>
-              </div>
-            )}
+              <label className={classes.checkLabel} htmlFor="showAdvancedRecipientSettings">
+                Show advanced settings
+              </label>
+            </div>
 
             {editorConfig.recipients?.allowConfigureSigningOrder && (
               <FormField

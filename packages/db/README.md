@@ -11,7 +11,7 @@ Drizzle schema, relations, client, enums, types and seeds. Migrations live in `a
 - `src/zod.ts`: `{Model}Schema` and `{Enum}Schema` under the names the generated zod used.
 - `src/errors.ts`: `isUniqueViolation`, `isForeignKeyViolation`.
 - `src/client.ts`: `db`, `Db`, `Tx`. `@graffiti/db/node` is the same client for tests and scripts.
-- `seed/*`: the seeds, imported as `@graffiti/db/seed/<name>`. `seed/reference-data.ts` holds the rows the old data migrations inserted (internal subscription claims, id counters, the site banner).
+- `seed/*`: the seeds, imported as `@graffiti/db/seed/<name>`. `seed/reference-data.ts` holds the rows the old data migrations inserted (id counters, the site banner).
 
 ## Local setup
 

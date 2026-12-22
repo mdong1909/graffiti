@@ -60,7 +60,6 @@ export const getTeam = async ({
         },
       },
       teamGlobalSettings: true,
-      teamClaim: true,
     },
   });
 

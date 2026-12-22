@@ -44,12 +44,6 @@ export const createEnvelopeItemsFromUpload = async ({
       envelopeItems: {
         orderBy: asc(envelopeItems.order),
       },
-      team: {
-        columns: {},
-        with: {
-          teamClaim: true,
-        },
-      },
     },
   });
 
@@ -64,18 +58,6 @@ export const createEnvelopeItemsFromUpload = async ({
   if (!canFileBeChanged) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: "Envelope item is not editable",
-    });
-  }
-
-  const { teamClaim } = envelope.team;
-
-  const remainingEnvelopeItems =
-    teamClaim.envelopeItemCount - envelope.envelopeItems.length - files.length;
-
-  if (remainingEnvelopeItems < 0) {
-    throw new AppError("ENVELOPE_ITEM_LIMIT_EXCEEDED", {
-      message: `You cannot upload more than ${teamClaim.envelopeItemCount} envelope items`,
-      statusCode: 400,
     });
   }
 

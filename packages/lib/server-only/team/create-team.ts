@@ -1,22 +1,17 @@
 import { db } from "@graffiti/db";
 import { TeamMemberRole, TeamType } from "@graffiti/db/enums";
 import { isUniqueViolation } from "@graffiti/db/errors";
-import type { subscriptionClaims } from "@graffiti/db/schema";
 import {
   teamAuthenticationPortals,
-  teamClaims,
   teamGlobalSettings,
   teamMembers,
   teams,
 } from "@graffiti/db/schema";
-import type { SubscriptionClaim } from "@graffiti/db/types";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
-import { INTERNAL_CLAIM_ID } from "../../types/subscription";
 import { generateDatabaseId, prefixedId } from "../../universal/id";
 import { logger } from "../../utils/logger";
 import { generateDefaultTeamSettings } from "../../utils/teams";
-import { getSubscriptionClaim } from "../subscription/get-subscription-claim";
 
 export type CreateTeamOptions = {
   /**
@@ -37,11 +32,6 @@ export type CreateTeamOptions = {
   teamUrl: string;
 
   type?: TeamType;
-
-  /**
-   * The plan the team's limits are copied from. Defaults to the free plan.
-   */
-  claim?: Omit<SubscriptionClaim, "createdAt" | "updatedAt">;
 };
 
 export const createTeam = async ({
@@ -49,10 +39,7 @@ export const createTeam = async ({
   teamName,
   teamUrl,
   type = TeamType.TEAM,
-  claim,
 }: CreateTeamOptions) => {
-  const subscriptionClaim = claim ?? (await getSubscriptionClaim(INTERNAL_CLAIM_ID.FREE));
-
   return await db
     .transaction(async (tx) => {
       const [teamSettings] = await tx
@@ -60,15 +47,6 @@ export const createTeam = async ({
         .values({
           ...generateDefaultTeamSettings(),
           id: generateDatabaseId("team_setting"),
-        })
-        .returning();
-
-      const [teamClaim] = await tx
-        .insert(teamClaims)
-        .values({
-          id: generateDatabaseId("team_claim"),
-          originalSubscriptionClaimId: subscriptionClaim.id,
-          ...createTeamClaimUpsertData(subscriptionClaim),
         })
         .returning();
 
@@ -87,7 +65,6 @@ export const createTeam = async ({
           url: teamUrl,
           ownerUserId: userId,
           teamGlobalSettingsId: teamSettings.id,
-          teamClaimId: teamClaim.id,
           teamAuthenticationPortalId: teamAuthenticationPortal.id,
         })
         .returning();
@@ -119,7 +96,7 @@ type CreatePersonalTeamOptions = {
 };
 
 /**
- * The team every new account gets, on the free plan.
+ * The team every new account gets.
  */
 export const createPersonalTeam = async ({
   userId,
@@ -140,31 +117,4 @@ export const createPersonalTeam = async ({
 
     return undefined;
   });
-};
-
-const createTeamClaimUpsertData = (
-  subscriptionClaim: Omit<SubscriptionClaim, "createdAt" | "updatedAt">,
-) => {
-  // Typed against the insert so adding a claim column is a type error here until it is copied.
-  const data: Omit<
-    typeof subscriptionClaims.$inferInsert,
-    "id" | "createdAt" | "updatedAt" | "locked" | "name"
-  > = {
-    flags: {
-      ...subscriptionClaim.flags,
-    },
-    envelopeItemCount: subscriptionClaim.envelopeItemCount,
-    recipientCount: subscriptionClaim.recipientCount,
-    envelopeContentCount: subscriptionClaim.envelopeContentCount,
-    envelopeContentImageCount: subscriptionClaim.envelopeContentImageCount,
-    memberCount: subscriptionClaim.memberCount,
-    documentRateLimits: subscriptionClaim.documentRateLimits ?? [],
-    documentQuota: subscriptionClaim.documentQuota,
-    emailRateLimits: subscriptionClaim.emailRateLimits ?? [],
-    emailQuota: subscriptionClaim.emailQuota,
-    apiRateLimits: subscriptionClaim.apiRateLimits ?? [],
-    apiQuota: subscriptionClaim.apiQuota,
-  };
-
-  return data;
 };

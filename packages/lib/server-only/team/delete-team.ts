@@ -100,7 +100,7 @@ type SendTeamDeleteEmailOptions = {
 };
 
 /**
- * Sent after the team is gone, so it carries the default branding rather than the team's.
+ * Sent after the team is gone, so it does not read the team's settings.
  */
 export const sendTeamDeleteEmail = async ({
   email,

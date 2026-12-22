@@ -1,18 +1,16 @@
 import { db } from "@graffiti/db";
 import type { TeamType } from "@graffiti/db/enums";
 import { teams } from "@graffiti/db/schema";
-import type { DocumentMeta, TeamClaim, TeamGlobalSettings } from "@graffiti/db/types";
-import type { BrandingSettings } from "@graffiti/email/providers/branding";
+import type { DocumentMeta, TeamGlobalSettings } from "@graffiti/db/types";
 import { eq } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
-import { teamGlobalSettingsToBranding } from "../../utils/team-global-settings-to-branding";
 
 type EmailMetaOption = Partial<Pick<DocumentMeta, "emailReplyTo" | "language">>;
 
 type BaseGetEmailContextOptions = {
   /**
-   * The team whose settings, branding and claim the email uses.
+   * The team whose settings the email uses.
    */
   source: {
     type: "team";
@@ -45,9 +43,7 @@ type RecipientGetEmailContextOptions = BaseGetEmailContextOptions & {
 type GetEmailContextOptions = InternalGetEmailContextOptions | RecipientGetEmailContextOptions;
 
 export type EmailContextResponse = {
-  branding: BrandingSettings;
   settings: Omit<TeamGlobalSettings, "id">;
-  claims: TeamClaim;
   /**
    * Whether the team is prevented from sending emails.
    *
@@ -73,7 +69,6 @@ export const getEmailContext = async (
           banned: true,
         },
       },
-      teamClaim: true,
       teamGlobalSettings: true,
     },
   });
@@ -82,14 +77,11 @@ export const getEmailContext = async (
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const claims = team.teamClaim;
   const settings = team.teamGlobalSettings;
 
   return {
-    branding: teamGlobalSettingsToBranding(settings, team.id, claims.flags.hidePoweredBy ?? false),
     settings,
-    claims,
-    emailsDisabled: team.owner.banned || claims.flags.disableEmails === true,
+    emailsDisabled: Boolean(team.owner.banned),
     teamId: team.id,
     teamName: team.name,
     teamType: team.type,

@@ -92,7 +92,7 @@ export const run = async ({
     return;
   }
 
-  const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -124,7 +124,6 @@ export const run = async ({
         replyTo: replyToEmail,
         subject: `Document "${envelope.title}" - Rejection Confirmed`,
         react: recipientTemplate,
-        branding,
       });
     });
   }
@@ -146,7 +145,6 @@ export const run = async ({
       },
       subject: `Document "${envelope.title}" - Rejected by ${recipient.name}`,
       react: ownerTemplate,
-      branding,
     });
   });
 

@@ -52,7 +52,6 @@ type GenerateCertificateOptions = {
   recipients: Array<CertificateRecipient>;
   envelopeId: string;
   qrToken: string | null;
-  hidePoweredBy: boolean;
   envelopeOwner: {
     name: string;
     email: string;
@@ -740,7 +739,6 @@ const drawCertificate = async ({
   recipients,
   envelopeId,
   qrToken,
-  hidePoweredBy,
   envelopeOwner,
   pageWidth,
   pageHeight,
@@ -807,7 +805,7 @@ const drawCertificate = async ({
       group.add(table);
 
       // Add QR code and branding on the last page if there is space.
-      if (index === tables.length - 1 && !hidePoweredBy) {
+      if (index === tables.length - 1) {
         const remainingHeight = pageHeight - group.getClientRect().height - pageBottomMargin;
 
         if (brandingRect.height + brandingTopPadding <= remainingHeight) {
@@ -839,7 +837,7 @@ const drawCertificate = async ({
     }
 
     // Need to create an empty page for the QR code if it hasn't been placed yet.
-    if (!hidePoweredBy && !isQrPlaced) {
+    if (!isQrPlaced) {
       const page = new Konva.Layer({ listening: false });
 
       brandingGroup.setAttrs({

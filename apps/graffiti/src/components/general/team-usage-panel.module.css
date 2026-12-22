@@ -40,29 +40,7 @@
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.2;
-  }
-
-  .tabular {
     font-variant-numeric: tabular-nums;
-  }
-
-  .progress {
-    --progress-size: 0.5rem;
-
-    margin-top: 0.75rem;
-  }
-
-  /* Mantine sets the section's colour inline, so the tint goes on the section itself. */
-  .exceeded > div {
-    background-color: var(--mantine-color-red-filled);
-  }
-
-  .limitReached > div {
-    background-color: var(--mantine-color-orange-filled);
-  }
-
-  .nearing > div {
-    background-color: var(--mantine-color-yellow-filled);
   }
 
   .action {

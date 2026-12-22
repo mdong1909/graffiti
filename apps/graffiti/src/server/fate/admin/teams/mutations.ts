@@ -4,23 +4,15 @@ import { adminDeleteTeam } from "@graffiti/lib/server-only/admin/admin-delete-te
 import { adminDeleteTeamMember } from "@graffiti/lib/server-only/admin/admin-delete-team-member";
 import { adminUpdateTeam } from "@graffiti/lib/server-only/admin/admin-update-team";
 import { adminUpdateTeamMemberRole } from "@graffiti/lib/server-only/admin/admin-update-team-member-role";
-import { createSubscriptionClaim } from "@graffiti/lib/server-only/admin/create-subscription-claim";
-import { deleteSubscriptionClaim } from "@graffiti/lib/server-only/admin/delete-subscription-claim";
 import { resetTeamMonthlyStat } from "@graffiti/lib/server-only/admin/reset-team-monthly-stat";
-import { updateSubscriptionClaim } from "@graffiti/lib/server-only/admin/update-subscription-claim";
-import { getSubscriptionClaim } from "@graffiti/lib/server-only/subscription/get-subscription-claim";
 import { createTeam } from "@graffiti/lib/server-only/team/create-team";
-import { ZSubscriptionClaimDataSchema } from "@graffiti/lib/types/admin/subscription-claim";
 import {
   ZAdminTeamDataSchema,
   ZAdminTeamRoleSelectionSchema,
 } from "@graffiti/lib/types/admin/team";
 import { ZNameSchema } from "@graffiti/lib/types/name";
-import { INTERNAL_CLAIM_ID } from "@graffiti/lib/types/subscription";
 import { ZTeamUrlSchema } from "@graffiti/lib/types/team-url";
 import { prefixedId } from "@graffiti/lib/universal/id";
-import { dataView } from "@nkzw/fate/server";
-import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
 import type { FateContext } from "../../context";
@@ -28,37 +20,7 @@ import { readRecord } from "../../define";
 import type { FateSelection } from "../../define";
 import { adminMutation } from "../guard";
 import { adminResultDataView } from "../result";
-import {
-  adminTeamDataView,
-  loadAdminTeamRecord,
-  subscriptionClaimDataView,
-  toSubscriptionClaimRecord,
-} from "./types";
-import type { AdminTeam, AdminTeamRecord } from "./types";
-
-export type AdminTeamUpdateRecord = {
-  id: number;
-  /**
-   * Whether the owner was emailed about changed limits.
-   */
-  isNotificationSent: boolean;
-  team: AdminTeamRecord;
-};
-
-/**
- * What updating a team answers: the team as it now is, and whether its owner was notified.
- */
-export const adminTeamUpdateDataView = dataView<AdminTeamUpdateRecord>("AdminTeamUpdate")({
-  id: true,
-  isNotificationSent: true,
-  team: adminTeamDataView,
-});
-
-export type AdminTeamUpdate = Entity<
-  typeof adminTeamUpdateDataView,
-  "AdminTeamUpdate",
-  { team: AdminTeam }
->;
+import { adminTeamDataView, loadAdminTeamRecord } from "./types";
 
 export const ZCreateAdminTeamInputSchema = z.object({
   ownerUserId: z.number(),
@@ -71,7 +33,6 @@ export const ZCreateAdminTeamInputSchema = z.object({
 export const ZUpdateAdminTeamInputSchema = z.object({
   teamId: z.number().min(1),
   data: ZAdminTeamDataSchema,
-  notifyTeam: z.boolean().optional(),
 });
 
 export const ZDeleteAdminTeamInputSchema = z.object({
@@ -101,15 +62,6 @@ export const ZDeleteAdminTeamMemberInputSchema = z.object({
   memberId: z.string().min(1),
 });
 
-export const ZUpdateSubscriptionClaimInputSchema = z.object({
-  id: z.string(),
-  data: ZSubscriptionClaimDataSchema,
-});
-
-export const ZDeleteSubscriptionClaimInputSchema = z.object({
-  id: z.string(),
-});
-
 export const adminTeamMutations = {
   "adminTeam.create": adminMutation({
     type: "AdminResult",
@@ -117,14 +69,11 @@ export const adminTeamMutations = {
     resolve: async ({ ctx, input, selection }) => {
       const { ownerUserId, data } = input;
 
-      const freeSubscriptionClaim = await getSubscriptionClaim(INTERNAL_CLAIM_ID.FREE);
-
       const team = await createTeam({
         userId: ownerUserId,
         teamName: data.name,
         teamUrl: data.url ?? prefixedId("team"),
         type: TeamType.TEAM,
-        claim: freeSubscriptionClaim,
       });
 
       return await readRecord(
@@ -139,27 +88,17 @@ export const adminTeamMutations = {
   }),
 
   "adminTeam.update": adminMutation({
-    type: "AdminTeamUpdate",
+    type: "AdminTeam",
     input: ZUpdateAdminTeamInputSchema,
     resolve: async ({ ctx, input, selection }) => {
-      const { teamId, data, notifyTeam } = input;
+      const { teamId, data } = input;
 
-      const { isNotificationSent } = await adminUpdateTeam({
+      await adminUpdateTeam({
         teamId,
         data,
-        notifyTeam,
       });
 
-      return await readRecord(
-        ctx,
-        adminTeamUpdateDataView,
-        {
-          id: teamId,
-          isNotificationSent,
-          team: await requireAdminTeamRecord(teamId),
-        },
-        selection,
-      );
+      return await readAdminTeam(ctx, teamId, selection);
     },
   }),
 
@@ -246,62 +185,6 @@ export const adminTeamMutations = {
       });
 
       return await readAdminTeam(ctx, teamId, selection);
-    },
-  }),
-
-  "subscriptionClaim.create": adminMutation({
-    type: "SubscriptionClaim",
-    input: ZSubscriptionClaimDataSchema,
-    resolve: async ({ ctx, input, selection }) => {
-      const claim = await createSubscriptionClaim(input);
-
-      return await readRecord(
-        ctx,
-        subscriptionClaimDataView,
-        toSubscriptionClaimRecord(claim),
-        selection,
-      );
-    },
-  }),
-
-  "subscriptionClaim.update": adminMutation({
-    type: "SubscriptionClaim",
-    input: ZUpdateSubscriptionClaimInputSchema,
-    resolve: async ({ ctx, input, selection }) => {
-      const { id, data } = input;
-
-      const claim = await updateSubscriptionClaim({
-        id,
-        data,
-      });
-
-      return await readRecord(
-        ctx,
-        subscriptionClaimDataView,
-        toSubscriptionClaimRecord(claim),
-        selection,
-      );
-    },
-  }),
-
-  "subscriptionClaim.delete": adminMutation({
-    type: "AdminResult",
-    input: ZDeleteSubscriptionClaimInputSchema,
-    resolve: async ({ ctx, input, selection }) => {
-      const { id } = input;
-
-      await deleteSubscriptionClaim({
-        id,
-      });
-
-      return await readRecord(
-        ctx,
-        adminResultDataView,
-        {
-          id,
-        },
-        selection,
-      );
     },
   }),
 };

@@ -22,9 +22,6 @@ const NEW_PASSWORD = "Test123!";
 /**
  * Seed a document requiring PASSWORD action auth for a recipient with an account,
  * and sign the recipient in on the signing page.
- *
- * Action auth is gated behind the cfr21 claim flag at write time only, so seeding
- * the auth options directly bypasses the gate the same way action-auth.spec.ts does.
  */
 const seedPasswordActionAuthDocument = async () => {
   const { user: owner, team } = await seedUser();

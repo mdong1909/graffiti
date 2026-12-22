@@ -19,7 +19,6 @@ import { generateDatabaseId } from "../../universal/id";
 import type { CreateDocumentAuditLogDataResponse } from "../../utils/document-audit-logs";
 import { createDocumentAuditLogData, diffContentChanges } from "../../utils/document-audit-logs";
 import type { EnvelopeIdOptions } from "../../utils/envelope";
-import { assertEnvelopeContentSaveWithinLimits } from "../../utils/envelope-content";
 import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 import { assertContentCanBeChanged } from "./assert-content-can-be-changed";
 
@@ -84,17 +83,6 @@ export const setEnvelopeContents = async ({
           },
         },
       },
-      team: {
-        columns: {},
-        with: {
-          teamClaim: {
-            columns: {
-              envelopeContentCount: true,
-              envelopeContentImageCount: true,
-            },
-          },
-        },
-      },
     },
   });
 
@@ -116,14 +104,6 @@ export const setEnvelopeContents = async ({
     ),
     ...newDataContents.map((dataContent) => [dataContent.id, dataContent] as const),
   ]);
-
-  assertEnvelopeContentSaveWithinLimits({
-    incomingTypes: contents.map(
-      (content) => ZEnvelopeContentMetaSchema.parse(content.contentMeta).type,
-    ),
-    existingTypes: existingContents.map((content) => content.contentMeta.type),
-    claim: envelope.team.teamClaim,
-  });
 
   const removedContents = existingContents.filter(
     (existingContent) => !contents.some((content) => content.id === existingContent.id),

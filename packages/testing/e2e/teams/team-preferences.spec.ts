@@ -83,31 +83,6 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   expect(documentMeta.allowDocumentRejection).toEqual(false);
 });
 
-test("[TEAMS]: manage branding preferences", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: `/t/${team.url}/settings/branding`,
-  });
-
-  await page.getByTestId("enable-branding").click();
-  await page.getByRole("option", { name: "Yes" }).click();
-  await page.getByRole("textbox", { name: "Brand Website" }).click();
-  await page.getByRole("textbox", { name: "Brand Website" }).fill("https://example.com");
-  await page.getByRole("textbox", { name: "Brand Details" }).click();
-  await page.getByRole("textbox", { name: "Brand Details" }).fill("BrandDetails");
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your branding preferences have been updated").first()).toBeVisible();
-
-  const teamSettings = await getTeamSettings(team.id);
-
-  expect(teamSettings.brandingEnabled).toEqual(true);
-  expect(teamSettings.brandingUrl).toEqual("https://example.com");
-  expect(teamSettings.brandingCompanyDetails).toEqual("BrandDetails");
-});
-
 test("[TEAMS]: manage email preferences", async ({ page }) => {
   const { user, team } = await seedUser();
 

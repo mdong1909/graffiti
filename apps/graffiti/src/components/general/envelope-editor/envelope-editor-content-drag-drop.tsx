@@ -17,7 +17,6 @@ import {
 import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
 import { CONTENT_IMAGE_DEFAULT_SIZE } from "@graffiti/lib/universal/content-renderer/content-image-box";
 import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
-import { resolveEnvelopeContentLimits } from "@graffiti/lib/utils/envelope-content";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Notice } from "@graffiti/ui/primitives/notice";
@@ -31,8 +30,6 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 import { match } from "ts-pattern";
-
-import { useCurrentTeam } from "~/providers/team";
 
 import classes from "./envelope-editor-drag-drop.module.css";
 
@@ -92,13 +89,6 @@ export const EnvelopeEditorContentDragDrop = ({
   selectedEnvelopeItemId,
 }: EnvelopeEditorContentDragDropProps) => {
   const { envelope, editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
-
-  const team = useCurrentTeam();
-
-  const contentLimits = resolveEnvelopeContentLimits(
-    editorContents.localContents.map((content) => content.contentMeta.type),
-    team.teamClaim,
-  );
 
   const [selectedContent, setSelectedContent] = useState<ContentDragDropItem | null>(null);
 
@@ -263,22 +253,6 @@ export const EnvelopeEditorContentDragDrop = ({
           .otherwise(() => (
             <>Content cannot be changed because the document has already been sent.</>
           ))}
-      </Notice>
-    );
-  }
-
-  // Only adding is blocked: existing contents stay editable and removable so an
-  // envelope which went over its plan limit can be brought back down.
-  if (contentLimits.isContentLimitReached || contentLimits.isImageLimitReached) {
-    return (
-      <Notice tone="warning" data-testid="content-limit-reached-alert">
-        {contentLimits.isContentLimitReached
-          ? contentLimits.contentLimit === 1
-            ? `This envelope cannot have more than ${contentLimits.contentLimit} content. Remove some, or contact support if you need more.`
-            : `This envelope cannot have more than ${contentLimits.contentLimit} contents. Remove some, or contact support if you need more.`
-          : contentLimits.imageLimit === 1
-            ? `This envelope cannot have more than ${contentLimits.imageLimit} image content. Remove some, or contact support if you need more.`
-            : `This envelope cannot have more than ${contentLimits.imageLimit} image contents. Remove some, or contact support if you need more.`}
       </Notice>
     );
   }

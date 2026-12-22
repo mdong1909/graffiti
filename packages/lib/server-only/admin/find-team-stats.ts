@@ -1,5 +1,5 @@
 import { db } from "@graffiti/db";
-import { teamClaims, teamMonthlyStats, teams } from "@graffiti/db/schema";
+import { teamMonthlyStats, teams } from "@graffiti/db/schema";
 import type { FindResultResponse } from "@graffiti/lib/types/search-params";
 import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
@@ -8,7 +8,6 @@ import { match } from "ts-pattern";
 type FindTeamStatsOptions = {
   query?: string;
   period?: string;
-  claimId?: string;
   page?: number;
   perPage?: number;
   orderByColumn?: "documentCount" | "emailCount" | "apiCount" | "emailReports" | "totalCount";
@@ -21,7 +20,6 @@ type FindTeamStatsOptions = {
 export const findTeamStats = async ({
   query,
   period,
-  claimId,
   page = 1,
   perPage = 10,
   orderByColumn,
@@ -47,11 +45,7 @@ export const findTeamStats = async ({
     )
     .otherwise((value) => or(ilike(teams.name, `%${value}%`), ilike(teams.url, `%${value}%`)));
 
-  const where = and(
-    eq(teamMonthlyStats.period, resolvedPeriod),
-    queryFilter,
-    claimId ? eq(teamClaims.originalSubscriptionClaimId, claimId) : undefined,
-  );
+  const where = and(eq(teamMonthlyStats.period, resolvedPeriod), queryFilter);
 
   const direction = orderByDirection === "asc" ? asc : desc;
 
@@ -76,21 +70,16 @@ export const findTeamStats = async ({
       id: teamMonthlyStats.id,
       teamId: teamMonthlyStats.teamId,
       teamName: teams.name,
-      originalClaimId: teamClaims.originalSubscriptionClaimId,
       period: teamMonthlyStats.period,
       documentCount: teamMonthlyStats.documentCount,
       emailCount: teamMonthlyStats.emailCount,
       apiCount: teamMonthlyStats.apiCount,
       emailReports: teamMonthlyStats.emailReports,
-      documentQuota: teamClaims.documentQuota,
-      emailQuota: teamClaims.emailQuota,
-      apiQuota: teamClaims.apiQuota,
       totalCount: totalCountExpression.as("totalCount"),
       totalRows: sql<number>`count(*) over()`.as("totalRows"),
     })
     .from(teamMonthlyStats)
     .innerJoin(teams, eq(teams.id, teamMonthlyStats.teamId))
-    .leftJoin(teamClaims, eq(teamClaims.id, teams.teamClaimId))
     .where(where)
     .orderBy(...orderBy, asc(teamMonthlyStats.id))
     .limit(perPage)
@@ -102,15 +91,11 @@ export const findTeamStats = async ({
     id: row.id,
     teamId: row.teamId,
     teamName: row.teamName,
-    originalClaimId: row.originalClaimId,
     period: row.period,
     documentCount: Number(row.documentCount),
     emailCount: Number(row.emailCount),
     apiCount: Number(row.apiCount),
     emailReports: Number(row.emailReports),
-    documentQuota: row.documentQuota === null ? null : Number(row.documentQuota),
-    emailQuota: row.emailQuota === null ? null : Number(row.emailQuota),
-    apiQuota: row.apiQuota === null ? null : Number(row.apiQuota),
     totalCount: Number(row.totalCount),
   }));
 

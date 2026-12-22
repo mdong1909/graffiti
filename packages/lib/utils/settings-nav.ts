@@ -13,7 +13,6 @@ import {
   UserIcon,
   UsersIcon,
   UsersThreeIcon,
-  WalletIcon,
   WarningIcon,
   WebhooksLogoIcon,
 } from "@phosphor-icons/react";
@@ -57,7 +56,6 @@ export type GetSettingsNavGroupsArgs = {
   team: {
     url: string;
     currentTeamRole: TeamMemberRole;
-    teamClaim: { flags: { authenticationPortal?: boolean } };
   } | null;
 };
 
@@ -67,7 +65,7 @@ export type GetSettingsNavGroupsArgs = {
  * Pure data helper: given the current team, returns the items that should appear in each scope group. A group the
  * user has no manage permission for is `null` (not an empty array) so consumers can branch on visibility.
  *
- * Item ordering, claim-flag gating, and which sections are scope-specific are encoded here as the
+ * Item ordering and which sections are scope-specific are encoded here as the
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
@@ -95,12 +93,6 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               key: "preferences-document",
               path: `/t/${team.url}/settings/document`,
               label: "General",
-              isSubNav: true,
-            },
-            {
-              key: "preferences-branding",
-              path: `/t/${team.url}/settings/branding`,
-              label: "Branding",
               isSubNav: true,
             },
             {
@@ -139,16 +131,12 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               label: "Webhooks",
               icon: WebhooksLogoIcon,
             },
-            ...(team.teamClaim.flags.authenticationPortal
-              ? [
-                  {
-                    key: "sso",
-                    path: `/t/${team.url}/settings/sso`,
-                    label: "SSO",
-                    icon: ShieldCheckIcon,
-                  },
-                ]
-              : []),
+            {
+              key: "sso",
+              path: `/t/${team.url}/settings/sso`,
+              label: "SSO",
+              icon: ShieldCheckIcon,
+            },
           ],
         }
       : null;
@@ -243,14 +231,8 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
   },
   {
     scope: "admin",
-    label: "Platform",
+    label: "Settings",
     items: [
-      {
-        key: "claims",
-        path: "/admin/claims",
-        label: "Claims",
-        icon: WalletIcon,
-      },
       {
         key: "site-settings",
         path: "/admin/site-settings",

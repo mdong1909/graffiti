@@ -15,26 +15,17 @@ import { DocumentSigningPageViewV2 } from "~/components/general/document-signing
 import { DocumentSigningSenderDisabledPage } from "~/components/general/document-signing/document-signing-sender-disabled-page";
 import { EnvelopeSigningProvider } from "~/components/general/document-signing/envelope-signing-provider";
 import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
-import { RecipientBranding } from "~/components/general/recipient-branding";
-import { useCspNonce } from "~/utils/nonce";
 
 import type { Props } from "./index.server";
 
 type SigningPayload = Extract<Props, { isSenderDisabled: false }>["payload"];
 
 export default function SigningPage(data: Props) {
-  const cspNonce = useCspNonce();
-
   if (data.isSenderDisabled) {
     return <DocumentSigningSenderDisabledPage />;
   }
 
-  return (
-    <>
-      <RecipientBranding branding={data.branding} cspNonce={cspNonce} />
-      <SigningPageContent data={data.payload} />
-    </>
-  );
+  return <SigningPageContent data={data.payload} />;
 }
 
 const SigningPageContent = ({ data }: { data: SigningPayload }) => {

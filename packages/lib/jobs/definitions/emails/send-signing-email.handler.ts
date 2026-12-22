@@ -22,8 +22,8 @@ import {
 import { AppError, AppErrorCode } from "../../../errors/app-error";
 import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
-import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
 import { updateRecipientNextReminder } from "../../../server-only/recipient/update-recipient-next-reminder";
+import { recordTeamUsage } from "../../../server-only/team/record-team-usage";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
@@ -116,15 +116,14 @@ export const run = async ({
     return;
   }
 
-  const { branding, settings, teamType, replyToEmail, teamId, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: "RECIPIENT",
-      source: {
-        type: "team",
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { settings, teamType, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
+    emailType: "RECIPIENT",
+    source: {
+      type: "team",
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Don't send signing invitations if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -194,24 +193,11 @@ export const run = async ({
   });
 
   if (isRecipientEmailValidForSending(recipient)) {
-    try {
-      await assertTeamRatesAndLimits({
-        teamId,
-        teamClaim: claims,
-        type: "email",
-        count: 1,
-      });
-    } catch {
-      io.logger.warn({
-        msg: "Recipient signing email dropped: org rate limit exceeded",
-        teamId,
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
-
-      // Job is consumed and NOT retried.
-      return;
-    }
+    await recordTeamUsage({
+      teamId,
+      type: "email",
+      count: 1,
+    });
 
     await io.runTask("send-signing-email", async () => {
       await sendMail({
@@ -225,7 +211,6 @@ export const run = async ({
           customEmailTemplate,
         ),
         react: template,
-        branding,
         headers: buildEnvelopeEmailHeaders({
           userId,
           envelopeId: envelope.id,

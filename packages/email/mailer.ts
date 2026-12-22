@@ -6,7 +6,6 @@ import { attachmentsFitInMessage } from "./attachment-size";
 import type { EmailAddress, MailAddress } from "./email-address";
 import { toEmailAddress } from "./email-address";
 import { nextScopedIdempotencyKey } from "./idempotency-scope";
-import type { BrandingSettings } from "./providers/branding";
 import { render } from "./render";
 
 type MailAttachment = {
@@ -19,7 +18,6 @@ export type SendMailOptions = {
   to: MailAddress | Array<MailAddress>;
   subject: string;
   react: ReactElement;
-  branding?: BrandingSettings;
   /**
    * Omit to use the project's sender. `void/email` rejects any address outside the project's
    * domains with `INVALID_FROM`.
@@ -85,7 +83,7 @@ export const sendMail = async (options: SendMailOptions) => {
     });
   }
 
-  const { attachments, branding } = options;
+  const { attachments } = options;
 
   const recipients = (Array.isArray(options.to) ? options.to : [options.to]).map(toEmailAddress);
 
@@ -93,7 +91,7 @@ export const sendMail = async (options: SendMailOptions) => {
     options.idempotencyKey ?? nextScopedIdempotencyKey(recipients.map(({ email }) => email));
 
   let { react } = options;
-  let [html, text] = await renderBody(react, branding);
+  let [html, text] = await renderBody(react);
 
   let attachmentsToSend = attachments;
 
@@ -113,7 +111,7 @@ export const sendMail = async (options: SendMailOptions) => {
 
       if (options.onAttachmentsTooLarge) {
         react = await options.onAttachmentsTooLarge(attachments);
-        [html, text] = await renderBody(react, branding);
+        [html, text] = await renderBody(react);
       }
     }
   }
@@ -137,8 +135,8 @@ export const sendMail = async (options: SendMailOptions) => {
   }
 };
 
-const renderBody = (react: ReactElement, branding: BrandingSettings | undefined) =>
-  Promise.all([render(react, { branding }), render(react, { branding, plainText: true })]);
+const renderBody = (react: ReactElement) =>
+  Promise.all([render(react), render(react, { plainText: true })]);
 
 const describeFailure = (result: Exclude<EmailSendResult, { ok: true }>) => {
   if ("error" in result) {

@@ -1,5 +1,5 @@
 import { TeamMemberRole } from "@graffiti/db/enums";
-import { TeamClaimSchema, TeamEmailSchema, TeamSchema } from "@graffiti/db/zod";
+import { TeamEmailSchema, TeamSchema } from "@graffiti/db/zod";
 import { z } from "zod";
 
 export const ZGetTeamsSessionResponseSchema = TeamSchema.pick({
@@ -17,16 +17,6 @@ export const ZGetTeamsSessionResponseSchema = TeamSchema.pick({
     teamEmail: TeamEmailSchema.pick({
       email: true,
     }).nullable(),
-    teamClaim: TeamClaimSchema.pick({
-      id: true,
-      originalSubscriptionClaimId: true,
-      memberCount: true,
-      recipientCount: true,
-      envelopeItemCount: true,
-      envelopeContentCount: true,
-      envelopeContentImageCount: true,
-      flags: true,
-    }),
     preferences: z.object({
       aiFeaturesEnabled: z.boolean(),
     }),

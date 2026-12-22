@@ -5,7 +5,7 @@ import { ShieldSlashIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 /**
- * Intentionally shows no title, sender or branding since the content itself may be the abuse.
+ * Intentionally shows no title or sender since the content itself may be the abuse.
  */
 export const DocumentSigningSenderDisabledPage = () => {
   const { sessionData } = useOptionalSession();

@@ -64,7 +64,7 @@ export const run = async ({
     return;
   }
 
-  const { branding, emailsDisabled } = await getEmailContext({
+  const { emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -96,7 +96,6 @@ export const run = async ({
       },
       subject: `Signing window expired for "${recipient.name || recipient.email}" on "${envelope.title}"`,
       react: template,
-      branding,
     });
   });
 };

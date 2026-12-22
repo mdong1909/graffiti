@@ -1,5 +1,5 @@
 import { db } from "@graffiti/db";
-import { teamClaims, teamMembers, teams, users } from "@graffiti/db/schema";
+import { teamMembers, teams, users } from "@graffiti/db/schema";
 import type { SQL } from "drizzle-orm";
 import { and, asc, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
 
@@ -14,8 +14,8 @@ type FindAdminTeamsOptions = {
 };
 
 /**
- * A page of all teams for the admin pages. A query matches the name, url or owner email; `claim:<id>` matches the
- * claim a team was copied from, and a number matches the team id.
+ * A page of all teams for the admin pages. A query matches the name, url or owner email, and a number
+ * matches the team id.
  */
 export const findAdminTeams = async ({
   query,
@@ -24,9 +24,7 @@ export const findAdminTeams = async ({
   ownerUserId,
   memberUserId,
 }: FindAdminTeamsOptions) => {
-  const buildWhere = (
-    team: Pick<typeof teams, "id" | "name" | "url" | "ownerUserId" | "teamClaimId">,
-  ) => {
+  const buildWhere = (team: Pick<typeof teams, "id" | "name" | "url" | "ownerUserId">) => {
     let queryFilter: SQL | undefined;
 
     if (query) {
@@ -39,20 +37,6 @@ export const findAdminTeams = async ({
             .from(users)
             .where(and(eq(users.id, team.ownerUserId), ilike(users.email, `%${query}%`))),
         ),
-      );
-    }
-
-    if (query?.startsWith("claim:")) {
-      queryFilter = exists(
-        db
-          .select({ id: teamClaims.id })
-          .from(teamClaims)
-          .where(
-            and(
-              eq(teamClaims.id, team.teamClaimId),
-              ilike(teamClaims.originalSubscriptionClaimId, `%${query.slice(6)}%`),
-            ),
-          ),
       );
     }
 

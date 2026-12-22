@@ -64,10 +64,6 @@ If you don't see the email, check your spam folder.
 
 </div>
 
-## Unlock More Features
-
-For custom branding, team collaboration, API access, and other advanced features, you'll need a paid plan. Explore the [pricing page](https://documen.so/pricing) and choose the plan that fits your needs.
-
 ---
 
 ## Secure Your Account

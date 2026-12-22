@@ -1,11 +1,9 @@
 import { z } from "zod";
 
-import { BRANDING_CSS_MAX_LENGTH } from "../../constants/branding";
 import { ZEnvelopeExpirationPeriod } from "../../constants/envelope-expiration";
 import { ZEnvelopeReminderSettings } from "../../constants/envelope-reminder";
 import { SUPPORTED_LANGUAGE_CODES } from "../../constants/locales";
 import { zEmail } from "../../utils/zod";
-import { ZCssVarsSchema } from "../css-vars";
 import { ZDefaultRecipientsSchema } from "../default-recipients";
 import { ZDocumentEmailSettingsSchema } from "../document-email";
 import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../document-meta";
@@ -34,13 +32,6 @@ export const ZUpdateTeamSettingsRequestSchema = z.object({
     allowDocumentRejection: z.boolean().optional(),
     envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.optional(),
     reminderSettings: ZEnvelopeReminderSettings.optional(),
-
-    // Branding related settings.
-    brandingEnabled: z.boolean().optional(),
-    brandingUrl: z.string().optional(),
-    brandingCompanyDetails: z.string().optional(),
-    brandingColors: ZCssVarsSchema.nullish(),
-    brandingCss: z.string().max(BRANDING_CSS_MAX_LENGTH).optional(),
 
     // Email related settings.
     emailReplyTo: zEmail().nullish(),

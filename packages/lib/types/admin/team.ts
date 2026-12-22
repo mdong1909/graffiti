@@ -3,18 +3,13 @@ import { z } from "zod";
 
 import { ZNameSchema } from "../name";
 import { ZTeamUrlSchema } from "../team-url";
-import { ZSubscriptionClaimDataSchema } from "./subscription-claim";
 
 /**
- * What an admin may change on a team: its details, its claims, and the claim it inherits flags from.
+ * What an admin may change on a team.
  */
 export const ZAdminTeamDataSchema = z.object({
   name: ZNameSchema.optional(),
   url: ZTeamUrlSchema.optional(),
-  claims: ZSubscriptionClaimDataSchema.omit({
-    name: true,
-  }).optional(),
-  originalSubscriptionClaimId: z.string().optional(),
 });
 
 export type TAdminTeamData = z.infer<typeof ZAdminTeamDataSchema>;

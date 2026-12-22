@@ -154,7 +154,7 @@ export const sendTeamMemberInviteEmail = async ({
     teamName: team.name,
   });
 
-  const { branding, emailsDisabled } = await getEmailContext({
+  const { emailsDisabled } = await getEmailContext({
     emailType: "INTERNAL",
     source: {
       type: "team",
@@ -171,6 +171,5 @@ export const sendTeamMemberInviteEmail = async ({
     to: email,
     subject: `You have been invited to join ${team.name} on Graffiti`,
     react: template,
-    branding,
   });
 };

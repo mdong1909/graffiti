@@ -12,7 +12,6 @@ Configure your self-hosted Documenso instance with environment variables, databa
 - [Email](/docs/self-hosting/configuration/email): SMTP and email delivery configuration.
 - [Storage](/docs/self-hosting/configuration/storage): File storage with S3 or compatible services.
 - [Signing Certificate](/docs/self-hosting/configuration/signing-certificate/): Digital signature certificate setup.
-- [Team Limits](/docs/self-hosting/configuration/team-limits): Set per-team document, email, and API limits via the admin panel.
 
 ## Required Configuration
 

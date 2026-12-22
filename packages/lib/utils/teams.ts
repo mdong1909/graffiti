@@ -126,13 +126,6 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> =>
     uploadSignatureEnabled: true,
     drawSignatureEnabled: true,
 
-    brandingEnabled: false,
-    brandingLogo: "",
-    brandingUrl: "",
-    brandingCompanyDetails: "",
-    brandingColors: null,
-    brandingCss: "",
-
     emailReplyTo: null,
     emailDocumentSettings: DEFAULT_DOCUMENT_EMAIL_SETTINGS,
 

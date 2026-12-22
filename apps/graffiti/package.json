@@ -35,7 +35,6 @@
     "@void/react": "1.19.0",
     "autoprefixer": "^10.4.22",
     "better-auth": "1.7.31",
-    "colord": "^2.9.3",
     "content-disposition": "^1.0.1",
     "drizzle-orm": "0.45.4",
     "framer-motion": "^12.43.0",

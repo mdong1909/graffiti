@@ -10,7 +10,7 @@ type GetAdminTeamOptions = {
 };
 
 /**
- * A team with everything the admin team page shows: owner, claim, settings, monthly stats, members and pending
+ * A team with everything the admin team page shows: owner, settings, monthly stats, members and pending
  * invites.
  */
 export const getAdminTeam = async ({ teamId }: GetAdminTeamOptions) => {
@@ -24,7 +24,6 @@ export const getAdminTeam = async ({ teamId }: GetAdminTeamOptions) => {
           name: true,
         },
       },
-      teamClaim: true,
       teamEmail: true,
       teamGlobalSettings: true,
       monthlyStats: {

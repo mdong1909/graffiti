@@ -25,7 +25,6 @@ export const loader = defineHandler(async (c) => {
       name: true,
     },
     with: {
-      teamClaim: true,
       teamAuthenticationPortal: {
         columns: {
           enabled: true,
@@ -39,11 +38,7 @@ export const loader = defineHandler(async (c) => {
     },
   });
 
-  if (
-    !team ||
-    !team.teamAuthenticationPortal.enabled ||
-    !team.teamClaim.flags.authenticationPortal
-  ) {
+  if (!team || !team.teamAuthenticationPortal.enabled) {
     return c.notFound();
   }
 

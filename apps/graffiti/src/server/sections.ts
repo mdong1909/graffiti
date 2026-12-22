@@ -54,11 +54,3 @@ export const getTeamUrlFromPath = (path: string): string | null => {
 
   return match ? match[1] : null;
 };
-
-/**
- * The recipient pages (signing and reporting), which carry `graffiti-branded` on `<body>` so the
- * team's branding reaches portaled dialogs and popovers.
- */
-export const isRecipientPath = (path: string): boolean => {
-  return /^\/(sign|report)\/[^/]+/.test(path);
-};

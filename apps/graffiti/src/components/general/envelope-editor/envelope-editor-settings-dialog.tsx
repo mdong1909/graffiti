@@ -823,28 +823,26 @@ export const EnvelopeEditorSettingsDialog = ({
                   )
                   .with({ activeTab: "security" }, () => (
                     <>
-                      {team.teamClaim.flags.cfr21 && (
-                        <FormField
-                          control={form.control}
-                          name="globalActionAuth"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Recipient action authentication
-                                <DocumentGlobalAuthActionTooltip />
-                              </FormLabel>
+                      <FormField
+                        control={form.control}
+                        name="globalActionAuth"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className={classes.label}>
+                              Recipient action authentication
+                              <DocumentGlobalAuthActionTooltip />
+                            </FormLabel>
 
-                              <FormControl>
-                                <DocumentGlobalAuthActionSelect
-                                  value={field.value}
-                                  disabled={field.disabled}
-                                  onValueChange={field.onChange}
-                                />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                      )}
+                            <FormControl>
+                              <DocumentGlobalAuthActionSelect
+                                value={field.value}
+                                disabled={field.disabled}
+                                onValueChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
 
                       <FormField
                         control={form.control}

@@ -27,7 +27,6 @@ export const run = async ({
         name: true,
         url: true,
         teamGlobalSettingsId: true,
-        teamClaimId: true,
         teamAuthenticationPortalId: true,
       },
       with: {

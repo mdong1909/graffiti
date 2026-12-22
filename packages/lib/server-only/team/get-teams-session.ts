@@ -31,18 +31,6 @@ export const getTeamsSession = async ({
           email: true,
         },
       },
-      teamClaim: {
-        columns: {
-          id: true,
-          originalSubscriptionClaimId: true,
-          memberCount: true,
-          recipientCount: true,
-          envelopeItemCount: true,
-          envelopeContentCount: true,
-          envelopeContentImageCount: true,
-          flags: true,
-        },
-      },
       teamGlobalSettings: {
         columns: {
           aiFeaturesEnabled: true,

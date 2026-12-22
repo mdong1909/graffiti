@@ -27,13 +27,3 @@ export const CONTENT_IMAGE_MAX_INPUT_PIXELS = 25_000_000;
  * message.
  */
 export const CONTENT_TEXT_MAX_LENGTH = 5000;
-
-/**
- * 0 = Unlimited contents.
- */
-export const DEFAULT_ENVELOPE_CONTENT_COUNT = 0;
-
-/**
- * 0 = Unlimited image contents.
- */
-export const DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT = 0;

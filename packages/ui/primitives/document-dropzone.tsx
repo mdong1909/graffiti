@@ -30,7 +30,6 @@ export type DocumentDropzoneProps = {
   onDrop?: (_file: Array<File>) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>) => void;
   type?: "document" | "template";
-  maxFiles?: number;
   [key: `data-${string}`]: string;
 };
 
@@ -43,7 +42,6 @@ export const DocumentDropzone = ({
   disabledHeading,
   disabledMessage = "You cannot upload documents at this time.",
   type = "document",
-  maxFiles,
   ...props
 }: DocumentDropzoneProps) => {
   const { getRootProps, getInputProps } = useDropzone({
@@ -56,7 +54,6 @@ export const DocumentDropzone = ({
       }
     },
     onDropRejected,
-    maxFiles,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
   });
 

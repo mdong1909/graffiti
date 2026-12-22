@@ -7,7 +7,7 @@ import { createElement } from "react";
 
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
-import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { recordTeamUsage } from "../../../server-only/team/record-team-usage";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { isRecipientEmailValidForSending } from "../../../utils/recipients";
 import type { JobRunIO } from "../../client/_internal/job";
@@ -45,7 +45,7 @@ export const run = async ({
     return;
   }
 
-  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -59,25 +59,11 @@ export const run = async ({
     return;
   }
 
-  // Meter the removal email against the team email quota/stats.
-  // Add/remove churn can be used to blast unsolicited removal emails outside
-  // the email limits.
-  try {
-    await assertTeamRatesAndLimits({
-      teamId,
-      teamClaim: claims,
-      type: "email",
-      count: 1,
-    });
-  } catch {
-    io.logger.warn({
-      msg: "Recipient removed email dropped: org email limit exceeded",
-      teamId,
-      envelopeId: envelope.id,
-    });
-
-    return;
-  }
+  await recordTeamUsage({
+    teamId,
+    type: "email",
+    count: 1,
+  });
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
@@ -96,7 +82,6 @@ export const run = async ({
       replyTo: replyToEmail,
       subject: "You have been removed from a document",
       react: template,
-      branding,
     });
   });
 };

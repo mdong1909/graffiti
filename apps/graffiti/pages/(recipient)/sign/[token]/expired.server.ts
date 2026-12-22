@@ -1,4 +1,3 @@
-import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
 import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
 import { isRecipientAuthorized } from "@graffiti/lib/server-only/document/is-recipient-authorized";
 import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
@@ -27,8 +26,6 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  const branding = await loadRecipientBrandingByTeamId({ teamId: document.teamId });
-
   const title = document.title;
 
   const recipient = await getRecipientByToken({ token }).catch(() => null);
@@ -51,13 +48,11 @@ export const loader = defineHandler(async (c) => {
       isDocumentAccessValid: true,
       recipientEmail,
       title,
-      branding,
     };
   }
 
   return {
     isDocumentAccessValid: false,
     recipientEmail,
-    branding,
   };
 });

@@ -18,4 +18,4 @@ Manage your personal account settings, security, and profile.
 
 ## See Also
 
-- [Teams](/docs/users/teams/) - Manage your teams, branding, and email domains
+- [Teams](/docs/users/teams/) - Manage your teams and email domains

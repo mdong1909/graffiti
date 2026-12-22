@@ -427,13 +427,13 @@ echo "Document sent for signing!"
 
 The API returns standard HTTP status codes and JSON error responses:
 
-| Status Code | Meaning                                                                   |
-| ----------- | ------------------------------------------------------------------------- |
-| `400`       | Bad request - check your request payload                                  |
-| `401`       | Unauthorized - invalid or missing API token                               |
-| `404`       | Not found - resource doesn't exist                                        |
-| `429`       | Rate limit or plan quota. If `Retry-After` is present, retry the request. |
-| `500`       | Server error - retry or contact support                                   |
+| Status Code | Meaning                                                     |
+| ----------- | ----------------------------------------------------------- |
+| `400`       | Bad request - check your request payload                    |
+| `401`       | Unauthorized - invalid or missing API token                 |
+| `404`       | Not found - resource doesn't exist                          |
+| `429`       | Rate limit. If `Retry-After` is present, retry the request. |
+| `500`       | Server error - retry or contact support                     |
 
 ### Error Response Format
 
@@ -476,7 +476,7 @@ The API returns standard HTTP status codes and JSON error responses:
 
 ### Handling Rate Limits
 
-The API has a limit of 1000 requests per minute for each IP address, and your team can have a lower limit. Each response includes `X-RateLimit-Remaining` and `X-RateLimit-Reset` (an epoch timestamp in seconds). A windowed rate-limit `429` response includes `Retry-After`. Wait for that number of seconds before you send the request again. A quota `429` response does not include `Retry-After` because a wait cannot correct the quota error. If `Retry-After` is not present, do not send the request again automatically.
+The API has a limit of 1000 requests per minute for each IP address. Each response includes `X-RateLimit-Remaining` and `X-RateLimit-Reset` (an epoch timestamp in seconds). A windowed rate-limit `429` response includes `Retry-After`. Wait for that number of seconds before you send the request again. A quota `429` response does not include `Retry-After` because a wait cannot correct the quota error. If `Retry-After` is not present, do not send the request again automatically.
 
 Refer to [Error Handling Patterns](/docs/developers/examples/common-workflows#error-handling-patterns) for more retry information.
 

@@ -64,6 +64,13 @@
       "when": 1797916918642,
       "tag": "20261222052158_drop_admin_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797945481867,
+      "tag": "20261222131801_remove_claims_and_branding",
+      "breakpoints": true
     }
   ]
 }

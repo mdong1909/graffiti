@@ -43,14 +43,6 @@
     padding-block: 0;
   }
 
-  .claimValue {
-    padding: 0.625rem 0.75rem;
-    font-size: var(--mantine-font-size-sm);
-    background: var(--mantine-color-default-hover);
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
-  }
-
   .metricGrid,
   .twoColGrid,
   .chartGrid,
@@ -104,22 +96,6 @@
     align-items: center;
     gap: 0.5rem;
     max-width: 20rem;
-  }
-
-  .claimTooltip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: 28rem;
-    padding: 1rem;
-    color: var(--mantine-color-text);
-  }
-
-  .labelIcon {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
-    margin-inline: 0.5rem;
   }
 
   .titleIcon {
@@ -179,12 +155,6 @@
     white-space: nowrap;
   }
 
-  .sectionsForm {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gravity-section-gap);
-  }
-
   .selectable {
     user-select: all;
   }
@@ -197,11 +167,6 @@
 
   .urlHint {
     color: color-mix(in srgb, var(--mantine-color-text) 50%, transparent);
-  }
-
-  .labelWithIcon {
-    display: flex;
-    align-items: center;
   }
 
   @media (min-width: 640px) {

@@ -59,10 +59,7 @@ import { putNormalizedPdfFileServerSide } from "../../universal/upload/put-file.
 import { isDocumentCompleted } from "../../utils/document";
 import { extractDocumentAuthMethods } from "../../utils/document-auth";
 import type { EnvelopeIdOptions } from "../../utils/envelope";
-import {
-  assertEnvelopeContentLimits,
-  getContentsMissingImages,
-} from "../../utils/envelope-content";
+import { getContentsMissingImages } from "../../utils/envelope-content";
 import { assertFieldGroupsValid, groupFieldsByGroupId } from "../../utils/field-groups";
 import { toCheckboxCustomText, toRadioCustomText } from "../../utils/fields";
 import { logger } from "../../utils/logger";
@@ -160,20 +157,6 @@ export const sendDocument = async ({
           },
         },
       },
-      team: {
-        columns: {
-          id: true,
-        },
-        with: {
-          teamClaim: {
-            columns: {
-              recipientCount: true,
-              envelopeContentCount: true,
-              envelopeContentImageCount: true,
-            },
-          },
-        },
-      },
     },
   });
 
@@ -183,16 +166,6 @@ export const sendDocument = async ({
 
   if (envelope.recipients.length === 0) {
     throw new Error("Document has no recipients");
-  }
-
-  // A recipientCount of 0 means unlimited recipients are allowed.
-  const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
-
-  if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
-    throw new AppError("RECIPIENT_LIMIT_EXCEEDED", {
-      message: `You cannot send a document with more than ${maximumRecipientCount} recipients`,
-      statusCode: 400,
-    });
   }
 
   if (isDocumentCompleted(envelope.status)) {
@@ -266,11 +239,6 @@ export const sendDocument = async ({
       statusCode: 400,
     });
   }
-
-  assertEnvelopeContentLimits(
-    envelope.contents.map((content) => content.contentMeta.type),
-    envelope.team.teamClaim,
-  );
 
   assertRecipientsHaveRequiredFields(envelope);
 

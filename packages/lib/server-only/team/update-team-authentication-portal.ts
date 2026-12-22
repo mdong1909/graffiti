@@ -22,7 +22,7 @@ type UpdateTeamAuthenticationPortalOptions = {
 };
 
 /**
- * Saves the team's SSO portal, for its managers when its claim allows one, and registers or removes its OIDC provider.
+ * Saves the team's SSO portal, for its managers and registers or removes its OIDC provider.
  */
 export const updateTeamAuthenticationPortal = async ({
   userId,
@@ -38,18 +38,11 @@ export const updateTeamAuthenticationPortal = async ({
       }),
     with: {
       teamAuthenticationPortal: true,
-      teamClaim: true,
     },
   });
 
   if (!team) {
     throw new AppError(AppErrorCode.UNAUTHORIZED);
-  }
-
-  if (!team.teamClaim.flags.authenticationPortal) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Authentication portal is not allowed for this team",
-    });
   }
 
   const {

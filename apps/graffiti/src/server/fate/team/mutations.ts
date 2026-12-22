@@ -23,14 +23,12 @@ import { ZUpdateTeamMemberRequestSchema } from "@graffiti/lib/types/team/update-
 import { ZUpdateTeamSettingsRequestSchema } from "@graffiti/lib/types/team/update-team-settings.types";
 import { ZUpdateTeamRequestSchema } from "@graffiti/lib/types/team/update-team.types";
 import { dataView } from "@nkzw/fate/server";
-import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
 import type { FateContext } from "../context";
 import { readRecord, viewerMutation } from "../define";
 import type { FateSelection } from "../define";
 import { teamDataView, toTeamRecord } from "./types";
-import type { Team, TeamRecord } from "./types";
 
 /**
  * A team a write touched, by id alone. The writes below answered nothing under tRPC, and the viewer may no longer
@@ -39,32 +37,6 @@ import type { Team, TeamRecord } from "./types";
 const teamIdDataView = dataView<{ id: number }>("Team")({
   id: true,
 });
-
-export type UpdatedTeamSettingsRecord = {
-  id: number;
-  /**
-   * JSON text of what the branding CSS sanitiser removed, or null when it removed nothing.
-   */
-  cssWarnings: string | null;
-  team: TeamRecord;
-};
-
-/**
- * What saving a team's settings answers: the team with its new settings, and the sanitiser's warnings once.
- */
-export const updatedTeamSettingsDataView = dataView<UpdatedTeamSettingsRecord>(
-  "UpdatedTeamSettings",
-)({
-  id: true,
-  cssWarnings: true,
-  team: teamDataView,
-});
-
-export type UpdatedTeamSettings = Entity<
-  typeof updatedTeamSettingsDataView,
-  "UpdatedTeamSettings",
-  { team: Team }
->;
 
 const uniqueIds = (message: string) =>
   z
@@ -219,12 +191,12 @@ export const teamMutations = {
   }),
 
   "team.updateSettings": viewerMutation({
-    type: "UpdatedTeamSettings",
+    type: "Team",
     input: ZUpdateTeamSettingsRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, data } = input;
 
-      const { cssWarnings } = await updateTeamSettings({
+      await updateTeamSettings({
         userId: viewer.id,
         teamId,
         data,
@@ -235,16 +207,7 @@ export const teamMutations = {
         teamId,
       });
 
-      return await readRecord(
-        ctx,
-        updatedTeamSettingsDataView,
-        {
-          id: teamId,
-          cssWarnings: cssWarnings && cssWarnings.length > 0 ? JSON.stringify(cssWarnings) : null,
-          team: toTeamRecord(team),
-        },
-        selection,
-      );
+      return await readRecord(ctx, teamDataView, toTeamRecord(team), selection);
     },
   }),
 

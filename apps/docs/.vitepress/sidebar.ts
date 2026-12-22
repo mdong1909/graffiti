@@ -135,10 +135,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
               link: "/docs/users/teams/preferences/document",
             },
             {
-              text: "Branding",
-              link: "/docs/users/teams/preferences/branding",
-            },
-            {
               text: "Email",
               link: "/docs/users/teams/preferences/email",
             },
@@ -452,10 +448,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
               link: "/docs/self-hosting/configuration/signing-certificate/troubleshooting",
             },
           ],
-        },
-        {
-          text: "Team Limits",
-          link: "/docs/self-hosting/configuration/team-limits",
         },
         {
           text: "Advanced",

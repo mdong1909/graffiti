@@ -8,7 +8,6 @@ import { createElement } from "react";
 import { getAppUrl } from "../../constants/app";
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
-import { getEmailContext } from "../email/get-email-context";
 
 export interface SendDeleteEmailOptions {
   envelopeId: string;
@@ -45,15 +44,6 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
     return;
   }
 
-  const { branding } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
-
   const { email, name } = envelope.user;
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
@@ -71,6 +61,5 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
     },
     subject: "Document Deleted!",
     react: template,
-    branding,
   });
 };

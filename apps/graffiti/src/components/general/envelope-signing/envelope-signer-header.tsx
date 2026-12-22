@@ -25,28 +25,16 @@ import { EnvelopeSignerRejectDialog } from "./envelope-signing-reject-dialog";
 import classes from "./envelope-signer-header.module.css";
 
 export const EnvelopeSignerHeader = () => {
-  const { envelopeData, envelope, recipientFieldsRemaining, recipient } =
-    useRequiredEnvelopeSigningContext();
-
-  const hasCustomBrandingLogo =
-    envelopeData.settings.brandingEnabled && Boolean(envelopeData.settings.brandingLogo);
+  const { envelope, recipientFieldsRemaining, recipient } = useRequiredEnvelopeSigningContext();
 
   return (
     <nav className={cn("embed--DocumentWidgetHeader", classes.header)}>
       {/* Left side - Logo and title */}
       <div className={classes.brand}>
-        {hasCustomBrandingLogo ? (
-          <img
-            src={`/api/branding/logo/team/${envelope.teamId}`}
-            alt={`${envelope.team.name}'s Logo`}
-            className={classes.logo}
-          />
-        ) : (
-          <Link href="/" className={classes.logoLink}>
-            <BrandingLogo className={classes.logoFull} />
-            <BrandingLogoIcon className={classes.logoIcon} />
-          </Link>
-        )}
+        <Link href="/" className={classes.logoLink}>
+          <BrandingLogo className={classes.logoFull} />
+          <BrandingLogoIcon className={classes.logoIcon} />
+        </Link>
 
         <h1 title={envelope.title} className={classes.mobileTitle}>
           {envelope.title}

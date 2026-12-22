@@ -14,7 +14,7 @@ import { createElement } from "react";
 import { getAppUrl } from "../../../constants/app";
 import { AppError, AppErrorCode } from "../../../errors/app-error";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
-import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { recordTeamUsage } from "../../../server-only/team/record-team-usage";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
 import type { JobRunIO } from "../../client/_internal/job";
@@ -67,7 +67,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
-  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -80,21 +80,6 @@ export const run = async ({
 
   // Don't send cancellation emails if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (emailsDisabled || documentOwner.banned) {
-    return;
-  }
-
-  // A recipientCount of 0 means unlimited recipients are allowed.
-  const maximumRecipientCount = claims.recipientCount;
-
-  if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
-    io.logger.warn({
-      msg: "Cancellation email dropped: org recipient limit exceeded",
-      teamId,
-      recipientCount: envelope.recipients.length,
-      maximumRecipientCount,
-      envelopeId: envelope.id,
-    });
-
     return;
   }
 
@@ -120,27 +105,11 @@ export const run = async ({
   await io.runTask("send-cancellation-emails", async () => {
     await Promise.all(
       recipientsToNotify.map(async (recipient) => {
-        // Meter the cancellation email against the team email quota/stats.
-        // The recipient never opted in, so this notification is unsolicited and
-        // must be bounded by the same org limits as other outbound emails.
-        try {
-          await assertTeamRatesAndLimits({
-            teamId,
-            teamClaim: claims,
-            type: "email",
-            count: 1,
-          });
-        } catch {
-          io.logger.warn({
-            msg: "Cancellation email dropped: org email limit exceeded",
-            teamId,
-            recipientId: recipient.id,
-            envelopeId: envelope.id,
-          });
-
-          // On rate/quota exceeded, skip this recipient and continue with the rest.
-          return;
-        }
+        await recordTeamUsage({
+          teamId,
+          type: "email",
+          count: 1,
+        });
 
         const template = createElement(DocumentCancelTemplate, {
           documentName: envelope.title,
@@ -158,7 +127,6 @@ export const run = async ({
           replyTo: replyToEmail,
           subject: `Document "${envelope.title}" Cancelled`,
           react: template,
-          branding,
         });
       }),
     );

@@ -22,7 +22,6 @@ export const teamStatsPageId = createPageId(
       .regex(/^\d{4}-\d{2}$/)
       .optional()
       .catch(undefined),
-    claimId: z.string().optional().catch(undefined),
     orderByColumn: z
       .enum(["documentCount", "emailCount", "apiCount", "emailReports", "totalCount"])
       .optional()
@@ -30,5 +29,3 @@ export const teamStatsPageId = createPageId(
     orderByDirection: z.enum(["asc", "desc"]).catch("desc"),
   }),
 );
-
-export const subscriptionClaimsPageId = createPageId(ZPagingSchema);

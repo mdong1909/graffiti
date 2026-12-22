@@ -29,8 +29,8 @@ import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
 import type { EnvelopeIdOptions } from "../../utils/envelope";
 import { buildEnvelopeContentCopyData } from "../../utils/envelope-content";
 import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
-import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
 import { resolveSignatureLevel } from "../signature-level/resolve-signature-level";
+import { recordTeamUsage } from "../team/record-team-usage";
 import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export interface DuplicateEnvelopeOptions {
@@ -116,9 +116,8 @@ export const duplicateEnvelope = async ({
 
   const targetType = envelope.type;
 
-  // Enforce the team document-creation limit before creating the duplicate.
   if (targetType === EnvelopeType.DOCUMENT) {
-    await assertTeamRatesAndLimits({
+    await recordTeamUsage({
       teamId: team.id,
       type: "document",
       count: 1,

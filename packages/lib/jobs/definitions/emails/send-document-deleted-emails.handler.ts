@@ -21,7 +21,7 @@ export const run = async ({
     return;
   }
 
-  const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -59,7 +59,6 @@ export const run = async ({
         replyTo: replyToEmail,
         subject: "Document Cancelled",
         react: template,
-        branding,
       });
     });
   }

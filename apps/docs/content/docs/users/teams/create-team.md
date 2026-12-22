@@ -69,17 +69,6 @@ After creating a team, you can configure additional settings from **Team Setting
 | **Team Avatar** | Upload an image to identify your team.                                    |
 | **Team Email**  | Add an email address for your team (see [Team Email](#team-email) below). |
 
-**Branding**
-
-Customize how your team's documents appear to recipients:
-
-| Setting                    | Description                                                                |
-| -------------------------- | -------------------------------------------------------------------------- |
-| **Enable Custom Branding** | Turn branding on or off.                                                   |
-| **Branding Logo**          | Upload your logo (max 5MB, JPG, PNG, or WebP) to display on signing pages. |
-| **Brand Website**          | Link your logo to your website.                                            |
-| **Brand Details**          | Additional information shown at the bottom of emails.                      |
-
 **Other**
 
 | Setting                  | Description                                 |
@@ -101,7 +90,7 @@ Adding a team email address enables several capabilities:
 | **Team Inbox**          | View signing requests sent to this email address.                                                |
 | **Send on behalf**      | Documents sent from the team appear to come from the team email rather than your personal email. |
 | **Track documents**     | See documents sent from this email in the team's document list.                                  |
-| **Consistent branding** | Recipients see the team identity rather than individual sender details.                          |
+| **Consistent identity** | Recipients see the team identity rather than individual sender details.                          |
 
 To configure a team email:
 

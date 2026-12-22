@@ -20,7 +20,7 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Box, Loader, Text } from "@mantine/core";
 import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
-import { ErrorCode as DropzoneErrorCode, useDropzone } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 
 import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from "~/client/envelope/envelope-files";
@@ -53,7 +53,6 @@ type PendingUpload = {
 export const EnvelopeEditorUploadPage = () => {
   const cspNonce = useCspNonce();
 
-  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentTeam().teamClaim;
   const {
     envelope,
     setLocalEnvelope,
@@ -270,35 +269,11 @@ export const EnvelopeEditorUploadPage = () => {
     );
   };
 
-  const dropzoneDisabledMessage = useMemo(() => {
-    if (!envelopeItemPermissions.canFileBeChanged) {
-      return "Cannot upload items after the document has been sent";
-    }
-
-    if (maximumEnvelopeItemCount <= localFiles.length) {
-      return maximumEnvelopeItemCount === 1
-        ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-        : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`;
-    }
-
-    return null;
-  }, [localFiles.length, maximumEnvelopeItemCount]);
+  const dropzoneDisabledMessage = envelopeItemPermissions.canFileBeChanged
+    ? null
+    : "Cannot upload items after the document has been sent";
 
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
-    const maxItemsReached = fileRejections.some((fileRejection) =>
-      fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
-    );
-
-    if (maxItemsReached) {
-      setDropError(
-        maximumEnvelopeItemCount === 1
-          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-      );
-
-      return;
-    }
-
     setDropError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
 
@@ -322,7 +297,6 @@ export const EnvelopeEditorUploadPage = () => {
               disabled={dropzoneDisabledMessage !== null}
               disabledMessage={dropzoneDisabledMessage || undefined}
               disabledHeading="Upload disabled"
-              maxFiles={maximumEnvelopeItemCount - localFiles.length}
               onDropRejected={onFileDropRejected}
             />
           )}

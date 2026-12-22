@@ -140,4 +140,3 @@ support@documenso.com.
 ## See Also
 
 - [Email Preferences](/docs/users/teams/preferences/email) - Configure email notification defaults
-- [Branding](/docs/users/teams/preferences/branding) - Customize emails and signing pages

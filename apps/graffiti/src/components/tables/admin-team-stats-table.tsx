@@ -50,7 +50,7 @@ const getPeriodDivisor = (period: string): number => {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 };
 
-export type TeamStatsDisplayMode = "usage" | "quotas" | "averages";
+export type TeamStatsDisplayMode = "usage" | "averages";
 
 type AdminTeamStatsTableProps = {
   displayMode?: TeamStatsDisplayMode;
@@ -95,15 +95,11 @@ type StatsDataTableProps = AdminTeamStatsTableProps & {
       id: string;
       teamId: number;
       teamName: string;
-      originalClaimId: string | null;
       period: string;
       documentCount: number;
       emailCount: number;
       apiCount: number;
       emailReports: number;
-      documentQuota: number | null;
-      emailQuota: number | null;
-      apiQuota: number | null;
       totalCount: number;
     }>;
     perPage: number;
@@ -139,7 +135,7 @@ const StatsDataTable = ({
     const nextDirection = orderByColumn === column && orderByDirection === "desc" ? "asc" : "desc";
 
     // Use the functional updater so we merge onto the latest params. Reading the
-    // captured `searchParams` here would drop filters (e.g. claimId) that changed
+    // captured `searchParams` here would drop filters (e.g. period) that changed
     // after this handler was memoised into the column definitions.
     void setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -162,17 +158,9 @@ const StatsDataTable = ({
       return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
     };
 
-    const renderUsageCell = (used: number, quota: number | null) => {
+    const renderUsageCell = (used: number) => {
       if (displayMode === "averages") {
         return formatPerDay(used);
-      }
-
-      if (displayMode === "quotas") {
-        return (
-          <span>
-            {used}/{quota === null ? "∞" : quota}
-          </span>
-        );
       }
 
       return <span>{used}</span>;
@@ -204,15 +192,6 @@ const StatsDataTable = ({
         ),
       },
       {
-        header: "Claim",
-        accessorKey: "originalClaimId",
-        cell: ({ row }) => (
-          <Text span c="dimmed" size="sm">
-            {row.original.originalClaimId ?? "—"}
-          </Text>
-        ),
-      },
-      {
         header: "Period",
         accessorKey: "period",
         cell: ({ row }) => (
@@ -224,17 +203,17 @@ const StatsDataTable = ({
       {
         header: () => sortableHeader("Documents", "documentCount"),
         accessorKey: "documentCount",
-        cell: ({ row }) => renderUsageCell(row.original.documentCount, row.original.documentQuota),
+        cell: ({ row }) => renderUsageCell(row.original.documentCount),
       },
       {
         header: () => sortableHeader("Emails", "emailCount"),
         accessorKey: "emailCount",
-        cell: ({ row }) => renderUsageCell(row.original.emailCount, row.original.emailQuota),
+        cell: ({ row }) => renderUsageCell(row.original.emailCount),
       },
       {
         header: () => sortableHeader("API", "apiCount"),
         accessorKey: "apiCount",
-        cell: ({ row }) => renderUsageCell(row.original.apiCount, row.original.apiQuota),
+        cell: ({ row }) => renderUsageCell(row.original.apiCount),
       },
       {
         header: () => sortableHeader("Reports", "emailReports"),
@@ -253,7 +232,7 @@ const StatsDataTable = ({
     ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
     // `searchParams` must be a dependency: `handleColumnSort` closes over `setSearchParams`,
     // whose functional updater is bound to the `searchParams` captured at creation time.
-    // Without this, changing a filter (e.g. claimId) wouldn't refresh the memoised handler,
+    // Without this, changing a filter (e.g. query) wouldn't refresh the memoised handler,
     // and sorting would merge onto stale params and drop the active filter.
   }, [orderByColumn, orderByDirection, period, displayMode, searchParams]);
 
@@ -273,9 +252,6 @@ const StatsDataTable = ({
             <>
               <TableCell className={classes.skeletonCell}>
                 <Skeleton h={16} w={128} radius="xl" />
-              </TableCell>
-              <TableCell>
-                <Skeleton h={16} w={96} radius="xl" />
               </TableCell>
               <TableCell>
                 <Skeleton h={16} w={40} radius="xl" />

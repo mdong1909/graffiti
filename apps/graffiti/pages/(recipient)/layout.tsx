@@ -1,7 +1,6 @@
 import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
 import { useHead, useRouter } from "@void/react";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
 
 import { shouldHideRecipientHeader } from "../../src/client/layout-mode";
 import { Header as AuthenticatedHeader } from "../../src/components/general/app-header";
@@ -21,14 +20,6 @@ export default function RecipientLayout({ children }: { children: ReactNode }) {
     title: "Sign Document",
     meta: [{ name: "robots", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" }],
   });
-
-  // The recipient branding styles target this class, and portaled content (dialogs, popovers)
-  // mounts on <body>, outside this layout.
-  useEffect(() => {
-    document.body.classList.add("graffiti-branded");
-
-    return () => document.body.classList.remove("graffiti-branded");
-  }, []);
 
   const hideHeader = shouldHideRecipientHeader(path);
 

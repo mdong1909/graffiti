@@ -10,13 +10,10 @@ import {
 import type { EnvelopeContentSnapshot } from "./envelope-content";
 import {
   areEnvelopeContentsEqual,
-  assertEnvelopeContentLimits,
-  assertEnvelopeContentSaveWithinLimits,
   buildEnvelopeContentCopyData,
   getContentsMissingImages,
   getNextContentZIndex,
   isContentOnTop,
-  resolveEnvelopeContentLimits,
   sortContentsForRender,
 } from "./envelope-content";
 
@@ -49,101 +46,6 @@ describe("getContentsMissingImages", () => {
     ]);
 
     expect(missing).toEqual([]);
-  });
-});
-
-describe("resolveEnvelopeContentLimits", () => {
-  it("treats a limit of zero as unlimited", () => {
-    const limits = resolveEnvelopeContentLimits(contentTypes(100, 50), claim(0, 0));
-
-    expect(limits.isContentLimitReached).toBe(false);
-    expect(limits.isImageLimitReached).toBe(false);
-    expect(limits.isContentLimitExceeded).toBe(false);
-    expect(limits.isImageLimitExceeded).toBe(false);
-  });
-
-  it("is reached at the limit but only exceeded above it", () => {
-    const atLimit = resolveEnvelopeContentLimits(contentTypes(3, 0), claim(3, 0));
-
-    expect(atLimit.isContentLimitReached).toBe(true);
-    expect(atLimit.isContentLimitExceeded).toBe(false);
-
-    const overLimit = resolveEnvelopeContentLimits(contentTypes(4, 0), claim(3, 0));
-
-    expect(overLimit.isContentLimitReached).toBe(true);
-    expect(overLimit.isContentLimitExceeded).toBe(true);
-  });
-
-  it("tracks the image limit independently of the content limit", () => {
-    const limits = resolveEnvelopeContentLimits(contentTypes(4, 2), claim(10, 2));
-
-    expect(limits.isContentLimitReached).toBe(false);
-    expect(limits.isImageLimitReached).toBe(true);
-    expect(limits.isImageLimitExceeded).toBe(false);
-  });
-});
-
-describe("assertEnvelopeContentLimits", () => {
-  it("throws when over the content limit", () => {
-    expect(() => assertEnvelopeContentLimits(contentTypes(4, 0), claim(3, 0))).toThrowError(
-      expect.objectContaining({ code: "ENVELOPE_CONTENT_LIMIT_EXCEEDED" }),
-    );
-  });
-
-  it("throws when over the image limit", () => {
-    expect(() => assertEnvelopeContentLimits(contentTypes(4, 3), claim(0, 2))).toThrowError(
-      expect.objectContaining({ code: "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED" }),
-    );
-  });
-});
-
-const contentTypes = (total: number, images: number) => [
-  ...Array.from({ length: total - images }, () => EnvelopeContentType.TEXT),
-  ...Array.from({ length: images }, () => EnvelopeContentType.IMAGE),
-];
-
-const claim = (envelopeContentCount: number, envelopeContentImageCount: number) => ({
-  envelopeContentCount,
-  envelopeContentImageCount,
-});
-
-const save =
-  (
-    incoming: Array<EnvelopeContentType>,
-    existing: Array<EnvelopeContentType>,
-    claimValue: ReturnType<typeof claim>,
-  ) =>
-  () =>
-    assertEnvelopeContentSaveWithinLimits({
-      incomingTypes: incoming,
-      existingTypes: existing,
-      claim: claimValue,
-    });
-
-describe("assertEnvelopeContentSaveWithinLimits", () => {
-  it("rejects a save which adds beyond the content limit", () => {
-    expect(save(contentTypes(4, 0), contentTypes(3, 0), claim(3, 0))).toThrowError(
-      expect.objectContaining({ code: "ENVELOPE_CONTENT_LIMIT_EXCEEDED" }),
-    );
-  });
-
-  it("rejects a save which adds beyond the image limit", () => {
-    expect(save(contentTypes(5, 3), contentTypes(5, 2), claim(0, 2))).toThrowError(
-      expect.objectContaining({ code: "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED" }),
-    );
-  });
-
-  // An envelope can sit over its limit without being edited, e.g. after the
-  // team's plan is lowered. Such an envelope must stay saveable or the
-  // owner can never bring it back down.
-  it("allows removing contents while already over the limit", () => {
-    expect(save(contentTypes(9, 0), contentTypes(10, 0), claim(3, 0))).not.toThrow();
-  });
-
-  it("still rejects adding while already over the limit", () => {
-    expect(save(contentTypes(11, 0), contentTypes(10, 0), claim(3, 0))).toThrowError(
-      expect.objectContaining({ code: "ENVELOPE_CONTENT_LIMIT_EXCEEDED" }),
-    );
   });
 });
 

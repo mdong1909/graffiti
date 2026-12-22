@@ -8,22 +8,6 @@ import { expect, test } from "../../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 
-const CLAIM_DATA = {
-  name: "Access probe claim",
-  memberCount: 1,
-  envelopeItemCount: 1,
-  recipientCount: 1,
-  envelopeContentCount: 1,
-  envelopeContentImageCount: 1,
-  flags: {},
-  documentRateLimits: [],
-  documentQuota: null,
-  emailRateLimits: [],
-  emailQuota: null,
-  apiRateLimits: [],
-  apiQuota: null,
-};
-
 const ROOTS = [
   {
     name: "adminTeams",
@@ -47,14 +31,6 @@ const ROOTS = [
       perPage: 10,
     },
     select: ["count", "stats.name"],
-  },
-  {
-    name: "subscriptionClaims",
-    args: {
-      page: 1,
-      perPage: 10,
-    },
-    select: ["count", "claims.name"],
   },
 ];
 
@@ -112,23 +88,6 @@ const MUTATIONS = [
     input: {
       teamId: 1,
       memberId: "member_access-probe",
-    },
-  },
-  {
-    name: "subscriptionClaim.create",
-    input: CLAIM_DATA,
-  },
-  {
-    name: "subscriptionClaim.update",
-    input: {
-      id: "claim_access-probe",
-      data: CLAIM_DATA,
-    },
-  },
-  {
-    name: "subscriptionClaim.delete",
-    input: {
-      id: "claim_access-probe",
     },
   },
 ];

@@ -6,15 +6,9 @@ export type ErrorMessageDescriptor = {
   description: string;
 };
 
-const RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE = {
-  title: "Too many recipients",
-  description:
-    "This document has too many recipients. Please remove some recipients or contact support if you need more.",
-};
-
-const FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE = {
-  title: "Fair use limit exceeded",
-  description: `Your team has reached its plan's fair use limit. Please contact your team administrator or support to continue.`,
+const TOO_MANY_REQUESTS_ERROR_MESSAGE = {
+  title: "Too many requests",
+  description: "Too many requests were made in a short time. Please try again later.",
 };
 
 const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {
@@ -28,28 +22,10 @@ const MISSING_CONTENT_IMAGE_ERROR_MESSAGE: ErrorMessageDescriptor = {
     "One or more image contents have no image. Upload an image for each of them, or remove them.",
 };
 
-const ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: "Envelope content limit exceeded",
-  description:
-    "This envelope has too many content items. Please remove some, or contact support if you need more.",
-};
-
-const ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: "Envelope image content limit exceeded",
-  description:
-    "This envelope has too many image content items. Please remove some, or contact support if you need more.",
-};
-
 export const getDistributeErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
-    .with("RECIPIENT_LIMIT_EXCEEDED", () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
+    .with(AppErrorCode.TOO_MANY_REQUESTS, () => TOO_MANY_REQUESTS_ERROR_MESSAGE)
     .with("MISSING_CONTENT_IMAGE", () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
-    .with("ENVELOPE_CONTENT_LIMIT_EXCEEDED", () => ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with(
-      "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED",
-      () => ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE,
-    )
     .otherwise(() => ({
       title: "Something went wrong",
       description: "An error occurred while distributing the document.",
@@ -110,14 +86,10 @@ export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDesc
 
 export const getUploadErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
-    .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
+    .with(AppErrorCode.TOO_MANY_REQUESTS, () => TOO_MANY_REQUESTS_ERROR_MESSAGE)
     .with("INVALID_DOCUMENT_FILE", () => ({
       title: "Error",
       description: "The file is not a valid PDF or is password protected.",
-    }))
-    .with("ENVELOPE_ITEM_LIMIT_EXCEEDED", () => ({
-      title: "Error",
-      description: "You have reached the limit of the number of files per envelope.",
     }))
     .with("UNSUPPORTED_FILE_TYPE", () => ({
       title: "Error",

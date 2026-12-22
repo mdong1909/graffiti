@@ -13,7 +13,7 @@ import { Loader, Text, Title } from "@mantine/core";
 import { useRouter } from "@void/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { ErrorCode as DropzoneErrorCode, useDropzone } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 
 import { uploadEnvelope } from "~/client/envelope/envelope-files";
@@ -44,8 +44,6 @@ export const EnvelopeDropZoneWrapper = ({
   const userTimezone =
     TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone) ??
     DEFAULT_DOCUMENT_TIME_ZONE;
-
-  const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const onFileDrop = async (files: Array<File>) => {
     setUploadError(null);
@@ -87,27 +85,12 @@ export const EnvelopeDropZoneWrapper = ({
       return;
     }
 
-    const maxItemsReached = fileRejections.some((fileRejection) =>
-      fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
-    );
-
-    if (maxItemsReached) {
-      setUploadError(
-        maximumEnvelopeItemCount === 1
-          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-      );
-
-      return;
-    }
-
     setUploadError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ALLOWED_UPLOAD_MIME_TYPES,
     multiple: true,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
-    maxFiles: maximumEnvelopeItemCount,
     onDrop: (files) => void onFileDrop(files),
     onDropRejected: onFileDropRejected,
     noClick: true,

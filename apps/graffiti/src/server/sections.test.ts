@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getPageRedirect, getSection, getTeamUrlFromPath, isRecipientPath } from "./sections";
+import { getPageRedirect, getSection, getTeamUrlFromPath } from "./sections";
 
 describe("getSection", () => {
   it("guards the admin tree as admin, and only that tree", () => {
@@ -45,19 +45,5 @@ describe("getTeamUrlFromPath", () => {
     expect(getTeamUrlFromPath("/t/acme")).toBe("acme");
     expect(getTeamUrlFromPath("/settings/teams")).toBeNull();
     expect(getTeamUrlFromPath("/team/verify/email/x")).toBeNull();
-  });
-});
-
-describe("isRecipientPath", () => {
-  it("matches signing and report pages", () => {
-    expect(isRecipientPath("/sign/abc")).toBe(true);
-    expect(isRecipientPath("/report/abc")).toBe(true);
-  });
-
-  it("ignores other pages and a bare prefix", () => {
-    expect(isRecipientPath("/sign")).toBe(false);
-    expect(isRecipientPath("/signin")).toBe(false);
-    expect(isRecipientPath("/d/abc")).toBe(false);
-    expect(isRecipientPath("/t/acme/documents")).toBe(false);
   });
 });

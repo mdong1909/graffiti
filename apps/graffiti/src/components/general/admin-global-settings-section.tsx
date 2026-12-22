@@ -90,24 +90,6 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
         ],
         [
           {
-            label: "Branding",
-            value: booleanLabel(settings.brandingEnabled),
-          },
-          {
-            label: "Branding logo",
-            value: textValue(settings.brandingLogo),
-          },
-          {
-            label: "Branding URL",
-            value: textValue(settings.brandingUrl),
-          },
-          {
-            label: "Branding company details",
-            value: textValue(settings.brandingCompanyDetails),
-          },
-        ],
-        [
-          {
             label: "Email reply-to",
             value: textValue(settings.emailReplyTo),
           },

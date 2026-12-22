@@ -74,7 +74,6 @@ export const seedUser = async ({
     await db.query.teams.findFirst({
       where: eq(teams.id, insertedTeam.id),
       with: {
-        teamClaim: true,
         teamGlobalSettings: true,
       },
     }),

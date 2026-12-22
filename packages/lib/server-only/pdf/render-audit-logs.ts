@@ -36,7 +36,6 @@ type GenerateAuditLogsOptions = {
   envelopeItems: Array<string>;
   recipients: Array<AuditLogRecipient>;
   auditLogs: Array<TDocumentAuditLog>;
-  hidePoweredBy: boolean;
   pageWidth: number;
   pageHeight: number;
   envelopeOwner: {
@@ -564,7 +563,6 @@ const drawAuditLogs = async ({
   auditLogs,
   pageWidth,
   pageHeight,
-  hidePoweredBy,
 }: GenerateAuditLogsOptions) => {
   const minimumMargin = 10;
 
@@ -622,7 +620,7 @@ const drawAuditLogs = async ({
       page.add(pageGroup);
 
       // Add branding on the last page if there is space.
-      if (index === pageGroups.length - 1 && !hidePoweredBy) {
+      if (index === pageGroups.length - 1) {
         const remainingHeight = pageHeight - pageGroup.getClientRect().height - pageBottomMargin;
 
         if (brandingRect.height + brandingTopPadding <= remainingHeight) {
@@ -643,7 +641,7 @@ const drawAuditLogs = async ({
     }
 
     // Need to create an empty page for the branding if it hasn't been placed yet.
-    if (!hidePoweredBy && !isBrandingPlaced) {
+    if (!isBrandingPlaced) {
       stage.destroyChildren();
       const page = new Konva.Layer({ listening: false });
 

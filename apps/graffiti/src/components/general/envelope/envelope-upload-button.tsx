@@ -11,7 +11,6 @@ import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { DocumentUploadButton } from "@graffiti/ui/primitives/document-upload-button";
 import { useRouter } from "@void/react";
 import { useState } from "react";
-import { ErrorCode as DropzoneErrorCode } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 
 import { uploadEnvelope } from "~/client/envelope/envelope-files";
@@ -38,8 +37,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   const userTimezone = TIME_ZONES.find(
     (timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone,
   );
-
-  const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const [isLoading, setIsLoading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -90,20 +87,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   };
 
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
-    const maxItemsReached = fileRejections.some((fileRejection) =>
-      fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
-    );
-
-    if (maxItemsReached) {
-      setUploadError(
-        maximumEnvelopeItemCount === 1
-          ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
-          : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
-      );
-
-      return;
-    }
-
     setUploadError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
 
@@ -116,7 +99,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
         onDrop={onFileDrop}
         onDropRejected={onFileDropRejected}
         type={type}
-        maxFiles={maximumEnvelopeItemCount}
       />
 
       <ControlNote>{uploadError}</ControlNote>

@@ -45,7 +45,7 @@ export const adminSuperDeleteDocument = async ({
     });
   }
 
-  const { branding, replyToEmail } = await getEmailContext({
+  const { replyToEmail } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -92,7 +92,6 @@ export const adminSuperDeleteDocument = async ({
           replyTo: replyToEmail,
           subject: "Document Cancelled",
           react: template,
-          branding,
         });
       }),
     );

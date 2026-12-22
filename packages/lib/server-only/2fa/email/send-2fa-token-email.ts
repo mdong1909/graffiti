@@ -64,7 +64,7 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     email: recipient.email,
   });
 
-  const { branding, replyToEmail } = await getEmailContext({
+  const { replyToEmail } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -94,7 +94,6 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     replyTo: replyToEmail,
     subject,
     react: template,
-    branding,
   });
 
   await db.insert(documentAuditLogs).values(

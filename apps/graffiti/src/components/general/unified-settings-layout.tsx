@@ -70,7 +70,6 @@ export const UnifiedSettingsLayout = ({
       ? {
           url: teamForSidebar.url,
           currentTeamRole: teamForSidebar.currentTeamRole,
-          teamClaim: teamForSidebar.teamClaim,
         }
       : null,
   });

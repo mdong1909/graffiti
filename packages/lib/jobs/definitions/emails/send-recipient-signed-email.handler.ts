@@ -7,7 +7,6 @@ import { and, eq, exists } from "drizzle-orm";
 import { createElement } from "react";
 
 import { getAppUrl } from "../../../constants/app";
-import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
 import { isRecipientEmailValidForSending } from "../../../utils/recipients";
@@ -85,15 +84,6 @@ export const run = async ({
     return;
   }
 
-  const { branding } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
-
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
   const template = createElement(DocumentRecipientSignedEmailTemplate, {
@@ -111,7 +101,6 @@ export const run = async ({
       },
       subject: `${recipientReference} has signed "${envelope.title}"`,
       react: template,
-      branding,
     });
   });
 };

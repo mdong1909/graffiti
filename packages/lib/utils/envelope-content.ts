@@ -1,12 +1,12 @@
 import type { envelopeContents } from "@graffiti/db/schema";
-import type { EnvelopeContent, TeamClaim } from "@graffiti/db/types";
+import type { EnvelopeContent } from "@graffiti/db/types";
 import { firstBy, isDeepEqual, isNonNullish, sortBy, unique } from "remeda";
 
 import { AppError, AppErrorCode } from "../errors/app-error";
+import type { EnvelopeContentType } from "../types/envelope-content-meta";
 import {
   CONTENT_MAX_Z_INDEX,
   CONTENT_TYPE_DATA_CONTENT_TYPE,
-  EnvelopeContentType,
 } from "../types/envelope-content-meta";
 import { generateDatabaseId } from "../universal/id";
 
@@ -34,85 +34,6 @@ export const getDataContentIds = (contents: Array<{ dataContentId?: string | nul
       isNonNullish(content.dataContentId) ? [content.dataContentId] : [],
     ),
   );
-};
-
-type EnvelopeContentClaim = Pick<TeamClaim, "envelopeContentCount" | "envelopeContentImageCount">;
-
-/**
- * "Reached" means no more can be added, which is what the editor gates on.
- * "Exceeded" means the envelope is over the limit, which is what sending is
- * blocked on. They differ because an envelope can end up over its limit
- * without being edited, e.g. after the team's plan is lowered, and
- * such an envelope must still be editable so it can be brought back down.
- */
-export const resolveEnvelopeContentLimits = (
-  contentTypes: Array<EnvelopeContentType>,
-  claim: EnvelopeContentClaim,
-) => {
-  const contentLimit = claim.envelopeContentCount;
-  const imageLimit = claim.envelopeContentImageCount;
-
-  const contentCount = contentTypes.length;
-  const imageCount = contentTypes.filter((type) => type === EnvelopeContentType.IMAGE).length;
-
-  return {
-    contentLimit,
-    imageLimit,
-    contentCount,
-    imageCount,
-    isContentLimitReached: contentLimit > 0 && contentCount >= contentLimit,
-    isImageLimitReached: imageLimit > 0 && imageCount >= imageLimit,
-    isContentLimitExceeded: contentLimit > 0 && contentCount > contentLimit,
-    isImageLimitExceeded: imageLimit > 0 && imageCount > imageLimit,
-  };
-};
-
-export const assertEnvelopeContentLimits = (
-  contentTypes: Array<EnvelopeContentType>,
-  claim: EnvelopeContentClaim,
-) => {
-  const limits = resolveEnvelopeContentLimits(contentTypes, claim);
-
-  if (limits.isContentLimitExceeded) {
-    throw new AppError("ENVELOPE_CONTENT_LIMIT_EXCEEDED", {
-      message: `You cannot send a document with more than ${limits.contentLimit} contents`,
-      statusCode: 400,
-    });
-  }
-
-  if (limits.isImageLimitExceeded) {
-    throw new AppError("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", {
-      message: `You cannot send a document with more than ${limits.imageLimit} image contents`,
-      statusCode: 400,
-    });
-  }
-};
-
-export const assertEnvelopeContentSaveWithinLimits = ({
-  incomingTypes,
-  existingTypes,
-  claim,
-}: {
-  incomingTypes: Array<EnvelopeContentType>;
-  existingTypes: Array<EnvelopeContentType>;
-  claim: EnvelopeContentClaim;
-}) => {
-  const incoming = resolveEnvelopeContentLimits(incomingTypes, claim);
-  const existing = resolveEnvelopeContentLimits(existingTypes, claim);
-
-  if (incoming.isContentLimitExceeded && incoming.contentCount > existing.contentCount) {
-    throw new AppError("ENVELOPE_CONTENT_LIMIT_EXCEEDED", {
-      message: `This envelope cannot have more than ${incoming.contentLimit} contents`,
-      statusCode: 400,
-    });
-  }
-
-  if (incoming.isImageLimitExceeded && incoming.imageCount > existing.imageCount) {
-    throw new AppError("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", {
-      message: `This envelope cannot have more than ${incoming.imageLimit} image contents`,
-      statusCode: 400,
-    });
-  }
 };
 
 /**

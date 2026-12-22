@@ -17,7 +17,6 @@ export type DocumentUploadButtonProps = {
   onDrop?: (_files: Array<File>) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>, event: DropEvent) => void;
   type: EnvelopeType;
-  maxFiles?: number;
   [key: `data-${string}`]: string;
 };
 
@@ -29,14 +28,12 @@ export const DocumentUploadButton = ({
   disabled,
   disabledMessage = "You cannot upload documents at this time.",
   type,
-  maxFiles,
   ...props
 }: DocumentUploadButtonProps) => {
   const { getRootProps, getInputProps } = useDropzone({
     accept: ALLOWED_UPLOAD_MIME_TYPES,
     multiple: true,
     disabled,
-    maxFiles,
     onDrop: (acceptedFiles) => {
       if (acceptedFiles.length > 0 && onDrop) {
         void onDrop(acceptedFiles);

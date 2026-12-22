@@ -2,7 +2,6 @@ import { db } from "@graffiti/db";
 import { cscSessions, recipients } from "@graffiti/db/schema";
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/lib/constants/app";
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
 import { viewedDocument } from "@graffiti/lib/server-only/document/viewed-document";
 import { getEnvelopeForRecipientSigning } from "@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing";
 import { getEnvelopeRequiredAccessData } from "@graffiti/lib/server-only/envelope/get-envelope-required-access-data";
@@ -198,7 +197,6 @@ export const loader = defineHandler(async (c) => {
     with: {
       envelope: {
         columns: {
-          teamId: true,
           userId: true,
         },
       },
@@ -209,7 +207,7 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  // Resolved here rather than via the token fetchers so branding is never loaded for a disabled sender.
+  // Resolved here rather than via the token fetchers so nothing else is loaded for a disabled sender.
   try {
     await assertSenderNotDisabled({ userId: foundRecipient.envelope.userId });
   } catch (error) {
@@ -222,10 +220,6 @@ export const loader = defineHandler(async (c) => {
     throw error;
   }
 
-  const branding = await loadRecipientBrandingByTeamId({
-    teamId: foundRecipient.envelope.teamId,
-  });
-
   const payload = await handleSigningLoader(c, token);
 
   if (payload instanceof Response) {
@@ -235,6 +229,5 @@ export const loader = defineHandler(async (c) => {
   return {
     isSenderDisabled: false,
     payload,
-    branding,
   } as const;
 });

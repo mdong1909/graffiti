@@ -8,7 +8,6 @@ import { getLayoutMode, shouldHideAppHeader } from "../../src/client/layout-mode
 import { AppBanner } from "../../src/components/general/app-banner";
 import { Header } from "../../src/components/general/app-header";
 import { GenericErrorLayout } from "../../src/components/general/generic-error-layout";
-import { TeamQuotaBanner } from "../../src/components/general/teams/team-quota-banner";
 import { VerifyEmailBanner } from "../../src/components/general/verify-email-banner";
 import { TeamProvider } from "../../src/providers/team";
 
@@ -55,8 +54,6 @@ export default function AuthenticatedLayout({ children }: { children: ReactNode 
   return (
     <TeamProvider team={currentTeam || null}>
       <div className={cn(layoutMode === "settings" && classes.settingsShell)}>
-        <TeamQuotaBanner />
-
         {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
 
         {banner && !hideHeader && <AppBanner banner={banner} />}

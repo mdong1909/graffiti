@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import {
@@ -27,8 +24,6 @@ import { expect, test } from "../../fixtures/test";
 import type { APIRequestContext, Page } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
-
-const LOGO_PATH = path.join(__dirname, "../../../../assets/logo.png");
 
 const readTeamMembers = async (api: APIRequestContext | Page, teamId: number) =>
   await callFate(api, {
@@ -63,36 +58,6 @@ const deleteTeamMember = async (api: APIRequestContext | Page, teamId: number, m
     },
     select: ["id"],
   });
-
-const uploadTeamLogo = async (api: APIRequestContext | Page, teamId: number) => {
-  const request = "context" in api ? api.context().request : api;
-
-  return await request.post(`${getAppUrl()}/api/branding/logo/team/upload`, {
-    headers: WEBAPP_ORIGIN_HEADERS,
-    multipart: {
-      teamId: String(teamId),
-      brandingLogo: {
-        name: "logo.png",
-        mimeType: "image/png",
-        buffer: fs.readFileSync(LOGO_PATH),
-      },
-    },
-  });
-};
-
-const findBrandingLogo = async (teamId: number) => {
-  const team = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, teamId),
-      with: {
-        teamGlobalSettings: true,
-      },
-    }),
-    "team",
-  );
-
-  return team.teamGlobalSettings.brandingLogo;
-};
 
 const findIncludeAuditLog = async (teamId: number) => {
   const team = assertFound(
@@ -239,37 +204,6 @@ test("[TEAMS_FATE]: a team member below manager can read the members but not cha
     ok: true,
     data: null,
   });
-});
-
-test("[TEAMS_FATE]: only a manager of the team can upload its branding logo", async ({ page }) => {
-  const { team } = await seedTeam();
-  const { team: otherTeam, owner: otherOwner } = await seedTeam();
-  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  const anonymous = await newAnonymousApi();
-  const signedOut = await uploadTeamLogo(anonymous, team.id);
-
-  await anonymous.dispose();
-
-  expect(signedOut.status()).toBe(401);
-
-  await apiSignin({ page, email: member.email, redirectPath: null });
-
-  const asMember = await uploadTeamLogo(page, team.id);
-
-  expect(asMember.ok()).toBe(false);
-  expect(await asMember.json()).toMatchObject({
-    code: AppErrorCode.UNAUTHORIZED,
-  });
-
-  await apiSignin({ page, email: otherOwner.email, redirectPath: null });
-
-  expect((await uploadTeamLogo(page, team.id)).ok()).toBe(false);
-  expect(await findBrandingLogo(team.id)).toBe("");
-
-  // Positive control: the same request succeeds for the caller's own team.
-  expect((await uploadTeamLogo(page, otherTeam.id)).ok()).toBe(true);
-  expect(await findBrandingLogo(otherTeam.id)).not.toBe("");
 });
 
 test("[TEAMS_FATE]: the team email verify route needs a real token and accepts it once", async ({

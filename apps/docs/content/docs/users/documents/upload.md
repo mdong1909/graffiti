@@ -203,14 +203,6 @@ The PDF is password-protected or encrypted. Open it in a PDF reader, remove the 
 and save a new copy.
 :::
 
-::: details You have reached your document limit
-Your plan has a monthly document limit. Options:
-
-- Wait until your limit resets next month
-- Upgrade to a higher plan
-- Delete unused draft documents (this does not restore quota)
-:::
-
 ::: details Upload fails with no error message
 Check that:
 

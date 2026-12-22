@@ -29,18 +29,12 @@ describe("getSettingsNavCrumbs", () => {
       team: {
         url: "acme",
         currentTeamRole: TeamMemberRole.ADMIN,
-        teamClaim: {
-          flags: {},
-        },
       },
     });
 
     const groups = team ? [team] : [];
 
-    expect(getCrumbMessages(groups, "/t/acme/settings/branding")).toEqual([
-      "Preferences",
-      "Branding",
-    ]);
+    expect(getCrumbMessages(groups, "/t/acme/settings/email")).toEqual(["Preferences", "Email"]);
     expect(getCrumbMessages(groups, "/t/acme/settings/document")).toEqual([
       "Preferences",
       "General",

@@ -7,7 +7,6 @@ import { match } from "ts-pattern";
 import type { TDocumentAuditLogBaseSchema } from "../../types/document-audit-logs";
 import { extractDocumentAuthMethods } from "../../utils/document-auth";
 import { getDocumentCertificateAuditLogs } from "../document/get-document-certificate-audit-logs";
-import { getTeamClaim } from "../team/get-team-claim";
 import { renderCertificate } from "./render-certificate";
 
 export type GenerateCertificatePdfOptions = {
@@ -38,12 +37,9 @@ export type GenerateCertificatePdfOptions = {
 export const generateCertificatePdf = async (options: GenerateCertificatePdfOptions) => {
   const { envelope, envelopeOwner, recipients, fields, pageWidth, pageHeight } = options;
 
-  const [teamClaim, auditLogs] = await Promise.all([
-    getTeamClaim({ teamId: envelope.teamId }),
-    getDocumentCertificateAuditLogs({
-      envelopeId: envelope.id,
-    }),
-  ]);
+  const auditLogs = await getDocumentCertificateAuditLogs({
+    envelopeId: envelope.id,
+  });
 
   const payload = {
     recipients: recipients.map((recipient) => {
@@ -142,7 +138,6 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
     envelopeOwner,
     envelopeId: envelope.id,
     qrToken: envelope.qrToken,
-    hidePoweredBy: teamClaim.flags.hidePoweredBy ?? false,
     pageWidth,
     pageHeight,
   };

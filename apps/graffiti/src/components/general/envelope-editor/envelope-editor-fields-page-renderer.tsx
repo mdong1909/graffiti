@@ -2,19 +2,15 @@ import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-render
 import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
-import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
 import { getContentTransformerConfig } from "@graffiti/lib/universal/content-renderer/content-geometry";
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/lib/universal/konva/transformer";
 import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
-import { resolveEnvelopeContentLimits } from "@graffiti/lib/utils/envelope-content";
 import { cn } from "@graffiti/ui/lib/utils";
 import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect } from "react";
 import { match } from "ts-pattern";
-
-import { useCurrentTeam } from "~/providers/team";
 
 import {
   EnvelopeCanvasActionBar,
@@ -56,14 +52,8 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
   const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } =
     useCurrentEnvelopeEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
-  const team = useCurrentTeam();
 
   const { scale, pageNumber } = pageData;
-
-  const { isContentLimitReached, isImageLimitReached } = resolveEnvelopeContentLimits(
-    editorContents.localContents.map((content) => content.contentMeta.type),
-    team.teamClaim,
-  );
 
   const {
     stage,
@@ -126,7 +116,6 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     canvas,
     selection,
     isEditable: isContentsEditable,
-    isContentLimitReached,
     applyPageItemsVisibility,
   });
 
@@ -244,23 +233,6 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     )
     .otherwise(() => null);
 
-  const selectedContents = match(currentSelection)
-    .with({ kind: "content" }, ({ groups }) =>
-      groups.flatMap((group) => editorContents.getContentByFormId(group.id()) ?? []),
-    )
-    .otherwise(() => []);
-
-  const canSelectionBeDuplicated =
-    !isContentLimitReached &&
-    !(
-      isImageLimitReached &&
-      selectedContents.some((content) => content.contentMeta.type === EnvelopeContentType.IMAGE)
-    );
-
-  const creatableContentItems = contentButtonList.filter(
-    (item) => !isImageLimitReached || item.type !== EnvelopeContentType.IMAGE,
-  );
-
   return (
     <>
       {currentSelection?.kind === "field" && (
@@ -286,14 +258,11 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
               <EnvelopeCanvasContentActions content={selectedSingleContent} />
             )}
 
-            {/* Duplicating adds a content, so it is hidden once the team's allowance is used up. */}
-            {canSelectionBeDuplicated && (
-              <EnvelopeCanvasActionButton
-                title="Duplicate"
-                icon={CopySimpleIcon}
-                onClick={contents.duplicateSelected}
-              />
-            )}
+            <EnvelopeCanvasActionButton
+              title="Duplicate"
+              icon={CopySimpleIcon}
+              onClick={contents.duplicateSelected}
+            />
 
             <EnvelopeCanvasActionButton
               title="Remove"
@@ -313,7 +282,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
       {contents.pendingCreation && (
         <EnvelopeCanvasActionBar nodes={[contents.pendingCreation]}>
           <EnvelopeCanvasPendingContentMenu
-            items={creatableContentItems}
+            items={contentButtonList}
             onSelectItem={contents.createFromPending}
           />
         </EnvelopeCanvasActionBar>

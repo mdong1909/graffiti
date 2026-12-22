@@ -11,7 +11,6 @@ import { defineMiddleware } from "void";
 
 import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";
-import { isRecipientPath } from "../src/server/sections";
 
 declare module "void" {
   interface CloudContextVariables {
@@ -49,11 +48,6 @@ export default defineMiddleware(async (c, next) => {
         class: theme,
         "data-theme": theme,
         "data-mantine-color-scheme": theme,
-      },
-    }),
-    ...(isRecipientPath(c.req.path) && {
-      bodyAttrs: {
-        class: "graffiti-branded",
       },
     }),
   });

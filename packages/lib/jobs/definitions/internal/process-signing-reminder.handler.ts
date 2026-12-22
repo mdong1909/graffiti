@@ -17,8 +17,8 @@ import { getAppUrl } from "../../../constants/app";
 import { RECIPIENT_ROLES_DESCRIPTION } from "../../../constants/recipient-roles";
 import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
-import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
 import { updateRecipientNextReminder } from "../../../server-only/recipient/update-recipient-next-reminder";
+import { recordTeamUsage } from "../../../server-only/team/record-team-usage";
 import { triggerWebhook } from "../../../server-only/webhooks/trigger/trigger-webhook";
 import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from "../../../types/document-audit-logs";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
@@ -133,15 +133,14 @@ export const run = async ({
     return;
   }
 
-  const { branding, teamType, replyToEmail, teamId, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: "RECIPIENT",
-      source: {
-        type: "team",
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { teamType, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
+    emailType: "RECIPIENT",
+    source: {
+      type: "team",
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Don't send reminders if the owner is disabled (e.g. banned) or the team
   // has email sending disabled.
@@ -181,80 +180,62 @@ export const run = async ({
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
   const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
-  // Meter reminder emails against the team email quota/stats. Reminders
-  // are unsolicited (the recipient didn't opt in to them) and can recur, so they
-  // must be bounded by the same org limits as other outbound emails.
-  const isRateLimited = await assertTeamRatesAndLimits({
+  await recordTeamUsage({
     teamId,
-    teamClaim: claims,
     type: "email",
     count: 1,
-  })
-    .then(() => false)
-    .catch((error: unknown) => {
-      io.logger.warn({
-        msg: "Signing reminder dropped: org email limit exceeded",
-        teamId,
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
+  });
 
-      return true;
-    });
+  io.logger.info(
+    `Sending signing reminder for envelope ${envelope.id} to recipient ${recipient.id} (${recipient.email})`,
+  );
 
-  if (!isRateLimited) {
-    io.logger.info(
-      `Sending signing reminder for envelope ${envelope.id} to recipient ${recipient.id} (${recipient.email})`,
-    );
+  const template = createElement(DocumentReminderEmailTemplate, {
+    recipientName: recipient.name,
+    documentName: envelope.title,
+    assetBaseUrl,
+    signDocumentLink,
+    customBody: emailMessage,
+    role: recipient.role,
+    reportUrl,
+  });
 
-    const template = createElement(DocumentReminderEmailTemplate, {
-      recipientName: recipient.name,
-      documentName: envelope.title,
-      assetBaseUrl,
-      signDocumentLink,
-      customBody: emailMessage,
-      role: recipient.role,
-      reportUrl,
-    });
-
-    await sendMail({
-      to: {
-        name: recipient.name,
-        address: recipient.email,
-      },
-      replyTo: replyToEmail,
-      subject: emailSubject,
-      react: template,
-      branding,
-      headers: buildEnvelopeEmailHeaders({
-        userId: envelope.userId,
-        envelopeId: envelope.id,
-        teamId: envelope.teamId,
-      }),
-    });
-
-    await db.insert(documentAuditLogs).values(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-        envelopeId: envelope.id,
-        data: {
-          recipientEmail: recipient.email,
-          recipientName: recipient.name,
-          recipientId: recipient.id,
-          recipientRole: recipient.role,
-          emailType: DOCUMENT_EMAIL_TYPE.REMINDER,
-          isResending: false,
-        },
-      }),
-    );
-
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
+  await sendMail({
+    to: {
+      name: recipient.name,
+      address: recipient.email,
+    },
+    replyTo: replyToEmail,
+    subject: emailSubject,
+    react: template,
+    headers: buildEnvelopeEmailHeaders({
       userId: envelope.userId,
+      envelopeId: envelope.id,
       teamId: envelope.teamId,
-    });
-  }
+    }),
+  });
+
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
+      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
+      envelopeId: envelope.id,
+      data: {
+        recipientEmail: recipient.email,
+        recipientName: recipient.name,
+        recipientId: recipient.id,
+        recipientRole: recipient.role,
+        emailType: DOCUMENT_EMAIL_TYPE.REMINDER,
+        isResending: false,
+      },
+    }),
+  );
+
+  await triggerWebhook({
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
+    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
+    userId: envelope.userId,
+    teamId: envelope.teamId,
+  });
 
   // reminderCount was incremented in the atomic claim above, so the value read
   // here includes the reminder we just sent and gates the next one.

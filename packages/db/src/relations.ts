@@ -55,10 +55,6 @@ export const webhookCallsRelations = relations(schema.webhookCalls, ({ one }) =>
   }),
 }));
 
-export const teamClaimsRelations = relations(schema.teamClaims, ({ one }) => ({
-  team: one(schema.teams),
-}));
-
 export const teamMonthlyStatsRelations = relations(schema.teamMonthlyStats, ({ one }) => ({
   team: one(schema.teams, {
     fields: [schema.teamMonthlyStats.teamId],
@@ -253,10 +249,6 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
   teamGlobalSettings: one(schema.teamGlobalSettings, {
     fields: [schema.teams.teamGlobalSettingsId],
     references: [schema.teamGlobalSettings.id],
-  }),
-  teamClaim: one(schema.teamClaims, {
-    fields: [schema.teams.teamClaimId],
-    references: [schema.teamClaims.id],
   }),
   teamAuthenticationPortal: one(schema.teamAuthenticationPortals, {
     fields: [schema.teams.teamAuthenticationPortalId],

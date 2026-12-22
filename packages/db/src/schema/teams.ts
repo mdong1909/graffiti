@@ -9,7 +9,6 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
-import { nanoid } from "nanoid";
 
 import type * as JsonTypes from "../json-types";
 import { users } from "./auth-tables";
@@ -44,10 +43,6 @@ export const teams = pgTable(
       .notNull()
       .unique()
       .references(() => teamGlobalSettings.id, { onDelete: "restrict", onUpdate: "cascade" }),
-    teamClaimId: text()
-      .notNull()
-      .unique()
-      .references(() => teamClaims.id, { onDelete: "restrict", onUpdate: "cascade" }),
     teamAuthenticationPortalId: text()
       .notNull()
       .unique()
@@ -136,12 +131,6 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
   emailReplyTo: text(),
   emailDocumentSettings: jsonb().$type<JsonTypes.DocumentEmailSettings>().notNull(),
-  brandingEnabled: boolean().notNull().default(false),
-  brandingLogo: text().notNull().default(""),
-  brandingUrl: text().notNull().default(""),
-  brandingCompanyDetails: text().notNull().default(""),
-  brandingColors: jsonb().$type<JsonTypes.TCssVarsSchema>(),
-  brandingCss: text().notNull().default(""),
   envelopeExpirationPeriod: jsonb().$type<JsonTypes.EnvelopeExpirationPeriod>(),
   reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
   aiFeaturesEnabled: boolean().notNull().default(false),
@@ -157,53 +146,6 @@ export const teamAuthenticationPortals = pgTable("TeamAuthenticationPortal", {
   autoProvisionUsers: boolean().notNull().default(true),
   allowedDomains: text().array().notNull().default([]),
   allowPersonalTeams: boolean().notNull().default(false),
-});
-
-export const subscriptionClaims = pgTable("SubscriptionClaim", {
-  id: text()
-    .primaryKey()
-    .$defaultFn(() => nanoid()),
-  createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-  updatedAt: timestamp({ precision: 3, mode: "date" })
-    .notNull()
-    .$defaultFn(() => new Date())
-    .$onUpdate(() => new Date()),
-  name: text().notNull(),
-  locked: boolean().notNull().default(false),
-  memberCount: integer().notNull(),
-  envelopeItemCount: integer().notNull(),
-  recipientCount: integer().notNull(),
-  envelopeContentCount: integer().notNull(),
-  envelopeContentImageCount: integer().notNull(),
-  flags: jsonb().$type<JsonTypes.ClaimFlags>().notNull(),
-  documentRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  documentQuota: integer(),
-  emailRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  emailQuota: integer(),
-  apiRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  apiQuota: integer(),
-});
-
-export const teamClaims = pgTable("TeamClaim", {
-  id: text().primaryKey(),
-  createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-  updatedAt: timestamp({ precision: 3, mode: "date" })
-    .notNull()
-    .$defaultFn(() => new Date())
-    .$onUpdate(() => new Date()),
-  originalSubscriptionClaimId: text(),
-  memberCount: integer().notNull(),
-  envelopeItemCount: integer().notNull(),
-  recipientCount: integer().notNull(),
-  envelopeContentCount: integer().notNull(),
-  envelopeContentImageCount: integer().notNull(),
-  flags: jsonb().$type<JsonTypes.ClaimFlags>().notNull(),
-  documentRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  documentQuota: integer(),
-  emailRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  emailQuota: integer(),
-  apiRateLimits: jsonb().$type<JsonTypes.RateLimitArray>().notNull(),
-  apiQuota: integer(),
 });
 
 export const teamMonthlyStats = pgTable(

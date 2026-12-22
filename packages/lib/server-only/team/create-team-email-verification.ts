@@ -12,7 +12,6 @@ import { eq } from "drizzle-orm";
 import { createElement } from "react";
 
 import { logger } from "../../utils/logger";
-import { getEmailContext } from "../email/get-email-context";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type CreateTeamEmailVerificationOptions = {
@@ -112,18 +111,9 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
     token,
   });
 
-  const { branding } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: team.id,
-    },
-  });
-
   await sendMail({
     to: email,
     subject: `A request to use your email has been initiated by ${team.name} on Graffiti`,
     react: template,
-    branding,
   });
 };

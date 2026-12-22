@@ -1,5 +1,4 @@
 import { FieldType } from "@graffiti/db/enums";
-import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
 import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
 import { isRecipientAuthorized } from "@graffiti/lib/server-only/document/is-recipient-authorized";
 import { getFieldsForToken } from "@graffiti/lib/server-only/field/get-fields-for-token";
@@ -30,8 +29,6 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  const branding = await loadRecipientBrandingByTeamId({ teamId: document.teamId });
-
   const truncatedTitle = truncateTitle(document.title);
 
   const [fields, recipient] = await Promise.all([
@@ -60,7 +57,6 @@ export const loader = defineHandler(async (c) => {
       isDocumentAccessValid: true,
       recipientReference,
       truncatedTitle,
-      branding,
     };
   }
 
@@ -68,6 +64,5 @@ export const loader = defineHandler(async (c) => {
   return {
     isDocumentAccessValid: false,
     recipientReference,
-    branding,
   };
 });

@@ -1,6 +1,5 @@
-import type { TeamClaim, TeamGlobalSettings, TeamMonthlyStat } from "@graffiti/db/types";
+import type { TeamGlobalSettings, TeamMonthlyStat } from "@graffiti/db/types";
 import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
-import type { TClaimFlags, TRateLimitArray } from "@graffiti/lib/types/subscription";
 import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 import { view } from "react-fate";
 
@@ -11,9 +10,6 @@ import type {
   AdminTeamMember,
   AdminTeamRow,
   AdminTeamsPage,
-  AdminTeamUpdate,
-  SubscriptionClaim,
-  SubscriptionClaimsPage,
   TeamStat,
   TeamStatsPage,
 } from "../../server/fate/server";
@@ -115,19 +111,12 @@ export const AdminTeamView = view<AdminTeam>()({
   type: true,
   ownerUserId: true,
   createdAt: true,
-  teamClaim: true,
   teamGlobalSettings: true,
   monthlyStats: true,
   teamEmail: true,
   teamEmailName: true,
   members: AdminTeamMemberListView,
   pendingInvites: AdminTeamInviteListView,
-});
-
-export const AdminTeamUpdateView = view<AdminTeamUpdate>()({
-  id: true,
-  isNotificationSent: true,
-  team: AdminTeamView,
 });
 
 /**
@@ -147,15 +136,11 @@ export const TeamStatView = view<TeamStat>()({
   id: true,
   teamId: true,
   teamName: true,
-  originalClaimId: true,
   period: true,
   documentCount: true,
   emailCount: true,
   apiCount: true,
   emailReports: true,
-  documentQuota: true,
-  emailQuota: true,
-  apiQuota: true,
   totalCount: true,
 });
 
@@ -186,7 +171,6 @@ export type TTeamStatsFilters = {
   page?: number;
   perPage?: number;
   period: string;
-  claimId?: string;
   orderByColumn?: TTeamStatsOrderByColumn;
   orderByDirection: "asc" | "desc";
 };
@@ -202,7 +186,6 @@ export const parseTeamStatsSearchParams = (searchParams: URLSearchParams): TTeam
     page,
     perPage,
     period: searchParams.get("period") ?? currentMonthlyPeriod(),
-    claimId: searchParams.get("claimId") || undefined,
     orderByColumn: parseOrderByColumn(searchParams.get("orderByColumn")),
     orderByDirection: searchParams.get("orderByDirection") === "asc" ? "asc" : "desc",
   };
@@ -213,7 +196,6 @@ export const teamStatsRequest = ({
   page,
   perPage,
   period,
-  claimId,
   orderByColumn,
   orderByDirection,
 }: TTeamStatsFilters) =>
@@ -224,74 +206,12 @@ export const teamStatsRequest = ({
         page,
         perPage,
         period,
-        claimId,
         orderByColumn,
         orderByDirection,
       },
       view: TeamStatsPageView,
     },
   }) as const;
-
-export const SubscriptionClaimView = view<SubscriptionClaim>()({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  name: true,
-  locked: true,
-  memberCount: true,
-  envelopeItemCount: true,
-  recipientCount: true,
-  envelopeContentCount: true,
-  envelopeContentImageCount: true,
-  flags: true,
-  documentRateLimits: true,
-  documentQuota: true,
-  emailRateLimits: true,
-  emailQuota: true,
-  apiRateLimits: true,
-  apiQuota: true,
-});
-
-export const SubscriptionClaimListView = {
-  items: {
-    node: SubscriptionClaimView,
-  },
-} as const;
-
-export const SubscriptionClaimsPageView = view<SubscriptionClaimsPage>()({
-  id: true,
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-  claims: SubscriptionClaimListView,
-});
-
-export type TSubscriptionClaimsFilters = {
-  query?: string;
-  page?: number;
-  perPage?: number;
-};
-
-export const subscriptionClaimsRequest = ({ query, page, perPage }: TSubscriptionClaimsFilters) =>
-  ({
-    subscriptionClaims: {
-      args: {
-        query,
-        page,
-        perPage,
-      },
-      view: SubscriptionClaimsPageView,
-    },
-  }) as const;
-
-/**
- * Every claim, for the stats page's claim filter.
- */
-export const allSubscriptionClaimsRequest = () =>
-  subscriptionClaimsRequest({
-    perPage: 100,
-  });
 
 /**
  * A table's paging and search from the URL.
@@ -306,8 +226,6 @@ export const parsePagingSearchParams = (searchParams: URLSearchParams) => {
   };
 };
 
-export type TAdminTeamClaim = Omit<TeamClaim, "createdAt" | "updatedAt">;
-
 export type TAdminMonthlyStat = Pick<
   TeamMonthlyStat,
   "period" | "documentCount" | "emailCount" | "apiCount" | "emailReports"
@@ -316,34 +234,9 @@ export type TAdminMonthlyStat = Pick<
 /**
  * The JSON text fields of a team, as the objects they hold.
  */
-export const parseAdminTeamJson = (team: {
-  teamClaim: string;
-  teamGlobalSettings: string;
-  monthlyStats: string;
-}) => ({
-  teamClaim: parseJson<TAdminTeamClaim>(team.teamClaim),
+export const parseAdminTeamJson = (team: { teamGlobalSettings: string; monthlyStats: string }) => ({
   teamGlobalSettings: parseJson<TeamGlobalSettings>(team.teamGlobalSettings),
   monthlyStats: parseJson<Array<TAdminMonthlyStat>>(team.monthlyStats),
-});
-
-/**
- * A subscription claim's JSON text fields, as the objects they hold.
- */
-export const parseSubscriptionClaimJson = <
-  Claim extends {
-    flags: string;
-    documentRateLimits: string;
-    emailRateLimits: string;
-    apiRateLimits: string;
-  },
->(
-  claim: Claim,
-) => ({
-  ...claim,
-  flags: parseJson<TClaimFlags>(claim.flags),
-  documentRateLimits: parseJson<TRateLimitArray>(claim.documentRateLimits),
-  emailRateLimits: parseJson<TRateLimitArray>(claim.emailRateLimits),
-  apiRateLimits: parseJson<TRateLimitArray>(claim.apiRateLimits),
 });
 
 const parseJson = <T>(value: string): T =>

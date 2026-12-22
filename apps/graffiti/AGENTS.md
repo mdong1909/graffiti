@@ -45,7 +45,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## API routes (`routes/api`)
 
 - **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
-- A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/branding`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
+- A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
 - Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `packages/lib/server-only/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
 

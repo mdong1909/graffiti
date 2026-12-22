@@ -2,7 +2,6 @@ import { db } from "@graffiti/db";
 import {
   accounts,
   teamAuthenticationPortals,
-  teamClaims,
   teamGlobalSettings,
   teams,
 } from "@graffiti/db/schema";
@@ -15,14 +14,13 @@ export type DeleteTeamDataOptions = {
   team: {
     id: number;
     teamGlobalSettingsId: string;
-    teamClaimId: string;
     teamAuthenticationPortalId: string;
   };
 };
 
 /**
  * Fully tears down a team: its sent and completed envelopes move to the deleted account service account, then
- * the team, its SSO provider and the accounts linked through it, its settings, claim and portal are deleted.
+ * the team, its SSO provider and the accounts linked through it, its settings and portal are deleted.
  *
  * Authorization must be handled by the caller. This is shared by team deletion, the admin delete-team job and
  * account deletion.
@@ -41,7 +39,6 @@ export const deleteTeamData = async ({ team }: DeleteTeamDataOptions) => {
 
     // The team references these one-to-one, so they go once the team row is gone.
     await tx.delete(teamGlobalSettings).where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
-    await tx.delete(teamClaims).where(eq(teamClaims.id, team.teamClaimId));
     await tx
       .delete(teamAuthenticationPortals)
       .where(eq(teamAuthenticationPortals.id, team.teamAuthenticationPortalId));

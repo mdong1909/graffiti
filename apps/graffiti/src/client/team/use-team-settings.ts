@@ -5,12 +5,7 @@ import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
 
 import { unwrapMutation } from "../fate/unwrap-mutation";
-import {
-  readTeamSettings,
-  TeamSettingsView,
-  teamSettingsRequest,
-  UpdatedTeamSettingsView,
-} from "./views";
+import { readTeamSettings, TeamSettingsView, teamSettingsRequest } from "./views";
 
 /**
  * The team's own settings for a team settings page, or null when the team cannot be read. The settings keep their
@@ -37,7 +32,7 @@ export const useUpdateTeamSettings = () => {
     await unwrapMutation(
       fate.mutations.team.updateSettings({
         input,
-        view: UpdatedTeamSettingsView,
+        view: TeamSettingsView,
       }),
     );
 };

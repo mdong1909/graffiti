@@ -59,7 +59,6 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
       team: {
         url: destinationTeam.url,
         currentTeamRole: destinationTeam.currentTeamRole,
-        teamClaim: destinationTeam.teamClaim,
       },
     }).team;
 

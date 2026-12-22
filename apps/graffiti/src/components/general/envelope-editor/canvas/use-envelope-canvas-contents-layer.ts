@@ -50,8 +50,6 @@ type UseEnvelopeCanvasContentsLayerOptions = {
 
   isEditable: boolean;
 
-  isContentLimitReached: boolean;
-
   applyPageItemsVisibility: () => void;
 };
 
@@ -59,7 +57,6 @@ export const useEnvelopeCanvasContentsLayer = ({
   canvas,
   selection,
   isEditable,
-  isContentLimitReached,
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasContentsLayerOptions) => {
   const { editorContents, selectedEditorTab } = useCurrentEnvelopeEditor();
@@ -251,7 +248,6 @@ export const useEnvelopeCanvasContentsLayer = ({
 
     if (
       groupsInBox.length === 0 &&
-      !isContentLimitReached &&
       unscaledBoxWidth > MIN_CONTENT_WIDTH_PX &&
       unscaledBoxHeight > MIN_CONTENT_HEIGHT_PX
     ) {

@@ -38,12 +38,12 @@ describe("parseUrlFilters", () => {
 
 describe("applyUrlFilters", () => {
   it("writes new values, removes cleared ones and keeps params it does not own", () => {
-    const next = applyUrlFilters(parsers, new URLSearchParams("query=old&page=3&claimId=abc"), {
+    const next = applyUrlFilters(parsers, new URLSearchParams("query=old&page=3&period=abc"), {
       query: "",
       page: null,
       mode: "MONITOR",
     });
 
-    expect(next.toString()).toBe("claimId=abc&mode=MONITOR");
+    expect(next.toString()).toBe("period=abc&mode=MONITOR");
   });
 });

@@ -16,7 +16,7 @@ Each team has its own:
 | Part           | Description                                                                        |
 | -------------- | ---------------------------------------------------------------------------------- |
 | **Members**    | People you invite, each with an Admin, Manager, or Member role.                    |
-| **Settings**   | Document, branding, and email preferences that apply to the team's documents.      |
+| **Settings**   | Document and email preferences that apply to the team's documents.                 |
 | **Plan**       | The features, limits, and monthly usage that apply to the team.                    |
 | **SSO portal** | An optional sign-in page that adds people from your identity provider to the team. |
 
@@ -45,14 +45,14 @@ Go to **Settings > Teams** to see every team you belong to. From there you can:
 
 ## Team Settings
 
-Each team's settings are complete on their own. Changing one team's branding, preferences, or email settings never affects another team.
+Each team's settings are complete on their own. Changing one team's preferences or email settings never affects another team.
 
-| Setting            | Where                                                                     |
-| ------------------ | ------------------------------------------------------------------------- |
-| **General**        | Team name, URL, avatar, and team email.                                   |
-| **Members**        | [Members and invites](/docs/users/teams/members).                         |
-| **Preferences**    | [Document, branding, and email](/docs/users/teams/preferences/) defaults. |
-| **Single Sign-On** | The team's [SSO portal](/docs/users/teams/single-sign-on/).               |
+| Setting            | Where                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| **General**        | Team name, URL, avatar, and team email.                        |
+| **Members**        | [Members and invites](/docs/users/teams/members).              |
+| **Preferences**    | [Document and email](/docs/users/teams/preferences/) defaults. |
+| **Single Sign-On** | The team's [SSO portal](/docs/users/teams/single-sign-on/).    |
 
 ## Best Practices
 
@@ -62,7 +62,7 @@ need to see.
 :::
 
 ::: details Set defaults once per team
-Configure document preferences, branding, and email settings when you create the team so every
+Configure document preferences and email settings when you create the team so every
 new document starts with them.
 :::
 

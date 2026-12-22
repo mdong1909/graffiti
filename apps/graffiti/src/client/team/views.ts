@@ -14,7 +14,6 @@ import type {
   TeamMembersPage,
   TeamsPage,
   TeamSummary,
-  UpdatedTeamSettings,
 } from "../../server/fate/server";
 
 /**
@@ -57,12 +56,6 @@ export const teamSettingsRequest = (teamUrl: string) =>
       view: TeamSettingsView,
     },
   }) as const;
-
-export const UpdatedTeamSettingsView = view<UpdatedTeamSettings>()({
-  id: true,
-  cssWarnings: true,
-  team: TeamSettingsView,
-});
 
 export const TeamMemberView = view<TeamMember>()({
   id: true,
@@ -216,7 +209,7 @@ export const TeamAuthenticationPortalView = view<Team>()({
 });
 
 /**
- * The team's SSO portal: null for a viewer who cannot manage it or a claim without a portal.
+ * The team's SSO portal: null for a viewer who cannot manage it.
  */
 export const teamAuthenticationPortalRequest = (teamUrl: string) =>
   ({
@@ -225,29 +218,6 @@ export const teamAuthenticationPortalRequest = (teamUrl: string) =>
         url: teamUrl,
       },
       view: TeamAuthenticationPortalView,
-    },
-  }) as const;
-
-export const TeamQuotaFlagsView = view<Team>()({
-  id: true,
-  quotaFlags: {
-    id: true,
-    isDocumentQuotaExceeded: true,
-    isEmailQuotaExceeded: true,
-    isApiQuotaExceeded: true,
-    isDocumentQuotaNearing: true,
-    isEmailQuotaNearing: true,
-    isApiQuotaNearing: true,
-  },
-});
-
-export const teamQuotaFlagsRequest = (teamUrl: string) =>
-  ({
-    team: {
-      args: {
-        url: teamUrl,
-      },
-      view: TeamQuotaFlagsView,
     },
   }) as const;
 

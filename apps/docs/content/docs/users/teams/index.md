@@ -22,7 +22,7 @@ Collaborate with your team using shared documents, templates, roles, and SSO.
 - [About Teams](/docs/users/teams/overview): Learn how teams work and what a personal team is.
 - [Create a Team](/docs/users/teams/create-team): Set up a new team to work with other people.
 - [Manage Members](/docs/users/teams/members): Invite, remove, and change the roles of team members.
-- [Preferences](/docs/users/teams/preferences/): Document, branding, and email settings.
+- [Preferences](/docs/users/teams/preferences/): Document and email settings.
 - [Email Domains](/docs/users/teams/email-domains): Send emails from your own domain.
 - [Single Sign-On](/docs/users/teams/single-sign-on/): Configure SSO with your identity provider.
 

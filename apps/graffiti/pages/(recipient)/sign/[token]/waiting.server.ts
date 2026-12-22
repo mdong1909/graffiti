@@ -1,6 +1,5 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
 import type { Team } from "@graffiti/db/types";
-import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
 import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
 import { getEnvelopeById } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
 import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
@@ -63,10 +62,7 @@ export const loader = defineHandler(async (c) => {
   const documentPathForEditing =
     isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + "/" + document.envelopeId : null;
 
-  const branding = await loadRecipientBrandingByTeamId({ teamId: document.teamId });
-
   return {
     documentPathForEditing,
-    branding,
   };
 });

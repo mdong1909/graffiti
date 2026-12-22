@@ -7,7 +7,6 @@ import { createElement } from "react";
 
 import { getAppUrl } from "../../../constants/app";
 import { AppError, AppErrorCode } from "../../../errors/app-error";
-import { getEmailContext } from "../../../server-only/email/get-email-context";
 import type { JobRunIO } from "../../client/_internal/job";
 import { isTeamManager } from "../_team-managers";
 import type { TSendTeamMemberJoinedEmailJobDefinition } from "./send-team-member-joined-email";
@@ -65,14 +64,6 @@ export const run = async ({
     });
   }
 
-  const { branding } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: team.id,
-    },
-  });
-
   for (const member of team.members) {
     if (member.id === invitedMember.id) {
       continue;
@@ -94,7 +85,6 @@ export const run = async ({
           to: member.user.email,
           subject: "A new member has joined your team",
           react: emailContent,
-          branding,
         });
       },
     );

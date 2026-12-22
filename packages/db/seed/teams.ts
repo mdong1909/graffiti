@@ -52,7 +52,6 @@ export const seedTeam = async ({
       with: {
         teamEmail: true,
         teamGlobalSettings: true,
-        teamClaim: true,
         members: {
           with: {
             user: true,

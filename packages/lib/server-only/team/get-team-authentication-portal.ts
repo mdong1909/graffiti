@@ -10,7 +10,7 @@ type GetTeamAuthenticationPortalOptions = {
 };
 
 /**
- * The team's SSO portal settings, for its managers when its claim allows a portal. The client secret is never
+ * The team's SSO portal settings, for its managers. The client secret is never
  * returned, only whether one is stored.
  */
 export const getTeamAuthenticationPortal = async ({
@@ -25,7 +25,6 @@ export const getTeamAuthenticationPortal = async ({
         roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
-      teamClaim: true,
       teamAuthenticationPortal: {
         columns: {
           defaultTeamRole: true,
@@ -44,12 +43,6 @@ export const getTeamAuthenticationPortal = async ({
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "Team not found",
-    });
-  }
-
-  if (!team.teamClaim.flags.authenticationPortal) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "Authentication portal not found",
     });
   }
 

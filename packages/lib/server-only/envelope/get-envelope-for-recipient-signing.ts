@@ -148,8 +148,6 @@ const ZEnvelopeForSigningResponse = z.object({
 
   settings: z.object({
     includeSenderDetails: z.boolean(),
-    brandingEnabled: z.boolean(),
-    brandingLogo: z.string(),
   }),
 });
 
@@ -303,8 +301,6 @@ export const getEnvelopeForRecipientSigning = async ({
     sender,
     settings: {
       includeSenderDetails: settings.includeSenderDetails,
-      brandingEnabled: settings.brandingEnabled,
-      brandingLogo: settings.brandingLogo,
     },
   } satisfies EnvelopeForSigningResponse);
 };

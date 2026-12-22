@@ -2,10 +2,7 @@ import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from "@graff
 import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import { AppError } from "@graffiti/lib/errors/app-error";
 import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
-import {
-  getContentsMissingImages,
-  resolveEnvelopeContentLimits,
-} from "@graffiti/lib/utils/envelope-content";
+import { getContentsMissingImages } from "@graffiti/lib/utils/envelope-content";
 import { hasOverlappingFields } from "@graffiti/lib/utils/fields-overlap";
 import { logger } from "@graffiti/lib/utils/logger";
 import { parseOneOf } from "@graffiti/lib/utils/one-of";
@@ -173,17 +170,6 @@ export const EnvelopeDistributeDialog = ({
     [envelope.contents],
   );
 
-  // An envelope can exceed the plan's content limit without being edited, e.g.
-  // after the plan was lowered, so it is reported here rather than failing the send.
-  const contentLimits = useMemo(
-    () =>
-      resolveEnvelopeContentLimits(
-        envelope.contents.map((content) => content.contentMeta.type),
-        team.teamClaim,
-      ),
-    [envelope.contents, team.teamClaim],
-  );
-
   const invalidEnvelopeCode = useMemo(() => {
     if (recipientsMissingSignatureFields.length > 0) {
       return "MISSING_SIGNATURES";
@@ -201,21 +187,12 @@ export const EnvelopeDistributeDialog = ({
       return "MISSING_CONTENT_IMAGES";
     }
 
-    if (contentLimits.isContentLimitExceeded) {
-      return "ENVELOPE_CONTENT_LIMIT_EXCEEDED";
-    }
-
-    if (contentLimits.isImageLimitExceeded) {
-      return "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED";
-    }
-
     return null;
   }, [
     envelope.recipients,
     recipientsMissingRequiredEmail,
     recipientsMissingSignatureFields,
     contentsMissingImages,
-    contentLimits,
   ]);
 
   const onFormSubmit = async ({ meta }: TEnvelopeDistributeFormSchema) => {
@@ -507,20 +484,6 @@ export const EnvelopeDistributeDialog = ({
                     {contentsMissingImages.length === 1
                       ? "An image content has no image. Upload an image for it, or remove it."
                       : `${contentsMissingImages.length} image contents have no image. Upload an image for each, or remove them.`}
-                  </>
-                ))
-                .with("ENVELOPE_CONTENT_LIMIT_EXCEEDED", () => (
-                  <>
-                    {contentLimits.contentLimit === 1
-                      ? `This envelope cannot have more than ${contentLimits.contentLimit} content item. Remove some, or contact support if you need more.`
-                      : `This envelope cannot have more than ${contentLimits.contentLimit} content items. Remove some, or contact support if you need more.`}
-                  </>
-                ))
-                .with("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", () => (
-                  <>
-                    {contentLimits.imageLimit === 1
-                      ? `This envelope cannot have more than ${contentLimits.imageLimit} image content item. Remove some, or contact support if you need more.`
-                      : `This envelope cannot have more than ${contentLimits.imageLimit} image content items. Remove some, or contact support if you need more.`}
                   </>
                 ))
                 .exhaustive()}

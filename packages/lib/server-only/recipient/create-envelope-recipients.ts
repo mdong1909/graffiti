@@ -52,14 +52,7 @@ export const createEnvelopeRecipients = async ({
 
   const envelope = await db.query.envelopes.findFirst({
     where: envelopeWhere,
-    with: {
-      team: {
-        columns: {},
-        with: {
-          teamClaim: true,
-        },
-      },
-    },
+    with: {},
   });
 
   if (!envelope) {
@@ -73,17 +66,6 @@ export const createEnvelopeRecipients = async ({
   if (envelope.completedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: "Envelope already complete",
-    });
-  }
-
-  const recipientsHaveActionAuth = recipientsToCreate.some(
-    (recipient) => recipient.actionAuth && recipient.actionAuth.length > 0,
-  );
-
-  // Check if user has permission to set the global action auth.
-  if (recipientsHaveActionAuth && !envelope.team.teamClaim.flags.cfr21) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "You do not have permission to set the action auth",
     });
   }
 

@@ -73,12 +73,6 @@ export const getDocumentAndSenderByToken = async ({
         },
         with: {
           teamEmail: true,
-          teamGlobalSettings: {
-            columns: {
-              brandingEnabled: true,
-              brandingLogo: true,
-            },
-          },
         },
       },
     },

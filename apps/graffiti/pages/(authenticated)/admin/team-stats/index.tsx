@@ -11,15 +11,7 @@ import {
 } from "@graffiti/ui/primitives/select";
 import { Box, Group, Text } from "@mantine/core";
 import { useMemo, useState } from "react";
-import { useListView, useView, useViews } from "react-fate";
-import { usePageRequest } from "void-fate/react";
 
-import {
-  SubscriptionClaimListView,
-  SubscriptionClaimsPageView,
-  SubscriptionClaimView,
-  allSubscriptionClaimsRequest,
-} from "~/client/admin/teams-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { useSearchParams } from "~/client/use-search-params";
 import { urlInteger, urlString, useUrlFilters } from "~/client/use-url-filters";
@@ -30,8 +22,6 @@ import type { TeamStatsDisplayMode } from "~/components/tables/admin-team-stats-
 import type { Props } from "./index.server";
 
 import classes from "~/components/pages/admin/admin-pages.module.css";
-
-const ALL_CLAIMS_VALUE = "all";
 
 /**
  * The earliest UTC calendar month for which stats exist (the month the feature launched).
@@ -88,15 +78,6 @@ const TeamStatsContent = () => {
   const periodOptions = useMemo(() => generatePeriodOptions(), []);
 
   const selectedPeriod = searchParams.get("period") ?? currentMonthlyPeriod();
-  const selectedClaim = searchParams.get("claimId") ?? ALL_CLAIMS_VALUE;
-
-  const { subscriptionClaims: claimsPageRef } = usePageRequest(allSubscriptionClaimsRequest());
-  const claimsPage = useView(SubscriptionClaimsPageView, claimsPageRef);
-  const [claimItems = []] = useListView(SubscriptionClaimListView, claimsPage?.claims);
-  const claimOptions = useViews(
-    SubscriptionClaimView,
-    claimItems.map(({ node }) => node),
-  );
 
   const onSearchQueryChange = (value: string) => {
     setSearchFilters(
@@ -120,20 +101,6 @@ const TeamStatsContent = () => {
     void setSearchParams(params);
   };
 
-  const onClaimChange = (value: string) => {
-    const params = new URLSearchParams(window.location.search);
-
-    if (value === ALL_CLAIMS_VALUE) {
-      params.delete("claimId");
-    } else {
-      params.set("claimId", value);
-    }
-
-    params.delete("page");
-
-    void setSearchParams(params);
-  };
-
   return (
     <div>
       <SettingsHeader
@@ -150,20 +117,6 @@ const TeamStatsContent = () => {
             placeholder="Search by team name, URL or ID"
           />
         </Box>
-
-        <Select value={selectedClaim} onValueChange={onClaimChange}>
-          <SelectTrigger className={classes.filterSelect}>
-            <SelectValue placeholder="All claims" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_CLAIMS_VALUE}>All claims</SelectItem>
-            {claimOptions.map((claim) => (
-              <SelectItem key={claim.id} value={claim.id}>
-                {claim.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
 
         <Select value={selectedPeriod} onValueChange={onPeriodChange}>
           <SelectTrigger className={classes.filterSelect}>
@@ -185,24 +138,13 @@ const TeamStatsContent = () => {
 
       <RadioGroup
         value={displayMode}
-        onValueChange={(value) =>
-          setDisplayMode(
-            value === "quotas" ? "quotas" : value === "averages" ? "averages" : "usage",
-          )
-        }
+        onValueChange={(value) => setDisplayMode(value === "averages" ? "averages" : "usage")}
         className={classes.radioPanel}
       >
         <Group gap="xs" wrap="nowrap">
           <RadioGroupItem id="display-usage" value="usage" />
           <Text component="label" htmlFor="display-usage" c="dimmed" size="sm">
             Show usage
-          </Text>
-        </Group>
-
-        <Group gap="xs" wrap="nowrap">
-          <RadioGroupItem id="display-quotas" value="quotas" />
-          <Text component="label" htmlFor="display-quotas" c="dimmed" size="sm">
-            Show usage with quotas
           </Text>
         </Group>
 
@@ -215,9 +157,8 @@ const TeamStatsContent = () => {
       </RadioGroup>
 
       <Notice tone="neutral" className={classes.statsNote}>
-        Documents, emails and api values may not be accurate since they record the amount of times
-        the action was attempted. Meaning these values may go over the actual quota, get rejected,
-        and will still be recorded.
+        Document and email counts record each time the action was attempted, so they can include
+        ones that then failed.
       </Notice>
     </div>
   );

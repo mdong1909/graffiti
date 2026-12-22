@@ -7,7 +7,7 @@ import { createElement } from "react";
 
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
-import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { recordTeamUsage } from "../../../server-only/team/record-team-usage";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { getFileServerSide } from "../../../universal/upload/get-file.server";
@@ -77,7 +77,7 @@ export const run = async ({
     throw new Error("Document has no recipients");
   }
 
-  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
+  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
     emailType: "RECIPIENT",
     source: {
       type: "team",
@@ -151,7 +151,6 @@ export const run = async ({
         replyTo: replyToEmail,
         subject: "Signing Complete!",
         react: template,
-        branding,
         attachments: completedDocumentEmailAttachments,
       });
 
@@ -178,27 +177,13 @@ export const run = async ({
     recipientsToNotify.map(async (recipient) =>
       io.runTask(`send-recipient-completed-email-${recipient.id}`, async () => {
         // A CC recipient never asked to be part of this document, so their completion
-        // email is effectively unsolicited. Meter it against the team email
-        // quota/stats so it is correctly logged.
+        // email counts towards the team's email stats.
         if (recipient.role === RecipientRole.CC) {
-          try {
-            await assertTeamRatesAndLimits({
-              teamId,
-              teamClaim: claims,
-              type: "email",
-              count: 1,
-            });
-          } catch {
-            io.logger.warn({
-              msg: "CC completion email dropped: team email limit exceeded",
-              teamId,
-              recipientId: recipient.id,
-              envelopeId: envelope.id,
-            });
-
-            // On rate/quota exceeded, early return to allow other recipients to be processed.
-            return;
-          }
+          await recordTeamUsage({
+            teamId,
+            type: "email",
+            count: 1,
+          });
         }
 
         const customEmailTemplate = {
@@ -237,7 +222,6 @@ export const run = async ({
               ? renderCustomEmailTemplate(envelope.documentMeta.subject, customEmailTemplate)
               : "Signing Complete!",
           react: template,
-          branding,
           attachments: completedDocumentEmailAttachments,
         });
 

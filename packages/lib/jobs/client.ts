@@ -10,12 +10,9 @@ import { SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION } from "./definitions/emails
 import { SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION } from "./definitions/emails/send-rejection-emails";
 import { SEND_SIGNING_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-signing-email";
 import { SEND_TEAM_DELETED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-deleted-email";
-import { SEND_TEAM_LIMIT_ALERT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-limit-alert-email";
-import { SEND_TEAM_LIMITS_UPDATED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-limits-updated-email";
 import { SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-joined-email";
 import { SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-left-email";
 import { ADMIN_DELETE_TEAM_JOB_DEFINITION } from "./definitions/internal/admin-delete-team";
-import { BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION } from "./definitions/internal/backport-subscription-claims";
 import { CLEANUP_RATE_LIMITS_JOB_DEFINITION } from "./definitions/internal/cleanup-rate-limits";
 import { EXECUTE_WEBHOOK_JOB_DEFINITION } from "./definitions/internal/execute-webhook";
 import { EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION } from "./definitions/internal/expire-recipients-sweep";
@@ -33,8 +30,6 @@ export const jobs = new JobClient([
   SEND_SIGNING_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION,
   SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION,
-  SEND_TEAM_LIMIT_ALERT_EMAIL_JOB_DEFINITION,
-  SEND_TEAM_LIMITS_UPDATED_EMAIL_JOB_DEFINITION,
   SEND_TEAM_DELETED_EMAIL_JOB_DEFINITION,
   SEAL_DOCUMENT_JOB_DEFINITION,
   SEAL_DOCUMENT_SWEEP_JOB_DEFINITION,
@@ -47,7 +42,6 @@ export const jobs = new JobClient([
   SEND_DOCUMENT_CANCELLED_EMAILS_JOB_DEFINITION,
   SEND_DOCUMENT_PENDING_EMAIL_JOB_DEFINITION,
   SEND_OWNER_RECIPIENT_EXPIRED_EMAIL_JOB_DEFINITION,
-  BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION,
   EXECUTE_WEBHOOK_JOB_DEFINITION,
   EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION,
   PROCESS_RECIPIENT_EXPIRED_JOB_DEFINITION,

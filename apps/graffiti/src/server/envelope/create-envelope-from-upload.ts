@@ -65,28 +65,14 @@ export const createEnvelopeFromUpload = async ({
 
   const team = await db.query.teams.findFirst({
     where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
-    columns: {},
-    with: {
-      teamClaim: {
-        columns: {
-          envelopeItemCount: true,
-        },
-      },
+    columns: {
+      id: true,
     },
   });
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "Team not found",
-    });
-  }
-
-  const { envelopeItemCount } = team.teamClaim;
-
-  if (files.length > envelopeItemCount) {
-    throw new AppError("ENVELOPE_ITEM_LIMIT_EXCEEDED", {
-      message: `You cannot upload more than ${envelopeItemCount} envelope items per envelope`,
-      statusCode: 400,
     });
   }
 

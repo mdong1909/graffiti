@@ -57,15 +57,14 @@ import { getFileServerSide } from "../../universal/upload/get-file.server";
 import { putPdfFileServerSide } from "../../universal/upload/put-file.server";
 import { extractDerivedDocumentMeta } from "../../utils/document";
 import { createDocumentAuthOptions, createRecipientAuthOptions } from "../../utils/document-auth";
-import { assertEnvelopeContentSaveWithinLimits } from "../../utils/envelope-content";
 import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from "../../utils/field-groups";
 import { isTeamMemberCondition } from "../envelope/team-membership";
-import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
 import { assignOmittedRecipientSigningOrders } from "../recipient/assign-omitted-recipient-signing-orders";
 import { assertCompatibleRecipientGrouping } from "../signature-level/assert-compatible-recipient-grouping";
 import { assertCompatibleRecipientRole } from "../signature-level/assert-compatible-recipient-role";
 import { resolveSignatureLevel } from "../signature-level/resolve-signature-level";
 import { getTeamSettings } from "../team/get-team-settings";
+import { recordTeamUsage } from "../team/record-team-usage";
 import { assertUserNotDisabledById } from "../user/assert-user-not-disabled";
 import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
@@ -180,9 +179,6 @@ export const createEnvelope = async ({
 
   const team = await db.query.teams.findFirst({
     where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
-    with: {
-      teamClaim: true,
-    },
   });
 
   if (!team) {
@@ -191,12 +187,10 @@ export const createEnvelope = async ({
     });
   }
 
-  // Enforce the team document-creation limit before doing any work.
-  // Only documents count towards the limit (templates are exempt).
+  // Only documents count towards the team's stats, not templates.
   if (type === EnvelopeType.DOCUMENT) {
-    await assertTeamRatesAndLimits({
+    await recordTeamUsage({
       teamId: team.id,
-      teamClaim: team.teamClaim,
       type: "document",
       count: 1,
     });
@@ -277,20 +271,6 @@ export const createEnvelope = async ({
     globalActionAuth: globalActionAuth || [],
   });
 
-  const recipientsHaveActionAuth = data.recipients?.some(
-    (recipient) => recipient.actionAuth && recipient.actionAuth.length > 0,
-  );
-
-  // Check if user has permission to set the global action auth.
-  if (
-    (authOptions.globalActionAuth.length > 0 || recipientsHaveActionAuth) &&
-    !team.teamClaim.flags.cfr21
-  ) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "You do not have permission to set the action auth",
-    });
-  }
-
   for (const recipient of data.recipients ?? []) {
     assertCompatibleRecipientRole({ signatureLevel, role: recipient.role });
   }
@@ -343,12 +323,6 @@ export const createEnvelope = async ({
     ...content,
     contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
   }));
-
-  assertEnvelopeContentSaveWithinLimits({
-    incomingTypes: contents.map((content) => content.contentMeta.type),
-    existingTypes: [],
-    claim: team.teamClaim,
-  });
 
   // userTimezone is last because it's always passed in regardless of the team/team settings
   // for uploads from the frontend

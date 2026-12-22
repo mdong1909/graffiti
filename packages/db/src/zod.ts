@@ -1,7 +1,6 @@
 import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from "@graffiti/lib/constants/envelope-expiration";
 import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from "@graffiti/lib/constants/envelope-reminder";
 import { ZCscSessionItemsSchema } from "@graffiti/lib/types/csc-session";
-import { ZCssVarsSchema } from "@graffiti/lib/types/css-vars";
 import { ZDataContentMetaSchema } from "@graffiti/lib/types/data-content-meta";
 import { ZDefaultRecipientsSchema } from "@graffiti/lib/types/default-recipients";
 import {
@@ -14,7 +13,6 @@ import { ZEnvelopeAttachmentTypeSchema } from "@graffiti/lib/types/envelope-atta
 import { ZEnvelopeContentMetaSchema } from "@graffiti/lib/types/envelope-content-meta";
 import { ZFieldMetaNotOptionalSchema } from "@graffiti/lib/types/field-meta";
 import { ZSignatureLevelSchema } from "@graffiti/lib/types/signature-level";
-import { ZClaimFlagsSchema, ZRateLimitArraySchema } from "@graffiti/lib/types/subscription";
 import { createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -51,20 +49,6 @@ export const PasskeySchema = createSelectSchema(schema.passkeys);
 export const WebhookSchema = createSelectSchema(schema.webhooks);
 
 export const WebhookCallSchema = createSelectSchema(schema.webhookCalls);
-
-export const SubscriptionClaimSchema = createSelectSchema(schema.subscriptionClaims, {
-  flags: ZClaimFlagsSchema,
-  documentRateLimits: ZRateLimitArraySchema,
-  emailRateLimits: ZRateLimitArraySchema,
-  apiRateLimits: ZRateLimitArraySchema,
-});
-
-export const TeamClaimSchema = createSelectSchema(schema.teamClaims, {
-  flags: ZClaimFlagsSchema,
-  documentRateLimits: ZRateLimitArraySchema,
-  emailRateLimits: ZRateLimitArraySchema,
-  apiRateLimits: ZRateLimitArraySchema,
-});
 
 export const TeamMonthlyStatSchema = createSelectSchema(schema.teamMonthlyStats);
 
@@ -129,7 +113,6 @@ export const TeamMemberInviteSchema = createSelectSchema(schema.teamMemberInvite
 export const TeamGlobalSettingsSchema = createSelectSchema(schema.teamGlobalSettings, {
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
   emailDocumentSettings: ZDocumentEmailSettingsSchema,
-  brandingColors: ZCssVarsSchema.nullable(),
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
   reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
 });

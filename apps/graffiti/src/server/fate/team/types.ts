@@ -7,7 +7,6 @@ import { getTeamById, getTeamByUrl } from "@graffiti/lib/server-only/team/get-te
 import { getTeamAuthenticationPortal } from "@graffiti/lib/server-only/team/get-team-authentication-portal";
 import { getTeamMemberInvitesForEmail } from "@graffiti/lib/server-only/team/get-team-member-invites-for-email";
 import { getTeamMembers } from "@graffiti/lib/server-only/team/get-team-members";
-import { getTeamQuotaFlags } from "@graffiti/lib/server-only/team/get-team-quota-flags";
 import { getWebhooksByTeamId } from "@graffiti/lib/server-only/webhooks/get-webhooks-by-team-id";
 import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
@@ -49,31 +48,6 @@ export const teamMemberDataView = dataView<TeamMemberRecord>("TeamMember")({
 });
 
 export type TeamMember = Entity<typeof teamMemberDataView, "TeamMember">;
-
-/**
- * Booleans only: usage counts and quota caps never reach the client. Its id is the team's.
- */
-export type TeamQuotaFlagsRecord = {
-  id: number;
-  isDocumentQuotaExceeded: boolean;
-  isEmailQuotaExceeded: boolean;
-  isApiQuotaExceeded: boolean;
-  isDocumentQuotaNearing: boolean;
-  isEmailQuotaNearing: boolean;
-  isApiQuotaNearing: boolean;
-};
-
-export const teamQuotaFlagsDataView = dataView<TeamQuotaFlagsRecord>("TeamQuotaFlags")({
-  id: true,
-  isDocumentQuotaExceeded: true,
-  isEmailQuotaExceeded: true,
-  isApiQuotaExceeded: true,
-  isDocumentQuotaNearing: true,
-  isEmailQuotaNearing: true,
-  isApiQuotaNearing: true,
-});
-
-export type TeamQuotaFlags = Entity<typeof teamQuotaFlagsDataView, "TeamQuotaFlags">;
 
 /**
  * The team's SSO portal, without its client secret. Its id is the team's.
@@ -122,7 +96,7 @@ export type TeamRecord = {
   createdAt: string;
   currentTeamRole: TeamMemberRole;
   /**
-   * The team's settings row as JSON text. JSON columns in it (branding colours, default recipients) would otherwise
+   * The team's settings row as JSON text. JSON columns in it (default recipients) would otherwise
    * read as lists of records.
    */
   teamSettings: string;
@@ -135,11 +109,7 @@ export type TeamRecord = {
    */
   members: Array<TeamMemberRecord>;
   /**
-   * Loaded only when selected.
-   */
-  quotaFlags: TeamQuotaFlagsRecord | null;
-  /**
-   * Null unless the viewer can manage the team and its claim allows a portal. Loaded only when selected.
+   * Null unless the viewer can manage the team. Loaded only when selected.
    */
   authenticationPortal: TeamAuthenticationPortalRecord | null;
 };
@@ -156,7 +126,6 @@ export const teamDataView = dataView<TeamRecord>("Team")({
   teamSettings: true,
   webhooks: list(webhookDataView),
   members: list(teamMemberDataView),
-  quotaFlags: teamQuotaFlagsDataView,
   authenticationPortal: teamAuthenticationPortalDataView,
 });
 
@@ -166,7 +135,6 @@ export type Team = Entity<
   {
     webhooks: Array<Webhook>;
     members: Array<TeamMember>;
-    quotaFlags: TeamQuotaFlags | null;
     authenticationPortal: TeamAuthenticationPortal | null;
   }
 >;
@@ -180,7 +148,6 @@ export const teamType = fateType<TeamRecord>({
     const viewer = requireViewer(ctx);
     const withWebhooks = hasNestedSelection(plan.selectedPaths, "webhooks");
     const withMembers = hasNestedSelection(plan.selectedPaths, "members");
-    const withQuotaFlags = hasNestedSelection(plan.selectedPaths, "quotaFlags");
     const withAuthenticationPortal = hasNestedSelection(plan.selectedPaths, "authenticationPortal");
 
     const teams = await Promise.all(
@@ -194,16 +161,10 @@ export const teamType = fateType<TeamRecord>({
           return null;
         }
 
-        const [webhooks, members, quotaFlags, authenticationPortal] = await Promise.all([
+        const [webhooks, members, authenticationPortal] = await Promise.all([
           withWebhooks ? getWebhooksByTeamId(team.id, viewer.id).catch(nullWhenNotFound) : null,
           withMembers
             ? getTeamMembers({
-                userId: viewer.id,
-                teamId: team.id,
-              }).catch(nullWhenRefused)
-            : null,
-          withQuotaFlags
-            ? getTeamQuotaFlags({
                 userId: viewer.id,
                 teamId: team.id,
               }).catch(nullWhenRefused)
@@ -220,10 +181,6 @@ export const teamType = fateType<TeamRecord>({
           ...toTeamRecord(team),
           webhooks: (webhooks ?? []).map(toWebhookRecord),
           members: (members ?? []).map((member) => toTeamMemberRecord(team.id, member)),
-          quotaFlags: quotaFlags && {
-            id: team.id,
-            ...quotaFlags,
-          },
           authenticationPortal: authenticationPortal && {
             id: team.id,
             ...authenticationPortal,
@@ -253,11 +210,6 @@ export const teamType = fateType<TeamRecord>({
 
 export const teamMemberType = fateType<TeamMemberRecord>({
   view: teamMemberDataView,
-  byIds: async () => [],
-});
-
-export const teamQuotaFlagsType = fateType<TeamQuotaFlagsRecord>({
-  view: teamQuotaFlagsDataView,
   byIds: async () => [],
 });
 
@@ -660,7 +612,6 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeam>>): TeamRec
     teamSettings: JSON.stringify(teamSettings),
     webhooks: [],
     members: [],
-    quotaFlags: null,
     authenticationPortal: null,
   };
 };
@@ -706,7 +657,6 @@ const toPage = (
 export default [
   teamType,
   teamMemberType,
-  teamQuotaFlagsType,
   teamAuthenticationPortalType,
   teamMembersPageType,
   teamMemberInviteType,

@@ -36,8 +36,8 @@ import { isRecipientEmailValidForSending } from "../../utils/recipients";
 import { buildEnvelopeEmailHeaders } from "../email/build-envelope-email-headers";
 import { getEmailContext } from "../email/get-email-context";
 import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
-import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
 import { updateRecipientNextReminder } from "../recipient/update-recipient-next-reminder";
+import { recordTeamUsage } from "../team/record-team-usage";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
@@ -98,12 +98,6 @@ export const resendDocument = async ({
         },
         with: {
           teamEmail: true,
-          teamClaim: {
-            columns: {
-              recipientCount: true,
-              originalSubscriptionClaimId: true,
-            },
-          },
         },
       },
     },
@@ -123,19 +117,6 @@ export const resendDocument = async ({
 
   if (isDocumentCompleted(envelope.status)) {
     throw new Error("Can not send completed document");
-  }
-
-  // A recipientCount of 0 means unlimited recipients are allowed. Block resending
-  // when the document has more recipients than the team is allowed to send
-  // to, mirroring the check in `sendDocument`. This prevents bypassing the limit by
-  // adding recipients to an already-sent document and then resending.
-  const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
-
-  if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
-    throw new AppError("RECIPIENT_LIMIT_EXCEEDED", {
-      message: `You cannot send a document with more than ${maximumRecipientCount} recipients`,
-      statusCode: 400,
-    });
   }
 
   const expiresAt = resolveExpiresAt(envelope.documentMeta?.envelopeExpirationPeriod ?? null);
@@ -200,12 +181,10 @@ export const resendDocument = async ({
     return envelope;
   }
 
-  const { branding, settings, teamType, replyToEmail, claims } = emailContext;
+  const { settings, teamType, replyToEmail } = emailContext;
 
-  // Assert that there is enough quota to send the emails.
-  await assertTeamRatesAndLimits({
+  await recordTeamUsage({
     teamId: envelope.teamId,
-    teamClaim: claims,
     count: recipientsToRemind.length,
     type: "email",
   });
@@ -285,7 +264,6 @@ export const resendDocument = async ({
             )
           : emailSubject,
         react: template,
-        branding,
         headers: buildEnvelopeEmailHeaders({
           userId: envelope.userId,
           envelopeId: envelope.id,

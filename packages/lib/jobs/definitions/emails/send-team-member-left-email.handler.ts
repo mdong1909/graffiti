@@ -7,7 +7,6 @@ import { createElement } from "react";
 
 import { getAppUrl } from "../../../constants/app";
 import { AppError, AppErrorCode } from "../../../errors/app-error";
-import { getEmailContext } from "../../../server-only/email/get-email-context";
 import type { JobRunIO } from "../../client/_internal/job";
 import { isTeamManager } from "../_team-managers";
 import type { TSendTeamMemberLeftEmailJobDefinition } from "./send-team-member-left-email";
@@ -58,14 +57,6 @@ export const run = async ({
     });
   }
 
-  const { branding } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: team.id,
-    },
-  });
-
   for (const member of team.members) {
     if (member.userId === oldMember.id) {
       continue;
@@ -85,7 +76,6 @@ export const run = async ({
         to: member.user.email,
         subject: "A member has left your team",
         react: emailContent,
-        branding,
       });
     });
   }

@@ -15,8 +15,6 @@ import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import { memo } from "react";
 import { useFormContext, useFormState } from "react-hook-form";
 
-import { useCurrentTeam } from "~/providers/team";
-
 import classes from "./recipient-row.module.css";
 
 type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
@@ -55,7 +53,6 @@ const RecipientRowInner = ({
   onSearchQueryChange,
 }: RecipientRowProps) => {
   const { editorConfig } = useCurrentEnvelopeEditor();
-  const team = useCurrentTeam();
 
   const form = useFormContext<TEditorRecipientsFormSchema>();
 
@@ -184,7 +181,7 @@ const RecipientRowInner = ({
         </Button>
       </div>
 
-      {showAdvancedSettings && team.teamClaim.flags.cfr21 && (
+      {showAdvancedSettings && (
         <FormField
           control={form.control}
           name={`signers.${signerIndex}.actionAuth`}

@@ -35,8 +35,6 @@ export const setRateLimitBypass = (bypass: RateLimitBypass) => {
   shouldBypassRateLimits = bypass;
 };
 
-export const isRateLimitBypassed = () => shouldBypassRateLimits();
-
 const WINDOW_UNITS = ["s", "m", "h", "d"] as const;
 
 type WindowUnit = (typeof WINDOW_UNITS)[number];
@@ -68,8 +66,6 @@ export type RateLimitCheckResult = {
 /**
  * Parse window string (e.g., '1h', '15m', '30s') to milliseconds.
  */
-export const isWindowStr = (value: string): value is WindowStr => /^\d+[smhd]$/.test(value);
-
 const parseWindow = (window: WindowStr): number => {
   const value = Number.parseInt(window.slice(0, -1), 10);
   const unit = parseOneOf(WINDOW_UNITS, window.slice(-1));

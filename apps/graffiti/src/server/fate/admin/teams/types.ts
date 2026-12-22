@@ -1,6 +1,5 @@
 import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from "@graffiti/db/enums";
 import { findAdminTeams } from "@graffiti/lib/server-only/admin/find-admin-teams";
-import { findSubscriptionClaims } from "@graffiti/lib/server-only/admin/find-subscription-claims";
 import { findTeamStats } from "@graffiti/lib/server-only/admin/find-team-stats";
 import { getAdminTeam } from "@graffiti/lib/server-only/admin/get-admin-team";
 import { dataView, list } from "@nkzw/fate/server";
@@ -8,7 +7,7 @@ import type { Entity } from "@nkzw/fate/server";
 
 import { nullWhenNotFound } from "../../errors";
 import { adminType } from "../guard";
-import { adminTeamsPageId, subscriptionClaimsPageId, teamStatsPageId } from "./page-ids";
+import { adminTeamsPageId, teamStatsPageId } from "./page-ids";
 
 export type AdminTeamRowRecord = {
   id: number;
@@ -100,7 +99,7 @@ export const adminTeamInviteDataView = dataView<AdminTeamInviteRecord>("AdminTea
 export type AdminTeamInvite = Entity<typeof adminTeamInviteDataView, "AdminTeamInvite">;
 
 /**
- * A team as the admin page shows it. The claim, the settings and the monthly stats are JSON text: fate would read
+ * A team as the admin page shows it. The settings and the monthly stats are JSON text: fate would read
  * their nested objects and arrays as records, and they have no ids of their own here.
  */
 export type AdminTeamRecord = {
@@ -110,10 +109,6 @@ export type AdminTeamRecord = {
   type: TeamType;
   ownerUserId: number;
   createdAt: string;
-  /**
-   * The team's claim without its timestamps, as JSON.
-   */
-  teamClaim: string;
   teamGlobalSettings: string;
   /**
    * Its monthly usage, newest period first, as JSON.
@@ -132,7 +127,6 @@ export const adminTeamDataView = dataView<AdminTeamRecord>("AdminTeam")({
   type: true,
   ownerUserId: true,
   createdAt: true,
-  teamClaim: true,
   teamGlobalSettings: true,
   monthlyStats: true,
   teamEmail: true,
@@ -154,15 +148,11 @@ export type TeamStatRecord = {
   id: string;
   teamId: number;
   teamName: string;
-  originalClaimId: string | null;
   period: string;
   documentCount: number;
   emailCount: number;
   apiCount: number;
   emailReports: number;
-  documentQuota: number | null;
-  emailQuota: number | null;
-  apiQuota: number | null;
   totalCount: number;
 };
 
@@ -170,15 +160,11 @@ export const teamStatDataView = dataView<TeamStatRecord>("TeamStat")({
   id: true,
   teamId: true,
   teamName: true,
-  originalClaimId: true,
   period: true,
   documentCount: true,
   emailCount: true,
   apiCount: true,
   emailReports: true,
-  documentQuota: true,
-  emailQuota: true,
-  apiQuota: true,
   totalCount: true,
 });
 
@@ -206,77 +192,6 @@ export type TeamStatsPage = Entity<
   typeof teamStatsPageDataView,
   "TeamStatsPage",
   { stats: Array<TeamStat> }
->;
-
-/**
- * A subscription claim. Flags and rate limits are JSON text.
- */
-export type SubscriptionClaimRecord = {
-  id: string;
-  createdAt: string;
-  updatedAt: string;
-  name: string;
-  locked: boolean;
-  memberCount: number;
-  envelopeItemCount: number;
-  recipientCount: number;
-  envelopeContentCount: number;
-  envelopeContentImageCount: number;
-  flags: string;
-  documentRateLimits: string;
-  documentQuota: number | null;
-  emailRateLimits: string;
-  emailQuota: number | null;
-  apiRateLimits: string;
-  apiQuota: number | null;
-};
-
-export const subscriptionClaimDataView = dataView<SubscriptionClaimRecord>("SubscriptionClaim")({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  name: true,
-  locked: true,
-  memberCount: true,
-  envelopeItemCount: true,
-  recipientCount: true,
-  envelopeContentCount: true,
-  envelopeContentImageCount: true,
-  flags: true,
-  documentRateLimits: true,
-  documentQuota: true,
-  emailRateLimits: true,
-  emailQuota: true,
-  apiRateLimits: true,
-  apiQuota: true,
-});
-
-export type SubscriptionClaim = Entity<typeof subscriptionClaimDataView, "SubscriptionClaim">;
-
-export type SubscriptionClaimsPageRecord = {
-  id: string;
-  claims: Array<SubscriptionClaimRecord>;
-  count: number;
-  currentPage: number;
-  perPage: number;
-  totalPages: number;
-};
-
-export const subscriptionClaimsPageDataView = dataView<SubscriptionClaimsPageRecord>(
-  "SubscriptionClaimsPage",
-)({
-  id: true,
-  claims: list(subscriptionClaimDataView),
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-});
-
-export type SubscriptionClaimsPage = Entity<
-  typeof subscriptionClaimsPageDataView,
-  "SubscriptionClaimsPage",
-  { claims: Array<SubscriptionClaim> }
 >;
 
 export const adminTeamRowType = adminType<AdminTeamRowRecord>({
@@ -366,32 +281,6 @@ export const teamStatsPageType = adminType<TeamStatsPageRecord>({
   },
 });
 
-export const subscriptionClaimType = adminType<SubscriptionClaimRecord>({
-  view: subscriptionClaimDataView,
-  byIds: async () => [],
-});
-
-export const subscriptionClaimsPageType = adminType<SubscriptionClaimsPageRecord>({
-  view: subscriptionClaimsPageDataView,
-  byIds: async ({ ids }) =>
-    await loadPages(ids, subscriptionClaimsPageId.parse, async (id, filters) => {
-      const result = await findSubscriptionClaims(filters);
-
-      return {
-        id,
-        claims: result.data.map(toSubscriptionClaimRecord),
-        count: result.count,
-        currentPage: result.currentPage,
-        perPage: result.perPage,
-        totalPages: result.totalPages,
-      };
-    }),
-  root: {
-    name: "subscriptionClaims",
-    id: (_ctx, args) => subscriptionClaimsPageId.fromArgs(args),
-  },
-});
-
 export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamRecord | null> => {
   if (!Number.isInteger(teamId) || teamId < 1) {
     return null;
@@ -405,8 +294,6 @@ export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamReco
     return null;
   }
 
-  const { createdAt: _claimCreatedAt, updatedAt: _claimUpdatedAt, ...teamClaim } = team.teamClaim;
-
   return {
     id: team.id,
     name: team.name,
@@ -414,7 +301,6 @@ export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamReco
     type: team.type,
     ownerUserId: team.ownerUserId,
     createdAt: team.createdAt.toISOString(),
-    teamClaim: JSON.stringify(teamClaim),
     teamGlobalSettings: JSON.stringify(team.teamGlobalSettings),
     monthlyStats: JSON.stringify(
       team.monthlyStats.map((stat) => ({
@@ -445,44 +331,6 @@ export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamReco
   };
 };
 
-export const toSubscriptionClaimRecord = (claim: {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  name: string;
-  locked: boolean;
-  memberCount: number;
-  envelopeItemCount: number;
-  recipientCount: number;
-  envelopeContentCount: number;
-  envelopeContentImageCount: number;
-  flags: unknown;
-  documentRateLimits: unknown;
-  documentQuota: number | null;
-  emailRateLimits: unknown;
-  emailQuota: number | null;
-  apiRateLimits: unknown;
-  apiQuota: number | null;
-}): SubscriptionClaimRecord => ({
-  id: claim.id,
-  createdAt: claim.createdAt.toISOString(),
-  updatedAt: claim.updatedAt.toISOString(),
-  name: claim.name,
-  locked: claim.locked,
-  memberCount: claim.memberCount,
-  envelopeItemCount: claim.envelopeItemCount,
-  recipientCount: claim.recipientCount,
-  envelopeContentCount: claim.envelopeContentCount,
-  envelopeContentImageCount: claim.envelopeContentImageCount,
-  flags: JSON.stringify(claim.flags),
-  documentRateLimits: JSON.stringify(claim.documentRateLimits),
-  documentQuota: claim.documentQuota,
-  emailRateLimits: JSON.stringify(claim.emailRateLimits),
-  emailQuota: claim.emailQuota,
-  apiRateLimits: JSON.stringify(claim.apiRateLimits),
-  apiQuota: claim.apiQuota,
-});
-
 const loadPages = async <Filters, Page>(
   ids: Array<string>,
   parse: (id: string) => Filters | null,
@@ -507,6 +355,4 @@ export default [
   adminTeamType,
   teamStatType,
   teamStatsPageType,
-  subscriptionClaimType,
-  subscriptionClaimsPageType,
 ];

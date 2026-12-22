@@ -77,19 +77,6 @@ test("[ADMIN][TEAM]: an unknown team id shows the not-found page", async ({ page
   await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
 });
 
-test("[ADMIN][CLAIMS]: the claims page lists the built-in claims", async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
-
-  await apiSignin({
-    page,
-    email: adminUser.email,
-    redirectPath: "/admin/claims",
-  });
-
-  await expect(page.getByRole("heading", { name: "Subscription Claims" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /^Free\b/ })).toBeVisible();
-});
-
 test("[ADMIN][TEAM_STATS]: the stats page finds a team by id", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { team } = await seedUser();

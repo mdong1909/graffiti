@@ -23,7 +23,6 @@ import {
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
 import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@void/react";
 import { useEffect, useState } from "react";
@@ -152,10 +151,6 @@ export const AdminTeamCreateDialog = ({
                   </FormItem>
                 )}
               />
-
-              <Notice tone="neutral">
-                You will need to configure any claims or subscription after creating this team
-              </Notice>
 
               <DialogFooter>
                 {form.formState.errors.root?.message && (
