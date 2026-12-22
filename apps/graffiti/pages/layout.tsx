@@ -1,19 +1,24 @@
 import '../src/app.css';
 
 import { SessionProvider } from '@graffiti/lib/client-only/providers/session';
-import { GravityProvider } from '@graffiti/ui/gravity/provider';
 import { Toaster } from '@graffiti/ui/primitives/toaster';
 import { TooltipProvider } from '@graffiti/ui/primitives/tooltip';
-import { useRouter, useShared } from '@void/react';
+import { UiProvider } from '@graffiti/ui/primitives/ui-provider';
+import { useNonce, useRouter, useShared } from '@void/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useCallback, useEffect } from 'react';
 import { useFateClient } from 'react-fate';
 import { ThemeProvider, useTheme } from 'remix-themes';
 import { VoidFateClient } from 'void-fate/react';
+import { z } from 'zod';
 
 import { loadSession } from '../src/client/load-session';
 import { loadTeams } from '../src/client/load-teams';
 import { applyPublicConfig } from '../src/client/public-config';
+
+// Zod 4 probes `new Function` the first time it parses an object. The CSP reports the probe as a
+// `script-src eval` violation even though Zod catches the error, and Workers forbid eval anyway.
+z.config({ jitless: true });
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { theme, disableAnimations, session, config } = useShared();
@@ -21,6 +26,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   applyPublicConfig(config);
 
   const router = useRouter();
+  const nonce = useNonce();
 
   // Server-rendered inputs look ready before React takes them over, and hydration resets controlled
   // inputs to their state. E2E tests wait for this mark before typing (`e2e/fixtures/test.ts`).
@@ -33,10 +39,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       <ThemeClassSync />
 
       {disableAnimations && (
-        <style>{`*, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }`}</style>
+        <style
+          nonce={nonce}
+        >{`*, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }`}</style>
       )}
 
-      <LiveGravityProvider>
+      <LiveUiProvider nonce={nonce}>
         <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
           <AppSessionProvider initialSession={session} pathname={router.path}>
             <TooltipProvider>
@@ -46,7 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </TooltipProvider>
           </AppSessionProvider>
         </VoidFateClient>
-      </LiveGravityProvider>
+      </LiveUiProvider>
     </ThemeProvider>
   );
 }
@@ -78,10 +86,14 @@ const AppSessionProvider = ({
 };
 
 // The shared `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
-const LiveGravityProvider = ({ children }: { children: ReactNode }) => {
+const LiveUiProvider = ({ nonce, children }: { nonce: string | undefined; children: ReactNode }) => {
   const [theme] = useTheme();
 
-  return <GravityProvider colorScheme={theme}>{children}</GravityProvider>;
+  return (
+    <UiProvider colorScheme={theme} nonce={nonce}>
+      {children}
+    </UiProvider>
+  );
 };
 
 // remix-themes only keeps the theme in state; Void renders `<html>` itself, so nothing else puts the chosen theme on it after the page loads.

@@ -62,9 +62,9 @@ const config: KnipConfig = {
   // root, where it is hoisted from `@playwright/test` in packages/testing.
   ignoreBinaries: ['tsrs', 'playwright'],
   // A copy of the gravity repo's theme, kept as it is there so it can be compared and updated; graffiti uses only
-  // part of what it exports.
+  // part of it (`primitives/ui-provider.tsx` stands in for `provider.tsx`).
   ignoreIssues: {
-    'packages/ui/gravity/**': ['exports', 'types', 'duplicates'],
+    'packages/ui/gravity/**': ['files', 'exports', 'types', 'duplicates'],
   },
 };
 
