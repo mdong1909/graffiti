@@ -1,8 +1,8 @@
 import { Sections } from "@graffiti/ui/primitives/section";
 
-import { AdminEmailBlocklistSection } from "~/components/general/admin-email-blocklist-section";
-import { AdminSiteBannerSection } from "~/components/general/admin-site-banner-section";
-import { SettingsHeader } from "~/components/general/settings-header";
+import { AdminEmailBlocklistSection } from "~/client/admin/admin-email-blocklist-section";
+import { AdminSiteBannerSection } from "~/client/admin/admin-site-banner-section";
+import { SettingsHeader } from "~/client/settings/settings-header";
 
 import type { Props } from "./site-settings.server";
 

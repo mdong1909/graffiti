@@ -2,10 +2,10 @@ import { Section, Sections } from "@graffiti/ui/primitives/section";
 import { useRefetch } from "react-fate";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { TeamCreateDialog } from "~/components/dialogs/team-create-dialog";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { TeamInvitations } from "~/components/general/teams/team-invitations";
-import { UserTeamsTable, useUserTeamsRequest } from "~/components/tables/user-teams-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { TeamCreateDialog } from "~/client/team/team-create-dialog";
+import { TeamInvitations } from "~/client/team/team-invitations";
+import { UserTeamsTable, useUserTeamsRequest } from "~/client/team/user-teams-table";
 
 import type { Props } from "./index.server";
 

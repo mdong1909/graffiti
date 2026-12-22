@@ -7,14 +7,14 @@ import { Anchor, Text } from "@mantine/core";
 import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
-import { CscRecipientBlockedPage } from "~/components/general/document-signing/csc-recipient-blocked-page";
-import { CscRecipientSigningInProgressPage } from "~/components/general/document-signing/csc-recipient-signing-in-progress-page";
-import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
-import { DocumentSigningAuthProvider } from "~/components/general/document-signing/document-signing-auth-provider";
-import { DocumentSigningPageViewV2 } from "~/components/general/document-signing/document-signing-page-view-v2";
-import { DocumentSigningSenderDisabledPage } from "~/components/general/document-signing/document-signing-sender-disabled-page";
-import { EnvelopeSigningProvider } from "~/components/general/document-signing/envelope-signing-provider";
-import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
+import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
+import { DocumentSigningAuthProvider } from "~/tools/esignature/signing/auth/document-signing-auth-provider";
+import { CscRecipientBlockedPage } from "~/tools/esignature/signing/csc/csc-recipient-blocked-page";
+import { CscRecipientSigningInProgressPage } from "~/tools/esignature/signing/csc/csc-recipient-signing-in-progress-page";
+import { DocumentSigningPageViewV2 } from "~/tools/esignature/signing/document-signing-page-view-v2";
+import { DocumentSigningSenderDisabledPage } from "~/tools/esignature/signing/document-signing-sender-disabled-page";
+import { EnvelopeSigningProvider } from "~/tools/esignature/signing/envelope-signing-provider";
+import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 
 import type { Props } from "./index.server";
 

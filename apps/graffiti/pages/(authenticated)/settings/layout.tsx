@@ -3,7 +3,7 @@ import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/shared/constants/cookies.ts";
 import type { ReactNode } from "react";
 
-import { UnifiedSettingsLayout } from "../../../src/components/general/unified-settings-layout";
+import { UnifiedSettingsLayout } from "../../../src/client/settings/unified-settings-layout";
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   const isMounted = useIsMounted();

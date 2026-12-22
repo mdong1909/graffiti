@@ -8,7 +8,7 @@ import { isValidReturnTo, normalizeReturnTo } from "@graffiti/shared/utils/is-va
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
 
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
 
 import { getOptionalSessionState } from "../../src/server/require-session";
 

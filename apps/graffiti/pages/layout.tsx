@@ -10,9 +10,9 @@ import { ThemeProvider, useTheme } from "remix-themes";
 import { VoidFateClient } from "void-fate/react";
 import { z } from "zod";
 
-import { loadSession } from "../src/client/load-session";
-import { loadTeams } from "../src/client/load-teams";
+import { loadSession } from "../src/client/auth/load-session";
 import { applyPublicConfig } from "../src/client/public-config";
+import { loadTeams } from "../src/client/team/load-teams";
 
 // Zod 4 probes `new Function` the first time it parses an object. The CSP reports the probe as a
 // `script-src eval` violation even though Zod catches the error, and Workers forbid eval anyway.

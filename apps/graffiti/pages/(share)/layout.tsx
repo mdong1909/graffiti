@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import classes from "~/components/general/share-layout.module.css";
+import classes from "~/tools/esignature/documents/share-layout.module.css";
 
 export default function ShareLayout({ children }: { children: ReactNode }) {
   return (

@@ -1,8 +1,8 @@
 import { Box } from "@mantine/core";
 
-import { DateRangeFilter } from "~/components/filters/date-range-filter";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { AdminTeamOverviewTable } from "~/components/tables/admin-team-overview-table";
+import { AdminTeamOverviewTable } from "~/client/admin/admin-team-overview-table";
+import { DateRangeFilter } from "~/client/admin/date-range-filter";
+import { SettingsHeader } from "~/client/settings/settings-header";
 
 import type { Props } from "./index.server";
 

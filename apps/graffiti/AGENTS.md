@@ -19,17 +19,18 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 | Logic that needs no table               | `packages/shared`, `packages/server` or `packages/client`, the lowest it can run in                                                                                                                          |
 | A table                                 | `db/schema/`, then `void db generate`; if packages read its rows, also `packages/shared/src/records/rows.ts`                                                                                                 |
 | Server-only app code                    | `.server.ts` files in `src/tools/<tool>/` when one tool needs it, `src/server/` when the app or several tools do                                                                                             |
-| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                                                                                               |
-| Code and types used on both sides       | `src/shared/`                                                                                                                                                                                                |
+| Browser-only app code                   | Components, hooks and views: a tool's in `src/tools/<tool>/`, the rest in `src/client/<area>/`                                                                                                               |
+| Code and types used on both sides       | A tool's in `src/tools/<tool>/`, without `.server` in the name; the rest in `src/shared/`                                                                                                                    |
 | A background job                        | A definition and handler: a tool's beside its code (`src/tools/esignature/emails/`), the rest in `src/server/jobs/definitions/`. Register it in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
 | A schedule                              | `crons/<job>.ts`                                                                                                                                                                                             |
 | An environment key                      | `env.ts`, one comment per key                                                                                                                                                                                |
 
 ## Tools (`src/tools`)
 
-- A feature is a tool, with its code together in `src/tools/<tool>/`. Signing is the first, `esignature`. Its components and browser code are still in `src/components`, `src/client`, `src/utils` and `src/shared`.
+- A feature is a tool, with its code together in `src/tools/<tool>/`. Signing is the first, `esignature`.
 - **A file that only runs in the Worker ends in `.server.ts`**, its test in `.server.test.ts` and a job's handler in `.handler.server.ts`. Lint stops browser code importing one, except for its types.
-- `esignature` has a folder for each large part: `documents/` (envelopes, recipients, folders, sending), `editor/` (fields and page content), `signing/` (what a recipient's token reaches, and CSC remote signing), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
+- `esignature` has a folder for each large part, browser and Worker code side by side: `documents/` (envelopes, recipients, folders, sending; the documents list is in `list/`), `editor/` (fields and page content, with the Konva `canvas/` and the settings `forms/`), `signing/` (what a recipient's token reaches, with `auth/`, `fields/` and `csc/` remote signing), `viewer/` (a PDF's pages on screen, for all three), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
+- `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and sign-up), `fate/`, `layouts/` (page shells, header, banner, error screens), `navigation/` (nav bars, team switcher, command menu), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
 - `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`), the admin pages' code and team deletion call into the tool.
 
 ## Pages and loaders
@@ -79,7 +80,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 - The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-in providers and Turnstile secret read from env) and `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs). Add new auth behaviour there and keep `auth.ts` to wiring.
 - Inside `auth.ts`, load anything that touches the database with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Our code queries them through the mirrors in `db/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
-- The browser client is `src/client/auth-client.ts` (Void's client plus the two-factor and passkey plugins).
+- The browser client is `src/client/auth/auth-client.ts` (Void's client plus the two-factor and passkey plugins).
 
 ## Jobs and crons
 

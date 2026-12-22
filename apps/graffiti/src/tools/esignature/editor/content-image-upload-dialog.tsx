@@ -1,0 +1,274 @@
+import {
+  APP_CONTENT_IMAGE_MIME_TYPES,
+  getContentImageUploadSizeLimit,
+} from "@graffiti/shared/constants/envelope-content.ts";
+import { resolveAttachedImageBox } from "@graffiti/shared/content-renderer/content-image-box.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import type { Size } from "@graffiti/shared/utils/geometry.ts";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+} from "@graffiti/ui/primitives/dialog";
+import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import { Loader } from "@mantine/core";
+import { useEffect, useRef, useState } from "react";
+import { createCallable } from "react-call";
+import { match } from "ts-pattern";
+
+import { useCurrentTeam } from "~/client/team/team-provider";
+
+import { uploadEnvelopeContentImage } from "../documents/envelope-files";
+
+import classes from "./content-image-upload-dialog.module.css";
+
+/** Exported so the e2e suite can find the input. */
+const getContentImageInputId = (formId: string) => `content-image-input-${formId}`;
+
+type ContentImageUploadDialogProps = {
+  formId: string;
+
+  file?: File;
+};
+
+type UploadStatus = "picking" | "uploading" | "invalid-image" | "too-large" | "failed";
+
+const getRejectionReason = (file: File): "too-large" | "invalid-image" | null => {
+  if (file.size > megabytesToBytes(getContentImageUploadSizeLimit())) {
+    return "too-large";
+  }
+
+  if (!APP_CONTENT_IMAGE_MIME_TYPES.some((accepted) => accepted === file.type)) {
+    return "invalid-image";
+  }
+
+  return null;
+};
+
+export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogProps, void>(
+  ({ call, formId, file: droppedFile }) => {
+    const { editorContents, flushAutosave, envelope } = useCurrentEnvelopeEditor();
+    const { contentImages, pageSizes } = useCurrentEnvelopeRender();
+
+    const team = useCurrentTeam();
+
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const [status, setStatus] = useState<UploadStatus>(() => {
+      if (!droppedFile) {
+        return "picking";
+      }
+
+      return getRejectionReason(droppedFile) ?? "uploading";
+    });
+
+    const attachImage = (dataContentId: string, image: Size) => {
+      // Re-read in case the content moved while the image was on its way.
+      const latest = editorContents.getContentByFormId(formId);
+
+      if (!latest || latest.contentMeta.type !== EnvelopeContentType.IMAGE) {
+        return;
+      }
+
+      const { contentMeta } = latest;
+      const page = pageSizes.get(latest.envelopeItemId, contentMeta.page);
+
+      const box = page
+        ? resolveAttachedImageBox({
+            image,
+            page,
+            box: {
+              positionX: contentMeta.positionX,
+              positionY: contentMeta.positionY,
+              width: contentMeta.width,
+              height: contentMeta.height,
+            },
+          })
+        : null;
+
+      editorContents.updateContentByFormId(formId, {
+        dataContentId,
+        contentMeta: box ? { ...contentMeta, ...box } : contentMeta,
+      });
+    };
+
+    const uploadToServer = async (file: File) => {
+      await flushAutosave();
+
+      const content = editorContents.getContentByFormId(formId);
+
+      if (!content?.id || content.contentMeta.type !== EnvelopeContentType.IMAGE) {
+        throw new AppError("CONTENT_NOT_PERSISTED");
+      }
+
+      const { dataContent } = await uploadEnvelopeContentImage({
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeContentId: content.id,
+        file,
+      });
+
+      // Decode at the server's normalized size so the preview matches what the route serves.
+      const image = await createImageBitmap(file, {
+        resizeWidth: dataContent.metadata.width,
+        resizeHeight: dataContent.metadata.height,
+        resizeQuality: "high",
+      }).catch(() => null);
+
+      if (image) {
+        contentImages.setImage(dataContent.id, image, {
+          fileSize: dataContent.metadata.fileSize,
+        });
+      }
+
+      attachImage(dataContent.id, dataContent.metadata);
+    };
+
+    const upload = async (file: File) => {
+      setStatus("uploading");
+
+      try {
+        await uploadToServer(file);
+
+        call.end();
+      } catch (error_) {
+        const error = AppError.parseError(error_);
+
+        setStatus(
+          match(error.code)
+            .with("INVALID_IMAGE_FILE", (): UploadStatus => "invalid-image")
+            .with("FILE_TOO_LARGE", (): UploadStatus => "too-large")
+            .otherwise((): UploadStatus => "failed"),
+        );
+      }
+    };
+
+    // Dismissing the picker closes the dialog. React does not expose the input's
+    // `cancel` event as a prop, so it is attached natively.
+    useEffect(() => {
+      const input = inputRef.current;
+
+      if (!input) {
+        return;
+      }
+
+      const onCancel = () => call.end();
+
+      input.addEventListener("cancel", onCancel);
+
+      return () => input.removeEventListener("cancel", onCancel);
+    }, [call]);
+
+    const hasStartedRef = useRef(false);
+
+    useEffect(() => {
+      if (hasStartedRef.current) {
+        return;
+      }
+
+      hasStartedRef.current = true;
+
+      if (!droppedFile) {
+        inputRef.current?.click();
+        return;
+      }
+
+      if (!getRejectionReason(droppedFile)) {
+        void upload(droppedFile);
+      }
+    }, []);
+
+    const onFilePicked = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+
+      // Allow the same file to be picked again after a failure.
+      event.target.value = "";
+
+      if (!file) {
+        return;
+      }
+
+      const rejectionReason = getRejectionReason(file);
+
+      if (rejectionReason) {
+        setStatus(rejectionReason);
+        return;
+      }
+
+      void upload(file);
+    };
+
+    // The status may already be `picking`, so a state change alone would not reopen the picker.
+    const reopenPicker = () => {
+      setStatus("picking");
+      inputRef.current?.click();
+    };
+
+    const isBusy = status === "uploading";
+
+    return (
+      <>
+        <input
+          ref={inputRef}
+          id={getContentImageInputId(formId)}
+          type="file"
+          accept={APP_CONTENT_IMAGE_MIME_TYPES.join(",")}
+          className={classes.fileInput}
+          onChange={onFilePicked}
+        />
+
+        <Dialog open={true} onOpenChange={(open) => !open && !isBusy && call.end()}>
+          <DialogContent
+            data-hidden={status === "picking" || undefined}
+            className={classes.content}
+            hideClose
+            onPointerDownOutside={(event) => isBusy && event.preventDefault()}
+            onEscapeKeyDown={(event) => isBusy && event.preventDefault()}
+          >
+            {match(status)
+              .with("picking", () => null) // Only show the overlay since the actual browser uploader should be shown.
+              .with("uploading", () => (
+                <div className={classes.uploading} data-testid="content-image-uploading">
+                  <Loader size={20} color="gray" />
+                  <DialogDescription>Uploading Image</DialogDescription>
+                </div>
+              ))
+              .with("invalid-image", () => (
+                <DialogDescription className={classes.error}>
+                  This image could not be read. Use a PNG, JPEG or WebP file.
+                </DialogDescription>
+              ))
+              .with("too-large", () => (
+                <DialogDescription className={classes.error}>
+                  This image is larger than {getContentImageUploadSizeLimit()} MB.
+                </DialogDescription>
+              ))
+              .with("failed", () => (
+                <DialogDescription className={classes.error}>
+                  The image could not be uploaded. Please try again.
+                </DialogDescription>
+              ))
+              .exhaustive()}
+
+            {!isBusy && (
+              <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => call.end()}>
+                  Close
+                </Button>
+
+                <Button type="button" onClick={reopenPicker}>
+                  {status === "picking" ? "Choose image" : "Try again"}
+                </Button>
+              </DialogFooter>
+            )}
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  },
+);

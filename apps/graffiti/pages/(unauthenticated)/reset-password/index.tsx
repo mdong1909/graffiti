@@ -2,7 +2,7 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { Anchor, Box, Stack, Text, Title } from "@mantine/core";
 import { Link } from "@void/react";
 
-import { ResetPasswordForm } from "~/components/forms/reset-password";
+import { ResetPasswordForm } from "~/client/auth/reset-password";
 
 import type { Props } from "./index.server";
 

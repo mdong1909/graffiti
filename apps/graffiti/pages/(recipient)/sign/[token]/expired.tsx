@@ -4,8 +4,8 @@ import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { HourglassSimpleLowIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
-import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
-import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
+import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
+import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 
 import type { Props } from "./expired.server";
 

@@ -5,12 +5,12 @@ import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { useSession } from "@graffiti/ui/providers/session";
 import { Link } from "@void/react";
 
-import { DisableAuthenticatorAppDialog } from "../../../../src/components/forms/2fa/disable-authenticator-app-dialog";
-import { EnableAuthenticatorAppDialog } from "../../../../src/components/forms/2fa/enable-authenticator-app-dialog";
-import { ViewRecoveryCodesDialog } from "../../../../src/components/forms/2fa/view-recovery-codes-dialog";
-import { PasswordForm } from "../../../../src/components/forms/password";
-import { PasswordSetupRequestButton } from "../../../../src/components/forms/password-setup-request-button";
-import { SettingsHeader } from "../../../../src/components/general/settings-header";
+import { DisableAuthenticatorAppDialog } from "../../../../src/client/account/2fa/disable-authenticator-app-dialog";
+import { EnableAuthenticatorAppDialog } from "../../../../src/client/account/2fa/enable-authenticator-app-dialog";
+import { ViewRecoveryCodesDialog } from "../../../../src/client/account/2fa/view-recovery-codes-dialog";
+import { PasswordForm } from "../../../../src/client/account/password";
+import { PasswordSetupRequestButton } from "../../../../src/client/account/password-setup-request-button";
+import { SettingsHeader } from "../../../../src/client/settings/settings-header";
 import type { Props } from "./index.server";
 
 export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {

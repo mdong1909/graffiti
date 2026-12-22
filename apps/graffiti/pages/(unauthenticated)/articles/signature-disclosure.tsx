@@ -2,7 +2,7 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { Box, Typography } from "@mantine/core";
 import { Link } from "@void/react";
 
-import classes from "~/components/pages/unauthenticated/auth-page.module.css";
+import classes from "~/client/auth/auth-page.module.css";
 
 export default function SignatureDisclosure() {
   return (

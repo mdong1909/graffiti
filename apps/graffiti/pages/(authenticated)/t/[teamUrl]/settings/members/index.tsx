@@ -4,15 +4,15 @@ import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
 import { Box, Group } from "@mantine/core";
 import { Link, useRouter } from "@void/react";
 
-import { toHref } from "~/client/href";
-import { useSearchParams } from "~/client/use-search-params";
-import { useSearchQueryInput } from "~/client/use-search-query-input";
-import { TeamMemberInviteDialog } from "~/components/dialogs/team-member-invite-dialog";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { TeamMemberInvitesTable } from "~/components/tables/team-member-invites-table";
-import { TeamMembersTable } from "~/components/tables/team-members-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { TeamMemberInviteDialog } from "~/client/team/team-member-invite-dialog";
+import { TeamMemberInvitesTable } from "~/client/team/team-member-invites-table";
+import { TeamMembersTable } from "~/client/team/team-members-table";
+import { toHref } from "~/client/url/href";
+import { useSearchParams } from "~/client/url/use-search-params";
+import { useSearchQueryInput } from "~/client/url/use-search-query-input";
 
-import classes from "~/components/pages/settings/settings-pages.module.css";
+import classes from "~/client/settings/settings-pages.module.css";
 
 export default function TeamsSettingsMembersPage() {
   const [searchParams] = useSearchParams();

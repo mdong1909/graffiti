@@ -21,10 +21,11 @@ import { match } from "ts-pattern";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { DocumentRendererView, documentRendererRequest } from "~/client/envelope/editor-views";
-import { EnvelopeScreenRefreshProvider } from "~/client/envelope/envelope-screen-refresh";
-import { toDocumentPageEnvelope } from "~/client/envelope/records";
-import type { TDocumentPageEnvelope } from "~/client/envelope/records";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { toHref } from "~/client/url/href";
+import { EnvelopeScreenRefreshProvider } from "~/tools/esignature/documents/envelope-screen-refresh";
+import { toDocumentPageEnvelope } from "~/tools/esignature/documents/records";
+import type { TDocumentPageEnvelope } from "~/tools/esignature/documents/records";
 import {
   DocumentPageEnvelopeView,
   EnvelopeItemListView,
@@ -32,28 +33,27 @@ import {
   envelopeRequest,
   RecipientListView,
   RecipientView,
-} from "~/client/envelope/views";
-import { AppFatePage } from "~/client/fate/app-fate-page";
-import { toHref } from "~/client/href";
+} from "~/tools/esignature/documents/views";
+import { DocumentRendererView, documentRendererRequest } from "~/tools/esignature/editor/views";
 
-import { DocumentPageViewButton } from "../../../../../../src/components/general/document/document-page-view-button";
-import { DocumentPageViewDropdown } from "../../../../../../src/components/general/document/document-page-view-dropdown";
-import { useDocumentPageViewFacts } from "../../../../../../src/components/general/document/document-page-view-information";
-import { DocumentPageViewRecentActivity } from "../../../../../../src/components/general/document/document-page-view-recent-activity";
-import { DocumentPageViewRecipients } from "../../../../../../src/components/general/document/document-page-view-recipients";
-import { DocumentRecipientLinkCopyDialog } from "../../../../../../src/components/general/document/document-recipient-link-copy-dialog";
+import { GenericErrorLayout } from "../../../../../../src/client/layouts/generic-error-layout";
+import { useCurrentTeam } from "../../../../../../src/client/team/team-provider";
+import { DocumentPageViewButton } from "../../../../../../src/tools/esignature/documents/document-page-view-button";
+import { DocumentPageViewDropdown } from "../../../../../../src/tools/esignature/documents/document-page-view-dropdown";
+import { useDocumentPageViewFacts } from "../../../../../../src/tools/esignature/documents/document-page-view-information";
+import { DocumentPageViewRecentActivity } from "../../../../../../src/tools/esignature/documents/document-page-view-recent-activity";
+import { DocumentPageViewRecipients } from "../../../../../../src/tools/esignature/documents/document-page-view-recipients";
+import { DocumentRecipientLinkCopyDialog } from "../../../../../../src/tools/esignature/documents/document-recipient-link-copy-dialog";
 import {
   DOCUMENT_STATUS_MARK_COLORS,
   DocumentStatusBadge,
-} from "../../../../../../src/components/general/document/document-status";
-import { EnvelopeRendererFileSelector } from "../../../../../../src/components/general/envelope-editor/envelope-file-selector";
-import { EnvelopeGenericPageRenderer } from "../../../../../../src/components/general/envelope-editor/envelope-generic-page-renderer";
-import { GenericErrorLayout } from "../../../../../../src/components/general/generic-error-layout";
-import { EnvelopePdfViewer } from "../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer";
-import { useCurrentTeam } from "../../../../../../src/providers/team";
+} from "../../../../../../src/tools/esignature/documents/document-status";
+import { EnvelopeRendererFileSelector } from "../../../../../../src/tools/esignature/viewer/envelope-file-selector";
+import { EnvelopeGenericPageRenderer } from "../../../../../../src/tools/esignature/viewer/envelope-generic-page-renderer";
+import { EnvelopePdfViewer } from "../../../../../../src/tools/esignature/viewer/envelope-pdf-viewer";
 import type { Props } from "./index.server";
 
-import classes from "~/components/pages/team/team-documents.module.css";
+import classes from "~/tools/esignature/documents/team-documents.module.css";
 
 export default function DocumentPage({ teamUrl, envelopeId, ...page }: Props) {
   return (

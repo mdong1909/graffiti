@@ -16,7 +16,7 @@ import { match } from "ts-pattern";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
 import { assertSenderNotDisabled } from "~/server/user/assert-user-not-disabled";
 import { getUserByEmail } from "~/server/user/get-user-by-email";
 import { getEnvelopeForRecipientSigning } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";

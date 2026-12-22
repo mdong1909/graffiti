@@ -5,8 +5,8 @@ import { Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
 
-import { postAppRoute } from "~/client/post-app-route";
-import { AuthMessage } from "~/components/pages/unauthenticated/auth-message";
+import { AuthMessage } from "~/client/auth/auth-message";
+import { postAppRoute } from "~/client/team/post-app-route";
 
 import type { Props } from "./[token].server";
 

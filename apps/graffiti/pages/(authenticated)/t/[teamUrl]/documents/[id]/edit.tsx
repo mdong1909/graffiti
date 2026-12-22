@@ -11,19 +11,19 @@ import { useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { EditorEnvelopeView, editorEnvelopeRequest } from "~/client/envelope/editor-views";
-import { useEnvelopeEditorTransport } from "~/client/envelope/use-envelope-editor-transport";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
+import { useEnvelopeEditorTransport } from "~/tools/esignature/editor/use-envelope-editor-transport";
+import { EditorEnvelopeView, editorEnvelopeRequest } from "~/tools/esignature/editor/views";
 
-import { useSearchParams } from "../../../../../../src/client/use-search-params";
-import { EnvelopeEditor } from "../../../../../../src/components/general/envelope-editor/envelope-editor";
-import { EnvelopeEditorRenderProviderWrapper } from "../../../../../../src/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper";
-import { GenericErrorLayout } from "../../../../../../src/components/general/generic-error-layout";
-import { useCurrentTeam } from "../../../../../../src/providers/team";
+import { GenericErrorLayout } from "../../../../../../src/client/layouts/generic-error-layout";
+import { useCurrentTeam } from "../../../../../../src/client/team/team-provider";
+import { useSearchParams } from "../../../../../../src/client/url/use-search-params";
+import { EnvelopeEditor } from "../../../../../../src/tools/esignature/editor/envelope-editor";
+import { EnvelopeEditorRenderProviderWrapper } from "../../../../../../src/tools/esignature/editor/envelope-editor-renderer-provider-wrapper";
 import type { Props } from "./edit.server";
 
-import classes from "~/components/pages/team/team-settings.module.css";
+import classes from "~/client/team/team-settings.module.css";
 
 export default function EnvelopeEditorPage({ teamUrl, envelopeId, ...page }: Props) {
   return (

@@ -5,11 +5,11 @@ import { useState } from "react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { ReminderPreferencesForm } from "~/client/settings/reminder-preferences-form";
+import type { TReminderPreferencesFormSchema } from "~/client/settings/reminder-preferences-form";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
-import { ReminderPreferencesForm } from "~/components/forms/reminder-preferences-form";
-import type { TReminderPreferencesFormSchema } from "~/components/forms/reminder-preferences-form";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { useCurrentTeam } from "~/providers/team";
 
 import type { Props } from "./index.server";
 

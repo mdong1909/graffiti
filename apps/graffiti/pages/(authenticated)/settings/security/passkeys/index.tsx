@@ -1,12 +1,12 @@
 import { Section, Sections } from "@graffiti/ui/primitives/section";
 
-import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
-import { PasskeyCreateDialog } from "../../../../../src/components/dialogs/passkey-create-dialog";
-import { SettingsHeader } from "../../../../../src/components/general/settings-header";
+import { PasskeyCreateDialog } from "../../../../../src/client/account/passkey-create-dialog";
 import {
   listPasskeys,
   SettingsSecurityPasskeyTable,
-} from "../../../../../src/components/tables/settings-security-passkey-table";
+} from "../../../../../src/client/account/settings-security-passkey-table";
+import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
+import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
 
 export default function SettingsPasskeys() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(listPasskeys);

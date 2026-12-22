@@ -51,6 +51,11 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
 
+import { AdminGlobalSettingsSection } from "~/client/admin/admin-global-settings-section";
+import { AdminTeamDeleteDialog } from "~/client/admin/admin-team-delete-dialog";
+import { AdminTeamMemberDeleteDialog } from "~/client/admin/admin-team-member-delete-dialog";
+import { AdminTeamMemberUpdateDialog } from "~/client/admin/admin-team-member-update-dialog";
+import { TeamUsagePanel } from "~/client/admin/team-usage-panel";
 import {
   AdminTeamInviteListView,
   AdminTeamInviteView,
@@ -62,16 +67,11 @@ import {
 } from "~/client/admin/teams-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-import { AdminTeamDeleteDialog } from "~/components/dialogs/admin-team-delete-dialog";
-import { AdminTeamMemberDeleteDialog } from "~/components/dialogs/admin-team-member-delete-dialog";
-import { AdminTeamMemberUpdateDialog } from "~/components/dialogs/admin-team-member-update-dialog";
-import { AdminGlobalSettingsSection } from "~/components/general/admin-global-settings-section";
-import { GenericErrorLayout } from "~/components/general/generic-error-layout";
-import { TeamUsagePanel } from "~/components/general/team-usage-panel";
+import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
 
 import type { Props } from "./[id].server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 export default function AdminTeamPage({ teamId, ...page }: Props) {
   if (!Number.isFinite(teamId) || teamId <= 0) {

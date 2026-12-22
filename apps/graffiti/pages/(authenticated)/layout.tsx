@@ -4,14 +4,14 @@ import { useSession } from "@graffiti/ui/providers/session";
 import { Link, useParams, useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
-import { getLayoutMode, shouldHideAppHeader } from "../../src/client/layout-mode";
-import { AppBanner } from "../../src/components/general/app-banner";
-import { Header } from "../../src/components/general/app-header";
-import { GenericErrorLayout } from "../../src/components/general/generic-error-layout";
-import { VerifyEmailBanner } from "../../src/components/general/verify-email-banner";
-import { TeamProvider } from "../../src/providers/team";
+import { VerifyEmailBanner } from "../../src/client/auth/verify-email-banner";
+import { AppBanner } from "../../src/client/layouts/app-banner";
+import { Header } from "../../src/client/layouts/app-header";
+import { GenericErrorLayout } from "../../src/client/layouts/generic-error-layout";
+import { getLayoutMode, shouldHideAppHeader } from "../../src/client/layouts/layout-mode";
+import { TeamProvider } from "../../src/client/team/team-provider";
 
-import classes from "../../src/components/pages/authenticated-layout.module.css";
+import classes from "../../src/client/layouts/authenticated-layout.module.css";
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
   const { banner } = useShared();

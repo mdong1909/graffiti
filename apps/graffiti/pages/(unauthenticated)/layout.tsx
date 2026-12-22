@@ -1,7 +1,7 @@
 import backgroundPattern from "@graffiti/assets/images/background-pattern.png";
 import type { ReactNode } from "react";
 
-import classes from "../../src/components/general/unauthenticated-layout.module.css";
+import classes from "../../src/client/layouts/unauthenticated-layout.module.css";
 
 export default function UnauthenticatedLayout({ children }: { children: ReactNode }) {
   return (

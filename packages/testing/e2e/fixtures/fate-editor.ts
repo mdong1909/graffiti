@@ -48,7 +48,7 @@ const CONTENT_FIELDS = ["id", "envelopeId", "envelopeItemId", "contentMeta", "da
 const under = (list: string, fields: Array<string>) => fields.map((field) => `${list}.${field}`);
 
 /**
- * What the editor reads of an envelope, as `apps/graffiti/src/client/envelope/editor-views.ts` selects it.
+ * What the editor reads of an envelope, as `apps/graffiti/src/tools/esignature/editor/views.ts` selects it.
  */
 const EDITOR_ENVELOPE_SELECT = [
   "id",

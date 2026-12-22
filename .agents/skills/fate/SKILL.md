@@ -19,7 +19,7 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 | Context                   | `src/server/fate/context.ts`: `viewer` (session user or null), `metadata` (audit metadata, as tRPC's `ctx.metadata`); a disabled user is refused here                                                                                |
 | Helpers                   | `src/server/fate/define.ts` (`fateType`, `fateTypeServer`, `readRecord`, `viewerMutation`), `errors.ts` (`withAppErrors`, `toFateError`, `nullWhenNotFound`)                                                                         |
 | An area                   | `src/server/fate/<area>/types.ts` and `mutations.ts`; a tool's is `fate.server.ts` and `mutations.server.ts` in `src/tools/<tool>/<part>/` (`src/tools/esignature/documents/`), or `<name>.fate.server.ts` when a folder has several |
-| Client views and requests | `src/client/<area>/views.ts`                                                                                                                                                                                                         |
+| Client views and requests | `src/client/<area>/views.ts`, or a tool's `views.ts` beside its `fate.server.ts`                                                                                                                                                     |
 | Page wiring               | `src/server/fate/page-reads.ts` (`loadFatePage`), `src/client/fate/app-fate-page.tsx` (`AppFatePage`), `src/client/fate/unwrap-mutation.ts`                                                                                          |
 | The generated client      | `.fate/client.generated.ts`, written by `fate generate` (in `typegen` and `typecheck`) and by the Vite plugin; gitignored                                                                                                            |
 
@@ -36,7 +36,7 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 
 ## Client
 
-- **Views** (`view<Name>()({...})`, `src/client/<area>/views.ts`) select fields. A list field is `{ items: { node: ChildView } }`; keep that object in its own constant, because `useListView(ListView, record.list)` takes it, and read the nodes with `useViews(ChildView, items.map(({ node }) => node))`. Spread results into a new array before handing them to a mutable prop (`DataTable`'s `data`).
+- **Views** (`view<Name>()({...})`, in the `views.ts` above) select fields. A list field is `{ items: { node: ChildView } }`; keep that object in its own constant, because `useListView(ListView, record.list)` takes it, and read the nodes with `useViews(ChildView, items.map(({ node }) => node))`. Spread results into a new array before handing them to a mutable prop (`DataTable`'s `data`).
 - **Requests** are functions returning `{ root: { args, view } } as const` so the loader and the page share one.
 - **Mutations**: `const fate = useFateClient()`, then `await unwrapMutation(fate.mutations.team.update({ input, view }))`. fate answers a 400 or 404 in `{ error }` and throws 401, 403 and 5xx; `unwrapMutation` throws both, so `catch (error) { AppError.parseError(error) }` sees the library's `AppError` code. `delete: true` removes the record from every cached list; after a create, refetch the list with `useRefetch(request)`.
 - The provider is `VoidFateClient` in `pages/layout.tsx` (`userId` as a string, `durableMutations={[]}`, no `persistence`).

@@ -2,12 +2,12 @@ import { Notice } from "@graffiti/ui/primitives/notice";
 import { Anchor, Box, Divider, Text, Title } from "@mantine/core";
 import { Link } from "@void/react";
 
-import { SignInForm } from "~/components/forms/signin";
-import { SIGNUP_ERROR_MESSAGES } from "~/components/forms/signup";
+import { SignInForm } from "~/client/auth/signin";
+import { SIGNUP_ERROR_MESSAGES } from "~/client/auth/signup";
 
 import type { Props } from "./signin.server";
 
-import classes from "~/components/pages/unauthenticated/auth-page.module.css";
+import classes from "~/client/auth/auth-page.module.css";
 
 export default function SignIn({
   isGoogleSSOEnabled,

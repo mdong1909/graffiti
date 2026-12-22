@@ -19,11 +19,11 @@ import { Text } from "@mantine/core";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 
-import { authClient } from "../../../../../src/client/auth-client";
-import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
-import { SettingsHeader } from "../../../../../src/components/general/settings-header";
+import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
+import { authClient } from "../../../../../src/client/auth/auth-client";
+import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
 
-import classes from "../../../../../src/components/pages/settings/settings-pages.module.css";
+import classes from "../../../../../src/client/settings/settings-pages.module.css";
 
 export default function SettingsSecurityLinkedAccounts() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {

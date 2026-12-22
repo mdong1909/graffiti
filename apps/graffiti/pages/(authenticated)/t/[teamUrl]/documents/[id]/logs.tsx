@@ -6,18 +6,18 @@ import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { DateTime } from "luxon";
 
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
 
-import { DocumentAuditLogDownloadButton } from "../../../../../../src/components/general/document/document-audit-log-download-button";
-import { DocumentCertificateDownloadButton } from "../../../../../../src/components/general/document/document-certificate-download-button";
+import { DocumentAuditLogDownloadButton } from "../../../../../../src/tools/esignature/documents/document-audit-log-download-button";
+import { DocumentCertificateDownloadButton } from "../../../../../../src/tools/esignature/documents/document-certificate-download-button";
+import { DocumentLogsTable } from "../../../../../../src/tools/esignature/documents/document-logs-table";
 import {
   DocumentStatus as DocumentStatusComponent,
   FRIENDLY_STATUS_MAP,
-} from "../../../../../../src/components/general/document/document-status";
-import { DocumentLogsTable } from "../../../../../../src/components/tables/document-logs-table";
+} from "../../../../../../src/tools/esignature/documents/document-status";
 import type { Props } from "./logs.server";
 
-import classes from "~/components/pages/team/team-documents.module.css";
+import classes from "~/tools/esignature/documents/team-documents.module.css";
 
 const formatRecipientText = (recipient: Pick<Recipient, "email" | "name" | "role">) => {
   let text = recipient.email;

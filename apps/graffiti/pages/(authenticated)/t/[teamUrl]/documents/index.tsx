@@ -13,41 +13,41 @@ import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { EnvelopeScreenRefreshProvider } from "../../../../../src/client/envelope/envelope-screen-refresh";
+import { AppFatePage } from "../../../../../src/client/fate/app-fate-page";
+import { useCurrentTeam } from "../../../../../src/client/team/team-provider";
+import { EnvelopeScreenRefreshProvider } from "../../../../../src/tools/esignature/documents/envelope-screen-refresh";
+import { DocumentSearch } from "../../../../../src/tools/esignature/documents/list/document-search";
+import {
+  applyDocumentsSearchParams,
+  parseDocumentsSearchParams,
+  useDocumentsSearchParams,
+} from "../../../../../src/tools/esignature/documents/list/documents-search-params";
+import { DocumentsTable } from "../../../../../src/tools/esignature/documents/list/documents-table";
+import { DocumentsTableEmptyState } from "../../../../../src/tools/esignature/documents/list/documents-table-empty-state";
+import { DocumentsTablePeriodFilter } from "../../../../../src/tools/esignature/documents/list/documents-table-period-filter";
+import { DocumentsTableSenderFilter } from "../../../../../src/tools/esignature/documents/list/documents-table-sender-filter";
+import { DocumentsTableStatusFilter } from "../../../../../src/tools/esignature/documents/list/documents-table-status-filter";
+import { EnvelopeDropZoneWrapper } from "../../../../../src/tools/esignature/documents/list/envelope-drop-zone-wrapper";
+import { EnvelopeUploadButton } from "../../../../../src/tools/esignature/documents/list/envelope-upload-button";
+import { EnvelopesBulkCancelDialog } from "../../../../../src/tools/esignature/documents/list/envelopes-bulk-cancel-dialog";
+import { EnvelopesBulkDeleteDialog } from "../../../../../src/tools/esignature/documents/list/envelopes-bulk-delete-dialog";
+import { EnvelopesBulkDownloadDialog } from "../../../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
+import type { EnvelopeBulkDownloadItem } from "../../../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
+import { EnvelopesTableBulkActionBar } from "../../../../../src/tools/esignature/documents/list/envelopes-table-bulk-action-bar";
 import {
   EMPTY_DOCUMENT_STATS,
   parseDocumentStats,
   toDocumentRow,
-} from "../../../../../src/client/envelope/records";
+} from "../../../../../src/tools/esignature/documents/records";
 import {
   DocumentRowListView,
   DocumentRowView,
   DocumentsPageView,
   documentsRequest,
-} from "../../../../../src/client/envelope/views";
-import { AppFatePage } from "../../../../../src/client/fate/app-fate-page";
-import { EnvelopesBulkCancelDialog } from "../../../../../src/components/dialogs/envelopes-bulk-cancel-dialog";
-import { EnvelopesBulkDeleteDialog } from "../../../../../src/components/dialogs/envelopes-bulk-delete-dialog";
-import { EnvelopesBulkDownloadDialog } from "../../../../../src/components/dialogs/envelopes-bulk-download-dialog";
-import type { EnvelopeBulkDownloadItem } from "../../../../../src/components/dialogs/envelopes-bulk-download-dialog";
-import { DocumentSearch } from "../../../../../src/components/general/document/document-search";
-import { EnvelopeDropZoneWrapper } from "../../../../../src/components/general/envelope/envelope-drop-zone-wrapper";
-import { EnvelopeUploadButton } from "../../../../../src/components/general/envelope/envelope-upload-button";
-import { DocumentsTable } from "../../../../../src/components/tables/documents-table";
-import { DocumentsTableEmptyState } from "../../../../../src/components/tables/documents-table-empty-state";
-import { DocumentsTablePeriodFilter } from "../../../../../src/components/tables/documents-table-period-filter";
-import { DocumentsTableSenderFilter } from "../../../../../src/components/tables/documents-table-sender-filter";
-import { DocumentsTableStatusFilter } from "../../../../../src/components/tables/documents-table-status-filter";
-import { EnvelopesTableBulkActionBar } from "../../../../../src/components/tables/envelopes-table-bulk-action-bar";
-import { useCurrentTeam } from "../../../../../src/providers/team";
-import {
-  applyDocumentsSearchParams,
-  parseDocumentsSearchParams,
-  useDocumentsSearchParams,
-} from "../../../../../src/utils/documents-search-params";
+} from "../../../../../src/tools/esignature/documents/views";
 import type { Props } from "./index.server";
 
-import classes from "../../../../../src/components/pages/team/team-documents.module.css";
+import classes from "../../../../../src/tools/esignature/documents/team-documents.module.css";
 
 type EnvelopeMetaCache = Record<string, { title: string; status: DocumentStatus }>;
 

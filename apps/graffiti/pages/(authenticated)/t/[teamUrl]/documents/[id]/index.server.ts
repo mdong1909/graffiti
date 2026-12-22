@@ -1,10 +1,10 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { documentRendererRequest } from "../../../../../../src/client/envelope/editor-views";
-import { envelopeRequest } from "../../../../../../src/client/envelope/views";
 import { loadFatePage } from "../../../../../../src/server/fate/page-reads";
 import { requireSession } from "../../../../../../src/server/require-session";
+import { envelopeRequest } from "../../../../../../src/tools/esignature/documents/views";
+import { documentRendererRequest } from "../../../../../../src/tools/esignature/editor/views";
 
 export type Props = InferProps<typeof loader>;
 

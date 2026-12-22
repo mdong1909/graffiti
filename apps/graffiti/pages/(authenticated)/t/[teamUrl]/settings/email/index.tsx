@@ -5,11 +5,11 @@ import { useState } from "react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { EmailPreferencesForm } from "~/client/settings/email-preferences-form";
+import type { TEmailPreferencesFormSchema } from "~/client/settings/email-preferences-form";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
-import { EmailPreferencesForm } from "~/components/forms/email-preferences-form";
-import type { TEmailPreferencesFormSchema } from "~/components/forms/email-preferences-form";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { useCurrentTeam } from "~/providers/team";
 
 import type { Props } from "./index.server";
 

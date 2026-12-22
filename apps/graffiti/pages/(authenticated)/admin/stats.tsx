@@ -13,16 +13,16 @@ import {
   UsersIcon,
 } from "@phosphor-icons/react";
 
-import { MonthlyActiveUsersChart } from "~/components/general/admin-monthly-active-user-charts";
-import { AdminStatsSignerConversionChart } from "~/components/general/admin-stats-signer-conversion-chart";
-import { AdminStatsUsersWithDocumentsChart } from "~/components/general/admin-stats-users-with-documents";
-import { CardMetric } from "~/components/general/metric-card";
-import { SettingsHeader } from "~/components/general/settings-header";
+import { MonthlyActiveUsersChart } from "~/client/admin/admin-monthly-active-user-charts";
+import { AdminStatsSignerConversionChart } from "~/client/admin/admin-stats-signer-conversion-chart";
+import { AdminStatsUsersWithDocumentsChart } from "~/client/admin/admin-stats-users-with-documents";
+import { CardMetric } from "~/client/admin/metric-card";
+import { SettingsHeader } from "~/client/settings/settings-header";
 
 import { version } from "../../../package.json";
 import type { Props } from "./stats.server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 export default function AdminStatsPage({
   usersCount,

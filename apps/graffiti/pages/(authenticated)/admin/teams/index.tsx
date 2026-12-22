@@ -1,10 +1,10 @@
 import { Input } from "@graffiti/ui/primitives/input";
 import { Stack } from "@mantine/core";
 
+import { AdminTeamsTable } from "~/client/admin/admin-teams-table";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { urlInteger, urlString, useUrlFilters } from "~/client/use-url-filters";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { AdminTeamsTable } from "~/components/tables/admin-teams-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { urlInteger, urlString, useUrlFilters } from "~/client/url/use-url-filters";
 
 import type { Props } from "./index.server";
 

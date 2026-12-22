@@ -5,9 +5,9 @@ import { Group, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
 
+import { AuthMessage } from "~/client/auth/auth-message";
 import { useAsyncAction } from "~/client/fate/use-async-action";
 import { postTeamInviteAction } from "~/client/team/team-invite-action";
-import { AuthMessage } from "~/components/pages/unauthenticated/auth-message";
 
 import type { Props } from "./[token].server";
 

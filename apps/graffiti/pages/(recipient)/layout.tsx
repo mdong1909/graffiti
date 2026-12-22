@@ -2,10 +2,10 @@ import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { useHead, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 
-import { shouldHideRecipientHeader } from "../../src/client/layout-mode";
-import { Header as AuthenticatedHeader } from "../../src/components/general/app-header";
+import { Header as AuthenticatedHeader } from "../../src/client/layouts/app-header";
+import { shouldHideRecipientHeader } from "../../src/client/layouts/layout-mode";
 
-import classes from "../../src/components/general/recipient-layout.module.css";
+import classes from "../../src/tools/esignature/signing/recipient-layout.module.css";
 
 /**
  * A layout for scenarios where the user is a recipient of a given resource and we do not care

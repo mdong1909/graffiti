@@ -21,15 +21,15 @@ import {
   adminDocumentsRequest,
 } from "~/client/admin/documents-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { useSearchParams } from "~/client/use-search-params";
-import { useUpdateSearchParams } from "~/client/use-update-search-params";
-import { DocumentStatus } from "~/components/general/document/document-status";
-import { SettingsHeader } from "~/components/general/settings-header";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useSearchParams } from "~/client/url/use-search-params";
+import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
+import { DocumentStatus } from "~/tools/esignature/documents/document-status";
 
 import type { Props } from "./index.server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 export default function AdminDocumentsPage(page: Props) {
   return (

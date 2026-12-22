@@ -23,21 +23,21 @@ import { useState } from "react";
 import { useFateClient } from "react-fate";
 import { match, P } from "ts-pattern";
 
+import { AvatarImageForm } from "~/client/account/avatar-image";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { TeamDeleteDialog } from "~/client/team/team-delete-dialog";
+import { TeamEmailAddDialog } from "~/client/team/team-email-add-dialog";
+import { TeamEmailDeleteDialog } from "~/client/team/team-email-delete-dialog";
+import { TeamEmailUpdateDialog } from "~/client/team/team-email-update-dialog";
+import { useCurrentTeam } from "~/client/team/team-provider";
+import { TeamUpdateForm } from "~/client/team/team-update-form";
 import { TeamIdView } from "~/client/team/views";
-import { TeamDeleteDialog } from "~/components/dialogs/team-delete-dialog";
-import { TeamEmailAddDialog } from "~/components/dialogs/team-email-add-dialog";
-import { TeamEmailDeleteDialog } from "~/components/dialogs/team-email-delete-dialog";
-import { TeamEmailUpdateDialog } from "~/components/dialogs/team-email-update-dialog";
-import { AvatarImageForm } from "~/components/forms/avatar-image";
-import { TeamUpdateForm } from "~/components/forms/team-update-form";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { useCurrentTeam } from "~/providers/team";
 
 import type { Props } from "./index.server";
 
-import pageClasses from "~/components/pages/page.module.css";
-import classes from "~/components/pages/team/team-settings.module.css";
+import pageClasses from "~/client/settings/page.module.css";
+import classes from "~/client/team/team-settings.module.css";
 
 export default function TeamsSettingsPage({ teamEmail, emailVerification }: Props) {
   const team = useCurrentTeam();

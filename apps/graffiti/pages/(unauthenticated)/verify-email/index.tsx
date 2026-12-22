@@ -5,11 +5,11 @@ import { CheckCircleIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react
 import { Link } from "@void/react";
 import type { ReactNode } from "react";
 
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
 
 import type { Props } from "./index.server";
 
-import classes from "~/components/pages/unauthenticated/auth-page.module.css";
+import classes from "~/client/auth/auth-page.module.css";
 
 export default function VerifyEmailPage({ state }: Props) {
   if (state === "verified") {

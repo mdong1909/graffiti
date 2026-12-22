@@ -6,11 +6,11 @@ import { useState } from "react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { DocumentPreferencesForm } from "~/client/settings/document-preferences-form";
+import type { TDocumentPreferencesFormSchema } from "~/client/settings/document-preferences-form";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
-import { DocumentPreferencesForm } from "~/components/forms/document-preferences-form";
-import type { TDocumentPreferencesFormSchema } from "~/components/forms/document-preferences-form";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { useCurrentTeam } from "~/providers/team";
 
 import type { Props } from "./index.server";
 

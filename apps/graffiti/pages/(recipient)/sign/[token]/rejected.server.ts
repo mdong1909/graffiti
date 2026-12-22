@@ -8,7 +8,7 @@ import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by
 import { isRecipientAuthorized } from "~/tools/esignature/signing/is-recipient-authorized.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
-import { truncateTitle } from "../../../../src/utils/truncate-title";
+import { truncateTitle } from "../../../../src/tools/esignature/signing/truncate-title.server";
 
 export type Props = InferProps<typeof loader>;
 

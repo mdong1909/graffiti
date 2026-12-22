@@ -28,19 +28,19 @@ import { DateTime } from "luxon";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
+import { AdminDocumentDeleteDialog } from "~/client/admin/admin-document-delete-dialog";
+import { AdminDocumentLogsTable } from "~/client/admin/admin-document-logs-table";
+import { AdminDocumentRecipientsTable } from "~/client/admin/admin-document-recipients-table";
 import { AdminResultView } from "~/client/admin/documents-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-import { AdminDocumentDeleteDialog } from "~/components/dialogs/admin-document-delete-dialog";
 import {
   DOCUMENT_STATUS_MARK_COLORS,
   DocumentStatusBadge,
-} from "~/components/general/document/document-status";
-import { AdminDocumentLogsTable } from "~/components/tables/admin-document-logs-table";
-import { AdminDocumentRecipientsTable } from "~/components/tables/admin-document-recipients-table";
+} from "~/tools/esignature/documents/document-status";
 
 import type { Props } from "./[id].server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 export default function AdminDocumentDetailsPage({ envelope }: Props) {
   const fate = useFateClient();

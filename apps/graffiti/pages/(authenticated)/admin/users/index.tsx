@@ -1,7 +1,7 @@
+import { AdminDashboardUsersTable } from "~/client/admin/admin-dashboard-users-table";
+import { AdminUserCreateDialog } from "~/client/admin/admin-user-create-dialog";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { AdminUserCreateDialog } from "~/components/dialogs/admin-user-create-dialog";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { AdminDashboardUsersTable } from "~/components/tables/admin-dashboard-users-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
 
 import type { Props } from "./index.server";
 

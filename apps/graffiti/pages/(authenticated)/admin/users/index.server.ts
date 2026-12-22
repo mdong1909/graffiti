@@ -6,7 +6,7 @@ import {
   adminUsersRequest,
   toAdminUsersFilters,
 } from "../../../../src/client/admin/users-views";
-import { parseUrlFilters } from "../../../../src/client/use-url-filters";
+import { parseUrlFilters } from "../../../../src/client/url/use-url-filters";
 import { loadFatePage } from "../../../../src/server/fate/page-reads";
 import { requireAdmin } from "../../../../src/server/require-admin";
 

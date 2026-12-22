@@ -13,10 +13,10 @@ import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { UAParser } from "ua-parser-js";
 
-import { authClient } from "../../../../../src/client/auth-client";
-import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
-import { SessionLogoutAllDialog } from "../../../../../src/components/dialogs/session-logout-all-dialog";
-import { SettingsHeader } from "../../../../../src/components/general/settings-header";
+import { SessionLogoutAllDialog } from "../../../../../src/client/account/session-logout-all-dialog";
+import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
+import { authClient } from "../../../../../src/client/auth/auth-client";
+import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
 
 const parser = new UAParser();
 

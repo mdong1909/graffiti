@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { FatePage } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { GenericErrorLayout } from "../../components/general/generic-error-layout";
 import type { FatePageLoaderData } from "../../shared/fate-page";
+import { GenericErrorLayout } from "../layouts/generic-error-layout";
 
 import classes from "./app-fate-page.module.css";
 

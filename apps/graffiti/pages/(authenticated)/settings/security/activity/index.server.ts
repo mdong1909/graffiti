@@ -2,7 +2,7 @@ import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts"
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { securityAuditLogsRequest } from "../../../../../src/client/viewer/views";
+import { securityAuditLogsRequest } from "../../../../../src/client/account/views";
 import { loadFatePage } from "../../../../../src/server/fate/page-reads";
 import { requireSession } from "../../../../../src/server/require-session";
 

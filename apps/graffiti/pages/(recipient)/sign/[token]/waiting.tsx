@@ -3,7 +3,7 @@ import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { HourglassMediumIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
-import { toHref } from "~/client/href";
+import { toHref } from "~/client/url/href";
 
 import type { Props } from "./waiting.server";
 

@@ -7,13 +7,13 @@ import { useRefetch, useView } from "react-fate";
 import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
 
+import { AccountDeleteDialog } from "../../../../src/client/account/account-delete-dialog";
+import { AvatarImageForm } from "../../../../src/client/account/avatar-image";
+import { ProfileForm } from "../../../../src/client/account/profile";
 import { AppFatePage } from "../../../../src/client/fate/app-fate-page";
+import { SettingsHeader } from "../../../../src/client/settings/settings-header";
+import { TeamEmailUsage } from "../../../../src/client/team/team-email-usage";
 import { TeamEmailView, viewerTeamEmailRequest } from "../../../../src/client/team/views";
-import { AccountDeleteDialog } from "../../../../src/components/dialogs/account-delete-dialog";
-import { AvatarImageForm } from "../../../../src/components/forms/avatar-image";
-import { ProfileForm } from "../../../../src/components/forms/profile";
-import { SettingsHeader } from "../../../../src/components/general/settings-header";
-import { TeamEmailUsage } from "../../../../src/components/general/teams/team-email-usage";
 import type { Props } from "./index.server";
 
 export default function SettingsProfile({ userId, ...page }: Props) {

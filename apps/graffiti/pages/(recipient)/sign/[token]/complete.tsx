@@ -10,17 +10,17 @@ import { Link, useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
-import { toHref } from "~/client/href";
-import { fetchSigningStatus } from "~/client/signing/sign-routes";
-import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
-import { ClaimAccount } from "~/components/general/claim-account";
-import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
-import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
-import { DocumentShareButton } from "~/components/general/document/document-share-button";
+import { toHref } from "~/client/url/href";
+import { DocumentShareButton } from "~/tools/esignature/documents/document-share-button";
+import { EnvelopeDownloadDialog } from "~/tools/esignature/documents/envelope-download-dialog";
+import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
+import { ClaimAccount } from "~/tools/esignature/signing/claim-account";
+import { fetchSigningStatus } from "~/tools/esignature/signing/sign-routes";
+import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 
 import type { Props } from "./complete.server";
 
-import classes from "~/components/general/document-signing/signing-complete-page.module.css";
+import classes from "~/tools/esignature/signing/signing-complete-page.module.css";
 
 export default function CompletedSigningPage(props: Props) {
   const { sessionData } = useOptionalSession();

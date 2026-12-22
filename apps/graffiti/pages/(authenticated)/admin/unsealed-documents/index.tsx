@@ -24,14 +24,14 @@ import {
 } from "~/client/admin/documents-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-import { useSearchParams } from "~/client/use-search-params";
-import { useUpdateSearchParams } from "~/client/use-update-search-params";
-import { SettingsHeader } from "~/components/general/settings-header";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useSearchParams } from "~/client/url/use-search-params";
+import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
 
 import type { Props } from "./index.server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 

@@ -4,7 +4,7 @@ import { aiRateLimit } from "~/server/rate-limit/rate-limits";
 import { detectRecipientsFromEnvelope } from "~/tools/esignature/ai/detect-recipients.server";
 
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
-import { ZDetectRecipientsRequestSchema } from "../../../src/shared/ai/detect-recipients.types";
+import { ZDetectRecipientsRequestSchema } from "../../../src/tools/esignature/ai/detect-recipients.types";
 import { streamDetection } from "../../../src/tools/esignature/ai/stream-detection.server";
 
 export const POST = defineHandler(rateLimitMiddleware(aiRateLimit), async (c) => {

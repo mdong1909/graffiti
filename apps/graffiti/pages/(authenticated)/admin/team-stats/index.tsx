@@ -12,16 +12,16 @@ import {
 import { Box, Group, Text } from "@mantine/core";
 import { useMemo, useState } from "react";
 
+import { AdminTeamStatsTable } from "~/client/admin/admin-team-stats-table";
+import type { TeamStatsDisplayMode } from "~/client/admin/admin-team-stats-table";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { useSearchParams } from "~/client/use-search-params";
-import { urlInteger, urlString, useUrlFilters } from "~/client/use-url-filters";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { AdminTeamStatsTable } from "~/components/tables/admin-team-stats-table";
-import type { TeamStatsDisplayMode } from "~/components/tables/admin-team-stats-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useSearchParams } from "~/client/url/use-search-params";
+import { urlInteger, urlString, useUrlFilters } from "~/client/url/use-url-filters";
 
 import type { Props } from "./index.server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 /**
  * The earliest UTC calendar month for which stats exist (the month the feature launched).

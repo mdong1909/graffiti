@@ -42,24 +42,24 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
 
+import { AdminTeamCreateDialog } from "~/client/admin/admin-team-create-dialog";
+import { AdminUserDeleteDialog } from "~/client/admin/admin-user-delete-dialog";
+import { AdminUserDisableDialog } from "~/client/admin/admin-user-disable-dialog";
+import { AdminUserEnableDialog } from "~/client/admin/admin-user-enable-dialog";
+import { AdminUserResetTwoFactorDialog } from "~/client/admin/admin-user-reset-two-factor-dialog";
+import {
+  AdminUserTeamsTable,
+  AdminUserTeamsTableSkeleton,
+} from "~/client/admin/admin-user-teams-table";
 import { AdminUserView, adminUserRequest } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-import { AdminTeamCreateDialog } from "~/components/dialogs/admin-team-create-dialog";
-import { AdminUserDeleteDialog } from "~/components/dialogs/admin-user-delete-dialog";
-import { AdminUserDisableDialog } from "~/components/dialogs/admin-user-disable-dialog";
-import { AdminUserEnableDialog } from "~/components/dialogs/admin-user-enable-dialog";
-import { AdminUserResetTwoFactorDialog } from "~/components/dialogs/admin-user-reset-two-factor-dialog";
-import { GenericErrorLayout } from "~/components/general/generic-error-layout";
-import {
-  AdminUserTeamsTable,
-  AdminUserTeamsTableSkeleton,
-} from "~/components/tables/admin-user-teams-table";
+import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
 
 import type { Props } from "./[id].server";
 
-import classes from "~/components/pages/admin/admin-pages.module.css";
+import classes from "~/client/admin/admin-pages.module.css";
 
 const USER_ROLE = "user";
 

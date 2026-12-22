@@ -188,11 +188,7 @@ export default defineConfig({
         },
       },
       {
-        files: [
-          "apps/graffiti/pages/**",
-          "apps/graffiti/src/client/**",
-          "apps/graffiti/src/components/**",
-        ],
+        files: ["apps/graffiti/pages/**", "apps/graffiti/src/client/**"],
         rules: {
           "no-restricted-imports": [
             "error",
@@ -207,10 +203,7 @@ export default defineConfig({
         files: [
           "apps/graffiti/pages/**/*.tsx",
           "apps/graffiti/src/client/**",
-          "apps/graffiti/src/components/**",
-          "apps/graffiti/src/providers/**",
           "apps/graffiti/src/shared/**",
-          "apps/graffiti/src/utils/**",
           "apps/graffiti/src/tools/**",
         ],
         excludeFiles: TOOL_SERVER_FILES,
@@ -266,8 +259,8 @@ export default defineConfig({
         // The browser viewer and the page-image renderer load the legacy pdf.js build on purpose: it
         // runs in older browsers that lack the newer JS features the modern build needs.
         files: [
-          "apps/graffiti/src/components/general/pdf-viewer/pdf-viewer.tsx",
-          "apps/graffiti/src/utils/render-envelope-page-images.ts",
+          "apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx",
+          "apps/graffiti/src/tools/esignature/ai/render-envelope-page-images.ts",
         ],
         rules: {
           "no-restricted-imports": [

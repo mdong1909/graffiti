@@ -6,7 +6,7 @@ import { defineHandler, defineHead } from "void";
 
 import { getTeamInsights } from "~/server/admin/get-signing-volume";
 
-import type { TeamOverview } from "../../../../src/components/tables/admin-team-overview-table";
+import type { TeamOverview } from "../../../../src/client/admin/admin-team-overview-table";
 import { requireAdmin } from "../../../../src/server/require-admin";
 
 export type Props = InferProps<typeof loader>;

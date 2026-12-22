@@ -10,8 +10,8 @@ import type {
   AdminUserTeam,
   AdminUserTeamsPage,
 } from "../../server/fate/server";
-import { urlInteger, urlLiteral, urlString } from "../use-url-filters";
-import type { UrlFilterValues } from "../use-url-filters";
+import { urlInteger, urlLiteral, urlString } from "../url/use-url-filters";
+import type { UrlFilterValues } from "../url/use-url-filters";
 
 export const AdminUserView = view<AdminUser>()({
   id: true,

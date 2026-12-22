@@ -5,11 +5,11 @@ import { useState } from "react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { CertificatePreferencesForm } from "~/client/settings/certificate-preferences-form";
+import type { TCertificatePreferencesFormSchema } from "~/client/settings/certificate-preferences-form";
+import { SettingsHeader } from "~/client/settings/settings-header";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
-import { CertificatePreferencesForm } from "~/components/forms/certificate-preferences-form";
-import type { TCertificatePreferencesFormSchema } from "~/components/forms/certificate-preferences-form";
-import { SettingsHeader } from "~/components/general/settings-header";
-import { useCurrentTeam } from "~/providers/team";
 
 import type { Props } from "./index.server";
 

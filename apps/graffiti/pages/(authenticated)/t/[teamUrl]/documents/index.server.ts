@@ -1,11 +1,11 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import { documentsRequest } from "../../../../../src/client/envelope/views";
 import { teamWithMembersRequest } from "../../../../../src/client/team/views";
 import { loadFatePage } from "../../../../../src/server/fate/page-reads";
 import { requireSession } from "../../../../../src/server/require-session";
-import { parseDocumentsSearchParams } from "../../../../../src/utils/documents-search-params";
+import { parseDocumentsSearchParams } from "../../../../../src/tools/esignature/documents/list/documents-search-params";
+import { documentsRequest } from "../../../../../src/tools/esignature/documents/views";
 
 export type Props = InferProps<typeof loader>;
 

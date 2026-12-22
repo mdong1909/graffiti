@@ -4,7 +4,7 @@ import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { CheckCircleIcon, FlagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { reportSender } from "~/client/signing/sign-routes";
+import { reportSender } from "~/tools/esignature/signing/sign-routes";
 
 import type { Props } from "./index.server";
 

@@ -1,7 +1,7 @@
 import { Anchor, Stack, Text, Title } from "@mantine/core";
 import { Link } from "@void/react";
 
-import { ForgotPasswordForm } from "~/components/forms/forgot-password";
+import { ForgotPasswordForm } from "~/client/auth/forgot-password";
 
 export default function ForgotPasswordPage() {
   return (

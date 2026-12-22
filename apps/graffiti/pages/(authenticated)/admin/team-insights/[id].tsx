@@ -2,8 +2,8 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { Box } from "@mantine/core";
 import { Link } from "@void/react";
 
-import { SettingsHeader } from "~/components/general/settings-header";
-import { TeamInsightsTable } from "~/components/tables/team-insights-table";
+import { TeamInsightsTable } from "~/client/admin/team-insights-table";
+import { SettingsHeader } from "~/client/settings/settings-header";
 
 import type { Props } from "./[id].server";
 

@@ -3,7 +3,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { z } from "zod";
 
-import { ZJsonTextSchema } from "../../../shared/json-text";
+import { ZJsonTextSchema } from "../documents/json-text";
 
 /**
  * An envelope upload's multipart body: `teamId`, and one or more `files`, each within the document upload limit.
