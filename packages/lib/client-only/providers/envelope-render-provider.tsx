@@ -1,21 +1,32 @@
-import type { EnvelopeContent, Field, Recipient } from '@graffiti/db/types';
-import type { DocumentDataVersion } from '@graffiti/lib/types/document';
-import { getDocumentDataUrl } from '@graffiti/lib/utils/envelope-download';
-import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import type React from 'react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { clamp } from 'remeda';
+import type { EnvelopeContent, Field, Recipient } from "@graffiti/db/types";
+import type { DocumentDataVersion } from "@graffiti/lib/types/document";
+import { getDocumentDataUrl } from "@graffiti/lib/utils/envelope-download";
+import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import { getRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import type React from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { clamp } from "remeda";
 
-import type { TEnvelope } from '../../types/envelope';
-import { areContentsImprinted } from '../../utils/envelope';
+import type { TEnvelope } from "../../types/envelope";
+import { areContentsImprinted } from "../../utils/envelope";
 
-type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
+type EnvelopeRenderContent = Pick<
+  EnvelopeContent,
+  "id" | "envelopeItemId" | "contentMeta" | "dataContentId"
+>;
 
-import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
-import type { FieldRenderMode } from '../../universal/field-renderer/field-renderer';
-import { useContentImages } from '../hooks/use-content-images';
-import type { ContentImages } from '../hooks/use-content-images';
+import type { EnvelopePageItemsVisibility } from "../../types/envelope-page-items-visibility";
+import type { FieldRenderMode } from "../../universal/field-renderer/field-renderer";
+import { useContentImages } from "../hooks/use-content-images";
+import type { ContentImages } from "../hooks/use-content-images";
 
 export const ENVELOPE_VIEWER_MIN_ZOOM = 0.5;
 export const ENVELOPE_VIEWER_MAX_ZOOM = 2;
@@ -62,7 +73,7 @@ export type PageRenderData = {
   onReadyChange?: (isReady: boolean) => void;
 };
 
-export type ImageLoadingState = 'loading' | 'loaded' | 'error';
+export type ImageLoadingState = "loading" | "loaded" | "error";
 
 export type PageSize = {
   width: number;
@@ -100,8 +111,8 @@ type EnvelopeRenderItem = {
 type EnvelopeRenderProviderValue = {
   version: DocumentDataVersion;
   envelopeItems: Array<EnvelopeRenderItem>;
-  envelopeStatus: TEnvelope['status'];
-  envelopeType: TEnvelope['type'];
+  envelopeStatus: TEnvelope["status"];
+  envelopeType: TEnvelope["type"];
   currentEnvelopeItem: EnvelopeRenderItem | null;
   setCurrentEnvelopeItem: (envelopeItemId: string) => void;
   fields: Array<Field>;
@@ -112,7 +123,7 @@ type EnvelopeRenderProviderValue = {
   pageSizes: PageSizeRegistry;
 
   signatures: Array<EnvelopeRenderFieldSignature>;
-  recipients: Array<Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>>;
+  recipients: Array<Pick<Recipient, "id" | "name" | "email" | "signingStatus">>;
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
   renderError: boolean;
@@ -130,7 +141,7 @@ interface EnvelopeRenderProviderProps {
    */
   version: DocumentDataVersion;
 
-  envelope: Pick<TEnvelope, 'id' | 'status' | 'type'>;
+  envelope: Pick<TEnvelope, "id" | "status" | "type">;
 
   /**
    * The envelope items to render.
@@ -170,7 +181,7 @@ interface EnvelopeRenderProviderProps {
    *
    * Only required for generic page renderers.
    */
-  recipients?: Array<Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>>;
+  recipients?: Array<Pick<Recipient, "id" | "name" | "email" | "signingStatus">>;
 
   /**
    * The token to access the envelope.
@@ -191,7 +202,7 @@ export const useCurrentEnvelopeRender = () => {
   const context = useContext(EnvelopeRenderContext);
 
   if (!context) {
-    throw new Error('useCurrentEnvelopeRender must be used within a EnvelopeRenderProvider');
+    throw new Error("useCurrentEnvelopeRender must be used within a EnvelopeRenderProvider");
   }
 
   return context;
@@ -215,8 +226,9 @@ export const EnvelopeRenderProvider = ({
   const [renderError, setRenderError] = useState<boolean>(false);
 
   const [zoom, setZoomInternal] = useState<number>(1);
-  const [fieldsVisibility, setFieldsVisibility] = useState<EnvelopePageItemsVisibility>('visible');
-  const [contentsVisibility, setContentsVisibility] = useState<EnvelopePageItemsVisibility>('visible');
+  const [fieldsVisibility, setFieldsVisibility] = useState<EnvelopePageItemsVisibility>("visible");
+  const [contentsVisibility, setContentsVisibility] =
+    useState<EnvelopePageItemsVisibility>("visible");
 
   const setZoom = useCallback((value: number) => {
     setZoomInternal(clamp(value, { min: ENVELOPE_VIEWER_MIN_ZOOM, max: ENVELOPE_VIEWER_MAX_ZOOM }));
@@ -290,7 +302,7 @@ export const EnvelopeRenderProvider = ({
     }
   }, [currentItem, envelopeItems]);
 
-  const isContentsImprinted = version === 'current' && areContentsImprinted(envelope.status);
+  const isContentsImprinted = version === "current" && areContentsImprinted(envelope.status);
 
   const contentImages = useContentImages({
     envelopeId: envelope.id,
@@ -315,7 +327,10 @@ export const EnvelopeRenderProvider = ({
     [],
   );
 
-  const recipientIds = useMemo(() => recipients.map((recipient) => recipient.id).sort((a, b) => a - b), [recipients]);
+  const recipientIds = useMemo(
+    () => recipients.map((recipient) => recipient.id).sort((a, b) => a - b),
+    [recipients],
+  );
 
   const getRecipientColorKey = useCallback(
     (recipientId: number) => getRecipientColor(recipientIds.indexOf(recipientId)),

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * One entry in a CSC sign-time session, pinning the bytes (`documentDataId`)

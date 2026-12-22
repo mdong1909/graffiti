@@ -1,21 +1,27 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopeContents } from '@graffiti/db/schema';
-import type { DataContent } from '@graffiti/db/types';
-import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopeContents } from "@graffiti/db/schema";
+import type { DataContent } from "@graffiti/db/types";
+import type {
+  EnvelopeContentType,
+  TEnvelopeContentMetaInput,
+} from "@graffiti/lib/types/envelope-content-meta";
+import {
+  CONTENT_TYPE_DATA_CONTENT_TYPE,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { generateDatabaseId } from '../../universal/id';
-import type { CreateDocumentAuditLogDataResponse } from '../../utils/document-audit-logs';
-import { createDocumentAuditLogData, diffContentChanges } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertEnvelopeContentSaveWithinLimits } from '../../utils/envelope-content';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertContentCanBeChanged } from './assert-content-can-be-changed';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { generateDatabaseId } from "../../universal/id";
+import type { CreateDocumentAuditLogDataResponse } from "../../utils/document-audit-logs";
+import { createDocumentAuditLogData, diffContentChanges } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertEnvelopeContentSaveWithinLimits } from "../../utils/envelope-content";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { assertContentCanBeChanged } from "./assert-content-can-be-changed";
 
 export type SetEnvelopeContentsOptions = {
   userId: number;
@@ -40,7 +46,7 @@ export type SetEnvelopeContentsOptions = {
    * Never pass data content IDs taken from a request here, since these are
    * attached without checking where they came from.
    */
-  newDataContents?: Array<Pick<DataContent, 'id' | 'metadata'>>;
+  newDataContents?: Array<Pick<DataContent, "id" | "metadata">>;
 
   requestMetadata: ApiRequestMetadata;
 };
@@ -94,13 +100,15 @@ export const setEnvelopeContents = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
   await assertContentCanBeChanged(envelope);
 
-  const existingContents = envelope.contents.map(({ dataContent: _dataContent, ...content }) => content);
+  const existingContents = envelope.contents.map(
+    ({ dataContent: _dataContent, ...content }) => content,
+  );
 
   const attachedDataContents = new Map([
     ...envelope.contents.flatMap((content) =>
@@ -110,7 +118,9 @@ export const setEnvelopeContents = async ({
   ]);
 
   assertEnvelopeContentSaveWithinLimits({
-    incomingTypes: contents.map((content) => ZEnvelopeContentMetaSchema.parse(content.contentMeta).type),
+    incomingTypes: contents.map(
+      (content) => ZEnvelopeContentMetaSchema.parse(content.contentMeta).type,
+    ),
     existingTypes: existingContents.map((content) => content.contentMeta.type),
     claim: envelope.team.teamClaim,
   });
@@ -120,7 +130,9 @@ export const setEnvelopeContents = async ({
   );
 
   const linkedContents = contents.map((content) => {
-    const foundEnvelopeItem = envelope.envelopeItems.find((envelopeItem) => envelopeItem.id === content.envelopeItemId);
+    const foundEnvelopeItem = envelope.envelopeItems.find(
+      (envelopeItem) => envelopeItem.id === content.envelopeItemId,
+    );
 
     if (!foundEnvelopeItem) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -145,7 +157,11 @@ export const setEnvelopeContents = async ({
     return {
       ...content,
       contentMeta,
-      dataContentId: resolveDataContentId(content.dataContentId, contentMeta.type, attachedDataContents),
+      dataContentId: resolveDataContentId(
+        content.dataContentId,
+        contentMeta.type,
+        attachedDataContents,
+      ),
       _persisted: persisted,
     };
   });
@@ -247,7 +263,7 @@ export const setEnvelopeContents = async ({
         const [createdContent] = await tx
           .insert(envelopeContents)
           .values({
-            id: generateDatabaseId('envelope_content'),
+            id: generateDatabaseId("envelope_content"),
             envelopeId: envelope.id,
             envelopeItemId: content.envelopeItemId,
             contentMeta: content.contentMeta,
@@ -284,7 +300,9 @@ export const setEnvelopeContents = async ({
 
     const upsertedContents = upsertResults.map((result) => result.content);
 
-    auditLogs.push(...upsertResults.flatMap((result) => (result.auditLog ? [result.auditLog] : [])));
+    auditLogs.push(
+      ...upsertResults.flatMap((result) => (result.auditLog ? [result.auditLog] : [])),
+    );
 
     // Data contents are never deleted: one a content stops referencing may still
     // be referenced by another (e.g. a document created from the same template).
@@ -308,7 +326,7 @@ export const setEnvelopeContents = async ({
 const resolveDataContentId = (
   dataContentId: string | null | undefined,
   contentType: EnvelopeContentType,
-  attachedDataContents: Map<string, Pick<DataContent, 'id' | 'metadata'>>,
+  attachedDataContents: Map<string, Pick<DataContent, "id" | "metadata">>,
 ) => {
   if (!dataContentId) {
     return null;

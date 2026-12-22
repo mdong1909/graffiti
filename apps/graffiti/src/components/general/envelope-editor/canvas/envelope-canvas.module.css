@@ -65,7 +65,7 @@
       0 4px 6px -4px rgb(0 0 0 / 25%);
   }
 
-  [data-mantine-color-scheme='dark'] .actionButtonGroup {
+  [data-mantine-color-scheme="dark"] .actionButtonGroup {
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 20%),
       0 10px 15px -3px rgb(0 0 0 / 60%),
@@ -103,7 +103,7 @@
     white-space: nowrap;
   }
 
-  .actionButton[aria-pressed='true'] {
+  .actionButton[aria-pressed="true"] {
     background-color: var(--mantine-color-default-hover);
     color: var(--mantine-color-text);
   }
@@ -132,7 +132,7 @@
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 20%);
   }
 
-  [data-mantine-color-scheme='dark'] .colorSwatch {
+  [data-mantine-color-scheme="dark"] .colorSwatch {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
   }
 

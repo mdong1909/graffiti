@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
-import { z } from 'zod';
+import { describe, expect, it, vi } from "vite-plus/test";
+import { z } from "zod";
 
-import type { JobDefinition, JobRunIO } from './_internal/job';
-import { runJob } from './run-job';
+import type { JobDefinition, JobRunIO } from "./_internal/job";
+import { runJob } from "./run-job";
 
 const createIo = (): JobRunIO => ({
   runTask: async (_key, callback) => await callback(),
@@ -21,16 +21,16 @@ const createRegistry = (definition: JobDefinition) => ({
   getDefinition: (name: string) => (name === definition.trigger.name ? definition : undefined),
 });
 
-describe('runJob', () => {
-  it('passes the parsed payload to the handler', async () => {
+describe("runJob", () => {
+  it("passes the parsed payload to the handler", async () => {
     const handler = vi.fn(async () => {});
 
     const registry = createRegistry({
-      id: 'test.job',
-      name: 'Test job',
-      version: '1.0.0',
+      id: "test.job",
+      name: "Test job",
+      version: "1.0.0",
       trigger: {
-        name: 'test.job',
+        name: "test.job",
         schema: z.object({
           count: z.coerce.number(),
         }),
@@ -38,20 +38,20 @@ describe('runJob', () => {
       handler,
     });
 
-    await runJob({ registry, name: 'test.job', payload: { count: '3' }, io: createIo() });
+    await runJob({ registry, name: "test.job", payload: { count: "3" }, io: createIo() });
 
     expect(handler).toHaveBeenCalledWith(expect.objectContaining({ payload: { count: 3 } }));
   });
 
-  it('rejects a payload the schema does not accept without running the handler', async () => {
+  it("rejects a payload the schema does not accept without running the handler", async () => {
     const handler = vi.fn(async () => {});
 
     const registry = createRegistry({
-      id: 'test.job',
-      name: 'Test job',
-      version: '1.0.0',
+      id: "test.job",
+      name: "Test job",
+      version: "1.0.0",
       trigger: {
-        name: 'test.job',
+        name: "test.job",
         schema: z.object({
           envelopeId: z.string(),
         }),
@@ -59,44 +59,46 @@ describe('runJob', () => {
       handler,
     });
 
-    await expect(runJob({ registry, name: 'test.job', payload: { envelopeId: 7 }, io: createIo() })).rejects.toThrow(
-      'Invalid payload for job "test.job"',
-    );
+    await expect(
+      runJob({ registry, name: "test.job", payload: { envelopeId: 7 }, io: createIo() }),
+    ).rejects.toThrow('Invalid payload for job "test.job"');
 
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('rejects an unknown job name', async () => {
+  it("rejects an unknown job name", async () => {
     const registry = createRegistry({
-      id: 'test.job',
-      name: 'Test job',
-      version: '1.0.0',
+      id: "test.job",
+      name: "Test job",
+      version: "1.0.0",
       trigger: {
-        name: 'test.job',
+        name: "test.job",
       },
       handler: async () => {},
     });
 
-    await expect(runJob({ registry, name: 'other.job', payload: {}, io: createIo() })).rejects.toThrow(
-      'Unknown job "other.job"',
-    );
+    await expect(
+      runJob({ registry, name: "other.job", payload: {}, io: createIo() }),
+    ).rejects.toThrow('Unknown job "other.job"');
   });
 
-  it('refuses a disabled job', async () => {
+  it("refuses a disabled job", async () => {
     const handler = vi.fn(async () => {});
 
     const registry = createRegistry({
-      id: 'test.job',
-      name: 'Test job',
-      version: '1.0.0',
+      id: "test.job",
+      name: "Test job",
+      version: "1.0.0",
       enabled: false,
       trigger: {
-        name: 'test.job',
+        name: "test.job",
       },
       handler,
     });
 
-    await expect(runJob({ registry, name: 'test.job', payload: {}, io: createIo() })).rejects.toThrow('disabled');
+    await expect(
+      runJob({ registry, name: "test.job", payload: {}, io: createIo() }),
+    ).rejects.toThrow("disabled");
 
     expect(handler).not.toHaveBeenCalled();
   });

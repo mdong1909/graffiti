@@ -1,34 +1,43 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { isHttpUrl, toSafeHref } from '@graffiti/lib/utils/is-http-url';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { PaperclipIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { isHttpUrl, toSafeHref } from "@graffiti/lib/utils/is-http-url";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { PaperclipIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { useEnvelopeAttachments } from '~/client/envelope/use-envelope-attachments';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
+import { useEnvelopeAttachments } from "~/client/envelope/use-envelope-attachments";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './document-attachments-popover.module.css';
+import classes from "./document-attachments-popover.module.css";
 
 export type DocumentAttachmentsPopoverProps = {
   envelopeId: string;
   buttonClassName?: string;
-  buttonSize?: 'sm' | 'default';
+  buttonSize?: "sm" | "default";
 };
 
 const ZAttachmentFormSchema = z.object({
-  label: z.string().min(1, 'Label is required'),
-  url: z.string().url('Must be a valid URL').refine(isHttpUrl, 'URL must use the http or https protocol'),
+  label: z.string().min(1, "Label is required"),
+  url: z
+    .string()
+    .url("Must be a valid URL")
+    .refine(isHttpUrl, "URL must use the http or https protocol"),
 });
 
 type TAttachmentFormSchema = z.infer<typeof ZAttachmentFormSchema>;
@@ -50,8 +59,8 @@ export const DocumentAttachmentsPopover = ({
   const form = useForm<TAttachmentFormSchema>({
     resolver: zodResolver(ZAttachmentFormSchema),
     defaultValues: {
-      label: '',
-      url: '',
+      label: "",
+      url: "",
     },
   });
 
@@ -106,12 +115,18 @@ export const DocumentAttachmentsPopover = ({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className={cn(classes.trigger, buttonClassName)} size={buttonSize}>
+        <Button
+          variant="outline"
+          className={cn(classes.trigger, buttonClassName)}
+          size={buttonSize}
+        >
           <PaperclipIcon size={16} />
 
           <span>
             Attachments
-            {attachments.length > 0 && <span className={classes.count}>({attachments.length})</span>}
+            {attachments.length > 0 && (
+              <span className={classes.count}>({attachments.length})</span>
+            )}
           </span>
         </Button>
       </PopoverTrigger>
@@ -126,7 +141,11 @@ export const DocumentAttachmentsPopover = ({
           {attachments.length > 0 && (
             <div className={classes.list}>
               {attachments.map((attachment) => (
-                <div key={attachment.id} data-testid="envelope-attachment-item" className={classes.item}>
+                <div
+                  key={attachment.id}
+                  data-testid="envelope-attachment-item"
+                  className={classes.item}
+                >
                   <div className={classes.itemText}>
                     <p className={classes.itemLabel}>{attachment.label}</p>
                     <a
@@ -153,7 +172,12 @@ export const DocumentAttachmentsPopover = ({
           )}
 
           {!isAdding && (
-            <Button variant="outline" size="sm" className={classes.add} onClick={() => setIsAdding(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className={classes.add}
+              onClick={() => setIsAdding(true)}
+            >
               <PlusIcon size={16} className={classes.addIcon} />
               Add Attachment
             </Button>

@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { defineHandler, defineHead } from 'void';
-import type { InferProps } from 'void';
+import { db } from "@graffiti/db";
+import { defineHandler, defineHead } from "void";
+import type { InferProps } from "void";
 
-import { requireTeamSettingsAccess } from '../../../../../../src/server/team-settings-access';
+import { requireTeamSettingsAccess } from "../../../../../../src/server/team-settings-access";
 
 export type Props = InferProps<typeof loader>;
 
@@ -29,7 +29,7 @@ export const loader = defineHandler(async (c) => {
   });
 
   if (!teamWithEmail) {
-    return c.redirect('/');
+    return c.redirect("/");
   }
 
   return {
@@ -50,5 +50,5 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const head = defineHead(() => ({
-  title: 'General Settings',
+  title: "General Settings",
 }));

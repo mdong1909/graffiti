@@ -33,7 +33,7 @@
     user-select: none;
   }
 
-  .row[data-tone='danger'] .label {
+  .row[data-tone="danger"] .label {
     color: var(--mantine-color-red-text);
   }
 

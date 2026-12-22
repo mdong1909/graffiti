@@ -1,14 +1,14 @@
-import type { db } from '@graffiti/db';
-import { sql } from 'drizzle-orm';
-import { z } from 'zod';
+import type { db } from "@graffiti/db";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { teamSsoProviderId } from '../../utils/team-authentication-portal';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { teamSsoProviderId } from "../../utils/team-authentication-portal";
 
 const httpsUrl = z
   .string()
   .url()
-  .refine((value) => new URL(value).protocol === 'https:', { message: 'Must be an https URL' });
+  .refine((value) => new URL(value).protocol === "https:", { message: "Must be an https URL" });
 
 const ZOidcDiscoveryDocumentSchema = z.object({
   issuer: httpsUrl,
@@ -32,12 +32,15 @@ type TeamOidcClient = {
  * Reads the identity provider's OpenID configuration once, when the portal is saved. The stored
  * endpoints mean sign-in never runs discovery, which the plugin only allows for trusted origins.
  */
-export const fetchOidcDiscoveryDocument = async (wellKnownUrl: string, fetchDiscovery: FetchDiscovery) => {
+export const fetchOidcDiscoveryDocument = async (
+  wellKnownUrl: string,
+  fetchDiscovery: FetchDiscovery,
+) => {
   const parsedUrl = httpsUrl.safeParse(wellKnownUrl);
 
   if (!parsedUrl.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'The well-known URL must be an https URL',
+      message: "The well-known URL must be an https URL",
     });
   }
 
@@ -45,7 +48,7 @@ export const fetchOidcDiscoveryDocument = async (wellKnownUrl: string, fetchDisc
 
   if (!response?.ok) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Could not read the OpenID configuration at the well-known URL',
+      message: "Could not read the OpenID configuration at the well-known URL",
     });
   }
 
@@ -59,7 +62,8 @@ export const parseOidcDiscoveryDocument = (json: unknown) => {
 
   if (!result.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'The OpenID configuration at the well-known URL is missing an https issuer or endpoint',
+      message:
+        "The OpenID configuration at the well-known URL is missing an https issuer or endpoint",
     });
   }
 
@@ -75,12 +79,12 @@ export const buildTeamOidcConfig = (discovery: OidcDiscoveryDocument, client: Te
   tokenEndpoint: discovery.token_endpoint,
   jwksEndpoint: discovery.jwks_uri,
   userInfoEndpoint: discovery.userinfo_endpoint,
-  tokenEndpointAuthentication: 'client_secret_basic',
+  tokenEndpointAuthentication: "client_secret_basic",
   pkce: true,
-  scopes: ['openid', 'email', 'profile'],
+  scopes: ["openid", "email", "profile"],
 });
 
-type DatabaseExecutor = Pick<typeof db, 'execute'>;
+type DatabaseExecutor = Pick<typeof db, "execute">;
 
 type UpsertTeamSsoProviderOptions = {
   tx: DatabaseExecutor;
@@ -89,7 +93,12 @@ type UpsertTeamSsoProviderOptions = {
   oidcConfig: ReturnType<typeof buildTeamOidcConfig>;
 };
 
-export const upsertTeamSsoProvider = async ({ tx, teamId, userId, oidcConfig }: UpsertTeamSsoProviderOptions) => {
+export const upsertTeamSsoProvider = async ({
+  tx,
+  teamId,
+  userId,
+  oidcConfig,
+}: UpsertTeamSsoProviderOptions) => {
   const providerId = teamSsoProviderId(teamId);
 
   // `domain` routes an email-based sign-in to a provider. The team's page signs in by provider

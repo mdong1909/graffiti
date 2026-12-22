@@ -1,29 +1,29 @@
-import { DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
-import type { Team, TeamGlobalSettings } from '@graffiti/db/types';
+import { DocumentVisibility, TeamMemberRole } from "@graffiti/db/enums";
+import type { Team, TeamGlobalSettings } from "@graffiti/db/types";
 
-import { getAppUrl } from '../constants/app';
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '../constants/date-formats';
-import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from '../constants/envelope-expiration';
-import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '../constants/envelope-reminder';
+import { getAppUrl } from "../constants/app";
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from "../constants/date-formats";
+import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from "../constants/envelope-expiration";
+import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from "../constants/envelope-reminder";
 import {
   TEAM_DOCUMENT_VISIBILITY_MAP,
   TEAM_MEMBER_ROLE_HIERARCHY,
   TEAM_MEMBER_ROLE_PERMISSIONS_MAP,
-} from '../constants/teams';
-import type { TEAM_MEMBER_ROLE_MAP } from '../constants/teams-translations';
-import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
+} from "../constants/teams";
+import type { TEAM_MEMBER_ROLE_MAP } from "../constants/teams-translations";
+import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "../types/document-email";
 
 /**
  * Workaround for E2E tests to not import `msg`.
  */
 export enum DocumentSignatureType {
-  DRAW = 'draw',
-  TYPE = 'type',
-  UPLOAD = 'upload',
+  DRAW = "draw",
+  TYPE = "type",
+  UPLOAD = "upload",
 }
 
 export const formatTeamUrl = (teamUrl: string, baseUrl?: string) => {
-  const formattedBaseUrl = (baseUrl ?? getAppUrl()).replace(/https?:\/\//, '');
+  const formattedBaseUrl = (baseUrl ?? getAppUrl()).replace(/https?:\/\//, "");
 
   return `${formattedBaseUrl}/t/${teamUrl}`;
 };
@@ -104,14 +104,14 @@ export const extractTeamSignatureSettings = (
   return signatureTypes;
 };
 
-export const isPersonalLayout = (teams: Array<Pick<Team, 'type'>>) => {
-  return teams.length === 1 && teams[0].type === 'PERSONAL';
+export const isPersonalLayout = (teams: Array<Pick<Team, "type">>) => {
+  return teams.length === 1 && teams[0].type === "PERSONAL";
 };
 
-export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, 'id'> => {
+export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> => {
   return {
     documentVisibility: DocumentVisibility.EVERYONE,
-    documentLanguage: 'en',
+    documentLanguage: "en",
     // Null means the signer's local timezone.
     documentTimezone: null,
     documentDateFormat: DEFAULT_DOCUMENT_DATE_FORMAT,
@@ -127,11 +127,11 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, 'id'> =>
     drawSignatureEnabled: true,
 
     brandingEnabled: false,
-    brandingLogo: '',
-    brandingUrl: '',
-    brandingCompanyDetails: '',
+    brandingLogo: "",
+    brandingUrl: "",
+    brandingCompanyDetails: "",
     brandingColors: null,
-    brandingCss: '',
+    brandingCss: "",
 
     emailReplyTo: null,
     emailDocumentSettings: DEFAULT_DOCUMENT_EMAIL_SETTINGS,

@@ -1,6 +1,6 @@
-import { useMergedRef } from '@mantine/hooks';
-import { Children, cloneElement, isValidElement } from 'react';
-import type { HTMLAttributes, ReactNode, Ref, SyntheticEvent } from 'react';
+import { useMergedRef } from "@mantine/hooks";
+import { Children, cloneElement, isValidElement } from "react";
+import type { HTMLAttributes, ReactNode, Ref, SyntheticEvent } from "react";
 
 type SlottedProps = HTMLAttributes<HTMLElement>;
 
@@ -55,7 +55,7 @@ export const mergeProps = (slotProps: SlottedProps, childProps: SlottedProps): S
     }
   }
 
-  const className = [slotProps.className, childProps.className].filter(Boolean).join(' ');
+  const className = [slotProps.className, childProps.className].filter(Boolean).join(" ");
 
   return {
     ...slotProps,
@@ -80,4 +80,4 @@ export const composeHandlers =
     slotHandler(event);
   };
 
-const isHandler = (value: unknown): value is Handler => typeof value === 'function';
+const isHandler = (value: unknown): value is Handler => typeof value === "function";

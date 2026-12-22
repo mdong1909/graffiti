@@ -1,13 +1,18 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, isNull, lte, notInArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq, isNull, lte, notInArray } from "drizzle-orm";
 
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TExpireRecipientsSweepJobDefinition } from './expire-recipients-sweep';
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TExpireRecipientsSweepJobDefinition } from "./expire-recipients-sweep";
 
-export const run = async ({ io }: { payload: TExpireRecipientsSweepJobDefinition; io: JobRunIO }) => {
-  const expiredRecipients = await io.runTask('find-expired-recipients', async () => {
+export const run = async ({
+  io,
+}: {
+  payload: TExpireRecipientsSweepJobDefinition;
+  io: JobRunIO;
+}) => {
+  const expiredRecipients = await io.runTask("find-expired-recipients", async () => {
     const now = new Date();
 
     return await db
@@ -28,7 +33,7 @@ export const run = async ({ io }: { payload: TExpireRecipientsSweepJobDefinition
   });
 
   if (expiredRecipients.length === 0) {
-    io.logger.info('No expired recipients found');
+    io.logger.info("No expired recipients found");
     return;
   }
 
@@ -37,7 +42,7 @@ export const run = async ({ io }: { payload: TExpireRecipientsSweepJobDefinition
   await Promise.allSettled(
     expiredRecipients.map(async (recipient) => {
       await io.triggerJob(`process-recipient-expired-${recipient.id}`, {
-        name: 'internal.process-recipient-expired',
+        name: "internal.process-recipient-expired",
         payload: {
           recipientId: recipient.id,
         },

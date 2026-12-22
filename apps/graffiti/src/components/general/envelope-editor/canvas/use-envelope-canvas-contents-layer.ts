@@ -1,42 +1,48 @@
-import type { TLocalContent } from '@graffiti/lib/client-only/hooks/use-editor-contents';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
+import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
 import {
   CONTENT_META_DEFAULT_VALUES,
   CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from '@graffiti/lib/types/envelope-content-meta';
+} from "@graffiti/lib/types/envelope-content-meta";
 import {
   readContentGroupTransform,
   resolveContentMetaFromTransform,
-} from '@graffiti/lib/universal/content-renderer/content-geometry';
-import { MIN_CONTENT_HEIGHT_PX, MIN_CONTENT_WIDTH_PX } from '@graffiti/lib/universal/content-renderer/content-renderer';
-import { renderContent } from '@graffiti/lib/universal/content-renderer/render-content';
-import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
-import { getLocalContentOrderId, sortContentsForRender } from '@graffiti/lib/utils/envelope-content';
-import { FRIENDLY_CONTENT_TYPE } from '@graffiti/lib/utils/envelope-content-translations';
-import type { PercentageBox } from '@graffiti/lib/utils/geometry';
-import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
-import Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect, useMemo } from 'react';
+} from "@graffiti/lib/universal/content-renderer/content-geometry";
+import {
+  MIN_CONTENT_HEIGHT_PX,
+  MIN_CONTENT_WIDTH_PX,
+} from "@graffiti/lib/universal/content-renderer/content-renderer";
+import { renderContent } from "@graffiti/lib/universal/content-renderer/render-content";
+import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
+import {
+  getLocalContentOrderId,
+  sortContentsForRender,
+} from "@graffiti/lib/utils/envelope-content";
+import { FRIENDLY_CONTENT_TYPE } from "@graffiti/lib/utils/envelope-content-translations";
+import type { PercentageBox } from "@graffiti/lib/utils/geometry";
+import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+import Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
+import { useEffect, useMemo } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import type { ContentDragDropItem } from '../envelope-editor-content-drag-drop';
-import type { EnvelopeCanvas, EnvelopeCanvasBox } from './envelope-canvas-types';
-import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
+import { logger } from "@graffiti/lib/utils/logger";
+import type { ContentDragDropItem } from "../envelope-editor-content-drag-drop";
+import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
+import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
 import {
   getLiveEnvelopeCanvasGroups,
   reconcileEnvelopeCanvasGroups,
   syncEditorSelectionToCanvas,
-} from './reconcile-envelope-canvas-groups';
-import { findEnvelopeCanvasGroupsInBox } from './use-envelope-canvas-marquee';
-import { useEnvelopeCanvasPendingCreation } from './use-envelope-canvas-pending-creation';
-import type { EnvelopeCanvasSelectionApi } from './use-envelope-canvas-selection';
+} from "./reconcile-envelope-canvas-groups";
+import { findEnvelopeCanvasGroupsInBox } from "./use-envelope-canvas-marquee";
+import { useEnvelopeCanvasPendingCreation } from "./use-envelope-canvas-pending-creation";
+import type { EnvelopeCanvasSelectionApi } from "./use-envelope-canvas-selection";
 
-const PENDING_CONTENT_NODE_NAME = 'pending-content-creation';
+const PENDING_CONTENT_NODE_NAME = "pending-content-creation";
 
 type UseEnvelopeCanvasContentsLayerOptions = {
   canvas: EnvelopeCanvas;
@@ -57,7 +63,8 @@ export const useEnvelopeCanvasContentsLayer = ({
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasContentsLayerOptions) => {
   const { editorContents, selectedEditorTab } = useCurrentEnvelopeEditor();
-  const { version, envelopeStatus, currentEnvelopeItem, contentImages, setRenderError } = useCurrentEnvelopeRender();
+  const { version, envelopeStatus, currentEnvelopeItem, contentImages, setRenderError } =
+    useCurrentEnvelopeRender();
 
   const { stage, pageLayer, scale, pageNumber, unscaledViewport } = canvas;
   const { contentGroups: selectedGroups } = selection;
@@ -68,7 +75,7 @@ export const useEnvelopeCanvasContentsLayer = ({
    * Once an envelope is sent its contents are inserted into the current PDF,
    * so drawing them on the canvas again would double them up.
    */
-  const shouldRenderContents = !(version === 'current' && areContentsImprinted(envelopeStatus));
+  const shouldRenderContents = !(version === "current" && areContentsImprinted(envelopeStatus));
 
   const localPageContents = useMemo(() => {
     if (!shouldRenderContents) {
@@ -78,17 +85,20 @@ export const useEnvelopeCanvasContentsLayer = ({
     return sortContentsForRender(
       editorContents.localContents
         .filter(
-          (content) => content.contentMeta.page === pageNumber && content.envelopeItemId === currentEnvelopeItem?.id,
+          (content) =>
+            content.contentMeta.page === pageNumber &&
+            content.envelopeItemId === currentEnvelopeItem?.id,
         )
         .map((content) => ({ ...content, id: getLocalContentOrderId(content) })),
       (content) => content.contentMeta.zIndex,
     );
   }, [editorContents.localContents, pageNumber, currentEnvelopeItem?.id, shouldRenderContents]);
 
-  const isOnPage = (formId: string) => localPageContents.some((content) => content.formId === formId);
+  const isOnPage = (formId: string) =>
+    localPageContents.some((content) => content.formId === formId);
 
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
-    const isDragEvent = event.type === 'dragend';
+    const isDragEvent = event.type === "dragend";
 
     const contentGroup = event.target;
 
@@ -107,14 +117,14 @@ export const useEnvelopeCanvasContentsLayer = ({
       contentMeta: resolveContentMetaFromTransform(
         content.contentMeta,
         readContentGroupTransform(contentGroup),
-        isDragEvent ? 'drag' : 'transform',
+        isDragEvent ? "drag" : "transform",
         unscaledViewport.width,
         unscaledViewport.height,
       ),
     });
 
     if (isDragEvent && !selection.isSelected(contentGroup)) {
-      selection.select('content', [contentGroup]);
+      selection.select("content", [contentGroup]);
     }
 
     pageLayer.current?.batchDraw();
@@ -136,10 +146,10 @@ export const useEnvelopeCanvasContentsLayer = ({
         pageWidth: unscaledViewport.width,
         pageHeight: unscaledViewport.height,
         scale,
-        mode: 'edit',
+        mode: "edit",
         editable: isEditable,
         translations: FRIENDLY_CONTENT_TYPE,
-        hoverOutlineColor: getRecipientCanvasColors('green').baseRing,
+        hoverOutlineColor: getRecipientCanvasColors("green").baseRing,
         images: contentImages.images,
       },
     );
@@ -152,22 +162,22 @@ export const useEnvelopeCanvasContentsLayer = ({
       return;
     }
 
-    contentGroup.off('click');
-    contentGroup.off('transformend');
-    contentGroup.off('dragend');
+    contentGroup.off("click");
+    contentGroup.off("transformend");
+    contentGroup.off("dragend");
 
-    contentGroup.on('click', (event) => {
+    contentGroup.on("click", (event) => {
       if (event.evt.shiftKey) {
-        selection.toggle('content', contentGroup);
+        selection.toggle("content", contentGroup);
       } else {
-        selection.select('content', [contentGroup]);
+        selection.select("content", [contentGroup]);
       }
 
       pageLayer.current?.batchDraw();
     });
 
-    contentGroup.on('transformend', handleResizeOrMove);
-    contentGroup.on('dragend', handleResizeOrMove);
+    contentGroup.on("transformend", handleResizeOrMove);
+    contentGroup.on("dragend", handleResizeOrMove);
   };
 
   const renderContentOnLayer = (content: TLocalContent) => {
@@ -202,7 +212,7 @@ export const useEnvelopeCanvasContentsLayer = ({
       return group instanceof Konva.Group ? [group] : [];
     });
 
-    if (selectedEditorTab === 'contents') {
+    if (selectedEditorTab === "contents") {
       for (const group of groups) {
         group.moveToTop();
       }
@@ -228,9 +238,13 @@ export const useEnvelopeCanvasContentsLayer = ({
       return;
     }
 
-    const groupsInBox = findEnvelopeCanvasGroupsInBox(currentStage, ENVELOPE_CANVAS_GROUP_NAMES.content, box);
+    const groupsInBox = findEnvelopeCanvasGroupsInBox(
+      currentStage,
+      ENVELOPE_CANVAS_GROUP_NAMES.content,
+      box,
+    );
 
-    selection.select('content', groupsInBox);
+    selection.select("content", groupsInBox);
 
     const unscaledBoxWidth = box.width / scale;
     const unscaledBoxHeight = box.height / scale;
@@ -281,7 +295,7 @@ export const useEnvelopeCanvasContentsLayer = ({
     const liveSelectedGroups = getLiveEnvelopeCanvasGroups(selectedGroups, isOnPage);
 
     if (liveSelectedGroups.length !== selectedGroups.length) {
-      selection.select('content', liveSelectedGroups);
+      selection.select("content", liveSelectedGroups);
     }
 
     // Only sync while editable, otherwise a transformer would be attached
@@ -289,7 +303,7 @@ export const useEnvelopeCanvasContentsLayer = ({
     if (isEditable) {
       syncEditorSelectionToCanvas({
         layer,
-        kind: 'content',
+        kind: "content",
         editorFormId: editorContents.selectedContent?.formId ?? null,
         isOnPage,
         selectedGroups,
@@ -356,7 +370,11 @@ export const useEnvelopeCanvasContentsLayer = ({
   };
 };
 
-const buildContentMetaFromBox = (item: ContentDragDropItem, page: number, box: PercentageBox): TEnvelopeContentMeta => {
+const buildContentMetaFromBox = (
+  item: ContentDragDropItem,
+  page: number,
+  box: PercentageBox,
+): TEnvelopeContentMeta => {
   const defaultMeta =
     item.type === EnvelopeContentType.SHAPE
       ? CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE[item.shape ?? EnvelopeContentShapeType.RECTANGLE]

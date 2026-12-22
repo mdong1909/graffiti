@@ -1,9 +1,9 @@
-import { FieldType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TFieldInitials } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
+import { FieldType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TFieldInitials } from "@graffiti/lib/types/field";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
 
-import { SignFieldInitialsDialog } from '~/components/dialogs/sign-field-initials-dialog';
+import { SignFieldInitialsDialog } from "~/components/dialogs/sign-field-initials-dialog";
 
 type HandleInitialsFieldClickOptions = {
   field: TFieldInitials;
@@ -17,7 +17,7 @@ export const handleInitialsFieldClick = async (
 
   if (field.type !== FieldType.INITIALS) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid field type',
+      message: "Invalid field type",
     });
   }
 

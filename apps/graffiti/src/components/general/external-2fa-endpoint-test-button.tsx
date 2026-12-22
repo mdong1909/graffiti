@@ -1,12 +1,12 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Box } from '@mantine/core';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Box } from "@mantine/core";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { External2faEndpointTestView } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { External2faEndpointTestView } from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
 
 /**
  * Sends a sample request to the external 2FA endpoint of the team. `result` holds how it went, for the caller to
@@ -35,7 +35,7 @@ export const useExternal2FAEndpointTest = () => {
 
       if (success) {
         setResult({
-          tone: 'positive',
+          tone: "positive",
           message: `Test request accepted. Your endpoint responded with ${responseCode}.`,
         });
 
@@ -43,16 +43,16 @@ export const useExternal2FAEndpointTest = () => {
       }
 
       setResult({
-        tone: 'error',
+        tone: "error",
         message:
           responseCode === 0
-            ? 'Test request failed. No response within 5 seconds, or the connection failed.'
+            ? "Test request failed. No response within 5 seconds, or the connection failed."
             : `Test request failed. Your endpoint responded with ${responseCode}. Expected a 2xx status.`,
       });
     } catch {
       setResult({
-        tone: 'error',
-        message: 'Test request failed. We could not send the test request. Please try again later.',
+        tone: "error",
+        message: "Test request failed. We could not send the test request. Please try again later.",
       });
     } finally {
       setIsPending(false);
@@ -85,6 +85,6 @@ export const External2FAEndpointTestButton = () => {
 };
 
 type External2FAEndpointTestResult = {
-  tone: 'positive' | 'error';
+  tone: "positive" | "error";
   message: string;
 };

@@ -26,6 +26,7 @@ This guide covers how to enable the AI recipient and field detection features wh
 ## Configure Environment Variables
 
 Add these variables to your deployment `.env` (or secret manager):
+
 ```
 GOOGLE_VERTEX_PROJECT_ID="<your-gcp-project-id>"
 GOOGLE_VERTEX_API_KEY="<your-vertex-api-key>"

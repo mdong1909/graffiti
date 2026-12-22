@@ -5,7 +5,9 @@
  * second copy of the test runner.
  */
 globalThis.fetch = async (input: RequestInfo | URL) => {
-  const url = typeof input === 'object' && 'url' in input ? input.url : String(input);
+  const url = typeof input === "object" && "url" in input ? input.url : String(input);
 
-  throw new Error(`Unit tests don't reach the network (fetch ${url}). Pass a fetch in, or stub it with vi.stubGlobal.`);
+  throw new Error(
+    `Unit tests don't reach the network (fetch ${url}). Pass a fetch in, or stub it with vi.stubGlobal.`,
+  );
 };

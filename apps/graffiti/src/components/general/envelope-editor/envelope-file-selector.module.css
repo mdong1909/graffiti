@@ -42,7 +42,7 @@
     color: var(--mantine-color-green-9);
   }
 
-  [data-mantine-color-scheme='dark'] .item[data-selected] {
+  [data-mantine-color-scheme="dark"] .item[data-selected] {
     border-color: rgb(74 222 128 / 30%);
     background-color: rgb(74 222 128 / 10%);
     color: var(--mantine-color-green-4);

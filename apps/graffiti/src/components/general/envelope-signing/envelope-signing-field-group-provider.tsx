@@ -1,12 +1,20 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import type { Field } from '@graffiti/db/types';
-import { useHeldValue } from '@graffiti/lib/client-only/hooks/use-held-value';
-import { getSigningItems } from '@graffiti/lib/utils/signing-items';
-import type { SigningItem } from '@graffiti/lib/utils/signing-items';
-import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from '@graffiti/ui/components/field/envelope-field-group-bar';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { RecipientRole } from "@graffiti/db/enums";
+import type { Field } from "@graffiti/db/types";
+import { useHeldValue } from "@graffiti/lib/client-only/hooks/use-held-value";
+import { getSigningItems } from "@graffiti/lib/utils/signing-items";
+import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "@graffiti/ui/components/field/envelope-field-group-bar";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
 
 /**
  * How long the group bar lingers after the pointer leaves, so it can be reached.
@@ -15,7 +23,7 @@ const GROUP_BAR_HOLD_MS = 500;
 
 export type TGroupPointerTarget = {
   fieldId: string;
-  source: 'field' | 'bar';
+  source: "field" | "bar";
 };
 
 export type TCanvasPointerTarget = {
@@ -66,7 +74,7 @@ type EnvelopeSigningFieldGroupContextValue = {
   /**
    * Reports the pointer entering or leaving the group bar shown for a field.
    */
-  onGroupBarPointer: (_fieldId: string, _event: 'enter' | 'leave') => void;
+  onGroupBarPointer: (_fieldId: string, _event: "enter" | "leave") => void;
 
   /**
    * Resolves the position of a field within its group and its neighbours, ordered the
@@ -79,16 +87,19 @@ type EnvelopeSigningFieldGroupContextValue = {
    * it open there until the group is valid, the recipient clicks elsewhere or hovers
    * another grouped field.
    */
-  navigateFieldGroup: (_fieldId: string, _direction: 'previous' | 'next') => Field | null;
+  navigateFieldGroup: (_fieldId: string, _direction: "previous" | "next") => Field | null;
 };
 
-const EnvelopeSigningFieldGroupContext = createContext<EnvelopeSigningFieldGroupContextValue | null>(null);
+const EnvelopeSigningFieldGroupContext =
+  createContext<EnvelopeSigningFieldGroupContextValue | null>(null);
 
 export const useEnvelopeSigningFieldGroups = () => {
   const context = useContext(EnvelopeSigningFieldGroupContext);
 
   if (!context) {
-    throw new Error('useEnvelopeSigningFieldGroups must be used within a EnvelopeSigningFieldGroupProvider');
+    throw new Error(
+      "useEnvelopeSigningFieldGroups must be used within a EnvelopeSigningFieldGroupProvider",
+    );
   }
 
   return context;
@@ -111,7 +122,10 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
   const [pinnedGroupFieldId, setPinnedGroupFieldId] = useState<string | null>(null);
 
   // The bar lingers after the pointer leaves so it can be reached; the highlight does not.
-  const [heldGroupPointerTarget, dropHeldGroupPointerTarget] = useHeldValue(groupPointerTarget, GROUP_BAR_HOLD_MS);
+  const [heldGroupPointerTarget, dropHeldGroupPointerTarget] = useHeldValue(
+    groupPointerTarget,
+    GROUP_BAR_HOLD_MS,
+  );
 
   /**
    * Signing items for every recipient the current recipient may act for, so assistants
@@ -167,7 +181,9 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
       const { fieldId } = target;
 
       setGroupPointerTarget((current) =>
-        current?.source === 'field' && current.fieldId === fieldId ? current : { fieldId, source: 'field' },
+        current?.source === "field" && current.fieldId === fieldId
+          ? current
+          : { fieldId, source: "field" },
       );
 
       // Hovering a different grouped field moves the focus there for good.
@@ -178,30 +194,32 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
 
     // The canvas reports the pointer leaving after the bar reports it entering, so a bar
     // target is left alone.
-    setGroupPointerTarget((current) => (current?.source === 'field' ? null : current));
+    setGroupPointerTarget((current) => (current?.source === "field" ? null : current));
 
     if (target) {
       dropHeldGroupPointerTarget();
     }
   };
 
-  const onGroupBarPointer = (fieldId: string, event: 'enter' | 'leave') => {
-    if (event === 'enter') {
-      setGroupPointerTarget({ fieldId, source: 'bar' });
+  const onGroupBarPointer = (fieldId: string, event: "enter" | "leave") => {
+    if (event === "enter") {
+      setGroupPointerTarget({ fieldId, source: "bar" });
       return;
     }
 
-    setGroupPointerTarget((current) => (current?.source === 'bar' && current.fieldId === fieldId ? null : current));
+    setGroupPointerTarget((current) =>
+      current?.source === "bar" && current.fieldId === fieldId ? null : current,
+    );
   };
 
-  const navigateFieldGroup = (fieldId: string, direction: 'previous' | 'next'): Field | null => {
+  const navigateFieldGroup = (fieldId: string, direction: "previous" | "next"): Field | null => {
     const navigation = getFieldGroupNavigation(fieldId);
 
     if (!navigation) {
       return null;
     }
 
-    const targetField = direction === 'previous' ? navigation.previousField : navigation.nextField;
+    const targetField = direction === "previous" ? navigation.previousField : navigation.nextField;
 
     // The bar moves away from under the pointer, so it will not report the pointer leaving.
     // The lingering hover is dropped too, otherwise the old bar comes back if the pin is
@@ -217,7 +235,9 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
   // lingering hover since the pointer is clearly no longer on its way to the bar.
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      const isBarClick = event.target instanceof Element && event.target.closest(`[${FIELD_GROUP_BAR_DATA_ATTRIBUTE}]`);
+      const isBarClick =
+        event.target instanceof Element &&
+        event.target.closest(`[${FIELD_GROUP_BAR_DATA_ATTRIBUTE}]`);
 
       if (isBarClick) {
         return;
@@ -227,10 +247,10 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
       dropHeldGroupPointerTarget();
     };
 
-    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
 
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
     };
   }, [dropHeldGroupPointerTarget]);
 
@@ -261,7 +281,8 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     const isValid = item.isInserted && item.validationError === null;
     const previousValidity = pinnedGroupValidityRef.current;
 
-    const hasBecomeValid = isValid && previousValidity?.groupId === item.groupId && !previousValidity.isValid;
+    const hasBecomeValid =
+      isValid && previousValidity?.groupId === item.groupId && !previousValidity.isValid;
 
     pinnedGroupValidityRef.current = { groupId: item.groupId, isValid };
 
@@ -286,8 +307,10 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
 
   // A pin always wins: hovering another field releases it, so a pin can only coexist
   // with a hover on its own field or a hover which is merely lingering.
-  const groupBarFieldId = pinnedGroupFieldId ?? heldGroupPointerTarget?.fieldId ?? nextPendingGroupFieldId;
-  const groupHighlightFieldId = pinnedGroupFieldId ?? groupPointerTarget?.fieldId ?? nextPendingGroupFieldId;
+  const groupBarFieldId =
+    pinnedGroupFieldId ?? heldGroupPointerTarget?.fieldId ?? nextPendingGroupFieldId;
+  const groupHighlightFieldId =
+    pinnedGroupFieldId ?? groupPointerTarget?.fieldId ?? nextPendingGroupFieldId;
 
   return (
     <EnvelopeSigningFieldGroupContext.Provider

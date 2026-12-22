@@ -1,7 +1,10 @@
-import { ZRecipientAccessAuthSchema, ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
-import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { z } from 'zod';
+import {
+  ZRecipientAccessAuthSchema,
+  ZRecipientActionAuthSchema,
+} from "@graffiti/lib/types/document-auth";
+import { ZEnvelopeAttachmentTypeSchema } from "@graffiti/lib/types/envelope-attachment";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { z } from "zod";
 
 export const ZCompleteDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
@@ -25,17 +28,17 @@ export const ZCompleteDocumentWithTokenRequestSchema = z.object({
  * credential-scope OAuth authorize endpoint for the `CscSession`. `ALREADY_SIGNED` answers a retried, stale or
  * concurrent completion, so the page moves on instead of showing an error.
  */
-export const ZCompleteDocumentWithTokenResponseSchema = z.discriminatedUnion('status', [
+export const ZCompleteDocumentWithTokenResponseSchema = z.discriminatedUnion("status", [
   z.object({
-    status: z.literal('REDIRECT'),
+    status: z.literal("REDIRECT"),
     redirectUrl: z.string(),
     sessionId: z.string(),
   }),
   z.object({
-    status: z.literal('SIGNED'),
+    status: z.literal("SIGNED"),
   }),
   z.object({
-    status: z.literal('ALREADY_SIGNED'),
+    status: z.literal("ALREADY_SIGNED"),
   }),
 ]);
 
@@ -46,7 +49,7 @@ export const ZRejectDocumentWithTokenRequestSchema = z.object({
 });
 
 export const ZSigningStatusResponseSchema = z.object({
-  status: z.enum(['PENDING', 'PROCESSING', 'COMPLETED', 'REJECTED']),
+  status: z.enum(["PENDING", "PROCESSING", "COMPLETED", "REJECTED"]),
 });
 
 export const ZEnvelopeIdQuerySchema = z.object({
@@ -99,8 +102,10 @@ export const ZCscSignEnvelopeRequestSchema = z.object({
 });
 
 export const ZCscSignEnvelopeResponseSchema = z.object({
-  outcome: z.enum(['signed', 'already_signed']),
+  outcome: z.enum(["signed", "already_signed"]),
 });
 
-export type TCompleteDocumentWithTokenRequest = z.infer<typeof ZCompleteDocumentWithTokenRequestSchema>;
+export type TCompleteDocumentWithTokenRequest = z.infer<
+  typeof ZCompleteDocumentWithTokenRequestSchema
+>;
 export type TRejectDocumentWithTokenRequest = z.infer<typeof ZRejectDocumentWithTokenRequestSchema>;

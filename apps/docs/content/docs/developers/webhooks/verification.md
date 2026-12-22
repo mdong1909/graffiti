@@ -14,6 +14,7 @@ Verifying webhook requests ensures that incoming payloads originate from Documen
 ## How Documenso Signs Webhooks
 
 When you configure a webhook with a secret, Documenso includes that secret in every webhook request via the `X-Documenso-Secret` header. Your server should compare this header value against your stored secret to authenticate the request.
+
 ```bash
 POST /your-webhook-endpoint HTTP/1.1
 Host: your-server.com
@@ -71,8 +72,8 @@ Always use constant-time string comparison to prevent timing attacks. Standard e
 **Node.js (Express)**
 
 ```javascript
-const express = require('express');
-const crypto = require('crypto');
+const express = require("express");
+const crypto = require("crypto");
 
 const app = express();
 app.use(express.json());
@@ -92,21 +93,18 @@ function verifyWebhookSignature(receivedSecret, expectedSecret) {
 
   // Use constant-time comparison to prevent timing attacks
   try {
-    return crypto.timingSafeEqual(
-      Buffer.from(receivedSecret),
-      Buffer.from(expectedSecret),
-    );
+    return crypto.timingSafeEqual(Buffer.from(receivedSecret), Buffer.from(expectedSecret));
   } catch {
     return false;
   }
 }
 
-app.post('/webhooks/documenso', (req, res) => {
-  const receivedSecret = req.headers['x-documenso-secret'];
+app.post("/webhooks/documenso", (req, res) => {
+  const receivedSecret = req.headers["x-documenso-secret"];
 
   if (!verifyWebhookSignature(receivedSecret, WEBHOOK_SECRET)) {
-    console.error('Webhook verification failed');
-    return res.status(401).json({ error: 'Invalid signature' });
+    console.error("Webhook verification failed");
+    return res.status(401).json({ error: "Invalid signature" });
   }
 
   // Signature verified, process the webhook
@@ -119,10 +117,9 @@ app.post('/webhooks/documenso', (req, res) => {
 });
 
 app.listen(3000, () => {
-  console.log('Webhook server running on port 3000');
+  console.log("Webhook server running on port 3000");
 });
-
-````
+```
 
 **Python (Flask)**
 
@@ -169,7 +166,7 @@ def handle_webhook():
 
 if __name__ == '__main__':
     app.run(port=3000)
-````
+```
 
 ## Handling Verification Failures
 
@@ -181,19 +178,20 @@ When verification fails, follow these practices:
 | Log the attempt     | Record failed attempts for security monitoring                     |
 | Do not process      | Never process the payload if verification fails                    |
 | Do not leak details | Avoid exposing information about why verification failed           |
+
 ```javascript
-app.post('/webhooks/documenso', (req, res) => {
-  const receivedSecret = req.headers['x-documenso-secret'];
+app.post("/webhooks/documenso", (req, res) => {
+  const receivedSecret = req.headers["x-documenso-secret"];
 
   if (!verifyWebhookSignature(receivedSecret, WEBHOOK_SECRET)) {
     // Log for monitoring but don't expose details
-    console.error('Webhook verification failed', {
+    console.error("Webhook verification failed", {
       timestamp: new Date().toISOString(),
       ip: req.ip,
     });
 
     // Generic error response
-    return res.status(401).json({ error: 'Unauthorized' });
+    return res.status(401).json({ error: "Unauthorized" });
   }
 
   // Continue processing...
@@ -212,6 +210,7 @@ app.post('/webhooks/documenso', (req, res) => {
 
 ::: details Use strong secrets
     Generate a cryptographically secure random string for your webhook secret:
+
 ```bash
 # Generate a 32-byte random secret
 openssl rand -hex 32
@@ -220,12 +219,13 @@ openssl rand -hex 32
 
 ::: details Store secrets securely
     Never hardcode secrets in your source code. Use environment variables or a secrets manager:
+
 ```javascript
 // Good: Environment variable
 const WEBHOOK_SECRET = process.env.DOCUMENSO_WEBHOOK_SECRET;
 
 // Bad: Hardcoded
-const WEBHOOK_SECRET = 'my-secret-key'; // Never do this
+const WEBHOOK_SECRET = "my-secret-key"; // Never do this
 ```
 :::
 
@@ -239,30 +239,31 @@ const WEBHOOK_SECRET = 'my-secret-key'; // Never do this
 :::
 
 ::: details Validate payload structure
-  After verifying the signature, validate the payload structure before processing:
+After verifying the signature, validate the payload structure before processing:
+
 ```javascript
 const { event, payload, createdAt } = req.body;
 
 if (!event || !payload) {
-  return res.status(400).json({ error: 'Invalid payload structure' });
+  return res.status(400).json({ error: "Invalid payload structure" });
 }
 
 // Validate event is a known type
 const validEvents = [
-  'DOCUMENT_CREATED',
-  'DOCUMENT_SENT',
-  'DOCUMENT_OPENED',
-  'DOCUMENT_SIGNED',
-  'DOCUMENT_RECIPIENT_COMPLETED',
-  'DOCUMENT_COMPLETED',
-  'DOCUMENT_REJECTED',
-  'DOCUMENT_CANCELLED',
-  'DOCUMENT_REMINDER_SENT',
-  'RECIPIENT_EXPIRED',
-  'TEMPLATE_CREATED',
-  'TEMPLATE_UPDATED',
-  'TEMPLATE_DELETED',
-  'TEMPLATE_USED',
+  "DOCUMENT_CREATED",
+  "DOCUMENT_SENT",
+  "DOCUMENT_OPENED",
+  "DOCUMENT_SIGNED",
+  "DOCUMENT_RECIPIENT_COMPLETED",
+  "DOCUMENT_COMPLETED",
+  "DOCUMENT_REJECTED",
+  "DOCUMENT_CANCELLED",
+  "DOCUMENT_REMINDER_SENT",
+  "RECIPIENT_EXPIRED",
+  "TEMPLATE_CREATED",
+  "TEMPLATE_UPDATED",
+  "TEMPLATE_DELETED",
+  "TEMPLATE_USED",
 ];
 
 if (!validEvents.includes(event)) {
@@ -277,16 +278,17 @@ Always use HTTPS endpoints in production to encrypt data in transit, including t
 
 ::: details Implement rate limiting
     Protect your endpoint from abuse with rate limiting:
+
 ```javascript
-const rateLimit = require('express-rate-limit');
+const rateLimit = require("express-rate-limit");
 
 const webhookLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 100, // 100 requests per minute
-  message: { error: 'Too many requests' },
+  message: { error: "Too many requests" },
 });
 
-app.post('/webhooks/documenso', webhookLimiter, (req, res) => {
+app.post("/webhooks/documenso", webhookLimiter, (req, res) => {
   // Handle webhook...
 });
 ```

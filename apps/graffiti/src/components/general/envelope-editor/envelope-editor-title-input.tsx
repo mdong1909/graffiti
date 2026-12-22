@@ -1,9 +1,9 @@
-import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
-import { cn } from '@graffiti/ui/lib/utils';
-import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
+import { cn } from "@graffiti/ui/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
-import classes from './envelope-editor-title-input.module.css';
+import classes from "./envelope-editor-title-input.module.css";
 
 const MIN_INPUT_WIDTH = 100;
 const INPUT_WIDTH_PADDING = 16;
@@ -61,7 +61,7 @@ export const EnvelopeItemTitleInput = ({
   }, [envelopeItemTitle]);
 
   const handleTitleChange = (title: string) => {
-    if (title === '') {
+    if (title === "") {
       setIsError(true);
     }
 
@@ -97,7 +97,7 @@ export const EnvelopeItemTitleInput = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!onCommit || event.key !== 'Enter' || event.nativeEvent.isComposing) {
+    if (!onCommit || event.key !== "Enter" || event.nativeEvent.isComposing) {
       return;
     }
 
@@ -107,7 +107,7 @@ export const EnvelopeItemTitleInput = ({
   return (
     <div className={classes.root}>
       {/* Hidden span to measure text width */}
-      <span ref={measureRef} className={classes.measure} style={{ font: 'inherit' }}>
+      <span ref={measureRef} className={classes.measure} style={{ font: "inherit" }}>
         {envelopeItemTitle || placeholder}
       </span>
       <input
@@ -121,7 +121,7 @@ export const EnvelopeItemTitleInput = ({
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         disabled={disabled}
-        style={{ width: `${inputWidth}px`, maxWidth: '100%' }}
+        style={{ width: `${inputWidth}px`, maxWidth: "100%" }}
         data-error={isError || undefined}
         className={cn(classes.input, className)}
         placeholder={placeholder}

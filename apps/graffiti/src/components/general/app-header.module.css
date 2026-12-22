@@ -13,7 +13,7 @@
     transition: border-color 200ms;
   }
 
-  .header[data-bordered='true'] {
+  .header[data-bordered="true"] {
     border-bottom-color: var(--mantine-color-default-border);
   }
 
@@ -28,7 +28,7 @@
     padding-inline: 1rem;
   }
 
-  .container[data-full-width='true'] {
+  .container[data-full-width="true"] {
     max-width: none;
   }
 
@@ -74,7 +74,7 @@
       padding-inline: 2rem;
     }
 
-    .container[data-full-width='true'] {
+    .container[data-full-width="true"] {
       padding-inline: 1.5rem;
     }
 

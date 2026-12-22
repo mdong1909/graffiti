@@ -1,12 +1,12 @@
 import {
   SITE_SETTINGS_BANNER_ID,
   ZSiteSettingsBannerSchema,
-} from '@graffiti/lib/server-only/site-settings/schemas/banner';
-import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
+} from "@graffiti/lib/server-only/site-settings/schemas/banner";
+import type { TSiteSettingsBannerSchema } from "@graffiti/lib/server-only/site-settings/schemas/banner";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -15,24 +15,24 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Section } from "@graffiti/ui/primitives/section";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Group } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { useCspNonce } from '~/utils/nonce';
+import { useCspNonce } from "~/utils/nonce";
 
-import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
+import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
 
-import classes from './admin-section.module.css';
+import classes from "./admin-section.module.css";
 
 const ZBannerFormSchema = ZSiteSettingsBannerSchema;
 
@@ -57,14 +57,14 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
       id: SITE_SETTINGS_BANNER_ID,
       enabled: banner?.enabled ?? false,
       data: {
-        content: banner?.data?.content ?? '',
-        bgColor: banner?.data?.bgColor ?? '#000000',
-        textColor: banner?.data?.textColor ?? '#FFFFFF',
+        content: banner?.data?.content ?? "",
+        bgColor: banner?.data?.bgColor ?? "#000000",
+        textColor: banner?.data?.textColor ?? "#FFFFFF",
       },
     },
   });
 
-  const enabled = form.watch('enabled');
+  const enabled = form.watch("enabled");
 
   const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
@@ -82,7 +82,9 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
       await router.refresh();
     } catch {
-      setUpdateError('We encountered an unknown error while attempting to update the banner. Please try again later.');
+      setUpdateError(
+        "We encountered an unknown error while attempting to update the banner. Please try again later.",
+      );
     }
   };
 
@@ -124,7 +126,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
                     <FormControl>
                       <div>
-                        <ColorPicker {...field} value={field.value ?? ''} nonce={nonce} />
+                        <ColorPicker {...field} value={field.value ?? ""} nonce={nonce} />
                       </div>
                     </FormControl>
 
@@ -142,7 +144,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
                     <FormControl>
                       <div>
-                        <ColorPicker {...field} value={field.value ?? ''} nonce={nonce} />
+                        <ColorPicker {...field} value={field.value ?? ""} nonce={nonce} />
                       </div>
                     </FormControl>
 
@@ -163,7 +165,9 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                     <Textarea className={classes.textarea} {...field} />
                   </FormControl>
 
-                  <FormDescription>The content to show in the banner, HTML is allowed</FormDescription>
+                  <FormDescription>
+                    The content to show in the banner, HTML is allowed
+                  </FormDescription>
 
                   <FormMessage />
                 </FormItem>
@@ -181,7 +185,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                   Banner updated
                 </Group>
               ) : (
-                'Update Banner'
+                "Update Banner"
               )}
             </Button>
           </Group>

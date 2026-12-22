@@ -1,21 +1,21 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { newAnonymousApi } from './api-contexts';
-import { getAppUrl } from './app-url';
-import { WEBAPP_ORIGIN_HEADERS } from './authentication';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
+import { newAnonymousApi } from "./api-contexts";
+import { getAppUrl } from "./app-url";
+import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 
 type SignRouteAction =
-  | 'field'
-  | 'complete'
-  | 'reject'
-  | 'status'
-  | 'items'
-  | 'attachments'
-  | 'access-auth-email'
-  | 'access-auth-external-code'
-  | 'report'
-  | 'share'
-  | 'csc';
+  | "field"
+  | "complete"
+  | "reject"
+  | "status"
+  | "items"
+  | "attachments"
+  | "access-auth-email"
+  | "access-auth-external-code"
+  | "report"
+  | "share"
+  | "csc";
 
 const signRouteUrl = (token: string, action: SignRouteAction) =>
   `${getAppUrl()}/api/sign/${encodeURIComponent(token)}/${action}`;
@@ -47,7 +47,8 @@ export const getSignRoute = async (
 /**
  * The `AppError` a signing route answered with.
  */
-export const readSignRouteError = async (response: APIResponse) => AppError.parseFromJSON(await response.json());
+export const readSignRouteError = async (response: APIResponse) =>
+  AppError.parseFromJSON(await response.json());
 
 type SigningLinkOptions = {
   token: string;
@@ -65,13 +66,15 @@ export const completeDocumentWithTokenViaApi = async (
   request: APIRequestContext,
   { token, envelopeId, nextSigner }: CompleteWithTokenOptions,
 ) => {
-  const response = await postSignRoute(request, token, 'complete', {
+  const response = await postSignRoute(request, token, "complete", {
     envelopeId,
     nextSigner,
   });
 
   if (!response.ok()) {
-    throw new Error(`Completing with the token failed with ${response.status()}: ${await response.text()}`);
+    throw new Error(
+      `Completing with the token failed with ${response.status()}: ${await response.text()}`,
+    );
   }
 };
 

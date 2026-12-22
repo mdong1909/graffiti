@@ -1,7 +1,7 @@
-import { Img, Link } from '../components';
-import { useBranding } from '../providers/branding';
-import { getEmailAssetUrl } from '../utils/asset-url';
-import { getSafeBrandingUrl } from '../utils/branding-url';
+import { Img, Link } from "../components";
+import { useBranding } from "../providers/branding";
+import { getEmailAssetUrl } from "../utils/asset-url";
+import { getSafeBrandingUrl } from "../utils/branding-url";
 
 export type TemplateBrandingLogoProps = {
   assetBaseUrl: string;
@@ -15,18 +15,23 @@ export type TemplateBrandingLogoProps = {
  *   If a safe (http/https) Brand Website is configured, the logo links to it.
  * - Otherwise the Graffiti logo is shown.
  */
-export const TemplateBrandingLogo = ({ assetBaseUrl, className = 'mb-4 h-6' }: TemplateBrandingLogoProps) => {
+export const TemplateBrandingLogo = ({
+  assetBaseUrl,
+  className = "mb-4 h-6",
+}: TemplateBrandingLogoProps) => {
   const branding = useBranding();
 
   const hasCustomBrandingLogo = branding.brandingEnabled && Boolean(branding.brandingLogo);
 
   if (!hasCustomBrandingLogo) {
-    const logoUrl = getEmailAssetUrl(assetBaseUrl, 'static/logo.png');
+    const logoUrl = getEmailAssetUrl(assetBaseUrl, "static/logo.png");
 
     return <Img src={logoUrl} alt="Graffiti Logo" className={className} />;
   }
 
-  const brandingLogo = <Img src={branding.brandingLogo} alt="Branding Logo" className={className} />;
+  const brandingLogo = (
+    <Img src={branding.brandingLogo} alt="Branding Logo" className={className} />
+  );
 
   const safeBrandingUrl = getSafeBrandingUrl(branding.brandingUrl);
 

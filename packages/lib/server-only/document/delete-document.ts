@@ -1,23 +1,26 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
-import type { DocumentMeta, Envelope, Recipient, User } from '@graffiti/db/types';
-import { and, eq, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes, recipients, users } from "@graffiti/db/schema";
+import type { DocumentMeta, Envelope, Recipient, User } from "@graffiti/db/types";
+import { and, eq, ne } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { isDocumentCompleted } from '../../utils/document';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { getEmailContext } from '../email/get-email-context';
-import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { isDocumentCompleted } from "../../utils/document";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { isRecipientEmailValidForSending } from "../../utils/recipients";
+import { getEmailContext } from "../email/get-email-context";
+import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from "../envelope/get-envelope-by-id";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type DeleteDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -26,14 +29,19 @@ export type DeleteDocumentOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
-export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: DeleteDocumentOptions) => {
+export const deleteDocument = async ({
+  id,
+  userId,
+  teamId,
+  requestMetadata,
+}: DeleteDocumentOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
   });
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
@@ -50,7 +58,7 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
@@ -78,7 +86,7 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
 
   if (!hasDeleteAccess && !userRecipient) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Not allowed',
+      message: "Not allowed",
     });
   }
 
@@ -126,15 +134,19 @@ type HandleDocumentOwnerDeleteOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
-const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: HandleDocumentOwnerDeleteOptions) => {
+const handleDocumentOwnerDelete = async ({
+  envelope,
+  user,
+  requestMetadata,
+}: HandleDocumentOwnerDeleteOptions) => {
   if (envelope.deletedAt) {
     return;
   }
 
   const { emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -149,7 +161,7 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
           metadata: requestMetadata,
           data: {
-            type: 'SOFT',
+            type: "SOFT",
           },
         }),
       );
@@ -176,7 +188,7 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
         metadata: requestMetadata,
         data: {
-          type: 'HARD',
+          type: "HARD",
         },
       }),
     );
@@ -188,14 +200,16 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
 
     if (!hardDeletedEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
     return hardDeletedEnvelope;
   });
 
-  const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentDeleted;
+  const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).documentDeleted;
 
   // Skip sending if the email is disabled for this document or the team
   // has email sending disabled entirely.
@@ -220,7 +234,7 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
 
   if (recipientsToNotify.length > 0) {
     await jobs.triggerJob({
-      name: 'send.document.deleted.emails',
+      name: "send.document.deleted.emails",
       payload: {
         teamId: envelope.teamId,
         documentName: envelope.title,

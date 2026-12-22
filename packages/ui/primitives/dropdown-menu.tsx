@@ -1,10 +1,10 @@
-import { Menu } from '@mantine/core';
-import { useMergedRef, useUncontrolled } from '@mantine/hooks';
-import * as React from 'react';
-import { Slot } from './slot';
+import { Menu } from "@mantine/core";
+import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import * as React from "react";
+import { Slot } from "./slot";
 
-import { cn } from '../lib/utils';
-import type { FloatingPlacement } from './floating';
+import { cn } from "../lib/utils";
+import type { FloatingPlacement } from "./floating";
 import {
   FLOATING_Z_INDEX,
   toFloatingPosition,
@@ -12,8 +12,8 @@ import {
   useDismissOnOutside,
   usePlacement,
   useReportPlacement,
-} from './floating';
-import classes from './floating.module.css';
+} from "./floating";
+import classes from "./floating.module.css";
 
 type DropdownMenuContextValue = {
   isOpen: boolean;
@@ -66,7 +66,7 @@ const DropdownMenu = ({ open, defaultOpen, onOpenChange, children }: DropdownMen
       <Menu
         opened={isOpen}
         onChange={setIsOpen}
-        position={toFloatingPosition(placement, 'bottom')}
+        position={toFloatingPosition(placement, "bottom")}
         offset={placement.sideOffset ?? 4}
         closeOnItemClick={false}
         closeOnClickOutside={false}
@@ -88,17 +88,22 @@ const DropdownMenuTrigger = React.forwardRef<HTMLButtonElement, DropdownMenuTrig
 
     const mergedRef = useMergedRef(ref, triggerRef);
 
-    const Component = asChild ? Slot : 'button';
+    const Component = asChild ? Slot : "button";
 
     return (
       <Menu.Target>
-        <Component ref={mergedRef} type="button" data-state={isOpen ? 'open' : 'closed'} {...props} />
+        <Component
+          ref={mergedRef}
+          type="button"
+          data-state={isOpen ? "open" : "closed"}
+          {...props}
+        />
       </Menu.Target>
     );
   },
 );
 
-DropdownMenuTrigger.displayName = 'DropdownMenuTrigger';
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
 type DropdownMenuContentProps = React.HTMLAttributes<HTMLDivElement> &
   FloatingPlacement & {
@@ -107,7 +112,10 @@ type DropdownMenuContentProps = React.HTMLAttributes<HTMLDivElement> &
   };
 
 const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
-  ({ className, side, align, sideOffset = 4, forceMount: _forceMount, children, ...props }, ref) => {
+  (
+    { className, side, align, sideOffset = 4, forceMount: _forceMount, children, ...props },
+    ref,
+  ) => {
     const { isOpen, setPlacement, contentRef } = useDropdownMenuContext();
 
     useReportPlacement(setPlacement, { side, align, sideOffset });
@@ -117,10 +125,15 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
     const panelRef = useMergedRef(ref, zIndexRef);
 
     return (
-      <Menu.Dropdown ref={contentRef} className={classes.shell} style={{ zIndex }} data-mantine-stop-propagation>
+      <Menu.Dropdown
+        ref={contentRef}
+        className={classes.shell}
+        style={{ zIndex }}
+        data-mantine-stop-propagation
+      >
         <div
           ref={panelRef}
-          data-state={isOpen ? 'open' : 'closed'}
+          data-state={isOpen ? "open" : "closed"}
           className={cn(classes.panel, classes.menu, className)}
           {...props}
         >
@@ -131,9 +144,9 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
   },
 );
 
-DropdownMenuContent.displayName = 'DropdownMenuContent';
+DropdownMenuContent.displayName = "DropdownMenuContent";
 
-type DropdownMenuItemProps = Omit<React.HTMLAttributes<HTMLButtonElement>, 'onSelect'> & {
+type DropdownMenuItemProps = Omit<React.HTMLAttributes<HTMLButtonElement>, "onSelect"> & {
   /** Draws the item on its one child, such as a `Link` or the `div` a dialog trigger wraps. */
   asChild?: boolean;
   inset?: boolean;
@@ -143,7 +156,20 @@ type DropdownMenuItemProps = Omit<React.HTMLAttributes<HTMLButtonElement>, 'onSe
 };
 
 const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemProps>(
-  ({ asChild = false, inset, disabled, className, children, onClick, onKeyDown, onSelect, ...props }, ref) => {
+  (
+    {
+      asChild = false,
+      inset,
+      disabled,
+      className,
+      children,
+      onClick,
+      onKeyDown,
+      onSelect,
+      ...props
+    },
+    ref,
+  ) => {
     const { setIsOpen } = useDropdownMenuContext();
 
     const onItemClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -159,7 +185,7 @@ const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemPro
         return;
       }
 
-      const selectEvent = new CustomEvent('menu.itemSelect', { cancelable: true });
+      const selectEvent = new CustomEvent("menu.itemSelect", { cancelable: true });
 
       onSelect?.(selectEvent);
 
@@ -179,7 +205,7 @@ const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemPro
         return;
       }
 
-      if (event.key === ' ' || (event.key === 'Enter' && !(element instanceof HTMLAnchorElement))) {
+      if (event.key === " " || (event.key === "Enter" && !(element instanceof HTMLAnchorElement))) {
         event.preventDefault();
         element.click();
       }
@@ -189,7 +215,7 @@ const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemPro
       ...props,
       ref,
       disabled,
-      'data-disabled': disabled || undefined,
+      "data-disabled": disabled || undefined,
       closeMenuOnClick: false,
       className: cn(classes.item, inset && classes.inset, className),
       classNames: { itemLabel: classes.itemLabel },
@@ -220,7 +246,7 @@ const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemPro
   },
 );
 
-DropdownMenuItem.displayName = 'DropdownMenuItem';
+DropdownMenuItem.displayName = "DropdownMenuItem";
 
 const DropdownMenuLabel = React.forwardRef<
   HTMLDivElement,
@@ -231,15 +257,21 @@ const DropdownMenuLabel = React.forwardRef<
   <Menu.Label ref={ref} className={cn(inset && classes.inset, className)} {...props} />
 ));
 
-DropdownMenuLabel.displayName = 'DropdownMenuLabel';
+DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
-export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger };
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+};
 
 const useDropdownMenuContext = () => {
   const context = React.useContext(DropdownMenuContext);
 
   if (!context) {
-    throw new Error('DropdownMenu parts must be rendered inside <DropdownMenu>');
+    throw new Error("DropdownMenu parts must be rendered inside <DropdownMenu>");
   }
 
   return context;

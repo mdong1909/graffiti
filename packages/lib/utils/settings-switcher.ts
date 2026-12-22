@@ -33,7 +33,7 @@ const parseSettingsSection = (path: string): string | null => {
     return null;
   }
 
-  return match[1] ?? 'general';
+  return match[1] ?? "general";
 };
 
 /**
@@ -53,5 +53,7 @@ export const computeSwitcherContinuityPath = ({
     return fallbackPath;
   }
 
-  return destinationPaths.find((path) => parseSettingsSection(path) === currentSection) ?? fallbackPath;
+  return (
+    destinationPaths.find((path) => parseSettingsSection(path) === currentSection) ?? fallbackPath
+  );
 };

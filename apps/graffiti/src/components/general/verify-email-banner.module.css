@@ -3,7 +3,7 @@
     background-color: var(--mantine-color-yellow-2);
   }
 
-  [data-mantine-color-scheme='dark'] .banner {
+  [data-mantine-color-scheme="dark"] .banner {
     background-color: var(--mantine-color-yellow-4);
   }
 
@@ -40,7 +40,7 @@
     color: var(--mantine-color-yellow-9);
   }
 
-  [data-mantine-color-scheme='dark'] .button:hover {
+  [data-mantine-color-scheme="dark"] .button:hover {
     background-color: var(--mantine-color-yellow-5);
   }
 }

@@ -1,10 +1,10 @@
-import { completeRecipientSigning } from '@graffiti/lib/server-only/signing/complete-recipient-signing';
+import { completeRecipientSigning } from "@graffiti/lib/server-only/signing/complete-recipient-signing";
 import {
   ZCompleteDocumentWithTokenRequestSchema,
   ZCompleteDocumentWithTokenResponseSchema,
-} from '@graffiti/lib/types/signing/recipient-signing';
+} from "@graffiti/lib/types/signing/recipient-signing";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**
  * Completes the recipient's signing. Answers `{ status }`: `SIGNED`, `ALREADY_SIGNED`, or `REDIRECT` with the CSC

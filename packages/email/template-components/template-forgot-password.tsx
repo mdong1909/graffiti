@@ -1,12 +1,15 @@
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export type TemplateForgotPasswordProps = {
   resetPasswordLink: string;
   assetBaseUrl: string;
 };
 
-export const TemplateForgotPassword = ({ resetPasswordLink, assetBaseUrl }: TemplateForgotPasswordProps) => {
+export const TemplateForgotPassword = ({
+  resetPasswordLink,
+  assetBaseUrl,
+}: TemplateForgotPasswordProps) => {
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />

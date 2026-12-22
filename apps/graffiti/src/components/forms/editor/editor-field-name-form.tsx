@@ -1,13 +1,20 @@
-import { DEFAULT_FIELD_FONT_SIZE, FIELD_DEFAULT_GENERIC_ALIGN, ZNameFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { TNameFieldMeta as NameFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form } from '@graffiti/ui/primitives/form/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+import {
+  DEFAULT_FIELD_FONT_SIZE,
+  FIELD_DEFAULT_GENERIC_ALIGN,
+  ZNameFieldMeta,
+} from "@graffiti/lib/types/field-meta";
+import type { TNameFieldMeta as NameFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Form } from "@graffiti/ui/primitives/form/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { EditorGenericFontSizeField, EditorGenericTextAlignField } from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+import {
+  EditorGenericFontSizeField,
+  EditorGenericTextAlignField,
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZNameFieldFormSchema = ZNameFieldMeta.pick({
   fontSize: true,
@@ -23,13 +30,13 @@ type EditorFieldNameFormProps = {
 
 export const EditorFieldNameForm = ({
   value = {
-    type: 'name',
+    type: "name",
   },
   onValueChange,
 }: EditorFieldNameFormProps) => {
   const form = useForm<TNameFieldFormSchema>({
     resolver: zodResolver(ZNameFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
@@ -48,7 +55,7 @@ export const EditorFieldNameForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'name',
+        type: "name",
         ...validatedFormValues.data,
       });
     }

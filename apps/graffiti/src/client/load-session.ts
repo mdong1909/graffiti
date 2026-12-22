@@ -1,7 +1,7 @@
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { auth } from 'void/client';
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { auth } from "void/client";
 
-import { toSessionState } from '../shared/session-state';
+import { toSessionState } from "../shared/session-state";
 
 /**
  * Reads the signed-in session through Better Auth's client for `SessionProvider`'s background

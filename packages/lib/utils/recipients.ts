@@ -1,17 +1,17 @@
-import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
-import type { Field, Recipient } from '@graffiti/db/types';
+import { EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { isSignatureFieldType } from "@graffiti/db/guards/is-signature-field";
+import type { Field, Recipient } from "@graffiti/db/types";
 
-import { getAppUrl } from '../constants/app';
-import { AppError, AppErrorCode } from '../errors/app-error';
-import type { TEditorEnvelope } from '../types/envelope-editor';
-import type { TRecipientLite } from '../types/recipient';
-import { zEmail } from './zod';
+import { getAppUrl } from "../constants/app";
+import { AppError, AppErrorCode } from "../errors/app-error";
+import type { TEditorEnvelope } from "../types/envelope-editor";
+import type { TRecipientLite } from "../types/recipient";
+import { zEmail } from "./zod";
 
 // signingOrder isn't required when submitting the recipient form (Zod: z.number().optional())
-type RecipientWithSigningOrder = Pick<Recipient, 'role'> & PositionedRecipient;
+type RecipientWithSigningOrder = Pick<Recipient, "role"> & PositionedRecipient;
 
-export const isCcRecipient = (recipient: Pick<Recipient, 'role'>) => {
+export const isCcRecipient = (recipient: Pick<Recipient, "role">) => {
   return recipient.role === RecipientRole.CC;
 };
 
@@ -26,16 +26,20 @@ export type PositionedRecipient = {
   signingOrder?: number | null;
 };
 
-export const hasSigningOrder = (recipient: PositionedRecipient): recipient is { signingOrder: number } =>
-  typeof recipient.signingOrder === 'number';
+export const hasSigningOrder = (
+  recipient: PositionedRecipient,
+): recipient is { signingOrder: number } => typeof recipient.signingOrder === "number";
 
 const hasPersistedId = (recipient: PositionedRecipient): recipient is { id: number } =>
-  typeof recipient.id === 'number';
+  typeof recipient.id === "number";
 
 /**
  * Unsaved (id-less) unordered recipients sort last, in input order.
  */
-const compareRecipientSigningPosition = (a: PositionedRecipient, b: PositionedRecipient): number => {
+const compareRecipientSigningPosition = (
+  a: PositionedRecipient,
+  b: PositionedRecipient,
+): number => {
   const aIsNumbered = hasSigningOrder(a);
   const bIsNumbered = hasSigningOrder(b);
 
@@ -61,8 +65,9 @@ const compareRecipientSigningPosition = (a: PositionedRecipient, b: PositionedRe
   return 0;
 };
 
-export const sortRecipientsBySigningPosition = <T extends PositionedRecipient>(recipients: Array<T>): Array<T> =>
-  [...recipients].sort(compareRecipientSigningPosition);
+export const sortRecipientsBySigningPosition = <T extends PositionedRecipient>(
+  recipients: Array<T>,
+): Array<T> => [...recipients].sort(compareRecipientSigningPosition);
 
 export const isSameSigningStep = (a: PositionedRecipient, b: PositionedRecipient): boolean =>
   hasSigningOrder(a) && hasSigningOrder(b) && a.signingOrder === b.signingOrder;
@@ -97,7 +102,9 @@ export const isRecipientBefore = (
  * Whether an assistant sits in the last signing step (nobody after them to assist).
  */
 export const isAssistantLastSigner = (recipients: Array<RecipientWithSigningOrder>) => {
-  const nonCcRecipients = sortRecipientsBySigningPosition(recipients.filter((recipient) => !isCcRecipient(recipient)));
+  const nonCcRecipients = sortRecipientsBySigningPosition(
+    recipients.filter((recipient) => !isCcRecipient(recipient)),
+  );
 
   const lastRecipient = nonCcRecipients.at(-1);
 
@@ -112,7 +119,9 @@ export const isAssistantLastSigner = (recipients: Array<RecipientWithSigningOrde
   );
 };
 
-export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrder>(recipients: Array<T>): Array<T> => {
+export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrder>(
+  recipients: Array<T>,
+): Array<T> => {
   return [...recipients].sort((r1, r2) => {
     const r1IsCcRecipient = isCcRecipient(r1);
     const r2IsCcRecipient = isCcRecipient(r2);
@@ -131,9 +140,9 @@ export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrde
  *
  * Currently only SIGNERs are validated - they must have at least one signature field.
  */
-export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, 'id' | 'role'>>(
+export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, "id" | "role">>(
   recipients: Array<T>,
-  fields: Array<Pick<Field, 'type' | 'recipientId'>>,
+  fields: Array<Pick<Field, "type" | "recipientId">>,
 ): Array<T> => {
   return recipients.filter((recipient) => {
     if (recipient.role === RecipientRole.SIGNER) {
@@ -155,7 +164,7 @@ export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token
  */
 export const canRecipientBeModified = (
   recipient: TRecipientLite,
-  fields: Array<Pick<Field, 'recipientId' | 'inserted'>>,
+  fields: Array<Pick<Field, "recipientId" | "inserted">>,
 ) => {
   if (!recipient) {
     return false;
@@ -185,7 +194,7 @@ export const canRecipientBeModified = (
  * Template recipients and unsaved (id-less) recipients can always be modified.
  */
 export const canEditorRecipientBeModified = (
-  envelope: Pick<TEditorEnvelope, 'type' | 'recipients' | 'fields'>,
+  envelope: Pick<TEditorEnvelope, "type" | "recipients" | "fields">,
   recipientId?: number,
 ) => {
   if (envelope.type === EnvelopeType.TEMPLATE) {
@@ -218,7 +227,7 @@ export const canEditorRecipientBeModified = (
  */
 export const canRecipientFieldsBeModified = (
   recipient: TRecipientLite,
-  fields: Array<Pick<Field, 'recipientId' | 'inserted'>>,
+  fields: Array<Pick<Field, "recipientId" | "inserted">>,
 ) => {
   if (!canRecipientBeModified(recipient, fields)) {
     return false;
@@ -237,7 +246,7 @@ export const findRecipientByEmail = <T extends { email: string }>({
   teamEmail?: string | null;
 }) => recipients.find((r) => r.email === userEmail || (teamEmail && r.email === teamEmail));
 
-export const isRecipientEmailValidForSending = (recipient: Pick<TRecipientLite, 'email'>) => {
+export const isRecipientEmailValidForSending = (recipient: Pick<TRecipientLite, "email">) => {
   return zEmail().safeParse(recipient.email).success;
 };
 
@@ -256,7 +265,7 @@ export const isRecipientExpired = (recipient: { expiresAt: Date | null }) => {
 export const assertRecipientNotExpired = (recipient: { expiresAt: Date | null }) => {
   if (isRecipientExpired(recipient)) {
     throw new AppError(AppErrorCode.RECIPIENT_EXPIRED, {
-      message: 'Recipient signing window has expired',
+      message: "Recipient signing window has expired",
     });
   }
 };

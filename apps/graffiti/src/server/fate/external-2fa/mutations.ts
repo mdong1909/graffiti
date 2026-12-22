@@ -1,17 +1,17 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
-import { assertRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
-import { testExternal2FAEndpointRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import { assertTeamManager } from '@graffiti/lib/server-only/team/assert-team-manager';
-import { Webhook } from '@graffiti/lib/server-only/webhooks/webhook';
-import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
+import { assertRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limit-middleware";
+import { testExternal2FAEndpointRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import { assertTeamManager } from "@graffiti/lib/server-only/team/assert-team-manager";
+import { Webhook } from "@graffiti/lib/server-only/webhooks/webhook";
+import { ZExternal2FAEndpointDataSchema } from "@graffiti/lib/types/external-2fa-endpoint";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { readRecord, viewerMutation } from '../define';
-import { external2faEndpointDataView, toExternal2faEndpointRecord } from './types';
-import type { External2faEndpoint, External2faEndpointRecord } from './types';
+import { readRecord, viewerMutation } from "../define";
+import { external2faEndpointDataView, toExternal2faEndpointRecord } from "./types";
+import type { External2faEndpoint, External2faEndpointRecord } from "./types";
 
 export type CreatedExternal2faEndpointRecord = {
   /**
@@ -29,7 +29,7 @@ export type CreatedExternal2faEndpointRecord = {
  * What creating the endpoint answers: the endpoint, and its signing secret once. Never readable by id.
  */
 export const createdExternal2faEndpointDataView = dataView<CreatedExternal2faEndpointRecord>(
-  'CreatedExternal2faEndpoint',
+  "CreatedExternal2faEndpoint",
 )({
   id: true,
   secret: true,
@@ -38,7 +38,7 @@ export const createdExternal2faEndpointDataView = dataView<CreatedExternal2faEnd
 
 export type CreatedExternal2faEndpoint = Entity<
   typeof createdExternal2faEndpointDataView,
-  'CreatedExternal2faEndpoint',
+  "CreatedExternal2faEndpoint",
   { endpoint: External2faEndpoint }
 >;
 
@@ -57,13 +57,18 @@ export type External2faEndpointTestRecord = {
 /**
  * What sending the endpoint a sample request answers. Never readable by id.
  */
-export const external2faEndpointTestDataView = dataView<External2faEndpointTestRecord>('External2faEndpointTest')({
+export const external2faEndpointTestDataView = dataView<External2faEndpointTestRecord>(
+  "External2faEndpointTest",
+)({
   id: true,
   success: true,
   responseCode: true,
 });
 
-export type External2faEndpointTest = Entity<typeof external2faEndpointTestDataView, 'External2faEndpointTest'>;
+export type External2faEndpointTest = Entity<
+  typeof external2faEndpointTestDataView,
+  "External2faEndpointTest"
+>;
 
 const ZTeamSchema = z.object({
   teamId: z.number().int(),
@@ -78,8 +83,8 @@ export const ZUpdateExternal2faEndpointInputSchema = ZTeamSchema.extend({
 });
 
 export const external2faMutations = {
-  'external2faEndpoint.create': viewerMutation({
-    type: 'CreatedExternal2faEndpoint',
+  "external2faEndpoint.create": viewerMutation({
+    type: "CreatedExternal2faEndpoint",
     input: ZCreateExternal2faEndpointInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, webhookUrl } = input;
@@ -101,7 +106,7 @@ export const external2faMutations = {
         createdExternal2faEndpointDataView,
         {
           id: webhook.id,
-          secret: webhook.secret ?? '',
+          secret: webhook.secret ?? "",
           endpoint: toExternal2faEndpointRecord(teamId, webhook),
         },
         selection,
@@ -109,8 +114,8 @@ export const external2faMutations = {
     },
   }),
 
-  'external2faEndpoint.update': viewerMutation({
-    type: 'External2faEndpoint',
+  "external2faEndpoint.update": viewerMutation({
+    type: "External2faEndpoint",
     input: ZUpdateExternal2faEndpointInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, data } = input;
@@ -134,8 +139,8 @@ export const external2faMutations = {
     },
   }),
 
-  'external2faEndpoint.delete': viewerMutation({
-    type: 'External2faEndpoint',
+  "external2faEndpoint.delete": viewerMutation({
+    type: "External2faEndpoint",
     input: ZTeamSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId } = input;
@@ -155,15 +160,15 @@ export const external2faMutations = {
     },
   }),
 
-  'external2faEndpoint.test': viewerMutation({
-    type: 'External2faEndpointTest',
+  "external2faEndpoint.test": viewerMutation({
+    type: "External2faEndpointTest",
     input: ZTeamSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId } = input;
 
       assertRateLimit(
         await testExternal2FAEndpointRateLimit.check({
-          ip: ctx.metadata.requestMetadata.ipAddress ?? 'unknown',
+          ip: ctx.metadata.requestMetadata.ipAddress ?? "unknown",
           identifier: String(teamId),
         }),
       );
@@ -175,9 +180,9 @@ export const external2faMutations = {
         webhook,
         type: External2FA.EVENT_TYPE,
         data: {
-          envelopeId: 'envelope_test',
+          envelopeId: "envelope_test",
           recipientId: 0,
-          code: '000000',
+          code: "000000",
           expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
         },
         timeoutMs: External2FA.DELIVERY_TIMEOUT_MS,
@@ -210,7 +215,7 @@ const findManagedEndpoint = async (teamId: number, userId: number) => {
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'External 2FA endpoint not found',
+      message: "External 2FA endpoint not found",
     });
   }
 

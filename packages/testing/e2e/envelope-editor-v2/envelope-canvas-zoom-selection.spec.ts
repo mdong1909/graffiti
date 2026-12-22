@@ -1,16 +1,21 @@
-import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { nanoid } from "@graffiti/lib/universal/id";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { getPageCanvas, placeContentOnPdf, selectContentOnCanvas, selectEditorTab } from '../fixtures/contents';
+import {
+  getPageCanvas,
+  placeContentOnPdf,
+  selectContentOnCanvas,
+  selectEditorTab,
+} from "../fixtures/contents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 
 /**
  * Zooming destroys and rebuilds the page's Konva stage. The selection is held
@@ -22,35 +27,35 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
   await root.locator('input[name="externalId"]').fill(`e2e-zoom-selection-${nanoid()}`);
-  await root.getByRole('button', { name: 'Update' }).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await root.getByRole("button", { name: "Update" }).click();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await clickAddMyselfButton(root);
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
 
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
 };
 
 const zoomIn = async (root: Page) => await root.locator('button[title="Zoom in"]').click();
 
-test('a selected field survives zooming', async ({ page }) => {
+test("a selected field survives zooming", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const root = surface.root;
 
   await clickAddMyselfButton(root);
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
 
-  await root.getByRole('button', { name: 'Signature', exact: true }).click();
+  await root.getByRole("button", { name: "Signature", exact: true }).click();
   await getPageCanvas(root).click({ position: { x: 160, y: 160 } });
 
   // A freshly placed field is selected, with its action bar showing.
   await expect.poll(() => getKonvaTransformerNodeCountForPage(root, 1)).toBe(1);
-  await expect(root.getByTestId('envelope-canvas-action-bar')).toBeVisible();
+  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
 
   await zoomIn(root);
 
@@ -59,26 +64,26 @@ test('a selected field survives zooming', async ({ page }) => {
 
   // The action bar positions itself from the selected nodes, so it is only
   // placed correctly while they are the live ones.
-  await expect(root.getByTestId('envelope-canvas-action-bar')).toBeVisible();
+  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
 });
 
-test('a selected content survives zooming', async ({ page }) => {
+test("a selected content survives zooming", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const root = surface.root;
 
   await openContentsTab(surface);
 
-  await placeContentOnPdf(root, 'Text', { x: 160, y: 160 });
+  await placeContentOnPdf(root, "Text", { x: 160, y: 160 });
 
   // Clicked in the middle, where it was placed. Placing already selects it,
   // and near its edges a click lands on the handles of that selection.
   await selectContentOnCanvas(root, { x: 160, y: 160 });
 
   await expect.poll(() => getKonvaTransformerNodeCountForPage(root, 1)).toBe(1);
-  await expect(root.getByTestId('envelope-canvas-action-bar')).toBeVisible();
+  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
 
   await zoomIn(root);
 
   await expect.poll(() => getKonvaTransformerNodeCountForPage(root, 1)).toBe(1);
-  await expect(root.getByTestId('envelope-canvas-action-bar')).toBeVisible();
+  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
 });

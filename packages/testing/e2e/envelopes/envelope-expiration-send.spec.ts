@@ -1,45 +1,52 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients, teamGlobalSettings } from '@graffiti/db/schema';
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients, teamGlobalSettings } from "@graffiti/db/schema";
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
-import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
-import { apiSignin } from '../fixtures/authentication';
-import { clickDropdownMenuItem } from '../fixtures/generic';
+import {
+  apiDistributeEnvelopeRaw,
+  apiReadUpload,
+  apiSignInAs,
+  apiTeamId,
+} from "../fixtures/api-seeds";
+import { apiSignin } from "../fixtures/authentication";
+import { clickDropdownMenuItem } from "../fixtures/generic";
 
-const examplePdf = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
+const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
-test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', async ({ request }) => {
+test("[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients", async ({
+  request,
+}) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
-    title: '[TEST] Expiration Send Test',
+    title: "[TEST] Expiration Send Test",
     recipients: [
       {
-        email: 'signer-expiry@test.graffiti.test',
-        name: 'Signer Expiry',
+        email: "signer-expiry@test.graffiti.test",
+        name: "Signer Expiry",
         role: RecipientRole.SIGNER,
         fields: [
           {
-            type: 'SIGNATURE',
+            type: "SIGNATURE",
             page: 1,
             positionX: 10,
             positionY: 10,
             width: 10,
             height: 5,
-            fieldMeta: { type: 'signature' },
+            fieldMeta: { type: "signature" },
           },
         ],
       },
@@ -48,17 +55,17 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
-  formData.append('payload', JSON.stringify(createPayload));
-  formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
+  formData.append("teamId", String(apiTeamId(api)));
+  formData.append("payload", JSON.stringify(createPayload));
+  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
-  const createRes = await api.post('/api/files/envelope/create', {
+  const createRes = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, "envelope create");
 
   const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
@@ -83,14 +90,16 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
   expect(diffDays).toBeLessThan(100);
 });
 
-test('[ENVELOPE_EXPIRATION]: sending document with custom team expiration period', async ({ request }) => {
+test("[ENVELOPE_EXPIRATION]: sending document with custom team expiration period", async ({
+  request,
+}) => {
   const { user, team } = await seedUser();
 
   // Set the team expiration to 7 days.
   await db
     .update(teamGlobalSettings)
     .set({
-      envelopeExpirationPeriod: { unit: 'day', amount: 7 },
+      envelopeExpirationPeriod: { unit: "day", amount: 7 },
     })
     .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 
@@ -98,21 +107,21 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom team expiration period
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
-    title: '[TEST] Custom Expiration Send Test',
+    title: "[TEST] Custom Expiration Send Test",
     recipients: [
       {
-        email: 'signer-custom@test.graffiti.test',
-        name: 'Signer Custom',
+        email: "signer-custom@test.graffiti.test",
+        name: "Signer Custom",
         role: RecipientRole.SIGNER,
         fields: [
           {
-            type: 'SIGNATURE',
+            type: "SIGNATURE",
             page: 1,
             positionX: 10,
             positionY: 10,
             width: 10,
             height: 5,
-            fieldMeta: { type: 'signature' },
+            fieldMeta: { type: "signature" },
           },
         ],
       },
@@ -121,17 +130,17 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom team expiration period
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
-  formData.append('payload', JSON.stringify(createPayload));
-  formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
+  formData.append("teamId", String(apiTeamId(api)));
+  formData.append("payload", JSON.stringify(createPayload));
+  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
-  const createRes = await api.post('/api/files/envelope/create', {
+  const createRes = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, "envelope create");
 
   const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
@@ -154,7 +163,7 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom team expiration period
   expect(diffDays).toBeLessThan(8);
 });
 
-test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async ({ request }) => {
+test("[ENVELOPE_EXPIRATION]: sending document with expiration disabled", async ({ request }) => {
   const { user, team } = await seedUser();
 
   // Disable expiration for the team.
@@ -169,21 +178,21 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
-    title: '[TEST] Disabled Expiration Send Test',
+    title: "[TEST] Disabled Expiration Send Test",
     recipients: [
       {
-        email: 'signer-disabled@test.graffiti.test',
-        name: 'Signer Disabled',
+        email: "signer-disabled@test.graffiti.test",
+        name: "Signer Disabled",
         role: RecipientRole.SIGNER,
         fields: [
           {
-            type: 'SIGNATURE',
+            type: "SIGNATURE",
             page: 1,
             positionX: 10,
             positionY: 10,
             width: 10,
             height: 5,
-            fieldMeta: { type: 'signature' },
+            fieldMeta: { type: "signature" },
           },
         ],
       },
@@ -192,17 +201,17 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
-  formData.append('payload', JSON.stringify(createPayload));
-  formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
+  formData.append("teamId", String(apiTeamId(api)));
+  formData.append("payload", JSON.stringify(createPayload));
+  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
-  const createRes = await api.post('/api/files/envelope/create', {
+  const createRes = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, "envelope create");
 
   const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
@@ -216,10 +225,10 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
   expect(dbRecipients[0].expiresAt).toBeNull();
 });
 
-test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) => {
+test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) => {
   const { user, team } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, ['resend-target@test.graffiti.test']);
+  const document = await seedPendingDocument(user, team.id, ["resend-target@test.graffiti.test"]);
 
   const recipient = document.recipients[0];
 
@@ -240,15 +249,15 @@ test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) =>
   });
 
   // Open the document action menu and click Resend.
-  const actionBtn = page.getByTestId('document-table-action-btn').first();
+  const actionBtn = page.getByTestId("document-table-action-btn").first();
   await expect(actionBtn).toBeAttached();
-  await clickDropdownMenuItem(page, actionBtn, 'Resend');
+  await clickDropdownMenuItem(page, actionBtn, "Resend");
 
   // Select the recipient and send.
-  await page.getByLabel('test.graffiti.test').first().click();
-  await page.getByRole('button', { name: 'Send reminder' }).click();
+  await page.getByLabel("test.graffiti.test").first().click();
+  await page.getByRole("button", { name: "Send reminder" }).click();
 
-  await expect(page.getByText('Document resent', { exact: true })).toBeVisible({
+  await expect(page.getByText("Document resent", { exact: true })).toBeVisible({
     timeout: 10_000,
   });
 
@@ -258,7 +267,7 @@ test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) =>
       await db.query.recipients.findFirst({
         where: eq(recipients.id, recipient.id),
       }),
-      'recipient',
+      "recipient",
     );
 
     expect(updatedRecipient.expiresAt).not.toBeNull();

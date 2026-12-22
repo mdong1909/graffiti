@@ -1,10 +1,18 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/constants/keyboard-shortcuts';
-import { rankBySearch } from '@graffiti/ui/lib/search-match';
-import { SearchDialog, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
-import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
-import { VisuallyHidden } from '@mantine/core';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import {
+  DOCUMENTS_PAGE_SHORTCUT,
+  SETTINGS_PAGE_SHORTCUT,
+} from "@graffiti/lib/constants/keyboard-shortcuts";
+import { rankBySearch } from "@graffiti/ui/lib/search-match";
+import {
+  SearchDialog,
+  SearchGroup,
+  SearchList,
+  SearchOption,
+} from "@graffiti/ui/primitives/search-list";
+import { SkeletonRows } from "@graffiti/ui/primitives/skeletons";
+import { VisuallyHidden } from "@mantine/core";
 import {
   ArrowBendDownLeftIcon,
   ArrowLeftIcon,
@@ -18,21 +26,21 @@ import {
   PaletteIcon,
   SunIcon,
   UserIcon,
-} from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useHotkeys } from 'react-hotkeys-hook';
-import { Theme, useTheme } from 'remix-themes';
-import { match } from 'ts-pattern';
-import { toHref } from '~/client/href';
+} from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
+import { Theme, useTheme } from "remix-themes";
+import { match } from "ts-pattern";
+import { toHref } from "~/client/href";
 
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { useOptionalCurrentTeam } from "~/providers/team";
 
-import { useDocumentSearch } from '~/client/envelope/use-document-search';
-import type { PromptCategory, PromptItem } from './app-command-menu.types';
+import { useDocumentSearch } from "~/client/envelope/use-document-search";
+import type { PromptCategory, PromptItem } from "./app-command-menu.types";
 
-import { useAdminSearchCategories } from './use-admin-search-categories';
-import classes from './app-command-menu.module.css';
+import { useAdminSearchCategories } from "./use-admin-search-categories";
+import classes from "./app-command-menu.module.css";
 
 /**
  * The maximum number of results the personal document search returns.
@@ -53,9 +61,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const currentTeam = useOptionalCurrentTeam();
 
   const [isOpen, setIsOpen] = useState(() => open ?? false);
-  const [search, setSearch] = useState('');
-  const [activePage, setActivePage] = useState<'theme' | null>(null);
-  const [activeChip, setActiveChip] = useState('all');
+  const [search, setSearch] = useState("");
+  const [activePage, setActivePage] = useState<"theme" | null>(null);
+  const [activeChip, setActiveChip] = useState("all");
 
   // Support both controlled and uncontrolled usage.
   const isPromptOpen = open ?? isOpen;
@@ -98,7 +106,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     const previousOverflow = document.documentElement.style.overflow;
     const previousPaddingRight = document.body.style.paddingRight;
 
-    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overflow = "hidden";
 
     // Compensate for the removed scrollbar so the page doesn't shift.
     if (scrollbarWidth > 0) {
@@ -118,8 +126,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
       if (!nextOpen) {
         setActivePage(null);
-        setActiveChip('all');
-        setSearch('');
+        setActiveChip("all");
+        setSearch("");
       }
     },
     [onOpenChange],
@@ -137,9 +145,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     [router, setOpen],
   );
 
-  const goToPage = useCallback((page: 'theme') => {
+  const goToPage = useCallback((page: "theme") => {
     setActivePage(page);
-    setSearch('');
+    setSearch("");
   }, []);
 
   // Fall back to the first available team so the default view always shows
@@ -157,33 +165,33 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     const documentPageLinks: Array<PromptItem> = teamUrl
       ? [
           {
-            id: 'documents-all',
-            label: 'All documents',
+            id: "documents-all",
+            label: "All documents",
             path: `/t/${teamUrl}/documents?status=ALL`,
             icon: FileTextIcon,
-            shortcut: DOCUMENTS_PAGE_SHORTCUT.replace('+', ''),
+            shortcut: DOCUMENTS_PAGE_SHORTCUT.replace("+", ""),
           },
           {
-            id: 'documents-draft',
-            label: 'Draft documents',
+            id: "documents-draft",
+            label: "Draft documents",
             path: `/t/${teamUrl}/documents?status=DRAFT`,
             icon: FileTextIcon,
           },
           {
-            id: 'documents-completed',
-            label: 'Completed documents',
+            id: "documents-completed",
+            label: "Completed documents",
             path: `/t/${teamUrl}/documents?status=COMPLETED`,
             icon: FileTextIcon,
           },
           {
-            id: 'documents-pending',
-            label: 'Pending documents',
+            id: "documents-pending",
+            label: "Pending documents",
             path: `/t/${teamUrl}/documents?status=PENDING`,
             icon: FileTextIcon,
           },
           {
-            id: 'documents-inbox',
-            label: 'Inbox documents',
+            id: "documents-inbox",
+            label: "Inbox documents",
             path: `/t/${teamUrl}/documents?status=INBOX`,
             icon: FileTextIcon,
           },
@@ -192,15 +200,20 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
     const settingsLinks: Array<PromptItem> = [
       {
-        id: 'settings-main',
-        label: 'Settings',
-        path: '/settings/profile',
+        id: "settings-main",
+        label: "Settings",
+        path: "/settings/profile",
         icon: GearIcon,
-        shortcut: SETTINGS_PAGE_SHORTCUT.replace('+', ''),
+        shortcut: SETTINGS_PAGE_SHORTCUT.replace("+", ""),
       },
-      { id: 'settings-profile', label: 'Profile', path: '/settings/profile', icon: UserIcon },
-      { id: 'settings-password', label: 'Password', path: '/settings/security', icon: KeyIcon },
-      { id: 'settings-theme', label: 'Change theme', icon: PaletteIcon, onAction: () => goToPage('theme') },
+      { id: "settings-profile", label: "Profile", path: "/settings/profile", icon: UserIcon },
+      { id: "settings-password", label: "Password", path: "/settings/security", icon: KeyIcon },
+      {
+        id: "settings-theme",
+        label: "Change theme",
+        icon: PaletteIcon,
+        onAction: () => goToPage("theme"),
+      },
     ];
 
     const personalDocumentItems: Array<PromptItem> =
@@ -220,8 +233,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     const allCategories: Array<PromptCategory> = [
       ...adminSearchCategories,
       {
-        id: 'documents',
-        label: 'Documents',
+        id: "documents",
+        label: "Documents",
         items: documentItems,
         count: documentItems.length,
         chipCount: personalDocumentItems.length > 0 ? personalDocumentItems.length : null,
@@ -229,8 +242,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         isGlobal: false,
       },
       {
-        id: 'settings',
-        label: 'Settings',
+        id: "settings",
+        label: "Settings",
         items: settingsItems,
         count: settingsItems.length,
         chipCount: settingsItems.length,
@@ -240,16 +253,30 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     ];
 
     return allCategories.filter((category) => category.items.length > 0);
-  }, [teamUrl, hasValidSearch, searchDocumentsData, adminSearchCategories, filterBySearch, goToPage]);
+  }, [
+    teamUrl,
+    hasValidSearch,
+    searchDocumentsData,
+    adminSearchCategories,
+    filterBySearch,
+    goToPage,
+  ]);
 
-  const effectiveChip = categories.some((category) => category.id === activeChip && category.chipCount !== null)
+  const effectiveChip = categories.some(
+    (category) => category.id === activeChip && category.chipCount !== null,
+  )
     ? activeChip
-    : 'all';
+    : "all";
 
   const visibleCategories =
-    effectiveChip === 'all' ? categories : categories.filter((category) => category.id === effectiveChip);
+    effectiveChip === "all"
+      ? categories
+      : categories.filter((category) => category.id === effectiveChip);
 
-  const totalVisibleCount = visibleCategories.reduce((total, category) => total + category.count, 0);
+  const totalVisibleCount = visibleCategories.reduce(
+    (total, category) => total + category.count,
+    0,
+  );
   const isVisibleCountCapped = visibleCategories.some((category) => category.isCapped);
 
   const totalAllCount = categories.reduce((total, category) => total + category.count, 0);
@@ -259,14 +286,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const hasSearchError = isDocumentsSearchError || isAdminSearchError;
 
-  const goToSettings = useCallback(() => push('/settings/profile'), [push]);
+  const goToSettings = useCallback(() => push("/settings/profile"), [push]);
   const goToDocuments = useCallback(() => {
     if (teamUrl) {
       push(`/t/${teamUrl}/documents?status=ALL`);
     }
   }, [push, teamUrl]);
 
-  useHotkeys(['ctrl+k', 'meta+k'], toggleOpen, { preventDefault: true });
+  useHotkeys(["ctrl+k", "meta+k"], toggleOpen, { preventDefault: true });
   useHotkeys(SETTINGS_PAGE_SHORTCUT, goToSettings);
   useHotkeys(DOCUMENTS_PAGE_SHORTCUT, goToDocuments);
 
@@ -281,7 +308,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   // Backspace in the empty search goes to the previous page, or closes the prompt at the root.
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Backspace' && !search) {
+    if (event.key === "Backspace" && !search) {
       event.preventDefault();
       goBackOrClose();
     }
@@ -291,19 +318,24 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const showSearchError = hasValidSearch && !isAnySearchFetching && hasSearchError;
 
-  const showNoResults = hasValidSearch && totalVisibleCount === 0 && !isAnySearchFetching && !hasSearchError;
+  const showNoResults =
+    hasValidSearch && totalVisibleCount === 0 && !isAnySearchFetching && !hasSearchError;
 
   const [theme, setTheme, themeMetadata] = useTheme();
 
   const isThemeChecked = (itemTheme: Theme | null) => {
     if (itemTheme === null) {
-      return themeMetadata.definedBy === 'SYSTEM';
+      return themeMetadata.definedBy === "SYSTEM";
     }
 
-    return themeMetadata.definedBy === 'USER' && theme === itemTheme;
+    return themeMetadata.definedBy === "USER" && theme === itemTheme;
   };
 
-  const themeItems: Array<PromptItem> = rankBySearch(THEMES, trimmedSearch, (item) => item.label).map((item) => ({
+  const themeItems: Array<PromptItem> = rankBySearch(
+    THEMES,
+    trimmedSearch,
+    (item) => item.label,
+  ).map((item) => ({
     id: item.id,
     label: item.label,
     icon: item.icon,
@@ -312,14 +344,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   }));
 
   const backItem: PromptItem = {
-    id: 'back',
-    label: 'Back',
+    id: "back",
+    label: "Back",
     icon: ArrowLeftIcon,
     onAction: () => setActivePage(null),
   };
 
   const shownItems =
-    activePage === 'theme'
+    activePage === "theme"
       ? [backItem, ...themeItems]
       : isSearchLoading
         ? []
@@ -339,8 +371,10 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   };
 
   const placeholder = match(activePage)
-    .with('theme', () => 'Search themes…')
-    .otherwise(() => (isUserAdmin ? 'Search documents, users, teams…' : 'Type a command or search...'));
+    .with("theme", () => "Search themes…")
+    .otherwise(() =>
+      isUserAdmin ? "Search documents, users, teams…" : "Type a command or search...",
+    );
 
   return (
     <SearchDialog
@@ -359,9 +393,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         onOptionSubmit={onOptionSubmit}
         onEscape={goBackOrClose}
         onKeyDown={handleKeyDown}
-        resultsKey={`${activePage}:${shownItems.map((item) => item.id).join('|')}`}
+        resultsKey={`${activePage}:${shownItems.map((item) => item.id).join("|")}`}
         listClassName={classes.list}
-        inputProps={{ rightSectionWidth: 56, rightSectionPointerEvents: 'all' }}
+        inputProps={{ rightSectionWidth: 56, rightSectionPointerEvents: "all" }}
         rightSection={
           // Mirrors the escape key: back on sub pages, otherwise close.
           <button type="button" onClick={goBackOrClose} className={classes.escButton}>
@@ -374,8 +408,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
               <PromptChip
                 label="All"
                 count={formatChipCount(totalAllCount, isAllCountCapped)}
-                isActive={effectiveChip === 'all'}
-                onSelect={() => setActiveChip('all')}
+                isActive={effectiveChip === "all"}
+                onSelect={() => setActiveChip("all")}
               />
 
               {categories
@@ -466,7 +500,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             {showSearchError && totalVisibleCount > 0 && (
               // Partial failure: the results from the searches that
               // succeeded stay visible, flagged as incomplete.
-              <div className={classes.partialError}>Some searches failed — results may be incomplete.</div>
+              <div className={classes.partialError}>
+                Some searches failed — results may be incomplete.
+              </div>
             )}
 
             {showSearchError && totalVisibleCount === 0 && (
@@ -475,24 +511,32 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
               // prompt doesn't jump.
               <div className={classes.state}>
                 <div className={classes.stateTitle}>Something went wrong</div>
-                <div className={classes.stateDescription}>We couldn’t complete the search. Try again.</div>
+                <div className={classes.stateDescription}>
+                  We couldn’t complete the search. Try again.
+                </div>
               </div>
             )}
 
             {showNoResults && (
               <div className={classes.state}>
                 <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
-                <div className={classes.stateDescription}>Try a different search or switch category.</div>
+                <div className={classes.stateDescription}>
+                  Try a different search or switch category.
+                </div>
               </div>
             )}
           </>
         )}
 
-        {activePage === 'theme' && (
+        {activePage === "theme" && (
           <>
             <PromptOption item={backItem} query="" />
 
-            <SearchGroup label="Theme" className={classes.group} labelClassName={classes.groupLabel}>
+            <SearchGroup
+              label="Theme"
+              className={classes.group}
+              labelClassName={classes.groupLabel}
+            >
               {themeItems.map((item) => (
                 <PromptOption key={item.id} item={item} query={trimmedSearch} />
               ))}
@@ -620,7 +664,7 @@ const PromptOption = ({ item, query }: { item: PromptItem; query: string }) => {
 };
 
 const THEMES = [
-  { id: 'theme-light', label: 'Light Mode', icon: SunIcon, theme: Theme.LIGHT },
-  { id: 'theme-dark', label: 'Dark Mode', icon: MoonIcon, theme: Theme.DARK },
-  { id: 'theme-system', label: 'System Theme', icon: MonitorIcon, theme: null },
+  { id: "theme-light", label: "Light Mode", icon: SunIcon, theme: Theme.LIGHT },
+  { id: "theme-dark", label: "Dark Mode", icon: MoonIcon, theme: Theme.DARK },
+  { id: "theme-system", label: "System Theme", icon: MonitorIcon, theme: null },
 ] as const;

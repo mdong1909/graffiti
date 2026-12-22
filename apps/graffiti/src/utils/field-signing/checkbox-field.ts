@@ -1,8 +1,8 @@
-import { FieldType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TFieldCheckbox } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
-import { parseCheckboxCustomText } from '@graffiti/lib/utils/fields';
+import { FieldType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TFieldCheckbox } from "@graffiti/lib/types/field";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
+import { parseCheckboxCustomText } from "@graffiti/lib/utils/fields";
 
 type HandleCheckboxFieldClickOptions = {
   field: TFieldCheckbox;
@@ -18,14 +18,19 @@ type HandleCheckboxFieldClickOptions = {
 export const handleCheckboxFieldClick = ({
   field,
   clickedCheckboxIndex,
-}: HandleCheckboxFieldClickOptions): Extract<TSignEnvelopeFieldValue, { type: typeof FieldType.CHECKBOX }> => {
+}: HandleCheckboxFieldClickOptions): Extract<
+  TSignEnvelopeFieldValue,
+  { type: typeof FieldType.CHECKBOX }
+> => {
   if (field.type !== FieldType.CHECKBOX) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid field type',
+      message: "Invalid field type",
     });
   }
 
-  const currentCheckedIndices: Array<number> = field.customText ? parseCheckboxCustomText(field.customText) : [];
+  const currentCheckedIndices: Array<number> = field.customText
+    ? parseCheckboxCustomText(field.customText)
+    : [];
 
   const selectedIndices = currentCheckedIndices.includes(clickedCheckboxIndex)
     ? currentCheckedIndices.filter((index) => index !== clickedCheckboxIndex)

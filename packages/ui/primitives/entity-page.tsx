@@ -1,10 +1,10 @@
-import { Text, Title } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { Text, Title } from "@mantine/core";
+import type { ReactNode } from "react";
 
-import { FactGrid, visibleFactGroups } from './fact-grid';
-import type { FactGroup } from './fact-grid';
-import { Sections } from './section';
-import classes from './entity-page.module.css';
+import { FactGrid, visibleFactGroups } from "./fact-grid";
+import type { FactGroup } from "./fact-grid";
+import { Sections } from "./section";
+import classes from "./entity-page.module.css";
 
 export type EntityPageProps = {
   /** What kind of thing it is: a `Mark` at `lg`, or an avatar of that size. */
@@ -24,7 +24,7 @@ export type EntityPageProps = {
   /** What it's made of, as `Section`s. */
   children?: ReactNode;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -43,12 +43,15 @@ export const EntityPage = ({
   actions,
   children,
   className,
-  'data-testid': testId,
+  "data-testid": testId,
 }: EntityPageProps) => {
   const hasFacts = visibleFactGroups(facts).length > 0;
 
   return (
-    <div className={className ? `${classes.layout} ${className}` : classes.layout} data-testid={testId}>
+    <div
+      className={className ? `${classes.layout} ${className}` : classes.layout}
+      data-testid={testId}
+    >
       <div className={classes.columns}>
         <aside className={classes.side}>
           <div className={classes.heading}>

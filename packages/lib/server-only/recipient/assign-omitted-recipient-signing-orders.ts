@@ -1,8 +1,8 @@
-import type { Recipient } from '@graffiti/db/types';
+import type { Recipient } from "@graffiti/db/types";
 
-import { hasSigningOrder, isCcRecipient } from '../../utils/recipients';
+import { hasSigningOrder, isCcRecipient } from "../../utils/recipients";
 
-type OrderableRecipient = Pick<Recipient, 'role'> & { signingOrder?: number | null };
+type OrderableRecipient = Pick<Recipient, "role"> & { signingOrder?: number | null };
 
 type AssignOmittedRecipientSigningOrdersOptions<T> = {
   recipients: Array<T>;
@@ -44,7 +44,7 @@ type ReplacementRecipient = OrderableRecipient & { id?: number | null };
 
 type ResolveReplacedRecipientSigningOrdersOptions<T> = {
   recipients: Array<T>;
-  existingRecipients: Array<Pick<Recipient, 'id' | 'role' | 'signingOrder'>>;
+  existingRecipients: Array<Pick<Recipient, "id" | "role" | "signingOrder">>;
 };
 
 /**
@@ -59,11 +59,14 @@ type ResolveReplacedRecipientSigningOrdersOptions<T> = {
 export const resolveReplacedRecipientSigningOrders = <T extends ReplacementRecipient>({
   recipients,
   existingRecipients,
-}: ResolveReplacedRecipientSigningOrdersOptions<T>): { recipients: Array<T>; requestedOrderRecipients: Array<T> } => {
+}: ResolveReplacedRecipientSigningOrdersOptions<T>): {
+  recipients: Array<T>;
+  requestedOrderRecipients: Array<T>;
+} => {
   const persistedById = new Map(existingRecipients.map((recipient) => [recipient.id, recipient]));
 
   const findPersisted = (recipient: T) =>
-    typeof recipient.id === 'number' ? persistedById.get(recipient.id) : undefined;
+    typeof recipient.id === "number" ? persistedById.get(recipient.id) : undefined;
 
   const preserved = recipients.map((recipient) => {
     const persisted = findPersisted(recipient);
@@ -81,7 +84,10 @@ export const resolveReplacedRecipientSigningOrders = <T extends ReplacementRecip
     const requested = recipients[index];
     const persisted = findPersisted(requested);
 
-    return hasSigningOrder(requested) && (!persisted || persisted.signingOrder !== requested.signingOrder);
+    return (
+      hasSigningOrder(requested) &&
+      (!persisted || persisted.signingOrder !== requested.signingOrder)
+    );
   });
 
   return { recipients: resolved, requestedOrderRecipients };

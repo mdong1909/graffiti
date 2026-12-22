@@ -3,25 +3,25 @@ import {
   isMicrosoftSsoEnabled,
   isOidcSsoEnabled,
   getOidcProviderLabel,
-} from '@graffiti/lib/constants/auth';
-import { isValidReturnTo, normalizeReturnTo } from '@graffiti/lib/utils/is-valid-return-to';
-import type { InferProps } from 'void';
-import { defineHandler, defineHead } from 'void';
-import { toHref } from '~/client/href';
+} from "@graffiti/lib/constants/auth";
+import { isValidReturnTo, normalizeReturnTo } from "@graffiti/lib/utils/is-valid-return-to";
+import type { InferProps } from "void";
+import { defineHandler, defineHead } from "void";
+import { toHref } from "~/client/href";
 
-import { getOptionalSessionState } from '../../src/server/require-session';
+import { getOptionalSessionState } from "../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: 'Sign In' }));
+export const head = defineHead(() => ({ title: "Sign In" }));
 
 export const loader = defineHandler((c) => {
-  const rawReturnTo = c.req.query('returnTo');
+  const rawReturnTo = c.req.query("returnTo");
 
   const returnTo = isValidReturnTo(rawReturnTo) ? normalizeReturnTo(rawReturnTo) : undefined;
 
   if (getOptionalSessionState()) {
-    return c.redirect(toHref(returnTo || '/'));
+    return c.redirect(toHref(returnTo || "/"));
   }
 
   return {
@@ -30,6 +30,6 @@ export const loader = defineHandler((c) => {
     isOIDCSSOEnabled: isOidcSsoEnabled(),
     oidcProviderLabel: getOidcProviderLabel(),
     returnTo,
-    errorCode: c.req.query('error')?.toUpperCase(),
+    errorCode: c.req.query("error")?.toUpperCase(),
   };
 });

@@ -1,4 +1,4 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
 
 type SearchParamsSource = URLSearchParams | Record<string, string | undefined>;
 
@@ -7,7 +7,8 @@ type SearchParamsSource = URLSearchParams | Record<string, string | undefined>;
  * the table, so the table asks for exactly what the loader prefetched.
  */
 export const parseTeamTableSearchParams = (searchParams: SearchParamsSource) => {
-  const entries = searchParams instanceof URLSearchParams ? Object.fromEntries(searchParams) : searchParams;
+  const entries =
+    searchParams instanceof URLSearchParams ? Object.fromEntries(searchParams) : searchParams;
 
   const { query, page, perPage } = ZUrlSearchParamsSchema.parse(entries);
 

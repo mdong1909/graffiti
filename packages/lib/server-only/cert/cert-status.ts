@@ -1,8 +1,8 @@
-import { X509Certificate } from 'node:crypto';
+import { X509Certificate } from "node:crypto";
 
-import { createLocalSigner } from '@graffiti/signing/transports/local';
+import { createLocalSigner } from "@graffiti/signing/transports/local";
 
-import { getSigningTransport } from '../../constants/app';
+import { getSigningTransport } from "../../constants/app";
 
 /**
  * Whether the local P12 opens with the configured passphrase and is in date.
@@ -12,12 +12,12 @@ export const getCertificateStatus = async () => {
   const transport = getSigningTransport();
 
   // Cannot inspect a remote CSC provider from this process.
-  if (transport === 'csc') {
+  if (transport === "csc") {
     return { isAvailable: true };
   }
 
   // Anything else (typo, leftover `http`) would throw at seal time.
-  if (transport !== 'local') {
+  if (transport !== "local") {
     return { isAvailable: false };
   }
 
@@ -28,7 +28,8 @@ export const getCertificateStatus = async () => {
 
     const now = new Date();
 
-    const isWithinValidityPeriod = new Date(certificate.validFrom) <= now && now <= new Date(certificate.validTo);
+    const isWithinValidityPeriod =
+      new Date(certificate.validFrom) <= now && now <= new Date(certificate.validTo);
 
     return { isAvailable: isWithinValidityPeriod };
   } catch {

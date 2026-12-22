@@ -1,4 +1,4 @@
-const baseConfig = require('@graffiti/tailwind-config');
+const baseConfig = require("@graffiti/tailwind-config");
 
 module.exports = {
   ...baseConfig,

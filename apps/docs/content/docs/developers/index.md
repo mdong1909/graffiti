@@ -27,11 +27,13 @@ Integrate Documenso into your applications using the REST API and webhooks.
 ---
 
 ## API Base URL
+
 ```
 https://app.documenso.com/api/v2
 ```
 
 For self-hosted instances, replace with your instance URL:
+
 ```
 https://your-instance.com/api/v2
 ```

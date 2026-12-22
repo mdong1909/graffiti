@@ -19,6 +19,7 @@ Documenso does **not** bundle a [signing certificate](/docs/self-hosting/configu
 ### Volume Mount (Recommended)
 
 Mount your `.p12` certificate file into the container at the default path:
+
 ```bash
 docker run -d \
   -v /path/to/your/cert.p12:/opt/documenso/cert.p12:ro \
@@ -31,6 +32,7 @@ The default certificate path inside the container is `/opt/documenso/cert.p12`. 
 ### Base64 Environment Variable
 
 For platforms that don't support volume mounts (Railway, Render, etc.), encode the certificate and pass it as an environment variable:
+
 ```bash
 # Encode the certificate (no line breaks)
 base64 -w 0 certificate.p12  # Linux
@@ -38,6 +40,7 @@ base64 -i certificate.p12    # macOS
 ```
 
 Then set:
+
 ```bash
 NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS=<base64-encoded-string>
 NEXT_PRIVATE_SIGNING_PASSPHRASE=your-certificate-password
@@ -51,6 +54,7 @@ NEXT_PRIVATE_SIGNING_PASSPHRASE=your-certificate-password
 ### Verify Your Certificate
 
 After starting Documenso, check the certificate status endpoint:
+
 ```bash
 curl http://localhost:3000/api/certificate-status
 ```
@@ -62,6 +66,7 @@ The startup script also checks for the certificate and prints a warning if it's 
 ## Certificate Password is Required
 
 Certificates without a password cause signing to fail with:
+
 ```
 Error: Failed to get private key bags
 ```
@@ -86,6 +91,7 @@ Use `/api/health` for container orchestration health checks (Docker, Kubernetes)
 ## Pin Your Docker Image Version
 
 Use a specific version tag in production:
+
 ```bash
 # Good — predictable, reproducible
 docker pull documenso/documenso:<version>
@@ -111,6 +117,7 @@ The Docker container runs `prisma migrate deploy` every time it starts. This mea
 ## Set Internal Webapp URL for Background Jobs
 
 Background jobs work by Documenso sending HTTP requests to itself. If your reverse proxy or network setup causes issues with the app reaching its own public URL, set the internal URL:
+
 ```bash
 NEXT_PRIVATE_INTERNAL_WEBAPP_URL=http://localhost:3000
 ```
@@ -124,6 +131,7 @@ This tells the job system to use the internal address instead of `NEXT_PUBLIC_WE
 Documents are stored in PostgreSQL by default (`NEXT_PUBLIC_UPLOAD_TRANSPORT=database`). This works well for small-to-medium deployments and keeps your infrastructure simple.
 
 For high-volume deployments, switch to S3-compatible storage to keep your database lean:
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=documenso-documents
@@ -153,11 +161,13 @@ See [Background Jobs Configuration](/docs/self-hosting/configuration/background-
 If you are deploying to an environment that uses only IPv6, set the `HOST` environment variable to `::` so the application binds to all IPv6 addresses:
 
 **Docker:**
+
 ```bash
 docker run -it -e HOST=:: documenso/documenso:latest npm run start
 ```
 
 **Kubernetes or Docker Compose:**
+
 ```yaml
 containers:
   - name: documenso
@@ -169,7 +179,7 @@ containers:
       - start
     env:
       - name: HOST
-        value: '::'
+        value: "::"
 ```
 
 ---
@@ -177,6 +187,7 @@ containers:
 ## Docker File Permissions
 
 The Documenso container runs as a non-root user (UID 1001). If you mount files into the container (certificates, configuration), ensure they're readable:
+
 ```bash
 # On the host, before mounting
 chmod 644 cert.p12

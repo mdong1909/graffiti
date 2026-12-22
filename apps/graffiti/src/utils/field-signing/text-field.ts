@@ -1,9 +1,9 @@
-import { FieldType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TFieldText } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
+import { FieldType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TFieldText } from "@graffiti/lib/types/field";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
 
-import { SignFieldTextDialog } from '~/components/dialogs/sign-field-text-dialog';
+import { SignFieldTextDialog } from "~/components/dialogs/sign-field-text-dialog";
 
 type HandleTextFieldClickOptions = {
   field: TFieldText;
@@ -17,7 +17,7 @@ export const handleTextFieldClick = async (
 
   if (field.type !== FieldType.TEXT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid field type',
+      message: "Invalid field type",
     });
   }
 
@@ -38,7 +38,7 @@ export const handleTextFieldClick = async (
     return null;
   }
 
-  if (result.action === 'remove') {
+  if (result.action === "remove") {
     return {
       type: FieldType.TEXT,
       value: null,

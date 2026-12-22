@@ -1,9 +1,9 @@
-import { defineHandler } from 'void';
+import { defineHandler } from "void";
 
-import { requireAdmin } from '../../../src/server/require-admin';
+import { requireAdmin } from "../../../src/server/require-admin";
 
 export const loader = defineHandler((c) => {
   requireAdmin(c);
 
-  return c.redirect('/admin/stats');
+  return c.redirect("/admin/stats");
 });

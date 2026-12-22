@@ -52,7 +52,7 @@
     height: 2.5rem;
   }
 
-  [data-mantine-color-scheme='dark'] .logoIcon {
+  [data-mantine-color-scheme="dark"] .logoIcon {
     filter: invert(1);
   }
 
@@ -85,7 +85,7 @@
     border: 2px solid var(--mantine-color-body);
   }
 
-  [data-mantine-color-scheme='dark'] .avatar {
+  [data-mantine-color-scheme="dark"] .avatar {
     border-color: var(--mantine-color-default-border);
   }
 

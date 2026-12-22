@@ -1,19 +1,25 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Box, Flex, Text, Title } from '@mantine/core';
-import { CheckCircleIcon, WarningIcon, XCircleIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import type { ReactNode } from 'react';
-import { toHref } from '~/client/href';
-import classes from '~/components/pages/unauthenticated/auth-page.module.css';
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Box, Flex, Text, Title } from "@mantine/core";
+import { CheckCircleIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import type { ReactNode } from "react";
+import { toHref } from "~/client/href";
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function VerifyEmailPage({ state }: Props) {
-  if (state === 'verified') {
+  if (state === "verified") {
     return (
       <VerifyEmailMessage
-        icon={<CheckCircleIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.successIcon)} />}
+        icon={
+          <CheckCircleIcon
+            size={24}
+            weight="fill"
+            className={cn(classes.bigIcon, classes.successIcon)}
+          />
+        }
         title="Email Confirmed!"
         description="Your email has been successfully confirmed! You can now use all features of Graffiti."
         href="/"
@@ -22,10 +28,16 @@ export default function VerifyEmailPage({ state }: Props) {
     );
   }
 
-  if (state === 'expired') {
+  if (state === "expired") {
     return (
       <VerifyEmailMessage
-        icon={<XCircleIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.dangerIcon)} />}
+        icon={
+          <XCircleIcon
+            size={24}
+            weight="fill"
+            className={cn(classes.bigIcon, classes.dangerIcon)}
+          />
+        }
         title="Your token has expired!"
         description="It seems that the provided token has expired. Request a new confirmation email and try again."
         href="/unverified-account"
@@ -34,10 +46,16 @@ export default function VerifyEmailPage({ state }: Props) {
     );
   }
 
-  if (state === 'failed') {
+  if (state === "failed") {
     return (
       <VerifyEmailMessage
-        icon={<WarningIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.warningIcon)} />}
+        icon={
+          <WarningIcon
+            size={24}
+            weight="fill"
+            className={cn(classes.bigIcon, classes.warningIcon)}
+          />
+        }
         title="Something went wrong"
         description="We were unable to verify your email. If your email is not verified already, please try again."
         href="/"
@@ -48,7 +66,9 @@ export default function VerifyEmailPage({ state }: Props) {
 
   return (
     <VerifyEmailMessage
-      icon={<XCircleIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.dangerIcon)} />}
+      icon={
+        <XCircleIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.dangerIcon)} />
+      }
       title="Uh oh! Looks like you're missing a token"
       description="It seems that there is no token provided, if you are trying to verify your email please follow the link in your email."
       href="/"
@@ -65,7 +85,13 @@ type VerifyEmailMessageProps = {
   action: string;
 };
 
-const VerifyEmailMessage = ({ icon, title, description, href, action }: VerifyEmailMessageProps) => {
+const VerifyEmailMessage = ({
+  icon,
+  title,
+  description,
+  href,
+  action,
+}: VerifyEmailMessageProps) => {
   return (
     <Flex align="flex-start" w="100%" maw="32rem">
       <div className={classes.sideIcon}>{icon}</div>

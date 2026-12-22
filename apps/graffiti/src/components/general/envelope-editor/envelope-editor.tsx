@@ -1,9 +1,9 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import type { EnvelopeEditorStep } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { EnvelopeType } from "@graffiti/db/enums";
+import type { EnvelopeEditorStep } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Separator } from "@graffiti/ui/primitives/separator";
+import { SpinnerBox } from "@graffiti/ui/primitives/spinner";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
@@ -14,28 +14,28 @@ import {
   PaperPlaneTiltIcon,
   TrashIcon,
   UploadSimpleIcon,
-} from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { motion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { match } from 'ts-pattern';
-import { toHref } from '~/client/href';
-import { useSearchParams } from '../../../../src/client/use-search-params';
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { match } from "ts-pattern";
+import { toHref } from "~/client/href";
+import { useSearchParams } from "../../../../src/client/use-search-params";
 
-import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
-import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
-import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
-import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
+import { EnvelopeDeleteDialog } from "~/components/dialogs/envelope-delete-dialog";
+import { EnvelopeDistributeDialog } from "~/components/dialogs/envelope-distribute-dialog";
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { EnvelopeDuplicateDialog } from "~/components/dialogs/envelope-duplicate-dialog";
+import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
+import { EnvelopeEditorSettingsDialog } from "~/components/general/envelope-editor/envelope-editor-settings-dialog";
 
-import { isOneOf } from '@graffiti/lib/utils/one-of';
-import { EnvelopeEditorFieldsPage } from './envelope-editor-fields-page';
-import EnvelopeEditorHeader from './envelope-editor-header';
-import { EnvelopeEditorPreviewPage } from './envelope-editor-preview-page';
-import { EnvelopeEditorUploadPage } from './envelope-editor-upload-page';
-import classes from './envelope-editor.module.css';
+import { isOneOf } from "@graffiti/lib/utils/one-of";
+import { EnvelopeEditorFieldsPage } from "./envelope-editor-fields-page";
+import EnvelopeEditorHeader from "./envelope-editor-header";
+import { EnvelopeEditorPreviewPage } from "./envelope-editor-preview-page";
+import { EnvelopeEditorUploadPage } from "./envelope-editor-upload-page";
+import classes from "./envelope-editor.module.css";
 
 type EnvelopeEditorStepData = {
   id: EnvelopeEditorStep;
@@ -45,36 +45,48 @@ type EnvelopeEditorStepData = {
 };
 
 const UPLOAD_STEP = {
-  id: 'upload',
-  title: 'Document & Recipients',
+  id: "upload",
+  title: "Document & Recipients",
   icon: UploadSimpleIcon,
-  description: 'Upload documents and add recipients',
+  description: "Upload documents and add recipients",
 } satisfies EnvelopeEditorStepData;
 
 const ADD_FIELDS_STEP = {
-  id: 'addFields',
-  title: 'Add Fields',
+  id: "addFields",
+  title: "Add Fields",
   icon: CursorIcon,
-  description: 'Place and configure form fields in the document',
+  description: "Place and configure form fields in the document",
 } satisfies EnvelopeEditorStepData;
 
 const PREVIEW_STEP = {
-  id: 'preview',
-  title: 'Preview',
+  id: "preview",
+  title: "Preview",
   icon: EyeIcon,
-  description: 'Preview the document before sending',
+  description: "Preview the document before sending",
 } satisfies EnvelopeEditorStepData;
 
 export const EnvelopeEditor = () => {
   const router = useRouter();
 
-  const { envelope, editorConfig, isDocument, relativePath, navigateToStep, flushAutosave, resetForms } =
-    useCurrentEnvelopeEditor();
+  const {
+    envelope,
+    editorConfig,
+    isDocument,
+    relativePath,
+    navigateToStep,
+    flushAutosave,
+    resetForms,
+  } = useCurrentEnvelopeEditor();
 
   const [searchParams] = useSearchParams();
 
   const {
-    general: { minimizeLeftSidebar, allowUploadAndRecipientStep, allowAddFieldsStep, allowPreviewStep },
+    general: {
+      minimizeLeftSidebar,
+      allowUploadAndRecipientStep,
+      allowAddFieldsStep,
+      allowPreviewStep,
+    },
     actions: { allowDistributing, allowDuplication, allowDownloadPDF, allowDeletion },
   } = editorConfig;
 
@@ -100,20 +112,22 @@ export const EnvelopeEditor = () => {
   }, [editorConfig]);
 
   const searchParamsStep = useMemo(() => {
-    const searchParamStep = searchParams.get('step');
+    const searchParamStep = searchParams.get("step");
 
-    const validSteps: Array<EnvelopeEditorStep> = ['upload', 'addFields', 'preview'];
+    const validSteps: Array<EnvelopeEditorStep> = ["upload", "addFields", "preview"];
 
     // Empty or unknown URL param equals upload.
-    return isOneOf(validSteps, searchParamStep) ? searchParamStep : 'upload';
+    return isOneOf(validSteps, searchParamStep) ? searchParamStep : "upload";
   }, [searchParams]);
 
-  const [pageToRender, setPageToRender] = useState<EnvelopeEditorStep | 'loading'>(searchParamsStep);
+  const [pageToRender, setPageToRender] = useState<EnvelopeEditorStep | "loading">(
+    searchParamsStep,
+  );
 
   const latestStepChangeTime = useRef(0);
 
   const handleStepChange = async (step: EnvelopeEditorStep) => {
-    setPageToRender('loading');
+    setPageToRender("loading");
 
     const currentTime = Date.now();
     latestStepChangeTime.current = currentTime;
@@ -130,7 +144,7 @@ export const EnvelopeEditor = () => {
 
   // Watch the URL params and setStep if the step changes.
   useEffect(() => {
-    const stepParam = searchParams.get('step') || envelopeEditorSteps[0].id;
+    const stepParam = searchParams.get("step") || envelopeEditorSteps[0].id;
 
     const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
 
@@ -139,7 +153,8 @@ export const EnvelopeEditor = () => {
     }
   }, [searchParams]);
 
-  const currentStepData = envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
+  const currentStepData =
+    envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
 
   return (
     <div className={classes.root}>
@@ -178,9 +193,12 @@ export const EnvelopeEditor = () => {
                     initial={false}
                     animate={{
                       strokeDashoffset:
-                        2 * Math.PI * 16 * (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length),
+                        2 *
+                        Math.PI *
+                        16 *
+                        (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length),
                     }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
                 </svg>
                 <span className={classes.progressRingLabel}>
@@ -269,10 +287,17 @@ export const EnvelopeEditor = () => {
                 <EnvelopeDistributeDialog
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
-                    <Button variant="ghost" size="sm" className={classes.action} title="Send Envelope">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={classes.action}
+                      title="Send Envelope"
+                    >
                       <PaperPlaneTiltIcon size={16} />
 
-                      {!minimizeLeftSidebar && <span className={classes.actionLabel}>Send Document</span>}
+                      {!minimizeLeftSidebar && (
+                        <span className={classes.actionLabel}>Send Document</span>
+                      )}
                     </Button>
                   }
                 />
@@ -280,10 +305,17 @@ export const EnvelopeEditor = () => {
                 <EnvelopeRedistributeDialog
                   envelope={envelope}
                   trigger={
-                    <Button variant="ghost" size="sm" className={classes.action} title="Resend Envelope">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={classes.action}
+                      title="Resend Envelope"
+                    >
                       <PaperPlaneTiltIcon size={16} />
 
-                      {!minimizeLeftSidebar && <span className={classes.actionLabel}>Resend Document</span>}
+                      {!minimizeLeftSidebar && (
+                        <span className={classes.actionLabel}>Resend Document</span>
+                      )}
                     </Button>
                   }
                 />
@@ -295,7 +327,12 @@ export const EnvelopeEditor = () => {
                 envelopeId={envelope.id}
                 envelopeType={envelope.type}
                 trigger={
-                  <Button variant="ghost" size="sm" className={classes.action} title="Duplicate Envelope">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={classes.action}
+                    title="Duplicate Envelope"
+                  >
                     <CopySimpleIcon size={16} />
 
                     {!minimizeLeftSidebar && (
@@ -317,7 +354,9 @@ export const EnvelopeEditor = () => {
                   <Button variant="ghost" size="sm" className={classes.action} title="Download PDF">
                     <CloudArrowDownIcon size={16} />
 
-                    {!minimizeLeftSidebar && <span className={classes.actionLabel}>Download PDF</span>}
+                    {!minimizeLeftSidebar && (
+                      <span className={classes.actionLabel}>Download PDF</span>
+                    )}
                   </Button>
                 }
               />
@@ -331,7 +370,13 @@ export const EnvelopeEditor = () => {
                 title={envelope.title}
                 canManageDocument={true}
                 trigger={
-                  <Button type="button" variant="ghost" size="sm" className={classes.action} title="Delete Envelope">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className={classes.action}
+                    title="Delete Envelope"
+                  >
                     <TrashIcon size={16} />
 
                     {!minimizeLeftSidebar && (
@@ -378,10 +423,16 @@ export const EnvelopeEditor = () => {
             allowAddFieldsStep,
             allowPreviewStep,
           })
-            .with({ pageToRender: 'loading' }, () => <SpinnerBox className={classes.loading} />)
-            .with({ pageToRender: 'upload', allowUploadAndRecipientStep: true }, () => <EnvelopeEditorUploadPage />)
-            .with({ pageToRender: 'addFields', allowAddFieldsStep: true }, () => <EnvelopeEditorFieldsPage />)
-            .with({ pageToRender: 'preview', allowPreviewStep: true }, () => <EnvelopeEditorPreviewPage />)
+            .with({ pageToRender: "loading" }, () => <SpinnerBox className={classes.loading} />)
+            .with({ pageToRender: "upload", allowUploadAndRecipientStep: true }, () => (
+              <EnvelopeEditorUploadPage />
+            ))
+            .with({ pageToRender: "addFields", allowAddFieldsStep: true }, () => (
+              <EnvelopeEditorFieldsPage />
+            ))
+            .with({ pageToRender: "preview", allowPreviewStep: true }, () => (
+              <EnvelopeEditorPreviewPage />
+            ))
             .otherwise(() => null)}
         </div>
       </div>

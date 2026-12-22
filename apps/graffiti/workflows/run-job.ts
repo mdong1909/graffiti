@@ -1,13 +1,13 @@
-import '../src/server/setup';
+import "../src/server/setup";
 
-import { jobs } from '@graffiti/lib/jobs/client';
-import { runJob } from '@graffiti/lib/jobs/client/run-job';
-import { createWorkflowJobIo } from '@graffiti/lib/jobs/client/workflow-io';
-import { defineWorkflow } from 'void/workflows';
-import { z } from 'zod';
+import { jobs } from "@graffiti/lib/jobs/client";
+import { runJob } from "@graffiti/lib/jobs/client/run-job";
+import { createWorkflowJobIo } from "@graffiti/lib/jobs/client/workflow-io";
+import { defineWorkflow } from "void/workflows";
+import { z } from "zod";
 
-import { startJobInstance } from '../src/server/jobs/void-job-provider';
-import { applyWorkerBindings } from '../src/server/runtime-bindings';
+import { startJobInstance } from "../src/server/jobs/void-job-provider";
+import { applyWorkerBindings } from "../src/server/runtime-bindings";
 
 // One Workflow runs every job. The job's own schema validates `payload`, because it differs per job.
 export default defineWorkflow({
@@ -21,8 +21,9 @@ export default defineWorkflow({
     const io = createWorkflowJobIo({
       instanceId: event.instanceId,
       step: {
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `runTask` only passes JSON-shaped results, which Cloudflare can persist.
-        do: async (name, callback) => (await step.do(name, callback as never)) as Awaited<ReturnType<typeof callback>>,
+        do: async (name, callback) =>
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `runTask` only passes JSON-shaped results, which Cloudflare can persist.
+          (await step.do(name, callback as never)) as Awaited<ReturnType<typeof callback>>,
         sleep: async (name, durationMs) => {
           await step.sleep(name, durationMs);
         },

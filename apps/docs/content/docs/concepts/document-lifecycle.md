@@ -19,6 +19,7 @@ A document can be in one of four states:
 | **Rejected**  | A recipient has rejected the document (when rejection is enabled) |
 
 ## How a Document Moves Through States
+
 ```mermaid
 flowchart LR
     Draft -- Send --> Pending

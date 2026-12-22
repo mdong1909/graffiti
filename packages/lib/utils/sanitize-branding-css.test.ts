@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
-import { sanitizeBrandingCss } from './sanitize-branding-css';
+import { sanitizeBrandingCss } from "./sanitize-branding-css";
 
-const normalize = (css: string) => css.replaceAll(/\s+/g, ' ').trim();
+const normalize = (css: string) => css.replaceAll(/\s+/g, " ").trim();
 
 /**
  * The sanitiser does NOT scope selectors. Scoping is applied at render time
@@ -10,140 +10,140 @@ const normalize = (css: string) => css.replaceAll(/\s+/g, ' ').trim();
  * native CSS nesting (see `RecipientBranding`). These tests assert that
  * selectors are preserved verbatim and only validated.
  */
-describe('sanitizeBrandingCss', () => {
-  describe('empty input', () => {
-    it('returns empty output for an empty string', () => {
-      const result = sanitizeBrandingCss('');
+describe("sanitizeBrandingCss", () => {
+  describe("empty input", () => {
+    it("returns empty output for an empty string", () => {
+      const result = sanitizeBrandingCss("");
 
-      expect(result.css).toBe('');
+      expect(result.css).toBe("");
       expect(result.warnings).toEqual([]);
     });
 
-    it('returns empty output for whitespace-only input', () => {
-      const result = sanitizeBrandingCss('   \n\t  \n');
+    it("returns empty output for whitespace-only input", () => {
+      const result = sanitizeBrandingCss("   \n\t  \n");
 
-      expect(result.css).toBe('');
+      expect(result.css).toBe("");
       expect(result.warnings).toEqual([]);
     });
   });
 
-  describe('selector preservation', () => {
-    it('preserves a bare class selector', () => {
-      const result = sanitizeBrandingCss('.foo { color: red; }');
+  describe("selector preservation", () => {
+    it("preserves a bare class selector", () => {
+      const result = sanitizeBrandingCss(".foo { color: red; }");
 
-      expect(normalize(result.css)).toBe('.foo { color: red; }');
+      expect(normalize(result.css)).toBe(".foo { color: red; }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('preserves a tag selector', () => {
-      const result = sanitizeBrandingCss('h1 { color: red; }');
+    it("preserves a tag selector", () => {
+      const result = sanitizeBrandingCss("h1 { color: red; }");
 
-      expect(normalize(result.css)).toBe('h1 { color: red; }');
+      expect(normalize(result.css)).toBe("h1 { color: red; }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('preserves combinators', () => {
-      const result = sanitizeBrandingCss('.a > .b + .c ~ .d { color: red; }');
+    it("preserves combinators", () => {
+      const result = sanitizeBrandingCss(".a > .b + .c ~ .d { color: red; }");
 
-      expect(normalize(result.css)).toBe('.a > .b + .c ~ .d { color: red; }');
+      expect(normalize(result.css)).toBe(".a > .b + .c ~ .d { color: red; }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('preserves comma-separated selectors', () => {
-      const result = sanitizeBrandingCss('.a, .b { color: red; }');
+    it("preserves comma-separated selectors", () => {
+      const result = sanitizeBrandingCss(".a, .b { color: red; }");
 
-      expect(normalize(result.css)).toBe('.a, .b { color: red; }');
+      expect(normalize(result.css)).toBe(".a, .b { color: red; }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('preserves body/html/:root verbatim (will no-op once nested at render)', () => {
-      const result = sanitizeBrandingCss('body { background: black; }');
+    it("preserves body/html/:root verbatim (will no-op once nested at render)", () => {
+      const result = sanitizeBrandingCss("body { background: black; }");
 
       // Selector is left as-is. At render time this becomes
       // `.graffiti-branded body { ... }`, which won't match anything since
       // <body> is an ancestor of the wrapper. Documented tradeoff.
-      expect(normalize(result.css)).toBe('body { background: black; }');
+      expect(normalize(result.css)).toBe("body { background: black; }");
       expect(result.warnings).toEqual([]);
     });
   });
 
-  describe('pseudo-elements', () => {
-    it('drops a rule containing ::before', () => {
+  describe("pseudo-elements", () => {
+    it("drops a rule containing ::before", () => {
       const result = sanitizeBrandingCss(".foo::before { content: 'x'; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('selector');
+      expect(result.warnings[0].kind).toBe("selector");
     });
 
-    it('drops a rule containing ::after', () => {
+    it("drops a rule containing ::after", () => {
       const result = sanitizeBrandingCss(".foo::after { content: 'x'; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
     });
 
-    it('drops a rule containing ::backdrop', () => {
-      const result = sanitizeBrandingCss('.foo::backdrop { color: red; }');
+    it("drops a rule containing ::backdrop", () => {
+      const result = sanitizeBrandingCss(".foo::backdrop { color: red; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
     });
 
-    it('drops a rule containing ::marker', () => {
-      const result = sanitizeBrandingCss('li::marker { color: red; }');
+    it("drops a rule containing ::marker", () => {
+      const result = sanitizeBrandingCss("li::marker { color: red; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
     });
 
-    it('drops a rule using legacy single-colon :before', () => {
+    it("drops a rule using legacy single-colon :before", () => {
       const result = sanitizeBrandingCss(".foo:before { content: 'x'; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('selector');
+      expect(result.warnings[0].kind).toBe("selector");
     });
 
-    it('drops a rule using legacy single-colon :after', () => {
+    it("drops a rule using legacy single-colon :after", () => {
       const result = sanitizeBrandingCss(".foo:after { content: 'x'; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
     });
 
-    it('keeps ::placeholder verbatim', () => {
-      const result = sanitizeBrandingCss('input::placeholder { color: gray; }');
+    it("keeps ::placeholder verbatim", () => {
+      const result = sanitizeBrandingCss("input::placeholder { color: gray; }");
 
-      expect(normalize(result.css)).toBe('input::placeholder { color: gray; }');
+      expect(normalize(result.css)).toBe("input::placeholder { color: gray; }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('keeps ::selection verbatim', () => {
-      const result = sanitizeBrandingCss('p::selection { background: yellow; }');
+    it("keeps ::selection verbatim", () => {
+      const result = sanitizeBrandingCss("p::selection { background: yellow; }");
 
-      expect(normalize(result.css)).toBe('p::selection { background: yellow; }');
+      expect(normalize(result.css)).toBe("p::selection { background: yellow; }");
       expect(result.warnings).toEqual([]);
     });
   });
 
-  describe('universal selector', () => {
-    it('drops a bare * selector rule', () => {
-      const result = sanitizeBrandingCss('* { color: red; }');
+  describe("universal selector", () => {
+    it("drops a bare * selector rule", () => {
+      const result = sanitizeBrandingCss("* { color: red; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('selector');
+      expect(result.warnings[0].kind).toBe("selector");
     });
 
-    it('drops a rule with * combined with descendant', () => {
-      const result = sanitizeBrandingCss('* .x { color: red; }');
+    it("drops a rule with * combined with descendant", () => {
+      const result = sanitizeBrandingCss("* .x { color: red; }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
     });
 
-    it('keeps attribute selectors that include * inside', () => {
+    it("keeps attribute selectors that include * inside", () => {
       const result = sanitizeBrandingCss('[class*="foo"] { color: red; }');
 
       expect(normalize(result.css)).toBe('[class*="foo"] { color: red; }');
@@ -151,39 +151,39 @@ describe('sanitizeBrandingCss', () => {
     });
   });
 
-  describe('blocked properties', () => {
+  describe("blocked properties", () => {
     const blockedProperties = [
-      'display',
-      'visibility',
-      'opacity',
-      'pointer-events',
-      'position',
-      'inset',
-      'top',
-      'right',
-      'bottom',
-      'left',
-      'z-index',
-      'transform',
-      'clip',
-      'clip-path',
-      'mask',
-      'mask-image',
-      'content',
-      'width',
-      'height',
-      'min-width',
-      'min-height',
-      'max-width',
-      'max-height',
-      'overflow',
-      'overflow-x',
-      'overflow-y',
-      'font-size',
-      'letter-spacing',
-      'word-spacing',
-      'line-height',
-      'text-indent',
+      "display",
+      "visibility",
+      "opacity",
+      "pointer-events",
+      "position",
+      "inset",
+      "top",
+      "right",
+      "bottom",
+      "left",
+      "z-index",
+      "transform",
+      "clip",
+      "clip-path",
+      "mask",
+      "mask-image",
+      "content",
+      "width",
+      "height",
+      "min-width",
+      "min-height",
+      "max-width",
+      "max-height",
+      "overflow",
+      "overflow-x",
+      "overflow-y",
+      "font-size",
+      "letter-spacing",
+      "word-spacing",
+      "line-height",
+      "text-indent",
     ];
 
     for (const prop of blockedProperties) {
@@ -191,28 +191,28 @@ describe('sanitizeBrandingCss', () => {
         const result = sanitizeBrandingCss(`.x { ${prop}: 10px; color: red; }`);
 
         expect(result.css).not.toContain(`${prop}:`);
-        expect(result.css).toContain('color: red');
+        expect(result.css).toContain("color: red");
         expect(result.warnings).toHaveLength(1);
-        expect(result.warnings[0].kind).toBe('property');
+        expect(result.warnings[0].kind).toBe("property");
         expect(result.warnings[0].detail).toContain(prop);
       });
     }
 
-    it('is case-insensitive on property names', () => {
-      const result = sanitizeBrandingCss('.x { DISPLAY: none; color: red; }');
+    it("is case-insensitive on property names", () => {
+      const result = sanitizeBrandingCss(".x { DISPLAY: none; color: red; }");
 
       expect(result.css).not.toMatch(/display/i);
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('property');
+      expect(result.warnings[0].kind).toBe("property");
     });
 
     const allowedProperties: Array<[string, string]> = [
-      ['color', 'red'],
-      ['background', '#fff'],
-      ['border', '1px solid black'],
-      ['border-radius', '4px'],
-      ['font-family', 'sans-serif'],
-      ['font-weight', '600'],
+      ["color", "red"],
+      ["background", "#fff"],
+      ["border", "1px solid black"],
+      ["border-radius", "4px"],
+      ["font-family", "sans-serif"],
+      ["font-weight", "600"],
     ];
 
     for (const [prop, value] of allowedProperties) {
@@ -225,104 +225,110 @@ describe('sanitizeBrandingCss', () => {
     }
   });
 
-  describe('blocked values', () => {
-    it('drops a declaration containing url(', () => {
-      const result = sanitizeBrandingCss('.x { background: url(http://evil); }');
+  describe("blocked values", () => {
+    it("drops a declaration containing url(", () => {
+      const result = sanitizeBrandingCss(".x { background: url(http://evil); }");
 
-      expect(result.css).not.toContain('url(');
+      expect(result.css).not.toContain("url(");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('value');
+      expect(result.warnings[0].kind).toBe("value");
     });
 
-    it('drops a declaration containing expression(', () => {
-      const result = sanitizeBrandingCss('.x { background: expression(alert(1)); }');
+    it("drops a declaration containing expression(", () => {
+      const result = sanitizeBrandingCss(".x { background: expression(alert(1)); }");
 
-      expect(result.css).not.toContain('expression(');
+      expect(result.css).not.toContain("expression(");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('value');
+      expect(result.warnings[0].kind).toBe("value");
     });
 
-    it('drops a declaration containing javascript: in a quoted value', () => {
+    it("drops a declaration containing javascript: in a quoted value", () => {
       // PostCSS would throw on bare `javascript:alert(1)` (looks like a
       // malformed selector inside a declaration). Use a quoted value to
       // exercise the substring match cleanly.
       const result = sanitizeBrandingCss('.x { font-family: "javascript:alert"; }');
 
-      expect(result.css).not.toContain('javascript:');
+      expect(result.css).not.toContain("javascript:");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('value');
+      expect(result.warnings[0].kind).toBe("value");
     });
   });
 
-  describe('!important stripping', () => {
-    it('strips !important from a retained declaration', () => {
-      const result = sanitizeBrandingCss('.x { color: red !important; }');
+  describe("!important stripping", () => {
+    it("strips !important from a retained declaration", () => {
+      const result = sanitizeBrandingCss(".x { color: red !important; }");
 
-      expect(result.css).not.toContain('!important');
-      expect(result.css).toContain('color: red');
+      expect(result.css).not.toContain("!important");
+      expect(result.css).toContain("color: red");
       expect(result.warnings).toEqual([]);
     });
   });
 
-  describe('at-rules', () => {
-    it('drops @import', () => {
+  describe("at-rules", () => {
+    it("drops @import", () => {
       const result = sanitizeBrandingCss('@import url("https://evil.example/x.css");');
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('at-rule');
+      expect(result.warnings[0].kind).toBe("at-rule");
     });
 
-    it('drops @font-face', () => {
+    it("drops @font-face", () => {
       const result = sanitizeBrandingCss('@font-face { font-family: "X"; src: url("x.woff2"); }');
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('at-rule');
+      expect(result.warnings[0].kind).toBe("at-rule");
     });
 
-    it('drops @keyframes', () => {
-      const result = sanitizeBrandingCss('@keyframes spin { to { transform: rotate(360deg); } }');
+    it("drops @keyframes", () => {
+      const result = sanitizeBrandingCss("@keyframes spin { to { transform: rotate(360deg); } }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('at-rule');
+      expect(result.warnings[0].kind).toBe("at-rule");
     });
 
-    it('drops @supports', () => {
-      const result = sanitizeBrandingCss('@supports (display: grid) { .x { color: red; } }');
+    it("drops @supports", () => {
+      const result = sanitizeBrandingCss("@supports (display: grid) { .x { color: red; } }");
 
-      expect(result.css.trim()).toBe('');
+      expect(result.css.trim()).toBe("");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('at-rule');
+      expect(result.warnings[0].kind).toBe("at-rule");
     });
 
-    it('keeps @media with min-width and preserves inner selectors verbatim', () => {
-      const result = sanitizeBrandingCss('@media (min-width: 600px) { .x { color: red; } }');
+    it("keeps @media with min-width and preserves inner selectors verbatim", () => {
+      const result = sanitizeBrandingCss("@media (min-width: 600px) { .x { color: red; } }");
 
-      expect(normalize(result.css)).toBe('@media (min-width: 600px) { .x { color: red; } }');
+      expect(normalize(result.css)).toBe("@media (min-width: 600px) { .x { color: red; } }");
       expect(result.warnings).toEqual([]);
     });
 
-    it('keeps @media with prefers-color-scheme and preserves body inside', () => {
-      const result = sanitizeBrandingCss('@media (prefers-color-scheme: dark) { body { background: black; } }');
+    it("keeps @media with prefers-color-scheme and preserves body inside", () => {
+      const result = sanitizeBrandingCss(
+        "@media (prefers-color-scheme: dark) { body { background: black; } }",
+      );
 
-      expect(normalize(result.css)).toBe('@media (prefers-color-scheme: dark) { body { background: black; } }');
+      expect(normalize(result.css)).toBe(
+        "@media (prefers-color-scheme: dark) { body { background: black; } }",
+      );
       expect(result.warnings).toEqual([]);
     });
 
-    it('strips blocked properties inside @media', () => {
-      const result = sanitizeBrandingCss('@media (min-width: 600px) { .x { display: none; color: red; } }');
+    it("strips blocked properties inside @media", () => {
+      const result = sanitizeBrandingCss(
+        "@media (min-width: 600px) { .x { display: none; color: red; } }",
+      );
 
-      expect(result.css).not.toContain('display');
-      expect(result.css).toContain('color: red');
+      expect(result.css).not.toContain("display");
+      expect(result.css).toContain("color: red");
       expect(result.warnings).toHaveLength(1);
-      expect(result.warnings[0].kind).toBe('property');
+      expect(result.warnings[0].kind).toBe("property");
     });
   });
 
-  describe('combined input', () => {
-    it('keeps valid rules verbatim and reports each drop', () => {
+  describe("combined input", () => {
+    it("keeps valid rules verbatim and reports each drop", () => {
       const input = `
         .ok { color: red !important; }
         .bad-prop { display: none; background: blue; }
@@ -338,27 +344,27 @@ describe('sanitizeBrandingCss', () => {
       const result = sanitizeBrandingCss(input);
 
       // Valid bits present, unchanged.
-      expect(result.css).toContain('.ok');
-      expect(result.css).toContain('color: red');
-      expect(result.css).toContain('.bad-prop');
-      expect(result.css).toContain('background: blue');
-      expect(result.css).toContain('body { background: black');
-      expect(result.css).toContain('@media (min-width: 600px)');
-      expect(result.css).toContain('.responsive');
+      expect(result.css).toContain(".ok");
+      expect(result.css).toContain("color: red");
+      expect(result.css).toContain(".bad-prop");
+      expect(result.css).toContain("background: blue");
+      expect(result.css).toContain("body { background: black");
+      expect(result.css).toContain("@media (min-width: 600px)");
+      expect(result.css).toContain(".responsive");
 
       // Invalid bits gone.
-      expect(result.css).not.toContain('!important');
-      expect(result.css).not.toContain('display');
-      expect(result.css).not.toContain('::before');
-      expect(result.css).not.toContain('@import');
+      expect(result.css).not.toContain("!important");
+      expect(result.css).not.toContain("display");
+      expect(result.css).not.toContain("::before");
+      expect(result.css).not.toContain("@import");
 
       // Warning kinds.
       const kinds = result.warnings.map((w) => w.kind).sort();
-      expect(kinds).toEqual(['at-rule', 'property', 'selector', 'selector'].sort());
+      expect(kinds).toEqual(["at-rule", "property", "selector", "selector"].sort());
     });
   });
 
-  describe('style-close-tag defence', () => {
+  describe("style-close-tag defence", () => {
     // The sanitised output is inlined into a `<style>` element via SSR. The
     // browser's HTML parser terminates the element on a literal `</style`
     // anywhere in the content. PostCSS's serializer normally escapes `<` to
@@ -366,70 +372,76 @@ describe('sanitizeBrandingCss', () => {
     // never reach the output for any of these inputs. These tests pin that
     // invariant.
 
-    it('escapes </style> inside a string value', () => {
-      const result = sanitizeBrandingCss('.x { font-family: "</style><img src=x onerror=alert(1)>"; }');
+    it("escapes </style> inside a string value", () => {
+      const result = sanitizeBrandingCss(
+        '.x { font-family: "</style><img src=x onerror=alert(1)>"; }',
+      );
 
-      expect(result.css.toLowerCase()).not.toContain('</style');
+      expect(result.css.toLowerCase()).not.toContain("</style");
       // Whatever else happens, the canonical close-tag bytes must not appear.
     });
 
-    it('escapes </style> inside a CSS comment', () => {
-      const result = sanitizeBrandingCss('.x { color: red; /* </style><script>alert(1)</script> */ }');
-
-      expect(result.css.toLowerCase()).not.toContain('</style');
-    });
-
-    it('escapes </style> inside an at-rule params block', () => {
+    it("escapes </style> inside a CSS comment", () => {
       const result = sanitizeBrandingCss(
-        '@media screen and (foo: bar)</style><script>x()</script> { .x { color: red; } }',
+        ".x { color: red; /* </style><script>alert(1)</script> */ }",
       );
 
-      expect(result.css.toLowerCase()).not.toContain('</style');
+      expect(result.css.toLowerCase()).not.toContain("</style");
     });
 
-    it('escapes mixed-case </StYlE> in a value', () => {
+    it("escapes </style> inside an at-rule params block", () => {
+      const result = sanitizeBrandingCss(
+        "@media screen and (foo: bar)</style><script>x()</script> { .x { color: red; } }",
+      );
+
+      expect(result.css.toLowerCase()).not.toContain("</style");
+    });
+
+    it("escapes mixed-case </StYlE> in a value", () => {
       const result = sanitizeBrandingCss('.x { font-family: "</StYlE>foo"; }');
 
-      expect(result.css.toLowerCase()).not.toContain('</style');
+      expect(result.css.toLowerCase()).not.toContain("</style");
     });
 
-    it('escapes </style> in an attribute selector value', () => {
-      const result = sanitizeBrandingCss('[data-x="</style><script>alert(1)</script>"] { color: red; }');
+    it("escapes </style> in an attribute selector value", () => {
+      const result = sanitizeBrandingCss(
+        '[data-x="</style><script>alert(1)</script>"] { color: red; }',
+      );
 
-      expect(result.css.toLowerCase()).not.toContain('</style');
+      expect(result.css.toLowerCase()).not.toContain("</style");
     });
 
-    it('preserves benign < not followed by /', () => {
+    it("preserves benign < not followed by /", () => {
       // `<script>` (no slash) is not a tag close; PostCSS leaves it as text
       // and the HTML parser treats it as text inside <style> rawtext mode.
       const result = sanitizeBrandingCss('.x { font-family: "<script>alert(1)</script>"; }');
 
       // The output keeps the literal `<script>` (harmless) but escapes the
       // `</script>` end tag's `<` for the same reason it'd escape `</style>`.
-      expect(result.css).toContain('<script>');
-      expect(result.css.toLowerCase()).not.toContain('</style');
+      expect(result.css).toContain("<script>");
+      expect(result.css.toLowerCase()).not.toContain("</style");
     });
   });
 
-  describe('malformed CSS', () => {
+  describe("malformed CSS", () => {
     // PostCSS is forgiving; an empty value parses without throwing.
-    it('handles a declaration with an empty value gracefully', () => {
-      const result = sanitizeBrandingCss('.x { color: }');
+    it("handles a declaration with an empty value gracefully", () => {
+      const result = sanitizeBrandingCss(".x { color: }");
 
-      expect(result.warnings.filter((w) => w.kind === 'parse-error')).toEqual([]);
-      expect(result.css).toContain('.x');
+      expect(result.warnings.filter((w) => w.kind === "parse-error")).toEqual([]);
+      expect(result.css).toContain(".x");
     });
 
-    it('reports a parse-error for clearly broken CSS', () => {
+    it("reports a parse-error for clearly broken CSS", () => {
       // Unclosed brace.
-      const result = sanitizeBrandingCss('.x { color: red');
+      const result = sanitizeBrandingCss(".x { color: red");
 
       // PostCSS may or may not throw on this; if it does, we get a
       // parse-error warning. If it tolerates it, the rule is sanitized.
-      if (result.css === '') {
-        expect(result.warnings.some((w) => w.kind === 'parse-error')).toBe(true);
+      if (result.css === "") {
+        expect(result.warnings.some((w) => w.kind === "parse-error")).toBe(true);
       } else {
-        expect(result.css).toContain('.x');
+        expect(result.css).toContain(".x");
       }
     });
   });

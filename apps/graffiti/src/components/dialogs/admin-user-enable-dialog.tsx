@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,17 +9,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { useState, useTransition } from 'react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { useState, useTransition } from "react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { AdminUserView } from '~/client/admin/users-views';
-import type { TAdminUser } from '~/client/admin/users-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { AdminUserView } from "~/client/admin/users-views";
+import type { TAdminUser } from "~/client/admin/users-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminUserEnableDialogProps = {
   className?: string;
@@ -27,7 +27,7 @@ export type AdminUserEnableDialogProps = {
 };
 
 export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnableDialogProps) => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -49,9 +49,9 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
-        .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to enable this user.')
-        .otherwise(() => 'An error occurred while enabling the user.');
+        .with(AppErrorCode.NOT_FOUND, () => "User not found.")
+        .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to enable this user.")
+        .otherwise(() => "An error occurred while enabling the user.");
 
       setError(errorMessage);
     }
@@ -97,8 +97,8 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
         }
         description={
           <>
-            Enabling the account results in the user being able to use the account again, and all the related features
-            such as webhooks, teams, and API keys for example.
+            Enabling the account results in the user being able to use the account again, and all
+            the related features such as webhooks, teams, and API keys for example.
           </>
         }
       />

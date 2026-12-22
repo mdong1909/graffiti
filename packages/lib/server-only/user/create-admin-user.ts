@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type CreateAdminUserOptions = {
   name: string;
@@ -24,7 +24,7 @@ export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) =
 
   if (userExists) {
     throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-      message: 'User with this email already exists',
+      message: "User with this email already exists",
     });
   }
 
@@ -36,7 +36,7 @@ export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) =
       name,
       email: email.toLowerCase(),
       emailVerified: true,
-      role: 'user',
+      role: "user",
       createdAt: now,
       updatedAt: now,
     })

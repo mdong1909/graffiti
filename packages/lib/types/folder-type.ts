@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const FolderType = {
-  DOCUMENT: 'DOCUMENT',
-  TEMPLATE: 'TEMPLATE',
+  DOCUMENT: "DOCUMENT",
+  TEMPLATE: "TEMPLATE",
 } as const;
 
 export const ZFolderTypeSchema = z.enum([FolderType.DOCUMENT, FolderType.TEMPLATE]);

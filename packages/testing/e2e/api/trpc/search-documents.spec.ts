@@ -1,22 +1,26 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { seedCompletedDocument, seedDocuments, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedTeam, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { and, eq } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import {
+  seedCompletedDocument,
+  seedDocuments,
+  seedPendingDocument,
+} from "@graffiti/db/seed/documents";
+import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { and, eq } from "drizzle-orm";
+import { getAppUrl } from "../../fixtures/app-url";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignin, apiSignout } from '../../fixtures/authentication';
+import { apiSignin, apiSignout } from "../../fixtures/authentication";
 
 const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 const documentSearch = async (page: Page, query: string) => {
@@ -38,8 +42,8 @@ const documentSearch = async (page: Page, query: string) => {
 
 // ─── Visibility ──────────────────────────────────────────────────────────────
 
-test.describe('Document Search - Visibility', () => {
-  test('should respect team document visibility per role', async ({ page }) => {
+test.describe("Document Search - Visibility", () => {
+  test("should respect team document visibility per role", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const [adminUser, managerUser, memberUser] = await seedTeamMembers({
@@ -64,8 +68,8 @@ test.describe('Document Search - Visibility', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          visibility: 'EVERYONE',
-          title: 'Searchable Document for Everyone',
+          visibility: "EVERYONE",
+          title: "Searchable Document for Everyone",
         },
       },
       {
@@ -74,8 +78,8 @@ test.describe('Document Search - Visibility', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          visibility: 'MANAGER_AND_ABOVE',
-          title: 'Searchable Document for Managers',
+          visibility: "MANAGER_AND_ABOVE",
+          title: "Searchable Document for Managers",
         },
       },
       {
@@ -84,8 +88,8 @@ test.describe('Document Search - Visibility', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          visibility: 'ADMIN',
-          title: 'Searchable Document for Admins',
+          visibility: "ADMIN",
+          title: "Searchable Document for Admins",
         },
       },
     ]);
@@ -99,7 +103,7 @@ test.describe('Document Search - Visibility', () => {
     for (const { user, visibleDocs } of testCases) {
       await apiSignin({ page, email: user.email, redirectPath: null });
 
-      const { data } = await documentSearch(page, 'Searchable Document');
+      const { data } = await documentSearch(page, "Searchable Document");
 
       expect(data).not.toBeNull();
       expect(data).toHaveLength(visibleDocs);
@@ -108,7 +112,7 @@ test.describe('Document Search - Visibility', () => {
     }
   });
 
-  test('should respect visibility when searching by recipient email', async ({ page }) => {
+  test("should respect visibility when searching by recipient email", async ({ page }) => {
     const { team, owner } = await seedTeam();
     const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
     const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -122,8 +126,8 @@ test.describe('Document Search - Visibility', () => {
         type: DocumentStatus.COMPLETED,
         teamId: team.id,
         documentOptions: {
-          visibility: 'ADMIN',
-          title: 'Admin Document for Unique Recipient',
+          visibility: "ADMIN",
+          title: "Admin Document for Unique Recipient",
         },
       },
     ]);
@@ -135,7 +139,7 @@ test.describe('Document Search - Visibility', () => {
 
     expect(adminData).not.toBeNull();
     expect(adminData).toHaveLength(1);
-    expect(adminData![0].title).toBe('Admin Document for Unique Recipient');
+    expect(adminData![0].title).toBe("Admin Document for Unique Recipient");
 
     await apiSignout({ page, redirectPath: null });
 
@@ -153,8 +157,8 @@ test.describe('Document Search - Visibility', () => {
 
 // ─── Cross-Team Isolation ────────────────────────────────────────────────────
 
-test.describe('Document Search - Cross-Team Isolation', () => {
-  test('should not reveal documents from other teams', async ({ page }) => {
+test.describe("Document Search - Cross-Team Isolation", () => {
+  test("should not reveal documents from other teams", async ({ page }) => {
     const { team: teamA, owner: ownerA } = await seedTeam();
     const { team: teamB, owner: ownerB } = await seedTeam();
 
@@ -167,8 +171,8 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          visibility: 'EVERYONE',
-          title: 'Unique Team A Document',
+          visibility: "EVERYONE",
+          title: "Unique Team A Document",
         },
       },
       {
@@ -177,21 +181,21 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          visibility: 'EVERYONE',
-          title: 'Unique Team B Document',
+          visibility: "EVERYONE",
+          title: "Unique Team B Document",
         },
       },
     ]);
 
     await apiSignin({ page, email: memberA.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'Unique');
+    const { data } = await documentSearch(page, "Unique");
 
     expect(data).not.toBeNull();
     const titles = data!.map((d) => d.title);
 
-    expect(titles).toContain('Unique Team A Document');
-    expect(titles).not.toContain('Unique Team B Document');
+    expect(titles).toContain("Unique Team A Document");
+    expect(titles).not.toContain("Unique Team B Document");
 
     await apiSignout({ page, redirectPath: null });
   });
@@ -206,7 +210,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         teamId: teamA.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Wildcard Doc A' },
+        documentOptions: { title: "Wildcard Doc A" },
       },
     ]);
 
@@ -216,16 +220,16 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         teamId: teamB.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Wildcard Doc B' },
+        documentOptions: { title: "Wildcard Doc B" },
       },
     ]);
 
     await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, '%');
+    const { data } = await documentSearch(page, "%");
 
     expect(data).not.toBeNull();
-    expect(data!.map((d) => d.title)).not.toContain('Wildcard Doc B');
+    expect(data!.map((d) => d.title)).not.toContain("Wildcard Doc B");
 
     await apiSignout({ page, redirectPath: null });
   });
@@ -240,7 +244,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         teamId: teamA.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Underscore A' },
+        documentOptions: { title: "Underscore A" },
       },
     ]);
 
@@ -250,16 +254,16 @@ test.describe('Document Search - Cross-Team Isolation', () => {
         teamId: teamB.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Underscore B' },
+        documentOptions: { title: "Underscore B" },
       },
     ]);
 
     await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, '_');
+    const { data } = await documentSearch(page, "_");
 
     expect(data).not.toBeNull();
-    expect(data!.map((d) => d.title)).not.toContain('Underscore B');
+    expect(data!.map((d) => d.title)).not.toContain("Underscore B");
 
     await apiSignout({ page, redirectPath: null });
   });
@@ -267,23 +271,23 @@ test.describe('Document Search - Cross-Team Isolation', () => {
 
 // ─── Recipient Search ────────────────────────────────────────────────────────
 
-test.describe('Document Search - Recipient', () => {
-  test('should find documents where user is a recipient', async ({ page }) => {
+test.describe("Document Search - Recipient", () => {
+  test("should find documents where user is a recipient", async ({ page }) => {
     const { team: senderTeam, owner: sender } = await seedTeam();
     const { user: recipient } = await seedUser();
 
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Recipient Search Test Doc' },
+      createDocumentOptions: { title: "Recipient Search Test Doc" },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'Recipient Search Test');
+    const { data } = await documentSearch(page, "Recipient Search Test");
 
     expect(data).not.toBeNull();
     expect(data!.length).toBeGreaterThanOrEqual(1);
 
-    const result = data!.find((d) => d.title === 'Recipient Search Test Doc');
+    const result = data!.find((d) => d.title === "Recipient Search Test Doc");
     expect(result).toBeDefined();
     expect(result!.path).toMatch(/^\/sign\/.+/);
 
@@ -293,13 +297,13 @@ test.describe('Document Search - Recipient', () => {
 
 // ─── Token Masking ───────────────────────────────────────────────────────────
 
-test.describe('Document Search - Token Masking', () => {
-  test('should not expose signing token in value field', async ({ page }) => {
+test.describe("Document Search - Token Masking", () => {
+  test("should not expose signing token in value field", async ({ page }) => {
     const { team, owner } = await seedTeam();
     const { user: recipient } = await seedUser();
 
     const doc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Token Leakage Test Document' },
+      createDocumentOptions: { title: "Token Leakage Test Document" },
     });
 
     const recipientRecord = assertFound(
@@ -309,7 +313,7 @@ test.describe('Document Search - Token Masking', () => {
           token: true,
         },
       }),
-      'recipient',
+      "recipient",
     );
 
     const signingToken = recipientRecord.token;
@@ -317,27 +321,27 @@ test.describe('Document Search - Token Masking', () => {
     // Owner should see the doc but not any signing token.
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'Token Leakage Test');
+    const { data } = await documentSearch(page, "Token Leakage Test");
 
     expect(data).not.toBeNull();
     expect(data!.length).toBeGreaterThanOrEqual(1);
 
-    const result = data!.find((d) => d.title === 'Token Leakage Test Document');
+    const result = data!.find((d) => d.title === "Token Leakage Test Document");
     expect(result).toBeDefined();
     expect(result!.value).not.toContain(signingToken);
-    expect(result!.path).not.toContain('/sign/');
+    expect(result!.path).not.toContain("/sign/");
 
     await apiSignout({ page, redirectPath: null });
 
     // Recipient should get their own /sign/ path but token still hidden from value.
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const { data: recipientData } = await documentSearch(page, 'Token Leakage Test');
+    const { data: recipientData } = await documentSearch(page, "Token Leakage Test");
 
     expect(recipientData).not.toBeNull();
     expect(recipientData!.length).toBeGreaterThanOrEqual(1);
 
-    const recipientResult = recipientData!.find((d) => d.title === 'Token Leakage Test Document');
+    const recipientResult = recipientData!.find((d) => d.title === "Token Leakage Test Document");
     expect(recipientResult).toBeDefined();
     expect(recipientResult!.path).toBe(`/sign/${signingToken}`);
     expect(recipientResult!.value).not.toContain(signingToken);
@@ -345,13 +349,13 @@ test.describe('Document Search - Token Masking', () => {
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should not expose other recipients signing tokens to the owner', async ({ page }) => {
+  test("should not expose other recipients signing tokens to the owner", async ({ page }) => {
     const { team, owner } = await seedTeam();
     const { user: recipientA } = await seedUser();
     const { user: recipientB } = await seedUser();
 
     const doc = await seedPendingDocument(owner, team.id, [recipientA, recipientB], {
-      createDocumentOptions: { title: 'Multi Recipient Token Test' },
+      createDocumentOptions: { title: "Multi Recipient Token Test" },
     });
 
     const storedRecipients = await db.query.recipients.findMany({
@@ -364,10 +368,10 @@ test.describe('Document Search - Token Masking', () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'Multi Recipient Token');
+    const { data } = await documentSearch(page, "Multi Recipient Token");
 
     expect(data).not.toBeNull();
-    const result = data!.find((d) => d.title === 'Multi Recipient Token Test');
+    const result = data!.find((d) => d.title === "Multi Recipient Token Test");
     expect(result).toBeDefined();
 
     for (const r of storedRecipients) {
@@ -381,16 +385,16 @@ test.describe('Document Search - Token Masking', () => {
 
 // ─── Filtering ───────────────────────────────────────────────────────────────
 
-test.describe('Document Search - Filtering', () => {
-  test('should exclude soft-deleted documents', async ({ page }) => {
+test.describe("Document Search - Filtering", () => {
+  test("should exclude soft-deleted documents", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     await seedCompletedDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Active Deletable Document' },
+      createDocumentOptions: { title: "Active Deletable Document" },
     });
 
     const deletedDoc = await seedCompletedDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Deleted Deletable Document' },
+      createDocumentOptions: { title: "Deleted Deletable Document" },
     });
 
     await db
@@ -402,16 +406,16 @@ test.describe('Document Search - Filtering', () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'Deletable Document');
+    const { data } = await documentSearch(page, "Deletable Document");
 
     expect(data).not.toBeNull();
     expect(data).toHaveLength(1);
-    expect(data![0].title).toBe('Active Deletable Document');
+    expect(data![0].title).toBe("Active Deletable Document");
 
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should find documents by externalId', async ({ page }) => {
+  test("should find documents by externalId", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     await seedDocuments([
@@ -421,8 +425,8 @@ test.describe('Document Search - Filtering', () => {
         recipients: [],
         type: DocumentStatus.DRAFT,
         documentOptions: {
-          title: 'ExternalId Test Doc',
-          externalId: 'ext-unique-abc-123',
+          title: "ExternalId Test Doc",
+          externalId: "ext-unique-abc-123",
         },
       },
       {
@@ -431,19 +435,19 @@ test.describe('Document Search - Filtering', () => {
         recipients: [],
         type: DocumentStatus.DRAFT,
         documentOptions: {
-          title: 'Other Test Doc',
-          externalId: 'ext-other-xyz',
+          title: "Other Test Doc",
+          externalId: "ext-other-xyz",
         },
       },
     ]);
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await documentSearch(page, 'ext-unique-abc');
+    const { data } = await documentSearch(page, "ext-unique-abc");
 
     expect(data).not.toBeNull();
     expect(data).toHaveLength(1);
-    expect(data![0].title).toBe('ExternalId Test Doc');
+    expect(data![0].title).toBe("ExternalId Test Doc");
 
     await apiSignout({ page, redirectPath: null });
   });
@@ -451,9 +455,9 @@ test.describe('Document Search - Filtering', () => {
 
 // ─── Authentication ──────────────────────────────────────────────────────────
 
-test.describe('Document Search - Authentication', () => {
-  test('should reject unauthenticated requests', async ({ page }) => {
-    const { res } = await documentSearch(page, 'anything');
+test.describe("Document Search - Authentication", () => {
+  test("should reject unauthenticated requests", async ({ page }) => {
+    const { res } = await documentSearch(page, "anything");
 
     expect(res.ok()).toBeFalsy();
     expect(res.status()).toBe(401);

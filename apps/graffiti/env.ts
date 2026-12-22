@@ -1,4 +1,4 @@
-import { boolean, defineEnv, email, number, oneOf, string, url } from 'void/env';
+import { boolean, defineEnv, email, number, oneOf, string, url } from "void/env";
 
 // A toggle is a boolean: "true", "false", "1" or "0". An empty value counts as unset. Keys with
 // no `VITE_` prefix are server values; `VITE_*` keys are public and ship to the browser.
@@ -36,7 +36,7 @@ export default defineEnv({
   OIDC_PROMPT: string().optional(),
 
   // How documents are signed: a P12 certificate kept as a secret, or a remote CSC provider.
-  SIGNING_TRANSPORT: oneOf(['local', 'csc']).optional(),
+  SIGNING_TRANSPORT: oneOf(["local", "csc"]).optional(),
   // The local transport's P12 certificate, base64-encoded.
   SIGNING_P12_BASE64: string().optional(),
   // The passphrase of the P12 certificate.
@@ -46,7 +46,7 @@ export default defineEnv({
   SIGNING_CSC_OAUTH_CLIENT_ID: string().optional(),
   SIGNING_CSC_OAUTH_CLIENT_SECRET: string().optional(),
   // The signature level new envelopes get on a CSC instance when the sender picks none.
-  SIGNING_CSC_SIGNATURE_LEVEL: oneOf(['AES', 'QES']).optional(),
+  SIGNING_CSC_SIGNATURE_LEVEL: oneOf(["AES", "QES"]).optional(),
   // Comma-separated timestamp authority URLs; set, signatures get LTV and archival timestamps.
   SIGNING_TIMESTAMP_AUTHORITY: string().optional(),
   // The reason embedded in each PDF signature.

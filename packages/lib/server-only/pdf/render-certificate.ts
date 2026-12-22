@@ -1,25 +1,33 @@
 // sort-imports-ignore
-import '../konva/pdf-backend';
+import "../konva/pdf-backend";
 
-import type { RecipientRole } from '@graffiti/db/enums';
-import { SigningStatus } from '@graffiti/db/enums';
-import type { Field, Signature } from '@graffiti/db/types';
-import { createPdfImage, domCanvasToPdfCanvas, pdfImageToDomImage, toPdfBytes } from '@graffiti/pdf-canvas';
-import Konva from 'konva';
-import { DateTime } from 'luxon';
-import { UAParser } from 'ua-parser-js';
-import { encode } from 'uqr';
+import type { RecipientRole } from "@graffiti/db/enums";
+import { SigningStatus } from "@graffiti/db/enums";
+import type { Field, Signature } from "@graffiti/db/types";
+import {
+  createPdfImage,
+  domCanvasToPdfCanvas,
+  pdfImageToDomImage,
+  toPdfBytes,
+} from "@graffiti/pdf-canvas";
+import Konva from "konva";
+import { DateTime } from "luxon";
+import { UAParser } from "ua-parser-js";
+import { encode } from "uqr";
 
-import { getAppUrl } from '../../constants/app';
-import { getSignatureFontFamily } from '../../constants/pdf';
-import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
-import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
-import { withPdfFonts } from './fonts';
-import { LOGO_PNG_BASE64 } from './logo-image';
+import { getAppUrl } from "../../constants/app";
+import { getSignatureFontFamily } from "../../constants/pdf";
+import {
+  RECIPIENT_ROLE_SIGNING_REASONS,
+  RECIPIENT_ROLES_DESCRIPTION,
+} from "../../constants/recipient-roles";
+import type { TDocumentAuditLogBaseSchema } from "../../types/document-audit-logs";
+import { withPdfFonts } from "./fonts";
+import { LOGO_PNG_BASE64 } from "./logo-image";
 
 type ColumnWidths = [number, number, number];
 
-type BaseAuditLog = Pick<TDocumentAuditLogBaseSchema, 'createdAt' | 'ipAddress' | 'userAgent'>;
+type BaseAuditLog = Pick<TDocumentAuditLogBaseSchema, "createdAt" | "ipAddress" | "userAgent">;
 
 type CertificateRecipient = {
   id: number;
@@ -28,8 +36,8 @@ type CertificateRecipient = {
   role: RecipientRole;
   rejectionReason: string | null;
   signingStatus: SigningStatus;
-  signatureField?: Pick<Field, 'id' | 'recipientId'> & {
-    signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
+  signatureField?: Pick<Field, "id" | "recipientId"> & {
+    signature?: Pick<Signature, "signatureImageAsBase64" | "typedSignature"> | null;
   };
   authLevel: string;
   logs: {
@@ -57,7 +65,7 @@ type GenerateCertificateOptions = {
 // Helper function to get device info from user agent
 const getDevice = (userAgent?: string | null): string => {
   if (!userAgent) {
-    return 'Unknown';
+    return "Unknown";
   }
 
   const parser = new UAParser(userAgent);
@@ -69,13 +77,13 @@ const getDevice = (userAgent?: string | null): string => {
   return `${result.os.name} - ${result.browser.name} ${result.browser.version}`;
 };
 
-const textMutedForegroundLight = '#929DAE';
-const textMutedForeground = '#64748B';
-const textRejectedRed = '#dc2626';
+const textMutedForegroundLight = "#929DAE";
+const textMutedForeground = "#64748B";
+const textRejectedRed = "#dc2626";
 const textBase = 10;
 const textSm = 9;
 const textXs = 8;
-const fontMedium = '500';
+const fontMedium = "500";
 
 const columnWidthPercentages = [30, 30, 40];
 const rowPadding = 12;
@@ -110,7 +118,7 @@ const renderLabelAndText = (options: RenderLabelAndTextOptions) => {
     y: 0,
     text: `${options.label}: `,
     fontStyle: fontMedium,
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fill: labelFill,
     fontSize: textSm,
   });
@@ -121,10 +129,10 @@ const renderLabelAndText = (options: RenderLabelAndTextOptions) => {
     x: label.width(),
     y: 0,
     width: width - label.width(),
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     text: options.text,
     fill: valueFill,
-    wrap: 'char',
+    wrap: "char",
     fontSize: textSm,
   });
 
@@ -147,10 +155,10 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const headerRow = new Konva.Group();
 
   const headerFontStyling = {
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: 11,
     fontStyle: fontMedium,
-    verticalAlign: 'middle',
+    verticalAlign: "middle",
     fill: textMutedForeground,
     height: tableHeaderHeight,
   };
@@ -158,7 +166,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header1 = new Konva.Text({
     x: rowPadding,
     width: columnOneWidth,
-    text: 'Signer Events',
+    text: "Signer Events",
     ...headerFontStyling,
   });
   headerRow.add(header1);
@@ -166,7 +174,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header2 = new Konva.Text({
     x: columnOneWidth + rowPadding,
     width: columnTwoWidth,
-    text: 'Signature',
+    text: "Signature",
     ...headerFontStyling,
   });
   headerRow.add(header2);
@@ -174,7 +182,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header3 = new Konva.Text({
     x: columnOneWidth + columnTwoWidth + rowPadding,
     width: columnThreeWidth,
-    text: 'Details',
+    text: "Details",
     ...headerFontStyling,
   });
   headerRow.add(header3);
@@ -202,8 +210,8 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 
   const textFontStyling = {
     x: 0,
-    fontFamily: 'Inter',
-    wrap: 'char',
+    fontFamily: "Inter",
+    wrap: "char",
     lineHeight: 1.2,
     fill: textMutedForeground,
     width: width - columnPadding,
@@ -240,7 +248,7 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 
   const authLabel = new Konva.Text({
     y: columnGroup.getClientRect().height + textSectionPadding,
-    text: `${'Authentication Level'}:`,
+    text: `${"Authentication Level"}:`,
     fontSize: textSm,
     fontStyle: fontMedium,
     ...textFontStyling,
@@ -277,7 +285,9 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 
     // Signature content
     if (recipient.signatureField?.signature?.signatureImageAsBase64) {
-      const img = pdfImageToDomImage(createPdfImage(recipient.signatureField?.signature?.signatureImageAsBase64));
+      const img = pdfImageToDomImage(
+        createPdfImage(recipient.signatureField?.signature?.signatureImageAsBase64),
+      );
 
       const signatureImage = new Konva.Image({
         image: img,
@@ -295,8 +305,8 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
         padding: 4,
         fontFamily: getSignatureFontFamily(recipient.signatureField?.signature?.typedSignature),
         fontSize: 16,
-        align: 'center',
-        verticalAlign: 'middle',
+        align: "center",
+        verticalAlign: "middle",
         width: maxSignatureWidth,
       });
 
@@ -321,7 +331,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
       y: 2,
       width: maxSignatureWidth,
       height: signatureHeight,
-      stroke: 'rgba(122, 196, 85, 0.6)',
+      stroke: "rgba(122, 196, 85, 0.6)",
       strokeWidth: 1,
       cornerRadius: 8,
     });
@@ -332,7 +342,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
       y: 0,
       width: maxSignatureWidth + 4,
       height: signatureHeight + 4,
-      stroke: 'rgba(122, 196, 85, 0.1)',
+      stroke: "rgba(122, 196, 85, 0.1)",
       strokeWidth: 4,
       cornerRadius: 8,
     });
@@ -342,10 +352,10 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
     const sigIdLabel = new Konva.Text({
       x: 0,
       y: isRejected ? 0 : signatureHeight + 10,
-      text: `${'Signature ID'}:`,
+      text: `${"Signature ID"}:`,
       fill: textMutedForeground,
       width: columnWidth,
-      fontFamily: 'Inter',
+      fontFamily: "Inter",
       fontSize: textSm,
       fontStyle: fontMedium,
       lineHeight: 1.4,
@@ -355,21 +365,21 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
     const sigIdValue = new Konva.Text({
       x: 0,
       y: column.getClientRect().height,
-      text: recipient.signatureField.id.replace(/^field_/, '').toUpperCase(),
+      text: recipient.signatureField.id.replace(/^field_/, "").toUpperCase(),
       fill: textMutedForeground,
-      fontFamily: 'monospace',
+      fontFamily: "monospace",
       fontSize: textSm,
       width: columnWidth,
-      wrap: 'char',
+      wrap: "char",
     });
     column.add(sigIdValue);
   } else {
     const naText = new Konva.Text({
       x: 0,
       y: 0,
-      text: 'N/A',
+      text: "N/A",
       fill: textMutedForeground,
-      fontFamily: 'Inter',
+      fontFamily: "Inter",
       fontSize: textSm,
     });
     column.add(naText);
@@ -378,15 +388,15 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
   const relevantLog = isRejected ? recipient.logs.rejected : recipient.logs.completed;
 
   const ipLabelAndText = renderLabelAndText({
-    label: 'IP Address',
-    text: relevantLog?.ipAddress ?? 'Unknown',
+    label: "IP Address",
+    text: relevantLog?.ipAddress ?? "Unknown",
     width,
     y: column.getClientRect().height + 6,
   });
   column.add(ipLabelAndText);
 
   const deviceLabelAndText = renderLabelAndText({
-    label: 'Device',
+    label: "Device",
     text: getDevice(relevantLog?.userAgent),
     width,
     y: column.getClientRect().height + 6,
@@ -410,56 +420,56 @@ const renderColumnThree = (options: RenderColumnOptions) => {
 
   const itemsToRender: Array<DetailItem> = [
     {
-      label: 'Sent',
+      label: "Sent",
       value: recipient.logs.emailed
         ? DateTime.fromJSDate(recipient.logs.emailed.createdAt)
-            .setLocale('en-US')
-            .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
+            .setLocale("en-US")
+            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
         : recipient.logs.sent
           ? DateTime.fromJSDate(recipient.logs.sent.createdAt)
-              .setLocale('en-US')
-              .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-          : 'Unknown',
+              .setLocale("en-US")
+              .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+          : "Unknown",
     },
     {
-      label: 'Viewed',
+      label: "Viewed",
       value: recipient.logs.opened
         ? DateTime.fromJSDate(recipient.logs.opened.createdAt)
-            .setLocale('en-US')
-            .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-        : 'Unknown',
+            .setLocale("en-US")
+            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+        : "Unknown",
     },
   ];
 
   if (recipient.logs.rejected) {
     itemsToRender.push({
-      label: 'Rejected',
+      label: "Rejected",
       value: DateTime.fromJSDate(recipient.logs.rejected.createdAt)
-        .setLocale('en-US')
-        .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+        .setLocale("en-US")
+        .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)"),
       labelFill: textRejectedRed,
       valueFill: textRejectedRed,
     });
   } else {
     itemsToRender.push({
-      label: 'Signed',
+      label: "Signed",
       value: recipient.logs.completed
         ? DateTime.fromJSDate(recipient.logs.completed.createdAt)
-            .setLocale('en-US')
-            .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-        : 'Unknown',
+            .setLocale("en-US")
+            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+        : "Unknown",
     });
   }
 
   const isOwner = recipient.email.toLowerCase() === envelopeOwner.email.toLowerCase();
 
   itemsToRender.push({
-    label: 'Reason',
+    label: "Reason",
     value:
       recipient.signingStatus === SigningStatus.REJECTED
-        ? recipient.rejectionReason || ''
+        ? recipient.rejectionReason || ""
         : isOwner
-          ? 'I am the owner of this document'
+          ? "I am the owner of this document"
           : RECIPIENT_ROLE_SIGNING_REASONS[recipient.role],
   });
 
@@ -497,7 +507,7 @@ const renderRow = (options: RenderRowOptions) => {
   // Draw top border line.
   const borderLine = new Konva.Line({
     points: [0, 0, width + rowPadding * 2, 0],
-    stroke: '#e5e7eb',
+    stroke: "#e5e7eb",
     strokeWidth: 1,
   });
 
@@ -553,18 +563,18 @@ const QR_QUIET_ZONE_MODULES = 1;
 
 // Drawn as one filled path rather than an image, so it stays vector and has no seams between modules.
 const renderQrCode = ({ text, size, x }: { text: string; size: number; x: number }) => {
-  const matrix = encode(text, { ecc: 'Q' }).data;
+  const matrix = encode(text, { ecc: "Q" }).data;
   const moduleSize = size / (matrix.length + QR_QUIET_ZONE_MODULES * 2);
 
   const group = new Konva.Group({ x, y: 0 });
 
-  group.add(new Konva.Rect({ width: size, height: size, fill: '#fff' }));
+  group.add(new Konva.Rect({ width: size, height: size, fill: "#fff" }));
 
   group.add(
     new Konva.Shape({
       width: size,
       height: size,
-      fill: '#000',
+      fill: "#000",
       sceneFunc: (context, shape) => {
         context.beginPath();
 
@@ -596,10 +606,10 @@ const renderBranding = ({ qrToken }: { qrToken: string | null }) => {
 
   const text = new Konva.Text({
     x: 0,
-    verticalAlign: 'middle',
-    text: 'Signing certificate provided by' + ':',
+    verticalAlign: "middle",
+    text: "Signing certificate provided by" + ":",
     fontStyle: fontMedium,
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: textSm,
     height: brandingHeight,
   });
@@ -711,7 +721,7 @@ const renderTables = (options: RenderTablesOptions) => {
       y: tableClientRect.y,
       width: tableClientRect.width,
       height: tableClientRect.height,
-      stroke: '#e5e7eb',
+      stroke: "#e5e7eb",
       strokeWidth: 1.5,
       cornerRadius: 8,
     });
@@ -782,11 +792,11 @@ const drawCertificate = async ({
         x: margin,
         y: 0,
         height: pageTopMargin,
-        verticalAlign: 'middle',
-        text: 'Signing Certificate',
-        fontFamily: 'Inter',
+        verticalAlign: "middle",
+        text: "Signing Certificate",
+        fontFamily: "Inter",
         fontSize: titleFontSize,
-        fontStyle: '700',
+        fontStyle: "700",
       });
 
       table.setAttrs({
@@ -815,8 +825,8 @@ const drawCertificate = async ({
       const footerText = new Konva.Text({
         x: margin,
         y: pageHeight - textXs - 10,
-        text: `${'Envelope ID'}: ${envelopeId}`,
-        fontFamily: 'Inter',
+        text: `${"Envelope ID"}: ${envelopeId}`,
+        fontFamily: "Inter",
         fontSize: textXs,
         fill: textMutedForegroundLight,
       });
@@ -841,8 +851,8 @@ const drawCertificate = async ({
       const overflowFooterText = new Konva.Text({
         x: margin,
         y: pageHeight - textXs - 10,
-        text: `${'Envelope ID'}: ${envelopeId}`,
-        fontFamily: 'Inter',
+        text: `${"Envelope ID"}: ${envelopeId}`,
+        fontFamily: "Inter",
         fontSize: textXs,
         fill: textMutedForegroundLight,
       });

@@ -1,12 +1,12 @@
-import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
-import { DocumentEmailEvents } from '@graffiti/lib/types/document-email';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from '@phosphor-icons/react';
+import type { TDocumentEmailSettings } from "@graffiti/lib/types/document-email";
+import { DocumentEmailEvents } from "@graffiti/lib/types/document-email";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { InfoIcon } from "@phosphor-icons/react";
 
-import { cn } from '../../lib/utils';
-import { Checkbox } from '../../primitives/checkbox';
-import classes from './document-email-checkboxes.module.css';
-import tooltipClasses from './settings-tooltip.module.css';
+import { cn } from "../../lib/utils";
+import { Checkbox } from "../../primitives/checkbox";
+import classes from "./document-email-checkboxes.module.css";
+import tooltipClasses from "./settings-tooltip.module.css";
 
 type Value = TDocumentEmailSettings;
 
@@ -17,7 +17,12 @@ type DocumentEmailCheckboxesProps = {
   hiddenEvents?: ReadonlyArray<DocumentEmailEvents>;
 };
 
-export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEvents }: DocumentEmailCheckboxesProps) => {
+export const DocumentEmailCheckboxes = ({
+  value,
+  onChange,
+  className,
+  hiddenEvents,
+}: DocumentEmailCheckboxesProps) => {
   const isHidden = (event: DocumentEmailEvents) => hiddenEvents?.includes(event) ?? false;
 
   return (
@@ -44,7 +49,9 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                   <strong>Recipient signed email</strong>
                 </h2>
 
-                <p>This email is sent to the document owner when a recipient has signed the document.</p>
+                <p>
+                  This email is sent to the document owner when a recipient has signed the document.
+                </p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -57,7 +64,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             id={DocumentEmailEvents.RecipientSigningRequest}
             checked={value.recipientSigningRequest}
             onCheckedChange={(checked) =>
-              onChange({ ...value, [DocumentEmailEvents.RecipientSigningRequest]: Boolean(checked) })
+              onChange({
+                ...value,
+                [DocumentEmailEvents.RecipientSigningRequest]: Boolean(checked),
+              })
             }
           />
 
@@ -102,7 +112,9 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                   <strong>Recipient removed email</strong>
                 </h2>
 
-                <p>This email is sent to the recipient if they are removed from a pending document.</p>
+                <p>
+                  This email is sent to the recipient if they are removed from a pending document.
+                </p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -132,8 +144,8 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                 </h2>
 
                 <p>
-                  This email will be sent to the recipient who has just signed the document, if there are still other
-                  recipients who have not signed yet.
+                  This email will be sent to the recipient who has just signed the document, if
+                  there are still other recipients who have not signed yet.
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -163,7 +175,9 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                   <strong>Document completed email</strong>
                 </h2>
 
-                <p>This will be sent to all recipients once the document has been fully completed.</p>
+                <p>
+                  This will be sent to all recipients once the document has been fully completed.
+                </p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -221,7 +235,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                   <strong>Document completed email</strong>
                 </h2>
 
-                <p>This will be sent to the document owner once the document has been fully completed.</p>
+                <p>
+                  This will be sent to the document owner once the document has been fully
+                  completed.
+                </p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -251,8 +268,8 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                 </h2>
 
                 <p>
-                  This email is sent to the document owner when a recipient creates a document via a direct template
-                  link.
+                  This email is sent to the document owner when a recipient creates a document via a
+                  direct template link.
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -282,7 +299,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
                   <strong>Recipient expired email</strong>
                 </h2>
 
-                <p>This will be sent to the document owner when a recipient's signing window has expired.</p>
+                <p>
+                  This will be sent to the document owner when a recipient's signing window has
+                  expired.
+                </p>
               </TooltipContent>
             </Tooltip>
           </label>

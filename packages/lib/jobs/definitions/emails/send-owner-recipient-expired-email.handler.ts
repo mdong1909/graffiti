@@ -1,18 +1,24 @@
-import { db } from '@graffiti/db';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { RecipientExpiredTemplate } from '@graffiti/email/templates/recipient-expired';
-import { and, eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-expired";
+import { and, eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { formatDocumentsPath } from '../../../utils/teams';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendOwnerRecipientExpiredEmailJobDefinition } from './send-owner-recipient-expired-email';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { formatDocumentsPath } from "../../../utils/teams";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendOwnerRecipientExpiredEmailJobDefinition } from "./send-owner-recipient-expired-email";
 
-export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpiredEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendOwnerRecipientExpiredEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const { recipientId, envelopeId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
@@ -59,9 +65,9 @@ export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpired
   }
 
   const { branding, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: documentMeta,
@@ -82,10 +88,10 @@ export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpired
     assetBaseUrl: getAppUrl(),
   });
 
-  await io.runTask('send-owner-recipient-expired-email', async () => {
+  await io.runTask("send-owner-recipient-expired-email", async () => {
     await sendMail({
       to: {
-        name: documentOwner.name || '',
+        name: documentOwner.name || "",
         address: documentOwner.email,
       },
       subject: `Signing window expired for "${recipient.name || recipient.email}" on "${envelope.title}"`,

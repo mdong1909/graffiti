@@ -1,10 +1,10 @@
-import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
-import { KONVA_SELECTION_FILL_COLOR } from '@graffiti/lib/universal/konva/constants';
-import Konva from 'konva';
-import { useCallback } from 'react';
-import { clamp } from 'remeda';
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
+import { KONVA_SELECTION_FILL_COLOR } from "@graffiti/lib/universal/konva/constants";
+import Konva from "konva";
+import { useCallback } from "react";
+import { clamp } from "remeda";
 
-import type { EnvelopeCanvasBox } from './envelope-canvas-types';
+import type { EnvelopeCanvasBox } from "./envelope-canvas-types";
 
 type UseEnvelopeCanvasMarqueeOptions = {
   onSelect: (box: EnvelopeCanvasBox) => void;
@@ -16,13 +16,16 @@ type UseEnvelopeCanvasMarqueeOptions = {
  * The callbacks are read through refs, so the once-bound stage handlers always
  * delegate to the latest render's logic.
  */
-export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelopeCanvasMarqueeOptions) => {
+export const useEnvelopeCanvasMarquee = ({
+  onSelect,
+  onEmptyClick,
+}: UseEnvelopeCanvasMarqueeOptions) => {
   const onSelectRef = useLatestRef(onSelect);
   const onEmptyClickRef = useLatestRef(onEmptyClick);
 
   const bind = useCallback((stage: Konva.Stage, layer: Konva.Layer) => {
     const selectionRectangle = new Konva.Rect({
-      name: 'marquee-selection',
+      name: "marquee-selection",
       fill: KONVA_SELECTION_FILL_COLOR,
       visible: false,
     });
@@ -48,8 +51,14 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
       }
 
       return {
-        x: clamp(pointerPosition.x / stage.scaleX(), { min: 0, max: stage.width() / stage.scaleX() }),
-        y: clamp(pointerPosition.y / stage.scaleY(), { min: 0, max: stage.height() / stage.scaleY() }),
+        x: clamp(pointerPosition.x / stage.scaleX(), {
+          min: 0,
+          max: stage.width() / stage.scaleX(),
+        }),
+        y: clamp(pointerPosition.y / stage.scaleY(), {
+          min: 0,
+          max: stage.height() / stage.scaleY(),
+        }),
       };
     };
 
@@ -84,7 +93,11 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
     };
 
     const isMarqueeDrawn = () => {
-      return selectionRectangle.visible() && selectionRectangle.width() > 0 && selectionRectangle.height() > 0;
+      return (
+        selectionRectangle.visible() &&
+        selectionRectangle.width() > 0 &&
+        selectionRectangle.height() > 0
+      );
     };
 
     const onWindowPointerUp = () => {
@@ -111,19 +124,19 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
     };
 
     const startTrackingWindow = () => {
-      window.addEventListener('mousemove', onWindowPointerMove);
-      window.addEventListener('touchmove', onWindowPointerMove);
-      window.addEventListener('mouseup', onWindowPointerUp);
-      window.addEventListener('touchend', onWindowPointerUp);
-      window.addEventListener('touchcancel', onWindowPointerUp);
+      window.addEventListener("mousemove", onWindowPointerMove);
+      window.addEventListener("touchmove", onWindowPointerMove);
+      window.addEventListener("mouseup", onWindowPointerUp);
+      window.addEventListener("touchend", onWindowPointerUp);
+      window.addEventListener("touchcancel", onWindowPointerUp);
     };
 
     const stopTrackingWindow = () => {
-      window.removeEventListener('mousemove', onWindowPointerMove);
-      window.removeEventListener('touchmove', onWindowPointerMove);
-      window.removeEventListener('mouseup', onWindowPointerUp);
-      window.removeEventListener('touchend', onWindowPointerUp);
-      window.removeEventListener('touchcancel', onWindowPointerUp);
+      window.removeEventListener("mousemove", onWindowPointerMove);
+      window.removeEventListener("touchmove", onWindowPointerMove);
+      window.removeEventListener("mouseup", onWindowPointerUp);
+      window.removeEventListener("touchend", onWindowPointerUp);
+      window.removeEventListener("touchcancel", onWindowPointerUp);
     };
 
     // Releasing a resize handle without dragging it reaches the stage as a
@@ -131,7 +144,7 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
     // makes an empty click, otherwise that release would deselect the item.
     let isPressOnEmptyStage = false;
 
-    stage.on('mousedown.marquee touchstart.marquee', (e) => {
+    stage.on("mousedown.marquee touchstart.marquee", (e) => {
       isPressOnEmptyStage = e.target === stage;
 
       if (!isPressOnEmptyStage) {
@@ -158,7 +171,7 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
       startTrackingWindow();
     });
 
-    stage.on('click.marquee tap.marquee', (e) => {
+    stage.on("click.marquee tap.marquee", (e) => {
       if (isMarqueeDrawn()) {
         return;
       }
@@ -172,11 +185,17 @@ export const useEnvelopeCanvasMarquee = ({ onSelect, onEmptyClick }: UseEnvelope
   return { bind };
 };
 
-export const findEnvelopeCanvasGroupsInBox = (stage: Konva.Stage, groupName: string, box: EnvelopeCanvasBox) => {
+export const findEnvelopeCanvasGroupsInBox = (
+  stage: Konva.Stage,
+  groupName: string,
+  box: EnvelopeCanvasBox,
+) => {
   return stage
     .find(`.${groupName}`)
     .filter(
       (node): node is Konva.Group =>
-        node instanceof Konva.Group && node.draggable() && Konva.Util.haveIntersection(box, node.getClientRect()),
+        node instanceof Konva.Group &&
+        node.draggable() &&
+        Konva.Util.haveIntersection(box, node.getClientRect()),
     );
 };

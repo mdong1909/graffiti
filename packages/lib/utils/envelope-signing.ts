@@ -1,31 +1,35 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { Field } from '@graffiti/db/types';
-import { validateDropdownField } from '@graffiti/lib/advanced-fields-validation/validate-dropdown';
-import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
-import { validateTextField } from '@graffiti/lib/advanced-fields-validation/validate-text';
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
-import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TDocumentMeta } from '@graffiti/lib/types/document-meta';
+import { FieldType } from "@graffiti/db/enums";
+import type { Field } from "@graffiti/db/types";
+import { validateDropdownField } from "@graffiti/lib/advanced-fields-validation/validate-dropdown";
+import { validateNumberField } from "@graffiti/lib/advanced-fields-validation/validate-number";
+import { validateTextField } from "@graffiti/lib/advanced-fields-validation/validate-text";
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
+import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/lib/constants/time-zones";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TDocumentMeta } from "@graffiti/lib/types/document-meta";
 import {
   ZCheckboxFieldMeta,
   ZDropdownFieldMeta,
   ZNumberFieldMeta,
   ZRadioFieldMeta,
   ZTextFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
-import { parseCheckboxCustomText, toCheckboxCustomText, toRadioCustomText } from '@graffiti/lib/utils/fields';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { DateTime } from 'luxon';
-import { match, P } from 'ts-pattern';
-import { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
+import {
+  parseCheckboxCustomText,
+  toCheckboxCustomText,
+  toRadioCustomText,
+} from "@graffiti/lib/utils/fields";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { DateTime } from "luxon";
+import { match, P } from "ts-pattern";
+import { z } from "zod";
 
 export type ExtractFieldInsertionValuesOptions = {
   fieldValue: TSignEnvelopeFieldValue;
   field: Field;
-  documentMeta: Pick<TDocumentMeta, 'timezone' | 'dateFormat' | 'typedSignatureEnabled'>;
+  documentMeta: Pick<TDocumentMeta, "timezone" | "dateFormat" | "typedSignatureEnabled">;
 };
 
 export const extractFieldInsertionValues = ({
@@ -39,13 +43,13 @@ export const extractFieldInsertionValues = ({
 
       if (!parsedEmailValue.success) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid email',
+          message: "Invalid email",
         });
       }
 
       if (parsedEmailValue.data === null) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -60,13 +64,13 @@ export const extractFieldInsertionValues = ({
 
       if (!parsedGenericStringValue.success) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Value is required',
+          message: "Value is required",
         });
       }
 
       if (parsedGenericStringValue.data === null) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -79,7 +83,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.DATE }, (fieldValue) => {
       if (!fieldValue.value) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -94,7 +98,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.NUMBER }, (fieldValue) => {
       if (!fieldValue.value) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -104,7 +108,7 @@ export const extractFieldInsertionValues = ({
 
       if (errors.length > 0) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid number',
+          message: "Invalid number",
         });
       }
 
@@ -117,7 +121,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.TEXT }, (fieldValue) => {
       if (fieldValue.value === null) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -127,7 +131,7 @@ export const extractFieldInsertionValues = ({
 
       if (errors.length > 0) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid text',
+          message: "Invalid text",
         });
       }
 
@@ -139,7 +143,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.RADIO }, (fieldValue) => {
       if (fieldValue.value === null) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -149,7 +153,7 @@ export const extractFieldInsertionValues = ({
 
       if (!radioFieldValues[fieldValue.value]) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid radio value',
+          message: "Invalid radio value",
         });
       }
 
@@ -161,7 +165,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.CHECKBOX }, (fieldValue) => {
       if (fieldValue.value === null || fieldValue.value.length === 0) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -175,7 +179,7 @@ export const extractFieldInsertionValues = ({
 
       if (selectedValues.some((value) => !value)) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid checkbox values',
+          message: "Invalid checkbox values",
         });
       }
 
@@ -189,7 +193,7 @@ export const extractFieldInsertionValues = ({
     .with({ type: FieldType.DROPDOWN }, (fieldValue) => {
       if (fieldValue.value === null) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -199,7 +203,7 @@ export const extractFieldInsertionValues = ({
 
       if (errors.length > 0) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid dropdown value',
+          message: "Invalid dropdown value",
         });
       }
 
@@ -213,7 +217,7 @@ export const extractFieldInsertionValues = ({
 
       if (!value) {
         return {
-          customText: '',
+          customText: "",
           inserted: false,
         };
       }
@@ -222,12 +226,12 @@ export const extractFieldInsertionValues = ({
 
       if (documentMeta.typedSignatureEnabled === false && !isBase64) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Typed signatures are not allowed. Please draw your signature',
+          message: "Typed signatures are not allowed. Please draw your signature",
         });
       }
 
       return {
-        customText: '',
+        customText: "",
         inserted: true,
       };
     })
@@ -278,7 +282,7 @@ export const extractGroupedRadioInsertionValues = ({
   if (selectedIndex === null) {
     return fields.map((field) => ({
       fieldId: field.id,
-      customText: '',
+      customText: "",
       inserted: false,
     }));
   }
@@ -288,13 +292,13 @@ export const extractGroupedRadioInsertionValues = ({
 
   if (!radioFieldValues[selectedIndex]) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid radio value',
+      message: "Invalid radio value",
     });
   }
 
   return fields.map((field) => ({
     fieldId: field.id,
-    customText: field.id === selectedFieldId ? toRadioCustomText(selectedIndex) : '',
+    customText: field.id === selectedFieldId ? toRadioCustomText(selectedIndex) : "",
     inserted: true,
   }));
 };
@@ -334,7 +338,7 @@ export const extractGroupedCheckboxInsertionValues = ({
 
     if (fieldSelectedIndices.some((index) => !checkboxFieldValues[index])) {
       throw new AppError(AppErrorCode.INVALID_BODY, {
-        message: 'Invalid checkbox values',
+        message: "Invalid checkbox values",
       });
     }
 
@@ -344,13 +348,16 @@ export const extractGroupedCheckboxInsertionValues = ({
     };
   });
 
-  const totalSelectedCheckboxes = itemSelections.reduce((prev, curr) => prev + curr.selectedIndices.length, 0);
+  const totalSelectedCheckboxes = itemSelections.reduce(
+    (prev, curr) => prev + curr.selectedIndices.length,
+    0,
+  );
 
   // If no checkboxes are selected, mark all fields as not inserted.
   if (totalSelectedCheckboxes === 0) {
     return fields.map((field) => ({
       fieldId: field.id,
-      customText: '',
+      customText: "",
       inserted: false,
     }));
   }
@@ -359,7 +366,7 @@ export const extractGroupedCheckboxInsertionValues = ({
   // options while signing, and the rule is enforced when they complete the document.
   return itemSelections.map(({ field, selectedIndices }) => ({
     fieldId: field.id,
-    customText: selectedIndices.length > 0 ? toCheckboxCustomText(selectedIndices) : '',
+    customText: selectedIndices.length > 0 ? toCheckboxCustomText(selectedIndices) : "",
     inserted: true,
   }));
 };

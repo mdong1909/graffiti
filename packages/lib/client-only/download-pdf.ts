@@ -1,13 +1,13 @@
-import type { EnvelopeItem } from '@graffiti/db/types';
+import type { EnvelopeItem } from "@graffiti/db/types";
 
-import { removePdfExtension } from '../utils/envelope';
-import { getEnvelopeItemPdfUrl } from '../utils/envelope-download';
-import { downloadFile } from './download-file';
+import { removePdfExtension } from "../utils/envelope";
+import { getEnvelopeItemPdfUrl } from "../utils/envelope-download";
+import { downloadFile } from "./download-file";
 
-type DocumentVersion = 'original' | 'signed' | 'pending';
+type DocumentVersion = "original" | "signed" | "pending";
 
 type DownloadPDFProps = {
-  envelopeItem: Pick<EnvelopeItem, 'id' | 'envelopeId'>;
+  envelopeItem: Pick<EnvelopeItem, "id" | "envelopeId">;
   token: string | undefined;
 
   fileName?: string;
@@ -24,12 +24,12 @@ type DownloadPDFProps = {
 
 const versionToFilenameSuffix = (version: DocumentVersion): string => {
   switch (version) {
-    case 'signed':
-      return '_signed.pdf';
-    case 'pending':
-      return '_pending.pdf';
-    case 'original':
-      return '.pdf';
+    case "signed":
+      return "_signed.pdf";
+    case "pending":
+      return "_pending.pdf";
+    case "original":
+      return ".pdf";
   }
 };
 
@@ -37,9 +37,14 @@ const versionToFilenameSuffix = (version: DocumentVersion): string => {
  * Fetches a PDF for an envelope item and returns it as a blob alongside the
  * filename it should be saved as. Throws on non-OK responses.
  */
-export const fetchPDF = async ({ envelopeItem, token, fileName, version = 'signed' }: DownloadPDFProps) => {
+export const fetchPDF = async ({
+  envelopeItem,
+  token,
+  fileName,
+  version = "signed",
+}: DownloadPDFProps) => {
   const downloadUrl = getEnvelopeItemPdfUrl({
-    type: 'download',
+    type: "download",
     envelopeItem,
     token,
     version,
@@ -53,7 +58,7 @@ export const fetchPDF = async ({ envelopeItem, token, fileName, version = 'signe
 
   const blob = await response.blob();
 
-  const baseTitle = removePdfExtension(fileName ?? 'document');
+  const baseTitle = removePdfExtension(fileName ?? "document");
 
   return {
     filename: `${baseTitle}${versionToFilenameSuffix(version)}`,

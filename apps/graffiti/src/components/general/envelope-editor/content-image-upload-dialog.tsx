@@ -1,22 +1,30 @@
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import { resolveAttachedImageBox } from '@graffiti/lib/universal/content-renderer/content-image-box';
-import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import type { Size } from '@graffiti/lib/utils/geometry';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Loader } from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
-import { createCallable } from 'react-call';
-import { match } from 'ts-pattern';
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import {
+  APP_CONTENT_IMAGE_MIME_TYPES,
+  getContentImageUploadSizeLimit,
+} from "@graffiti/lib/constants/envelope-content";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import { resolveAttachedImageBox } from "@graffiti/lib/universal/content-renderer/content-image-box";
+import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import type { Size } from "@graffiti/lib/utils/geometry";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+} from "@graffiti/ui/primitives/dialog";
+import { Loader } from "@mantine/core";
+import { useEffect, useRef, useState } from "react";
+import { createCallable } from "react-call";
+import { match } from "ts-pattern";
 
-import { uploadEnvelopeContentImage } from '~/client/envelope/envelope-files';
-import { useCurrentTeam } from '~/providers/team';
+import { uploadEnvelopeContentImage } from "~/client/envelope/envelope-files";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './content-image-upload-dialog.module.css';
+import classes from "./content-image-upload-dialog.module.css";
 
 /** Exported so the e2e suite can find the input. */
 const getContentImageInputId = (formId: string) => `content-image-input-${formId}`;
@@ -27,15 +35,15 @@ type ContentImageUploadDialogProps = {
   file?: File;
 };
 
-type UploadStatus = 'picking' | 'uploading' | 'invalid-image' | 'too-large' | 'failed';
+type UploadStatus = "picking" | "uploading" | "invalid-image" | "too-large" | "failed";
 
-const getRejectionReason = (file: File): 'too-large' | 'invalid-image' | null => {
+const getRejectionReason = (file: File): "too-large" | "invalid-image" | null => {
   if (file.size > megabytesToBytes(getContentImageUploadSizeLimit())) {
-    return 'too-large';
+    return "too-large";
   }
 
   if (!APP_CONTENT_IMAGE_MIME_TYPES.some((accepted) => accepted === file.type)) {
-    return 'invalid-image';
+    return "invalid-image";
   }
 
   return null;
@@ -52,10 +60,10 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
     const [status, setStatus] = useState<UploadStatus>(() => {
       if (!droppedFile) {
-        return 'picking';
+        return "picking";
       }
 
-      return getRejectionReason(droppedFile) ?? 'uploading';
+      return getRejectionReason(droppedFile) ?? "uploading";
     });
 
     const attachImage = (dataContentId: string, image: Size) => {
@@ -94,7 +102,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       const content = editorContents.getContentByFormId(formId);
 
       if (!content?.id || content.contentMeta.type !== EnvelopeContentType.IMAGE) {
-        throw new AppError('CONTENT_NOT_PERSISTED');
+        throw new AppError("CONTENT_NOT_PERSISTED");
       }
 
       const { dataContent } = await uploadEnvelopeContentImage({
@@ -108,7 +116,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       const image = await createImageBitmap(file, {
         resizeWidth: dataContent.metadata.width,
         resizeHeight: dataContent.metadata.height,
-        resizeQuality: 'high',
+        resizeQuality: "high",
       }).catch(() => null);
 
       if (image) {
@@ -121,7 +129,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
     };
 
     const upload = async (file: File) => {
-      setStatus('uploading');
+      setStatus("uploading");
 
       try {
         await uploadToServer(file);
@@ -132,9 +140,9 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
         setStatus(
           match(error.code)
-            .with('INVALID_IMAGE_FILE', (): UploadStatus => 'invalid-image')
-            .with('FILE_TOO_LARGE', (): UploadStatus => 'too-large')
-            .otherwise((): UploadStatus => 'failed'),
+            .with("INVALID_IMAGE_FILE", (): UploadStatus => "invalid-image")
+            .with("FILE_TOO_LARGE", (): UploadStatus => "too-large")
+            .otherwise((): UploadStatus => "failed"),
         );
       }
     };
@@ -150,9 +158,9 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
       const onCancel = () => call.end();
 
-      input.addEventListener('cancel', onCancel);
+      input.addEventListener("cancel", onCancel);
 
-      return () => input.removeEventListener('cancel', onCancel);
+      return () => input.removeEventListener("cancel", onCancel);
     }, [call]);
 
     const hasStartedRef = useRef(false);
@@ -178,7 +186,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       const file = event.target.files?.[0];
 
       // Allow the same file to be picked again after a failure.
-      event.target.value = '';
+      event.target.value = "";
 
       if (!file) {
         return;
@@ -196,11 +204,11 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
     // The status may already be `picking`, so a state change alone would not reopen the picker.
     const reopenPicker = () => {
-      setStatus('picking');
+      setStatus("picking");
       inputRef.current?.click();
     };
 
-    const isBusy = status === 'uploading';
+    const isBusy = status === "uploading";
 
     return (
       <>
@@ -208,38 +216,38 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
           ref={inputRef}
           id={getContentImageInputId(formId)}
           type="file"
-          accept={APP_CONTENT_IMAGE_MIME_TYPES.join(',')}
+          accept={APP_CONTENT_IMAGE_MIME_TYPES.join(",")}
           className={classes.fileInput}
           onChange={onFilePicked}
         />
 
         <Dialog open={true} onOpenChange={(open) => !open && !isBusy && call.end()}>
           <DialogContent
-            data-hidden={status === 'picking' || undefined}
+            data-hidden={status === "picking" || undefined}
             className={classes.content}
             hideClose
             onPointerDownOutside={(event) => isBusy && event.preventDefault()}
             onEscapeKeyDown={(event) => isBusy && event.preventDefault()}
           >
             {match(status)
-              .with('picking', () => null) // Only show the overlay since the actual browser uploader should be shown.
-              .with('uploading', () => (
+              .with("picking", () => null) // Only show the overlay since the actual browser uploader should be shown.
+              .with("uploading", () => (
                 <div className={classes.uploading} data-testid="content-image-uploading">
                   <Loader size={20} color="gray" />
                   <DialogDescription>Uploading Image</DialogDescription>
                 </div>
               ))
-              .with('invalid-image', () => (
+              .with("invalid-image", () => (
                 <DialogDescription className={classes.error}>
                   This image could not be read. Use a PNG, JPEG or WebP file.
                 </DialogDescription>
               ))
-              .with('too-large', () => (
+              .with("too-large", () => (
                 <DialogDescription className={classes.error}>
                   This image is larger than {getContentImageUploadSizeLimit()} MB.
                 </DialogDescription>
               ))
-              .with('failed', () => (
+              .with("failed", () => (
                 <DialogDescription className={classes.error}>
                   The image could not be uploaded. Please try again.
                 </DialogDescription>
@@ -253,7 +261,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
                 </Button>
 
                 <Button type="button" onClick={reopenPicker}>
-                  {status === 'picking' ? 'Choose image' : 'Try again'}
+                  {status === "picking" ? "Choose image" : "Try again"}
                 </Button>
               </DialogFooter>
             )}

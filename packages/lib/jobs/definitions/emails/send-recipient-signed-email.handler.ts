@@ -1,21 +1,27 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { DocumentRecipientSignedEmailTemplate } from '@graffiti/email/templates/document-recipient-signed';
-import { and, eq, exists } from 'drizzle-orm';
-import { createElement } from 'react';
-import { buildEnvelopeIdWhere } from '../_envelope-id-where';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { DocumentRecipientSignedEmailTemplate } from "@graffiti/email/templates/document-recipient-signed";
+import { and, eq, exists } from "drizzle-orm";
+import { createElement } from "react";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendRecipientSignedEmailJobDefinition } from './send-recipient-signed-email';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
+import { isRecipientEmailValidForSending } from "../../../utils/recipients";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendRecipientSignedEmailJobDefinition } from "./send-recipient-signed-email";
 
-export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendRecipientSignedEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, recipientId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
@@ -24,7 +30,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
         buildEnvelopeIdWhere(
           unsafeBuildEnvelopeIdQuery(
             {
-              type: 'envelopeId',
+              type: "envelopeId",
               id: envelopeId,
             },
             EnvelopeType.DOCUMENT,
@@ -53,14 +59,16 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
   });
 
   if (!envelope) {
-    throw new Error('Document not found');
+    throw new Error("Document not found");
   }
 
   if (envelope.recipients.length === 0) {
-    throw new Error('Document has no recipients');
+    throw new Error("Document has no recipients");
   }
 
-  const isRecipientSignedEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).recipientSigned;
+  const isRecipientSignedEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).recipientSigned;
 
   if (!isRecipientSignedEmailEnabled) {
     return;
@@ -78,15 +86,15 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
   }
 
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
   });
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
   const template = createElement(DocumentRecipientSignedEmailTemplate, {
     documentName: envelope.title,
@@ -95,10 +103,10 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
     assetBaseUrl,
   });
 
-  await io.runTask('send-recipient-signed-email', async () => {
+  await io.runTask("send-recipient-signed-email", async () => {
     await sendMail({
       to: {
-        name: owner.name ?? '',
+        name: owner.name ?? "",
         address: owner.email,
       },
       subject: `${recipientReference} has signed "${envelope.title}"`,

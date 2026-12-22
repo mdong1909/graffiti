@@ -1,11 +1,11 @@
-import type { EmbeddedFont, PDFImage } from '@libpdf/core';
-import { PDF } from '@libpdf/core';
+import type { EmbeddedFont, PDFImage } from "@libpdf/core";
+import { PDF } from "@libpdf/core";
 
-import { ops } from '@libpdf/core';
-import type { PdfCanvas } from './canvas';
-import type { Resources } from './context';
-import type { Face } from './fonts';
-import type { PdfImage } from './image';
+import { ops } from "@libpdf/core";
+import type { PdfCanvas } from "./canvas";
+import type { Resources } from "./context";
+import type { Face } from "./fonts";
+import type { PdfImage } from "./image";
 
 /**
  * Write what was drawn on a canvas as a one-page vector PDF the size of the canvas.
@@ -24,7 +24,9 @@ export const toPdfBytes = async (canvas: PdfCanvas): Promise<Uint8Array> => {
       let name = graphicsStates.get(key);
 
       if (!name) {
-        name = page.registerExtGState(pdf.createExtGState({ fillOpacity: fillAlpha, strokeOpacity: strokeAlpha }));
+        name = page.registerExtGState(
+          pdf.createExtGState({ fillOpacity: fillAlpha, strokeOpacity: strokeAlpha }),
+        );
         graphicsStates.set(key, name);
       }
 
@@ -46,7 +48,8 @@ export const toPdfBytes = async (canvas: PdfCanvas): Promise<Uint8Array> => {
       let name = images.get(image);
 
       if (!name) {
-        const embedded: PDFImage = image.format === 'png' ? pdf.embedPng(image.bytes) : pdf.embedJpeg(image.bytes);
+        const embedded: PDFImage =
+          image.format === "png" ? pdf.embedPng(image.bytes) : pdf.embedJpeg(image.bytes);
 
         name = page.registerImage(embedded);
         images.set(image, name);
@@ -58,8 +61,8 @@ export const toPdfBytes = async (canvas: PdfCanvas): Promise<Uint8Array> => {
 
   const operators = [ops.pushGraphicsState(), ops.concatMatrix(1, 0, 0, -1, 0, canvas.height)];
 
-  for (const command of canvas.getContext('2d').getCommands()) {
-    if (typeof command === 'function') {
+  for (const command of canvas.getContext("2d").getCommands()) {
+    if (typeof command === "function") {
       operators.push(...command(resources));
     } else {
       operators.push(command);

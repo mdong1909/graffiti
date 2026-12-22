@@ -1,21 +1,21 @@
-import { FieldType } from '@graffiti/db/enums';
-import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
-import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
-import { isRecipientAuthorized } from '@graffiti/lib/server-only/document/is-recipient-authorized';
-import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
+import { FieldType } from "@graffiti/db/enums";
+import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
+import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
+import { isRecipientAuthorized } from "@graffiti/lib/server-only/document/is-recipient-authorized";
+import { getFieldsForToken } from "@graffiti/lib/server-only/field/get-fields-for-token";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { defineHandler } from "void";
+import type { InferProps } from "void";
 
-import { getOptionalSessionState } from '../../../../src/server/require-session';
-import { truncateTitle } from '../../../../src/utils/truncate-title';
+import { getOptionalSessionState } from "../../../../src/server/require-session";
+import { truncateTitle } from "../../../../src/utils/truncate-title";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
   const user = getOptionalSessionState()?.user;
 
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
     return c.notFound();
@@ -44,14 +44,16 @@ export const loader = defineHandler(async (c) => {
   }
 
   const isDocumentAccessValid = await isRecipientAuthorized({
-    type: 'ACCESS',
+    type: "ACCESS",
     documentAuthOptions: document.authOptions,
     recipient,
     userId: user?.id,
   });
 
   const recipientReference =
-    recipient.name || fields.find((field) => field.type === FieldType.NAME)?.customText || recipient.email;
+    recipient.name ||
+    fields.find((field) => field.type === FieldType.NAME)?.customText ||
+    recipient.email;
 
   if (isDocumentAccessValid) {
     return {

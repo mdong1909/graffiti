@@ -1,4 +1,4 @@
-import { useSearchParams } from './use-search-params';
+import { useSearchParams } from "./use-search-params";
 
 export const useUpdateSearchParams = () => {
   const [, setSearchParams] = useSearchParams();

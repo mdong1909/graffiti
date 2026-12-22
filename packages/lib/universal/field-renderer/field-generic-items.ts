@@ -1,42 +1,52 @@
-import { DEFAULT_RECT_BACKGROUND, getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
-import Konva from 'konva';
+import {
+  DEFAULT_RECT_BACKGROUND,
+  getRecipientCanvasColors,
+} from "@graffiti/ui/lib/recipient-colors";
+import Konva from "konva";
 
-import { resolvePrimaryColor } from './field-canvas-style';
-import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
-import { calculateFieldPosition } from './field-renderer';
+import { resolvePrimaryColor } from "./field-canvas-style";
+import type { FieldToRender, RenderFieldElementOptions } from "./field-renderer";
+import { calculateFieldPosition } from "./field-renderer";
 
 export const konvaTextFontFamily =
   '"Noto Sans", "Noto Sans Japanese", "Noto Sans Chinese", "Noto Sans Korean", sans-serif';
-export const konvaTextFill = 'black';
+export const konvaTextFill = "black";
 
-export const FIELD_SPINNER_NAME = 'loading-spinner-group';
-const FIELD_GROUP_HIGHLIGHT_NAME = 'group-highlight';
+export const FIELD_SPINNER_NAME = "loading-spinner-group";
+const FIELD_GROUP_HIGHLIGHT_NAME = "group-highlight";
 
 const FIELD_GROUP_HIGHLIGHT_FADE_SECONDS = 0.3;
-const FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR = 'groupHighlightTween';
+const FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR = "groupHighlightTween";
 
 const FIELD_FILL_FADE_SECONDS = 0.3;
-const FIELD_FILL_TWEEN_ATTR = 'fillTween';
-const FIELD_FILL_PROGRESS_ATTR = 'fillProgress';
+const FIELD_FILL_TWEEN_ATTR = "fillTween";
+const FIELD_FILL_PROGRESS_ATTR = "fillProgress";
 
-const FIELD_HOVER_EVENT_NAME = 'fieldHover';
-const FIELD_IS_HOVERED_ATTR = 'isFieldHovered';
+const FIELD_HOVER_EVENT_NAME = "fieldHover";
+const FIELD_IS_HOVERED_ATTR = "isFieldHovered";
 
 const FIELD_GROUP_HIGHLIGHT_OPACITY: Record<FieldGroupHighlightLevel, number> = {
   primary: 0.3,
   secondary: 0.06,
 };
 
-export const upsertFieldGroup = (field: FieldToRender, options: RenderFieldElementOptions): Konva.Group => {
+export const upsertFieldGroup = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+): Konva.Group => {
   const { pageWidth, pageHeight, pageLayer, editable, scale } = options;
 
-  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
+  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(
+    field,
+    pageWidth,
+    pageHeight,
+  );
 
   const fieldGroup: Konva.Group =
     pageLayer.findOne(`#${field.renderId}`) ||
     new Konva.Group({
       id: field.renderId,
-      name: 'field-group',
+      name: "field-group",
     });
 
   const maxXPosition = (pageWidth - fieldWidth) * scale;
@@ -60,7 +70,10 @@ export const upsertFieldGroup = (field: FieldToRender, options: RenderFieldEleme
   return fieldGroup;
 };
 
-export const upsertFieldRect = (field: FieldToRender, options: RenderFieldElementOptions): Konva.Rect => {
+export const upsertFieldRect = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+): Konva.Rect => {
   const { pageWidth, pageHeight, mode, pageLayer, color } = options;
   const { fieldCanvasStyle } = options;
 
@@ -70,24 +83,32 @@ export const upsertFieldRect = (field: FieldToRender, options: RenderFieldElemen
     pageLayer.findOne(`#${field.renderId}-rect`) ||
     new Konva.Rect({
       id: `${field.renderId}-rect`,
-      name: 'field-rect',
+      name: "field-rect",
     });
 
   fieldRect.setAttrs({
     width: fieldWidth,
     height: fieldHeight,
     fill: fieldCanvasStyle?.backgroundColor ?? DEFAULT_RECT_BACKGROUND,
-    stroke: fieldCanvasStyle?.borderColor ?? (color ? getRecipientCanvasColors(color).baseRing : '#e5e7eb'),
+    stroke:
+      fieldCanvasStyle?.borderColor ??
+      (color ? getRecipientCanvasColors(color).baseRing : "#e5e7eb"),
     strokeWidth: fieldCanvasStyle?.borderWidth ?? 2,
     cornerRadius: fieldCanvasStyle?.borderRadius ?? 2,
     strokeScaleEnabled: false,
-    visible: mode !== 'export',
+    visible: mode !== "export",
   } satisfies Partial<Konva.RectConfig>);
 
   return fieldRect;
 };
 
-const createSpinner = ({ fieldWidth, fieldHeight }: { fieldWidth: number; fieldHeight: number }) => {
+const createSpinner = ({
+  fieldWidth,
+  fieldHeight,
+}: {
+  fieldWidth: number;
+  fieldHeight: number;
+}) => {
   const loadingGroup = new Konva.Group({
     name: FIELD_SPINNER_NAME,
     listening: false,
@@ -98,7 +119,7 @@ const createSpinner = ({ fieldWidth, fieldHeight }: { fieldWidth: number; fieldH
     y: 4,
     width: fieldWidth - 8,
     height: fieldHeight - 8,
-    fill: 'white',
+    fill: "white",
     opacity: 0.8,
   });
 
@@ -113,8 +134,8 @@ const createSpinner = ({ fieldWidth, fieldHeight }: { fieldWidth: number; fieldH
     outerRadius: spinnerSize / 2,
     angle: 270,
     rotation: 0,
-    fill: resolvePrimaryColor() ?? 'rgba(122, 195, 85, 1)',
-    lineCap: 'round',
+    fill: resolvePrimaryColor() ?? "rgba(122, 195, 85, 1)",
+    lineCap: "round",
   });
 
   rect.moveToTop();
@@ -147,7 +168,7 @@ export const syncFieldSpinner = (fieldGroup: Konva.Group, isSigning: boolean) =>
     return;
   }
 
-  const fieldRect = fieldGroup.findOne('.field-rect');
+  const fieldRect = fieldGroup.findOne(".field-rect");
 
   fieldGroup.add(
     createSpinner({
@@ -161,7 +182,7 @@ export const syncFieldSpinner = (fieldGroup: Konva.Group, isSigning: boolean) =>
  * How strongly a field is tinted as part of a highlighted group. Primary is tinted like a
  * hovered field and secondary more lightly.
  */
-export type FieldGroupHighlightLevel = 'primary' | 'secondary';
+export type FieldGroupHighlightLevel = "primary" | "secondary";
 
 type SyncFieldGroupHighlightOptions = {
   /**
@@ -198,7 +219,7 @@ export const syncFieldGroupHighlight = (
     return;
   }
 
-  const fieldRect = fieldGroup.findOne('.field-rect');
+  const fieldRect = fieldGroup.findOne(".field-rect");
 
   if (!(fieldRect instanceof Konva.Rect)) {
     return;
@@ -226,7 +247,11 @@ export const syncFieldGroupHighlight = (
  * Fades a group highlight to the given opacity, replacing any fade already running on it
  * so rapid hover changes do not fight each other.
  */
-const tweenFieldGroupHighlight = (highlight: Konva.Node, opacity: number, onFinish?: () => void) => {
+const tweenFieldGroupHighlight = (
+  highlight: Konva.Node,
+  opacity: number,
+  onFinish?: () => void,
+) => {
   const existingTween: unknown = highlight.getAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR);
 
   if (existingTween instanceof Konva.Tween) {
@@ -260,13 +285,17 @@ type CreateFieldHoverInteractionOptions = {
  * Uses enter and leave rather than over and out, which fire whenever the pointer crosses
  * from one of the field's shapes to another and would restart the fade each time.
  */
-export const createFieldHoverInteraction = ({ options, fieldGroup, fieldRect }: CreateFieldHoverInteractionOptions) => {
+export const createFieldHoverInteraction = ({
+  options,
+  fieldGroup,
+  fieldRect,
+}: CreateFieldHoverInteractionOptions) => {
   // This runs on every render of the field, so the listeners of the last render are removed.
   fieldGroup.off(`.${FIELD_HOVER_EVENT_NAME}`);
 
   const { mode, fieldCanvasStyle } = options;
 
-  if (mode === 'export' || !options.color) {
+  if (mode === "export" || !options.color) {
     return;
   }
 
@@ -284,8 +313,12 @@ export const createFieldHoverInteraction = ({ options, fieldGroup, fieldRect }: 
 
   fieldGroup.on(`mouseenter.${FIELD_HOVER_EVENT_NAME}`, () => setIsHovered(true));
   fieldGroup.on(`mouseleave.${FIELD_HOVER_EVENT_NAME}`, () => setIsHovered(false));
-  fieldGroup.on(`transformstart.${FIELD_HOVER_EVENT_NAME}`, () => tweenFieldRectFill(fieldRect, hoverColor));
-  fieldGroup.on(`transformend.${FIELD_HOVER_EVENT_NAME}`, () => tweenFieldRectFill(fieldRect, DEFAULT_RECT_BACKGROUND));
+  fieldGroup.on(`transformstart.${FIELD_HOVER_EVENT_NAME}`, () =>
+    tweenFieldRectFill(fieldRect, hoverColor),
+  );
+  fieldGroup.on(`transformend.${FIELD_HOVER_EVENT_NAME}`, () =>
+    tweenFieldRectFill(fieldRect, DEFAULT_RECT_BACKGROUND),
+  );
 
   const stage = fieldGroup.getStage();
 
@@ -306,7 +339,7 @@ export const createFieldHoverInteraction = ({ options, fieldGroup, fieldRect }: 
   stage.on(`mousemove.${stageEventName} mouseleave.${stageEventName}`, (event) => {
     stage.off(`.${stageEventName}`);
 
-    const hasPointerLeft = event.type === 'mouseleave' || !isPointerOverNode(stage, fieldGroup);
+    const hasPointerLeft = event.type === "mouseleave" || !isPointerOverNode(stage, fieldGroup);
 
     if (hasPointerLeft) {
       setIsHovered(false);
@@ -353,7 +386,7 @@ const tweenFieldRectFill = (fieldRect: Konva.Rect, fill: string) => {
   }
 
   const currentFill = fieldRect.fill();
-  const from = Konva.Util.colorToRGBA(typeof currentFill === 'string' ? currentFill : fill);
+  const from = Konva.Util.colorToRGBA(typeof currentFill === "string" ? currentFill : fill);
   const to = Konva.Util.colorToRGBA(fill);
 
   if (!from || !to) {
@@ -369,11 +402,15 @@ const tweenFieldRectFill = (fieldRect: Konva.Rect, fill: string) => {
     [FIELD_FILL_PROGRESS_ATTR]: 1,
     onUpdate: () => {
       const progressAttr: unknown = fieldRect.getAttr(FIELD_FILL_PROGRESS_ATTR);
-      const progress = typeof progressAttr === 'number' ? progressAttr : 1;
+      const progress = typeof progressAttr === "number" ? progressAttr : 1;
       const alpha = from.a + (to.a - from.a) * progress;
 
       const mixChannel = (fromChannel: number, toChannel: number) =>
-        alpha === 0 ? 0 : Math.round((fromChannel * from.a * (1 - progress) + toChannel * to.a * progress) / alpha);
+        alpha === 0
+          ? 0
+          : Math.round(
+              (fromChannel * from.a * (1 - progress) + toChannel * to.a * progress) / alpha,
+            );
 
       fieldRect.fill(
         `rgba(${mixChannel(from.r, to.r)}, ${mixChannel(from.g, to.g)}, ${mixChannel(from.b, to.b)}, ${alpha})`,

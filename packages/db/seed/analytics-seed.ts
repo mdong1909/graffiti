@@ -1,8 +1,8 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { and, count, eq, gte, inArray } from 'drizzle-orm';
-import { nanoid } from 'nanoid';
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { and, count, eq, gte, inArray } from "drizzle-orm";
+import { nanoid } from "nanoid";
 
-import { closeNodeDb, db } from '../src/client';
+import { closeNodeDb, db } from "../src/client";
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -12,12 +12,12 @@ import {
   SigningStatus,
   TeamMemberRole,
   TeamType,
-} from '../src/enums';
-import { documentAuditLogs, envelopes, recipients, teamMembers, teams, users } from '../src/schema';
-import type { User } from '../src/types';
-import { seedBlankDocument } from './documents';
-import { insertSeedTeam } from './insert-team';
-import { seedTeamMembers } from './teams';
+} from "../src/enums";
+import { documentAuditLogs, envelopes, recipients, teamMembers, teams, users } from "../src/schema";
+import type { User } from "../src/types";
+import { seedBlankDocument } from "./documents";
+import { insertSeedTeam } from "./insert-team";
+import { seedTeamMembers } from "./teams";
 
 /**
  * One-off seed script: creates three teams with analytics-friendly data, owned by
@@ -37,10 +37,10 @@ import { seedTeamMembers } from './teams';
  *   - "members"               = the team's members
  */
 
-const ADMIN_EMAIL = 'admin@graffiti.test';
-const ADMIN_PASSWORD = 'password';
-const MEMBER_EMAIL_DOMAIN = 'test.graffiti.test';
-const WEBAPP_URL = process.env.APP_URL ?? 'http://localhost:49000';
+const ADMIN_EMAIL = "admin@graffiti.test";
+const ADMIN_PASSWORD = "password";
+const MEMBER_EMAIL_DOMAIN = "test.graffiti.test";
+const WEBAPP_URL = process.env.APP_URL ?? "http://localhost:49000";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -98,7 +98,8 @@ const pickWeightedIndex = (weights: Array<number>): number => {
 // Time helpers
 // ---------------------------------------------------------------------------
 
-const notInFuture = (date: Date) => (date.getTime() > NOW.getTime() ? new Date(NOW.getTime() - MINUTE_MS) : date);
+const notInFuture = (date: Date) =>
+  date.getTime() > NOW.getTime() ? new Date(NOW.getTime() - MINUTE_MS) : date;
 
 /**
  * A timestamp `daysAgo` days back, at a random working hour (09:00-17:59 local).
@@ -121,37 +122,37 @@ const isWeekend = (daysAgo: number) => {
 // ---------------------------------------------------------------------------
 
 const DOCUMENT_TITLES = [
-  'Master Services Agreement - Northwind',
-  'NDA - Contoso Partnership',
-  'Employment Offer - J. Alvarez',
-  'SOW #14 - Platform Migration',
-  'Vendor Agreement - Acme Logistics',
-  'Lease Renewal - 12 Harbour St',
-  'Consulting Agreement - Q3',
-  'Data Processing Addendum - Fabrikam',
-  'Contractor Agreement - M. Chen',
-  'Purchase Order 2026-0917',
-  'Reseller Agreement - Globex',
-  'Board Resolution - September',
-  'Equity Grant - S. Patel',
-  'Sponsorship Agreement - DevConf',
-  'Freelance Contract - Design Sprint',
-  'Insurance Certificate - Fleet',
-  'IP Assignment - Project Atlas',
-  'Subscription Renewal - Initech',
-  'Change Order #3 - Warehouse Fitout',
-  'Referral Agreement - Umbrella Corp',
+  "Master Services Agreement - Northwind",
+  "NDA - Contoso Partnership",
+  "Employment Offer - J. Alvarez",
+  "SOW #14 - Platform Migration",
+  "Vendor Agreement - Acme Logistics",
+  "Lease Renewal - 12 Harbour St",
+  "Consulting Agreement - Q3",
+  "Data Processing Addendum - Fabrikam",
+  "Contractor Agreement - M. Chen",
+  "Purchase Order 2026-0917",
+  "Reseller Agreement - Globex",
+  "Board Resolution - September",
+  "Equity Grant - S. Patel",
+  "Sponsorship Agreement - DevConf",
+  "Freelance Contract - Design Sprint",
+  "Insurance Certificate - Fleet",
+  "IP Assignment - Project Atlas",
+  "Subscription Renewal - Initech",
+  "Change Order #3 - Warehouse Fitout",
+  "Referral Agreement - Umbrella Corp",
 ];
 
 const RECIPIENT_NAMES = [
-  'Ava Thompson',
-  'Liam Okafor',
-  'Sofia Martinez',
-  'Noah Kimura',
-  'Isabella Rossi',
-  'Ethan Brooks',
-  'Mia Johansson',
-  'Lucas Ferreira',
+  "Ava Thompson",
+  "Liam Okafor",
+  "Sofia Martinez",
+  "Noah Kimura",
+  "Isabella Rossi",
+  "Ethan Brooks",
+  "Mia Johansson",
+  "Lucas Ferreira",
 ];
 
 // ---------------------------------------------------------------------------
@@ -193,12 +194,17 @@ type SeededTeamSummary = {
  * Builds an exact status pool from ratios, then shuffles it so the statuses are
  * spread across the timeline rather than clustered.
  */
-const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, number>>): Array<DocumentStatus> => {
-  const entries = Object.values(DocumentStatus).flatMap((status): Array<[DocumentStatus, number]> => {
-    const ratio = ratios[status];
+const buildStatusPool = (
+  total: number,
+  ratios: Partial<Record<DocumentStatus, number>>,
+): Array<DocumentStatus> => {
+  const entries = Object.values(DocumentStatus).flatMap(
+    (status): Array<[DocumentStatus, number]> => {
+      const ratio = ratios[status];
 
-    return ratio === undefined ? [] : [[status, ratio]];
-  });
+      return ratio === undefined ? [] : [[status, ratio]];
+    },
+  );
   const pool: Array<DocumentStatus> = [];
 
   for (const [status, ratio] of entries) {
@@ -254,9 +260,24 @@ const assignVisibilities = (
 };
 
 const buildQuietDocuments = (): Array<DocumentSpec> => [
-  { daysAgo: 20, status: DocumentStatus.DRAFT, senderIndex: 0, visibility: DocumentVisibility.EVERYONE },
-  { daysAgo: 45, status: DocumentStatus.DRAFT, senderIndex: 1, visibility: DocumentVisibility.EVERYONE },
-  { daysAgo: 8, status: DocumentStatus.PENDING, senderIndex: 0, visibility: DocumentVisibility.EVERYONE },
+  {
+    daysAgo: 20,
+    status: DocumentStatus.DRAFT,
+    senderIndex: 0,
+    visibility: DocumentVisibility.EVERYONE,
+  },
+  {
+    daysAgo: 45,
+    status: DocumentStatus.DRAFT,
+    senderIndex: 1,
+    visibility: DocumentVisibility.EVERYONE,
+  },
+  {
+    daysAgo: 8,
+    status: DocumentStatus.PENDING,
+    senderIndex: 0,
+    visibility: DocumentVisibility.EVERYONE,
+  },
 ];
 
 const buildSteadyDocuments = (): Array<DocumentSpec> => {
@@ -340,32 +361,32 @@ const buildBusyDocuments = (): Array<DocumentSpec> => {
 
 const TEAM_SPECS: Array<TeamSpec> = [
   {
-    url: 'analytics-quiet',
-    name: 'Quiet Team',
-    members: [{ name: 'Harper Quinn', role: TeamMemberRole.MEMBER }],
+    url: "analytics-quiet",
+    name: "Quiet Team",
+    members: [{ name: "Harper Quinn", role: TeamMemberRole.MEMBER }],
     buildDocuments: buildQuietDocuments,
   },
   {
-    url: 'analytics-steady',
-    name: 'Steady Team',
+    url: "analytics-steady",
+    name: "Steady Team",
     members: [
-      { name: 'Marcus Lindqvist', role: TeamMemberRole.MANAGER },
-      { name: 'Elena Rossi', role: TeamMemberRole.MEMBER },
-      { name: 'Priya Natarajan', role: TeamMemberRole.MEMBER },
+      { name: "Marcus Lindqvist", role: TeamMemberRole.MANAGER },
+      { name: "Elena Rossi", role: TeamMemberRole.MEMBER },
+      { name: "Priya Natarajan", role: TeamMemberRole.MEMBER },
     ],
     buildDocuments: buildSteadyDocuments,
   },
   {
-    url: 'analytics-busy',
-    name: 'Busy Team',
+    url: "analytics-busy",
+    name: "Busy Team",
     members: [
-      { name: 'Jonas Weber', role: TeamMemberRole.ADMIN },
-      { name: 'Amara Okonkwo', role: TeamMemberRole.MANAGER },
-      { name: 'Diego Alvarez', role: TeamMemberRole.MEMBER },
-      { name: 'Hana Sato', role: TeamMemberRole.MEMBER },
-      { name: 'Oliver Bennett', role: TeamMemberRole.MEMBER },
-      { name: 'Chloe Dubois', role: TeamMemberRole.MEMBER },
-      { name: 'Ravi Menon', role: TeamMemberRole.MEMBER },
+      { name: "Jonas Weber", role: TeamMemberRole.ADMIN },
+      { name: "Amara Okonkwo", role: TeamMemberRole.MANAGER },
+      { name: "Diego Alvarez", role: TeamMemberRole.MEMBER },
+      { name: "Hana Sato", role: TeamMemberRole.MEMBER },
+      { name: "Oliver Bennett", role: TeamMemberRole.MEMBER },
+      { name: "Chloe Dubois", role: TeamMemberRole.MEMBER },
+      { name: "Ravi Menon", role: TeamMemberRole.MEMBER },
     ],
     buildDocuments: buildBusyDocuments,
   },
@@ -375,7 +396,7 @@ const TEAM_SPECS: Array<TeamSpec> = [
 // Seeding helpers
 // ---------------------------------------------------------------------------
 
-const toEmailSlug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '.');
+const toEmailSlug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/g, ".");
 
 const getAdminUser = async () => {
   const admin = await db.query.users.findFirst({
@@ -412,7 +433,10 @@ const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
     .where(
       inArray(
         documentAuditLogs.envelopeId,
-        db.select({ id: envelopes.id }).from(envelopes).where(eq(envelopes.teamId, existingTeam.id)),
+        db
+          .select({ id: envelopes.id })
+          .from(envelopes)
+          .where(eq(envelopes.teamId, existingTeam.id)),
       ),
     );
 
@@ -442,7 +466,9 @@ const seedDocument = async ({
 
   const baseTitle = DOCUMENT_TITLES[index % DOCUMENT_TITLES.length];
   const title =
-    index >= DOCUMENT_TITLES.length ? `${baseTitle} (${Math.floor(index / DOCUMENT_TITLES.length) + 1})` : baseTitle;
+    index >= DOCUMENT_TITLES.length
+      ? `${baseTitle} (${Math.floor(index / DOCUMENT_TITLES.length) + 1})`
+      : baseTitle;
 
   const isSent = spec.status !== DocumentStatus.DRAFT;
   const isCompleted = spec.status === DocumentStatus.COMPLETED;
@@ -493,8 +519,14 @@ const seedDocument = async ({
   return envelope;
 };
 
-const seedAnalyticsTeam = async ({ spec, admin }: { spec: TeamSpec; admin: User }): Promise<SeededTeamSummary> => {
-  console.log('');
+const seedAnalyticsTeam = async ({
+  spec,
+  admin,
+}: {
+  spec: TeamSpec;
+  admin: User;
+}): Promise<SeededTeamSummary> => {
+  console.log("");
   console.log(`[SEEDING]: ${spec.name} (${spec.url})`);
 
   const wasDeleted = await deleteExistingTeam(spec.url, admin.id);
@@ -540,10 +572,13 @@ const seedAnalyticsTeam = async ({ spec, admin }: { spec: TeamSpec; admin: User 
     return acc;
   }, {});
 
-  const documentsByVisibility = documentSpecs.reduce<Record<string, number>>((acc, documentSpec) => {
-    acc[documentSpec.visibility] = (acc[documentSpec.visibility] ?? 0) + 1;
-    return acc;
-  }, {});
+  const documentsByVisibility = documentSpecs.reduce<Record<string, number>>(
+    (acc, documentSpec) => {
+      acc[documentSpec.visibility] = (acc[documentSpec.visibility] ?? 0) + 1;
+      return acc;
+    },
+    {},
+  );
 
   return {
     url: team.url,
@@ -567,7 +602,10 @@ const verifyTeam = async (teamUrl: string) => {
     throw new Error(`Team ${teamUrl} not found`);
   }
 
-  const [memberRow] = await db.select({ total: count() }).from(teamMembers).where(eq(teamMembers.teamId, team.id));
+  const [memberRow] = await db
+    .select({ total: count() })
+    .from(teamMembers)
+    .where(eq(teamMembers.teamId, team.id));
 
   const memberCount = memberRow.total;
 
@@ -594,7 +632,11 @@ const verifyTeam = async (teamUrl: string) => {
       .select({ total: count() })
       .from(envelopes)
       .where(
-        and(eq(envelopes.teamId, team.id), eq(envelopes.type, EnvelopeType.DOCUMENT), gte(envelopes.createdAt, since)),
+        and(
+          eq(envelopes.teamId, team.id),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          gte(envelopes.createdAt, since),
+        ),
       );
 
     return row.total;
@@ -621,8 +663,10 @@ const verifyTeam = async (teamUrl: string) => {
 // ---------------------------------------------------------------------------
 
 const seedAnalytics = async () => {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('The analytics seed deletes and recreates teams and must not run in production.');
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "The analytics seed deletes and recreates teams and must not run in production.",
+    );
   }
 
   const admin = await getAdminUser();
@@ -638,24 +682,26 @@ const seedAnalytics = async () => {
     summaries.push(await seedAnalyticsTeam({ spec, admin }));
   }
 
-  console.log('');
-  console.log('[SEEDING]: Verification (queried from database)');
+  console.log("");
+  console.log("[SEEDING]: Verification (queried from database)");
 
   for (const summary of summaries) {
     const verified = await verifyTeam(summary.url);
 
-    console.log('');
+    console.log("");
     console.log(`  ${summary.name} - ${WEBAPP_URL}/t/${summary.url}/analytics`);
     console.log(`    Members:            ${verified.memberCount}`);
-    console.log(`    Documents:          ${verified.totalDocuments} ${JSON.stringify(verified.byStatus)}`);
+    console.log(
+      `    Documents:          ${verified.totalDocuments} ${JSON.stringify(verified.byStatus)}`,
+    );
     console.log(`    Visibility:         ${JSON.stringify(summary.documentsByVisibility)}`);
     console.log(`    DOCUMENT_SENT logs: ${verified.sentLogCount}`);
     console.log(`    Created last 30d:   ${verified.last30Days}`);
     console.log(`    Created last 90d:   ${verified.last90Days}`);
   }
 
-  console.log('');
-  console.log('[SEEDING]: Done.');
+  console.log("");
+  console.log("[SEEDING]: Done.");
   console.log(`  Admin email:    ${ADMIN_EMAIL}`);
   console.log(`  Admin password: ${ADMIN_PASSWORD}`);
 
@@ -668,7 +714,7 @@ const main = async () => {
   try {
     await seedAnalytics();
   } catch (error) {
-    console.error('[SEEDING]: Failed to seed analytics teams.');
+    console.error("[SEEDING]: Failed to seed analytics teams.");
     console.error(error);
     process.exitCode = 1;
   } finally {

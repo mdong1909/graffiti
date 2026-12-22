@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { teamMembers, users } from '@graffiti/db/schema';
-import type { TeamMember } from '@graffiti/db/types';
-import { and, asc, desc, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMembers, users } from "@graffiti/db/schema";
+import type { TeamMember } from "@graffiti/db/types";
+import { and, asc, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
 
 export type FindTeamMembersOptions = {
   userId: number;
@@ -13,8 +13,8 @@ export type FindTeamMembersOptions = {
   page?: number;
   perPage?: number;
   orderBy?: {
-    column: keyof TeamMember | 'name';
-    direction: 'asc' | 'desc';
+    column: keyof TeamMember | "name";
+    direction: "asc" | "desc";
   };
 };
 
@@ -29,8 +29,8 @@ export const findTeamMembers = async ({
   perPage = 10,
   orderBy,
 }: FindTeamMembersOptions) => {
-  const orderByColumn = orderBy?.column ?? 'name';
-  const orderByDirection = orderBy?.direction ?? 'desc';
+  const orderByColumn = orderBy?.column ?? "name";
+  const orderByDirection = orderBy?.direction ?? "desc";
 
   const currentMember = await db.query.teamMembers.findFirst({
     where: and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)),
@@ -45,10 +45,13 @@ export const findTeamMembers = async ({
 
   const whereClause = and(
     eq(teamMembers.teamId, teamId),
-    query && query.length > 0 ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`)) : undefined,
+    query && query.length > 0
+      ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`))
+      : undefined,
   );
 
-  const orderByColumnSql = orderByColumn === 'name' ? users.name : getTableColumns(teamMembers)[orderByColumn];
+  const orderByColumnSql =
+    orderByColumn === "name" ? users.name : getTableColumns(teamMembers)[orderByColumn];
 
   const [rows, count] = await Promise.all([
     db
@@ -64,7 +67,10 @@ export const findTeamMembers = async ({
       .from(teamMembers)
       .innerJoin(users, eq(users.id, teamMembers.userId))
       .where(whereClause)
-      .orderBy(orderByDirection === 'asc' ? asc(orderByColumnSql) : desc(orderByColumnSql), asc(teamMembers.id))
+      .orderBy(
+        orderByDirection === "asc" ? asc(orderByColumnSql) : desc(orderByColumnSql),
+        asc(teamMembers.id),
+      )
       .offset(Math.max(page - 1, 0) * perPage)
       .limit(perPage),
     db

@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZNameSchema } from '../name';
-import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '../subscription';
+import { ZNameSchema } from "../name";
+import { ZClaimFlagsSchema, ZRateLimitArraySchema } from "../subscription";
 
 /**
  * A subscription claim's editable fields, as an admin creates or updates one.

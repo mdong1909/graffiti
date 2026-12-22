@@ -1,14 +1,18 @@
-import { db } from '@graffiti/db';
-import { teamMembers } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMembers } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import type { TGetTeamsSessionResponse } from '../../types/team/team-session';
-import { buildTeamAccessCondition } from './team-access';
+import type { TGetTeamsSessionResponse } from "../../types/team/team-session";
+import { buildTeamAccessCondition } from "./team-access";
 
 /**
  * Every team the user belongs to, with their role in it.
  */
-export const getTeamsSession = async ({ userId }: { userId: number }): Promise<TGetTeamsSessionResponse> => {
+export const getTeamsSession = async ({
+  userId,
+}: {
+  userId: number;
+}): Promise<TGetTeamsSessionResponse> => {
   const teams = await db.query.teams.findMany({
     where: (team) => buildTeamAccessCondition(team, { teamId: undefined, userId }),
     columns: {

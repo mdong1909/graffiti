@@ -1,23 +1,23 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
-import { expect, test } from '../../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { expect, test } from "../../fixtures/test";
 
-import { newAnonymousApi } from '../../fixtures/api-contexts';
-import { apiSignin } from '../../fixtures/authentication';
-import { callFate } from '../../fixtures/fate';
-import { seedWebhook } from '../../fixtures/webhook-receiver';
+import { newAnonymousApi } from "../../fixtures/api-contexts";
+import { apiSignin } from "../../fixtures/authentication";
+import { callFate } from "../../fixtures/fate";
+import { seedWebhook } from "../../fixtures/webhook-receiver";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
-const WEBHOOK_SELECT = ['id', 'webhookUrl'];
+const WEBHOOK_SELECT = ["id", "webhookUrl"];
 
 const seedTeamWebhook = async () => {
   const { owner, team } = await seedTeam();
 
   const webhook = await seedWebhook({
-    webhookUrl: 'https://example.com/fate-access-hook',
+    webhookUrl: "https://example.com/fate-access-hook",
     events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
     userId: owner.id,
     teamId: team.id,
@@ -30,19 +30,19 @@ const editInput = (teamId: number, id: string) => ({
   teamId,
   id,
   data: {
-    webhookUrl: 'https://example.com/taken-over',
+    webhookUrl: "https://example.com/taken-over",
     events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
     enabled: true,
   },
 });
 
-test('[FATE_WEBHOOKS]: a signed-out caller can neither read nor change a webhook', async () => {
+test("[FATE_WEBHOOKS]: a signed-out caller can neither read nor change a webhook", async () => {
   const { team, webhook } = await seedTeamWebhook();
   const api = await newAnonymousApi();
 
   const read = await callFate(api, {
-    kind: 'query',
-    name: 'webhook',
+    kind: "query",
+    name: "webhook",
     args: {
       id: webhook.id,
     },
@@ -52,13 +52,13 @@ test('[FATE_WEBHOOKS]: a signed-out caller can neither read nor change a webhook
   expect(read).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 
   const edit = await callFate(api, {
-    kind: 'mutation',
-    name: 'webhook.edit',
+    kind: "mutation",
+    name: "webhook.edit",
     input: editInput(team.id, webhook.id),
     select: WEBHOOK_SELECT,
   });
@@ -66,20 +66,22 @@ test('[FATE_WEBHOOKS]: a signed-out caller can neither read nor change a webhook
   expect(edit).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 });
 
-test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed", async ({ page }) => {
+test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed", async ({
+  page,
+}) => {
   const { team, webhook } = await seedTeamWebhook();
   const { user: outsider, team: outsiderTeam } = await seedUser();
 
   await apiSignin({ page, email: outsider.email, redirectPath: null });
 
   const read = await callFate(page, {
-    kind: 'query',
-    name: 'webhook',
+    kind: "query",
+    name: "webhook",
     args: {
       id: webhook.id,
     },
@@ -87,18 +89,18 @@ test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed
   });
 
   expect(read).toEqual({
-    id: '1',
+    id: "1",
     ok: true,
     data: null,
   });
 
   const calls = await callFate(page, {
-    kind: 'query',
-    name: 'webhookCalls',
+    kind: "query",
+    name: "webhookCalls",
     args: {
       webhookId: webhook.id,
     },
-    select: ['id', 'count'],
+    select: ["id", "count"],
   });
 
   expect(calls).toMatchObject({
@@ -108,11 +110,11 @@ test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed
 
   for (const teamId of [team.id, outsiderTeam.id]) {
     for (const [name, input] of [
-      ['webhook.edit', editInput(teamId, webhook.id)],
-      ['webhook.delete', { teamId, id: webhook.id }],
+      ["webhook.edit", editInput(teamId, webhook.id)],
+      ["webhook.delete", { teamId, id: webhook.id }],
     ] as const) {
       const result = await callFate(page, {
-        kind: 'mutation',
+        kind: "mutation",
         name,
         input,
         select: WEBHOOK_SELECT,
@@ -123,12 +125,12 @@ test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed
   }
 
   const ownTeam = await callFate(page, {
-    kind: 'query',
-    name: 'team',
+    kind: "query",
+    name: "team",
     args: {
       url: team.url,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
   expect(ownTeam).toMatchObject({
@@ -137,7 +139,7 @@ test("[FATE_WEBHOOKS]: another team's webhook is invisible and cannot be changed
   });
 });
 
-test('[FATE_WEBHOOKS]: a team member without the manage role cannot read, create or change webhooks', async ({
+test("[FATE_WEBHOOKS]: a team member without the manage role cannot read, create or change webhooks", async ({
   page,
 }) => {
   const { team, webhook } = await seedTeamWebhook();
@@ -146,8 +148,8 @@ test('[FATE_WEBHOOKS]: a team member without the manage role cannot read, create
   await apiSignin({ page, email: member.email, redirectPath: null });
 
   const read = await callFate(page, {
-    kind: 'query',
-    name: 'webhook',
+    kind: "query",
+    name: "webhook",
     args: {
       id: webhook.id,
     },
@@ -160,22 +162,22 @@ test('[FATE_WEBHOOKS]: a team member without the manage role cannot read, create
   });
 
   const create = await callFate(page, {
-    kind: 'mutation',
-    name: 'webhook.create',
+    kind: "mutation",
+    name: "webhook.create",
     input: {
       teamId: team.id,
-      webhookUrl: 'https://example.com/member-hook',
+      webhookUrl: "https://example.com/member-hook",
       events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
       enabled: true,
     },
-    select: ['id', 'secret'],
+    select: ["id", "secret"],
   });
 
   expect(create.ok).toBe(false);
 
   const edit = await callFate(page, {
-    kind: 'mutation',
-    name: 'webhook.edit',
+    kind: "mutation",
+    name: "webhook.edit",
     input: editInput(team.id, webhook.id),
     select: WEBHOOK_SELECT,
   });

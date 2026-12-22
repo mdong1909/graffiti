@@ -1,1 +1,1 @@
-export type DocumentDataVersion = 'initial' | 'current';
+export type DocumentDataVersion = "initial" | "current";

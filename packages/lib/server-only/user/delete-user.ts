@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { envelopes, users } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopes, users } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { deleteTeamData } from '../team/delete-team-data';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { deleteTeamData } from "../team/delete-team-data";
 
 export type DeleteUserOptions = {
   id: number;

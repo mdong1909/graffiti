@@ -1,17 +1,17 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { Input } from '@graffiti/ui/primitives/input';
-import { useEffect, useState } from 'react';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { Input } from "@graffiti/ui/primitives/input";
+import { useEffect, useState } from "react";
 
-import { useDocumentsSearchParams } from '~/utils/documents-search-params';
+import { useDocumentsSearchParams } from "~/utils/documents-search-params";
 
 export const DocumentSearch = () => {
   const [{ query }, setSearchParams] = useDocumentsSearchParams();
 
-  const [searchTerm, setSearchTerm] = useState(query ?? '');
+  const [searchTerm, setSearchTerm] = useState(query ?? "");
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 500);
 
   useEffect(() => {
-    if (debouncedSearchTerm !== (query ?? '')) {
+    if (debouncedSearchTerm !== (query ?? "")) {
       // Reset pagination so a new search never lands on an empty page.
       void setSearchParams({
         query: debouncedSearchTerm || null,

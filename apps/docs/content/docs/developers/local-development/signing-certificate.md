@@ -24,6 +24,7 @@ These steps should be run on a UNIX based system, otherwise you may run into an 
 ### Generate private key
 
 Generate a private key using OpenSSL by running the following command:
+
 ```bash
 openssl genrsa -out private.key 2048
 ```
@@ -37,6 +38,7 @@ This command generates a 2048-bit RSA key.
 ### Generate self-signed certificate
 
 Using the private key, generate a self-signed certificate by running the following command:
+
 ```bash
 openssl req -new -x509 -key private.key -out certificate.crt -days 365
 ```
@@ -50,6 +52,7 @@ You will be prompted to enter some information, such as the certificate's Common
 ### Create `p12` certificate
 
 Combine the private key and the self-signed certificate to create a `.p12` certificate. Use the following command:
+
 ```bash
 openssl pkcs12 -export -out certificate.p12 -inkey private.key -in certificate.crt -legacy
 ```
@@ -58,6 +61,7 @@ openssl pkcs12 -export -out certificate.p12 -inkey private.key -in certificate.c
 When running the application in Docker, you may encounter permission issues when attempting to sign documents using your certificate (.p12) file. This happens because the application runs as a non-root user inside the container and needs read access to the certificate.
 
 To resolve this, you'll need to update the certificate file permissions to allow the container user 1001, which runs NextJS, to read it:
+
 ```bash
 sudo chown 1001 certificate.p12
 ```

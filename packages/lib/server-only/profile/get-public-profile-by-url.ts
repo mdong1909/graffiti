@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { teams } from '@graffiti/db/schema';
-import type { TeamProfile } from '@graffiti/db/types';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teams } from "@graffiti/db/schema";
+import type { TeamProfile } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type GetPublicProfileByUrlOptions = {
   profileUrl: string;
@@ -14,7 +14,7 @@ type GetPublicProfileByUrlResponse = {
   name: string;
   avatarImageId?: string | null;
   badge?: {
-    type: 'Premium' | 'EarlySupporter';
+    type: "Premium" | "EarlySupporter";
     since: Date;
   };
   profile: TeamProfile;
@@ -35,13 +35,13 @@ export const getPublicProfileByUrl = async ({
 
   if (!team?.profile?.enabled) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Profile not found',
+      message: "Profile not found",
     });
   }
 
   return {
     badge: {
-      type: 'Premium',
+      type: "Premium",
       since: team.createdAt,
     },
     profile: {
@@ -52,6 +52,6 @@ export const getPublicProfileByUrl = async ({
     },
     url: profileUrl,
     avatarImageId: team.avatarImageId,
-    name: team.name || '',
+    name: team.name || "",
   };
 };

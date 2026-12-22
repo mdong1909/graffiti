@@ -11,12 +11,12 @@ System requirements and prerequisites for self-hosting Documenso.
 
 Documenso requires the following items and external services:
 
-| Service       | Purpose                      | Minimum Version |
-| ------------- | ---------------------------- | --------------- |
+| Service             | Purpose                         | Minimum Version |
+| ------------------- | ------------------------------- | --------------- |
 | Signing certificate | Digital signature for documents | N/A             |
-| PostgreSQL    | Primary database             | 14+             |
-| SMTP server   | Sending emails to recipients | Any             |
-| Reverse proxy | SSL termination, routing     | Any             |
+| PostgreSQL          | Primary database                | 14+             |
+| SMTP server         | Sending emails to recipients    | Any             |
+| Reverse proxy       | SSL termination, routing        | Any             |
 
 ### Signing Certificate
 

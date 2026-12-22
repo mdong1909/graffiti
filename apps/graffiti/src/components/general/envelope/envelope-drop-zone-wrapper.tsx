@@ -1,26 +1,26 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
-import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Loader, Text, Title } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import type { ReactNode } from 'react';
-import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
-import type { FileRejection } from 'react-dropzone';
-import { uploadEnvelope } from '~/client/envelope/envelope-files';
-import { toHref } from '~/client/href';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/lib/constants/time-zones";
+import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/lib/constants/upload-mime-types";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
+import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Loader, Text, Title } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { ErrorCode as DropzoneErrorCode, useDropzone } from "react-dropzone";
+import type { FileRejection } from "react-dropzone";
+import { uploadEnvelope } from "~/client/envelope/envelope-files";
+import { toHref } from "~/client/href";
 
-import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/error-messages';
-import classes from './envelope.module.css';
+import { useCurrentTeam } from "~/providers/team";
+import { getUploadErrorMessage } from "~/utils/error-messages";
+import classes from "./envelope.module.css";
 
 export interface EnvelopeDropZoneWrapperProps {
   children: ReactNode;
@@ -28,7 +28,11 @@ export interface EnvelopeDropZoneWrapperProps {
   className?: string;
 }
 
-export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeDropZoneWrapperProps) => {
+export const EnvelopeDropZoneWrapper = ({
+  children,
+  type,
+  className,
+}: EnvelopeDropZoneWrapperProps) => {
   const team = useCurrentTeam();
 
   const router = useRouter();
@@ -58,9 +62,12 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
       const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
 
-      const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
+      const pathPrefix =
+        type === EnvelopeType.DOCUMENT
+          ? formatDocumentsPath(team.url)
+          : formatTemplatesPath(team.url);
 
-      const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
+      const aiQueryParam = team.preferences.aiFeaturesEnabled ? "?ai=true" : "";
 
       await router.visit(toHref(`${pathPrefix}/${id}/edit${aiQueryParam}`));
     } catch (error_) {
@@ -111,7 +118,11 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       <input {...getInputProps()} />
 
       {uploadError && (
-        <Notice tone="danger" onDismiss={() => setUploadError(null)} className={classes.uploadError}>
+        <Notice
+          tone="danger"
+          onDismiss={() => setUploadError(null)}
+          className={classes.uploadError}
+        >
           {uploadError}
         </Notice>
       )}

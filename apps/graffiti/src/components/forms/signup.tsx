@@ -1,60 +1,69 @@
-import communityCardsImage from '@graffiti/assets/images/community-cards.png';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { getConfig } from '@graffiti/lib/utils/config';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Divider, Fieldset, Text } from '@mantine/core';
-import type { TurnstileInstance } from '@marsidev/react-turnstile';
-import { Turnstile } from '@marsidev/react-turnstile';
-import { GoogleLogoIcon, IdentificationCardIcon } from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { toHref } from '~/client/href';
+import communityCardsImage from "@graffiti/assets/images/community-cards.png";
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZPasswordSchema } from "@graffiti/lib/types/auth/password";
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { getConfig } from "@graffiti/lib/utils/config";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { SignaturePadDialog } from "@graffiti/ui/primitives/signature-pad/signature-pad-dialog";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Divider, Fieldset, Text } from "@mantine/core";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import { Turnstile } from "@marsidev/react-turnstile";
+import { GoogleLogoIcon, IdentificationCardIcon } from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { toHref } from "~/client/href";
 
-import { authClient } from '../../client/auth-client';
-import { getAuthErrorCode } from '../../client/auth-errors';
-import { UserProfileTimur } from '../general/user-profile-timur';
-import { AuthDivider, AuthProviderButton } from './auth-form-parts';
-import authClasses from './auth-form.module.css';
-import formClasses from './form.module.css';
-import classes from './signup.module.css';
+import { authClient } from "../../client/auth-client";
+import { getAuthErrorCode } from "../../client/auth-errors";
+import { UserProfileTimur } from "../general/user-profile-timur";
+import { AuthDivider, AuthProviderButton } from "./auth-form-parts";
+import authClasses from "./auth-form.module.css";
+import formClasses from "./form.module.css";
+import classes from "./signup.module.css";
 
 const ZSignUpFormSchema = z
   .object({
     name: ZNameSchema,
     email: zEmail().min(1),
     password: ZPasswordSchema,
-    signature: z.string().min(1, { message: 'We need your signature to sign documents' }),
+    signature: z.string().min(1, { message: "We need your signature to sign documents" }),
   })
   .refine(
     (data) => {
       const { name, email, password } = data;
-      return !password.includes(name) && !password.includes(email.split('@')[0]);
+      return !password.includes(name) && !password.includes(email.split("@")[0]);
     },
     {
-      message: 'Password should not be common or based on personal information',
-      path: ['password'],
+      message: "Password should not be common or based on personal information",
+      path: ["password"],
     },
   );
 
 export const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
-  SIGNUP_DISPOSABLE_EMAIL: 'Disposable email addresses are not allowed. Please sign up with a permanent email address.',
-  USER_ALREADY_EXISTS: 'We were unable to create your account. If you already have an account, try signing in instead.',
+  SIGNUP_DISPOSABLE_EMAIL:
+    "Disposable email addresses are not allowed. Please sign up with a permanent email address.",
+  USER_ALREADY_EXISTS:
+    "We were unable to create your account. If you already have an account, try signing in instead.",
   [AppErrorCode.ALREADY_EXISTS]:
-    'We were unable to create your account. If you already have an account, try signing in instead.',
+    "We were unable to create your account. If you already have an account, try signing in instead.",
   [AppErrorCode.INVALID_REQUEST]:
-    'We were unable to create your account. Please review the information you provided and try again.',
+    "We were unable to create your account. Please review the information you provided and try again.",
 };
 
 export type TSignUpFormSchema = z.infer<typeof ZSignUpFormSchema>;
@@ -80,18 +89,19 @@ export const SignUpForm = ({
   const turnstileSiteKey = getConfig().VITE_TURNSTILE_SITE_KEY;
   const turnstileRef = useRef<TurnstileInstance>(null);
 
-  const hasSocialAuthEnabled = isGoogleSignupEnabled || isMicrosoftSignupEnabled || isOidcSignupEnabled;
+  const hasSocialAuthEnabled =
+    isGoogleSignupEnabled || isMicrosoftSignupEnabled || isOidcSignupEnabled;
 
   const [signUpError, setSignUpError] = useState<SignUpError | null>(null);
 
   const form = useForm<TSignUpFormSchema>({
     values: {
-      name: '',
-      email: initialEmail ?? '',
-      password: '',
-      signature: '',
+      name: "",
+      email: initialEmail ?? "",
+      password: "",
+      signature: "",
     },
-    mode: 'onChange',
+    mode: "onChange",
     resolver: zodResolver(ZSignUpFormSchema),
   });
 
@@ -103,12 +113,14 @@ export const SignUpForm = ({
     let token: string | undefined;
 
     if (turnstileSiteKey) {
-      token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
+      token = await turnstileRef.current
+        ?.getResponsePromise(3000)
+        .catch((error: unknown) => undefined);
 
       if (!token) {
         setSignUpError({
-          title: 'Human verification required',
-          description: 'Please complete the CAPTCHA challenge before signing in.',
+          title: "Human verification required",
+          description: "Please complete the CAPTCHA challenge before signing in.",
         });
 
         return;
@@ -120,11 +132,11 @@ export const SignUpForm = ({
       email,
       password,
       signature,
-      callbackURL: '/verify-email',
+      callbackURL: "/verify-email",
       fetchOptions: token
         ? {
             headers: {
-              'x-captcha-response': token,
+              "x-captcha-response": token,
             },
           }
         : undefined,
@@ -132,8 +144,9 @@ export const SignUpForm = ({
 
     if (error) {
       setSignUpError({
-        title: 'An error occurred',
-        description: SIGNUP_ERROR_MESSAGES[getAuthErrorCode(error)] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST,
+        title: "An error occurred",
+        description:
+          SIGNUP_ERROR_MESSAGES[getAuthErrorCode(error)] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST,
       });
 
       turnstileRef.current?.reset();
@@ -141,13 +154,14 @@ export const SignUpForm = ({
       return;
     }
 
-    await router.visit(toHref(returnTo ? returnTo : '/unverified-account'));
+    await router.visit(toHref(returnTo ? returnTo : "/unverified-account"));
   };
 
   const onSocialSignUpError = () => {
     setSignUpError({
-      title: 'An unknown error occurred',
-      description: 'We encountered an unknown error while attempting to sign you Up. Please try again later.',
+      title: "An unknown error occurred",
+      description:
+        "We encountered an unknown error while attempting to sign you Up. Please try again later.",
     });
   };
 
@@ -155,9 +169,9 @@ export const SignUpForm = ({
     setSignUpError(null);
 
     const { error } = await authClient.signIn.social({
-      provider: 'google',
-      callbackURL: returnTo || '/',
-      errorCallbackURL: '/signin',
+      provider: "google",
+      callbackURL: returnTo || "/",
+      errorCallbackURL: "/signin",
       requestSignUp: true,
     });
 
@@ -170,9 +184,9 @@ export const SignUpForm = ({
     setSignUpError(null);
 
     const { error } = await authClient.signIn.social({
-      provider: 'microsoft',
-      callbackURL: returnTo || '/',
-      errorCallbackURL: '/signin',
+      provider: "microsoft",
+      callbackURL: returnTo || "/",
+      errorCallbackURL: "/signin",
       requestSignUp: true,
     });
 
@@ -185,9 +199,9 @@ export const SignUpForm = ({
     setSignUpError(null);
 
     const { error } = await authClient.signIn.social({
-      provider: 'oidc',
-      callbackURL: returnTo || '/',
-      errorCallbackURL: '/signin',
+      provider: "oidc",
+      callbackURL: returnTo || "/",
+      errorCallbackURL: "/signin",
       requestSignUp: true,
     });
 
@@ -201,10 +215,10 @@ export const SignUpForm = ({
 
     const params = new URLSearchParams(hash);
 
-    const email = params.get('email');
+    const email = params.get("email");
 
     if (email) {
-      form.setValue('email', email);
+      form.setValue("email", email);
     }
   }, [form]);
 
@@ -233,8 +247,8 @@ export const SignUpForm = ({
           <h1 className={classes.title}>Create a new account</h1>
 
           <p className={classes.intro}>
-            Create your account and start using state-of-the-art document signing. Open and beautiful signing is within
-            your grasp.
+            Create your account and start using state-of-the-art document signing. Open and
+            beautiful signing is within your grasp.
           </p>
         </div>
 
@@ -301,7 +315,11 @@ export const SignUpForm = ({
                     <FormItem>
                       <FormLabel>Sign Here</FormLabel>
                       <FormControl>
-                        <SignaturePadDialog disabled={isSubmitting} value={value} onChange={(v) => onChange(v ?? '')} />
+                        <SignaturePadDialog
+                          disabled={isSubmitting}
+                          value={value}
+                          onChange={(v) => onChange(v ?? "")}
+                        />
                       </FormControl>
 
                       <FormMessage />
@@ -315,8 +333,8 @@ export const SignUpForm = ({
                   ref={turnstileRef}
                   siteKey={turnstileSiteKey}
                   options={{
-                    size: 'flexible',
-                    appearance: 'always',
+                    size: "flexible",
+                    appearance: "always",
                   }}
                 />
               )}
@@ -335,7 +353,13 @@ export const SignUpForm = ({
 
               {isMicrosoftSignupEnabled && (
                 <AuthProviderButton
-                  icon={<img className={authClasses.providerImage} alt="Microsoft Logo" src="/static/microsoft.svg" />}
+                  icon={
+                    <img
+                      className={authClasses.providerImage}
+                      alt="Microsoft Logo"
+                      src="/static/microsoft.svg"
+                    />
+                  }
                   disabled={isSubmitting}
                   onClick={onSignUpWithMicrosoftClick}
                 >
@@ -354,14 +378,19 @@ export const SignUpForm = ({
               )}
 
               <Text size="sm" c="dimmed" mt="md">
-                Already have an account?{' '}
+                Already have an account?{" "}
                 <Link href="/signin" className={authClasses.accentLink}>
                   Sign in instead
                 </Link>
               </Text>
             </Fieldset>
 
-            <Button loading={form.formState.isSubmitting} type="submit" size="lg" className={classes.submit}>
+            <Button
+              loading={form.formState.isSubmitting}
+              type="submit"
+              size="lg"
+              className={classes.submit}
+            >
               Create account
             </Button>
           </form>

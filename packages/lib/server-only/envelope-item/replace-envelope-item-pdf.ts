@@ -1,26 +1,32 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs, documentDatas, envelopeContents, envelopeItems, fields } from '@graffiti/db/schema';
-import type { Envelope, EnvelopeContent, Field, Recipient } from '@graffiti/db/types';
-import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq, gt, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import {
+  documentAuditLogs,
+  documentDatas,
+  envelopeContents,
+  envelopeItems,
+  fields,
+} from "@graffiti/db/schema";
+import type { Envelope, EnvelopeContent, Field, Recipient } from "@graffiti/db/types";
+import { normalizePdf } from "@graffiti/lib/server-only/pdf/normalize-pdf";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq, gt, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
-import { logger } from '../../utils/logger';
-import { assertContentCanBeChanged } from '../envelope-content/assert-content-can-be-changed';
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { reconcileEnvelopeFieldGroups } from '../field/reconcile-envelope-field-groups';
-import { convertPlaceholdersToFieldInputs, extractPdfPlaceholders } from '../pdf/auto-place-fields';
-import { findRecipientByPlaceholder } from '../pdf/helpers';
-import { insertFormValuesInPdf } from '../pdf/insert-form-values-in-pdf';
+import { logger } from "../../utils/logger";
+import { assertContentCanBeChanged } from "../envelope-content/assert-content-can-be-changed";
+import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
+import { reconcileEnvelopeFieldGroups } from "../field/reconcile-envelope-field-groups";
+import { convertPlaceholdersToFieldInputs, extractPdfPlaceholders } from "../pdf/auto-place-fields";
+import { findRecipientByPlaceholder } from "../pdf/helpers";
+import { insertFormValuesInPdf } from "../pdf/insert-form-values-in-pdf";
 
 type UnsafeReplaceEnvelopeItemPdfOptions = {
-  envelope: Pick<Envelope, 'id' | 'type' | 'status' | 'formValues'>;
+  envelope: Pick<Envelope, "id" | "type" | "status" | "formValues">;
 
   /**
    * Recipients used to resolve placeholder field assignments.
@@ -92,7 +98,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   }
 
   const { pdf: normalized } = await normalizePdf(buffer, {
-    flattenForm: envelope.type !== 'TEMPLATE',
+    flattenForm: envelope.type !== "TEMPLATE",
   });
 
   const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
@@ -100,7 +106,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   // Upload the new PDF and get a new DocumentData record.
   const { documentData: newDocumentData, filePageCount } = await putPdfFileServerSide({
     name: data.file.name,
-    type: 'application/pdf',
+    type: "application/pdf",
     arrayBuffer: async () => cleanedPdf,
   });
 
@@ -124,7 +130,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
     if (!updatedItem) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Envelope item not found',
+        message: "Envelope item not found",
       });
     }
 
@@ -150,14 +156,19 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     }
 
     const itemContents = await tx.query.envelopeContents.findMany({
-      where: and(eq(envelopeContents.envelopeId, envelope.id), eq(envelopeContents.envelopeItemId, envelopeItemId)),
+      where: and(
+        eq(envelopeContents.envelopeId, envelope.id),
+        eq(envelopeContents.envelopeItemId, envelopeItemId),
+      ),
       columns: {
         id: true,
         contentMeta: true,
       },
     });
 
-    const outOfBoundsContents = itemContents.filter((content) => content.contentMeta.page > filePageCount);
+    const outOfBoundsContents = itemContents.filter(
+      (content) => content.contentMeta.page > filePageCount,
+    );
 
     if (outOfBoundsContents.length > 0) {
       await tx.delete(envelopeContents).where(
@@ -202,7 +213,12 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
       const fieldsToCreate = convertPlaceholdersToFieldInputs(
         placeholders,
         (recipientPlaceholder, placeholder) =>
-          findRecipientByPlaceholder(recipientPlaceholder, placeholder, orderedRecipients, orderedRecipients),
+          findRecipientByPlaceholder(
+            recipientPlaceholder,
+            placeholder,
+            orderedRecipients,
+            orderedRecipients,
+          ),
         updatedItem.id,
       );
 
@@ -218,7 +234,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
             positionY: String(field.positionY),
             width: String(field.width),
             height: String(field.height),
-            customText: '',
+            customText: "",
             inserted: false,
             fieldMeta: field.fieldMeta || undefined,
           })),

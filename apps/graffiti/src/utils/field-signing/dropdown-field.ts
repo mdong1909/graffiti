@@ -1,9 +1,9 @@
-import { FieldType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TFieldDropdown } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
+import { FieldType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TFieldDropdown } from "@graffiti/lib/types/field";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
 
-import { SignFieldDropdownDialog } from '~/components/dialogs/sign-field-dropdown-dialog';
+import { SignFieldDropdownDialog } from "~/components/dialogs/sign-field-dropdown-dialog";
 
 type HandleDropdownFieldClickOptions = {
   field: TFieldDropdown;
@@ -17,7 +17,7 @@ export const handleDropdownFieldClick = async (
 
   if (field.type !== FieldType.DROPDOWN || !field.fieldMeta) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid field type',
+      message: "Invalid field type",
     });
   }
 

@@ -1,6 +1,6 @@
-import { DocumentCertificateQRView } from '~/components/general/document/document-certificate-qr-view';
+import { DocumentCertificateQRView } from "~/components/general/document/document-certificate-qr-view";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function SharePage({ document, token }: Props) {
   if (document && token) {

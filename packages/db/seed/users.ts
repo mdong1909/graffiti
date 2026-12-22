@@ -1,12 +1,12 @@
-import { eq } from 'drizzle-orm';
-import { customAlphabet } from 'nanoid';
+import { eq } from "drizzle-orm";
+import { customAlphabet } from "nanoid";
 
-import { db } from '../src/client';
-import { TeamType } from '../src/enums';
-import { teamEmails, teams, users } from '../src/schema';
-import { insertSeedTeam } from './insert-team';
-import { insertSeedUser } from './insert-user';
-import { assertFound } from './utils';
+import { db } from "../src/client";
+import { TeamType } from "../src/enums";
+import { teamEmails, teams, users } from "../src/schema";
+import { insertSeedTeam } from "./insert-team";
+import { insertSeedUser } from "./insert-user";
+import { assertFound } from "./utils";
 
 type SeedUserOptions = {
   name?: string;
@@ -23,17 +23,17 @@ type SeedUserOptions = {
   isPersonalTeam?: boolean;
 };
 
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 export const seedTestEmail = () => `${nanoid()}@test.graffiti.test`;
 
 export const seedUser = async ({
   name = nanoid(),
   email,
-  password = 'password',
+  password = "password",
   verified = true,
   setTeamEmailAsOwner = false,
-  teamEmail = '',
+  teamEmail = "",
   isAdmin = false,
   isPersonalTeam = false,
 }: SeedUserOptions = {}) => {
@@ -56,7 +56,7 @@ export const seedUser = async ({
 
   if (setTeamEmailAsOwner) {
     await db.insert(teamEmails).values({
-      name: '',
+      name: "",
       teamId: insertedTeam.id,
       email: user.email,
     });
@@ -64,7 +64,7 @@ export const seedUser = async ({
 
   if (teamEmail) {
     await db.insert(teamEmails).values({
-      name: '',
+      name: "",
       teamId: insertedTeam.id,
       email: teamEmail,
     });
@@ -78,7 +78,7 @@ export const seedUser = async ({
         teamGlobalSettings: true,
       },
     }),
-    'team',
+    "team",
   );
 
   return {

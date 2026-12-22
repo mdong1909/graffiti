@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites, teamMembers } from '@graffiti/db/schema';
-import { and, eq, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites, teamMembers } from "@graffiti/db/schema";
+import { and, eq, ne } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { generateDatabaseId } from '../../universal/id';
-import { findUserByProvidedEmail } from '../user/find-user-by-provided-email';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { generateDatabaseId } from "../../universal/id";
+import { findUserByProvidedEmail } from "../user/find-user-by-provided-email";
 
 export type AcceptTeamInvitationOptions = {
   token: string;
@@ -15,7 +15,10 @@ export type AcceptTeamInvitationOptions = {
 
 export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOptions) => {
   const teamMemberInvite = await db.query.teamMemberInvites.findFirst({
-    where: and(eq(teamMemberInvites.token, token), ne(teamMemberInvites.status, TeamMemberInviteStatus.DECLINED)),
+    where: and(
+      eq(teamMemberInvites.token, token),
+      ne(teamMemberInvites.status, TeamMemberInviteStatus.DECLINED),
+    ),
   });
 
   if (!teamMemberInvite) {
@@ -30,7 +33,7 @@ export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOption
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User must exist to accept a team invitation',
+      message: "User must exist to accept a team invitation",
     });
   }
 
@@ -74,7 +77,7 @@ export const addUserToTeam = async ({
   bypassEmail?: boolean;
 }) => {
   await db.insert(teamMembers).values({
-    id: generateDatabaseId('member'),
+    id: generateDatabaseId("member"),
     userId,
     teamId,
     role,
@@ -82,7 +85,7 @@ export const addUserToTeam = async ({
 
   if (!bypassEmail) {
     await jobs.triggerJob({
-      name: 'send.team-member-joined.email',
+      name: "send.team-member-joined.email",
       payload: {
         teamId,
         memberUserId: userId,

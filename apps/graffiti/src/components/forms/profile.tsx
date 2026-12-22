@@ -1,28 +1,35 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group, Stack } from '@mantine/core';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import { SignaturePadDialog } from "@graffiti/ui/primitives/signature-pad/signature-pad-dialog";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group, Stack } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import classes from './form.module.css';
+import classes from "./form.module.css";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { ViewerProfileView } from '~/client/viewer/views';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { ViewerProfileView } from "~/client/viewer/views";
 
 const ZProfileFormSchema = z.object({
   name: ZNameSchema,
-  signature: z.string().min(1, { message: 'Signature Pad cannot be empty.' }),
+  signature: z.string().min(1, { message: "Signature Pad cannot be empty." }),
 });
 
 export type TProfileFormSchema = z.infer<typeof ZProfileFormSchema>;
@@ -38,8 +45,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
   const form = useForm<TProfileFormSchema>({
     values: {
-      name: user.name ?? '',
-      signature: user.signature || '',
+      name: user.name ?? "",
+      signature: user.signature || "",
     },
     resolver: zodResolver(ZProfileFormSchema),
   });
@@ -62,8 +69,9 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
       saved.flash();
     } catch {
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting update your profile. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting update your profile. Please try again later.",
       });
     }
   };
@@ -102,9 +110,9 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
                 <FormControl>
                   <SignaturePadDialog
                     disabled={isSubmitting}
-                    fullName={user.name ?? ''}
+                    fullName={user.name ?? ""}
                     value={value}
-                    onChange={(v) => onChange(v ?? '')}
+                    onChange={(v) => onChange(v ?? "")}
                   />
                 </FormControl>
                 <FormMessage />
@@ -118,7 +126,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
           <Button type="submit" loading={isSubmitting}>
             {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-            {saved.isOn ? 'Saved' : 'Update profile'}
+            {saved.isOn ? "Saved" : "Update profile"}
           </Button>
         </Group>
       </form>

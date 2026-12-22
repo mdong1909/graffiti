@@ -1,6 +1,6 @@
-import { view } from 'react-fate';
+import { view } from "react-fate";
 
-import type { SecurityAuditLog, SecurityAuditLogsPage, Viewer } from '../../server/fate/server';
+import type { SecurityAuditLog, SecurityAuditLogsPage, Viewer } from "../../server/fate/server";
 
 export const ViewerProfileView = view<Viewer>()({
   id: true,

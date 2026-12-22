@@ -7,15 +7,15 @@ import type {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { ZDocumentAuditLogSchema } from '@graffiti/lib/types/document-audit-logs';
-import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import type { TRecipientLite } from '@graffiti/lib/types/recipient';
-import { z } from 'zod';
+} from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { ZDocumentAuditLogSchema } from "@graffiti/lib/types/document-audit-logs";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import type { TRecipientLite } from "@graffiti/lib/types/recipient";
+import { z } from "zod";
 
-import { ZJsonTextSchema } from '../../shared/json-text';
+import { ZJsonTextSchema } from "../../shared/json-text";
 
 /**
  * A recipient as fate sends it: dates as ISO text and `authOptions` as JSON text.
@@ -69,11 +69,11 @@ const ZRecipientDataListSchema = z.array(
     envelopeId: z.string(),
     email: z.string(),
     name: z.string(),
-    role: z.custom<RecipientRole>((value) => typeof value === 'string'),
+    role: z.custom<RecipientRole>((value) => typeof value === "string"),
     token: z.string(),
-    readStatus: z.custom<ReadStatus>((value) => typeof value === 'string'),
-    signingStatus: z.custom<SigningStatus>((value) => typeof value === 'string'),
-    sendStatus: z.custom<SendStatus>((value) => typeof value === 'string'),
+    readStatus: z.custom<ReadStatus>((value) => typeof value === "string"),
+    signingStatus: z.custom<SigningStatus>((value) => typeof value === "string"),
+    sendStatus: z.custom<SendStatus>((value) => typeof value === "string"),
     signingOrder: z.number().nullable(),
     rejectionReason: z.string().nullable(),
     authOptions: z.string(),
@@ -159,7 +159,10 @@ export const toDocumentRow = (row: DocumentRowData): TDocumentRow => ({
     id: row.teamId,
     url: row.teamUrl,
   },
-  recipients: ZJsonTextSchema.pipe(ZRecipientDataListSchema).catch([]).parse(row.recipients).map(toRecipientLite),
+  recipients: ZJsonTextSchema.pipe(ZRecipientDataListSchema)
+    .catch([])
+    .parse(row.recipients)
+    .map(toRecipientLite),
 });
 
 const ZDocumentStatsSchema = z.object({
@@ -273,7 +276,7 @@ type DocumentPageEnvelopeData = {
 export const toDocumentPageEnvelope = (
   envelope: DocumentPageEnvelopeData,
   recipients: ReadonlyArray<RecipientData>,
-  envelopeItems: TDocumentPageEnvelope['envelopeItems'],
+  envelopeItems: TDocumentPageEnvelope["envelopeItems"],
 ): TDocumentPageEnvelope => ({
   id: envelope.envelopeId,
   teamId: envelope.teamId,

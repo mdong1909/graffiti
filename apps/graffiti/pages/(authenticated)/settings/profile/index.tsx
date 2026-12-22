@@ -1,21 +1,21 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isPersonalLayout } from '@graffiti/lib/utils/teams';
-import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { AnimatePresence } from 'framer-motion';
-import { useRefetch, useView } from 'react-fate';
-import type { FatePageMode } from 'void-fate/react';
-import { usePageRequest } from 'void-fate/react';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isPersonalLayout } from "@graffiti/lib/utils/teams";
+import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { AnimatePresence } from "framer-motion";
+import { useRefetch, useView } from "react-fate";
+import type { FatePageMode } from "void-fate/react";
+import { usePageRequest } from "void-fate/react";
 
-import { AppFatePage } from '../../../../src/client/fate/app-fate-page';
-import { TeamEmailView, viewerTeamEmailRequest } from '../../../../src/client/team/views';
-import { AccountDeleteDialog } from '../../../../src/components/dialogs/account-delete-dialog';
-import { AvatarImageForm } from '../../../../src/components/forms/avatar-image';
-import { ProfileForm } from '../../../../src/components/forms/profile';
-import { SettingsHeader } from '../../../../src/components/general/settings-header';
-import { TeamEmailUsage } from '../../../../src/components/general/teams/team-email-usage';
+import { AppFatePage } from "../../../../src/client/fate/app-fate-page";
+import { TeamEmailView, viewerTeamEmailRequest } from "../../../../src/client/team/views";
+import { AccountDeleteDialog } from "../../../../src/components/dialogs/account-delete-dialog";
+import { AvatarImageForm } from "../../../../src/components/forms/avatar-image";
+import { ProfileForm } from "../../../../src/components/forms/profile";
+import { SettingsHeader } from "../../../../src/components/general/settings-header";
+import { TeamEmailUsage } from "../../../../src/components/general/teams/team-email-usage";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function SettingsProfile({ userId, ...page }: Props) {
   return (

@@ -1,6 +1,6 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
-import type { Context } from 'hono';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/lib/errors/app-error";
+import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 /**
  * An `AppError` as a route's JSON answer, `{ appError }`, with its status, so the browser reads the library's code
@@ -22,7 +22,14 @@ export const appErrorResponse = (c: Context, error: unknown) => {
 };
 
 const toContentfulStatus = (status: number): ContentfulStatusCode => {
-  if (status === 401 || status === 403 || status === 404 || status === 429 || status === 500 || status === 502) {
+  if (
+    status === 401 ||
+    status === 403 ||
+    status === 404 ||
+    status === 429 ||
+    status === 500 ||
+    status === 502
+  ) {
     return status;
   }
 

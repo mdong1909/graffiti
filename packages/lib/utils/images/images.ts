@@ -8,7 +8,7 @@ export type ImagesInfo = {
   fileSize?: number;
 };
 
-type ImagesFit = 'scale-down' | 'contain' | 'cover' | 'crop' | 'pad' | 'squeeze';
+type ImagesFit = "scale-down" | "contain" | "cover" | "crop" | "pad" | "squeeze";
 
 export type ImagesTransform = {
   width?: number;
@@ -16,7 +16,7 @@ export type ImagesTransform = {
   fit?: ImagesFit;
 };
 
-type ImagesOutputFormat = 'image/png' | 'image/jpeg' | 'image/webp';
+type ImagesOutputFormat = "image/png" | "image/jpeg" | "image/webp";
 
 export type ImagesOutputOptions = {
   format: ImagesOutputFormat;
@@ -48,7 +48,9 @@ export const setImagesBinding = (binding: ImagesBinding) => {
 
 const getImagesBinding = (): ImagesBinding => {
   if (!imagesBinding) {
-    throw new Error('The Images binding is not set. Call setImagesBinding() from the app middleware.');
+    throw new Error(
+      "The Images binding is not set. Call setImagesBinding() from the app middleware.",
+    );
   }
 
   return imagesBinding;
@@ -57,7 +59,10 @@ const getImagesBinding = (): ImagesBinding => {
 // A `Blob` makes a fresh stream every call; the binding consumes a stream, so one cannot be reused.
 const toStream = (bytes: Uint8Array) => new Blob([new Uint8Array(bytes)]).stream();
 
-export const readImageInfo = async (bytes: Uint8Array, images: ImagesBinding = getImagesBinding()) => {
+export const readImageInfo = async (
+  bytes: Uint8Array,
+  images: ImagesBinding = getImagesBinding(),
+) => {
   return await images.info(toStream(bytes));
 };
 

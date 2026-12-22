@@ -1,4 +1,4 @@
-import { view } from 'react-fate';
+import { view } from "react-fate";
 
 import type {
   DocumentAuditLog,
@@ -9,8 +9,8 @@ import type {
   EnvelopeAttachment,
   EnvelopeItem,
   Recipient,
-} from '../../server/fate/server';
-import type { DocumentsSearchParams } from '../../utils/documents-search-params';
+} from "../../server/fate/server";
+import type { DocumentsSearchParams } from "../../utils/documents-search-params";
 
 export const RecipientView = view<Recipient>()({
   id: true,
@@ -219,14 +219,17 @@ export type TDocumentAuditLogsRequestFilters = {
   perPage?: number;
   cursor?: string;
   filterForRecentActivity?: boolean;
-  orderByColumn?: 'createdAt' | 'type';
-  orderByDirection?: 'asc' | 'desc';
+  orderByColumn?: "createdAt" | "type";
+  orderByDirection?: "asc" | "desc";
 };
 
 /**
  * A page of an envelope's audit log, or null when the viewer may not read the envelope in the team.
  */
-export const documentAuditLogsRequest = (teamUrl: string, filters: TDocumentAuditLogsRequestFilters) =>
+export const documentAuditLogsRequest = (
+  teamUrl: string,
+  filters: TDocumentAuditLogsRequestFilters,
+) =>
   ({
     documentAuditLogs: {
       args: {

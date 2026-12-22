@@ -1,14 +1,14 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '../src/client';
-import { DocumentStatus } from '../src/enums';
-import { recipients, users } from '../src/schema';
-import { seedBlankDocument } from './documents';
-import { seedUser } from './users';
+import { db } from "../src/client";
+import { DocumentStatus } from "../src/enums";
+import { recipients, users } from "../src/schema";
+import { seedBlankDocument } from "./documents";
+import { seedUser } from "./users";
 
-const MEDIUM_ACCOUNT_EMAIL = 'medium-account@graffiti.test';
+const MEDIUM_ACCOUNT_EMAIL = "medium-account@graffiti.test";
 const DOCUMENT_COUNT = 1000;
 
 const STATUSES = [DocumentStatus.DRAFT, DocumentStatus.PENDING, DocumentStatus.COMPLETED];
@@ -25,7 +25,7 @@ export const seedDatabase = async () => {
   console.log(`[SEEDING]: Creating medium account with ${DOCUMENT_COUNT} documents...`);
 
   const { user, team } = await seedUser({
-    name: 'Medium Account',
+    name: "Medium Account",
     email: MEDIUM_ACCOUNT_EMAIL,
   });
 
@@ -60,7 +60,7 @@ export const seedDatabase = async () => {
     if (i % 5 === 0) {
       await db.insert(recipients).values({
         email: MEDIUM_ACCOUNT_EMAIL,
-        name: 'Medium Account',
+        name: "Medium Account",
         token: nanoid(),
         envelopeId: document.id,
         signingOrder: recipientCount + 1,

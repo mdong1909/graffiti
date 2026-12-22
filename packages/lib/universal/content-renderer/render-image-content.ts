@@ -1,10 +1,14 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import { AppError } from '../../errors/app-error';
-import { DEFAULT_CONTENT_FONT_SIZE, EnvelopeContentType } from '../../types/envelope-content-meta';
-import { konvaTextFontFamily } from '../field-renderer/field-generic-items';
-import { renderBoxContent, upsertContentGroupChild, upsertContentHitRect } from './content-generic-items';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
+import { AppError } from "../../errors/app-error";
+import { DEFAULT_CONTENT_FONT_SIZE, EnvelopeContentType } from "../../types/envelope-content-meta";
+import { konvaTextFontFamily } from "../field-renderer/field-generic-items";
+import {
+  renderBoxContent,
+  upsertContentGroupChild,
+  upsertContentHitRect,
+} from "./content-generic-items";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
 import {
   assertContentMetaType,
   calculateContainFit,
@@ -12,20 +16,23 @@ import {
   KONVA_CONTENT_GUIDE_STROKE_COLOR,
   KONVA_CONTENT_GUIDE_STROKE_WIDTH,
   KONVA_CONTENT_PLACEHOLDER_TEXT_COLOR,
-} from './content-renderer';
+} from "./content-renderer";
 
 /**
  * The box takes the image's shape when attached (`resolveAttachedImageBox`)
  * and the transformer keeps that ratio, so in practice the image fills the
  * box; the contain fit is a safety net for boxes which do not match.
  */
-export const renderImageContentElement = (content: ContentToRender, options: RenderContentOptions): Konva.Group => {
+export const renderImageContentElement = (
+  content: ContentToRender,
+  options: RenderContentOptions,
+): Konva.Group => {
   const { mode, translations, images } = options;
 
   const image = content.dataContentId ? images?.get(content.dataContentId) : undefined;
 
-  if (mode === 'export' && content.dataContentId && !image) {
-    throw new AppError('MISSING_CONTENT_IMAGE', {
+  if (mode === "export" && content.dataContentId && !image) {
+    throw new AppError("MISSING_CONTENT_IMAGE", {
       message: `The image of data content ${content.dataContentId} has not been loaded`,
     });
   }
@@ -40,7 +47,7 @@ export const renderImageContentElement = (content: ContentToRender, options: Ren
       `${content.renderId}-image`,
       () =>
         new Konva.Image({
-          name: 'content-image',
+          name: "content-image",
           listening: false,
           image: undefined,
         }),
@@ -64,7 +71,7 @@ export const renderImageContentElement = (content: ContentToRender, options: Ren
       `${content.renderId}-placeholder-rect`,
       () =>
         new Konva.Rect({
-          name: 'content-placeholder-rect',
+          name: "content-placeholder-rect",
           listening: false,
           dash: [6, 4],
         }),
@@ -75,10 +82,10 @@ export const renderImageContentElement = (content: ContentToRender, options: Ren
       `${content.renderId}-placeholder-text`,
       () =>
         new Konva.Text({
-          name: 'content-placeholder-text',
+          name: "content-placeholder-text",
           listening: false,
-          align: 'center',
-          verticalAlign: 'middle',
+          align: "center",
+          verticalAlign: "middle",
         }),
     );
 
@@ -100,7 +107,7 @@ export const renderImageContentElement = (content: ContentToRender, options: Ren
       y: 0,
       width: geometry.width,
       height: geometry.height,
-      text: translations?.[meta.type] || 'Image',
+      text: translations?.[meta.type] || "Image",
       fontSize: DEFAULT_CONTENT_FONT_SIZE,
       fontFamily: konvaTextFontFamily,
       fill: KONVA_CONTENT_PLACEHOLDER_TEXT_COLOR,

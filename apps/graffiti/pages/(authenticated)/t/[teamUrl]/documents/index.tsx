@@ -1,50 +1,54 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import type { DocumentStatus } from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { useSessionStorage } from '@graffiti/lib/client-only/hooks/use-session-storage';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { RowSelectionState } from '@graffiti/ui/primitives/data-table';
-import { Box, Group } from '@mantine/core';
-import { XIcon } from '@phosphor-icons/react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { useListView, useRefetch, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
+import { EnvelopeType } from "@graffiti/db/enums";
+import type { DocumentStatus } from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { useSessionStorage } from "@graffiti/lib/client-only/hooks/use-session-storage";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { RowSelectionState } from "@graffiti/ui/primitives/data-table";
+import { Box, Group } from "@mantine/core";
+import { XIcon } from "@phosphor-icons/react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useListView, useRefetch, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
 
-import { EnvelopeScreenRefreshProvider } from '../../../../../src/client/envelope/envelope-screen-refresh';
-import { EMPTY_DOCUMENT_STATS, parseDocumentStats, toDocumentRow } from '../../../../../src/client/envelope/records';
+import { EnvelopeScreenRefreshProvider } from "../../../../../src/client/envelope/envelope-screen-refresh";
+import {
+  EMPTY_DOCUMENT_STATS,
+  parseDocumentStats,
+  toDocumentRow,
+} from "../../../../../src/client/envelope/records";
 import {
   DocumentRowListView,
   DocumentRowView,
   DocumentsPageView,
   documentsRequest,
-} from '../../../../../src/client/envelope/views';
-import { AppFatePage } from '../../../../../src/client/fate/app-fate-page';
+} from "../../../../../src/client/envelope/views";
+import { AppFatePage } from "../../../../../src/client/fate/app-fate-page";
 
-import { EnvelopesBulkCancelDialog } from '../../../../../src/components/dialogs/envelopes-bulk-cancel-dialog';
-import { EnvelopesBulkDeleteDialog } from '../../../../../src/components/dialogs/envelopes-bulk-delete-dialog';
-import { EnvelopesBulkDownloadDialog } from '../../../../../src/components/dialogs/envelopes-bulk-download-dialog';
-import type { EnvelopeBulkDownloadItem } from '../../../../../src/components/dialogs/envelopes-bulk-download-dialog';
-import { DocumentSearch } from '../../../../../src/components/general/document/document-search';
-import { EnvelopeDropZoneWrapper } from '../../../../../src/components/general/envelope/envelope-drop-zone-wrapper';
-import { EnvelopeUploadButton } from '../../../../../src/components/general/envelope/envelope-upload-button';
-import { DocumentsTable } from '../../../../../src/components/tables/documents-table';
-import { DocumentsTableEmptyState } from '../../../../../src/components/tables/documents-table-empty-state';
-import { DocumentsTablePeriodFilter } from '../../../../../src/components/tables/documents-table-period-filter';
-import { DocumentsTableSenderFilter } from '../../../../../src/components/tables/documents-table-sender-filter';
-import { DocumentsTableStatusFilter } from '../../../../../src/components/tables/documents-table-status-filter';
-import { EnvelopesTableBulkActionBar } from '../../../../../src/components/tables/envelopes-table-bulk-action-bar';
-import { useCurrentTeam } from '../../../../../src/providers/team';
+import { EnvelopesBulkCancelDialog } from "../../../../../src/components/dialogs/envelopes-bulk-cancel-dialog";
+import { EnvelopesBulkDeleteDialog } from "../../../../../src/components/dialogs/envelopes-bulk-delete-dialog";
+import { EnvelopesBulkDownloadDialog } from "../../../../../src/components/dialogs/envelopes-bulk-download-dialog";
+import type { EnvelopeBulkDownloadItem } from "../../../../../src/components/dialogs/envelopes-bulk-download-dialog";
+import { DocumentSearch } from "../../../../../src/components/general/document/document-search";
+import { EnvelopeDropZoneWrapper } from "../../../../../src/components/general/envelope/envelope-drop-zone-wrapper";
+import { EnvelopeUploadButton } from "../../../../../src/components/general/envelope/envelope-upload-button";
+import { DocumentsTable } from "../../../../../src/components/tables/documents-table";
+import { DocumentsTableEmptyState } from "../../../../../src/components/tables/documents-table-empty-state";
+import { DocumentsTablePeriodFilter } from "../../../../../src/components/tables/documents-table-period-filter";
+import { DocumentsTableSenderFilter } from "../../../../../src/components/tables/documents-table-sender-filter";
+import { DocumentsTableStatusFilter } from "../../../../../src/components/tables/documents-table-status-filter";
+import { EnvelopesTableBulkActionBar } from "../../../../../src/components/tables/envelopes-table-bulk-action-bar";
+import { useCurrentTeam } from "../../../../../src/providers/team";
 import {
   applyDocumentsSearchParams,
   parseDocumentsSearchParams,
   useDocumentsSearchParams,
-} from '../../../../../src/utils/documents-search-params';
-import classes from '../../../../../src/components/pages/team/team-documents.module.css';
+} from "../../../../../src/utils/documents-search-params";
+import classes from "../../../../../src/components/pages/team/team-documents.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 type EnvelopeMetaCache = Record<string, { title: string; status: DocumentStatus }>;
 
@@ -90,7 +94,11 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
   );
 
   const request = useMemo(
-    () => documentsRequest(teamUrl, parseDocumentsSearchParams(new URLSearchParams(deferredQueryString))),
+    () =>
+      documentsRequest(
+        teamUrl,
+        parseDocumentsSearchParams(new URLSearchParams(deferredQueryString)),
+      ),
     [teamUrl, deferredQueryString],
   );
 
@@ -166,7 +174,8 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
 
   const hasActiveFilters = useMemo(() => {
     return Boolean(
-      (findDocumentSearchParams.status && findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
+      (findDocumentSearchParams.status &&
+        findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
       findDocumentSearchParams.senderIds?.length ||
       findDocumentSearchParams.period,
     );
@@ -188,7 +197,9 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
           <Group gap={0} wrap="nowrap">
             <Avatar className={classes.teamAvatar}>
               {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
-              <AvatarFallback className={classes.teamAvatarFallback}>{team.name.slice(0, 1)}</AvatarFallback>
+              <AvatarFallback className={classes.teamAvatarFallback}>
+                {team.name.slice(0, 1)}
+              </AvatarFallback>
             </Avatar>
 
             <h1 className={classes.heading}>Documents</h1>
@@ -220,7 +231,9 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
           <Box mt="xl">
             <div>
               {data && data.count === 0 ? (
-                <DocumentsTableEmptyState status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL} />
+                <DocumentsTableEmptyState
+                  status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL}
+                />
               ) : (
                 <DocumentsTable
                   data={data}

@@ -1,8 +1,8 @@
-import type React from 'react';
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { TGetTeamsSessionResponse } from '../../types/team/team-session';
+import type React from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { TGetTeamsSessionResponse } from "../../types/team/team-session";
 
-import type { SessionState } from '../../types/session-user';
+import type { SessionState } from "../../types/session-user";
 
 export type AppSession = SessionState & {
   teams: TGetTeamsSessionResponse;
@@ -40,11 +40,11 @@ export const useSession = () => {
   const context = useContext(SessionContext);
 
   if (!context) {
-    throw new Error('useSession must be used within a SessionProvider');
+    throw new Error("useSession must be used within a SessionProvider");
   }
 
   if (!context.sessionData) {
-    throw new Error('Session not found');
+    throw new Error("Session not found");
   }
 
   return {
@@ -57,7 +57,7 @@ export const useOptionalSession = () => {
   const context = useContext(SessionContext);
 
   if (!context) {
-    throw new Error('useOptionalSession must be used within a SessionProvider');
+    throw new Error("useOptionalSession must be used within a SessionProvider");
   }
 
   return context;
@@ -81,9 +81,10 @@ export const SessionProvider = ({
     }
 
     const teams = await loadTeams().catch((error: unknown) => {
-      const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
+      const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
 
-      const isNetworkError = errorMessage.includes('networkerror') || errorMessage.includes('failed to fetch');
+      const isNetworkError =
+        errorMessage.includes("networkerror") || errorMessage.includes("failed to fetch");
 
       // If the error is a transient network/abort error (e.g. page refresh while
       // fetch was in-flight), return null to signal we should skip the state update.
@@ -113,10 +114,10 @@ export const SessionProvider = ({
       void refreshSession();
     };
 
-    window.addEventListener('focus', onFocus);
+    window.addEventListener("focus", onFocus);
 
     return () => {
-      window.removeEventListener('focus', onFocus);
+      window.removeEventListener("focus", onFocus);
     };
   }, [refreshSession]);
 

@@ -1,13 +1,16 @@
-import { DocumentStatus, DocumentVisibility } from '@graffiti/db/enums';
-import type { SaveEnvelope, SavedEnvelope } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import { useCallback } from 'react';
-import { useFateClient, view } from 'react-fate';
-import { z } from 'zod';
+import { DocumentStatus, DocumentVisibility } from "@graffiti/db/enums";
+import type {
+  SaveEnvelope,
+  SavedEnvelope,
+} from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { ZDocumentAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import { useCallback } from "react";
+import { useFateClient, view } from "react-fate";
+import { z } from "zod";
 
-import type { Envelope } from '../../server/fate/server';
-import { ZJsonTextSchema } from '../../shared/json-text';
-import { unwrapMutation } from '../fate/unwrap-mutation';
+import type { Envelope } from "../../server/fate/server";
+import { ZJsonTextSchema } from "../../shared/json-text";
+import { unwrapMutation } from "../fate/unwrap-mutation";
 
 const SavedEnvelopeView = view<Envelope>()({
   id: true,
@@ -65,7 +68,9 @@ export const toSavedEnvelope = (value: unknown): SavedEnvelope => {
     externalId: saved.externalId,
     visibility: saved.visibility,
     folderId: saved.folderId,
-    authOptions: ZDocumentAuthOptionsSchema.parse(ZJsonTextSchema.catch(null).parse(saved.authOptions)),
+    authOptions: ZDocumentAuthOptionsSchema.parse(
+      ZJsonTextSchema.catch(null).parse(saved.authOptions),
+    ),
     status: saved.status,
   };
 };

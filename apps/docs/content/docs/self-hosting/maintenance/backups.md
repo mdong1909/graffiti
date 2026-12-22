@@ -67,6 +67,7 @@ docker compose exec database pg_dump -U documenso -F c documenso > documenso_bac
 ### Backup with Timestamp
 
 Include timestamps in backup filenames for easier management:
+
 ```bash
 pg_dump -h localhost -U documenso -d documenso -F c \
   -f "documenso_$(date +%Y%m%d_%H%M%S).dump"
@@ -75,6 +76,7 @@ pg_dump -h localhost -U documenso -d documenso -F c \
 ### Plain SQL Backup
 
 For human-readable backups or cross-version compatibility:
+
 ```bash
 pg_dump -h localhost -U documenso -d documenso -F p -f documenso_backup.sql
 ```
@@ -82,6 +84,7 @@ pg_dump -h localhost -U documenso -d documenso -F p -f documenso_backup.sql
 ### Compressed Backup
 
 Compress backups to save storage space:
+
 ```bash
 pg_dump -h localhost -U documenso -d documenso | gzip > documenso_backup.sql.gz
 ```
@@ -113,6 +116,7 @@ echo $NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS
 **From file**
 
 Copy the certificate to a secure backup location:
+
 ```bash
 cp /opt/documenso/cert.p12 /backup/documenso/cert.p12
 ```
@@ -120,6 +124,7 @@ cp /opt/documenso/cert.p12 /backup/documenso/cert.p12
 **From environment**
 
 If using base64-encoded certificate contents:
+
 ```bash
 echo "$NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS" | base64 -d > /backup/documenso/cert.p12
 ```
@@ -142,6 +147,7 @@ If using S3 storage (`NEXT_PUBLIC_UPLOAD_TRANSPORT=s3`), back up your S3 bucket.
 **AWS S3**
 
 Enable versioning on your bucket:
+
 ```bash
 aws s3api put-bucket-versioning \
   --bucket your-documenso-bucket \
@@ -149,6 +155,7 @@ aws s3api put-bucket-versioning \
 ```
 
 Sync to a backup location or download locally:
+
 ```bash
 aws s3 sync s3://your-documenso-bucket s3://your-backup-bucket
 # or
@@ -158,6 +165,7 @@ aws s3 sync s3://your-documenso-bucket /backup/documenso/documents/
 **S3-Compatible**
 
 Use the same commands with the `--endpoint-url` flag:
+
 ```bash
 aws s3 sync s3://your-bucket /backup/documenso/documents/ \
   --endpoint-url https://your-s3-endpoint.com
@@ -260,6 +268,7 @@ echo "Backup completed"
 :::
 
 Make the script executable:
+
 ```bash
 chmod +x /usr/local/bin/documenso-backup.sh
 ```
@@ -282,6 +291,7 @@ Implement a retention policy to balance storage costs with recovery needs.
 ### Retention Script
 
 Add retention logic to your backup script:
+
 ```bash
 # Remove hourly backups older than 24 hours
 find "$BACKUP_DIR/hourly" -name "*.dump" -mtime +1 -delete
@@ -301,6 +311,7 @@ find "$BACKUP_DIR/monthly" -name "*.dump" -mtime +365 -delete
 **Cron**
 
 Add to crontab (`crontab -e`):
+
 ```
 # Daily backup at 2:00 AM
 0 2 * * * /usr/local/bin/documenso-backup.sh >> /var/log/documenso-backup.log 2>&1
@@ -312,6 +323,7 @@ Add to crontab (`crontab -e`):
 **Systemd timer**
 
 Create `/etc/systemd/system/documenso-backup.service`:
+
 ```ini
 [Unit]
 Description=Documenso Backup
@@ -323,6 +335,7 @@ User=root
 ```
 
 Create `/etc/systemd/system/documenso-backup.timer`:
+
 ```ini
 [Unit]
 Description=Daily Documenso Backup
@@ -336,6 +349,7 @@ WantedBy=timers.target
 ```
 
 Enable the timer:
+
 ```bash
 systemctl daemon-reload
 systemctl enable --now documenso-backup.timer
@@ -355,11 +369,13 @@ systemctl enable --now documenso-backup.timer
 | `-d` | Target database                        |
 
 Direct:
+
 ```bash
 pg_restore -h localhost -U documenso -d documenso -c documenso_backup.dump
 ```
 
 Docker Compose:
+
 ```bash
 docker compose exec -T database pg_restore -U documenso -d documenso -c < documenso_backup.dump
 ```
@@ -371,6 +387,7 @@ psql -h localhost -U documenso -d documenso < documenso_backup.sql
 ```
 
 For compressed backups:
+
 ```bash
 gunzip -c documenso_backup.sql.gz | psql -h localhost -U documenso -d documenso
 ```
@@ -378,6 +395,7 @@ gunzip -c documenso_backup.sql.gz | psql -h localhost -U documenso -d documenso
 ### Restore Certificate
 
 Copy the certificate back to the expected location:
+
 ```bash
 cp /backup/documenso/cert.p12 /opt/documenso/cert.p12
 chmod 644 /opt/documenso/cert.p12
@@ -387,6 +405,7 @@ chown 1001:1001 /opt/documenso/cert.p12
 ### Restore S3 Documents
 
 Sync documents back to S3:
+
 ```bash
 aws s3 sync /backup/documenso/documents/ s3://your-documenso-bucket
 ```
@@ -398,6 +417,7 @@ aws s3 sync /backup/documenso/documents/ s3://your-documenso-bucket
 <div class="step">
 
 ### Stop Documenso
+
 ```bash
 docker compose stop documenso
 ```
@@ -407,6 +427,7 @@ docker compose stop documenso
 <div class="step">
 
 ### Restore the database
+
 ```bash
 docker compose exec -T database pg_restore -U documenso -d documenso -c < backup.dump
 ```
@@ -416,6 +437,7 @@ docker compose exec -T database pg_restore -U documenso -d documenso -c < backup
 <div class="step">
 
 ### Restore the certificate
+
 ```bash
 docker compose cp cert.p12 documenso:/opt/documenso/cert.p12
 ```
@@ -425,6 +447,7 @@ docker compose cp cert.p12 documenso:/opt/documenso/cert.p12
 <div class="step">
 
 ### Restore S3 documents (if applicable)
+
 ```bash
 aws s3 sync /backup/documents/ s3://your-bucket
 ```
@@ -434,6 +457,7 @@ aws s3 sync /backup/documents/ s3://your-bucket
 <div class="step">
 
 ### Start Documenso
+
 ```bash
 docker compose start documenso
 ```
@@ -443,6 +467,7 @@ docker compose start documenso
 <div class="step">
 
 ### Verify the restore
+
 ```bash
 curl http://localhost:3000/api/health
 ```
@@ -510,6 +535,7 @@ Remove the test environment when done.
 ### Automated Restore Verification
 
 Add verification to your backup script:
+
 ```bash
 #!/bin/bash
 # verify-backup.sh
@@ -536,6 +562,7 @@ psql -h localhost -U postgres -c "DROP DATABASE $TEST_DB"
 ### Backup Integrity Checks
 
 Verify backup file integrity:
+
 ```bash
 # Check checksum
 sha256sum -c documenso_backup.sha256
@@ -603,6 +630,7 @@ aws s3 cp documenso_backup.tar.gz s3://your-backup-bucket/documenso/
 **Encrypt before upload**
 
 Encrypt backups before storing off-site:
+
 ```bash
 # Encrypt
 gpg --symmetric --cipher-algo AES256 documenso_backup.tar.gz

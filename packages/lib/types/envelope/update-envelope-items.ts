@@ -1,12 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZDocumentTitleSchema } from './envelope-schema';
+import { ZDocumentTitleSchema } from "./envelope-schema";
 
 export const ZUpdateEnvelopeItemsRequestSchema = z.object({
   envelopeId: z.string(),
   data: z
     .object({
-      envelopeItemId: z.string().describe('The ID of the envelope item to update.'),
+      envelopeItemId: z.string().describe("The ID of the envelope item to update."),
       order: z.number().int().min(1).optional(),
       title: ZDocumentTitleSchema.optional(),
     })

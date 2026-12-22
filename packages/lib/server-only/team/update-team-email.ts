@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { teamEmails } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamEmails } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamEmailOptions = {
   userId: number;
@@ -14,13 +14,17 @@ export type UpdateTeamEmailOptions = {
   };
 };
 
-export const updateTeamEmail = async ({ userId, teamId, data }: UpdateTeamEmailOptions): Promise<void> => {
+export const updateTeamEmail = async ({
+  userId,
+  teamId,
+  data,
+}: UpdateTeamEmailOptions): Promise<void> => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       teamEmail: true,
@@ -33,7 +37,7 @@ export const updateTeamEmail = async ({ userId, teamId, data }: UpdateTeamEmailO
 
   if (!team.teamEmail) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team email does not exist',
+      message: "Team email does not exist",
     });
   }
 

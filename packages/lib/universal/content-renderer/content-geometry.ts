@@ -1,22 +1,22 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import type { TContentLineMeta, TEnvelopeContentMeta } from '../../types/envelope-content-meta';
+import type { TContentLineMeta, TEnvelopeContentMeta } from "../../types/envelope-content-meta";
 import {
   CONTENT_TYPE_DATA_CONTENT_TYPE,
   EnvelopeContentType,
   isRotatableContentMeta,
   normalizeContentRotation,
   ROTATABLE_CONTENT_TYPES,
-} from '../../types/envelope-content-meta';
-import { toPercentage } from '../../utils/geometry';
-import type { TransformerSelectionConfig } from '../konva/transformer';
+} from "../../types/envelope-content-meta";
+import { toPercentage } from "../../utils/geometry";
+import type { TransformerSelectionConfig } from "../konva/transformer";
 import {
   DEFAULT_TRANSFORMER_SELECTION_CONFIG,
   MOVE_ONLY_TRANSFORMER_SELECTION_CONFIG,
   TRANSFORMER_CORNER_ANCHORS,
   TRANSFORMER_RESIZE_ANCHORS,
-} from '../konva/transformer';
-import { CONTENT_BOUNDS_NODE_NAME, CONTENT_LINE_NODE_NAME } from './content-renderer';
+} from "../konva/transformer";
+import { CONTENT_BOUNDS_NODE_NAME, CONTENT_LINE_NODE_NAME } from "./content-renderer";
 
 export type ContentGroupTransform = {
   x: number;
@@ -31,7 +31,7 @@ export type ContentGroupTransform = {
   linePoints: Array<number> | null;
 };
 
-export type ContentGesture = 'drag' | 'transform';
+export type ContentGesture = "drag" | "transform";
 
 export const readContentGroupTransform = (contentGroup: Konva.Group): ContentGroupTransform => {
   const contentLine = contentGroup.findOne(`.${CONTENT_LINE_NODE_NAME}`);
@@ -44,7 +44,11 @@ export const readContentGroupTransform = (contentGroup: Konva.Group): ContentGro
     boxWidth = boundsNode.width();
     boxHeight = boundsNode.height();
   } else if (!contentLine) {
-    const clientRect = contentGroup.getClientRect({ skipStroke: true, skipShadow: true, relativeTo: contentGroup });
+    const clientRect = contentGroup.getClientRect({
+      skipStroke: true,
+      skipShadow: true,
+      relativeTo: contentGroup,
+    });
 
     boxWidth = clientRect.width;
     boxHeight = clientRect.height;
@@ -97,13 +101,20 @@ export const resolveContentMetaFromTransform = (
       return meta;
     }
 
-    return resolveLineMetaFromPoints(meta, transform.x, transform.y, transform.linePoints, pageWidth, pageHeight);
+    return resolveLineMetaFromPoints(
+      meta,
+      transform.x,
+      transform.y,
+      transform.linePoints,
+      pageWidth,
+      pageHeight,
+    );
   }
 
   const positionX = toPercentage(transform.x, pageWidth);
   const positionY = toPercentage(transform.y, pageHeight);
 
-  if (gesture === 'drag') {
+  if (gesture === "drag") {
     return {
       ...meta,
       positionX,
@@ -155,14 +166,18 @@ export const getContentTransformerConfig = (
 
   const [type] = types;
 
-  const isSingleRotatable = types.length === 1 && type !== undefined && ROTATABLE_CONTENT_TYPES.has(type);
+  const isSingleRotatable =
+    types.length === 1 && type !== undefined && ROTATABLE_CONTENT_TYPES.has(type);
 
-  const isSingleImageWithImage = isSingleRotatable && CONTENT_TYPE_DATA_CONTENT_TYPE[type] !== undefined && hasImage;
+  const isSingleImageWithImage =
+    isSingleRotatable && CONTENT_TYPE_DATA_CONTENT_TYPE[type] !== undefined && hasImage;
 
   return {
     ...DEFAULT_TRANSFORMER_SELECTION_CONFIG,
     rotateEnabled: isSingleRotatable,
     keepRatio: isSingleImageWithImage,
-    enabledAnchors: isSingleImageWithImage ? TRANSFORMER_CORNER_ANCHORS : TRANSFORMER_RESIZE_ANCHORS,
+    enabledAnchors: isSingleImageWithImage
+      ? TRANSFORMER_CORNER_ANCHORS
+      : TRANSFORMER_RESIZE_ANCHORS,
   };
 };

@@ -1,9 +1,9 @@
-import { FieldType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TFieldEmail } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
+import { FieldType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TFieldEmail } from "@graffiti/lib/types/field";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
 
-import { SignFieldEmailDialog } from '~/components/dialogs/sign-field-email-dialog';
+import { SignFieldEmailDialog } from "~/components/dialogs/sign-field-email-dialog";
 
 type HandleEmailFieldClickOptions = {
   field: TFieldEmail;
@@ -18,7 +18,7 @@ export const handleEmailFieldClick = async (
 
   if (field.type !== FieldType.EMAIL) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid field type',
+      message: "Invalid field type",
     });
   }
 

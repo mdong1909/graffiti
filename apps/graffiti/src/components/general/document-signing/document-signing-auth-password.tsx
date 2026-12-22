@@ -1,25 +1,32 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { DocumentAuth } from '@graffiti/lib/types/document-auth';
-import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import { Button } from '@graffiti/ui/primitives/button';
-import { DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group, Stack } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import { UserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import type { TUserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import { Button } from "@graffiti/ui/primitives/button";
+import { DialogFooter } from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Group, Stack } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { ViewerAuthMethodsView, viewerAuthMethodsRequest } from '~/client/viewer/views';
+import { ViewerAuthMethodsView, viewerAuthMethodsRequest } from "~/client/viewer/views";
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
-import { DocumentSigningAuthSetPassword } from './document-signing-auth-set-password';
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
+import { DocumentSigningAuthSetPassword } from "./document-signing-auth-set-password";
 
 export type DocumentSigningAuthPasswordProps = {
   open: boolean;
@@ -30,8 +37,8 @@ export type DocumentSigningAuthPasswordProps = {
 const ZPasswordAuthFormSchema = z.object({
   password: z
     .string()
-    .min(1, { message: 'Password is required' })
-    .max(72, { message: 'Password must be at most 72 characters long' }),
+    .min(1, { message: "Password is required" })
+    .max(72, { message: "Password must be at most 72 characters long" }),
 });
 
 type TPasswordAuthFormSchema = z.infer<typeof ZPasswordAuthFormSchema>;
@@ -41,7 +48,8 @@ export const DocumentSigningAuthPassword = ({
   open,
   onOpenChange,
 }: DocumentSigningAuthPasswordProps) => {
-  const { user, isCurrentlyAuthenticating, setIsCurrentlyAuthenticating } = useRequiredDocumentSigningAuthContext();
+  const { user, isCurrentlyAuthenticating, setIsCurrentlyAuthenticating } =
+    useRequiredDocumentSigningAuthContext();
 
   const fate = useFateClient();
 
@@ -57,8 +65,10 @@ export const DocumentSigningAuthPassword = ({
     let isCurrent = true;
 
     void fate
-      .request(viewerAuthMethodsRequest(), { mode: 'network-only' })
-      .then(async ({ viewer }) => (viewer ? await fate.readView(ViewerAuthMethodsView, viewer) : null))
+      .request(viewerAuthMethodsRequest(), { mode: "network-only" })
+      .then(async ({ viewer }) =>
+        viewer ? await fate.readView(ViewerAuthMethodsView, viewer) : null,
+      )
       .then((snapshot) => {
         if (isCurrent && snapshot) {
           setAuthMethods(snapshot.data.authMethods);
@@ -79,14 +89,15 @@ export const DocumentSigningAuthPassword = ({
   const form = useForm<TPasswordAuthFormSchema>({
     resolver: zodResolver(ZPasswordAuthFormSchema),
     defaultValues: {
-      password: '',
+      password: "",
     },
   });
 
   const [formErrorCode, setFormErrorCode] = useState<string | null>(null);
 
   // If the query fails we fall through to the regular password form rather than blocking.
-  const isPasswordSetupRequired = !!user && !!authMethods && !authMethods.includes(UserAuthMethod.PASSWORD);
+  const isPasswordSetupRequired =
+    !!user && !!authMethods && !authMethods.includes(UserAuthMethod.PASSWORD);
 
   const onFormSubmit = async ({ password }: TPasswordAuthFormSchema) => {
     try {
@@ -110,7 +121,7 @@ export const DocumentSigningAuthPassword = ({
 
   useEffect(() => {
     form.reset({
-      password: '',
+      password: "",
     });
 
     setFormErrorCode(null);

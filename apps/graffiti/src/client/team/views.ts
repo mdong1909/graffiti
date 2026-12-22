@@ -1,6 +1,6 @@
-import type { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { view } from 'react-fate';
+import type { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { view } from "react-fate";
 
 import type {
   External2faEndpoint,
@@ -15,7 +15,7 @@ import type {
   TeamsPage,
   TeamSummary,
   UpdatedTeamSettings,
-} from '../../server/fate/server';
+} from "../../server/fate/server";
 
 /**
  * A team by id alone, for the answer of a write that the page follows with a refetch.
@@ -33,7 +33,7 @@ export const TeamSettingsView = view<Team>()({
   teamSettings: true,
 });
 
-export type TTeamSettings = Omit<TeamGlobalSettings, 'id'>;
+export type TTeamSettings = Omit<TeamGlobalSettings, "id">;
 
 /**
  * The team's own settings, from the JSON text `Team.teamSettings` carries.

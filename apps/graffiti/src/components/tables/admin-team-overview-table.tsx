@@ -1,16 +1,21 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import type { DateRange } from '@graffiti/lib/types/search-params';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Box } from '@mantine/core';
-import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon, CircleNotchIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useEffect, useMemo, useState, useTransition } from 'react';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './tables.module.css';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import type { DateRange } from "@graffiti/lib/types/search-params";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Box } from "@mantine/core";
+import {
+  CaretDownIcon,
+  CaretUpDownIcon,
+  CaretUpIcon,
+  CircleNotchIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import classes from "./tables.module.css";
 
 export type TeamOverview = {
   id: number;
@@ -26,8 +31,8 @@ type TeamOverviewTableProps = {
   totalPages: number;
   perPage: number;
   page: number;
-  sortBy: 'name' | 'createdAt' | 'signingVolume';
-  sortOrder: 'asc' | 'desc';
+  sortBy: "name" | "createdAt" | "signingVolume";
+  sortOrder: "asc" | "desc";
   dateRange: DateRange;
 };
 
@@ -42,17 +47,17 @@ export const AdminTeamOverviewTable = ({
 }: TeamOverviewTableProps) => {
   const [isPending, startTransition] = useTransition();
   const updateSearchParams = useUpdateSearchParams();
-  const [searchString, setSearchString] = useState('');
+  const [searchString, setSearchString] = useState("");
   const debouncedSearchString = useDebouncedValue(searchString, 1000);
 
   const columns = useMemo(() => {
     return [
       {
         header: () => (
-          <div className={classes.sortHeader} onClick={() => handleColumnSort('name')}>
+          <div className={classes.sortHeader} onClick={() => handleColumnSort("name")}>
             Name
-            {sortBy === 'name' ? (
-              sortOrder === 'asc' ? (
+            {sortBy === "name" ? (
+              sortOrder === "asc" ? (
                 <CaretUpIcon size={16} className={classes.sortIcon} />
               ) : (
                 <CaretDownIcon size={16} className={classes.sortIcon} />
@@ -62,12 +67,15 @@ export const AdminTeamOverviewTable = ({
             )}
           </div>
         ),
-        accessorKey: 'name',
+        accessorKey: "name",
         cell: ({ row }) => {
           return (
             <div>
-              <Link className={classes.link} href={`/admin/team-insights/${row.original.id}?dateRange=${dateRange}`}>
-                {row.getValue('name')}
+              <Link
+                className={classes.link}
+                href={`/admin/team-insights/${row.original.id}?dateRange=${dateRange}`}
+              >
+                {row.getValue("name")}
               </Link>
             </div>
           );
@@ -76,10 +84,10 @@ export const AdminTeamOverviewTable = ({
       },
       {
         header: () => (
-          <div className={classes.sortHeader} onClick={() => handleColumnSort('signingVolume')}>
+          <div className={classes.sortHeader} onClick={() => handleColumnSort("signingVolume")}>
             <span className={classes.nowrap}>Document Volume</span>
-            {sortBy === 'signingVolume' ? (
-              sortOrder === 'asc' ? (
+            {sortBy === "signingVolume" ? (
+              sortOrder === "asc" ? (
                 <CaretUpIcon size={16} className={classes.sortIcon} />
               ) : (
                 <CaretDownIcon size={16} className={classes.sortIcon} />
@@ -89,25 +97,25 @@ export const AdminTeamOverviewTable = ({
             )}
           </div>
         ),
-        accessorKey: 'signingVolume',
-        cell: ({ row }) => <div>{Number(row.getValue('signingVolume'))}</div>,
+        accessorKey: "signingVolume",
+        cell: ({ row }) => <div>{Number(row.getValue("signingVolume"))}</div>,
         size: 160,
       },
       {
         header: () => {
           return <>Members</>;
         },
-        accessorKey: 'memberCount',
+        accessorKey: "memberCount",
         cell: ({ row }) => <div>{Number(row.original.memberCount) || 0}</div>,
         size: 160,
       },
       {
         header: () => {
           return (
-            <div className={classes.sortHeader} onClick={() => handleColumnSort('createdAt')}>
+            <div className={classes.sortHeader} onClick={() => handleColumnSort("createdAt")}>
               <span className={classes.nowrap}>Created</span>
-              {sortBy === 'createdAt' ? (
-                sortOrder === 'asc' ? (
+              {sortBy === "createdAt" ? (
+                sortOrder === "asc" ? (
                   <CaretUpIcon size={16} className={classes.sortIcon} />
                 ) : (
                   <CaretDownIcon size={16} className={classes.sortIcon} />
@@ -118,7 +126,7 @@ export const AdminTeamOverviewTable = ({
             </div>
           );
         },
-        accessorKey: 'createdAt',
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(new Date(row.original.createdAt)),
         size: 120,
       },
@@ -150,14 +158,14 @@ export const AdminTeamOverviewTable = ({
     setSearchString(e.target.value);
   };
 
-  const handleColumnSort = (column: 'name' | 'createdAt' | 'signingVolume') => {
+  const handleColumnSort = (column: "name" | "createdAt" | "signingVolume") => {
     startTransition(() => {
       updateSearchParams({
         search: debouncedSearchString,
         page,
         perPage,
         sortBy: column,
-        sortOrder: sortBy === column && sortOrder === 'asc' ? 'desc' : 'asc',
+        sortOrder: sortBy === column && sortOrder === "asc" ? "desc" : "asc",
       });
     });
   };
@@ -165,7 +173,12 @@ export const AdminTeamOverviewTable = ({
   return (
     <Box pos="relative">
       <Box my="lg">
-        <Input type="text" placeholder="Search by team name" value={searchString} onChange={handleChange} />
+        <Input
+          type="text"
+          placeholder="Search by team name"
+          value={searchString}
+          onChange={handleChange}
+        />
       </Box>
       <DataTable
         columns={columns}

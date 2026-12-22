@@ -35,16 +35,16 @@ pages/(authenticated)/t/[teamUrl]/documents/[id]/index.server.ts
 
 ```ts
 // index.server.ts
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
+import { defineHandler } from "void";
+import type { InferProps } from "void";
 
-import { requireSession } from '../../../src/server/require-session';
+import { requireSession } from "../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
   const { user } = requireSession(c);
-  const teamUrl = c.req.param('teamUrl');
+  const teamUrl = c.req.param("teamUrl");
 
   return { team: await getTeamByUrl({ userId: user.id, teamUrl }) };
 });
@@ -76,9 +76,9 @@ A loader returns `c.redirect('/path')` (or throws `new HTTPException(302, { res:
 A `meta` export becomes a `head` export in the `.server.ts` file; the title template adds ` - Graffiti`:
 
 ```ts
-import { defineHead } from 'void';
+import { defineHead } from "void";
 
-export const head = defineHead(() => ({ title: 'Documents' }));
+export const head = defineHead(() => ({ title: "Documents" }));
 ```
 
 The default description, Open Graph and Twitter tags are in `void.config.ts`; `appMetaTags()` is gone. Use `useHead()` from `@void/react` for head data a component only knows in the browser. `noindex` is a `meta` entry: `{ name: 'robots', content: 'noindex' }`.
@@ -101,7 +101,7 @@ Forms that used `authClient` from `@graffiti/auth/client` call `auth` from `void
 
 ## Components
 
-Shared components live in `apps/graffiti/src/components/**` (moved from `app/components`), providers in `src/providers`, helpers in `src/utils`, types in `src/types`. `~/` now means `src/`, so `~/components/...` imports are unchanged. 
+Shared components live in `apps/graffiti/src/components/**` (moved from `app/components`), providers in `src/providers`, helpers in `src/utils`, types in `src/types`. `~/` now means `src/`, so `~/components/...` imports are unchanged.
 
 - **Typecheck and lint:** `src/components` is part of both. Fix every error in the components your page pulls in; do not widen `exclude` or `ignorePatterns`.
 - **Typed routes are on.** A literal `href` must match a page. Build dynamic paths with `routeUrl('/t/[teamUrl]/settings/members', { params: { teamUrl } })`. A path computed from `@graffiti/lib` helpers such as `formatDocumentsPath()` or a search string is a plain `string`: pass it through `toHref()` from `~/client/href`.

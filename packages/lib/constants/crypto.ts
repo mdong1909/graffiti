@@ -1,4 +1,4 @@
-import { getConfig } from '../utils/config';
+import { getConfig } from "../utils/config";
 
 export const getEncryptionKey = () => getConfig().ENCRYPTION_KEY;
 

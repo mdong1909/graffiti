@@ -1,8 +1,8 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { APIRequestContext, Page } from '@playwright/test';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { APIRequestContext, Page } from "@playwright/test";
 
-import type { FateResult } from './fate';
-import { callFate } from './fate';
+import type { FateResult } from "./fate";
+import { callFate } from "./fate";
 
 /**
  * The library's `AppError` code of a refused fate call, or fate's own code (`UNAUTHORIZED`, `BAD_REQUEST`, an HTTP
@@ -20,7 +20,7 @@ export const fateErrorCode = (result: FateResult): string | null => {
  * The records of a list field as fate answers it (`{ items: [{ node }] }`).
  */
 const fateListNodes = <T>(list: unknown): Array<T> => {
-  if (!list || typeof list !== 'object' || !('items' in list) || !Array.isArray(list.items)) {
+  if (!list || typeof list !== "object" || !("items" in list) || !Array.isArray(list.items)) {
     return [];
   }
 
@@ -34,14 +34,14 @@ export type FateDocumentRow = {
   recipients: Array<{ email: string; token: string }>;
 };
 
-const DOCUMENT_ROW_SELECT = ['rows.envelopeId', 'rows.title', 'rows.status', 'rows.recipients'];
+const DOCUMENT_ROW_SELECT = ["rows.envelopeId", "rows.title", "rows.status", "rows.recipients"];
 
-type RawDocumentRow = Omit<FateDocumentRow, 'recipients'> & { recipients: string };
+type RawDocumentRow = Omit<FateDocumentRow, "recipients"> & { recipients: string };
 
 const toDocumentRows = (rows: unknown): Array<FateDocumentRow> =>
   fateListNodes<RawDocumentRow>(rows).map((row) => ({
     ...row,
-    recipients: JSON.parse(row.recipients) as FateDocumentRow['recipients'],
+    recipients: JSON.parse(row.recipients) as FateDocumentRow["recipients"],
   }));
 
 /**
@@ -49,10 +49,10 @@ const toDocumentRows = (rows: unknown): Array<FateDocumentRow> =>
  */
 export const fateInbox = async (api: APIRequestContext | Page, args: Record<string, unknown>) => {
   const result = await callFate(api, {
-    kind: 'query',
-    name: 'inbox',
+    kind: "query",
+    name: "inbox",
     args,
-    select: ['count', ...DOCUMENT_ROW_SELECT],
+    select: ["count", ...DOCUMENT_ROW_SELECT],
   });
 
   const page = result.ok ? (result.data as { count: number; rows: unknown } | null) : null;
@@ -71,12 +71,15 @@ export const fateInbox = async (api: APIRequestContext | Page, args: Record<stri
 /**
  * The `documents` root: a page of the team's documents table, as `teamUrl` and the filters pick it.
  */
-export const fateDocuments = async (api: APIRequestContext | Page, args: Record<string, unknown>) => {
+export const fateDocuments = async (
+  api: APIRequestContext | Page,
+  args: Record<string, unknown>,
+) => {
   const result = await callFate(api, {
-    kind: 'query',
-    name: 'documents',
+    kind: "query",
+    name: "documents",
     args,
-    select: ['count', ...DOCUMENT_ROW_SELECT],
+    select: ["count", ...DOCUMENT_ROW_SELECT],
   });
 
   const page = result.ok ? (result.data as { count: number; rows: unknown } | null) : null;
@@ -100,13 +103,21 @@ export const fateEnvelope = async (
   { teamUrl, envelopeId }: { teamUrl: string; envelopeId: string },
 ) => {
   const result = await callFate(api, {
-    kind: 'query',
-    name: 'envelope',
+    kind: "query",
+    name: "envelope",
     args: {
       teamUrl,
       id: envelopeId,
     },
-    select: ['envelopeId', 'title', 'status', 'visibility', 'attachments.id', 'attachments.label', 'attachments.data'],
+    select: [
+      "envelopeId",
+      "title",
+      "status",
+      "visibility",
+      "attachments.id",
+      "attachments.label",
+      "attachments.data",
+    ],
   });
 
   const envelope = result.ok
@@ -124,7 +135,9 @@ export const fateEnvelope = async (
     envelope: envelope
       ? {
           ...envelope,
-          attachments: fateListNodes<{ id: string; label: string; data: string }>(envelope.attachments),
+          attachments: fateListNodes<{ id: string; label: string; data: string }>(
+            envelope.attachments,
+          ),
         }
       : null,
   };

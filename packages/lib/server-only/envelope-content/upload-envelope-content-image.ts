@@ -1,17 +1,17 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopeContents, envelopes } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopeContents, envelopes } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { EnvelopeContentType } from '../../types/envelope-content-meta';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { createDataContentImage } from '../data-content/create-data-content-image';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertContentCanBeChanged } from './assert-content-can-be-changed';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { EnvelopeContentType } from "../../types/envelope-content-meta";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { createDataContentImage } from "../data-content/create-data-content-image";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { assertContentCanBeChanged } from "./assert-content-can-be-changed";
 
 export type UploadEnvelopeContentImageOptions = {
   userId: number;
@@ -40,7 +40,10 @@ export const uploadEnvelopeContentImage = async ({
   const content = await db.query.envelopeContents.findFirst({
     where: and(
       eq(envelopeContents.id, envelopeContentId),
-      inArray(envelopeContents.envelopeId, db.select({ id: envelopes.id }).from(envelopes).where(envelopeWhere)),
+      inArray(
+        envelopeContents.envelopeId,
+        db.select({ id: envelopes.id }).from(envelopes).where(envelopeWhere),
+      ),
     ),
     with: {
       envelope: {
@@ -55,7 +58,7 @@ export const uploadEnvelopeContentImage = async ({
 
   if (!content) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Content not found',
+      message: "Content not found",
     });
   }
 
@@ -94,8 +97,8 @@ export const uploadEnvelopeContentImage = async ({
             envelopeItemId: content.envelopeItemId,
             changes: [
               {
-                type: 'PROPERTY',
-                key: 'dataContentId',
+                type: "PROPERTY",
+                key: "dataContentId",
                 from: content.dataContentId,
                 to: dataContent.id,
               },

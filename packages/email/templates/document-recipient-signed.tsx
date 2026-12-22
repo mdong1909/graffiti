@@ -1,7 +1,7 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateDocumentRecipientSigned } from '../template-components/template-document-recipient-signed';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateDocumentRecipientSigned } from "../template-components/template-document-recipient-signed";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export interface DocumentRecipientSignedEmailTemplateProps {
   documentName?: string;
@@ -11,10 +11,10 @@ export interface DocumentRecipientSignedEmailTemplateProps {
 }
 
 export const DocumentRecipientSignedEmailTemplate = ({
-  documentName = 'Open Source Pledge.pdf',
-  recipientName = 'John Doe',
-  recipientEmail = 'lucas@example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  documentName = "Open Source Pledge.pdf",
+  recipientName = "John Doe",
+  recipientEmail = "lucas@example.com",
+  assetBaseUrl = "http://localhost:3002",
 }: DocumentRecipientSignedEmailTemplateProps) => {
   const recipientReference = recipientName || recipientEmail;
 

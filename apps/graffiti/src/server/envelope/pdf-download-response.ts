@@ -1,8 +1,8 @@
-import type { Context } from 'hono';
-import { z } from 'zod';
+import type { Context } from "hono";
+import { z } from "zod";
 
-import { appErrorResponse } from './app-error-response';
-import { requireRouteSession } from './route-session';
+import { appErrorResponse } from "./app-error-response";
+import { requireRouteSession } from "./route-session";
 
 type PdfGenerator = (options: {
   userId: number;
@@ -15,10 +15,10 @@ type PdfGenerator = (options: {
  * the envelope's title plus `suffix`.
  */
 export const pdfDownloadResponse = async (c: Context, suffix: string, generate: PdfGenerator) => {
-  const teamId = z.coerce.number().int().positive().safeParse(c.req.query('teamId'));
+  const teamId = z.coerce.number().int().positive().safeParse(c.req.query("teamId"));
 
   if (!teamId.success) {
-    return c.json({ error: 'Expected a teamId' }, 400);
+    return c.json({ error: "Expected a teamId" }, 400);
   }
 
   try {
@@ -27,17 +27,17 @@ export const pdfDownloadResponse = async (c: Context, suffix: string, generate: 
     const { bytes, envelopeTitle } = await generate({
       userId: user.id,
       teamId: teamId.data,
-      envelopeId: c.req.param('envelopeId') ?? '',
+      envelopeId: c.req.param("envelopeId") ?? "",
     });
 
     const fileName = `${envelopeTitle}${suffix}`;
 
     // `c.body`, not a new Response: it keeps the X-RateLimit headers the route's middleware set on `c`.
     return c.body(new Uint8Array(bytes), 200, {
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
-      'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'private, no-store',
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
     });
   } catch (error) {
     return appErrorResponse(c, error);

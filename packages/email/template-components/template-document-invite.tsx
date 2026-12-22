@@ -1,9 +1,9 @@
-import { TeamType, RecipientRole } from '@graffiti/db/enums';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import { match, P } from 'ts-pattern';
+import { TeamType, RecipientRole } from "@graffiti/db/enums";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import { match, P } from "ts-pattern";
 
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export interface TemplateDocumentInviteProps {
   inviterName: string;
@@ -52,7 +52,8 @@ export const TemplateDocumentInvite = ({
               },
               () => (
                 <>
-                  {inviterName} on behalf of "{teamName}" has invited you to {actionVerb.toLowerCase()}
+                  {inviterName} on behalf of "{teamName}" has invited you to{" "}
+                  {actionVerb.toLowerCase()}
                   <br />"{documentName}"
                 </>
               ),
@@ -76,7 +77,7 @@ export const TemplateDocumentInvite = ({
             .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
             .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
             .with(RecipientRole.APPROVER, () => <>Continue by approving the document.</>)
-            .with(RecipientRole.CC, () => '')
+            .with(RecipientRole.CC, () => "")
             .with(RecipientRole.ASSISTANT, () => <>Continue by assisting with the document.</>)
             .exhaustive()}
         </Text>
@@ -90,7 +91,7 @@ export const TemplateDocumentInvite = ({
               .with(RecipientRole.SIGNER, () => <>View Document to sign</>)
               .with(RecipientRole.VIEWER, () => <>View Document</>)
               .with(RecipientRole.APPROVER, () => <>View Document to approve</>)
-              .with(RecipientRole.CC, () => '')
+              .with(RecipientRole.CC, () => "")
               .with(RecipientRole.ASSISTANT, () => <>View Document to assist</>)
               .exhaustive()}
           </Button>

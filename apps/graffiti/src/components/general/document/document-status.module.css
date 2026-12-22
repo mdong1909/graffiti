@@ -10,29 +10,29 @@
     margin-inline-end: 0.5rem;
   }
 
-  .icon[data-status='PENDING'] {
+  .icon[data-status="PENDING"] {
     color: light-dark(var(--mantine-color-blue-7), var(--mantine-color-blue-3));
   }
 
-  .icon[data-status='COMPLETED'] {
+  .icon[data-status="COMPLETED"] {
     color: light-dark(var(--mantine-color-green-6), var(--mantine-color-green-3));
   }
 
-  .icon[data-status='DRAFT'] {
+  .icon[data-status="DRAFT"] {
     color: light-dark(var(--mantine-color-yellow-6), var(--mantine-color-yellow-2));
   }
 
-  .icon[data-status='REJECTED'],
-  .icon[data-status='CANCELLED'] {
+  .icon[data-status="REJECTED"],
+  .icon[data-status="CANCELLED"] {
     color: light-dark(var(--mantine-color-red-6), var(--mantine-color-red-3));
   }
 
-  .icon[data-status='EXPIRED'] {
+  .icon[data-status="EXPIRED"] {
     color: light-dark(var(--mantine-color-orange-6), var(--mantine-color-orange-3));
   }
 
-  .icon[data-status='INBOX'],
-  .icon[data-status='ALL'] {
+  .icon[data-status="INBOX"],
+  .icon[data-status="ALL"] {
     color: var(--mantine-color-dimmed);
   }
 }

@@ -1,31 +1,31 @@
-import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { USER_SECURITY_AUDIT_LOG_MAP } from '@graffiti/lib/constants/auth';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { useRouter } from '@void/react';
-import type { DateTimeFormatOptions } from 'luxon';
-import { DateTime } from 'luxon';
-import { useMemo } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { UAParser } from 'ua-parser-js';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
-import { toHref } from '~/client/href';
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { USER_SECURITY_AUDIT_LOG_MAP } from "@graffiti/lib/constants/auth";
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { useRouter } from "@void/react";
+import type { DateTimeFormatOptions } from "luxon";
+import { DateTime } from "luxon";
+import { useMemo } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { UAParser } from "ua-parser-js";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
+import { toHref } from "~/client/href";
 import {
   SecurityAuditLogListView,
   SecurityAuditLogsPageView,
   SecurityAuditLogView,
   securityAuditLogsRequest,
-} from '~/client/viewer/views';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+} from "~/client/viewer/views";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
 const dateFormat: DateTimeFormatOptions = {
   ...DateTime.DATETIME_SHORT,
-  hourCycle: 'h12',
+  hourCycle: "h12",
 };
 
 export type SettingsSecurityActivityTableProps = {
@@ -75,16 +75,16 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
 
     return [
       {
-        header: 'Date',
-        accessorKey: 'createdAt',
+        header: "Date",
+        accessorKey: "createdAt",
         // The server does not know the browser's time zone, so the date waits for hydration.
         cell: ({ row }) => (isMounted ? formatDate(row.original.createdAt, dateFormat) : null),
       },
       {
-        header: 'Device',
+        header: "Device",
         cell: ({ row }) => {
           if (!row.original.userAgent) {
-            return 'N/A';
+            return "N/A";
           }
 
           parser.setUA(row.original.userAgent);
@@ -94,7 +94,7 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
           let output = result.os.name;
 
           if (!output) {
-            return 'N/A';
+            return "N/A";
           }
 
           if (result.os.version) {
@@ -105,30 +105,30 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
         },
       },
       {
-        header: 'Browser',
+        header: "Browser",
         cell: ({ row }) => {
           if (!row.original.userAgent) {
-            return 'N/A';
+            return "N/A";
           }
 
           parser.setUA(row.original.userAgent);
 
           const result = parser.getResult();
 
-          return result.browser.name ?? 'N/A';
+          return result.browser.name ?? "N/A";
         },
       },
       {
-        header: 'IP Address',
-        accessorKey: 'ipAddress',
-        cell: ({ row }) => row.original.ipAddress ?? 'N/A',
+        header: "IP Address",
+        accessorKey: "ipAddress",
+        cell: ({ row }) => row.original.ipAddress ?? "N/A",
       },
       {
-        header: 'Action',
-        accessorKey: 'type',
+        header: "Action",
+        accessorKey: "type",
         cell: ({ row }) => USER_SECURITY_AUDIT_LOG_MAP[row.original.type],
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, [isMounted]);
 
   return (
@@ -140,7 +140,7 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
       hasFilters={parsedSearchParams.page !== undefined || parsedSearchParams.perPage !== undefined}
-      onClearFilters={async () => router.visit(toHref(pathname ?? '/'))}
+      onClearFilters={async () => router.visit(toHref(pathname ?? "/"))}
     >
       {(table) => <DataTablePagination table={table} />}
     </DataTable>

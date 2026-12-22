@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 /**
  * Throws if the supplied user object is disabled.
@@ -13,8 +13,8 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
  */
 export const assertUserNotDisabled = (user: { banned: boolean | null }): void => {
   if (user.banned) {
-    throw new AppError('ACCOUNT_DISABLED', {
-      message: 'Account disabled',
+    throw new AppError("ACCOUNT_DISABLED", {
+      message: "Account disabled",
       statusCode: 403,
     });
   }
@@ -33,7 +33,9 @@ export type AssertUserNotDisabledByIdOptions = {
  * database rather than relying on cached context so a freshly-disabled user
  * cannot continue to act through a stale session or token.
  */
-export const assertUserNotDisabledById = async ({ userId }: AssertUserNotDisabledByIdOptions): Promise<void> => {
+export const assertUserNotDisabledById = async ({
+  userId,
+}: AssertUserNotDisabledByIdOptions): Promise<void> => {
   const user = await getUserDisabledStatus({ userId });
 
   assertUserNotDisabled(user);
@@ -46,12 +48,14 @@ export type AssertSenderNotDisabledOptions = {
 /**
  * Recipient-side counterpart to `assertUserNotDisabledById`, keyed on `envelope.userId`.
  */
-export const assertSenderNotDisabled = async ({ userId }: AssertSenderNotDisabledOptions): Promise<void> => {
+export const assertSenderNotDisabled = async ({
+  userId,
+}: AssertSenderNotDisabledOptions): Promise<void> => {
   const user = await getUserDisabledStatus({ userId });
 
   if (user.banned) {
     throw new AppError(AppErrorCode.SENDER_DISABLED, {
-      message: 'Sender account disabled',
+      message: "Sender account disabled",
       statusCode: 403,
     });
   }
@@ -67,7 +71,7 @@ const getUserDisabledStatus = async ({ userId }: { userId: number }) => {
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
       statusCode: 404,
     });
   }

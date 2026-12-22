@@ -1,33 +1,38 @@
-import { Badge } from '@graffiti/ui/primitives/badge';
+import { Badge } from "@graffiti/ui/primitives/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import { ListRow, ListRowMenuButton, RowList } from '@graffiti/ui/primitives/row-list';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { PencilSimpleIcon, ScrollIcon, TrashIcon, WebhooksLogoIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useListView, useRefetch, useView, useViews } from 'react-fate';
-import type { FatePageMode } from 'void-fate/react';
-import { usePageRequest } from 'void-fate/react';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import { ListRow, ListRowMenuButton, RowList } from "@graffiti/ui/primitives/row-list";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { PencilSimpleIcon, ScrollIcon, TrashIcon, WebhooksLogoIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useListView, useRefetch, useView, useViews } from "react-fate";
+import type { FatePageMode } from "void-fate/react";
+import { usePageRequest } from "void-fate/react";
 
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { TeamWebhookListView, TeamWebhooksView, teamWebhooksRequest, WebhookView } from '~/client/webhook/views';
-import { WebhookCreateDialog } from '~/components/dialogs/webhook-create-dialog';
-import { WebhookDeleteDialog } from '~/components/dialogs/webhook-delete-dialog';
-import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { WebhookExternal2FACard } from '~/components/general/webhook-external-2fa-card';
-import { useCurrentTeam } from '~/providers/team';
-import pageClasses from '~/components/pages/page.module.css';
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import {
+  TeamWebhookListView,
+  TeamWebhooksView,
+  teamWebhooksRequest,
+  WebhookView,
+} from "~/client/webhook/views";
+import { WebhookCreateDialog } from "~/components/dialogs/webhook-create-dialog";
+import { WebhookDeleteDialog } from "~/components/dialogs/webhook-delete-dialog";
+import { WebhookEditDialog } from "~/components/dialogs/webhook-edit-dialog";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { WebhookExternal2FACard } from "~/components/general/webhook-external-2fa-card";
+import { useCurrentTeam } from "~/providers/team";
+import pageClasses from "~/components/pages/page.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function WebhookPage({ teamUrl, ...page }: Props) {
   return (
@@ -80,14 +85,15 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
                   mark={<Mark color="gray" icon={WebhooksLogoIcon} />}
                   title={webhook.webhookUrl}
                   summary={
-                    <span title={webhook.events.join(', ')}>
-                      Listening to {webhook.events.length === 1 ? '1 event' : `${webhook.events.length} events`}
+                    <span title={webhook.events.join(", ")}>
+                      Listening to{" "}
+                      {webhook.events.length === 1 ? "1 event" : `${webhook.events.length} events`}
                     </span>
                   }
                   time={formatDate(webhook.createdAt)}
                   status={
-                    <Badge variant={webhook.enabled ? 'default' : 'neutral'} size="small">
-                      {webhook.enabled ? 'Enabled' : 'Disabled'}
+                    <Badge variant={webhook.enabled ? "default" : "neutral"} size="small">
+                      {webhook.enabled ? "Enabled" : "Disabled"}
                     </Badge>
                   }
                   end={<WebhookActions webhook={webhook} />}

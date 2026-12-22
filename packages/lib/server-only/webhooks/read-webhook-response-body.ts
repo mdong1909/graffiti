@@ -1,4 +1,4 @@
-import { withTimeout } from '../../utils/timeout';
+import { withTimeout } from "../../utils/timeout";
 
 export type WebhookJsonValue =
   | string
@@ -31,22 +31,22 @@ export const readWebhookResponseBody = async (
   { timeoutMs }: ReadWebhookResponseBodyOptions,
 ): Promise<WebhookJsonValue> => {
   if (!response.body) {
-    return '';
+    return "";
   }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   const deadline = Date.now() + timeoutMs;
 
-  let text = '';
+  let text = "";
   let byteCount = 0;
-  let truncation: 'size' | 'time' | null = null;
+  let truncation: "size" | "time" | null = null;
 
   while (!truncation) {
     const result = await withTimeout(reader.read(), Math.max(deadline - Date.now(), 0));
 
     if (!result) {
-      truncation = 'time';
+      truncation = "time";
       break;
     }
 
@@ -58,7 +58,7 @@ export const readWebhookResponseBody = async (
 
     if (result.value.byteLength > room) {
       text += decoder.decode(result.value.subarray(0, room), { stream: true });
-      truncation = 'size';
+      truncation = "size";
       break;
     }
 
@@ -72,11 +72,11 @@ export const readWebhookResponseBody = async (
     reader.cancel().catch(() => undefined);
   }
 
-  if (truncation === 'size') {
+  if (truncation === "size") {
     return `${text}\n\n[Truncated: the response was larger than ${WEBHOOK_RESPONSE_BODY_MAX_BYTES / 1024} KB]`;
   }
 
-  if (truncation === 'time') {
+  if (truncation === "time") {
     return `${text}\n\n[Truncated: the response did not finish within the timeout]`;
   }
 

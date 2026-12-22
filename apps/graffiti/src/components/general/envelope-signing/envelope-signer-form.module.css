@@ -25,7 +25,7 @@
   .assistantRadio::after {
     position: absolute;
     inset: 0;
-    content: '';
+    content: "";
   }
 
   .assistantName {
@@ -74,7 +74,7 @@
     }
   }
 
-  [data-mantine-color-scheme='dark'] .assistantFieldset {
+  [data-mantine-color-scheme="dark"] .assistantFieldset {
     background-color: var(--mantine-color-body);
   }
 }

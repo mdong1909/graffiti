@@ -1,7 +1,7 @@
-import { useId } from 'react';
-import type { ReactNode } from 'react';
+import { useId } from "react";
+import type { ReactNode } from "react";
 
-import classes from './form-row.module.css';
+import classes from "./form-row.module.css";
 
 /** The ids a `FormRow` gives its label and description, for its control. */
 type FormRowIds = { labelId: string; descriptionId: string | undefined };
@@ -16,7 +16,7 @@ type FormRowProps = {
    * `{({ labelId, descriptionId }) => <Switch aria-labelledby={labelId} aria-describedby={descriptionId} />}`.
    */
   children: ReactNode | ((ids: FormRowIds) => ReactNode);
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -24,7 +24,13 @@ type FormRowProps = {
  * right. For switches, short selects, segmented controls and buttons that open a picker; text
  * fields keep their own label above them. In a `Section` card it's padded like a row.
  */
-export const FormRow = ({ label, description, error, children, 'data-testid': testId }: FormRowProps) => {
+export const FormRow = ({
+  label,
+  description,
+  error,
+  children,
+  "data-testid": testId,
+}: FormRowProps) => {
   const id = useId();
   const ids: FormRowIds = {
     labelId: `${id}-label`,
@@ -38,13 +44,19 @@ export const FormRow = ({ label, description, error, children, 'data-testid': te
           {label}
         </div>
         {(error || description) && (
-          <div id={ids.descriptionId} className={classes.description} data-error={error ? true : undefined}>
+          <div
+            id={ids.descriptionId}
+            className={classes.description}
+            data-error={error ? true : undefined}
+          >
             {error || description}
           </div>
         )}
       </div>
 
-      <div className={classes.control}>{typeof children === 'function' ? children(ids) : children}</div>
+      <div className={classes.control}>
+        {typeof children === "function" ? children(ids) : children}
+      </div>
     </div>
   );
 };

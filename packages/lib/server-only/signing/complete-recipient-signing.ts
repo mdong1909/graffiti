@@ -1,17 +1,17 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { assertRecipientAccess2FA } from '@graffiti/lib/server-only/document/assert-recipient-access-2fa';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import type { TCompleteDocumentWithTokenRequest } from '@graffiti/lib/types/signing/recipient-signing';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { logger } from '@graffiti/lib/utils/logger';
-import { and, eq, exists } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { assertRecipientAccess2FA } from "@graffiti/lib/server-only/document/assert-recipient-access-2fa";
+import { completeDocumentWithToken } from "@graffiti/lib/server-only/document/complete-document-with-token";
+import { assertSenderNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import { isTspEnvelope } from "@graffiti/lib/types/signature-level";
+import type { TCompleteDocumentWithTokenRequest } from "@graffiti/lib/types/signing/recipient-signing";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { logger } from "@graffiti/lib/utils/logger";
+import { and, eq, exists } from "drizzle-orm";
 
-import { prepareCscRecipientSigning } from './csc/prepare-recipient-signing';
+import { prepareCscRecipientSigning } from "./csc/prepare-recipient-signing";
 
 export type CompleteRecipientSigningOptions = TCompleteDocumentWithTokenRequest & {
   token: string;
@@ -65,7 +65,7 @@ export const completeRecipientSigning = async ({
     // link was opened.
     if (!envelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found for the provided signing token',
+        message: "Document not found for the provided signing token",
         statusCode: 404,
       });
     }
@@ -92,7 +92,7 @@ export const completeRecipientSigning = async ({
     await completeDocumentWithToken({
       token,
       id: {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: envelopeId,
       },
       accessAuthOptions,
@@ -102,19 +102,19 @@ export const completeRecipientSigning = async ({
       requestMetadata,
     });
 
-    return { status: 'SIGNED' as const };
+    return { status: "SIGNED" as const };
   } catch (error) {
     // A retried, stale or concurrent duplicate completion resolves as done, so the page moves on to the completed
     // screen instead of showing an error for a signed document.
     if (error instanceof AppError && error.code === AppErrorCode.RECIPIENT_ALREADY_SIGNED) {
       logger.info({
-        message: 'Recipient attempted to complete a document they have already signed',
+        message: "Recipient attempted to complete a document they have already signed",
       });
 
-      return { status: 'ALREADY_SIGNED' as const };
+      return { status: "ALREADY_SIGNED" as const };
     }
 
-    logger.error({ err: error }, 'Error completing document with token');
+    logger.error({ err: error }, "Error completing document with token");
 
     throw error;
   }

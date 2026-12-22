@@ -1,6 +1,6 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from '@phosphor-icons/react';
-import tooltipClasses from './settings-tooltip.module.css';
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { InfoIcon } from "@phosphor-icons/react";
+import tooltipClasses from "./settings-tooltip.module.css";
 
 export const DocumentSignatureSettingsTooltip = () => {
   return (
@@ -19,17 +19,17 @@ export const DocumentSignatureSettingsTooltip = () => {
         <ul className={tooltipClasses.list}>
           <li>
             <strong>Drawn</strong>
-            {' - '}
+            {" - "}
             A signature that is drawn using a mouse or stylus.
           </li>
           <li>
             <strong>Typed</strong>
-            {' - '}
+            {" - "}
             A signature that is typed using a keyboard.
           </li>
           <li>
             <strong>Uploaded</strong>
-            {' - '}
+            {" - "}
             A signature that is uploaded from a file.
           </li>
         </ul>

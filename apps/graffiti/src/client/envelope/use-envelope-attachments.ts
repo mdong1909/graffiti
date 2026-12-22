@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useFateClient, useListView, useView, useViews } from 'react-fate';
-import type { ViewRef } from 'react-fate';
+import { useCallback, useEffect, useState } from "react";
+import { useFateClient, useListView, useView, useViews } from "react-fate";
+import type { ViewRef } from "react-fate";
 
 import {
   EnvelopeAttachmentListView,
   EnvelopeAttachmentsView,
   EnvelopeAttachmentView,
   envelopeAttachmentsRequest,
-} from './views';
+} from "./views";
 
 /**
  * An envelope's attachments as the viewer reads them in the team, loaded without suspending the screen around them.
@@ -16,11 +16,11 @@ import {
 export const useEnvelopeAttachments = (teamUrl: string, envelopeId: string) => {
   const fate = useFateClient();
 
-  const [envelopeRef, setEnvelopeRef] = useState<ViewRef<'Envelope'> | null>(null);
+  const [envelopeRef, setEnvelopeRef] = useState<ViewRef<"Envelope"> | null>(null);
 
   const reload = useCallback(async () => {
     const { envelope } = await fate.request(envelopeAttachmentsRequest(teamUrl, envelopeId), {
-      mode: 'network-only',
+      mode: "network-only",
     });
 
     setEnvelopeRef(envelope);

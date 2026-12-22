@@ -1,10 +1,10 @@
-import { customAlphabet } from 'nanoid';
+import { customAlphabet } from "nanoid";
 
-export const alphaid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 21);
+export const alphaid = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 21);
 
-export { nanoid } from 'nanoid';
+export { nanoid } from "nanoid";
 
-const FANCY_ID_ALPHABET = 'abcdefhiklmnorstuvwxyz';
+const FANCY_ID_ALPHABET = "abcdefhiklmnorstuvwxyz";
 
 const fancyId = customAlphabet(FANCY_ID_ALPHABET, 16);
 
@@ -13,20 +13,20 @@ export const prefixedId = (prefix: string, length = 16) => {
 };
 
 type DatabaseIdPrefix =
-  | 'envelope'
-  | 'envelope_item'
-  | 'envelope_content'
-  | 'data'
-  | 'field'
-  | 'email_domain'
-  | 'email_transport'
-  | 'team_monthly_stat'
-  | 'team_claim'
-  | 'team_sso'
-  | 'team_setting'
-  | 'member'
-  | 'member_invite'
-  | 'admin_tag';
+  | "envelope"
+  | "envelope_item"
+  | "envelope_content"
+  | "data"
+  | "field"
+  | "email_domain"
+  | "email_transport"
+  | "team_monthly_stat"
+  | "team_claim"
+  | "team_sso"
+  | "team_setting"
+  | "member"
+  | "member_invite"
+  | "admin_tag";
 
 /**
  * Security note: some of these IDs (e.g. `data`) deliberately double as access

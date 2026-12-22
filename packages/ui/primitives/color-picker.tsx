@@ -1,11 +1,11 @@
-import type { HTMLAttributes } from 'react';
-import { useEffect, useState } from 'react';
+import type { HTMLAttributes } from "react";
+import { useEffect, useState } from "react";
 
-import { HexColorInput, HexColorPicker, setNonce } from 'react-colorful';
+import { HexColorInput, HexColorPicker, setNonce } from "react-colorful";
 
-import { cn } from '../lib/utils';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
-import classes from './color-picker.module.css';
+import { cn } from "../lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import classes from "./color-picker.module.css";
 
 export type ColorPickerProps = {
   disabled?: boolean;
@@ -15,13 +15,13 @@ export type ColorPickerProps = {
   nonce?: string;
 
   trigger?: React.ReactNode;
-} & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>;
+} & Omit<HTMLAttributes<HTMLDivElement>, "onChange">;
 
 export const ColorPicker = ({
   className,
   disabled = false,
   value,
-  defaultValue = '#000000',
+  defaultValue = "#000000",
   onChange,
   nonce,
   trigger,
@@ -102,7 +102,7 @@ export const ColorPicker = ({
           onChange={onInputChange}
           onBlur={onInputBlur}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
+            if (e.key === "Enter") {
               e.preventDefault();
               onInputBlur();
             }

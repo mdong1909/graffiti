@@ -1,23 +1,30 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group } from '@mantine/core';
-import { useMemo } from 'react';
-import { ErrorCode, useDropzone } from 'react-dropzone';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group } from "@mantine/core";
+import { useMemo } from "react";
+import { ErrorCode, useDropzone } from "react-dropzone";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { postAccountRoute } from '~/client/account-route';
-import { AVATAR_MAX_BYTES } from '~/shared/avatar';
-import classes from './avatar-image.module.css';
-import formClasses from './form.module.css';
+import { postAccountRoute } from "~/client/account-route";
+import { AVATAR_MAX_BYTES } from "~/shared/avatar";
+import classes from "./avatar-image.module.css";
+import formClasses from "./form.module.css";
 
 const ZAvatarImageFormSchema = z.object({
   file: z.instanceof(File).nullish(),
@@ -41,7 +48,7 @@ export type AvatarImageFormProps = {
 export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   const { user, refreshSession } = useSession();
 
-  const initials = extractInitials(team?.name || user.name || '');
+  const initials = extractInitials(team?.name || user.name || "");
 
   const hasAvatarImage = useMemo(() => {
     if (team) {
@@ -63,50 +70,51 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   const { getRootProps, getInputProps } = useDropzone({
     maxSize: AVATAR_MAX_BYTES,
     accept: {
-      'image/*': ['.png', '.jpg', '.jpeg'],
+      "image/*": [".png", ".jpg", ".jpeg"],
     },
     multiple: false,
     onDropAccepted: ([file]) => {
-      form.setValue('file', file);
+      form.setValue("file", file);
       void form.handleSubmit(onFormSubmit)();
     },
     onDropRejected: ([file]) => {
-      form.setError('file', {
-        type: 'onChange',
+      form.setError("file", {
+        type: "onChange",
         message: match(file.errors[0].code)
-          .with(ErrorCode.FileTooLarge, () => 'Uploaded file is too large')
-          .with(ErrorCode.FileTooSmall, () => 'Uploaded file is too small')
-          .with(ErrorCode.FileInvalidType, () => 'Uploaded file not an allowed file type')
-          .otherwise(() => 'An unknown error occurred'),
+          .with(ErrorCode.FileTooLarge, () => "Uploaded file is too large")
+          .with(ErrorCode.FileTooSmall, () => "Uploaded file is too small")
+          .with(ErrorCode.FileInvalidType, () => "Uploaded file not an allowed file type")
+          .otherwise(() => "An unknown error occurred"),
       });
     },
   });
 
   const onFormSubmit = async (data: TAvatarImageFormSchema) => {
-    form.clearErrors('file');
+    form.clearErrors("file");
 
     try {
       const body = new FormData();
 
       if (data.file) {
-        body.set('file', data.file);
+        body.set("file", data.file);
       }
 
       if (team) {
-        body.set('teamId', String(team.id));
+        body.set("teamId", String(team.id));
       }
 
-      await postAccountRoute('/api/account/avatar', body, ZAvatarResponseSchema);
+      await postAccountRoute("/api/account/avatar", body, ZAvatarResponseSchema);
 
       await refreshSession();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code).otherwise(
-        () => 'We encountered an unknown error while attempting to update your password. Please try again later.',
+        () =>
+          "We encountered an unknown error while attempting to update your password. Please try again later.",
       );
 
-      form.setError('file', {
+      form.setError("file", {
         message: errorMessage,
       });
     }
@@ -118,7 +126,11 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
         className={cn(formClasses.form, className)}
         // onSubmit={form.handleSubmit(onFormSubmit)}
       >
-        <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={formClasses.stack}
+          disabled={form.formState.isSubmitting}
+        >
           <FormField
             control={form.control}
             name="file"

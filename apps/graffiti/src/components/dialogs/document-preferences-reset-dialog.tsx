@@ -1,8 +1,8 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
-import classes from './dialogs.module.css';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import classes from "./dialogs.module.css";
 
 export type DocumentPreferencesResetDialogProps = {
   isSubmitting: boolean;
@@ -38,7 +38,9 @@ export const DocumentPreferencesResetDialog = ({
       action="Reset"
       onConfirm={resetToDefaults}
     >
-      <p>Every document preference goes back to its default, and the change is saved straight away.</p>
+      <p>
+        Every document preference goes back to its default, and the change is saved straight away.
+      </p>
 
       <Notice tone="warning">
         <p>Once confirmed, the following will be reset:</p>

@@ -1,22 +1,25 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, recipients as recipientsTable } from '@graffiti/db/schema';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { TRecipientAccessAuthTypes, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, recipients as recipientsTable } from "@graffiti/db/schema";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type {
+  TRecipientAccessAuthTypes,
+  TRecipientActionAuthTypes,
+} from "@graffiti/lib/types/document-auth";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
-import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
-import { assignOmittedRecipientSigningOrders } from './assign-omitted-recipient-signing-orders';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { assertCompatibleRecipientGrouping } from "../signature-level/assert-compatible-recipient-grouping";
+import { assertCompatibleRecipientRole } from "../signature-level/assert-compatible-recipient-role";
+import { assignOmittedRecipientSigningOrders } from "./assign-omitted-recipient-signing-orders";
 
 export interface CreateEnvelopeRecipientsOptions {
   userId: number;
@@ -61,7 +64,7 @@ export const createEnvelopeRecipients = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
@@ -69,7 +72,7 @@ export const createEnvelopeRecipients = async ({
 
   if (envelope.completedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Envelope already complete',
+      message: "Envelope already complete",
     });
   }
 
@@ -80,7 +83,7 @@ export const createEnvelopeRecipients = async ({
   // Check if user has permission to set the global action auth.
   if (recipientsHaveActionAuth && !envelope.team.teamClaim.flags.cfr21) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You do not have permission to set the action auth',
+      message: "You do not have permission to set the action auth",
     });
   }
 
@@ -133,14 +136,15 @@ export const createEnvelopeRecipients = async ({
             signingOrder: recipient.signingOrder,
             token: nanoid(),
             sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
-            signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
+            signingStatus:
+              recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
             authOptions,
           })
           .returning();
 
         if (!createdRecipient) {
           throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-            message: 'Failed to create recipient',
+            message: "Failed to create recipient",
           });
         }
 

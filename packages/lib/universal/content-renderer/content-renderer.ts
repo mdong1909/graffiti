@@ -1,19 +1,19 @@
-import { colord } from 'colord';
-import type Konva from 'konva';
-import { clamp } from 'remeda';
-import { match } from 'ts-pattern';
+import { colord } from "colord";
+import type Konva from "konva";
+import { clamp } from "remeda";
+import { match } from "ts-pattern";
 
-import { AppError } from '../../errors/app-error';
+import { AppError } from "../../errors/app-error";
 import type {
   EnvelopeContentType,
   TContentLineMeta,
   TContentStrokeStyle,
   TEnvelopeContentMeta,
-} from '../../types/envelope-content-meta';
-import type { PercentageBox, Rect, Size } from '../../utils/geometry';
-import { toPixelRect, toPixels } from '../../utils/geometry';
-import type { FieldRenderMode } from '../field-renderer/field-renderer';
-import { KONVA_SELECTION_OUTLINE_COLOR } from '../konva/constants';
+} from "../../types/envelope-content-meta";
+import type { PercentageBox, Rect, Size } from "../../utils/geometry";
+import { toPixelRect, toPixels } from "../../utils/geometry";
+import type { FieldRenderMode } from "../field-renderer/field-renderer";
+import { KONVA_SELECTION_OUTLINE_COLOR } from "../konva/constants";
 
 /**
  * Konva presentation constants for contents.
@@ -24,9 +24,9 @@ import { KONVA_SELECTION_OUTLINE_COLOR } from '../konva/constants';
  */
 
 export const KONVA_CONTENT_GUIDE_STROKE_WIDTH = 1;
-export const KONVA_CONTENT_GUIDE_STROKE_COLOR = '#9ca3af';
+export const KONVA_CONTENT_GUIDE_STROKE_COLOR = "#9ca3af";
 
-export const KONVA_CONTENT_PLACEHOLDER_TEXT_COLOR = '#6b7280';
+export const KONVA_CONTENT_PLACEHOLDER_TEXT_COLOR = "#6b7280";
 
 export const KONVA_CONTENT_HOVER_OUTLINE_COLOR = KONVA_SELECTION_OUTLINE_COLOR;
 
@@ -36,17 +36,24 @@ export const hexToRgba = (hex: string, alpha: number) => {
     .toRgbString();
 };
 
-export const resolveContentStrokeDash = (strokeStyle: TContentStrokeStyle, strokeWidth: number): Array<number> => {
+export const resolveContentStrokeDash = (
+  strokeStyle: TContentStrokeStyle,
+  strokeWidth: number,
+): Array<number> => {
   return match(strokeStyle)
-    .with('solid', () => [])
-    .with('dashed', () => [strokeWidth * 4, strokeWidth * 3])
-    .with('dotted', () => [strokeWidth, strokeWidth * 2])
+    .with("solid", () => [])
+    .with("dashed", () => [strokeWidth * 4, strokeWidth * 3])
+    .with("dotted", () => [strokeWidth, strokeWidth * 2])
     .exhaustive();
 };
 
-type ContentStrokeMeta = Pick<TContentLineMeta, 'strokeWidth' | 'strokeColor' | 'strokeStyle'>;
+type ContentStrokeMeta = Pick<TContentLineMeta, "strokeWidth" | "strokeColor" | "strokeStyle">;
 
-export const resolveContentStroke = ({ strokeWidth, strokeColor, strokeStyle }: ContentStrokeMeta) => ({
+export const resolveContentStroke = ({
+  strokeWidth,
+  strokeColor,
+  strokeStyle,
+}: ContentStrokeMeta) => ({
   stroke: strokeColor,
   strokeWidth,
   strokeStyle,
@@ -58,7 +65,7 @@ export const assertContentMetaType = <TType extends EnvelopeContentType>(
   type: TType,
 ): Extract<TEnvelopeContentMeta, { type: TType }> => {
   if (meta.type !== type) {
-    throw new AppError('INVALID_CONTENT_TYPE', {
+    throw new AppError("INVALID_CONTENT_TYPE", {
       message: `Expected content type ${type} but got ${meta.type}`,
     });
   }
@@ -78,15 +85,15 @@ export const KONVA_CONTENT_LINE_HIT_STROKE_WIDTH = 12;
 export const MIN_CONTENT_HEIGHT_PX = 6;
 export const MIN_CONTENT_WIDTH_PX = 18;
 
-export const CONTENT_GROUP_NODE_NAME = 'content-group';
+export const CONTENT_GROUP_NODE_NAME = "content-group";
 
 /**
  * Each box renderer tags its own bounds node with this secondary name, so
  * consumers can resolve the bounds without knowing renderer internals.
  */
-export const CONTENT_BOUNDS_NODE_NAME = 'content-bounds';
+export const CONTENT_BOUNDS_NODE_NAME = "content-bounds";
 
-export const CONTENT_LINE_NODE_NAME = 'content-line';
+export const CONTENT_LINE_NODE_NAME = "content-line";
 
 export type ContentToRender = {
   renderId: string;
@@ -133,8 +140,11 @@ export type RenderContentOptions = {
  * itself (the editor's fields tab, previews, signing, export) they render
  * exactly as they will be sealed.
  */
-export const isContentEditorGuidesVisible = ({ mode, editable }: Pick<RenderContentOptions, 'mode' | 'editable'>) => {
-  return mode === 'edit' && editable === true;
+export const isContentEditorGuidesVisible = ({
+  mode,
+  editable,
+}: Pick<RenderContentOptions, "mode" | "editable">) => {
+  return mode === "edit" && editable === true;
 };
 
 export const calculateContainFit = (image: Size, box: Size): Rect => {
@@ -157,17 +167,25 @@ export const calculateContainFit = (image: Size, box: Size): Rect => {
 
 export type BoxContentMeta = PercentageBox;
 
-export const calculateContentBoxGeometry = (meta: BoxContentMeta, pageWidth: number, pageHeight: number): Rect => {
+export const calculateContentBoxGeometry = (
+  meta: BoxContentMeta,
+  pageWidth: number,
+  pageHeight: number,
+): Rect => {
   return toPixelRect(meta, { width: pageWidth, height: pageHeight });
 };
 
-export type LineContentMeta = Pick<TContentLineMeta, 'x1' | 'y1' | 'x2' | 'y2'>;
+export type LineContentMeta = Pick<TContentLineMeta, "x1" | "y1" | "x2" | "y2">;
 
 /**
  * The group sits at the top left of the line bounds with the points relative
  * to it, so dragging the group moves the whole line.
  */
-export const calculateContentLineGeometry = (meta: LineContentMeta, pageWidth: number, pageHeight: number) => {
+export const calculateContentLineGeometry = (
+  meta: LineContentMeta,
+  pageWidth: number,
+  pageHeight: number,
+) => {
   const startX = toPixels(meta.x1, pageWidth);
   const endX = toPixels(meta.x2, pageWidth);
   const startY = toPixels(meta.y1, pageHeight);

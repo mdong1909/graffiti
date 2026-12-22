@@ -1,12 +1,17 @@
-import { DocumentSigningOrder, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, envelopes, documentMetas, fields as fieldsTable } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { getCompleteButton, openSigningPage } from '../fixtures/envelope-signing';
-import { expect, test } from '../fixtures/test';
+import { DocumentSigningOrder, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import {
+  recipients as recipientsTable,
+  envelopes,
+  documentMetas,
+  fields as fieldsTable,
+} from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { getCompleteButton, openSigningPage } from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
 
 /**
  * An assistant sharing a signing step with an unsigned peer cannot dictate
@@ -17,7 +22,9 @@ import { expect, test } from '../fixtures/test';
  * client derived dictation eligibility from that truncated list while the
  * server decided from the full one.
  */
-test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not offered dictation', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not offered dictation", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: assistant } = await seedUser();
   const { user: peerSigner } = await seedUser();
@@ -54,18 +61,18 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
   const signUrl = `/sign/${assistantRecipient.token}`;
 
   await openSigningPage(page, signUrl);
-  await expect(page.getByRole('heading', { name: 'Assist Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Assist Document" })).toBeVisible();
 
   await getCompleteButton(page).click();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
   await expect(dialog).toBeVisible();
 
   // The unsigned peer blocks advancement, so dictation must not be offered.
-  await expect(dialog.getByText('Next Recipient Name')).not.toBeVisible();
+  await expect(dialog.getByText("Next Recipient Name")).not.toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Complete' }).click();
+  await dialog.getByRole("button", { name: "Complete" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // The assistant completed; nobody was renamed and the flow did not advance
@@ -76,7 +83,7 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
         await db.query.recipients.findFirst({
           where: eq(recipientsTable.id, assistantRecipient.id),
         }),
-        'recipient',
+        "recipient",
       );
 
       return assistantAfter.signingStatus;
@@ -87,7 +94,7 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, lastRecipient.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(lastAfter.name).toBe(lastRecipient.name);
@@ -97,8 +104,8 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, document.id),
     }),
-    'envelope',
+    "envelope",
   );
 
-  expect(envelope.status).toBe('PENDING');
+  expect(envelope.status).toBe("PENDING");
 });

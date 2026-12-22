@@ -123,10 +123,10 @@ Good comment, from `packages/lib/server-only/rate-limit/rate-limits.ts`:
 ```ts
 // Each request makes the sender's webhook deliver a code, which usually costs them an SMS.
 export const requestExternal2FACodeRateLimit = createRateLimit({
-  action: 'auth.request-external-2fa-code',
+  action: "auth.request-external-2fa-code",
   max: 5,
   globalMax: 20,
-  window: '15m',
+  window: "15m",
 });
 ```
 

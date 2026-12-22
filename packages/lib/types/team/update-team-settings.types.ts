@@ -1,15 +1,15 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { BRANDING_CSS_MAX_LENGTH } from '../../constants/branding';
-import { ZEnvelopeExpirationPeriod } from '../../constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '../../constants/envelope-reminder';
-import { SUPPORTED_LANGUAGE_CODES } from '../../constants/locales';
-import { zEmail } from '../../utils/zod';
-import { ZCssVarsSchema } from '../css-vars';
-import { ZDefaultRecipientsSchema } from '../default-recipients';
-import { ZDocumentEmailSettingsSchema } from '../document-email';
-import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from '../document-meta';
-import { DocumentVisibility } from '../document-visibility';
+import { BRANDING_CSS_MAX_LENGTH } from "../../constants/branding";
+import { ZEnvelopeExpirationPeriod } from "../../constants/envelope-expiration";
+import { ZEnvelopeReminderSettings } from "../../constants/envelope-reminder";
+import { SUPPORTED_LANGUAGE_CODES } from "../../constants/locales";
+import { zEmail } from "../../utils/zod";
+import { ZCssVarsSchema } from "../css-vars";
+import { ZDefaultRecipientsSchema } from "../default-recipients";
+import { ZDocumentEmailSettingsSchema } from "../document-email";
+import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../document-meta";
+import { DocumentVisibility } from "../document-visibility";
 
 /**
  * Undefined leaves a setting as it is.

@@ -1,6 +1,6 @@
-import type { StorageProvider } from '@graffiti/lib/universal/upload/providers';
-import { buildStorageKey } from '@graffiti/lib/universal/upload/storage-key';
-import { storage } from 'void/storage';
+import type { StorageProvider } from "@graffiti/lib/universal/upload/providers";
+import { buildStorageKey } from "@graffiti/lib/universal/upload/storage-key";
+import { storage } from "void/storage";
 
 export const r2StorageProvider: StorageProvider = {
   uploadFile: async ({ name, type, body }) => {

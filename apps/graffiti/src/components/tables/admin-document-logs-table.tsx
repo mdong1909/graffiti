@@ -1,20 +1,20 @@
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Skeleton, Stack } from '@mantine/core';
-import type { DateTimeFormatOptions } from 'luxon';
-import { DateTime } from 'luxon';
-import { Suspense, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useListView, useRequest, useView, useViews } from 'react-fate';
-import { UAParser } from 'ua-parser-js';
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@graffiti/ui/primitives/dialog";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Skeleton, Stack } from "@mantine/core";
+import type { DateTimeFormatOptions } from "luxon";
+import { DateTime } from "luxon";
+import { Suspense, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { useListView, useRequest, useView, useViews } from "react-fate";
+import { UAParser } from "ua-parser-js";
 
 import {
   AdminDocumentAuditLogListView,
@@ -22,11 +22,11 @@ import {
   AdminDocumentAuditLogView,
   adminDocumentAuditLogsRequest,
   parseAdminAuditLog,
-} from '~/client/admin/documents-views';
-import { useSearchParams } from '~/client/use-search-params';
-import { useUpdateSearchParams } from '~/client/use-update-search-params';
-import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
-import classes from './tables.module.css';
+} from "~/client/admin/documents-views";
+import { useSearchParams } from "~/client/use-search-params";
+import { useUpdateSearchParams } from "~/client/use-update-search-params";
+import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
+import classes from "./tables.module.css";
 
 export type AdminDocumentLogsTableProps = {
   envelopeId: string;
@@ -34,7 +34,7 @@ export type AdminDocumentLogsTableProps = {
 
 const dateFormat: DateTimeFormatOptions = {
   ...DateTime.DATETIME_SHORT,
-  hourCycle: 'h12',
+  hourCycle: "h12",
 };
 
 export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTableProps) => {
@@ -60,13 +60,13 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
 
     return [
       {
-        header: 'Time',
-        accessorKey: 'createdAt',
+        header: "Time",
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
       },
       {
-        header: 'User',
-        accessorKey: 'name',
+        header: "User",
+        accessorKey: "name",
         cell: ({ row }) =>
           row.original.name || row.original.email ? (
             <div>
@@ -87,31 +87,31 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
           ),
       },
       {
-        header: 'Action',
-        accessorKey: 'type',
+        header: "Action",
+        accessorKey: "type",
         cell: ({ row }) => <span>{formatDocumentAuditLogAction(row.original).description}</span>,
       },
       {
-        header: 'IP Address',
-        accessorKey: 'ipAddress',
+        header: "IP Address",
+        accessorKey: "ipAddress",
       },
       {
-        header: 'Browser',
+        header: "Browser",
         cell: ({ row }) => {
           if (!row.original.userAgent) {
-            return 'N/A';
+            return "N/A";
           }
 
           parser.setUA(row.original.userAgent);
 
           const result = parser.getResult();
 
-          return result.browser.name ?? 'N/A';
+          return result.browser.name ?? "N/A";
         },
       },
       {
-        header: '',
-        id: 'actions',
+        header: "",
+        id: "actions",
         cell: ({ row }) => (
           <Button variant="link" size="sm" onClick={() => setSelectedAuditLog(row.original)}>
             View JSON

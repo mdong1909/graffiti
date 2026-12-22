@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
+import { and, eq, inArray, ne } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }) => {
   const envelope = await db.query.envelopes.findFirst({
@@ -12,7 +12,10 @@ export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }
       ne(envelopes.status, DocumentStatus.DRAFT),
       inArray(
         envelopes.id,
-        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+        db
+          .select({ envelopeId: recipients.envelopeId })
+          .from(recipients)
+          .where(eq(recipients.token, token)),
       ),
     ),
     with: {
@@ -24,7 +27,7 @@ export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
@@ -32,7 +35,7 @@ export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found',
+      message: "Recipient not found",
     });
   }
 

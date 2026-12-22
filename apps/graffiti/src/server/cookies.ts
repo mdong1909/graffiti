@@ -1,5 +1,5 @@
-import { PREFERRED_TEAM_URL_COOKIE } from '@graffiti/lib/constants/cookies';
-import { Theme } from 'remix-themes';
+import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/lib/constants/cookies";
+import { Theme } from "remix-themes";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -8,8 +8,8 @@ export const readCookie = (cookieHeader: string | null | undefined, name: string
     return null;
   }
 
-  for (const part of cookieHeader.split(';')) {
-    const separator = part.indexOf('=');
+  for (const part of cookieHeader.split(";")) {
+    const separator = part.indexOf("=");
 
     if (part.slice(0, separator).trim() !== name) {
       continue;
@@ -28,7 +28,7 @@ export const readCookie = (cookieHeader: string | null | undefined, name: string
 };
 
 export const readTheme = (cookieHeader: string | null | undefined): Theme | null => {
-  const value = readCookie(cookieHeader, 'theme');
+  const value = readCookie(cookieHeader, "theme");
 
   if (value === Theme.LIGHT || value === Theme.DARK) {
     return value;
@@ -38,7 +38,7 @@ export const readTheme = (cookieHeader: string | null | undefined): Theme | null
 };
 
 export const isAnimationsDisabled = (cookieHeader: string | null | undefined) =>
-  readCookie(cookieHeader, '__disable_animations') === 'true';
+  readCookie(cookieHeader, "__disable_animations") === "true";
 
 /**
  * The team a browser last visited: a session cookie on the root path, Lax, readable by scripts.
@@ -53,19 +53,19 @@ type CookieOptions = {
 
 export const serializeCookie = (name: string, value: string | null, options: CookieOptions) => {
   const attributes = [
-    `${name}=${value === null ? '' : encodeURIComponent(value)}`,
-    'Path=/',
-    'SameSite=Lax',
+    `${name}=${value === null ? "" : encodeURIComponent(value)}`,
+    "Path=/",
+    "SameSite=Lax",
     `Max-Age=${value === null ? 0 : ONE_YEAR_SECONDS}`,
   ];
 
   if (options.httpOnly ?? true) {
-    attributes.push('HttpOnly');
+    attributes.push("HttpOnly");
   }
 
   if (options.isSecure) {
-    attributes.push('Secure');
+    attributes.push("Secure");
   }
 
-  return attributes.join('; ');
+  return attributes.join("; ");
 };

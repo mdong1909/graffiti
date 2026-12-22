@@ -1,11 +1,17 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
-import { boundTransformerBoxToPage, boundTransformerBoxToPageKeepingRatio } from './transformer';
-import type { TransformerBox } from './transformer';
+import { boundTransformerBoxToPage, boundTransformerBoxToPageKeepingRatio } from "./transformer";
+import type { TransformerBox } from "./transformer";
 
 const PAGE = { width: 800, height: 1000 };
 
-const box = (x: number, y: number, width: number, height: number, rotation = 0): TransformerBox => ({
+const box = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotation = 0,
+): TransformerBox => ({
   x,
   y,
   width,
@@ -42,30 +48,42 @@ const expectCornerClose = (a: { x: number; y: number }, b: { x: number; y: numbe
   expect(a.y).toBeCloseTo(b.y, 6);
 };
 
-describe('boundTransformerBoxToPage', () => {
-  it('pins the right edge to the page while a right anchor is dragged past it', () => {
+describe("boundTransformerBoxToPage", () => {
+  it("pins the right edge to the page while a right anchor is dragged past it", () => {
     // Dragging the right edge from 700 to 900 stops at the page edge.
-    const bounded = boundTransformerBoxToPage(box(500, 100, 200, 150), box(500, 100, 400, 150), PAGE);
+    const bounded = boundTransformerBoxToPage(
+      box(500, 100, 200, 150),
+      box(500, 100, 400, 150),
+      PAGE,
+    );
 
     expect(bounded).toEqual(box(500, 100, 300, 150));
   });
 
-  it('pins the left edge to the page, keeping the right edge where it was', () => {
+  it("pins the left edge to the page, keeping the right edge where it was", () => {
     // Dragging the left anchor to x = -50 pins it at 0 and shrinks the width
     // so the opposite edge stays put at 250.
-    const bounded = boundTransformerBoxToPage(box(50, 100, 200, 150), box(-50, 100, 300, 150), PAGE);
+    const bounded = boundTransformerBoxToPage(
+      box(50, 100, 200, 150),
+      box(-50, 100, 300, 150),
+      PAGE,
+    );
 
     expect(bounded).toEqual(box(0, 100, 250, 150));
   });
 
-  it('pins the axes independently, so the other axis still follows the mouse', () => {
+  it("pins the axes independently, so the other axis still follows the mouse", () => {
     // Only the width overflows; the height change is kept as is.
-    const bounded = boundTransformerBoxToPage(box(600, 100, 150, 200), box(600, 100, 300, 400), PAGE);
+    const bounded = boundTransformerBoxToPage(
+      box(600, 100, 150, 200),
+      box(600, 100, 300, 400),
+      PAGE,
+    );
 
     expect(bounded).toEqual(box(600, 100, 200, 400));
   });
 
-  it('keeps every corner of a rotated box on the page, anchored on the fixed corner', () => {
+  it("keeps every corner of a rotated box on the page, anchored on the fixed corner", () => {
     // A box rotated 45 degrees near the right edge, with its bottom right
     // anchor dragged outwards so the far corners leave the page.
     // At 45 degrees the top right corner heads up and right, so a wide
@@ -87,7 +105,7 @@ describe('boundTransformerBoxToPage', () => {
     expect(bounded.width).toBeLessThan(proposed.width);
   });
 
-  it('anchors a rotated box on its bottom right when the top left anchor is dragged', () => {
+  it("anchors a rotated box on its bottom right when the top left anchor is dragged", () => {
     const rotation = Math.PI / 6;
     const old = box(400, 400, 100, 60, rotation);
 
@@ -109,11 +127,11 @@ describe('boundTransformerBoxToPage', () => {
   });
 });
 
-describe('boundTransformerBoxToPageKeepingRatio', () => {
+describe("boundTransformerBoxToPageKeepingRatio", () => {
   // A 2:1 box with its top left corner at (500, 100).
   const old = box(500, 100, 200, 100);
 
-  it('scales the box down about its top left corner when the bottom right anchor leaves the page', () => {
+  it("scales the box down about its top left corner when the bottom right anchor leaves the page", () => {
     // The right edge would land at 900, 100 past the page. Only 300 is
     // available from x = 500, so the box becomes 300 x 150.
     const bounded = boundTransformerBoxToPageKeepingRatio(old, box(500, 100, 400, 200), PAGE);
@@ -124,7 +142,7 @@ describe('boundTransformerBoxToPageKeepingRatio', () => {
     expect(bounded.height).toBeCloseTo(150);
   });
 
-  it('scales the box down about its bottom right corner when the top left anchor leaves the page', () => {
+  it("scales the box down about its bottom right corner when the top left anchor leaves the page", () => {
     // The top left anchor is dragged to (-100, -200) with the bottom right
     // fixed at (700, 200). 700 is available horizontally and 200 vertically,
     // so the height binds: 200 tall, 400 wide, pinned to the fixed corner.
@@ -136,7 +154,7 @@ describe('boundTransformerBoxToPageKeepingRatio', () => {
     expect(bounded.height).toBeCloseTo(200);
   });
 
-  it('binds on whichever axis has less room', () => {
+  it("binds on whichever axis has less room", () => {
     // From (500, 100) there is 300 horizontally and 900 vertically. A 1:1
     // box of 500 is limited by the width.
     const square = box(500, 100, 100, 100);
@@ -147,7 +165,7 @@ describe('boundTransformerBoxToPageKeepingRatio', () => {
     expect(bounded.height).toBeCloseTo(300);
   });
 
-  it('keeps every corner of a rotated box on the page while preserving the ratio', () => {
+  it("keeps every corner of a rotated box on the page while preserving the ratio", () => {
     const rotation = Math.PI / 4;
     const old = box(500, 300, 200, 100, rotation);
     const proposed = box(500, 300, 800, 400, rotation);

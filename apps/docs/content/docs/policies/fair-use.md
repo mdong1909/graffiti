@@ -27,6 +27,7 @@ Use the limitless plans as much as you like. They are meant to offer a lot. Plea
 - Assume that extreme usage will lead to us contacting you. You can scale up—or scale back. It’s about finding the right fit.
 
 ### Don't
+
 - Use an individual account's API to power a platform or product.
 - Run a large company signing thousands of documents per day on a small team plan.
 - Expect enterprise-level support on a fair support plan (i.e. business edition).
@@ -41,11 +42,11 @@ API and application requests are rate-limited to protect service availability. L
 
 When a limit is reached, requests return a `429 Too Many Requests` response with a `Retry-After` header indicating when to retry.
 
-| Action | Limit | Window |
-| --- | --- | --- |
+| Action                   | Limit         | Window   |
+| ------------------------ | ------------- | -------- |
 | API requests (v1 and v2) | 1000 requests | 1 minute |
-| File uploads | 20 requests | 1 minute |
-| AI features | 3 requests | 1 minute |
+| File uploads             | 20 requests   | 1 minute |
+| AI features              | 3 requests    | 1 minute |
 
 Authentication endpoints (login, signup, password reset, etc.) are also rate-limited to protect against abuse.
 

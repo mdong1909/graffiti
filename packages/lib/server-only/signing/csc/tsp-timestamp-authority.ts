@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { DigestAlgorithm, TimestampAuthority } from '@libpdf/core';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { DigestAlgorithm, TimestampAuthority } from "@libpdf/core";
 
-import { hashOidForDigest } from './algorithm-resolver';
-import { cscTimestamp } from './client/signatures';
-import type { CscTransport } from './transport';
+import { hashOidForDigest } from "./algorithm-resolver";
+import { cscTimestamp } from "./client/signatures";
+import type { CscTransport } from "./transport";
 
 /**
  * libpdf {@link TimestampAuthority} backed by the CSC TSP's
@@ -58,7 +58,7 @@ export class CscTspTimestampAuthority implements TimestampAuthority {
    * in one place.
    */
   async timestamp(digest: Uint8Array, algorithm: DigestAlgorithm): Promise<Uint8Array> {
-    const hash = Buffer.from(digest).toString('base64');
+    const hash = Buffer.from(digest).toString("base64");
     const hashAlgo = hashOidForDigest(algorithm);
 
     try {
@@ -70,7 +70,7 @@ export class CscTspTimestampAuthority implements TimestampAuthority {
         signal: this.signal,
       });
 
-      return Buffer.from(response.timestamp, 'base64');
+      return Buffer.from(response.timestamp, "base64");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 

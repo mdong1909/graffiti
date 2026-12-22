@@ -1,14 +1,14 @@
-import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
-import type { TGetTeamByUrlResponse } from '@graffiti/lib/server-only/team/get-team';
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { HTTPException } from 'hono/http-exception';
+import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
+import type { TGetTeamByUrlResponse } from "@graffiti/lib/server-only/team/get-team";
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { HTTPException } from "hono/http-exception";
 
-import { requireSession } from './require-session';
+import { requireSession } from "./require-session";
 
 type AccessContext = Parameters<typeof requireSession>[0];
 
-type TeamWithRole = Pick<TGetTeamByUrlResponse, 'currentTeamRole'>;
+type TeamWithRole = Pick<TGetTeamByUrlResponse, "currentTeamRole">;
 
 export type TeamSettingsAccess<T extends TeamWithRole> =
   | {
@@ -37,7 +37,7 @@ export const resolveTeamSettingsAccess = async <T extends TeamWithRole>({
     teamUrl,
   }).catch(() => null);
 
-  if (!team || !canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole)) {
+  if (!team || !canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole)) {
     return { isAllowed: false };
   }
 
@@ -56,10 +56,10 @@ export const requireTeamSettingsAccess = async (
 ): Promise<{ session: SessionState; team: TGetTeamByUrlResponse }> => {
   const session = requireSession(c);
 
-  const teamUrl = c.req.param('teamUrl');
+  const teamUrl = c.req.param("teamUrl");
 
   if (!teamUrl) {
-    throw new HTTPException(302, { res: c.redirect('/') });
+    throw new HTTPException(302, { res: c.redirect("/") });
   }
 
   const access = await resolveTeamSettingsAccess({

@@ -8,16 +8,16 @@
  * is sufficient to feed libpdf without any per-anchor binding metadata.
  */
 
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { Signer } from '@libpdf/core';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { Signer } from "@libpdf/core";
 
-import type { LibpdfSignerAlgo } from '../algorithm-resolver';
+import type { LibpdfSignerAlgo } from "../algorithm-resolver";
 
-type DigestAlgorithm = 'SHA-256' | 'SHA-384' | 'SHA-512';
+type DigestAlgorithm = "SHA-256" | "SHA-384" | "SHA-512";
 
-type KeyType = 'RSA' | 'EC';
+type KeyType = "RSA" | "EC";
 
-type SignatureAlgorithm = 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' | 'ECDSA';
+type SignatureAlgorithm = "RSASSA-PKCS1-v1_5" | "RSA-PSS" | "ECDSA";
 
 export type CscFifoSignerOptions = {
   certificate: Uint8Array;
@@ -47,7 +47,7 @@ export class CscFifoSigner implements Signer {
 
     if (next === undefined) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC FIFO signer exhausted — more sign() calls than queued signatures.',
+        message: "CSC FIFO signer exhausted — more sign() calls than queued signatures.",
       });
     }
 

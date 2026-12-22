@@ -1,16 +1,16 @@
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { defineHandler, defineHead } from 'void';
-import type { InferProps } from 'void';
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { defineHandler, defineHead } from "void";
+import type { InferProps } from "void";
 
-import { teamInvitationsRequest, teamsRequest } from '../../../../src/client/team/views';
-import { loadFatePage } from '../../../../src/server/fate/page-reads';
-import { requireSession } from '../../../../src/server/require-session';
-import { parseTeamTableSearchParams } from '../../../../src/shared/team-table-search-params';
+import { teamInvitationsRequest, teamsRequest } from "../../../../src/client/team/views";
+import { loadFatePage } from "../../../../src/server/fate/page-reads";
+import { requireSession } from "../../../../src/server/require-session";
+import { parseTeamTableSearchParams } from "../../../../src/shared/team-table-search-params";
 
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({
-  title: 'Teams',
+  title: "Teams",
 }));
 
 export const loader = defineHandler(async (c) => {

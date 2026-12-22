@@ -1,21 +1,29 @@
-import { DocumentSigningOrder, DocumentStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields as fieldsTable, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
+import {
+  DocumentSigningOrder,
+  DocumentStatus,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields as fieldsTable, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
 import {
   getCompleteButton,
   insertSigningFields,
   openSigningPage,
   waitForSigningCanvas,
-} from '../fixtures/envelope-signing';
-import { expect, test } from '../fixtures/test';
+} from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
 
-import { signSignaturePad } from '../fixtures/signature';
+import { signSignaturePad } from "../fixtures/signature";
 
-test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dictation is enabled', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dictation is enabled", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: secondSigner } = await seedUser();
@@ -42,7 +50,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
   const signUrl = `/sign/${token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
@@ -53,16 +61,16 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
   await getCompleteButton(page).click();
 
   // Verify next recipient info is shown
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('Next Recipient Name')).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("Next Recipient Name")).toBeVisible();
 
   // Use dialog context to ensure we're targeting the correct form fields
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Next Recipient Name').fill('New Recipient');
-  await dialog.getByLabel('Next Recipient Email').fill('new.recipient@example.com');
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Next Recipient Name").fill("New Recipient");
+  await dialog.getByLabel("Next Recipient Email").fill("new.recipient@example.com");
 
   // Submit and verify completion
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -75,7 +83,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // Document should still be pending as there are more recipients
@@ -87,13 +95,13 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
 
   // Second recipient should be the new recipient
   const updatedSecondRecipient = updatedDocument.recipients[1];
-  expect(updatedSecondRecipient.name).toBe('New Recipient');
-  expect(updatedSecondRecipient.email).toBe('new.recipient@example.com');
+  expect(updatedSecondRecipient.name).toBe("New Recipient");
+  expect(updatedSecondRecipient.email).toBe("new.recipient@example.com");
   expect(updatedSecondRecipient.signingOrder).toBe(2);
   expect(updatedSecondRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: secondSigner } = await seedUser();
@@ -119,7 +127,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
   const signUrl = `/sign/${token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
@@ -130,11 +138,11 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
   await getCompleteButton(page).click();
 
   // Verify next recipient UI is not shown
-  await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
-  await expect(page.getByText('Next Recipient Name')).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
+  await expect(page.getByText("Next Recipient Name")).not.toBeVisible();
 
   // Submit and verify completion
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -148,7 +156,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // Document should still be pending as there are more recipients
@@ -165,7 +173,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
   expect(updatedSecondRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: secondSigner } = await seedUser();
@@ -191,7 +199,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
     const signUrl = `/sign/${token}`;
 
     await page.goto(signUrl);
-    await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
     await signSignaturePad(page);
 
@@ -202,11 +210,11 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
     await getCompleteButton(page).click();
 
     // Verify next recipient UI is not shown in parallel flow
-    await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
-    await expect(page.getByText('Next Recipient Name')).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
+    await expect(page.getByText("Next Recipient Name")).not.toBeVisible();
 
     // Submit and verify completion
-    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 
@@ -221,7 +229,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
           },
         },
       }),
-      'envelope',
+      "envelope",
     );
 
     // Document should be completed since all recipients have signed
@@ -234,7 +242,9 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
   }).toPass();
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: assistant } = await seedUser();
   const { user: signer } = await seedUser();
@@ -268,19 +278,19 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
   const signUrl = `/sign/${token}`;
 
   await openSigningPage(page, signUrl);
-  await expect(page.getByRole('heading', { name: 'Assist Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Assist Document" })).toBeVisible();
 
   await getCompleteButton(page).click();
 
   // Verify next recipient info is shown
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Next Recipient Name')).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Next Recipient Name")).toBeVisible();
 
-  await dialog.getByLabel('Next Recipient Name').fill('New Recipient');
-  await dialog.getByLabel('Next Recipient Email').fill('new.recipient@example.com');
+  await dialog.getByLabel("Next Recipient Name").fill("New Recipient");
+  await dialog.getByLabel("Next Recipient Email").fill("new.recipient@example.com");
 
   // Submit and verify completion
-  await dialog.getByRole('button', { name: 'Complete' }).click();
+  await dialog.getByRole("button", { name: "Complete" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -294,7 +304,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
           },
         },
       }),
-      'envelope',
+      "envelope",
     );
 
     // Document should still be pending as there are more recipients
@@ -307,8 +317,8 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
 
     // Second recipient should be the new signer
     const updatedSigner = updatedDocument.recipients[1];
-    expect(updatedSigner.name).toBe('New Recipient');
-    expect(updatedSigner.email).toBe('new.recipient@example.com');
+    expect(updatedSigner.name).toBe("New Recipient");
+    expect(updatedSigner.email).toBe("new.recipient@example.com");
     expect(updatedSigner.signingOrder).toBe(2);
     expect(updatedSigner.signingStatus).toBe(SigningStatus.NOT_SIGNED);
     expect(updatedSigner.role).toBe(RecipientRole.SIGNER);
@@ -322,7 +332,9 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
   }).toPass();
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next signer', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next signer", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: ccUser } = await seedUser();
@@ -357,7 +369,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   const ccRecipient = recipients.find((r) => r.email === ccUser.email);
 
   if (!firstRecipient || !ccRecipient) {
-    throw new Error('Recipients not found');
+    throw new Error("Recipients not found");
   }
 
   // CC recipients cannot have fields.
@@ -368,7 +380,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   const signUrl = `/sign/${token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
@@ -378,16 +390,16 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   // Complete signing and verify the offered next recipient
   await getCompleteButton(page).click();
 
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('Next Recipient Name')).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("Next Recipient Name")).toBeVisible();
 
   // The dictation dialog must offer the second signer, not the CC recipient.
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Next Recipient Name')).toHaveValue(secondSigner.name ?? '');
-  await expect(dialog.getByLabel('Next Recipient Email')).toHaveValue(secondSigner.email);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Next Recipient Name")).toHaveValue(secondSigner.name ?? "");
+  await expect(dialog.getByLabel("Next Recipient Email")).toHaveValue(secondSigner.email);
 
   // Submit and verify completion
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -400,7 +412,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // Document should still be pending as the second signer has not signed
@@ -419,7 +431,9 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   expect(updatedSecondRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient is last', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient is last", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: secondSigner } = await seedUser();
@@ -455,7 +469,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
   const ccRecipient = recipients.find((r) => r.email === ccUser.email);
 
   if (!firstRecipient || !secondRecipient || !ccRecipient) {
-    throw new Error('Recipients not found');
+    throw new Error("Recipients not found");
   }
 
   // CC recipients cannot have fields.
@@ -468,7 +482,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
     const signUrl = `/sign/${token}`;
 
     await page.goto(signUrl);
-    await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
     await signSignaturePad(page);
 
@@ -478,15 +492,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
     // Complete signing
     await getCompleteButton(page).click();
 
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeVisible();
 
     if (recipient.id === secondRecipient.id) {
       // The last actionable signer must not be offered the CC recipient.
-      await expect(page.getByText('Next Recipient Name')).not.toBeVisible();
+      await expect(page.getByText("Next Recipient Name")).not.toBeVisible();
     }
 
     // Submit and verify completion
-    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 
@@ -498,7 +512,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
           await db.query.envelopes.findFirst({
             where: eq(envelopes.id, document.id),
           }),
-          'envelope',
+          "envelope",
         );
 
         return finalDocument.status;

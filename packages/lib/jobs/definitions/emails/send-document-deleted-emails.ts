@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import type { JobDefinition } from '../../client/_internal/job';
+import type { JobDefinition } from "../../client/_internal/job";
 
-const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_ID = 'send.document.deleted.emails';
+const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_ID = "send.document.deleted.emails";
 
 const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_SCHEMA = z.object({
   teamId: z.number(),
@@ -33,14 +33,14 @@ export type TSendDocumentDeletedEmailsJobDefinition = z.infer<
 
 export const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION = {
   id: SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_ID,
-  name: 'Send Document Deleted Emails',
-  version: '1.0.0',
+  name: "Send Document Deleted Emails",
+  version: "1.0.0",
   trigger: {
     name: SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_ID,
     schema: SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_SCHEMA,
   },
   handler: async ({ payload, io }) => {
-    const handler = await import('./send-document-deleted-emails.handler');
+    const handler = await import("./send-document-deleted-emails.handler");
 
     await handler.run({ payload, io });
   },

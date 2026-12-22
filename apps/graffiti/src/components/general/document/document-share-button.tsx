@@ -1,8 +1,8 @@
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { generateTwitterIntent } from '@graffiti/lib/universal/generate-twitter-intent';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { generateTwitterIntent } from "@graffiti/lib/universal/generate-twitter-intent";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -10,17 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { Box } from '@mantine/core';
-import { CheckIcon, CopyIcon, SparkleIcon, XLogoIcon } from '@phosphor-icons/react';
-import type React from 'react';
-import type { HTMLAttributes } from 'react';
-import { useState } from 'react';
+} from "@graffiti/ui/primitives/dialog";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { Box } from "@mantine/core";
+import { CheckIcon, CopyIcon, SparkleIcon, XLogoIcon } from "@phosphor-icons/react";
+import type React from "react";
+import type { HTMLAttributes } from "react";
+import { useState } from "react";
 
-import { useCopyShareLink, useCreateShareLink } from '~/client/envelope/use-copy-share-link';
+import { useCopyShareLink, useCreateShareLink } from "~/client/envelope/use-copy-share-link";
 
-import classes from './document-share-button.module.css';
+import classes from "./document-share-button.module.css";
 
 export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
   token?: string;
@@ -28,7 +28,12 @@ export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
   trigger?: (_props: { loading: boolean; disabled: boolean }) => React.ReactNode;
 };
 
-export const DocumentShareButton = ({ token, envelopeId, className, trigger }: DocumentShareButtonProps) => {
+export const DocumentShareButton = ({
+  token,
+  envelopeId,
+  className,
+  trigger,
+}: DocumentShareButtonProps) => {
   const copied = useFlash();
   const [copyError, setCopyError] = useState<string | null>(null);
 
@@ -37,7 +42,8 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
       setCopyError(null);
       copied.flash();
     },
-    onError: () => setCopyError('The sharing link could not be created at this time. Please try again.'),
+    onError: () =>
+      setCopyError("The sharing link could not be created at this time. Please try again."),
   });
 
   const createShareLink = useCreateShareLink();
@@ -88,7 +94,7 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
   };
 
   const onTweetClick = async () => {
-    let { slug = '' } = shareLink || {};
+    let { slug = "" } = shareLink || {};
 
     if (!slug) {
       const result = await createOrGetShareLink({
@@ -102,15 +108,15 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
     // Ensuring we've prewarmed the opengraph image for the Twitter
     await fetch(`${getAppUrl()}/share/${slug}/opengraph`, {
       // We don't care about the response, so we can use no-cors
-      mode: 'no-cors',
+      mode: "no-cors",
     });
 
     window.open(
       generateTwitterIntent(
-        `I just ${token ? 'signed' : 'sent'} a document in style with @documenso. Check it out!`,
+        `I just ${token ? "signed" : "sent"} a document in style with @documenso. Check it out!`,
         `${getAppUrl()}/share/${slug}`,
       ),
-      '_blank',
+      "_blank",
     );
 
     setIsOpen(false);
@@ -140,18 +146,22 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
           <DialogTitle className={classes.title}>Share your signing experience!</DialogTitle>
 
           <DialogDescription className={classes.description}>
-            Rest assured, your document is strictly confidential and will never be shared. Only your signing experience
-            will be highlighted. Share your personalized signing card to showcase your signature!
+            Rest assured, your document is strictly confidential and will never be shared. Only your
+            signing experience will be highlighted. Share your personalized signing card to showcase
+            your signature!
           </DialogDescription>
         </DialogHeader>
 
         <div className={classes.body}>
           <div className={classes.preview}>
-            I just {token ? 'signed' : 'sent'} a document in style with{' '}
+            I just {token ? "signed" : "sent"} a document in style with{" "}
             <span className={classes.highlight}>@documenso</span>. Check it out!
             <span className={classes.spacer} />
-            <span className={cn(classes.highlight, classes.link)} data-loading={!shareLink?.slug || undefined}>
-              {getAppUrl()}/share/{shareLink?.slug || '...'}
+            <span
+              className={cn(classes.highlight, classes.link)}
+              data-loading={!shareLink?.slug || undefined}
+            >
+              {getAppUrl()}/share/{shareLink?.slug || "..."}
             </span>
             <div className={classes.image} data-loading={!shareLink?.slug || undefined}>
               {shareLink?.slug && (
@@ -176,7 +186,7 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
               ) : (
                 <CopyIcon size={16} className={classes.actionIcon} />
               )}
-              {copied.isOn ? 'Copied' : 'Copy Link'}
+              {copied.isOn ? "Copied" : "Copy Link"}
             </Button>
           </div>
 

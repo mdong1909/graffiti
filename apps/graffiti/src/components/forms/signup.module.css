@@ -27,7 +27,7 @@
     object-fit: cover;
   }
 
-  [data-mantine-color-scheme='dark'] .showcaseImage {
+  [data-mantine-color-scheme="dark"] .showcaseImage {
     filter: brightness(0.95) contrast(70%) invert(1);
   }
 

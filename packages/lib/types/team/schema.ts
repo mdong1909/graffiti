@@ -1,13 +1,13 @@
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { z } from 'zod';
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { z } from "zod";
 
-export { ZTeamUrlSchema } from '@graffiti/lib/types/team-url';
+export { ZTeamUrlSchema } from "@graffiti/lib/types/team-url";
 
 export const ZCreateTeamEmailVerificationMutationSchema = z.object({
   teamId: z.number(),
   name: ZNameSchema,
-  email: zEmail().trim().toLowerCase().min(1, 'Please enter a valid email.'),
+  email: zEmail().trim().toLowerCase().min(1, "Please enter a valid email."),
 });
 
 export const ZDeleteTeamEmailMutationSchema = z.object({

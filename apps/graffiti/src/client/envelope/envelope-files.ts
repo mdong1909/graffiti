@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZDataContentImageMeta } from '@graffiti/lib/types/data-content-meta';
-import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { ZFieldSchema } from '@graffiti/lib/types/field';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZDataContentImageMeta } from "@graffiti/lib/types/data-content-meta";
+import { ZEnvelopeContentSchema } from "@graffiti/lib/types/envelope-content";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { ZFieldSchema } from "@graffiti/lib/types/field";
+import { z } from "zod";
 
 /**
  * Creates a document from PDFs through `routes/api/files/envelope/create.ts`. Throws the library's `AppError`.
@@ -19,15 +19,15 @@ export const uploadEnvelope = async ({
 }): Promise<{ id: string }> => {
   const form = new FormData();
 
-  form.append('teamId', String(teamId));
-  form.append('payload', JSON.stringify(payload));
+  form.append("teamId", String(teamId));
+  form.append("payload", JSON.stringify(payload));
 
   for (const file of files) {
-    form.append('files', file);
+    form.append("files", file);
   }
 
-  const response = await fetch('/api/files/envelope/create', {
-    method: 'POST',
+  const response = await fetch("/api/files/envelope/create", {
+    method: "POST",
     body: form,
   });
 
@@ -54,14 +54,14 @@ export const uploadEnvelopeItems = async ({
 }) => {
   const form = new FormData();
 
-  form.append('teamId', String(teamId));
+  form.append("teamId", String(teamId));
 
   for (const file of files) {
-    form.append('files', file);
+    form.append("files", file);
   }
 
   const response = await fetch(`/api/files/envelope/${encodeURIComponent(envelopeId)}/items`, {
-    method: 'POST',
+    method: "POST",
     body: form,
   });
 
@@ -88,17 +88,17 @@ export const replaceEnvelopeItemPdf = async ({
 }) => {
   const form = new FormData();
 
-  form.append('teamId', String(teamId));
-  form.append('file', file);
+  form.append("teamId", String(teamId));
+  form.append("file", file);
 
   if (title !== undefined) {
-    form.append('title', title);
+    form.append("title", title);
   }
 
   const response = await fetch(
     `/api/files/envelope/${encodeURIComponent(envelopeId)}/envelopeItem/${encodeURIComponent(envelopeItemId)}/replace-pdf`,
     {
-      method: 'POST',
+      method: "POST",
       body: form,
     },
   );
@@ -123,13 +123,13 @@ export const uploadEnvelopeContentImage = async ({
 }) => {
   const form = new FormData();
 
-  form.append('teamId', String(teamId));
-  form.append('file', file);
+  form.append("teamId", String(teamId));
+  form.append("file", file);
 
   const response = await fetch(
     `/api/files/envelope/${encodeURIComponent(envelopeId)}/content/${encodeURIComponent(envelopeContentId)}/image`,
     {
-      method: 'POST',
+      method: "POST",
       body: form,
     },
   );
@@ -148,7 +148,7 @@ export const fetchEnvelopePdf = async ({
 }: {
   teamId: number;
   envelopeId: string;
-  kind: 'certificate' | 'audit-log';
+  kind: "certificate" | "audit-log";
 }): Promise<{ blob: Blob; filename: string }> => {
   const response = await fetch(
     `/api/files/envelope/${encodeURIComponent(envelopeId)}/${kind}.pdf?teamId=${encodeURIComponent(String(teamId))}`,
@@ -160,7 +160,8 @@ export const fetchEnvelopePdf = async ({
 
   return {
     blob: await response.blob(),
-    filename: parseContentDispositionFilename(response.headers.get('content-disposition')) ?? `${kind}.pdf`,
+    filename:
+      parseContentDispositionFilename(response.headers.get("content-disposition")) ?? `${kind}.pdf`,
   };
 };
 

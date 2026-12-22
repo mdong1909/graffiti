@@ -1,4 +1,4 @@
-import type { ApiRequestMetadata } from '../universal/extract-request-metadata';
+import type { ApiRequestMetadata } from "../universal/extract-request-metadata";
 
 /**
  * The minimum required fields that the parent API logger must contain.
@@ -14,7 +14,7 @@ type RootApiLog = {
  */
 export type BaseApiLog = Partial<RootApiLog> & {
   path: string;
-  auth: ApiRequestMetadata['auth'];
-  source: ApiRequestMetadata['source'];
+  auth: ApiRequestMetadata["auth"];
+  source: ApiRequestMetadata["source"];
   userId?: number | null;
 };

@@ -59,7 +59,7 @@ export const ZGetDocumentsQuerySchema = z.object({
   folderId: z
     .string()
     .describe(
-      'Filter documents by folder ID. When omitted, returns all documents regardless of folder.',
+      "Filter documents by folder ID. When omitted, returns all documents regardless of folder.",
     )
     .optional(),
 });

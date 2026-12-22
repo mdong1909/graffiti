@@ -1,13 +1,13 @@
-import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
-import { getRecipientType } from '@graffiti/lib/client-only/recipient-type';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
-import type { TRecipientLite } from '@graffiti/lib/types/recipient';
-import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/db/enums";
+import { getRecipientType } from "@graffiti/lib/client-only/recipient-type";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { TEnvelope } from "@graffiti/lib/types/envelope";
+import type { TRecipientLite } from "@graffiti/lib/types/recipient";
+import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -17,26 +17,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import * as z from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@graffiti/ui/primitives/form/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import * as z from "zod";
 
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import { EnvelopeIdView } from '~/client/envelope/views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import { getDistributeErrorMessage } from '~/utils/error-messages';
-import { StackAvatar } from '../general/stack-avatar';
-import classes from './dialogs.module.css';
-import styles from './envelope-redistribute-dialog.module.css';
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import { EnvelopeIdView } from "~/client/envelope/views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import { getDistributeErrorMessage } from "~/utils/error-messages";
+import { StackAvatar } from "../general/stack-avatar";
+import classes from "./dialogs.module.css";
+import styles from "./envelope-redistribute-dialog.module.css";
 
 export type EnvelopeRedistributeDialogProps = {
-  envelope: Pick<TEnvelope, 'id' | 'status' | 'type'> & {
+  envelope: Pick<TEnvelope, "id" | "status" | "type"> & {
     recipients: Array<TRecipientLite>;
   };
   envelopeType?: EnvelopeType;
@@ -45,13 +51,17 @@ export type EnvelopeRedistributeDialogProps = {
 
 const ZEnvelopeRedistributeFormSchema = z.object({
   recipients: z.array(z.number()).min(1, {
-    message: 'You must select at least one item',
+    message: "You must select at least one item",
   }),
 });
 
 export type TEnvelopeRedistributeFormSchema = z.infer<typeof ZEnvelopeRedistributeFormSchema>;
 
-export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: EnvelopeRedistributeDialogProps) => {
+export const EnvelopeRedistributeDialog = ({
+  envelope,
+  envelopeType,
+  trigger,
+}: EnvelopeRedistributeDialogProps) => {
   const recipients = envelope.recipients;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -90,16 +100,16 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
       setSentMessage(
         match(envelopeType)
-          .with(EnvelopeType.DOCUMENT, () => 'Document resent')
-          .with(EnvelopeType.TEMPLATE, () => 'Template resent')
-          .otherwise(() => 'Envelope resent'),
+          .with(EnvelopeType.DOCUMENT, () => "Document resent")
+          .with(EnvelopeType.TEMPLATE, () => "Template resent")
+          .otherwise(() => "Envelope resent"),
       );
 
       void refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      form.setError('root', {
+      form.setError("root", {
         message: getDistributeErrorMessage(error.code).description,
       });
     }
@@ -138,7 +148,12 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
                       .filter((recipient) => recipient.signingStatus === SigningStatus.NOT_SIGNED)
                       .map((recipient) => (
                         <FormItem key={recipient.id} className={styles.recipient}>
-                          <FormLabel className={cn(styles.label, !value.includes(recipient.id) && styles.unselected)}>
+                          <FormLabel
+                            className={cn(
+                              styles.label,
+                              !value.includes(recipient.id) && styles.unselected,
+                            )}
+                          >
                             <StackAvatar
                               key={recipient.id}
                               type={getRecipientType(recipient)}
@@ -180,7 +195,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
                 <DialogClose asChild>
                   <Button type="button" variant="secondary" disabled={isSubmitting}>
-                    {sentMessage ? 'Close' : 'Cancel'}
+                    {sentMessage ? "Close" : "Cancel"}
                   </Button>
                 </DialogClose>
 

@@ -1,9 +1,14 @@
-import { getSigningReason, getSigningTransport, getSigningContactInfo, getAppUrl } from '@graffiti/lib/constants/app';
-import type { PDF, Signer } from '@libpdf/core';
-import { match } from 'ts-pattern';
+import {
+  getSigningReason,
+  getSigningTransport,
+  getSigningContactInfo,
+  getAppUrl,
+} from "@graffiti/lib/constants/app";
+import type { PDF, Signer } from "@libpdf/core";
+import { match } from "ts-pattern";
 
-import { getTimestampAuthority } from './helpers/tsa';
-import { createLocalSigner } from './transports/local';
+import { getTimestampAuthority } from "./helpers/tsa";
+import { createLocalSigner } from "./transports/local";
 
 export type SignOptions = {
   pdf: PDF;
@@ -19,7 +24,7 @@ const getSigner = async () => {
   const transport = getSigningTransport();
 
   signer = await match(transport)
-    .with('local', async () => await createLocalSigner())
+    .with("local", async () => await createLocalSigner())
     .otherwise(() => {
       throw new Error(`Unsupported signing transport: ${transport}`);
     });
@@ -37,7 +42,7 @@ export const signPdf = async ({ pdf }: SignOptions) => {
     reason: getSigningReason(),
     location: getAppUrl(),
     contactInfo: getSigningContactInfo(),
-    subFilter: 'ETSI.CAdES.detached',
+    subFilter: "ETSI.CAdES.detached",
     timestampAuthority: tsa ?? undefined,
     longTermValidation: !!tsa,
     archivalTimestamp: !!tsa,

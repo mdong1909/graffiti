@@ -1,5 +1,5 @@
-import { createCanvas } from '@napi-rs/canvas';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { createCanvas } from "@napi-rs/canvas";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 
 /**
  * Render the first page of a PDF and return the pixel at the centre of the
@@ -19,7 +19,7 @@ export const samplePixelAtBoxCentre = async (
   const viewport = page.getViewport({ scale });
 
   const canvas = createCanvas(viewport.width, viewport.height);
-  const canvasContext = canvas.getContext('2d');
+  const canvasContext = canvas.getContext("2d");
 
   await page.render({
     // @ts-expect-error @napi-rs/canvas satisfies runtime requirements for pdfjs

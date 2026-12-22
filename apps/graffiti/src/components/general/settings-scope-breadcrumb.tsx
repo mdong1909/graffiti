@@ -1,10 +1,10 @@
-import type { SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import type { BadgeProps } from '@graffiti/ui/primitives/badge';
-import { CaretRightIcon, ShieldIcon, UserIcon, UsersIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
+import type { SettingsNavScope } from "@graffiti/lib/utils/settings-nav";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import type { BadgeProps } from "@graffiti/ui/primitives/badge";
+import { CaretRightIcon, ShieldIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 
-import classes from './settings-scope-breadcrumb.module.css';
+import classes from "./settings-scope-breadcrumb.module.css";
 
 export type SettingsScopeBreadcrumbProps = {
   scope: SettingsNavScope;
@@ -12,11 +12,19 @@ export type SettingsScopeBreadcrumbProps = {
   crumbs: Array<string>;
 };
 
-export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsScopeBreadcrumbProps) => {
+export const SettingsScopeBreadcrumb = ({
+  scope,
+  scopeName,
+  crumbs,
+}: SettingsScopeBreadcrumbProps) => {
   const { variant, Icon, label } = SCOPE_BADGE_CONFIG[scope];
 
   return (
-    <nav aria-label="settings-scope-breadcrumb" className={classes.root} data-testid="settings-scope-breadcrumb">
+    <nav
+      aria-label="settings-scope-breadcrumb"
+      className={classes.root}
+      data-testid="settings-scope-breadcrumb"
+    >
       <span>{scopeName}</span>
 
       {crumbs.map((crumb, idx) => {
@@ -44,8 +52,11 @@ export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsSc
   );
 };
 
-const SCOPE_BADGE_CONFIG: Record<SettingsNavScope, { variant: BadgeProps['variant']; Icon: Icon; label: string }> = {
-  team: { variant: 'secondary', Icon: UsersIcon, label: 'Team Settings' },
-  account: { variant: 'neutral', Icon: UserIcon, label: 'Account Settings' },
-  admin: { variant: 'orange', Icon: ShieldIcon, label: 'Admin Panel' },
+const SCOPE_BADGE_CONFIG: Record<
+  SettingsNavScope,
+  { variant: BadgeProps["variant"]; Icon: Icon; label: string }
+> = {
+  team: { variant: "secondary", Icon: UsersIcon, label: "Team Settings" },
+  account: { variant: "neutral", Icon: UserIcon, label: "Account Settings" },
+  admin: { variant: "orange", Icon: ShieldIcon, label: "Admin Panel" },
 };

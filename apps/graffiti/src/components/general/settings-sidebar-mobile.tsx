@@ -1,5 +1,5 @@
-import { findSettingsNavParent } from '@graffiti/lib/utils/settings-nav';
-import type { SettingsNavGroup, SettingsNavItem } from '@graffiti/lib/utils/settings-nav';
+import { findSettingsNavParent } from "@graffiti/lib/utils/settings-nav";
+import type { SettingsNavGroup, SettingsNavItem } from "@graffiti/lib/utils/settings-nav";
 import {
   Select,
   SelectContent,
@@ -8,13 +8,13 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@graffiti/ui/primitives/select';
-import { Box, Stack, Text } from '@mantine/core';
-import { useRouter } from '@void/react';
-import type { ReactNode } from 'react';
-import { toHref } from '~/client/href';
+} from "@graffiti/ui/primitives/select";
+import { Box, Stack, Text } from "@mantine/core";
+import { useRouter } from "@void/react";
+import type { ReactNode } from "react";
+import { toHref } from "~/client/href";
 
-import classes from './settings-sidebar-mobile.module.css';
+import classes from "./settings-sidebar-mobile.module.css";
 
 export type SettingsSidebarMobileProps = {
   heading: ReactNode;
@@ -29,7 +29,7 @@ export type SettingsSidebarMobileProps = {
    * Rendered between the heading and the section picker, e.g. switchers.
    */
   children?: ReactNode;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 export const SettingsSidebarMobile = ({
@@ -37,7 +37,7 @@ export const SettingsSidebarMobile = ({
   groups,
   activeItem,
   children,
-  'data-testid': testId,
+  "data-testid": testId,
 }: SettingsSidebarMobileProps) => {
   // The heading may be a full-bleed tab row (its bottom border acts as a full-width divider); the
   // sections under it are inset to line up with the content pane's own inset, and the bottom
@@ -60,7 +60,16 @@ export type SettingsSidebarMobileHeadingProps = {
 
 export const SettingsSidebarMobileHeading = ({ children }: SettingsSidebarMobileHeadingProps) => {
   return (
-    <Text px="md" py="xs" ta="center" size="xs" fw={700} c="dimmed" tt="uppercase" className={classes.label}>
+    <Text
+      px="md"
+      py="xs"
+      ta="center"
+      size="xs"
+      fw={700}
+      c="dimmed"
+      tt="uppercase"
+      className={classes.label}
+    >
       {children}
     </Text>
   );
@@ -111,7 +120,9 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
         <SelectContent>
           {groups.map((group, index) => (
             <SelectGroup key={group.label ?? index}>
-              {group.label && <SelectLabel className={classes.groupLabel}>{group.label}</SelectLabel>}
+              {group.label && (
+                <SelectLabel className={classes.groupLabel}>{group.label}</SelectLabel>
+              )}
 
               {group.items
                 .filter((item) => !item.isSubNavParent)

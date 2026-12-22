@@ -10,6 +10,7 @@ The complete process from preparing a document to collecting signatures and seal
 ## Workflow Overview
 
 A typical signing workflow follows these steps:
+
 ```mermaid
 flowchart LR
   A[Prepare Document] --> B[Send Document] --> C[Notify Recipients] --> D[Recipients Sign] --> E[Seal & Finalize] --> F[Document Completed]

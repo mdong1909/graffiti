@@ -1,8 +1,8 @@
-import type { TeamEmail } from '@graffiti/db/types';
-import { ZUpdateTeamEmailMutationSchema } from '@graffiti/lib/types/team/schema';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import type { TeamEmail } from "@graffiti/db/types";
+import { ZUpdateTeamEmailMutationSchema } from "@graffiti/lib/types/team/schema";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -11,25 +11,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from '@void/react';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "@void/react";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamEmailUpdateDialogProps = {
   teamId: number;
-  teamEmail: Pick<TeamEmail, 'email' | 'name'>;
+  teamEmail: Pick<TeamEmail, "email" | "name">;
   trigger?: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZUpdateTeamEmailFormSchema = ZUpdateTeamEmailMutationSchema.pick({
   data: true,
@@ -37,7 +44,12 @@ const ZUpdateTeamEmailFormSchema = ZUpdateTeamEmailMutationSchema.pick({
 
 type TUpdateTeamEmailFormSchema = z.infer<typeof ZUpdateTeamEmailFormSchema>;
 
-export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: TeamEmailUpdateDialogProps) => {
+export const TeamEmailUpdateDialog = ({
+  teamId,
+  teamEmail,
+  trigger,
+  ...props
+}: TeamEmailUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
@@ -47,7 +59,7 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
     defaultValues: {
       name: teamEmail.name,
     },
-    mode: 'onSubmit',
+    mode: "onSubmit",
   });
 
   const fate = useFateClient();
@@ -70,8 +82,9 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
 
       setOpen(false);
     } catch {
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting update the team email. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting update the team email. Please try again later.",
       });
     }
   };
@@ -83,7 +96,11 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
   }, [open, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button variant="outline">Update team email</Button>}
       </DialogTrigger>

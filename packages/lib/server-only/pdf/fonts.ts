@@ -1,5 +1,5 @@
-import type { FontSource } from '@graffiti/pdf-canvas';
-import { withFonts } from '@graffiti/pdf-canvas';
+import type { FontSource } from "@graffiti/pdf-canvas";
+import { withFonts } from "@graffiti/pdf-canvas";
 
 let fontSource: FontSource | undefined;
 
@@ -15,7 +15,9 @@ export const setPdfFontSource = (source: FontSource) => {
 const injectedFontSource: FontSource = {
   load: async (file) => {
     if (!fontSource) {
-      throw new Error('The PDF font source is not set. Call setPdfFontSource() from the app middleware.');
+      throw new Error(
+        "The PDF font source is not set. Call setPdfFontSource() from the app middleware.",
+      );
     }
 
     return await fontSource.load(file);

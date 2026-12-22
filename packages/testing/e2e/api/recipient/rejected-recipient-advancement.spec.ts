@@ -1,13 +1,13 @@
-import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expectDevInboxMessageCount } from '../../fixtures/dev-inbox';
-import { completeAsRecipient } from '../../fixtures/signing';
-import { expect, test } from '../../fixtures/test';
+import { DocumentSigningOrder, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients as recipientsTable, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";
+import { completeAsRecipient } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 /**
  * Rejecting a document only marks the recipient; the envelope is moved to
@@ -24,7 +24,7 @@ import { expect, test } from '../../fixtures/test';
  * state is permanent rather than a narrow race.)
  */
 
-test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', async () => {
+test("[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient", async () => {
   const { user, team } = await seedUser();
   const { user: firstSigner } = await seedUser();
   const { user: rejectedSigner } = await seedUser();
@@ -55,7 +55,7 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
   const later = recipients.find((recipient) => recipient.email === laterSigner.email);
 
   if (!first || !rejected || !later) {
-    throw new Error('Seeded recipients not found');
+    throw new Error("Seeded recipients not found");
   }
 
   // The seed never sets sentAt, so it is a clean signal for "was activated".
@@ -68,13 +68,13 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, rejected.id),
     }),
-    'recipient',
+    "recipient",
   );
   const laterAfter = assertFound(
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, later.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   // The rejected recipient is left alone entirely.

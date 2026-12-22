@@ -11,17 +11,17 @@ Security practices for Documenso Cloud and self-hosted deployments, along with o
 
 ::: details Development Security
 - **Code review**: All code changes require review before merging - **Dependency management**:
-Dependencies are regularly updated and monitored for vulnerabilities - **Static analysis**:
-Automated security scanning is part of the CI/CD pipeline - **Open source**: The codebase is
-publicly available for security review at
-[github.com/documenso/documenso](https://github.com/documenso/documenso)
+  Dependencies are regularly updated and monitored for vulnerabilities - **Static analysis**:
+  Automated security scanning is part of the CI/CD pipeline - **Open source**: The codebase is
+  publicly available for security review at
+  [github.com/documenso/documenso](https://github.com/documenso/documenso)
 :::
 
 ::: details Access Controls
 - **Role-based access**: Teams support member, manager, and admin roles with distinct
-permissions - **API token scoping**: API tokens can be scoped to specific teams and set with
-expiration dates - **Session management**: Users can view and revoke active sessions - **Audit
-logging**: Document actions are logged with timestamps and IP addresses
+  permissions - **API token scoping**: API tokens can be scoped to specific teams and set with
+  expiration dates - **Session management**: Users can view and revoke active sessions - **Audit
+  logging**: Document actions are logged with timestamps and IP addresses
 :::
 
 ## Infrastructure Security
@@ -186,26 +186,26 @@ When self-hosting Documenso, you are responsible for the security of your deploy
 
 ::: details Infrastructure
 - **Use HTTPS**: Configure TLS certificates for all traffic - **Firewall rules**: Restrict
-access to necessary ports only - **Network isolation**: Place the database on a private network
+  access to necessary ports only - **Network isolation**: Place the database on a private network
 - **Regular updates**: Keep the host OS and dependencies updated
 :::
 
 ::: details Configuration
 - **Strong secrets**: Generate cryptographically random values for: - `NEXTAUTH_SECRET` -
-`NEXT_PRIVATE_ENCRYPTION_KEY` - `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` - **Database security**:
-Use strong passwords and restrict database access - **Environment variables**: Store secrets
-securely (do not commit to version control)
+  `NEXT_PRIVATE_ENCRYPTION_KEY` - `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` - **Database security**:
+  Use strong passwords and restrict database access - **Environment variables**: Store secrets
+  securely (do not commit to version control)
 :::
 
 ::: details Operations
 - **Backups**: Implement regular encrypted backups - **Monitoring**: Set up logging and alerting
-for security events - **Access control**: Limit who has access to the server and database -
-**Incident response**: Have a plan for responding to security incidents
+  for security events - **Access control**: Limit who has access to the server and database -
+  **Incident response**: Have a plan for responding to security incidents
 :::
 
 ::: details Signing Certificates
 - Store signing certificates securely - Use hardware security modules (HSM) for high-security
-requirements - Rotate certificates according to your security policy
+  requirements - Rotate certificates according to your security policy
 :::
 
 See [Environment Variables](/docs/self-hosting/configuration/environment) for security-related configuration options.

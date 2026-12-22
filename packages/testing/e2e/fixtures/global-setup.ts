@@ -1,10 +1,10 @@
-import { listSeedStorageObjects } from '@graffiti/db/seed/storage-objects';
-import type { Page } from '@playwright/test';
-import { chromium } from '@playwright/test';
+import { listSeedStorageObjects } from "@graffiti/db/seed/storage-objects";
+import type { Page } from "@playwright/test";
+import { chromium } from "@playwright/test";
 
-import { apiSignin } from './authentication';
+import { apiSignin } from "./authentication";
 
-import { E2E_BASE_URL } from './dev-server';
+import { E2E_BASE_URL } from "./dev-server";
 
 // Seeded rows point at `seed/*` keys that Node cannot write, so the files go through the dev server.
 // Playwright starts `webServer` before global setup, so the route is up.
@@ -17,21 +17,28 @@ const uploadSeedStorageObjects = async () => {
   const trustedKey = process.env.AUTH_TRUSTED_KEY;
 
   if (!trustedKey) {
-    throw new Error('AUTH_TRUSTED_KEY must be set in apps/graffiti/.env to upload the seeded files.');
+    throw new Error(
+      "AUTH_TRUSTED_KEY must be set in apps/graffiti/.env to upload the seeded files.",
+    );
   }
 
   for (const object of listSeedStorageObjects()) {
-    const response = await fetch(`${E2E_BASE_URL}/api/dev/storage?key=${encodeURIComponent(object.key)}`, {
-      method: 'PUT',
-      headers: {
-        'content-type': object.contentType,
-        'x-auth-trusted-key': trustedKey,
+    const response = await fetch(
+      `${E2E_BASE_URL}/api/dev/storage?key=${encodeURIComponent(object.key)}`,
+      {
+        method: "PUT",
+        headers: {
+          "content-type": object.contentType,
+          "x-auth-trusted-key": trustedKey,
+        },
+        body: new Uint8Array(object.body),
       },
-      body: new Uint8Array(object.body),
-    });
+    );
 
     if (!response.ok) {
-      throw new Error(`Uploading ${object.key} failed with ${response.status}: ${await response.text()}`);
+      throw new Error(
+        `Uploading ${object.key} failed with ${response.status}: ${await response.text()}`,
+      );
     }
   }
 };
@@ -58,9 +65,13 @@ const warmUpDevServer = async () => {
 };
 
 const waitForHydration = async (page: Page) => {
-  await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true', undefined, {
-    timeout: WARM_UP_TIMEOUT,
-  });
+  await page.waitForFunction(
+    () => document.documentElement.dataset.hydrated === "true",
+    undefined,
+    {
+      timeout: WARM_UP_TIMEOUT,
+    },
+  );
 };
 
 export default globalSetup;

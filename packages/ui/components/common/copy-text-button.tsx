@@ -1,10 +1,10 @@
-import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
-import { Button } from '@graffiti/ui/primitives/button';
-import { CheckSquareIcon, CopyIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { Button } from "@graffiti/ui/primitives/button";
+import { CheckSquareIcon, CopyIcon } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 
-import classes from './copy-text-button.module.css';
+import classes from "./copy-text-button.module.css";
 
 export type CopyTextButtonProps = {
   value: string;
@@ -42,7 +42,7 @@ export const CopyTextButton = ({
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           className={classes.content}
-          key={copiedTimeout ? 'copied' : 'copy'}
+          key={copiedTimeout ? "copied" : "copy"}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.1 } }}

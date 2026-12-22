@@ -17,7 +17,7 @@
     cursor: pointer;
   }
 
-  [data-mantine-color-scheme='dark'] .urlButton {
+  [data-mantine-color-scheme="dark"] .urlButton {
     border-color: var(--mantine-color-dark-3);
     background-color: var(--mantine-color-dark-5);
   }
@@ -42,7 +42,7 @@
     background-color: var(--mantine-color-gray-2);
   }
 
-  [data-mantine-color-scheme='dark'] .urlButton:hover .copyIcon {
+  [data-mantine-color-scheme="dark"] .urlButton:hover .copyIcon {
     background-color: var(--mantine-color-dark-3);
   }
 

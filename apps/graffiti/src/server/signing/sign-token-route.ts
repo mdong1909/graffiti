@@ -1,15 +1,15 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { signTokenRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import type { Context } from 'hono';
-import { defineHandler } from 'void';
-import type { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { signTokenRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import type { Context } from "hono";
+import { defineHandler } from "void";
+import type { z } from "zod";
 
-import { appErrorResponse } from '../app-error-response';
-import { rateLimitMiddleware } from '../rate-limit';
-import { getRequestInfo } from '../request-state';
-import { getOptionalSessionState } from '../require-session';
+import { appErrorResponse } from "../app-error-response";
+import { rateLimitMiddleware } from "../rate-limit";
+import { getRequestInfo } from "../request-state";
+import { getOptionalSessionState } from "../require-session";
 
 type SignTokenRequest<Input> = {
   c: Context;
@@ -40,18 +40,19 @@ export const defineSignTokenHandler = <Schema extends z.ZodType, Result extends 
 ) =>
   defineHandler(rateLimitMiddleware(signTokenRateLimit), async (c) => {
     try {
-      const raw: unknown = c.req.method === 'GET' ? c.req.query() : await c.req.json().catch(() => undefined);
+      const raw: unknown =
+        c.req.method === "GET" ? c.req.query() : await c.req.json().catch(() => undefined);
       const input = schema.safeParse(raw);
 
       if (!input.success) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'The request body is not valid.',
+          message: "The request body is not valid.",
         });
       }
 
       const result = await run({
         c,
-        token: c.req.param('token') ?? '',
+        token: c.req.param("token") ?? "",
         input: input.data,
         viewer: getOptionalSessionState()?.user ?? null,
         requestMetadata: getRequestInfo().requestMetadata,

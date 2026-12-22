@@ -18,17 +18,17 @@
  * surprised by an unexpectedly short signature.
  */
 
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { Signer } from '@libpdf/core';
-import { sha256, sha384, sha512 } from '@noble/hashes/sha2';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { Signer } from "@libpdf/core";
+import { sha256, sha384, sha512 } from "@noble/hashes/sha2";
 
-import type { LibpdfSignerAlgo } from '../algorithm-resolver';
+import type { LibpdfSignerAlgo } from "../algorithm-resolver";
 
-type DigestAlgorithm = 'SHA-256' | 'SHA-384' | 'SHA-512';
+type DigestAlgorithm = "SHA-256" | "SHA-384" | "SHA-512";
 
-type KeyType = 'RSA' | 'EC';
+type KeyType = "RSA" | "EC";
 
-type SignatureAlgorithm = 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' | 'ECDSA';
+type SignatureAlgorithm = "RSASSA-PKCS1-v1_5" | "RSA-PSS" | "ECDSA";
 
 export type CscCaptureSignerOptions = {
   certificate: Uint8Array;
@@ -65,7 +65,7 @@ export class CscCaptureSigner implements Signer {
   async sign(data: Uint8Array, algorithm: DigestAlgorithm): Promise<Uint8Array> {
     if (this.capturedDigest !== null) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CscCaptureSigner.sign() called more than once — capture signers are single-use.',
+        message: "CscCaptureSigner.sign() called more than once — capture signers are single-use.",
       });
     }
 
@@ -76,15 +76,15 @@ export class CscCaptureSigner implements Signer {
 }
 
 const hashData = (data: Uint8Array, algorithm: DigestAlgorithm): Uint8Array => {
-  if (algorithm === 'SHA-256') {
+  if (algorithm === "SHA-256") {
     return sha256(data);
   }
 
-  if (algorithm === 'SHA-384') {
+  if (algorithm === "SHA-384") {
     return sha384(data);
   }
 
-  if (algorithm === 'SHA-512') {
+  if (algorithm === "SHA-512") {
     return sha512(data);
   }
 
@@ -94,7 +94,7 @@ const hashData = (data: Uint8Array, algorithm: DigestAlgorithm): Uint8Array => {
 };
 
 const placeholderSize = (algo: LibpdfSignerAlgo): number => {
-  if (algo.keyType === 'RSA') {
+  if (algo.keyType === "RSA") {
     // RSA signature length === modulus length in bytes.
     if (algo.keyLenBits >= 4096) {
       return 512;

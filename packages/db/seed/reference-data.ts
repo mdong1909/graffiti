@@ -1,10 +1,10 @@
-import { db } from '../src/client';
-import { siteSettings, subscriptionClaims } from '../src/schema';
+import { db } from "../src/client";
+import { siteSettings, subscriptionClaims } from "../src/schema";
 
 const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
   {
-    id: 'earlyAdopter',
-    name: 'Early Adopter',
+    id: "earlyAdopter",
+    name: "Early Adopter",
     locked: true,
     memberCount: 0,
     flags: {
@@ -24,8 +24,8 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     envelopeContentImageCount: 0,
   },
   {
-    id: 'enterprise',
-    name: 'Enterprise',
+    id: "enterprise",
+    name: "Enterprise",
     locked: true,
     memberCount: 0,
     flags: {
@@ -46,8 +46,8 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     envelopeContentImageCount: 0,
   },
   {
-    id: 'free',
-    name: 'Free',
+    id: "free",
+    name: "Free",
     locked: true,
     memberCount: 1,
     flags: {},
@@ -63,8 +63,8 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     envelopeContentImageCount: 0,
   },
   {
-    id: 'individual',
-    name: 'Individual',
+    id: "individual",
+    name: "Individual",
     locked: true,
     memberCount: 1,
     flags: {
@@ -82,8 +82,8 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     envelopeContentImageCount: 0,
   },
   {
-    id: 'platform',
-    name: 'Platform',
+    id: "platform",
+    name: "Platform",
     locked: true,
     memberCount: 0,
     flags: {
@@ -103,8 +103,8 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     envelopeContentImageCount: 0,
   },
   {
-    id: 'team',
-    name: 'Teams',
+    id: "team",
+    name: "Teams",
     locked: true,
     memberCount: 5,
     flags: {
@@ -130,12 +130,12 @@ export const seedReferenceData = async () => {
   await db
     .insert(siteSettings)
     .values({
-      id: 'site.banner',
+      id: "site.banner",
       enabled: false,
       data: {
-        content: 'This is a test banner',
-        bgColor: '#000000',
-        textColor: '#ffffff',
+        content: "This is a test banner",
+        bgColor: "#000000",
+        textColor: "#ffffff",
       },
     })
     .onConflictDoNothing();

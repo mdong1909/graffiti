@@ -1,7 +1,7 @@
-import { requestAccessAuth2FAEmail } from '@graffiti/lib/server-only/2fa/email/request-access-auth-2fa-email';
-import { z } from 'zod';
+import { requestAccessAuth2FAEmail } from "@graffiti/lib/server-only/2fa/email/request-access-auth-2fa-email";
+import { z } from "zod";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**
  * Emails the recipient the two-factor code their document's access auth asks for. Answers `{ success, expiresAt }`.

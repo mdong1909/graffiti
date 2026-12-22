@@ -30,15 +30,15 @@
     outline-offset: 2px;
   }
 
-  .link[data-active='true'] {
+  .link[data-active="true"] {
     color: var(--mantine-color-text);
   }
 
-  [data-mantine-color-scheme='dark'] .link {
+  [data-mantine-color-scheme="dark"] .link {
     color: color-mix(in srgb, var(--mantine-color-dimmed) 60%, transparent);
   }
 
-  [data-mantine-color-scheme='dark'] .link[data-active='true'] {
+  [data-mantine-color-scheme="dark"] .link[data-active="true"] {
     color: var(--mantine-color-dimmed);
   }
 

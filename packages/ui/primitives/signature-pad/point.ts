@@ -2,7 +2,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
   TouchEvent as ReactTouchEvent,
-} from 'react';
+} from "react";
 
 export type PointLike = {
   x: number;
@@ -11,9 +11,15 @@ export type PointLike = {
 };
 
 const isTouchEvent = (
-  event: ReactMouseEvent | ReactPointerEvent | ReactTouchEvent | MouseEvent | PointerEvent | TouchEvent,
+  event:
+    | ReactMouseEvent
+    | ReactPointerEvent
+    | ReactTouchEvent
+    | MouseEvent
+    | PointerEvent
+    | TouchEvent,
 ): event is TouchEvent | ReactTouchEvent => {
-  return 'touches' in event;
+  return "touches" in event;
 };
 
 export class Point implements PointLike {
@@ -50,14 +56,20 @@ export class Point implements PointLike {
   }
 
   public static fromEvent(
-    event: ReactMouseEvent | ReactPointerEvent | ReactTouchEvent | MouseEvent | PointerEvent | TouchEvent,
+    event:
+      | ReactMouseEvent
+      | ReactPointerEvent
+      | ReactTouchEvent
+      | MouseEvent
+      | PointerEvent
+      | TouchEvent,
     dpi = 1,
     el?: HTMLElement | null,
   ): Point {
     const target = el ?? event.target;
 
     if (!(target instanceof HTMLElement)) {
-      throw new Error('Event target is not an HTMLElement.');
+      throw new Error("Event target is not an HTMLElement.");
     }
 
     const { top, bottom, left, right } = target.getBoundingClientRect();

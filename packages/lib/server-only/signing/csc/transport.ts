@@ -1,12 +1,12 @@
-import { IS_INSTANCE_CSC_MODE, getAppUrl } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { requireConfig } from '@graffiti/lib/utils/config';
-import type { OAuth2Client } from 'arctic';
+import { IS_INSTANCE_CSC_MODE, getAppUrl } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { requireConfig } from "@graffiti/lib/utils/config";
+import type { OAuth2Client } from "arctic";
 
-import { cscInfo } from './client/info';
-import { createCscOAuthClient } from './client/oauth';
-import type { TCscInfoResponse } from './client/types';
-import { isEnvTsaConfigured } from './tsa-resolver';
+import { cscInfo } from "./client/info";
+import { createCscOAuthClient } from "./client/oauth";
+import type { TCscInfoResponse } from "./client/types";
+import { isEnvTsaConfigured } from "./tsa-resolver";
 
 /**
  * Lazily-built, globally-cached CSC transport.
@@ -26,7 +26,7 @@ import { isEnvTsaConfigured } from './tsa-resolver';
 
 const DISCOVERY_TIMEOUT_MS = 10_000;
 
-const CSC_TIMESTAMP_METHOD = 'signatures/timestamp';
+const CSC_TIMESTAMP_METHOD = "signatures/timestamp";
 
 export type CscTransport = {
   /** Service base URI from `SIGNING_CSC_PROVIDER_BASE_URL`. */
@@ -90,12 +90,16 @@ const buildCscTransport = async (): Promise<CscTransport> => {
     });
   }
 
-  const serviceBaseUrl = requireConfig('SIGNING_CSC_PROVIDER_BASE_URL');
-  const clientId = requireConfig('SIGNING_CSC_OAUTH_CLIENT_ID');
-  const clientSecret = requireConfig('SIGNING_CSC_OAUTH_CLIENT_SECRET');
+  const serviceBaseUrl = requireConfig("SIGNING_CSC_PROVIDER_BASE_URL");
+  const clientId = requireConfig("SIGNING_CSC_OAUTH_CLIENT_ID");
+  const clientSecret = requireConfig("SIGNING_CSC_OAUTH_CLIENT_SECRET");
   const oauthRedirectUri = `${getAppUrl()}/api/csc/oauth/callback`;
 
-  const oauthClient = createCscOAuthClient({ clientId, clientSecret, redirectUri: oauthRedirectUri });
+  const oauthClient = createCscOAuthClient({
+    clientId,
+    clientSecret,
+    redirectUri: oauthRedirectUri,
+  });
 
   const info = await cscInfo({
     baseUrl: serviceBaseUrl,
@@ -105,7 +109,7 @@ const buildCscTransport = async (): Promise<CscTransport> => {
   if (!info.oauth2) {
     throw new AppError(AppErrorCode.CSC_PROVIDER_INFO_FAILED, {
       message:
-        'CSC TSP info response omits the required `oauth2` base URL. CSC QES V1 only supports OAuth-based authorization (§8.3) — non-OAuth TSPs are not compatible.',
+        "CSC TSP info response omits the required `oauth2` base URL. CSC QES V1 only supports OAuth-based authorization (§8.3) — non-OAuth TSPs are not compatible.",
     });
   }
 
@@ -122,7 +126,7 @@ const buildCscTransport = async (): Promise<CscTransport> => {
   if (!isEnvTsaConfigured()) {
     throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
       message:
-        'getSigningTimestampAuthority is unset. AES/QES envelopes require a TSA for B-LTA archival at seal time regardless of whether the CSC TSP advertises signatures/timestamp for B-T sign-time. Configure getSigningTimestampAuthority.',
+        "getSigningTimestampAuthority is unset. AES/QES envelopes require a TSA for B-LTA archival at seal time regardless of whether the CSC TSP advertises signatures/timestamp for B-T sign-time. Configure getSigningTimestampAuthority.",
     });
   }
 

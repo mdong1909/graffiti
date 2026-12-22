@@ -1,5 +1,5 @@
-import { Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export interface TemplateDocumentDeleteProps {
   reason: string;
@@ -7,7 +7,11 @@ export interface TemplateDocumentDeleteProps {
   assetBaseUrl: string;
 }
 
-export const TemplateDocumentDelete = ({ reason, documentName, assetBaseUrl }: TemplateDocumentDeleteProps) => {
+export const TemplateDocumentDelete = ({
+  reason,
+  documentName,
+  assetBaseUrl,
+}: TemplateDocumentDeleteProps) => {
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />
@@ -22,15 +26,17 @@ export const TemplateDocumentDelete = ({ reason, documentName, assetBaseUrl }: T
         </Text>
 
         <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground">
-          This document can not be recovered, if you would like to dispute the reason for future documents please
-          contact support.
+          This document can not be recovered, if you would like to dispute the reason for future
+          documents please contact support.
         </Text>
 
         <Text className="mx-auto mt-1 text-left text-base text-muted-foreground">
           The reason provided for deletion is the following:
         </Text>
 
-        <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground italic">{reason}</Text>
+        <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground italic">
+          {reason}
+        </Text>
       </Section>
     </>
   );

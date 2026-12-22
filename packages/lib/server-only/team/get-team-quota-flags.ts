@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { teamMonthlyStats } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMonthlyStats } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { currentMonthlyPeriod } from '../../universal/monthly-period';
-import { computeQuotaFlags } from '../rate-limit/compute-quota-flags';
-import { buildTeamAccessCondition } from './team-access';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { currentMonthlyPeriod } from "../../universal/monthly-period";
+import { computeQuotaFlags } from "../rate-limit/compute-quota-flags";
+import { buildTeamAccessCondition } from "./team-access";
 
 type GetTeamQuotaFlagsOptions = {
   userId: number;
@@ -29,7 +29,7 @@ export const getTeamQuotaFlags = async ({ userId, teamId }: GetTeamQuotaFlagsOpt
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

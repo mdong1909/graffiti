@@ -1,17 +1,17 @@
-import { TeamType } from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { STATS_COUNT_CAP } from '@graffiti/lib/constants/document';
-import { VisuallyHidden } from '@mantine/core';
-import { FunnelSimpleIcon } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { TeamType } from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { STATS_COUNT_CAP } from "@graffiti/lib/constants/document";
+import { VisuallyHidden } from "@mantine/core";
+import { FunnelSimpleIcon } from "@phosphor-icons/react";
+import { useMemo } from "react";
 
-import type { TDocumentStats } from '~/client/envelope/records';
-import { DocumentStatus, FRIENDLY_STATUS_MAP } from '~/components/general/document/document-status';
-import { FilterPill } from '~/components/general/filter-pill';
-import { useOptionalCurrentTeam } from '~/providers/team';
-import { useDocumentsSearchParams } from '~/utils/documents-search-params';
+import type { TDocumentStats } from "~/client/envelope/records";
+import { DocumentStatus, FRIENDLY_STATUS_MAP } from "~/components/general/document/document-status";
+import { FilterPill } from "~/components/general/filter-pill";
+import { useOptionalCurrentTeam } from "~/providers/team";
+import { useDocumentsSearchParams } from "~/utils/documents-search-params";
 
-import classes from './tables.module.css';
+import classes from "./tables.module.css";
 
 type DocumentsTableStatusFilterProps = {
   /**
@@ -66,7 +66,11 @@ export const DocumentsTableStatusFilter = ({
         label="Status"
         value={selectedStatus}
         onChange={onChange}
-        selectedLabel={selectedStatus && <DocumentStatus status={selectedStatus} className={classes.statusLabel} />}
+        selectedLabel={
+          selectedStatus && (
+            <DocumentStatus status={selectedStatus} className={classes.statusLabel} />
+          )
+        }
         options={selectableStatuses.map((value) => ({
           value,
           label: <DocumentStatus status={value} />,
@@ -80,7 +84,7 @@ export const DocumentsTableStatusFilter = ({
         <VisuallyHidden component="span" data-testid="documents-status-counts">
           {[...selectableStatuses, ExtendedDocumentStatus.ALL].map((value) => (
             <span key={value}>
-              {FRIENDLY_STATUS_MAP[value].label}:{' '}
+              {FRIENDLY_STATUS_MAP[value].label}:{" "}
               <span data-testid={`documents-status-count-${value}`}>{stats[value]}</span>
             </span>
           ))}

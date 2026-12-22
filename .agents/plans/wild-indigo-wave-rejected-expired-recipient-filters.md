@@ -31,17 +31,20 @@ a `Recipient` with `expiresAt IS NOT NULL AND expiresAt <= now() AND signingStat
 ## Approach
 
 ### A. Shared EXISTS predicate (reused 4x, justified)
+
 Add a local `hasExpiredRecipient(eb)` helper — modeled on the existing per-file `recipientExists` /
 `senderEmailIs` helpers — to `find-documents.ts`, `get-stats.ts`, and `find-envelopes.ts`. It is the
 single source of truth for the expired condition above (using `new Date()` for `now`, matching the
 `period` filter's `.toJSDate()` style).
 
 ### B. REJECTED tab (UI only — backend already done)
+
 - `apps/graffiti/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx`: add
   `ExtendedDocumentStatus.REJECTED` to the tab array (lines 149-155). Count badge, highlight, and
   `?status=REJECTED` filtering already work via existing machinery.
 
 ### C. EXPIRED pseudo-status (UI + internal stats)
+
 1. `packages/prisma/types/extended-document-status.ts`: add `EXPIRED: 'EXPIRED'`. Internal-only —
    the public `DocumentStatus` enum is unaffected. This intentionally surfaces TS errors at the three
    exhaustive/`Record<ExtendedDocumentStatus>` sites below, forcing them to be handled.
@@ -68,6 +71,7 @@ single source of truth for the expired condition above (using `new Date()` for `
    tailored `EXPIRED` and `REJECTED` empty-state copy (currently both fall through to `.otherwise()`).
 
 ### D. Public API boolean `hasExpiredRecipients` (document + envelope, v2)
+
 1. `packages/lib/server-only/document/find-documents.ts`: add `hasExpiredRecipients?: boolean` to
    `FindDocumentsOptions`; when true, apply `.where((eb) => hasExpiredRecipient(eb))` inside
    `buildBaseQuery` (orthogonal/additive to any `status`).
@@ -87,7 +91,9 @@ Note: REST v1 `GET /api/v1/documents` is deprecated and lacks status filtering �
 needed for rejected filtering.
 
 ### E. Renew expired links — documentation only
+
 No functional change. Document that resending renews expired links:
+
 - Update the `.description` in `packages/trpc/server/document-router/redistribute-document.types.ts`
   and `packages/trpc/server/envelope-router/redistribute-envelope.types.ts` to state that
   redistributing refreshes the signing-link expiration for unsigned recipients.
@@ -97,21 +103,22 @@ No functional change. Document that resending renews expired links:
 
 ## Files To Modify (summary)
 
-| Area | File |
-|------|------|
-| Enum | `packages/prisma/types/extended-document-status.ts` |
-| Where-clause + API option | `packages/lib/server-only/document/find-documents.ts` |
-| Stats counts | `packages/lib/server-only/document/get-stats.ts` |
-| Envelope find (API) | `packages/lib/server-only/envelope/find-envelopes.ts` |
-| Internal tRPC stats schema | `packages/trpc/server/document-router/find-documents-internal.types.ts` |
-| Public doc API schema + handler | `packages/trpc/server/document-router/find-documents.types.ts`, `find-documents.ts` |
-| Public envelope API schema + handler | `packages/trpc/server/envelope-router/find-envelopes.types.ts`, `find-envelopes.ts` |
-| Status display | `apps/graffiti/app/components/general/document/document-status.tsx` |
-| Tabs + stats init | `apps/graffiti/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx` |
-| Empty state (optional) | `apps/graffiti/app/components/tables/documents-table-empty-state.tsx` |
-| Renew docs | `redistribute-document.types.ts`, `redistribute-envelope.types.ts` (+ resend dialogs, optional) |
+| Area                                 | File                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Enum                                 | `packages/prisma/types/extended-document-status.ts`                                             |
+| Where-clause + API option            | `packages/lib/server-only/document/find-documents.ts`                                           |
+| Stats counts                         | `packages/lib/server-only/document/get-stats.ts`                                                |
+| Envelope find (API)                  | `packages/lib/server-only/envelope/find-envelopes.ts`                                           |
+| Internal tRPC stats schema           | `packages/trpc/server/document-router/find-documents-internal.types.ts`                         |
+| Public doc API schema + handler      | `packages/trpc/server/document-router/find-documents.types.ts`, `find-documents.ts`             |
+| Public envelope API schema + handler | `packages/trpc/server/envelope-router/find-envelopes.types.ts`, `find-envelopes.ts`             |
+| Status display                       | `apps/graffiti/app/components/general/document/document-status.tsx`                             |
+| Tabs + stats init                    | `apps/graffiti/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx`                     |
+| Empty state (optional)               | `apps/graffiti/app/components/tables/documents-table-empty-state.tsx`                           |
+| Renew docs                           | `redistribute-document.types.ts`, `redistribute-envelope.types.ts` (+ resend dialogs, optional) |
 
 ## Reused Utilities / Patterns
+
 - `recipientExists` / `senderEmailIs` (per-file Kysely EXISTS helpers) — the template for the new
   `hasExpiredRecipient` helper.
 - `REJECTED` branches in `find-documents.ts` (lines 279, 416) and `rejectedQuery` in `get-stats.ts`
@@ -123,6 +130,7 @@ No functional change. Document that resending renews expired links:
 - `resendDocument` / `trpc.document.redistribute` / `trpc.envelope.redistribute` — existing renew path.
 
 ## Verification
+
 1. **Typecheck** (the enum change forces all exhaustive/Record sites): `npm run typecheck -w graffiti`.
 2. **Seed + UI** (dev server already running): seed a team via `seedTeam`, send a document, then:
    - Reject one as a recipient -> it appears under the new **Rejected** tab with a count.
@@ -142,5 +150,6 @@ No functional change. Document that resending renews expired links:
    for new `msg`/`Trans` strings, and keep generated `.po` files out of the branch.
 
 ## Open Questions
+
 - Exact icon/color for the `EXPIRED` tab (proposed: `TimerOff`, `text-orange-500`).
 - Whether to add the optional tailored empty-state copy now or defer.

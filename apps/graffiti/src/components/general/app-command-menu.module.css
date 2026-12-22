@@ -60,7 +60,7 @@
     background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
   }
 
-  .chip[aria-pressed='true'] {
+  .chip[aria-pressed="true"] {
     border-color: var(--mantine-color-default-border);
     background-color: var(--mantine-color-default-hover);
     color: var(--mantine-color-text);
@@ -198,7 +198,7 @@
     color: var(--mantine-color-dimmed);
   }
 
-  .itemIcon[data-initials='true'] {
+  .itemIcon[data-initials="true"] {
     border-color: transparent;
     background-color: color-mix(in srgb, var(--mantine-primary-color-filled) 10%, transparent);
     font-size: var(--mantine-font-size-xs);

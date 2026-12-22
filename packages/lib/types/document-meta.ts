@@ -1,14 +1,14 @@
-import { DocumentDistributionMethod, DocumentSigningOrder } from '@graffiti/db/enums';
-import { DocumentMetaSchema } from '@graffiti/db/zod';
-import { VALID_DATE_FORMAT_VALUES } from '@graffiti/lib/constants/date-formats';
-import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
-import { SUPPORTED_LANGUAGE_CODES } from '@graffiti/lib/constants/locales';
-import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { z } from 'zod';
+import { DocumentDistributionMethod, DocumentSigningOrder } from "@graffiti/db/enums";
+import { DocumentMetaSchema } from "@graffiti/db/zod";
+import { VALID_DATE_FORMAT_VALUES } from "@graffiti/lib/constants/date-formats";
+import { ZEnvelopeExpirationPeriod } from "@graffiti/lib/constants/envelope-expiration";
+import { ZEnvelopeReminderSettings } from "@graffiti/lib/constants/envelope-reminder";
+import { SUPPORTED_LANGUAGE_CODES } from "@graffiti/lib/constants/locales";
+import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { z } from "zod";
 
-import { ZDocumentEmailSettingsSchema } from './document-email';
+import { ZDocumentEmailSettingsSchema } from "./document-email";
 
 /**
  * The full document response schema.
@@ -36,55 +36,57 @@ export type TDocumentMeta = z.infer<typeof ZDocumentMetaSchema>;
 
 export const ZDocumentMetaTimezoneSchema = z
   .string()
-  .describe('The timezone to use for date fields and signing the document. Example Etc/UTC, Australia/Melbourne');
+  .describe(
+    "The timezone to use for date fields and signing the document. Example Etc/UTC, Australia/Melbourne",
+  );
 
 export const ZDocumentMetaDateFormatSchema = z
   .enum(VALID_DATE_FORMAT_VALUES)
-  .describe('The date format to use for date fields and signing the document.');
+  .describe("The date format to use for date fields and signing the document.");
 
 export type TDocumentMetaDateFormat = z.infer<typeof ZDocumentMetaDateFormatSchema>;
 
 const ZDocumentMetaRedirectUrlSchema = z
   .string()
-  .describe('The URL to which the recipient should be redirected after signing the document.')
-  .refine((value) => value === undefined || value === '' || isHttpUrl(value), {
-    message: 'Please enter a valid URL, make sure you include http:// or https:// part of the url.',
+  .describe("The URL to which the recipient should be redirected after signing the document.")
+  .refine((value) => value === undefined || value === "" || isHttpUrl(value), {
+    message: "Please enter a valid URL, make sure you include http:// or https:// part of the url.",
   });
 
 const ZDocumentMetaLanguageSchema = z
   .enum(SUPPORTED_LANGUAGE_CODES)
-  .describe('The language to use for email communications with recipients.');
+  .describe("The language to use for email communications with recipients.");
 
 const ZDocumentMetaSubjectSchema = z
   .string()
   .max(254)
-  .describe('The subject of the email that will be sent to the recipients.');
+  .describe("The subject of the email that will be sent to the recipients.");
 
 const ZDocumentMetaMessageSchema = z
   .string()
   .max(5000)
-  .describe('The message of the email that will be sent to the recipients.');
+  .describe("The message of the email that will be sent to the recipients.");
 
 const ZDocumentMetaDistributionMethodSchema = z
   .nativeEnum(DocumentDistributionMethod)
-  .describe('The distribution method to use when sending the document to the recipients.');
+  .describe("The distribution method to use when sending the document to the recipients.");
 
 const ZDocumentMetaTypedSignatureEnabledSchema = z
   .boolean()
-  .describe('Whether to allow recipients to sign using a typed signature.');
+  .describe("Whether to allow recipients to sign using a typed signature.");
 
 const ZDocumentMetaDrawSignatureEnabledSchema = z
   .boolean()
-  .describe('Whether to allow recipients to sign using a draw signature.');
+  .describe("Whether to allow recipients to sign using a draw signature.");
 
 const ZDocumentMetaUploadSignatureEnabledSchema = z
   .boolean()
-  .describe('Whether to allow recipients to sign using an uploaded signature.');
+  .describe("Whether to allow recipients to sign using an uploaded signature.");
 
 const ZDocumentMetaAllowDocumentRejectionSchema = z
   .boolean()
   .describe(
-    'Whether recipients can reject the document from the signing page. Defaults to the team document preference.',
+    "Whether recipients can reject the document from the signing page. Defaults to the team document preference.",
   );
 
 /**

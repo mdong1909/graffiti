@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '../errors/app-error';
-import { getConfig } from './config';
+import { AppError, AppErrorCode } from "../errors/app-error";
+import { getConfig } from "./config";
 
 let devAuthSecret: string | null = null;
 

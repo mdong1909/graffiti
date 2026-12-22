@@ -1,9 +1,9 @@
-import type { Tx } from '@graffiti/db';
-import type { Envelope } from '@graffiti/db/types';
+import type { Tx } from "@graffiti/db";
+import type { Envelope } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { canContentBeChanged } from '../../utils/envelope';
-import { lockEnvelope } from '../envelope/lock-envelope';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { canContentBeChanged } from "../../utils/envelope";
+import { lockEnvelope } from "../envelope/lock-envelope";
 
 /**
  * Contents are rendered into the PDF when the envelope is sent, so from then on
@@ -16,7 +16,10 @@ import { lockEnvelope } from '../envelope/lock-envelope';
  * observes the other's committed state: either this sees PENDING and refuses,
  * or the send sees the changed contents and aborts.
  */
-export const assertContentCanBeChanged = async (envelope: Pick<Envelope, 'id' | 'status'>, tx?: Tx) => {
+export const assertContentCanBeChanged = async (
+  envelope: Pick<Envelope, "id" | "status">,
+  tx?: Tx,
+) => {
   const current = tx ? await lockEnvelope(tx, envelope.id) : envelope;
 
   if (canContentBeChanged(current)) {
@@ -24,6 +27,6 @@ export const assertContentCanBeChanged = async (envelope: Pick<Envelope, 'id' | 
   }
 
   throw new AppError(AppErrorCode.INVALID_REQUEST, {
-    message: 'Contents can no longer be modified for this envelope',
+    message: "Contents can no longer be modified for this envelope",
   });
 };

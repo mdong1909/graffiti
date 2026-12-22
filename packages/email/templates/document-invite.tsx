@@ -1,13 +1,13 @@
-import type { RecipientRole } from '@graffiti/db/enums';
-import { TeamType } from '@graffiti/db/enums';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
+import type { RecipientRole } from "@graffiti/db/enums";
+import { TeamType } from "@graffiti/db/enums";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
 
-import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateCustomMessageBody } from '../template-components/template-custom-message-body';
-import type { TemplateDocumentInviteProps } from '../template-components/template-document-invite';
-import { TemplateDocumentInvite } from '../template-components/template-document-invite';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateCustomMessageBody } from "../template-components/template-custom-message-body";
+import type { TemplateDocumentInviteProps } from "../template-components/template-document-invite";
+import { TemplateDocumentInvite } from "../template-components/template-document-invite";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInviteProps> & {
   customBody?: string;
@@ -26,15 +26,15 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
 };
 
 export const DocumentInviteEmailTemplate = ({
-  inviterName = 'Lucas Smith',
-  inviterEmail = 'lucas@example.com',
-  documentName = 'Open Source Pledge.pdf',
-  signDocumentLink = 'https://example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  inviterName = "Lucas Smith",
+  inviterEmail = "lucas@example.com",
+  documentName = "Open Source Pledge.pdf",
+  signDocumentLink = "https://example.com",
+  assetBaseUrl = "http://localhost:3002",
   customBody,
   role,
   selfSigner = false,
-  teamName = '',
+  teamName = "",
   includeSenderDetails,
   teamType,
   reportUrl,
@@ -84,8 +84,11 @@ export const DocumentInviteEmailTemplate = ({
             <Section>
               {teamType === TeamType.PERSONAL && (
                 <Text className="my-4 font-semibold text-base">
-                  {inviterName}{' '}
-                  <Link className="font-normal text-muted-foreground" href={`mailto:${inviterEmail}`}>
+                  {inviterName}{" "}
+                  <Link
+                    className="font-normal text-muted-foreground"
+                    href={`mailto:${inviterEmail}`}
+                  >
                     ({inviterEmail})
                   </Link>
                 </Text>

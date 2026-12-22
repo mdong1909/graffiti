@@ -1,7 +1,7 @@
-import type Konva from 'konva';
-import { match } from 'ts-pattern';
+import type Konva from "konva";
+import { match } from "ts-pattern";
 
-import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
+import type { EnvelopePageItemsVisibility } from "../../types/envelope-page-items-visibility";
 
 /**
  * Note: The muted state only disables hit detection here. The muted *look*
@@ -15,14 +15,14 @@ export const createPageItemsVisibilityApplier = () => {
   return (groups: Array<Konva.Node>, visibility: EnvelopePageItemsVisibility) => {
     for (const group of groups) {
       match(visibility)
-        .with('hidden', () => {
+        .with("hidden", () => {
           group.visible(false);
         })
-        .with('muted', () => {
+        .with("muted", () => {
           group.visible(true);
           group.listening(false);
         })
-        .with('visible', () => {
+        .with("visible", () => {
           group.visible(true);
 
           // Listening is otherwise owned by the renderers, e.g. the signing
@@ -35,9 +35,9 @@ export const createPageItemsVisibilityApplier = () => {
     }
 
     isListeningMuted = match(visibility)
-      .with('muted', () => true)
-      .with('visible', () => false)
-      .with('hidden', () => isListeningMuted)
+      .with("muted", () => true)
+      .with("visible", () => false)
+      .with("hidden", () => isListeningMuted)
       .exhaustive();
   };
 };

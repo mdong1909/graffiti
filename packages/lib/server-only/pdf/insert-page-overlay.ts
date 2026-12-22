@@ -1,12 +1,12 @@
-import type { FieldWithSignature } from '@graffiti/db/types';
-import type { PDF } from '@libpdf/core';
-import { PDF as PDFDocument } from '@libpdf/core';
-import { groupBy, unique } from 'remeda';
+import type { FieldWithSignature } from "@graffiti/db/types";
+import type { PDF } from "@libpdf/core";
+import { PDF as PDFDocument } from "@libpdf/core";
+import { groupBy, unique } from "remeda";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
-import { insertFieldInPDFV2 } from './insert-field-in-pdf-v2';
-import type { OverlayContent } from './insert-field-in-pdf-v2';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { ContentImageMap } from "../../universal/content-renderer/content-renderer";
+import { insertFieldInPDFV2 } from "./insert-field-in-pdf-v2";
+import type { OverlayContent } from "./insert-field-in-pdf-v2";
 
 type InsertPageOverlaysOptions = {
   pdfDoc: PDF;
@@ -15,11 +15,18 @@ type InsertPageOverlaysOptions = {
   images?: ContentImageMap;
 };
 
-export const insertPageOverlays = async ({ pdfDoc, fields, contents = [], images }: InsertPageOverlaysOptions) => {
+export const insertPageOverlays = async ({
+  pdfDoc,
+  fields,
+  contents = [],
+  images,
+}: InsertPageOverlaysOptions) => {
   const fieldsByPage = groupBy(fields, (field) => field.page);
   const contentsByPage = groupBy(contents, (content) => content.contentMeta.page);
 
-  const pageNumbers = unique([...Object.keys(fieldsByPage), ...Object.keys(contentsByPage)].map(Number));
+  const pageNumbers = unique(
+    [...Object.keys(fieldsByPage), ...Object.keys(contentsByPage)].map(Number),
+  );
 
   for (const pageNumber of pageNumbers) {
     const page = pdfDoc.getPage(pageNumber - 1);

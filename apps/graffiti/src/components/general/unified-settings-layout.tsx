@@ -1,18 +1,22 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { findActiveSettingsNav, getSettingsNavCrumbs, getSettingsNavGroups } from '@graffiti/lib/utils/settings-nav';
-import type { UnifiedSettingsScope } from '@graffiti/lib/utils/settings-nav';
-import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Link, useRouter } from '@void/react';
-import type { ReactNode } from 'react';
-import { useEffect } from 'react';
-import { match } from 'ts-pattern';
-import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { useOptionalCurrentTeam } from '~/providers/team';
-import { SettingsLayout } from './settings-layout';
-import { SettingsScopeBreadcrumb } from './settings-scope-breadcrumb';
-import { SettingsTeamSwitcher } from './settings-team-switcher';
-import { UnifiedSettingsSidebarMobile } from './unified-settings-sidebar-mobile';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import {
+  findActiveSettingsNav,
+  getSettingsNavCrumbs,
+  getSettingsNavGroups,
+} from "@graffiti/lib/utils/settings-nav";
+import type { UnifiedSettingsScope } from "@graffiti/lib/utils/settings-nav";
+import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Link, useRouter } from "@void/react";
+import type { ReactNode } from "react";
+import { useEffect } from "react";
+import { match } from "ts-pattern";
+import { GenericErrorLayout } from "~/components/general/generic-error-layout";
+import { useOptionalCurrentTeam } from "~/providers/team";
+import { SettingsLayout } from "./settings-layout";
+import { SettingsScopeBreadcrumb } from "./settings-scope-breadcrumb";
+import { SettingsTeamSwitcher } from "./settings-team-switcher";
+import { UnifiedSettingsSidebarMobile } from "./unified-settings-sidebar-mobile";
 
 export type UnifiedSettingsLayoutProps = {
   activeScope: UnifiedSettingsScope;
@@ -37,9 +41,12 @@ export const UnifiedSettingsLayout = ({
 
   const team = useOptionalCurrentTeam();
 
-  const manageableTeams = teams.filter((t) => canExecuteTeamAction('MANAGE_TEAM', t.currentTeamRole));
+  const manageableTeams = teams.filter((t) =>
+    canExecuteTeamAction("MANAGE_TEAM", t.currentTeamRole),
+  );
 
-  const teamForSidebar = team ?? manageableTeams.find((t) => t.url === preferredTeamUrl) ?? manageableTeams[0] ?? null;
+  const teamForSidebar =
+    team ?? manageableTeams.find((t) => t.url === preferredTeamUrl) ?? manageableTeams[0] ?? null;
 
   const sidebarTeamUrl = teamForSidebar?.url ?? null;
 
@@ -51,9 +58,9 @@ export const UnifiedSettingsLayout = ({
 
     const body = new FormData();
 
-    body.append('teamUrl', sidebarTeamUrl);
+    body.append("teamUrl", sidebarTeamUrl);
 
-    void fetch('/api/preferred-team', { method: 'POST', body });
+    void fetch("/api/preferred-team", { method: "POST", body });
   }, [sidebarTeamUrl]);
 
   const groups = getSettingsNavGroups({
@@ -69,12 +76,13 @@ export const UnifiedSettingsLayout = ({
   // Must be derived from the team in the URL context, NOT from `teamForSidebar` — the
   // latter falls back to any manageable team, and `useOptionalCurrentTeam()` resolves for any
   // member regardless of role, which would let a plain member through the team guard.
-  const canManageCurrentTeam = team !== null && canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole);
+  const canManageCurrentTeam =
+    team !== null && canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole);
 
   // Account pages are available to every user. The team scope requires the manage permission.
   const isAuthorised = match(activeScope)
-    .with('account', () => true)
-    .with('team', () => canManageCurrentTeam)
+    .with("account", () => true)
+    .with("team", () => canManageCurrentTeam)
     .exhaustive();
 
   if (!isAuthorised) {
@@ -83,9 +91,9 @@ export const UnifiedSettingsLayout = ({
         errorCode={401}
         errorCodeMap={{
           401: {
-            heading: 'Unauthorized',
-            subHeading: '401 Unauthorized',
-            message: 'You are not authorized to access this page.',
+            heading: "Unauthorized",
+            subHeading: "401 Unauthorized",
+            message: "You are not authorized to access this page.",
           },
         }}
         primaryButton={
@@ -99,8 +107,8 @@ export const UnifiedSettingsLayout = ({
   }
 
   const scopeName = match(activeScope)
-    .with('account', () => 'Account')
-    .with('team', () => team?.name ?? '')
+    .with("account", () => "Account")
+    .with("team", () => team?.name ?? "")
     .exhaustive();
 
   const activeNav = findActiveSettingsNav(
@@ -119,7 +127,7 @@ export const UnifiedSettingsLayout = ({
         ...(groups.team
           ? [
               {
-                heading: 'Team settings',
+                heading: "Team settings",
                 switcher: <SettingsTeamSwitcher currentTeamUrl={teamForSidebar?.url ?? null} />,
                 items: groups.team.items,
                 scope: groups.team.scope,
@@ -127,7 +135,7 @@ export const UnifiedSettingsLayout = ({
             ]
           : []),
         {
-          heading: 'Account settings',
+          heading: "Account settings",
           items: groups.account.items,
           scope: groups.account.scope,
         },

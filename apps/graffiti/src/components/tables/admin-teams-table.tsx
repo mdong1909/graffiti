@@ -1,23 +1,23 @@
-import { TeamType } from '@graffiti/db/enums';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { TeamType } from "@graffiti/db/enums";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Group, Skeleton } from '@mantine/core';
-import { DotsThreeIcon, GearIcon, UserIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useMemo } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Group, Skeleton } from "@mantine/core";
+import { DotsThreeIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useMemo } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   AdminTeamRowListView,
@@ -25,10 +25,10 @@ import {
   AdminTeamsPageView,
   adminTeamsRequest,
   parsePagingSearchParams,
-} from '~/client/admin/teams-views';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './tables.module.css';
+} from "~/client/admin/teams-views";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import classes from "./tables.module.css";
 
 export const AdminTeamsTable = () => (
   <Suspense fallback={<TeamsDataTable isLoading />}>
@@ -39,7 +39,9 @@ export const AdminTeamsTable = () => (
 const LoadedAdminTeamsTable = () => {
   const [searchParams] = useSearchParams();
 
-  const { adminTeams: pageRef } = usePageRequest(adminTeamsRequest(parsePagingSearchParams(searchParams)));
+  const { adminTeams: pageRef } = usePageRequest(
+    adminTeamsRequest(parsePagingSearchParams(searchParams)),
+  );
 
   const teamsPage = useView(AdminTeamsPageView, pageRef);
   const [items = []] = useListView(AdminTeamRowListView, teamsPage?.teams);
@@ -98,29 +100,35 @@ const TeamsDataTable = ({
   const columns = useMemo(() => {
     return [
       {
-        header: 'Team',
-        accessorKey: 'name',
-        cell: ({ row }) => <Link href={`/admin/teams/${row.original.id}`}>{row.original.name}</Link>,
-      },
-      {
-        header: 'Type',
-        accessorKey: 'type',
+        header: "Team",
+        accessorKey: "name",
         cell: ({ row }) => (
-          <Badge variant="neutral">{row.original.type === TeamType.PERSONAL ? 'Personal' : 'Team'}</Badge>
+          <Link href={`/admin/teams/${row.original.id}`}>{row.original.name}</Link>
         ),
       },
       {
-        header: 'Created At',
-        accessorKey: 'createdAt',
+        header: "Type",
+        accessorKey: "type",
+        cell: ({ row }) => (
+          <Badge variant="neutral">
+            {row.original.type === TeamType.PERSONAL ? "Personal" : "Team"}
+          </Badge>
+        ),
+      },
+      {
+        header: "Created At",
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: 'Owner',
-        accessorKey: 'ownerName',
-        cell: ({ row }) => <Link href={`/admin/users/${row.original.ownerId}`}>{row.original.ownerName}</Link>,
+        header: "Owner",
+        accessorKey: "ownerName",
+        cell: ({ row }) => (
+          <Link href={`/admin/users/${row.original.ownerId}`}>{row.original.ownerName}</Link>
+        ),
       },
       {
-        id: 'actions',
+        id: "actions",
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -147,7 +155,7 @@ const TeamsDataTable = ({
           </DropdownMenu>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, []);
 
   return (

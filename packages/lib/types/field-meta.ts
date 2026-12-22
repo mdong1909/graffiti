@@ -1,11 +1,11 @@
-import { FieldType } from '@graffiti/db/enums';
-import { z } from 'zod';
+import { FieldType } from "@graffiti/db/enums";
+import { z } from "zod";
 
-import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '../constants/pdf';
-import type { ValueOf } from './value-of';
+import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from "../constants/pdf";
+import type { ValueOf } from "./value-of";
 
-export const FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN = 'middle';
-export const FIELD_DEFAULT_GENERIC_ALIGN = 'left';
+export const FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN = "middle";
+export const FIELD_DEFAULT_GENERIC_ALIGN = "left";
 export const FIELD_DEFAULT_LINE_HEIGHT = 1;
 export const FIELD_DEFAULT_LETTER_SPACING = 0;
 
@@ -18,9 +18,9 @@ export const FIELD_MAX_LETTER_SPACING = 100;
 export const DEFAULT_FIELD_FONT_SIZE = 12;
 export const DEFAULT_HANDWRITING_INITIALS_FONT_SIZE = 18;
 
-const DEFAULT_SIGNATURE_OVERFLOW_MODE = 'auto';
-const DEFAULT_DATE_OVERFLOW_MODE = 'auto';
-const DEFAULT_EMAIL_OVERFLOW_MODE = 'auto';
+const DEFAULT_SIGNATURE_OVERFLOW_MODE = "auto";
+const DEFAULT_DATE_OVERFLOW_MODE = "auto";
+const DEFAULT_EMAIL_OVERFLOW_MODE = "auto";
 
 /**
  * The overflow mode for a field.
@@ -32,7 +32,7 @@ const DEFAULT_EMAIL_OVERFLOW_MODE = 'auto';
  *
  * @default 'crop'
  */
-const ZFieldOverflowMode = z.enum(['auto', 'horizontal', 'vertical', 'crop']);
+const ZFieldOverflowMode = z.enum(["auto", "horizontal", "vertical", "crop"]);
 export type TFieldOverflowMode = z.infer<typeof ZFieldOverflowMode>;
 
 /**
@@ -40,8 +40,10 @@ export type TFieldOverflowMode = z.infer<typeof ZFieldOverflowMode>;
  *
  * Returns 'crop' when undefined (the default for most fields).
  */
-export const resolveFieldOverflowMode = (fieldMeta?: { overflow?: TFieldOverflowMode } | null): TFieldOverflowMode => {
-  return fieldMeta?.overflow ?? 'crop';
+export const resolveFieldOverflowMode = (
+  fieldMeta?: { overflow?: TFieldOverflowMode } | null,
+): TFieldOverflowMode => {
+  return fieldMeta?.overflow ?? "crop";
 };
 
 /**
@@ -61,7 +63,7 @@ export const resolveFieldFontSize = (fieldMeta?: GenericTextFieldTypeMetas | nul
     return fieldMeta.fontSize;
   }
 
-  if (fieldMeta?.type === 'initials' && fieldMeta.fontFamily === 'handwriting') {
+  if (fieldMeta?.type === "initials" && fieldMeta.fontFamily === "handwriting") {
     return DEFAULT_HANDWRITING_INITIALS_FONT_SIZE;
   }
 
@@ -72,19 +74,21 @@ const ZFieldMetaLineHeight = z.coerce
   .number()
   .min(FIELD_MIN_LINE_HEIGHT)
   .max(FIELD_MAX_LINE_HEIGHT)
-  .describe('The line height of the text');
+  .describe("The line height of the text");
 
 const ZFieldMetaLetterSpacing = z.coerce
   .number()
   .min(FIELD_MIN_LETTER_SPACING)
   .max(FIELD_MAX_LETTER_SPACING)
-  .describe('The spacing between each character');
+  .describe("The spacing between each character");
 
-const ZFieldMetaVerticalAlign = z.enum(['top', 'middle', 'bottom']).describe('The vertical alignment of the text');
+const ZFieldMetaVerticalAlign = z
+  .enum(["top", "middle", "bottom"])
+  .describe("The vertical alignment of the text");
 
 const ZFieldMetaFontFamily = z
-  .enum(['sans-serif', 'handwriting'])
-  .describe('The font family of the text, handwriting uses a cursive font.');
+  .enum(["sans-serif", "handwriting"])
+  .describe("The font family of the text, handwriting uses a cursive font.");
 
 const ZBaseFieldMeta = z.object({
   label: z.string().optional(),
@@ -95,10 +99,10 @@ const ZBaseFieldMeta = z.object({
   overflow: ZFieldOverflowMode.optional(),
 });
 
-const ZFieldTextAlignSchema = z.enum(['left', 'center', 'right']);
+const ZFieldTextAlignSchema = z.enum(["left", "center", "right"]);
 
 export const ZInitialsFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('initials'),
+  type: z.literal("initials"),
   textAlign: ZFieldTextAlignSchema.optional(),
   fontFamily: ZFieldMetaFontFamily.optional(),
 });
@@ -106,14 +110,14 @@ export const ZInitialsFieldMeta = ZBaseFieldMeta.extend({
 export type TInitialsFieldMeta = z.infer<typeof ZInitialsFieldMeta>;
 
 export const ZNameFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('name'),
+  type: z.literal("name"),
   textAlign: ZFieldTextAlignSchema.optional(),
 });
 
 export type TNameFieldMeta = z.infer<typeof ZNameFieldMeta>;
 
 export const ZEmailFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('email'),
+  type: z.literal("email"),
   textAlign: ZFieldTextAlignSchema.optional(),
   overflow: ZFieldOverflowMode.optional().default(DEFAULT_EMAIL_OVERFLOW_MODE),
 });
@@ -121,7 +125,7 @@ export const ZEmailFieldMeta = ZBaseFieldMeta.extend({
 export type TEmailFieldMeta = z.infer<typeof ZEmailFieldMeta>;
 
 export const ZDateFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('date'),
+  type: z.literal("date"),
   textAlign: ZFieldTextAlignSchema.optional(),
   overflow: ZFieldOverflowMode.optional().default(DEFAULT_DATE_OVERFLOW_MODE),
 });
@@ -129,9 +133,9 @@ export const ZDateFieldMeta = ZBaseFieldMeta.extend({
 export type TDateFieldMeta = z.infer<typeof ZDateFieldMeta>;
 
 export const ZTextFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('text'),
+  type: z.literal("text"),
   text: z.string().optional(),
-  characterLimit: z.coerce.number({ error: 'Value must be a number' }).min(0).optional(),
+  characterLimit: z.coerce.number({ error: "Value must be a number" }).min(0).optional(),
   textAlign: ZFieldTextAlignSchema.optional(),
   lineHeight: ZFieldMetaLineHeight.nullish(),
   letterSpacing: ZFieldMetaLetterSpacing.nullish(),
@@ -141,7 +145,7 @@ export const ZTextFieldMeta = ZBaseFieldMeta.extend({
 export type TTextFieldMeta = z.infer<typeof ZTextFieldMeta>;
 
 export const ZNumberFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('number'),
+  type: z.literal("number"),
   numberFormat: z.string().nullish(),
   value: z.string().optional(),
   minValue: z.coerce.number().nullish(),
@@ -157,10 +161,10 @@ export type TNumberFieldMeta = z.infer<typeof ZNumberFieldMeta>;
 const ZHideOptionLabels = z
   .boolean()
   .nullish()
-  .describe('Whether to hide the text next to each option when rendering the field.');
+  .describe("Whether to hide the text next to each option when rendering the field.");
 
 export const ZRadioFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('radio'),
+  type: z.literal("radio"),
   hideLabel: ZHideOptionLabels,
   values: z
     .array(
@@ -171,13 +175,13 @@ export const ZRadioFieldMeta = ZBaseFieldMeta.extend({
       }),
     )
     .optional(),
-  direction: z.enum(['vertical', 'horizontal']).optional().default('vertical'),
+  direction: z.enum(["vertical", "horizontal"]).optional().default("vertical"),
 });
 
 export type TRadioFieldMeta = z.infer<typeof ZRadioFieldMeta>;
 
 export const ZCheckboxFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('checkbox'),
+  type: z.literal("checkbox"),
   hideLabel: ZHideOptionLabels,
   values: z
     .array(
@@ -190,13 +194,13 @@ export const ZCheckboxFieldMeta = ZBaseFieldMeta.extend({
     .optional(),
   validationRule: z.string().optional(),
   validationLength: z.number().optional(),
-  direction: z.enum(['vertical', 'horizontal']).optional().default('vertical'),
+  direction: z.enum(["vertical", "horizontal"]).optional().default("vertical"),
 });
 
 export type TCheckboxFieldMeta = z.infer<typeof ZCheckboxFieldMeta>;
 
 export const ZDropdownFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('dropdown'),
+  type: z.literal("dropdown"),
   values: z.array(z.object({ value: z.string() })).optional(),
   defaultValue: z.string().optional(),
 });
@@ -204,13 +208,13 @@ export const ZDropdownFieldMeta = ZBaseFieldMeta.extend({
 export type TDropdownFieldMeta = z.infer<typeof ZDropdownFieldMeta>;
 
 export const ZSignatureFieldMeta = ZBaseFieldMeta.extend({
-  type: z.literal('signature'),
+  type: z.literal("signature"),
   overflow: ZFieldOverflowMode.optional().default(DEFAULT_SIGNATURE_OVERFLOW_MODE),
 });
 
 export type TSignatureFieldMeta = z.infer<typeof ZSignatureFieldMeta>;
 
-export const ZFieldMetaNotOptionalSchema = z.discriminatedUnion('type', [
+export const ZFieldMetaNotOptionalSchema = z.discriminatedUnion("type", [
   ZSignatureFieldMeta,
   ZInitialsFieldMeta,
   ZNameFieldMeta,
@@ -240,7 +244,7 @@ export type TFieldMetaSchema = z.infer<typeof ZFieldMetaSchema>;
 
 export type TFieldMetaValue = ValueOf<NonNullable<TFieldMetaSchema>> | null;
 
-export const ZFieldAndMetaSchema = z.discriminatedUnion('type', [
+export const ZFieldAndMetaSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(FieldType.SIGNATURE),
     fieldMeta: ZSignatureFieldMeta.optional(),
@@ -291,83 +295,83 @@ export type TFieldAndMeta = z.infer<typeof ZFieldAndMetaSchema>;
 export type TFieldAndMetaInput = z.input<typeof ZFieldAndMetaSchema>;
 
 export const FIELD_DATE_META_DEFAULT_VALUES: TDateFieldMeta = {
-  type: 'date',
+  type: "date",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
+  textAlign: "left",
   overflow: DEFAULT_DATE_OVERFLOW_MODE,
 };
 
 export const FIELD_TEXT_META_DEFAULT_VALUES: TTextFieldMeta = {
-  type: 'text',
+  type: "text",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
-  label: '',
-  placeholder: '',
-  text: '',
+  textAlign: "left",
+  label: "",
+  placeholder: "",
+  text: "",
   required: false,
   readOnly: false,
 };
 
 export const FIELD_NUMBER_META_DEFAULT_VALUES: TNumberFieldMeta = {
-  type: 'number',
+  type: "number",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
-  label: '',
-  placeholder: '',
+  textAlign: "left",
+  label: "",
+  placeholder: "",
   required: false,
   readOnly: false,
 };
 
 export const FIELD_INITIALS_META_DEFAULT_VALUES: TInitialsFieldMeta = {
-  type: 'initials',
+  type: "initials",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
+  textAlign: "left",
 };
 
 export const FIELD_NAME_META_DEFAULT_VALUES: TNameFieldMeta = {
-  type: 'name',
+  type: "name",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
+  textAlign: "left",
 };
 
 export const FIELD_EMAIL_META_DEFAULT_VALUES: TEmailFieldMeta = {
-  type: 'email',
+  type: "email",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  textAlign: 'left',
+  textAlign: "left",
   overflow: DEFAULT_EMAIL_OVERFLOW_MODE,
 };
 
 export const FIELD_RADIO_META_DEFAULT_VALUES: TRadioFieldMeta = {
-  type: 'radio',
+  type: "radio",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  values: [{ id: 1, checked: false, value: '' }],
+  values: [{ id: 1, checked: false, value: "" }],
   required: false,
   readOnly: false,
-  direction: 'vertical',
+  direction: "vertical",
 };
 
 export const FIELD_CHECKBOX_META_DEFAULT_VALUES: TCheckboxFieldMeta = {
-  type: 'checkbox',
+  type: "checkbox",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  values: [{ id: 1, checked: false, value: '' }],
-  validationRule: '',
+  values: [{ id: 1, checked: false, value: "" }],
+  validationRule: "",
   validationLength: 0,
   required: false,
   readOnly: false,
-  direction: 'vertical',
+  direction: "vertical",
 };
 
 export const FIELD_DROPDOWN_META_DEFAULT_VALUES: TDropdownFieldMeta = {
-  type: 'dropdown',
+  type: "dropdown",
   fontSize: DEFAULT_FIELD_FONT_SIZE,
-  values: [{ value: 'Option 1' }],
-  defaultValue: '',
+  values: [{ value: "Option 1" }],
+  defaultValue: "",
   required: false,
   readOnly: false,
 };
 
 export const FIELD_SIGNATURE_META_DEFAULT_VALUES: TSignatureFieldMeta = {
-  type: 'signature',
+  type: "signature",
   fontSize: DEFAULT_SIGNATURE_TEXT_FONT_SIZE,
   overflow: DEFAULT_SIGNATURE_OVERFLOW_MODE,
 };
@@ -386,7 +390,7 @@ export const FIELD_META_DEFAULT_VALUES: Record<FieldType, TFieldMetaSchema> = {
   [FieldType.DROPDOWN]: FIELD_DROPDOWN_META_DEFAULT_VALUES,
 } as const;
 
-export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion('type', [
+export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(FieldType.SIGNATURE),
     fieldMeta: ZSignatureFieldMeta.optional().default(FIELD_SIGNATURE_META_DEFAULT_VALUES),

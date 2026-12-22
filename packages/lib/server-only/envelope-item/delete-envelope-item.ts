@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs, documentDatas, envelopeItems } from '@graffiti/db/schema';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq, notExists } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentAuditLogs, documentDatas, envelopeItems } from "@graffiti/db/schema";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq, notExists } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { reconcileEnvelopeFieldGroups } from '../field/reconcile-envelope-field-groups';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { reconcileEnvelopeFieldGroups } from "../field/reconcile-envelope-field-groups";
 
 type UnsafeDeleteEnvelopeItemOptions = {
   envelopeId: string;
@@ -37,7 +37,7 @@ export const UNSAFE_deleteEnvelopeItem = async ({
 
     if (!deletedEnvelopeItem) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Envelope item not found',
+        message: "Envelope item not found",
       });
     }
 

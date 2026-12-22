@@ -1,5 +1,7 @@
-export const isOneOf = <const T extends string>(values: ReadonlyArray<T>, value: unknown): value is T =>
-  values.some((candidate) => candidate === value);
+export const isOneOf = <const T extends string>(
+  values: ReadonlyArray<T>,
+  value: unknown,
+): value is T => values.some((candidate) => candidate === value);
 
 /**
  * Narrows a value that should already be one of `values`, such as a Select's value, and throws

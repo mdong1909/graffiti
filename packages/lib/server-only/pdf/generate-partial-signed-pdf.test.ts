@@ -1,27 +1,27 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { PDF } from '@libpdf/core';
-import { beforeAll, describe, expect, it } from 'vite-plus/test';
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { PDF } from "@libpdf/core";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from '../../types/envelope-content-meta';
-import { setPdfFontSource } from './fonts';
-import { generatePartialSignedPdf } from './generate-partial-signed-pdf';
-import { testFontSource } from './test-font-source';
+} from "../../types/envelope-content-meta";
+import { setPdfFontSource } from "./fonts";
+import { generatePartialSignedPdf } from "./generate-partial-signed-pdf";
+import { testFontSource } from "./test-font-source";
 
 beforeAll(() => {
   setPdfFontSource(testFontSource);
 });
 
-const examplePdf = readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
+const examplePdf = readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
 
 const rectangle = {
-  id: 'envelope_content_rect',
-  envelopeId: 'envelope_1',
-  envelopeItemId: 'envelope_item_1',
+  id: "envelope_content_rect",
+  envelopeId: "envelope_1",
+  envelopeItemId: "envelope_item_1",
   dataContentId: null,
   contentMeta: ZEnvelopeContentMetaSchema.parse({
     type: EnvelopeContentType.SHAPE,
@@ -32,14 +32,18 @@ const rectangle = {
     positionY: 10,
     width: 30,
     height: 20,
-    fillColor: '#ff0000',
+    fillColor: "#ff0000",
     fillOpacity: 1,
   }),
 };
 
-describe('generatePartialSignedPdf', () => {
-  it('draws the contents onto the page', async () => {
-    const output = await generatePartialSignedPdf({ pdfData: examplePdf, fields: [], contents: [rectangle] });
+describe("generatePartialSignedPdf", () => {
+  it("draws the contents onto the page", async () => {
+    const output = await generatePartialSignedPdf({
+      pdfData: examplePdf,
+      fields: [],
+      contents: [rectangle],
+    });
 
     // The overlay is added as a new XObject, so the file must grow and must
     // still be a valid single page PDF.

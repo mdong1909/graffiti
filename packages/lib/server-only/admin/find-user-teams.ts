@@ -1,9 +1,9 @@
-import { and, desc, eq, exists, ilike } from 'drizzle-orm';
+import { and, desc, eq, exists, ilike } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { teamMembers, teams } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teamMembers, teams } from "@graffiti/db/schema";
 
-import type { FindResultResponse } from '../../types/search-params';
+import type { FindResultResponse } from "../../types/search-params";
 
 type FindUserTeamsOptions = {
   userId: number;
@@ -15,8 +15,13 @@ type FindUserTeamsOptions = {
 /**
  * A page of the teams a user belongs to, with their role in each, for the admin user page.
  */
-export const findUserTeams = async ({ userId, query, page = 1, perPage = 10 }: FindUserTeamsOptions) => {
-  const buildWhere = (team: Pick<typeof teams, 'id' | 'name'>) =>
+export const findUserTeams = async ({
+  userId,
+  query,
+  page = 1,
+  perPage = 10,
+}: FindUserTeamsOptions) => {
+  const buildWhere = (team: Pick<typeof teams, "id" | "name">) =>
     and(
       exists(
         db

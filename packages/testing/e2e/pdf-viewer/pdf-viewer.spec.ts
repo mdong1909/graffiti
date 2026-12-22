@@ -1,21 +1,21 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentDatas, envelopeItems } from '@graffiti/db/schema';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { documentDatas, envelopeItems } from "@graffiti/db/schema";
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
-} from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid, prefixedId } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
+} from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid, prefixedId } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
-export const PDF_PAGE_SELECTOR = 'img[data-page-number]';
+export const PDF_PAGE_SELECTOR = "img[data-page-number]";
 
 async function addSecondEnvelopeItem(envelopeId: string) {
   const firstItem = assertFound(
@@ -26,7 +26,7 @@ async function addSecondEnvelopeItem(envelopeId: string) {
         documentData: true,
       },
     }),
-    'envelope item',
+    "envelope item",
   );
 
   const [newDocumentData] = await db
@@ -38,17 +38,17 @@ async function addSecondEnvelopeItem(envelopeId: string) {
     .returning();
 
   await db.insert(envelopeItems).values({
-    id: prefixedId('envelope_item'),
+    id: prefixedId("envelope_item"),
     title: `${firstItem.title} - Page 2`,
-    documentDataId: assertFound(newDocumentData, 'document data').id,
+    documentDataId: assertFound(newDocumentData, "document data").id,
     order: 2,
     envelopeId,
   });
 }
 
-test.describe('PDF Viewer Rendering', () => {
-  test.describe('Authenticated Pages', () => {
-    test('should render PDF on all authenticated pages', async ({ page }) => {
+test.describe("PDF Viewer Rendering", () => {
+  test.describe("Authenticated Pages", () => {
+    test("should render PDF on all authenticated pages", async ({ page }) => {
       const { user, team } = await seedUser();
 
       const document = await seedBlankDocument(user, team.id);
@@ -61,42 +61,42 @@ test.describe('PDF Viewer Rendering', () => {
       });
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
+      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.goto(`/t/${team.url}/documents/${document.id}/edit?step=addFields`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
+      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });
 
-  test.describe('Recipient Signing', () => {
-    test('should render PDF on signing page', async ({ page }) => {
+  test.describe("Recipient Signing", () => {
+    test("should render PDF on signing page", async ({ page }) => {
       const { user, team } = await seedUser();
 
       const { document, recipients } = await seedPendingDocumentWithFullFields({
         owner: user,
         teamId: team.id,
-        recipients: ['signer@test.graffiti.test'],
+        recipients: ["signer@test.graffiti.test"],
         fields: [FieldType.SIGNATURE],
       });
       await addSecondEnvelopeItem(document.id);
 
       await page.goto(`/sign/${recipients[0].token}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
+      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });
 
-  test.describe('Share Page', () => {
-    test('should render PDF on share page', async ({ page }) => {
+  test.describe("Share Page", () => {
+    test("should render PDF on share page", async ({ page }) => {
       const { user, team } = await seedUser();
 
-      const qrToken = prefixedId('qr');
+      const qrToken = prefixedId("qr");
 
-      const document = await seedCompletedDocument(user, team.id, ['share@test.graffiti.test'], {
+      const document = await seedCompletedDocument(user, team.id, ["share@test.graffiti.test"], {
         createDocumentOptions: { qrToken },
       });
       await addSecondEnvelopeItem(document.id);
@@ -104,35 +104,35 @@ test.describe('PDF Viewer Rendering', () => {
       await page.goto(`${getAppUrl()}/share/${qrToken}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.getByRole('button', { name: /Page 2/ }).click();
+      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
 
-    test('should not return 500 for invalid QR share token', async ({ page }) => {
-      const response = await page.request.get('/share/qr_invalid_token_for_regression_check', {
+    test("should not return 500 for invalid QR share token", async ({ page }) => {
+      const response = await page.request.get("/share/qr_invalid_token_for_regression_check", {
         maxRedirects: 0,
       });
 
       expect(response.status()).toBe(302);
-      expect(response.headers().location).toBe('/');
+      expect(response.headers().location).toBe("/");
     });
 
-    test('sends a visitor with a non-QR share slug to the app home', async ({ page }) => {
+    test("sends a visitor with a non-QR share slug to the app home", async ({ page }) => {
       const response = await page.request.get(`/share/${nanoid()}`, {
         maxRedirects: 0,
       });
 
       expect(response.status()).toBe(302);
-      expect(response.headers().location).toBe('/');
+      expect(response.headers().location).toBe("/");
     });
 
-    test('serves the share card to a crawler without redirecting', async ({ page }) => {
+    test("serves the share card to a crawler without redirecting", async ({ page }) => {
       const slug = nanoid();
 
       const response = await page.request.get(`/share/${slug}`, {
         maxRedirects: 0,
         headers: {
-          'User-Agent': 'Twitterbot/1.0',
+          "User-Agent": "Twitterbot/1.0",
         },
       });
 
@@ -141,7 +141,7 @@ test.describe('PDF Viewer Rendering', () => {
       const html = await response.text();
 
       expect(html).toContain(`/share/${slug}/opengraph`);
-      expect(html).not.toContain('@documenso');
+      expect(html).not.toContain("@documenso");
     });
   });
 });

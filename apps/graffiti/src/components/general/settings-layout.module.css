@@ -83,7 +83,7 @@
     padding-block: 1.5rem;
   }
 
-  .root[data-width='wide'] .content {
+  .root[data-width="wide"] .content {
     max-width: 64rem;
   }
 
@@ -114,11 +114,11 @@
       padding-inline: 3rem;
     }
 
-    .root[data-width='wide'] .main {
+    .root[data-width="wide"] .main {
       padding-inline: 1.5rem;
     }
 
-    .main[data-size-container='true'] {
+    .main[data-size-container="true"] {
       container-type: size;
     }
 
@@ -132,7 +132,7 @@
       padding-inline: 4rem;
     }
 
-    .root[data-width='wide'] .main {
+    .root[data-width="wide"] .main {
       padding-inline: 2rem;
     }
   }

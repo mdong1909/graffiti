@@ -26,6 +26,7 @@ For production deployments, see [Docker Compose Deployment](/docs/self-hosting/d
 - At least 2GB of available RAM
 
 Verify your installation:
+
 ```bash
 docker --version
 docker compose version
@@ -38,6 +39,7 @@ docker compose version
 <div class="step">
 
 ### Clone the repository
+
 ```bash
 git clone https://github.com/documenso/documenso.git
 cd documenso
@@ -50,6 +52,7 @@ cd documenso
 ### Create the environment file
 
 Copy the example environment file:
+
 ```bash
 cp .env.example .env
 ```
@@ -61,6 +64,7 @@ The default values work for local development. No changes are required.
 <div class="step">
 
 ### Start Documenso
+
 ```bash
 docker compose -f docker/development/compose.yml up -d
 ```
@@ -96,6 +100,7 @@ Click **Sign Up** on the login page and enter your email address and password.
 ### Verify your email
 
 In development mode, emails are logged to the console instead of being sent. Check the Docker logs for the verification link:
+
 ```bash
 docker compose -f docker/development/compose.yml logs -f
 ```
@@ -117,6 +122,7 @@ Log in with your credentials.
 ### Granting Admin Access
 
 All accounts created through signup are regular user accounts. To grant admin access, update the user's role directly in the database:
+
 ```bash
 docker compose -f docker/development/compose.yml exec database \
   psql -U documenso -d documenso -c "UPDATE \"User\" SET roles = '{ADMIN}' WHERE email = 'your@email.com';"
@@ -126,13 +132,13 @@ docker compose -f docker/development/compose.yml exec database \
 
 The quick start setup runs the following containers:
 
-| Container   | Purpose                              | Port                          |
-| ----------- | ------------------------------------ | ----------------------------- |
-| `documenso` | Main application                     | 3000                          |
-| `database`  | PostgreSQL database                  | 54320                         |
-| `inbucket`  | Local email testing server           | 9000 (web UI), 2500 (SMTP)    |
-| `redis`     | Cache and background job queue       | 63790                         |
-| `gotenberg` | Document conversion (optional)       | 3005                          |
+| Container   | Purpose                        | Port                       |
+| ----------- | ------------------------------ | -------------------------- |
+| `documenso` | Main application               | 3000                       |
+| `database`  | PostgreSQL database            | 54320                      |
+| `inbucket`  | Local email testing server     | 9000 (web UI), 2500 (SMTP) |
+| `redis`     | Cache and background job queue | 63790                      |
+| `gotenberg` | Document conversion (optional) | 3005                       |
 
 Documents are stored in PostgreSQL by default. To use external S3-compatible storage, see [Storage Configuration](/docs/self-hosting/configuration/storage).
 
@@ -141,21 +147,25 @@ The local email server is [Inbucket](https://www.inbucket.org/). Open its web UI
 ## Useful Commands
 
 **View logs:**
+
 ```bash
 docker compose -f docker/development/compose.yml logs -f
 ```
 
 **Stop containers:**
+
 ```bash
 docker compose -f docker/development/compose.yml down
 ```
 
 **Stop and remove all data:**
+
 ```bash
 docker compose -f docker/development/compose.yml down -v
 ```
 
 **Rebuild after changes:**
+
 ```bash
 docker compose -f docker/development/compose.yml up -d --build
 ```

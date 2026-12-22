@@ -1,21 +1,21 @@
-import { DocumentStatus, EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import type { User } from '@graffiti/db/types';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { teamSsoProviderId } from '@graffiti/lib/utils/team-authentication-portal';
-import { getAppUrl } from '../fixtures/app-url';
-import type { Page } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import type { User } from "@graffiti/db/types";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { teamSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { getAppUrl } from "../fixtures/app-url";
+import type { Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { accounts, envelopes, teams, users } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq, like, sql } from 'drizzle-orm';
-import { apiSignin } from '../fixtures/authentication';
+import { accounts, envelopes, teams, users } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq, like, sql } from "drizzle-orm";
+import { apiSignin } from "../fixtures/authentication";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 const WEBAPP_BASE_URL = getAppUrl();
 
@@ -27,7 +27,7 @@ const WEBAPP_BASE_URL = getAppUrl();
 const getDeletedServiceAccount = async () => {
   const deletedAccount = assertFound(
     await db.query.users.findFirst({
-      where: like(users.email, 'deleted-account@%'),
+      where: like(users.email, "deleted-account@%"),
       columns: {
         id: true,
       },
@@ -39,7 +39,7 @@ const getDeletedServiceAccount = async () => {
         },
       },
     }),
-    'deleted account',
+    "deleted account",
   );
 
   return {
@@ -54,18 +54,23 @@ const getDeletedServiceAccount = async () => {
  * synchronously by the `profile.deleteAccount` mutation before the redirect).
  */
 const deleteAccountViaUi = async (page: Page, email: string) => {
-  await apiSignin({ page, email, redirectPath: '/settings' });
+  await apiSignin({ page, email, redirectPath: "/settings" });
 
-  await page.getByRole('button', { name: 'Delete Account' }).click();
-  await page.getByLabel('Confirm Email').fill(email);
+  await page.getByRole("button", { name: "Delete Account" }).click();
+  await page.getByLabel("Confirm Email").fill(email);
 
-  await expect(page.getByRole('button', { name: 'Confirm Deletion' })).not.toBeDisabled();
-  await page.getByRole('button', { name: 'Confirm Deletion' }).click();
+  await expect(page.getByRole("button", { name: "Confirm Deletion" })).not.toBeDisabled();
+  await page.getByRole("button", { name: "Confirm Deletion" }).click();
 
   await page.waitForURL(`${WEBAPP_BASE_URL}/signin`);
 };
 
-const seedDocumentWithStatus = async (sender: User, teamId: number, key: string, status: DocumentStatus) => {
+const seedDocumentWithStatus = async (
+  sender: User,
+  teamId: number,
+  key: string,
+  status: DocumentStatus,
+) => {
   const document = await seedBlankDocument(sender, teamId, { key });
 
   if (status !== DocumentStatus.DRAFT) {
@@ -97,7 +102,7 @@ const waitForTeamToBeGone = async (teamId: number) => {
 
 // ─── Happy path: the basic flow still works ──────────────────────────────────
 
-test('[USER] delete account', async ({ page }) => {
+test("[USER] delete account", async ({ page }) => {
   const { user } = await seedUser();
 
   await deleteAccountViaUi(page, user.email);
@@ -112,22 +117,40 @@ test('[USER] delete account', async ({ page }) => {
 
 // ─── Owned team: documents orphaned to the service account ───────────────────
 
-test('[USER][DELETE_ACCOUNT]: owned team docs are orphaned to service account, drafts and templates removed', async ({
+test("[USER][DELETE_ACCOUNT]: owned team docs are orphaned to service account, drafts and templates removed", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
 
   // Inflight/completed DOCUMENT envelopes that must survive as orphans.
-  const completed = await seedDocumentWithStatus(user, team.id, 'owned-completed', DocumentStatus.COMPLETED);
-  const pending = await seedDocumentWithStatus(user, team.id, 'owned-pending', DocumentStatus.PENDING);
-  const rejected = await seedDocumentWithStatus(user, team.id, 'owned-rejected', DocumentStatus.REJECTED);
+  const completed = await seedDocumentWithStatus(
+    user,
+    team.id,
+    "owned-completed",
+    DocumentStatus.COMPLETED,
+  );
+  const pending = await seedDocumentWithStatus(
+    user,
+    team.id,
+    "owned-pending",
+    DocumentStatus.PENDING,
+  );
+  const rejected = await seedDocumentWithStatus(
+    user,
+    team.id,
+    "owned-rejected",
+    DocumentStatus.REJECTED,
+  );
 
   // A draft DOCUMENT — orphan only re-parents PENDING/REJECTED/COMPLETED, so it is hard-deleted.
-  const draft = await seedDocumentWithStatus(user, team.id, 'owned-draft', DocumentStatus.DRAFT);
+  const draft = await seedDocumentWithStatus(user, team.id, "owned-draft", DocumentStatus.DRAFT);
 
   // A TEMPLATE — orphan only re-parents DOCUMENT envelopes, so it is hard-deleted.
-  const template = await seedBlankDocument(user, team.id, { key: 'owned-template' });
-  await db.update(envelopes).set({ type: EnvelopeType.TEMPLATE }).where(eq(envelopes.id, template.id));
+  const template = await seedBlankDocument(user, team.id, { key: "owned-template" });
+  await db
+    .update(envelopes)
+    .set({ type: EnvelopeType.TEMPLATE })
+    .where(eq(envelopes.id, template.id));
 
   expect(await db.$count(envelopes, eq(envelopes.teamId, team.id))).toBe(5);
 
@@ -178,7 +201,7 @@ test('[USER][DELETE_ACCOUNT]: owned team docs are orphaned to service account, d
 
 // ─── Member of another team: documents transferred to the OWNER, not deleted ─
 
-test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transferred to the team owner', async ({
+test("[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transferred to the team owner", async ({
   page,
 }) => {
   // Another team, owned by someone else, that the deleted user is merely a member of.
@@ -193,11 +216,26 @@ test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transfer
   });
 
   // userA authors envelopes inside teamB (both completed and draft).
-  const memberCompleted = await seedDocumentWithStatus(userA, teamB.id, 'member-completed', DocumentStatus.COMPLETED);
-  const memberDraft = await seedDocumentWithStatus(userA, teamB.id, 'member-draft', DocumentStatus.DRAFT);
+  const memberCompleted = await seedDocumentWithStatus(
+    userA,
+    teamB.id,
+    "member-completed",
+    DocumentStatus.COMPLETED,
+  );
+  const memberDraft = await seedDocumentWithStatus(
+    userA,
+    teamB.id,
+    "member-draft",
+    DocumentStatus.DRAFT,
+  );
 
   // userA also has a completed doc in their OWN team (should orphan to service account).
-  const ownedCompleted = await seedDocumentWithStatus(userA, teamA.id, 'owned-completed', DocumentStatus.COMPLETED);
+  const ownedCompleted = await seedDocumentWithStatus(
+    userA,
+    teamA.id,
+    "owned-completed",
+    DocumentStatus.COMPLETED,
+  );
 
   await deleteAccountViaUi(page, userA.email);
 
@@ -213,7 +251,10 @@ test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transfer
       columns: { id: true, teamId: true, userId: true, deletedAt: true },
     });
 
-    expect(after, `member envelope ${original.id} should be transferred, not deleted`).toBeDefined();
+    expect(
+      after,
+      `member envelope ${original.id} should be transferred, not deleted`,
+    ).toBeDefined();
     expect(after?.teamId).toBe(teamB.id);
     expect(after?.userId).toBe(ownerB.id);
     expect(after?.deletedAt).toBeNull();
@@ -236,7 +277,7 @@ test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transfer
     where: eq(envelopes.id, ownedCompleted.id),
     columns: { teamId: true, userId: true, deletedAt: true },
   });
-  expect(ownedAfter, 'owned-team envelope should survive as an orphan').toBeDefined();
+  expect(ownedAfter, "owned-team envelope should survive as an orphan").toBeDefined();
   expect(ownedAfter?.teamId).toBe(service.teamId);
   expect(ownedAfter?.userId).toBe(service.id);
   expect(ownedAfter?.deletedAt).not.toBeNull();
@@ -251,7 +292,7 @@ test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transfer
 
 // ─── Owned team with members: team torn down, members survive, their docs orphaned
 
-test('[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps members and orphans their docs', async ({
+test("[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps members and orphans their docs", async ({
   page,
 }) => {
   const { user: owner, team } = await seedUser();
@@ -263,7 +304,12 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps memb
 
   // A member (not the owner) authored a completed doc inside the owned team.
   // The orphan logic filters by teamId only, so this must be orphaned too.
-  const memberCompleted = await seedDocumentWithStatus(member, team.id, 'member-completed', DocumentStatus.COMPLETED);
+  const memberCompleted = await seedDocumentWithStatus(
+    member,
+    team.id,
+    "member-completed",
+    DocumentStatus.COMPLETED,
+  );
 
   await deleteAccountViaUi(page, owner.email);
 
@@ -275,7 +321,7 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps memb
     where: eq(envelopes.id, memberCompleted.id),
     columns: { teamId: true, userId: true, deletedAt: true },
   });
-  expect(after, 'member-authored envelope should survive as an orphan').toBeDefined();
+  expect(after, "member-authored envelope should survive as an orphan").toBeDefined();
   expect(after?.teamId).toBe(service.teamId);
   expect(after?.userId).toBe(service.id);
   expect(after?.deletedAt).not.toBeNull();
@@ -300,7 +346,7 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps memb
 
 // ─── Owned team account (SSO) rows are cleaned up, members survive ───────────
 
-test('[USER][DELETE_ACCOUNT]: team-linked account rows are removed when an owned team is torn down', async ({
+test("[USER][DELETE_ACCOUNT]: team-linked account rows are removed when an owned team is torn down", async ({
   page,
 }) => {
   const { user: owner, team } = await seedUser();
@@ -360,20 +406,25 @@ test('[USER][DELETE_ACCOUNT]: team-linked account rows are removed when an owned
 
 // ─── Sad path: a mismatched confirmation email leaves everything intact ───────
 
-test('[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, team and documents intact', async ({
+test("[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, team and documents intact", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
 
-  const completed = await seedDocumentWithStatus(user, team.id, 'kept-completed', DocumentStatus.COMPLETED);
+  const completed = await seedDocumentWithStatus(
+    user,
+    team.id,
+    "kept-completed",
+    DocumentStatus.COMPLETED,
+  );
 
-  await apiSignin({ page, email: user.email, redirectPath: '/settings' });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
 
-  await page.getByRole('button', { name: 'Delete Account' }).click();
-  await page.getByLabel('Confirm Email').fill('not-my-email@example.com');
+  await page.getByRole("button", { name: "Delete Account" }).click();
+  await page.getByLabel("Confirm Email").fill("not-my-email@example.com");
 
   // The confirm button stays disabled while the email does not match.
-  await expect(page.getByRole('button', { name: 'Confirm Deletion' })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirm Deletion" })).toBeDisabled();
 
   // Nothing was deleted or orphaned.
   expect(

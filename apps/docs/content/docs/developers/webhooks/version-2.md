@@ -49,6 +49,7 @@ Open the menu next to **Edit** and select **Send test** to send a sample `recipi
 The sample request has the `recipientId` 0, the `envelopeId` `envelope_test` and the `code` `000000`. These values do not belong to a recipient. The signature is valid, so you can use the request to test your verification.
 
 ## Request Format
+
 ```bash
 POST /your-webhook-endpoint HTTP/1.1
 Content-Type: application/json
@@ -100,14 +101,14 @@ signature does not match.
 ::: code-group
 
 ```typescript [Library]
-import express from 'express';
-import { Webhook } from 'standardwebhooks';
+import express from "express";
+import { Webhook } from "standardwebhooks";
 
 const app = express();
 
 const webhook = new Webhook(process.env.DOCUMENSO_WEBHOOK_SECRET);
 
-app.post('/webhooks/documenso', express.raw({ type: 'application/json' }), (req, res) => {
+app.post("/webhooks/documenso", express.raw({ type: "application/json" }), (req, res) => {
   let event;
 
   try {
@@ -124,17 +125,17 @@ app.post('/webhooks/documenso', express.raw({ type: 'application/json' }), (req,
 ```
 
 ```typescript [Manual]
-import crypto from 'node:crypto';
-import express from 'express';
+import crypto from "node:crypto";
+import express from "express";
 
 const app = express();
 
-const key = Buffer.from(process.env.DOCUMENSO_WEBHOOK_SECRET.replace('whsec_', ''), 'base64');
+const key = Buffer.from(process.env.DOCUMENSO_WEBHOOK_SECRET.replace("whsec_", ""), "base64");
 
 const isValidRequest = (headers, rawBody) => {
-  const id = headers['webhook-id'];
-  const timestamp = headers['webhook-timestamp'];
-  const signatures = (headers['webhook-signature'] ?? '').split(' ');
+  const id = headers["webhook-id"];
+  const timestamp = headers["webhook-timestamp"];
+  const signatures = (headers["webhook-signature"] ?? "").split(" ");
 
   // Reject requests that are more than 5 minutes old to prevent replays.
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) {
@@ -142,28 +143,28 @@ const isValidRequest = (headers, rawBody) => {
   }
 
   const expected = crypto
-    .createHmac('sha256', key)
+    .createHmac("sha256", key)
     .update(`${id}.${timestamp}.${rawBody}`)
     .digest();
 
   return signatures.some((signature) => {
-    const [version, value] = signature.split(',');
-    const received = Buffer.from(value ?? '', 'base64');
+    const [version, value] = signature.split(",");
+    const received = Buffer.from(value ?? "", "base64");
 
     return (
-      version === 'v1' &&
+      version === "v1" &&
       received.length === expected.length &&
       crypto.timingSafeEqual(received, expected)
     );
   });
 };
 
-app.post('/webhooks/documenso', express.raw({ type: 'application/json' }), (req, res) => {
-  if (!isValidRequest(req.headers, req.body.toString('utf8'))) {
+app.post("/webhooks/documenso", express.raw({ type: "application/json" }), (req, res) => {
+  if (!isValidRequest(req.headers, req.body.toString("utf8"))) {
     return res.status(401).end();
   }
 
-  const event = JSON.parse(req.body.toString('utf8'));
+  const event = JSON.parse(req.body.toString("utf8"));
 
   // Process the event...
 

@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db';
-import { teamEmails } from '@graffiti/db/schema';
-import { TeamEmailRemovedTemplate } from '@graffiti/email/templates/team-email-removed';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { and, eq, exists, or } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { teamEmails } from "@graffiti/db/schema";
+import { TeamEmailRemovedTemplate } from "@graffiti/email/templates/team-email-removed";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
+import { and, eq, exists, or } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { getEmailContext } from '../email/get-email-context';
-import { buildTeamAccessCondition } from './team-access';
+import { sendMail } from "@graffiti/email/mailer";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { getEmailContext } from "../email/get-email-context";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamEmailOptions = {
   userId: number;
@@ -24,9 +24,9 @@ export type DeleteTeamEmailOptions = {
  */
 export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamEmailOptions) => {
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId,
     },
   });
@@ -37,7 +37,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
         buildTeamAccessCondition(team, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
         }),
         and(
           eq(team.id, teamId),
@@ -62,7 +62,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -74,7 +74,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     const template = createElement(TeamEmailRemovedTemplate, {
       assetBaseUrl,
       baseUrl: getAppUrl(),
-      teamEmail: team.teamEmail?.email ?? '',
+      teamEmail: team.teamEmail?.email ?? "",
       teamName: team.name,
       teamUrl: team.url,
     });
@@ -82,7 +82,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     await sendMail({
       to: {
         address: team.owner.email,
-        name: team.owner.name ?? '',
+        name: team.owner.name ?? "",
       },
       subject: `Team email has been revoked for ${team.name}`,
       react: template,

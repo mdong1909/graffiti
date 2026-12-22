@@ -11,17 +11,17 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 
 ## Where things live (`apps/graffiti`)
 
-| What | Where |
-| --- | --- |
-| The route | `routes/fate.ts`: `createFateFetchHandler(fateServer)`, rate limited with `apiFateRateLimit` |
-| The server | `src/server/fate/server.ts` (`fateServer`, `Root`, and `export * from './areas'`) |
-| Registration | `src/server/fate/areas.ts`, guarded by `areas.test.ts` |
-| Context | `src/server/fate/context.ts`: `viewer` (session user or null), `metadata` (audit metadata, as tRPC's `ctx.metadata`); a disabled user is refused here |
-| Helpers | `src/server/fate/define.ts` (`fateType`, `fateTypeServer`, `readRecord`, `viewerMutation`), `errors.ts` (`withAppErrors`, `toFateError`, `nullWhenNotFound`) |
-| An area | `src/server/fate/<area>/types.ts` and `mutations.ts` |
-| Client views and requests | `src/client/<area>/views.ts` |
-| Page wiring | `src/server/fate/page-reads.ts` (`loadFatePage`), `src/client/fate/app-fate-page.tsx` (`AppFatePage`), `src/client/fate/unwrap-mutation.ts` |
-| The generated client | `.fate/client.generated.ts`, written by `fate generate` (in `typegen` and `typecheck`) and by the Vite plugin; gitignored |
+| What                      | Where                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The route                 | `routes/fate.ts`: `createFateFetchHandler(fateServer)`, rate limited with `apiFateRateLimit`                                                                 |
+| The server                | `src/server/fate/server.ts` (`fateServer`, `Root`, and `export * from './areas'`)                                                                            |
+| Registration              | `src/server/fate/areas.ts`, guarded by `areas.test.ts`                                                                                                       |
+| Context                   | `src/server/fate/context.ts`: `viewer` (session user or null), `metadata` (audit metadata, as tRPC's `ctx.metadata`); a disabled user is refused here        |
+| Helpers                   | `src/server/fate/define.ts` (`fateType`, `fateTypeServer`, `readRecord`, `viewerMutation`), `errors.ts` (`withAppErrors`, `toFateError`, `nullWhenNotFound`) |
+| An area                   | `src/server/fate/<area>/types.ts` and `mutations.ts`                                                                                                         |
+| Client views and requests | `src/client/<area>/views.ts`                                                                                                                                 |
+| Page wiring               | `src/server/fate/page-reads.ts` (`loadFatePage`), `src/client/fate/app-fate-page.tsx` (`AppFatePage`), `src/client/fate/unwrap-mutation.ts`                  |
+| The generated client      | `.fate/client.generated.ts`, written by `fate generate` (in `typegen` and `typecheck`) and by the Vite plugin; gitignored                                    |
 
 ## Server
 

@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import type { EnvelopeType } from '@graffiti/db/enums';
-import { envelopeItems, recipients } from '@graffiti/db/schema';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { asc } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { EnvelopeType } from "@graffiti/db/enums";
+import { envelopeItems, recipients } from "@graffiti/db/schema";
+import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { asc } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
 
 export type GetEditorEnvelopeByIdOptions = {
   id: EnvelopeIdOptions;
@@ -28,7 +28,12 @@ export type GetEditorEnvelopeByIdOptions = {
   type: EnvelopeType | null;
 };
 
-export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEditorEnvelopeByIdOptions) => {
+export const getEditorEnvelopeById = async ({
+  id,
+  userId,
+  teamId,
+  type,
+}: GetEditorEnvelopeByIdOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
@@ -79,7 +84,7 @@ export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEdi
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope could not be found',
+      message: "Envelope could not be found",
     });
   }
 
@@ -88,7 +93,7 @@ export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEdi
     attachments: envelope.envelopeAttachments,
     user: {
       id: envelope.user.id,
-      name: envelope.user.name || '',
+      name: envelope.user.name || "",
       email: envelope.user.email,
     },
   };

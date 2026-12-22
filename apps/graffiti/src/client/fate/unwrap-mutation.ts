@@ -13,7 +13,9 @@ type MutationOutcome<Result> =
  * `AppError` the library threw) in `error` and throws the others (401, 403, 5xx, network); this throws both, so
  * one `catch` with `AppError.parseError` handles every failure, as with tRPC.
  */
-export const unwrapMutation = async <Result>(outcome: Promise<MutationOutcome<Result>>): Promise<Result> => {
+export const unwrapMutation = async <Result>(
+  outcome: Promise<MutationOutcome<Result>>,
+): Promise<Result> => {
   const { error, result } = await outcome;
 
   if (error) {

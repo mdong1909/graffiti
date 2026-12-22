@@ -1,7 +1,7 @@
-import { Body, Button, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import { TemplateImage } from '../template-components/template-image';
+import { Body, Button, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import { TemplateImage } from "../template-components/template-image";
 
 export type TeamInviteEmailProps = {
   assetBaseUrl: string;
@@ -12,13 +12,13 @@ export type TeamInviteEmailProps = {
 };
 
 export const TeamInviteEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://example.com',
-  senderName = 'John Doe',
-  teamName = 'Team Name',
-  token = '',
+  assetBaseUrl = "http://localhost:3002",
+  baseUrl = "https://example.com",
+  senderName = "John Doe",
+  teamName = "Team Name",
+  token = "",
 }: TeamInviteEmailProps) => {
-  const previewText = 'Accept invitation to join a team on Graffiti';
+  const previewText = "Accept invitation to join a team on Graffiti";
 
   return (
     <Html>
@@ -31,13 +31,21 @@ export const TeamInviteEmailTemplate = ({
             <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
 
             <Section>
-              <TemplateImage className="mx-auto" assetBaseUrl={assetBaseUrl} staticAsset="add-user.png" />
+              <TemplateImage
+                className="mx-auto"
+                assetBaseUrl={assetBaseUrl}
+                staticAsset="add-user.png"
+              />
             </Section>
 
             <Section className="p-2 text-muted-foreground">
-              <Text className="text-center font-medium text-foreground text-lg">Join {teamName} on Graffiti</Text>
+              <Text className="text-center font-medium text-foreground text-lg">
+                Join {teamName} on Graffiti
+              </Text>
 
-              <Text className="my-1 text-center text-base">You have been invited to join the following team</Text>
+              <Text className="my-1 text-center text-base">
+                You have been invited to join the following team
+              </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
                 {teamName}

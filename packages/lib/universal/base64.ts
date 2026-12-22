@@ -1,1 +1,1 @@
-export * from '@scure/base';
+export * from "@scure/base";

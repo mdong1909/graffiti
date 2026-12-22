@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import { teamMembers } from '@graffiti/db/schema';
-import type { AnyColumn } from 'drizzle-orm';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import { teamMembers } from "@graffiti/db/schema";
+import type { AnyColumn } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 type TeamAccessOptions = {
   teamId: number | undefined;
@@ -16,7 +16,10 @@ type TeamAccessOptions = {
  * column only appears on the left of `inArray`, because aliased columns lose their alias when
  * nested inside a subquery.
  */
-export const buildTeamAccessCondition = (team: { id: AnyColumn }, { teamId, userId, roles }: TeamAccessOptions) => {
+export const buildTeamAccessCondition = (
+  team: { id: AnyColumn },
+  { teamId, userId, roles }: TeamAccessOptions,
+) => {
   return and(
     teamId === undefined ? undefined : eq(team.id, teamId),
     inArray(
@@ -24,7 +27,9 @@ export const buildTeamAccessCondition = (team: { id: AnyColumn }, { teamId, user
       db
         .select({ id: teamMembers.teamId })
         .from(teamMembers)
-        .where(and(eq(teamMembers.userId, userId), roles ? inArray(teamMembers.role, roles) : undefined)),
+        .where(
+          and(eq(teamMembers.userId, userId), roles ? inArray(teamMembers.role, roles) : undefined),
+        ),
     ),
   );
 };

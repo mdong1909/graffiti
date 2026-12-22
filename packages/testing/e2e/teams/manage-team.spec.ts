@@ -1,20 +1,20 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { seedBlankDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedTeamForOwner, seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { getAppUrl } from '../fixtures/app-url';
-import { callFate } from '../fixtures/fate';
-import { appErrorCodeOf } from '../fixtures/teams';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { seedBlankDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { getAppUrl } from "../fixtures/app-url";
+import { callFate } from "../fixtures/fate";
+import { appErrorCodeOf } from "../fixtures/teams";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { envelopes, teams } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { eq } from 'drizzle-orm';
-import { apiSignin } from '../fixtures/authentication';
+import { envelopes, teams } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+import { apiSignin } from "../fixtures/authentication";
 
-test('[TEAMS]: create team', async ({ page }) => {
+test("[TEAMS]: create team", async ({ page }) => {
   const { user } = await seedUser();
 
   await apiSignin({
@@ -24,27 +24,27 @@ test('[TEAMS]: create team', async ({ page }) => {
   });
 
   // The owner of a team can delete it but never leave it.
-  await expect(page.getByRole('button', { name: 'Leave' })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Leave" })).toBeDisabled();
 
   const teamId = `team-${Date.now()}`;
 
   // Create team.
-  await page.getByRole('button', { name: 'Create team' }).click();
-  await page.getByLabel('Team Name*').fill(teamId);
-  await page.getByTestId('dialog-create-team-button').click();
+  await page.getByRole("button", { name: "Create team" }).click();
+  await page.getByLabel("Team Name*").fill(teamId);
+  await page.getByTestId("dialog-create-team-button").click();
 
-  await page.getByTestId('dialog-create-team-button').waitFor({ state: 'hidden' });
+  await page.getByTestId("dialog-create-team-button").waitFor({ state: "hidden" });
 
   // Goto new team settings page.
   await page
-    .getByTestId('user-teams-list')
-    .getByRole('listitem')
+    .getByTestId("user-teams-list")
+    .getByRole("listitem")
     .filter({ hasText: teamId })
-    .getByRole('link', { name: 'Manage', exact: true })
+    .getByRole("link", { name: "Manage", exact: true })
     .click();
 });
 
-test('[TEAMS]: delete team', async ({ page }) => {
+test("[TEAMS]: delete team", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -54,15 +54,15 @@ test('[TEAMS]: delete team', async ({ page }) => {
   });
 
   // Delete team.
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
   await page.getByLabel(`Confirm by typing delete ${team.name}`).fill(`delete ${team.name}`);
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
 
   // Deleting the team leaves its pages.
   await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 });
 
-test('[TEAMS]: delete team without transferring documents', async ({ page }) => {
+test("[TEAMS]: delete team without transferring documents", async ({ page }) => {
   const { user, team } = await seedUser();
   const otherTeam = await seedTeamForOwner({ ownerUserId: user.id });
   const document = await seedBlankDocument(user, team.id);
@@ -73,19 +73,19 @@ test('[TEAMS]: delete team without transferring documents', async ({ page }) => 
     redirectPath: `/t/${team.url}/settings`,
   });
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
   await page.getByLabel(`Confirm by typing delete ${team.name}`).fill(`delete ${team.name}`);
 
-  const transferSelect = page.getByRole('dialog').getByRole('combobox');
+  const transferSelect = page.getByRole("dialog").getByRole("combobox");
 
   // Pick a team first: "Don't transfer" has to replace that choice, not only work as the untouched default.
   await transferSelect.click();
-  await page.getByRole('option', { name: otherTeam.name }).click();
+  await page.getByRole("option", { name: otherTeam.name }).click();
   await transferSelect.click();
-  await page.getByRole('option', { name: "Don't transfer (Delete all documents)" }).click();
+  await page.getByRole("option", { name: "Don't transfer (Delete all documents)" }).click();
   await expect(transferSelect).toHaveText("Don't transfer (Delete all documents)");
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
 
   await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 
@@ -101,7 +101,7 @@ test('[TEAMS]: delete team without transferring documents', async ({ page }) => 
   ).toBeUndefined();
 });
 
-test('[TEAMS]: delete team and transfer documents to another team', async ({ page }) => {
+test("[TEAMS]: delete team and transfer documents to another team", async ({ page }) => {
   const { user, team } = await seedUser();
   const otherTeam = await seedTeamForOwner({ ownerUserId: user.id });
   const document = await seedBlankDocument(user, team.id);
@@ -112,13 +112,13 @@ test('[TEAMS]: delete team and transfer documents to another team', async ({ pag
     redirectPath: `/t/${team.url}/settings`,
   });
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
   await page.getByLabel(`Confirm by typing delete ${team.name}`).fill(`delete ${team.name}`);
 
-  await page.getByRole('dialog').getByRole('combobox').click();
-  await page.getByRole('option', { name: otherTeam.name }).click();
+  await page.getByRole("dialog").getByRole("combobox").click();
+  await page.getByRole("option", { name: otherTeam.name }).click();
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
 
   await expect(page).not.toHaveURL((url) => url.pathname.startsWith(`/t/${team.url}/`));
 
@@ -135,7 +135,9 @@ test('[TEAMS]: delete team and transfer documents to another team', async ({ pag
   expect(transferredDocument?.teamId).toBe(otherTeam.id);
 });
 
-test('[TEAMS]: delete team cannot transfer documents to a team the owner does not own', async ({ page }) => {
+test("[TEAMS]: delete team cannot transfer documents to a team the owner does not own", async ({
+  page,
+}) => {
   const { user: owner, team } = await seedUser();
   const document = await seedBlankDocument(owner, team.id);
 
@@ -146,12 +148,15 @@ test('[TEAMS]: delete team cannot transfer documents to a team the owner does no
   });
 
   if (!attackerTeam) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Attacker team not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Attacker team not found" });
   }
 
   await apiSignin({ page, email: attacker.email });
 
-  const result = await requestTeamDelete(page, { teamId: team.id, transferTeamId: attackerTeam.id });
+  const result = await requestTeamDelete(page, {
+    teamId: team.id,
+    transferTeamId: attackerTeam.id,
+  });
 
   expect(appErrorCodeOf(result)).toBe(AppErrorCode.INVALID_REQUEST);
 
@@ -168,9 +173,9 @@ test('[TEAMS]: delete team cannot transfer documents to a team the owner does no
   expect(untouchedDocument?.teamId).toBe(team.id);
 });
 
-test('[TEAMS]: delete team cannot transfer documents to itself', async ({ page }) => {
+test("[TEAMS]: delete team cannot transfer documents to itself", async ({ page }) => {
   const { user, team } = await seedUser();
-  const document = await seedPendingDocument(user, team.id, ['signer@test.graffiti.test']);
+  const document = await seedPendingDocument(user, team.id, ["signer@test.graffiti.test"]);
 
   await apiSignin({ page, email: user.email });
 
@@ -185,7 +190,7 @@ test('[TEAMS]: delete team cannot transfer documents to itself', async ({ page }
   expect(untouchedDocument?.teamId).toBe(team.id);
 });
 
-test('[TEAMS]: update team', async ({ page }) => {
+test("[TEAMS]: update team", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -197,14 +202,14 @@ test('[TEAMS]: update team', async ({ page }) => {
   const updatedTeamId = `team-${Date.now()}`;
 
   // Update team.
-  await page.getByLabel('Team Name*').click();
-  await page.getByLabel('Team Name*').clear();
-  await page.getByLabel('Team Name*').fill(updatedTeamId);
-  await page.getByLabel('Team URL*').click();
-  await page.getByLabel('Team URL*').clear();
-  await page.getByLabel('Team URL*').fill(updatedTeamId);
+  await page.getByLabel("Team Name*").click();
+  await page.getByLabel("Team Name*").clear();
+  await page.getByLabel("Team Name*").fill(updatedTeamId);
+  await page.getByLabel("Team URL*").click();
+  await page.getByLabel("Team URL*").clear();
+  await page.getByLabel("Team URL*").fill(updatedTeamId);
 
-  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
 
   // Check we have been redirected to the new team URL and the name is updated.
   // The team settings index redirects to the explicit General route.
@@ -214,16 +219,16 @@ test('[TEAMS]: update team', async ({ page }) => {
 // The delete dialog never offers these transfer targets, so the request has to be crafted.
 const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId?: number }) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'team.delete',
+    kind: "mutation",
+    name: "team.delete",
     input,
-    select: ['id'],
+    select: ["id"],
   });
 
-test('[TEAMS]: refusing to delete the only personal team keeps its documents', async ({ page }) => {
+test("[TEAMS]: refusing to delete the only personal team keeps its documents", async ({ page }) => {
   const { user, team } = await seedUser({ isPersonalTeam: true });
   const draft = await seedBlankDocument(user, team.id);
-  const pending = await seedPendingDocument(user, team.id, ['signer@test.graffiti.test']);
+  const pending = await seedPendingDocument(user, team.id, ["signer@test.graffiti.test"]);
 
   await apiSignin({ page, email: user.email });
 

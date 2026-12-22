@@ -1,18 +1,18 @@
-import { db } from '@graffiti/db';
-import { teams } from '@graffiti/db/schema';
-import { teamSsoProviderId } from '@graffiti/lib/utils/team-authentication-portal';
-import { eq, sql } from 'drizzle-orm';
-import type { InferProps } from 'void';
-import { defineHandler, defineHead } from 'void';
+import { db } from "@graffiti/db";
+import { teams } from "@graffiti/db/schema";
+import { teamSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { eq, sql } from "drizzle-orm";
+import type { InferProps } from "void";
+import { defineHandler, defineHead } from "void";
 
-import { getOptionalSessionState } from '../../../../src/server/require-session';
+import { getOptionalSessionState } from "../../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: 'Sign In' }));
+export const head = defineHead(() => ({ title: "Sign In" }));
 
 export const loader = defineHandler(async (c) => {
-  const teamUrl = c.req.param('teamUrl');
+  const teamUrl = c.req.param("teamUrl");
 
   if (!teamUrl) {
     return c.notFound();
@@ -39,7 +39,11 @@ export const loader = defineHandler(async (c) => {
     },
   });
 
-  if (!team || !team.teamAuthenticationPortal.enabled || !team.teamClaim.flags.authenticationPortal) {
+  if (
+    !team ||
+    !team.teamAuthenticationPortal.enabled ||
+    !team.teamClaim.flags.authenticationPortal
+  ) {
     return c.notFound();
   }
 
@@ -57,6 +61,6 @@ export const loader = defineHandler(async (c) => {
     teamName: team.name,
     teamUrl,
     providerId: providers[0]?.providerId ?? null,
-    isVerificationRequired: c.req.query('action') === 'verification-required',
+    isVerificationRequired: c.req.query("action") === "verification-required",
   };
 });

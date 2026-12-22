@@ -1,37 +1,41 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import type { HTMLAttributes } from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { toHref } from '~/client/href';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { AnimatePresence, motion } from "framer-motion";
+import type { HTMLAttributes } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toHref } from "~/client/href";
 
-import classes from './app-nav-desktop.module.css';
+import classes from "./app-nav-desktop.module.css";
 
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { useOptionalCurrentTeam } from "~/providers/team";
 
 export type AppNavDesktopProps = HTMLAttributes<HTMLDivElement> & {
   setIsCommandMenuOpen: (value: boolean) => void;
 };
 
-export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: AppNavDesktopProps) => {
+export const AppNavDesktop = ({
+  className,
+  setIsCommandMenuOpen,
+  ...props
+}: AppNavDesktopProps) => {
   const { teams } = useSession();
 
   const router = useRouter();
 
   const pathname = router.path;
 
-  const [modifierKey, setModifierKey] = useState(() => 'Ctrl');
+  const [modifierKey, setModifierKey] = useState(() => "Ctrl");
 
   const currentTeam = useOptionalCurrentTeam();
 
   useEffect(() => {
-    const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown';
+    const userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "unknown";
     const isMacOS = /Macintosh|Mac\s+OS\s+X/i.test(userAgent);
 
-    setModifierKey(isMacOS ? '⌘' : 'Ctrl');
+    setModifierKey(isMacOS ? "⌘" : "Ctrl");
   }, []);
 
   const menuNavigationLinks = useMemo(() => {
@@ -48,7 +52,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
     return [
       {
         href: `/t/${teamUrl}/documents`,
-        label: 'Documents',
+        label: "Documents",
       },
     ];
   }, [currentTeam, teams]);
@@ -79,7 +83,11 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
         </AnimatePresence>
       </div>
 
-      <Button variant="outline" className={classes.search} onClick={() => setIsCommandMenuOpen(true)}>
+      <Button
+        variant="outline"
+        className={classes.search}
+        onClick={() => setIsCommandMenuOpen(true)}
+      >
         <span className={classes.searchLabel}>
           <MagnifyingGlassIcon size={20} />
           Search

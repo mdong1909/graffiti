@@ -1,5 +1,5 @@
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import type { Icon } from '@phosphor-icons/react';
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import type { Icon } from "@phosphor-icons/react";
 import {
   ChartBarIcon,
   ChartLineIcon,
@@ -16,10 +16,10 @@ import {
   WalletIcon,
   WarningIcon,
   WebhooksLogoIcon,
-} from '@phosphor-icons/react';
-import { canExecuteTeamAction } from './teams';
+} from "@phosphor-icons/react";
+import { canExecuteTeamAction } from "./teams";
 
-export type SettingsNavScope = 'team' | 'account' | 'admin';
+export type SettingsNavScope = "team" | "account" | "admin";
 
 export type SettingsNavItem = {
   key: string;
@@ -70,80 +70,80 @@ export type GetSettingsNavGroupsArgs = {
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const canManageTeam = team !== null && canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole);
+  const canManageTeam = team !== null && canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole);
 
   const teamGroup: SettingsNavGroup | null =
     canManageTeam && team
       ? {
-          scope: 'team',
+          scope: "team",
           items: [
             {
-              key: 'general',
+              key: "general",
               path: `/t/${team.url}/settings/general`,
-              label: 'General',
+              label: "General",
               icon: GearIcon,
             },
             {
-              key: 'preferences',
+              key: "preferences",
               path: `/t/${team.url}/settings/document`,
-              label: 'Preferences',
+              label: "Preferences",
               icon: SlidersHorizontalIcon,
               isSubNavParent: true,
             },
             {
-              key: 'preferences-document',
+              key: "preferences-document",
               path: `/t/${team.url}/settings/document`,
-              label: 'General',
+              label: "General",
               isSubNav: true,
             },
             {
-              key: 'preferences-branding',
+              key: "preferences-branding",
               path: `/t/${team.url}/settings/branding`,
-              label: 'Branding',
+              label: "Branding",
               isSubNav: true,
             },
             {
-              key: 'preferences-email',
+              key: "preferences-email",
               path: `/t/${team.url}/settings/email`,
-              label: 'Email',
+              label: "Email",
               isSubNav: true,
             },
             {
-              key: 'preferences-reminders',
+              key: "preferences-reminders",
               path: `/t/${team.url}/settings/reminders`,
-              label: 'Reminders',
+              label: "Reminders",
               isSubNav: true,
             },
             {
-              key: 'preferences-certificates',
+              key: "preferences-certificates",
               path: `/t/${team.url}/settings/certificates`,
-              label: 'Certificates',
+              label: "Certificates",
               isSubNav: true,
             },
             {
-              key: 'members',
+              key: "members",
               path: `/t/${team.url}/settings/members`,
-              label: 'Members',
+              label: "Members",
               icon: UsersIcon,
             },
             {
-              key: 'public-profile',
+              key: "public-profile",
               path: `/t/${team.url}/settings/public-profile`,
-              label: 'Public Profile',
+              label: "Public Profile",
               icon: GlobeIcon,
             },
             {
-              key: 'webhooks',
+              key: "webhooks",
               path: `/t/${team.url}/settings/webhooks`,
-              label: 'Webhooks',
+              label: "Webhooks",
               icon: WebhooksLogoIcon,
             },
             ...(team.teamClaim.flags.authenticationPortal
               ? [
                   {
-                    key: 'sso',
+                    key: "sso",
                     path: `/t/${team.url}/settings/sso`,
-                    label: 'SSO',
+                    label: "SSO",
                     icon: ShieldCheckIcon,
                   },
                 ]
@@ -153,24 +153,24 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
       : null;
 
   const accountGroup: SettingsNavGroup = {
-    scope: 'account',
+    scope: "account",
     items: [
       {
-        key: 'profile',
-        path: '/settings/profile',
-        label: 'Profile',
+        key: "profile",
+        path: "/settings/profile",
+        label: "Profile",
         icon: UserIcon,
       },
       {
-        key: 'teams',
-        path: '/settings/teams',
-        label: 'Teams',
+        key: "teams",
+        path: "/settings/teams",
+        label: "Teams",
         icon: UsersThreeIcon,
       },
       {
-        key: 'security',
-        path: '/settings/security',
-        label: 'Security',
+        key: "security",
+        path: "/settings/security",
+        label: "Security",
         icon: LockIcon,
       },
     ],
@@ -181,93 +181,97 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
 
 export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
   {
-    scope: 'admin',
-    label: 'Insights',
+    scope: "admin",
+    label: "Insights",
     items: [
       {
-        key: 'stats',
-        path: '/admin/stats',
-        label: 'Stats',
+        key: "stats",
+        path: "/admin/stats",
+        label: "Stats",
         icon: ChartBarIcon,
       },
       {
-        key: 'team-insights',
-        path: '/admin/team-insights',
-        label: 'Team Insights',
+        key: "team-insights",
+        path: "/admin/team-insights",
+        label: "Team Insights",
         icon: TrophyIcon,
       },
       {
-        key: 'team-stats',
-        path: '/admin/team-stats',
-        label: 'Team Stats',
+        key: "team-stats",
+        path: "/admin/team-stats",
+        label: "Team Stats",
         icon: ChartLineIcon,
       },
     ],
   },
   {
-    scope: 'admin',
-    label: 'Accounts',
+    scope: "admin",
+    label: "Accounts",
     items: [
       {
-        key: 'teams',
-        path: '/admin/teams',
-        label: 'Teams',
+        key: "teams",
+        path: "/admin/teams",
+        label: "Teams",
         icon: UsersIcon,
       },
       {
-        key: 'users',
-        path: '/admin/users',
-        label: 'Users',
+        key: "users",
+        path: "/admin/users",
+        label: "Users",
         icon: UsersIcon,
       },
     ],
   },
   {
-    scope: 'admin',
-    label: 'Documents',
+    scope: "admin",
+    label: "Documents",
     items: [
       {
-        key: 'documents',
-        path: '/admin/documents',
-        label: 'Documents',
+        key: "documents",
+        path: "/admin/documents",
+        label: "Documents",
         icon: FilesIcon,
       },
       {
-        key: 'unsealed-documents',
-        path: '/admin/unsealed-documents',
-        label: 'Unsealed Documents',
+        key: "unsealed-documents",
+        path: "/admin/unsealed-documents",
+        label: "Unsealed Documents",
         icon: WarningIcon,
       },
     ],
   },
   {
-    scope: 'admin',
-    label: 'Platform',
+    scope: "admin",
+    label: "Platform",
     items: [
       {
-        key: 'claims',
-        path: '/admin/claims',
-        label: 'Claims',
+        key: "claims",
+        path: "/admin/claims",
+        label: "Claims",
         icon: WalletIcon,
       },
       {
-        key: 'site-settings',
-        path: '/admin/site-settings',
-        label: 'Site Settings',
+        key: "site-settings",
+        path: "/admin/site-settings",
+        label: "Site Settings",
         icon: GearIcon,
       },
     ],
   },
 ];
 
-const isPathWithin = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
+const isPathWithin = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
 
 /**
  * Find the nav item for the current page: the item whose path is the pathname or one of its
  * parents, preferring the longest so `/settings/security/passkeys` resolves to Security. Sub-nav
  * parents are skipped because they share their first child's path.
  */
-export const findActiveSettingsNavItem = (items: Array<SettingsNavItem>, pathname: string): SettingsNavItem | null => {
+export const findActiveSettingsNavItem = (
+  items: Array<SettingsNavItem>,
+  pathname: string,
+): SettingsNavItem | null => {
   let activeItem: SettingsNavItem | null = null;
   let activeMatchLength = 0;
 
@@ -321,7 +325,10 @@ export type ActiveSettingsNav = {
  * The nav item for the current page across all of a layout's groups, with the group it is in.
  * Layouts work this out once so the sidebar, section picker and breadcrumb can't disagree.
  */
-export const findActiveSettingsNav = (groups: Array<SettingsNavGroup>, pathname: string): ActiveSettingsNav | null => {
+export const findActiveSettingsNav = (
+  groups: Array<SettingsNavGroup>,
+  pathname: string,
+): ActiveSettingsNav | null => {
   const item = findActiveSettingsNavItem(
     groups.flatMap((group) => group.items),
     pathname,

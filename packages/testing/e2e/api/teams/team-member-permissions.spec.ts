@@ -1,28 +1,28 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { teamMemberInvites, teamMembers } from '@graffiti/db/schema';
-import { seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { and, eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
-import type { Page } from '../../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { teamMemberInvites, teamMembers } from "@graffiti/db/schema";
+import { seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
+import { and, eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
+import type { Page } from "../../fixtures/test";
 
-import { apiSignin } from '../../fixtures/authentication';
-import { callFate } from '../../fixtures/fate';
+import { apiSignin } from "../../fixtures/authentication";
+import { callFate } from "../../fixtures/fate";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
-test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
-  test('a manager cannot delete an admin', async ({ page }) => {
+test.describe("[TEAM_MEMBER_PERMISSIONS]: member deletion", () => {
+  test("a manager cannot delete an admin", async ({ page }) => {
     const { team } = await seedUser();
 
     const [managerUser, adminUser] = await seedTeamMembers({
       teamId: team.id,
       members: [
-        { name: 'Manager', role: TeamMemberRole.MANAGER },
-        { name: 'Admin', role: TeamMemberRole.ADMIN },
+        { name: "Manager", role: TeamMemberRole.MANAGER },
+        { name: "Admin", role: TeamMemberRole.ADMIN },
       ],
     });
 
@@ -36,12 +36,12 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
     expect(await findTeamMember(adminMember.id)).toBeDefined();
   });
 
-  test('a manager cannot delete the team owner', async ({ page }) => {
+  test("a manager cannot delete the team owner", async ({ page }) => {
     const { user: ownerUser, team } = await seedUser();
 
     const [managerUser] = await seedTeamMembers({
       teamId: team.id,
-      members: [{ name: 'Manager', role: TeamMemberRole.MANAGER }],
+      members: [{ name: "Manager", role: TeamMemberRole.MANAGER }],
     });
 
     const ownerMember = await getTeamMember(ownerUser.id, team.id);
@@ -54,12 +54,12 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
     expect(await findTeamMember(ownerMember.id)).toBeDefined();
   });
 
-  test('an admin cannot delete the team owner', async ({ page }) => {
+  test("an admin cannot delete the team owner", async ({ page }) => {
     const { user: ownerUser, team } = await seedUser();
 
     const [adminUser] = await seedTeamMembers({
       teamId: team.id,
-      members: [{ name: 'Admin', role: TeamMemberRole.ADMIN }],
+      members: [{ name: "Admin", role: TeamMemberRole.ADMIN }],
     });
 
     const ownerMember = await getTeamMember(ownerUser.id, team.id);
@@ -72,14 +72,14 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
     expect(await findTeamMember(ownerMember.id)).toBeDefined();
   });
 
-  test('a manager can still delete a regular member', async ({ page }) => {
+  test("a manager can still delete a regular member", async ({ page }) => {
     const { team } = await seedUser();
 
     const [managerUser, memberUser] = await seedTeamMembers({
       teamId: team.id,
       members: [
-        { name: 'Manager', role: TeamMemberRole.MANAGER },
-        { name: 'Member', role: TeamMemberRole.MEMBER },
+        { name: "Manager", role: TeamMemberRole.MANAGER },
+        { name: "Member", role: TeamMemberRole.MEMBER },
       ],
     });
 
@@ -93,13 +93,15 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
     expect(await findTeamMember(member.id)).toBeUndefined();
   });
 
-  test('cannot delete a member of another team through a team the caller manages', async ({ page }) => {
+  test("cannot delete a member of another team through a team the caller manages", async ({
+    page,
+  }) => {
     const { user: ownerUser, team } = await seedUser();
     const { team: otherTeam } = await seedUser();
 
     const [otherMemberUser] = await seedTeamMembers({
       teamId: otherTeam.id,
-      members: [{ name: 'Other member', role: TeamMemberRole.MEMBER }],
+      members: [{ name: "Other member", role: TeamMemberRole.MEMBER }],
     });
 
     const otherMember = await getTeamMember(otherMemberUser.id, otherTeam.id);
@@ -112,15 +114,15 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member deletion', () => {
   });
 });
 
-test.describe('[TEAM_MEMBER_PERMISSIONS]: member role update', () => {
-  test('a manager cannot promote a member to admin', async ({ page }) => {
+test.describe("[TEAM_MEMBER_PERMISSIONS]: member role update", () => {
+  test("a manager cannot promote a member to admin", async ({ page }) => {
     const { team } = await seedUser();
 
     const [managerUser, memberUser] = await seedTeamMembers({
       teamId: team.id,
       members: [
-        { name: 'Manager', role: TeamMemberRole.MANAGER },
-        { name: 'Member', role: TeamMemberRole.MEMBER },
+        { name: "Manager", role: TeamMemberRole.MANAGER },
+        { name: "Member", role: TeamMemberRole.MEMBER },
       ],
     });
 
@@ -129,8 +131,8 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member role update', () => {
     await apiSignin({ page, email: managerUser.email, redirectPath: null });
 
     const res = await callFate(page, {
-      kind: 'mutation',
-      name: 'team.updateMember',
+      kind: "mutation",
+      name: "team.updateMember",
       input: {
         teamId: team.id,
         memberId: member.id,
@@ -138,7 +140,7 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member role update', () => {
           role: TeamMemberRole.ADMIN,
         },
       },
-      select: ['id'],
+      select: ["id"],
     });
 
     expect(res.ok).toBe(false);
@@ -146,13 +148,13 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: member role update', () => {
   });
 });
 
-test.describe('[TEAM_MEMBER_PERMISSIONS]: invite resend', () => {
-  test('a manager cannot resend an admin-role invite', async ({ page }) => {
+test.describe("[TEAM_MEMBER_PERMISSIONS]: invite resend", () => {
+  test("a manager cannot resend an admin-role invite", async ({ page }) => {
     const { team } = await seedUser();
 
     const [managerUser] = await seedTeamMembers({
       teamId: team.id,
-      members: [{ name: 'Manager', role: TeamMemberRole.MANAGER }],
+      members: [{ name: "Manager", role: TeamMemberRole.MANAGER }],
     });
 
     const adminInvite = await createPendingInvite(team.id, TeamMemberRole.ADMIN);
@@ -164,12 +166,12 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: invite resend', () => {
     expect(res.ok).toBe(false);
   });
 
-  test('a manager can resend a member-role invite', async ({ page }) => {
+  test("a manager can resend a member-role invite", async ({ page }) => {
     const { team } = await seedUser();
 
     const [managerUser] = await seedTeamMembers({
       teamId: team.id,
-      members: [{ name: 'Manager', role: TeamMemberRole.MANAGER }],
+      members: [{ name: "Manager", role: TeamMemberRole.MANAGER }],
     });
 
     const memberInvite = await createPendingInvite(team.id, TeamMemberRole.MEMBER);
@@ -182,8 +184,8 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: invite resend', () => {
   });
 });
 
-test.describe('[TEAM_MEMBER_PERMISSIONS]: leaving a team', () => {
-  test('the owner cannot leave', async ({ page }) => {
+test.describe("[TEAM_MEMBER_PERMISSIONS]: leaving a team", () => {
+  test("the owner cannot leave", async ({ page }) => {
     const { user: ownerUser, team } = await seedUser();
 
     const ownerMember = await getTeamMember(ownerUser.id, team.id);
@@ -196,12 +198,12 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: leaving a team', () => {
     expect(await findTeamMember(ownerMember.id)).toBeDefined();
   });
 
-  test('a non-owner member can leave', async ({ page }) => {
+  test("a non-owner member can leave", async ({ page }) => {
     const { team } = await seedUser();
 
     const [memberUser] = await seedTeamMembers({
       teamId: team.id,
-      members: [{ name: 'Member', role: TeamMemberRole.MEMBER }],
+      members: [{ name: "Member", role: TeamMemberRole.MEMBER }],
     });
 
     const member = await getTeamMember(memberUser.id, team.id);
@@ -218,34 +220,34 @@ test.describe('[TEAM_MEMBER_PERMISSIONS]: leaving a team', () => {
 // Called directly rather than through the UI: the checks live on the server, and the UI may only hide a button.
 const deleteMembers = async (page: Page, teamId: number, memberIds: Array<string>) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'team.deleteMembers',
+    kind: "mutation",
+    name: "team.deleteMembers",
     input: {
       teamId,
       memberIds,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
 const resendInvite = async (page: Page, teamId: number, invitationId: string) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'team.resendInvite',
+    kind: "mutation",
+    name: "team.resendInvite",
     input: {
       teamId,
       invitationId,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
 const leaveTeam = async (page: Page, teamId: number) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'team.leave',
+    kind: "mutation",
+    name: "team.leave",
     input: {
       teamId,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
 const getTeamMember = async (userId: number, teamId: number) =>
@@ -253,7 +255,7 @@ const getTeamMember = async (userId: number, teamId: number) =>
     await db.query.teamMembers.findFirst({
       where: and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)),
     }),
-    'team member',
+    "team member",
   );
 
 const findTeamMember = async (memberId: string) =>
@@ -265,7 +267,7 @@ const createPendingInvite = async (teamId: number, role: TeamMemberRole) => {
   const [invite] = await db
     .insert(teamMemberInvites)
     .values({
-      id: generateDatabaseId('member_invite'),
+      id: generateDatabaseId("member_invite"),
       email: `invite-${nanoid()}@test.graffiti.test`,
       token: nanoid(32),
       teamId,

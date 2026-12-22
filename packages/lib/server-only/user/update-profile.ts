@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { userSecurityAuditLogs, users } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
+import { db } from "@graffiti/db";
+import { UserSecurityAuditLogType } from "@graffiti/db/enums";
+import { userSecurityAuditLogs, users } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
 
 export type UpdateProfileOptions = {
   userId: number;
@@ -12,7 +12,12 @@ export type UpdateProfileOptions = {
   requestMetadata?: ApiRequestMetadata;
 };
 
-export const updateProfile = async ({ userId, name, signature, requestMetadata }: UpdateProfileOptions) => {
+export const updateProfile = async ({
+  userId,
+  name,
+  signature,
+  requestMetadata,
+}: UpdateProfileOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {

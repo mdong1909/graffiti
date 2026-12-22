@@ -1,9 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZSiteSettingsBannerSchema } from './schemas/banner';
-import { ZSiteSettingsEmailBlocklistSchema } from './schemas/email-blocklist';
+import { ZSiteSettingsBannerSchema } from "./schemas/banner";
+import { ZSiteSettingsEmailBlocklistSchema } from "./schemas/email-blocklist";
 
-export const ZSiteSettingSchema = z.union([ZSiteSettingsBannerSchema, ZSiteSettingsEmailBlocklistSchema]);
+export const ZSiteSettingSchema = z.union([
+  ZSiteSettingsBannerSchema,
+  ZSiteSettingsEmailBlocklistSchema,
+]);
 
 export type TSiteSettingSchema = z.infer<typeof ZSiteSettingSchema>;
 

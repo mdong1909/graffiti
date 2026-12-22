@@ -1,19 +1,19 @@
-import type { AppSession } from '@graffiti/lib/client-only/providers/session';
-import { getSiteSettings } from '@graffiti/lib/server-only/site-settings/get-site-settings';
-import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
-import { SITE_SETTINGS_BANNER_ID } from '@graffiti/lib/server-only/site-settings/schemas/banner';
-import { getTeamsSession } from '@graffiti/lib/server-only/team/get-teams-session';
-import type { PublicConfig } from '@graffiti/lib/utils/config';
-import { getConfig, pickPublicConfig } from '@graffiti/lib/utils/config';
-import { logger } from '@graffiti/lib/utils/logger';
-import type { Theme } from 'remix-themes';
-import { defineMiddleware } from 'void';
+import type { AppSession } from "@graffiti/lib/client-only/providers/session";
+import { getSiteSettings } from "@graffiti/lib/server-only/site-settings/get-site-settings";
+import type { TSiteSettingsBannerSchema } from "@graffiti/lib/server-only/site-settings/schemas/banner";
+import { SITE_SETTINGS_BANNER_ID } from "@graffiti/lib/server-only/site-settings/schemas/banner";
+import { getTeamsSession } from "@graffiti/lib/server-only/team/get-teams-session";
+import type { PublicConfig } from "@graffiti/lib/utils/config";
+import { getConfig, pickPublicConfig } from "@graffiti/lib/utils/config";
+import { logger } from "@graffiti/lib/utils/logger";
+import type { Theme } from "remix-themes";
+import { defineMiddleware } from "void";
 
-import { isAnimationsDisabled, readTheme } from '../src/server/cookies';
-import { getOptionalSessionState } from '../src/server/require-session';
-import { isRecipientPath } from '../src/server/sections';
+import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
+import { getOptionalSessionState } from "../src/server/require-session";
+import { isRecipientPath } from "../src/server/sections";
 
-declare module 'void' {
+declare module "void" {
   interface CloudContextVariables {
     shared: {
       theme: Theme | null;
@@ -30,7 +30,7 @@ declare module 'void' {
  * requests pay for the session's teams and the banner, so API calls stay cheap.
  */
 export default defineMiddleware(async (c, next) => {
-  const cookieHeader = c.req.header('cookie');
+  const cookieHeader = c.req.header("cookie");
 
   const theme = readTheme(cookieHeader);
 
@@ -43,22 +43,22 @@ export default defineMiddleware(async (c, next) => {
     isPage ? getBanner() : null,
   ]);
 
-  c.set('headDefaults', {
+  c.set("headDefaults", {
     ...(theme && {
       htmlAttrs: {
         class: theme,
-        'data-theme': theme,
-        'data-mantine-color-scheme': theme,
+        "data-theme": theme,
+        "data-mantine-color-scheme": theme,
       },
     }),
     ...(isRecipientPath(c.req.path) && {
       bodyAttrs: {
-        class: 'graffiti-branded',
+        class: "graffiti-branded",
       },
     }),
   });
 
-  c.set('shared', {
+  c.set("shared", {
     theme,
     disableAnimations: isAnimationsDisabled(cookieHeader),
     session: sessionState
@@ -77,7 +77,7 @@ export default defineMiddleware(async (c, next) => {
 // The banner is cosmetic, so a failed read must not take every page down with it.
 const getBanner = async () => {
   const settings = await getSiteSettings().catch((error: unknown) => {
-    logger.warn({ err: error }, 'Failed to read the site banner');
+    logger.warn({ err: error }, "Failed to read the site banner");
 
     return [];
   });

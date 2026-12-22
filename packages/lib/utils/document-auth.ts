@@ -1,16 +1,20 @@
-import type { Envelope, Recipient } from '@graffiti/db/types';
+import type { Envelope, Recipient } from "@graffiti/db/types";
 
 import type {
   TDocumentAuthOptions,
   TRecipientAccessAuthTypes,
   TRecipientActionAuthTypes,
   TRecipientAuthOptions,
-} from '../types/document-auth';
-import { DocumentAuth, ZDocumentAuthOptionsSchema, ZRecipientAuthOptionsSchema } from '../types/document-auth';
+} from "../types/document-auth";
+import {
+  DocumentAuth,
+  ZDocumentAuthOptionsSchema,
+  ZRecipientAuthOptionsSchema,
+} from "../types/document-auth";
 
 type ExtractDocumentAuthMethodsOptions = {
-  documentAuth: Envelope['authOptions'];
-  recipientAuth?: Recipient['authOptions'];
+  documentAuth: Envelope["authOptions"];
+  recipientAuth?: Recipient["authOptions"];
 };
 
 /**
@@ -19,20 +23,28 @@ type ExtractDocumentAuthMethodsOptions = {
  * Will combine the recipient and document auth values to derive the final
  * auth values for a recipient if possible.
  */
-export const extractDocumentAuthMethods = ({ documentAuth, recipientAuth }: ExtractDocumentAuthMethodsOptions) => {
+export const extractDocumentAuthMethods = ({
+  documentAuth,
+  recipientAuth,
+}: ExtractDocumentAuthMethodsOptions) => {
   const documentAuthOption = ZDocumentAuthOptionsSchema.parse(documentAuth);
   const recipientAuthOption = ZRecipientAuthOptionsSchema.parse(recipientAuth);
 
   const derivedRecipientAccessAuth: Array<TRecipientAccessAuthTypes> =
-    recipientAuthOption.accessAuth.length > 0 ? recipientAuthOption.accessAuth : documentAuthOption.globalAccessAuth;
+    recipientAuthOption.accessAuth.length > 0
+      ? recipientAuthOption.accessAuth
+      : documentAuthOption.globalAccessAuth;
 
   const derivedRecipientActionAuth: Array<TRecipientActionAuthTypes> =
-    recipientAuthOption.actionAuth.length > 0 ? recipientAuthOption.actionAuth : documentAuthOption.globalActionAuth;
+    recipientAuthOption.actionAuth.length > 0
+      ? recipientAuthOption.actionAuth
+      : documentAuthOption.globalActionAuth;
 
   const recipientAccessAuthRequired = derivedRecipientAccessAuth.length > 0;
 
   const recipientActionAuthRequired =
-    derivedRecipientActionAuth.length > 0 && !derivedRecipientActionAuth.includes(DocumentAuth.EXPLICIT_NONE);
+    derivedRecipientActionAuth.length > 0 &&
+    !derivedRecipientActionAuth.includes(DocumentAuth.EXPLICIT_NONE);
 
   return {
     derivedRecipientAccessAuth,
@@ -57,7 +69,9 @@ export const createDocumentAuthOptions = (options: TDocumentAuthOptions): TDocum
 /**
  * Create recipient auth options in a type safe way.
  */
-export const createRecipientAuthOptions = (options: TRecipientAuthOptions): TRecipientAuthOptions => {
+export const createRecipientAuthOptions = (
+  options: TRecipientAuthOptions,
+): TRecipientAuthOptions => {
   return {
     accessAuth: options?.accessAuth ?? [],
     actionAuth: options?.actionAuth ?? [],

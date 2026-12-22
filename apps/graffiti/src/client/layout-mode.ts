@@ -5,7 +5,7 @@
  *   viewport-height flex column so the settings shell fills the space and scrolls inside.
  * - `null`: the default, a centred page container in normal flow.
  */
-export type LayoutMode = 'settings' | null;
+export type LayoutMode = "settings" | null;
 
 const SETTINGS_PATHS = [
   /^\/settings(\/|$)/,
@@ -21,7 +21,7 @@ const EDITOR_PATH = /^\/t\/[^/]+\/documents\/[^/]+\/edit\/?$/;
  * these prefixes used to set `layoutMode: 'settings'`.
  */
 export const getLayoutMode = (path: string): LayoutMode => {
-  return SETTINGS_PATHS.some((pattern) => pattern.test(path)) ? 'settings' : null;
+  return SETTINGS_PATHS.some((pattern) => pattern.test(path)) ? "settings" : null;
 };
 
 /**

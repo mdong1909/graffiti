@@ -1,9 +1,15 @@
-import { db } from '@graffiti/db';
-import { accounts, teamAuthenticationPortals, teamClaims, teamGlobalSettings, teams } from '@graffiti/db/schema';
-import { eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import {
+  accounts,
+  teamAuthenticationPortals,
+  teamClaims,
+  teamGlobalSettings,
+  teams,
+} from "@graffiti/db/schema";
+import { eq, inArray } from "drizzle-orm";
 
-import { orphanEnvelopes } from '../envelope/orphan-envelopes';
-import { deleteTeamSsoProvider } from './team-sso-provider';
+import { orphanEnvelopes } from "../envelope/orphan-envelopes";
+import { deleteTeamSsoProvider } from "./team-sso-provider";
 
 export type DeleteTeamDataOptions = {
   team: {
@@ -36,6 +42,8 @@ export const deleteTeamData = async ({ team }: DeleteTeamDataOptions) => {
     // The team references these one-to-one, so they go once the team row is gone.
     await tx.delete(teamGlobalSettings).where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
     await tx.delete(teamClaims).where(eq(teamClaims.id, team.teamClaimId));
-    await tx.delete(teamAuthenticationPortals).where(eq(teamAuthenticationPortals.id, team.teamAuthenticationPortalId));
+    await tx
+      .delete(teamAuthenticationPortals)
+      .where(eq(teamAuthenticationPortals.id, team.teamAuthenticationPortalId));
   });
 };

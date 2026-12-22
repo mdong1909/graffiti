@@ -1,15 +1,15 @@
-import { logger } from '@graffiti/lib/utils/logger';
-import { createFateServer } from '@nkzw/fate/server';
-import { getAuth, getSession } from 'void/auth';
+import { logger } from "@graffiti/lib/utils/logger";
+import { createFateServer } from "@nkzw/fate/server";
+import { getAuth, getSession } from "void/auth";
 
-import { toSessionState } from '../../shared/session-state';
-import { getRequestInfo } from '../request-state';
-import { AREA_MUTATIONS, AREA_TYPES } from './areas';
-import { createFateContext } from './context';
-import { fateTypeServer } from './define';
+import { toSessionState } from "../../shared/session-state";
+import { getRequestInfo } from "../request-state";
+import { AREA_MUTATIONS, AREA_TYPES } from "./areas";
+import { createFateContext } from "./context";
+import { fateTypeServer } from "./define";
 
 // fate's generated client (`.fate/client.generated.ts`) imports each type and data view by name from here.
-export * from './areas';
+export * from "./areas";
 
 const { queries, roots, sources } = fateTypeServer(AREA_TYPES);
 

@@ -1,8 +1,14 @@
-import type { TDropdownFieldMeta } from '@graffiti/lib/types/field-meta';
-import { matchesSearch } from '@graffiti/ui/lib/search-match';
-import { SearchDialog, SearchEmpty, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
-import { useState } from 'react';
-import { createCallable } from 'react-call';
+import type { TDropdownFieldMeta } from "@graffiti/lib/types/field-meta";
+import { matchesSearch } from "@graffiti/ui/lib/search-match";
+import {
+  SearchDialog,
+  SearchEmpty,
+  SearchGroup,
+  SearchList,
+  SearchOption,
+} from "@graffiti/ui/primitives/search-list";
+import { useState } from "react";
+import { createCallable } from "react-call";
 
 export type SignFieldDropdownDialogProps = {
   fieldMeta: TDropdownFieldMeta;
@@ -10,13 +16,17 @@ export type SignFieldDropdownDialogProps = {
 
 export const SignFieldDropdownDialog = createCallable<SignFieldDropdownDialogProps, string | null>(
   ({ call, fieldMeta }) => {
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState("");
 
     const values = fieldMeta.values?.map((value) => value.value) ?? [];
     const shownValues = values.filter((value) => matchesSearch(query, [value]));
 
     return (
-      <SearchDialog label="Select an option" open={true} onOpenChange={(open) => (!open ? call.end(null) : null)}>
+      <SearchDialog
+        label="Select an option"
+        open={true}
+        onOpenChange={(open) => (!open ? call.end(null) : null)}
+      >
         <SearchList
           size="lg"
           label="Select an option"

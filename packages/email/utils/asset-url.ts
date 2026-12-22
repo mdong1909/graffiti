@@ -10,8 +10,8 @@
  * `getEmailAssetUrl('https://host/ESign/', '/static/logo.png')` -> `https://host/ESign/static/logo.png`
  */
 export const getEmailAssetUrl = (assetBaseUrl: string, path: string): string => {
-  const base = assetBaseUrl.endsWith('/') ? assetBaseUrl : `${assetBaseUrl}/`;
-  const relativePath = path.startsWith('/') ? path.slice(1) : path;
+  const base = assetBaseUrl.endsWith("/") ? assetBaseUrl : `${assetBaseUrl}/`;
+  const relativePath = path.startsWith("/") ? path.slice(1) : path;
 
   return new URL(relativePath, base).toString();
 };

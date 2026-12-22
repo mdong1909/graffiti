@@ -1,4 +1,4 @@
-import { EnvelopeContentSchema } from '@graffiti/db/zod';
+import { EnvelopeContentSchema } from "@graffiti/db/zod";
 
 /**
  * Note: Any changes here will cause backwards incompatible changes to the API.

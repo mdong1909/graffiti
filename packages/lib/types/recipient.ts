@@ -1,7 +1,7 @@
-import { RecipientSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
+import { RecipientSchema } from "@graffiti/db/zod";
+import { z } from "zod";
 
-import { zEmail } from '../utils/zod';
+import { zEmail } from "../utils/zod";
 
 /**
  * A lite version of the recipient response schema without relations.
@@ -27,7 +27,10 @@ export const ZRecipientLiteSchema = RecipientSchema.pick({
 
 export type TRecipientLite = z.infer<typeof ZRecipientLiteSchema>;
 
-export const ZRecipientEmailSchema = z.union([z.literal(''), zEmail('Invalid email').trim().toLowerCase().max(254)]);
+export const ZRecipientEmailSchema = z.union([
+  z.literal(""),
+  zEmail("Invalid email").trim().toLowerCase().max(254),
+]);
 
 /**
  * Signing order for a recipient, for use in request schemas.
@@ -37,5 +40,5 @@ export const ZRecipientEmailSchema = z.union([z.literal(''), zEmail('Invalid ema
  */
 export const ZRecipientSigningOrderSchema = z
   .number()
-  .int('Signing order must be an integer')
-  .min(0, 'Signing order must be equal to or greater than 0');
+  .int("Signing order must be an integer")
+  .min(0, "Signing order must be equal to or greater than 0");

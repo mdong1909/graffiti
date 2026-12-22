@@ -1,21 +1,24 @@
-import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopeItems, envelopes, recipients } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { callFate } from '../../fixtures/fate';
-import { getStoredFile } from '../../fixtures/stored-file';
-import { expect, test } from '../../fixtures/test';
-import type { Page } from '../../fixtures/test';
+import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopeItems, envelopes, recipients } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import {
+  EnvelopeContentShapeType,
+  EnvelopeContentType,
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { callFate } from "../../fixtures/fate";
+import { getStoredFile } from "../../fixtures/stored-file";
+import { expect, test } from "../../fixtures/test";
+import type { Page } from "../../fixtures/test";
 
-import { apiSignin } from '../../fixtures/authentication';
-import { fateSetContents } from '../../fixtures/fate-editor';
-import { channelAtOpacity, samplePixelAtBoxCentre } from '../../fixtures/pdf-pixels';
+import { apiSignin } from "../../fixtures/authentication";
+import { fateSetContents } from "../../fixtures/fate-editor";
+import { channelAtOpacity, samplePixelAtBoxCentre } from "../../fixtures/pdf-pixels";
 
 /**
  * Contents are inserted into the PDF on send. The seal must then sign those
@@ -38,7 +41,7 @@ const translucentGreen: TEnvelopeContentMetaInput = {
   height: 30,
   // Pure green so red and blue are driven entirely by the opacity. The stroke
   // sits at the edge and the sample is taken at the centre, so it is ignored.
-  fillColor: '#00ff00',
+  fillColor: "#00ff00",
   fillOpacity: FILL_OPACITY,
 };
 
@@ -62,7 +65,7 @@ const setupEnvelopeWithContent = async (page: Page) => {
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const envelopeItem = envelope.envelopeItems[0];
@@ -70,7 +73,9 @@ const setupEnvelopeWithContent = async (page: Page) => {
   const addContent = await fateSetContents(page, {
     teamId: team.id,
     envelopeId: envelope.id,
-    contents: [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen, dataContentId: null }],
+    contents: [
+      { envelopeItemId: envelopeItem.id, contentMeta: translucentGreen, dataContentId: null },
+    ],
   });
 
   expect(addContent.ok, JSON.stringify(addContent)).toBeTruthy();
@@ -80,7 +85,7 @@ const setupEnvelopeWithContent = async (page: Page) => {
   await db.insert(recipients).values({
     envelopeId: envelope.id,
     email: `cc-${nanoid(8)}@example.com`,
-    name: 'Copied',
+    name: "Copied",
     token: nanoid(),
     role: RecipientRole.CC,
   });
@@ -88,17 +93,17 @@ const setupEnvelopeWithContent = async (page: Page) => {
   return { envelope, envelopeItem, teamId: team.id };
 };
 
-test('sealing does not draw the contents a second time', async ({ page }) => {
+test("sealing does not draw the contents a second time", async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupEnvelopeWithContent(page);
 
   const sent = await callFate(page, {
-    kind: 'mutation',
-    name: 'envelope.distribute',
+    kind: "mutation",
+    name: "envelope.distribute",
     input: {
       teamId,
       envelopeId: envelope.id,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
   expect(sent.ok, JSON.stringify(sent)).toBeTruthy();
@@ -110,7 +115,7 @@ test('sealing does not draw the contents a second time', async ({ page }) => {
           await db.query.envelopes.findFirst({
             where: eq(envelopes.id, envelope.id),
           }),
-          'envelope',
+          "envelope",
         ).status,
       {
         timeout: 30_000,
@@ -125,7 +130,7 @@ test('sealing does not draw the contents a second time', async ({ page }) => {
         documentData: true,
       },
     }),
-    'envelope item',
+    "envelope item",
   );
 
   const sealedBytes = await getStoredFile(sealed.documentData);

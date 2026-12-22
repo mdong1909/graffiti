@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import type { JobDefinition } from '../../client/_internal/job';
+import type { JobDefinition } from "../../client/_internal/job";
 
-const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_ID = 'internal.backport-subscription-claims';
+const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_ID = "internal.backport-subscription-claims";
 
 const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA = z.object({
   subscriptionClaimId: z.string(),
@@ -23,20 +23,25 @@ const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA = z.object({
   }),
 });
 
-export type TBackportSubscriptionClaimJobDefinition = z.infer<typeof BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA>;
+export type TBackportSubscriptionClaimJobDefinition = z.infer<
+  typeof BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA
+>;
 
 export const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION = {
   id: BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_ID,
-  name: 'Backport Subscription Claims',
-  version: '1.0.0',
+  name: "Backport Subscription Claims",
+  version: "1.0.0",
   trigger: {
     name: BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_ID,
     schema: BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA,
   },
   handler: async ({ payload, io }) => {
-    const handler = await import('./backport-subscription-claims.handler');
+    const handler = await import("./backport-subscription-claims.handler");
 
-    await handler.run({ payload: BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA.parse(payload), io });
+    await handler.run({
+      payload: BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA.parse(payload),
+      io,
+    });
   },
 } as const satisfies JobDefinition<
   typeof BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_ID,

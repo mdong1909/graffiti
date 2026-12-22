@@ -1,11 +1,11 @@
-import timurImage from '@graffiti/assets/images/timur.png';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Avatar, Box, Group, Stack, Text, Title } from '@mantine/core';
-import { FileIcon, SealCheckIcon } from '@phosphor-icons/react';
+import timurImage from "@graffiti/assets/images/timur.png";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Avatar, Box, Group, Stack, Text, Title } from "@mantine/core";
+import { FileIcon, SealCheckIcon } from "@phosphor-icons/react";
 
-import classes from './user-profile-timur.module.css';
+import classes from "./user-profile-timur.module.css";
 
 export type UserProfileTimurProps = {
   className?: string;
@@ -13,7 +13,7 @@ export type UserProfileTimurProps = {
 };
 
 export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps) => {
-  const baseUrl = new URL(getAppUrl() ?? 'http://localhost:3000');
+  const baseUrl = new URL(getAppUrl() ?? "http://localhost:3000");
 
   return (
     <div className={cn(classes.root, className)}>

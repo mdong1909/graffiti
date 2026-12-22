@@ -1,8 +1,8 @@
-import { Avatar as MantineAvatar, Text } from '@mantine/core';
-import * as React from 'react';
+import { Avatar as MantineAvatar, Text } from "@mantine/core";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import classes from './avatar.module.css';
+import { cn } from "../lib/utils";
+import classes from "./avatar.module.css";
 
 type AvatarImageProps = {
   src?: string;
@@ -26,36 +26,38 @@ type AvatarProps = React.HTMLAttributes<HTMLDivElement> & {
   size?: number;
 };
 
-const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(({ className, children, size = 40, ...props }, ref) => {
-  let image: AvatarImageProps | undefined;
-  let fallback: AvatarFallbackProps | undefined;
+const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
+  ({ className, children, size = 40, ...props }, ref) => {
+    let image: AvatarImageProps | undefined;
+    let fallback: AvatarFallbackProps | undefined;
 
-  React.Children.forEach(children, (child) => {
-    if (React.isValidElement<AvatarImageProps>(child) && child.type === AvatarImage) {
-      image = child.props;
-    }
+    React.Children.forEach(children, (child) => {
+      if (React.isValidElement<AvatarImageProps>(child) && child.type === AvatarImage) {
+        image = child.props;
+      }
 
-    if (React.isValidElement<AvatarFallbackProps>(child) && child.type === AvatarFallback) {
-      fallback = child.props;
-    }
-  });
+      if (React.isValidElement<AvatarFallbackProps>(child) && child.type === AvatarFallback) {
+        fallback = child.props;
+      }
+    });
 
-  return (
-    <MantineAvatar
-      ref={ref}
-      size={size}
-      src={image?.src}
-      alt={image?.alt}
-      className={cn(classes.root, className)}
-      classNames={{ placeholder: fallback?.className }}
-      {...props}
-    >
-      {fallback?.children}
-    </MantineAvatar>
-  );
-});
+    return (
+      <MantineAvatar
+        ref={ref}
+        size={size}
+        src={image?.src}
+        alt={image?.alt}
+        className={cn(classes.root, className)}
+        classNames={{ placeholder: fallback?.className }}
+        {...props}
+      >
+        {fallback?.children}
+      </MantineAvatar>
+    );
+  },
+);
 
-Avatar.displayName = 'Avatar';
+Avatar.displayName = "Avatar";
 
 type AvatarWithTextProps = {
   avatarClass?: string;

@@ -1,12 +1,12 @@
-import { base32 } from '@better-auth/utils/base32';
-import { createOTP } from '@better-auth/utils/otp';
-import { db } from '@graffiti/db/node';
-import { accounts } from '@graffiti/db/schema';
-import type { Page } from '@playwright/test';
-import { and, eq } from 'drizzle-orm';
-import { getAppUrl } from './app-url';
+import { base32 } from "@better-auth/utils/base32";
+import { createOTP } from "@better-auth/utils/otp";
+import { db } from "@graffiti/db/node";
+import { accounts } from "@graffiti/db/schema";
+import type { Page } from "@playwright/test";
+import { and, eq } from "drizzle-orm";
+import { getAppUrl } from "./app-url";
 
-import { readJson } from './json';
+import { readJson } from "./json";
 
 // Playwright's `APIRequestContext` never sends `Origin`, and Better Auth refuses a cookie-authenticated
 // mutation from an origin it doesn't trust.
@@ -19,7 +19,9 @@ export const WEBAPP_ORIGIN_HEADERS = {
 const authHeaders = () => {
   const trustedKey = process.env.AUTH_TRUSTED_KEY;
 
-  return trustedKey ? { ...WEBAPP_ORIGIN_HEADERS, 'x-auth-trusted-key': trustedKey } : WEBAPP_ORIGIN_HEADERS;
+  return trustedKey
+    ? { ...WEBAPP_ORIGIN_HEADERS, "x-auth-trusted-key": trustedKey }
+    : WEBAPP_ORIGIN_HEADERS;
 };
 
 type LoginOptions = {
@@ -36,9 +38,9 @@ type LoginOptions = {
 
 export const apiSignin = async ({
   page,
-  email = 'example@graffiti.test',
-  password = 'password',
-  redirectPath = '/',
+  email = "example@graffiti.test",
+  password = "password",
+  redirectPath = "/",
 }: LoginOptions) => {
   const { request } = page.context();
 
@@ -51,7 +53,9 @@ export const apiSignin = async ({
   });
 
   if (!response.ok()) {
-    throw new Error(`Sign in as ${email} failed with ${response.status()}: ${await response.text()}`);
+    throw new Error(
+      `Sign in as ${email} failed with ${response.status()}: ${await response.text()}`,
+    );
   }
 
   if (redirectPath === null) {
@@ -66,7 +70,7 @@ type LogoutOptions = {
   redirectPath?: string | null;
 };
 
-export const apiSignout = async ({ page, redirectPath = '/signin' }: LogoutOptions) => {
+export const apiSignout = async ({ page, redirectPath = "/signin" }: LogoutOptions) => {
   const { request } = page.context();
 
   await request.post(`${getAppUrl()}/api/auth/sign-out`, {
@@ -92,12 +96,14 @@ export const checkSessionValid = async (page: Page): Promise<boolean> => {
 
 /** Better Auth keeps the password on the `credential` account; a user without one signs in some other way. */
 export const removeUserPassword = async (userId: number) => {
-  await db.delete(accounts).where(and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')));
+  await db
+    .delete(accounts)
+    .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")));
 };
 
 export const getUserPasswordHash = async (userId: number) => {
   const account = await db.query.accounts.findFirst({
-    where: and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')),
+    where: and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")),
     columns: {
       password: true,
     },
@@ -122,7 +128,7 @@ export const apiEnableTwoFactor = async ({ page, password }: { page: Page; passw
 
   const { totpURI } = await readJson<{ totpURI: string }>(enableResponse);
 
-  const encodedSecret = new URL(totpURI).searchParams.get('secret');
+  const encodedSecret = new URL(totpURI).searchParams.get("secret");
 
   if (!encodedSecret) {
     throw new Error(`The TOTP URI has no secret: ${totpURI}`);
@@ -138,7 +144,9 @@ export const apiEnableTwoFactor = async ({ page, password }: { page: Page; passw
   });
 
   if (!verifyResponse.ok()) {
-    throw new Error(`Confirming 2FA failed with ${verifyResponse.status()}: ${await verifyResponse.text()}`);
+    throw new Error(
+      `Confirming 2FA failed with ${verifyResponse.status()}: ${await verifyResponse.text()}`,
+    );
   }
 
   return { secret };

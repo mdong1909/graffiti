@@ -1,7 +1,7 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from '@graffiti/db/types';
-import { isDeepEqual, unique } from 'remeda';
-import { match, P } from 'ts-pattern';
+import { RecipientRole } from "@graffiti/db/enums";
+import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from "@graffiti/db/types";
+import { isDeepEqual, unique } from "remeda";
+import { match, P } from "ts-pattern";
 
 import type {
   TDocumentAuditLog,
@@ -9,7 +9,7 @@ import type {
   TDocumentAuditLogDocumentMetaDiffSchema,
   TDocumentAuditLogFieldDiffSchema,
   TDocumentAuditLogRecipientDiffSchema,
-} from '../types/document-audit-logs';
+} from "../types/document-audit-logs";
 import {
   CONTENT_DIFF_TYPE,
   DOCUMENT_AUDIT_LOG_TYPE,
@@ -17,17 +17,17 @@ import {
   FIELD_DIFF_TYPE,
   RECIPIENT_DIFF_TYPE,
   ZDocumentAuditLogSchema,
-} from '../types/document-audit-logs';
-import { ZRecipientAuthOptionsSchema } from '../types/document-auth';
-import type { TEnvelopeContentMeta } from '../types/envelope-content-meta';
-import type { ValueOf } from '../types/value-of';
-import type { ApiRequestMetadata, RequestMetadata } from '../universal/extract-request-metadata';
-import { logger } from './logger';
+} from "../types/document-audit-logs";
+import { ZRecipientAuthOptionsSchema } from "../types/document-auth";
+import type { TEnvelopeContentMeta } from "../types/envelope-content-meta";
+import type { ValueOf } from "../types/value-of";
+import type { ApiRequestMetadata, RequestMetadata } from "../universal/extract-request-metadata";
+import { logger } from "./logger";
 
-type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog['type']> = {
+type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog["type"]> = {
   envelopeId: string;
   type: T;
-  data: Extract<TDocumentAuditLog, { type: T }>['data'];
+  data: Extract<TDocumentAuditLog, { type: T }>["data"];
   user?: { email?: string | null; id?: number | null; name?: string | null } | null;
   requestMetadata?: RequestMetadata;
   metadata?: ApiRequestMetadata;
@@ -35,12 +35,12 @@ type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog['type']> = {
 
 export type CreateDocumentAuditLogDataResponse = Pick<
   DocumentAuditLog,
-  'type' | 'ipAddress' | 'userAgent' | 'email' | 'userId' | 'name' | 'envelopeId'
+  "type" | "ipAddress" | "userAgent" | "email" | "userId" | "name" | "envelopeId"
 > & {
-  data: TDocumentAuditLog['data'];
+  data: TDocumentAuditLog["data"];
 };
 
-export const createDocumentAuditLogData = <T extends TDocumentAuditLog['type']>({
+export const createDocumentAuditLogData = <T extends TDocumentAuditLog["type"]>({
   envelopeId,
   type,
   data,
@@ -86,13 +86,13 @@ export const parseDocumentAuditLogData = (auditLog: DocumentAuditLog): TDocument
   if (!data.success) {
     // Todo: Alert us.
     logger.error(data.error);
-    throw new Error('Migration required');
+    throw new Error("Migration required");
   }
 
   return data.data;
 };
 
-type PartialRecipient = Pick<Recipient, 'email' | 'name' | 'role' | 'authOptions'>;
+type PartialRecipient = Pick<Recipient, "email" | "name" | "role" | "authOptions">;
 
 export const diffRecipientChanges = (
   oldRecipient: PartialRecipient,
@@ -105,22 +105,24 @@ export const diffRecipientChanges = (
   const oldActionAuth = oldAuthOptions.actionAuth;
 
   const newAuthOptions = ZRecipientAuthOptionsSchema.parse(newRecipient.authOptions);
-  const newAccessAuth = newAuthOptions?.accessAuth === undefined ? oldAccessAuth : newAuthOptions.accessAuth;
-  const newActionAuth = newAuthOptions?.actionAuth === undefined ? oldActionAuth : newAuthOptions.actionAuth;
+  const newAccessAuth =
+    newAuthOptions?.accessAuth === undefined ? oldAccessAuth : newAuthOptions.accessAuth;
+  const newActionAuth =
+    newAuthOptions?.actionAuth === undefined ? oldActionAuth : newAuthOptions.actionAuth;
 
   if (!isDeepEqual(oldAccessAuth, newAccessAuth)) {
     diffs.push({
       type: RECIPIENT_DIFF_TYPE.ACCESS_AUTH,
-      from: oldAccessAuth ?? '',
-      to: newAccessAuth ?? '',
+      from: oldAccessAuth ?? "",
+      to: newAccessAuth ?? "",
     });
   }
 
   if (!isDeepEqual(oldActionAuth, newActionAuth)) {
     diffs.push({
       type: RECIPIENT_DIFF_TYPE.ACTION_AUTH,
-      from: oldActionAuth ?? '',
-      to: newActionAuth ?? '',
+      from: oldActionAuth ?? "",
+      to: newActionAuth ?? "",
     });
   }
 
@@ -156,7 +158,7 @@ const toContentDiffValue = (value: unknown) => {
     return null;
   }
 
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
     return value;
   }
 
@@ -195,7 +197,7 @@ export const diffContentChanges = (
   if (fromDataContentId !== toDataContentId) {
     diffs.push({
       type: CONTENT_DIFF_TYPE.PROPERTY,
-      key: 'dataContentId',
+      key: "dataContentId",
       from: fromDataContentId,
       to: toDataContentId,
     });
@@ -205,8 +207,8 @@ export const diffContentChanges = (
 };
 
 // Numeric columns are strings.
-type DiffableField = Pick<Field, 'page' | 'groupId' | 'externalId'> &
-  Record<'positionX' | 'positionY' | 'width' | 'height', { toString: () => string }>;
+type DiffableField = Pick<Field, "page" | "groupId" | "externalId"> &
+  Record<"positionX" | "positionY" | "width" | "height", { toString: () => string }>;
 
 export const diffFieldChanges = (
   oldField: DiffableField,
@@ -234,7 +236,10 @@ export const diffFieldChanges = (
     });
   }
 
-  if (Number(oldField.width) !== Number(newField.width) || Number(oldField.height) !== Number(newField.height)) {
+  if (
+    Number(oldField.width) !== Number(newField.width) ||
+    Number(oldField.height) !== Number(newField.height)
+  ) {
     diffs.push({
       type: FIELD_DIFF_TYPE.DIMENSION,
       from: {
@@ -273,26 +278,26 @@ export const diffDocumentMetaChanges = (
 ): Array<TDocumentAuditLogDocumentMetaDiffSchema> => {
   const diffs: Array<TDocumentAuditLogDocumentMetaDiffSchema> = [];
 
-  const oldDateFormat = oldData?.dateFormat ?? '';
-  const oldMessage = oldData?.message ?? '';
-  const oldSubject = oldData?.subject ?? '';
-  const oldTimezone = oldData?.timezone ?? '';
-  const oldRedirectUrl = oldData?.redirectUrl ?? '';
+  const oldDateFormat = oldData?.dateFormat ?? "";
+  const oldMessage = oldData?.message ?? "";
+  const oldSubject = oldData?.subject ?? "";
+  const oldTimezone = oldData?.timezone ?? "";
+  const oldRedirectUrl = oldData?.redirectUrl ?? "";
   const oldEmailReplyTo = oldData?.emailReplyTo || null;
   const oldEmailSettings = oldData?.emailSettings || null;
 
-  const newDateFormat = newData?.dateFormat ?? '';
-  const newMessage = newData?.message ?? '';
-  const newSubject = newData?.subject ?? '';
-  const newTimezone = newData?.timezone ?? '';
-  const newRedirectUrl = newData?.redirectUrl ?? '';
+  const newDateFormat = newData?.dateFormat ?? "";
+  const newMessage = newData?.message ?? "";
+  const newSubject = newData?.subject ?? "";
+  const newTimezone = newData?.timezone ?? "";
+  const newRedirectUrl = newData?.redirectUrl ?? "";
   const newEmailReplyTo = newData?.emailReplyTo || null;
   const newEmailSettings = newData?.emailSettings || null;
 
   if (oldDateFormat !== newDateFormat) {
     diffs.push({
       type: DOCUMENT_META_DIFF_TYPE.DATE_FORMAT,
-      from: oldData?.dateFormat ?? '',
+      from: oldData?.dateFormat ?? "",
       to: newData.dateFormat,
     });
   }
@@ -355,44 +360,44 @@ export const diffDocumentMetaChanges = (
  */
 export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId?: number) => {
   const isCurrentUser = userId === auditLog.userId;
-  const user = auditLog.name || auditLog.email || '';
+  const user = auditLog.name || auditLog.email || "";
 
-  const prefix = isCurrentUser ? 'You' : user || '';
+  const prefix = isCurrentUser ? "You" : user || "";
 
   const description = match(auditLog)
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED }, () => ({
       anonymous: `A content was added`,
-      you: 'You added a content',
+      you: "You added a content",
       user: `${user} added a content`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED }, () => ({
       anonymous: `A content was removed`,
-      you: 'You removed a content',
+      you: "You removed a content",
       user: `${user} removed a content`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED }, () => ({
       anonymous: `A content was updated`,
-      you: 'You updated a content',
+      you: "You updated a content",
       user: `${user} updated a content`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED }, () => ({
       anonymous: `A field was added`,
-      you: 'You added a field',
+      you: "You added a field",
       user: `${user} added a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_DELETED }, () => ({
       anonymous: `A field was removed`,
-      you: 'You removed a field',
+      you: "You removed a field",
       user: `${user} removed a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_UPDATED }, () => ({
       anonymous: `A field was updated`,
-      you: 'You updated a field',
+      you: "You updated a field",
       user: `${user} updated a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED }, () => ({
       anonymous: `A recipient was added`,
-      you: 'You added a recipient',
+      you: "You added a recipient",
       user: `${user} added a recipient`,
     }))
     .with(
@@ -402,33 +407,33 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       },
       () => ({
         anonymous: `A recipient was removed by an administrator`,
-        you: 'You removed a recipient as an administrator',
+        you: "You removed a recipient as an administrator",
         user: `${user} removed a recipient as an administrator`,
       }),
     )
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED }, () => ({
       anonymous: `A recipient was removed`,
-      you: 'You removed a recipient',
+      you: "You removed a recipient",
       user: `${user} removed a recipient`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED }, () => ({
       anonymous: `A recipient was updated`,
-      you: 'You updated a recipient',
+      you: "You updated a recipient",
       user: `${user} updated a recipient`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED }, () => ({
       anonymous: `Document created`,
-      you: 'You created the document',
+      you: "You created the document",
       user: `${user} created the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED }, () => ({
       anonymous: `Document deleted`,
-      you: 'You deleted the document',
+      you: "You deleted the document",
       user: `${user} deleted the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CANCELLED }, () => ({
       anonymous: `Document cancelled`,
-      you: 'You cancelled the document',
+      you: "You cancelled the document",
       user: `${user} cancelled the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED }, () => ({
@@ -438,84 +443,84 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED }, () => ({
       anonymous: `Field signed`,
-      you: 'You signed a field',
+      you: "You signed a field",
       user: `${user} signed a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED }, () => ({
       anonymous: `Field unsigned`,
-      you: 'You unsigned a field',
+      you: "You unsigned a field",
       user: `${user} unsigned a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED }, () => ({
       anonymous: `Field prefilled by assistant`,
-      you: 'You prefilled a field',
+      you: "You prefilled a field",
       user: `${user} prefilled a field`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VISIBILITY_UPDATED }, () => ({
       anonymous: `Document visibility updated`,
-      you: 'You updated the document visibility',
+      you: "You updated the document visibility",
       user: `${user} updated the document visibility`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED }, () => ({
       anonymous: `Document access auth updated`,
-      you: 'You updated the document access auth requirements',
+      you: "You updated the document access auth requirements",
       user: `${user} updated the document access auth requirements`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED }, () => ({
       anonymous: `Document signing auth updated`,
-      you: 'You updated the document signing auth requirements',
+      you: "You updated the document signing auth requirements",
       user: `${user} updated the document signing auth requirements`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_META_UPDATED }, () => ({
       anonymous: `Document updated`,
-      you: 'You updated the document',
+      you: "You updated the document",
       user: `${user} updated the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED }, () => ({
       anonymous: `Document opened`,
-      you: 'You opened the document',
+      you: "You opened the document",
       user: `${user} opened the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VIEWED }, () => ({
       anonymous: `Document viewed`,
-      you: 'You viewed the document',
+      you: "You viewed the document",
       user: `${user} viewed the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_TITLE_UPDATED }, () => ({
       anonymous: `Document title updated`,
-      you: 'You updated the document title',
+      you: "You updated the document title",
       user: `${user} updated the document title`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_EXTERNAL_ID_UPDATED }, () => ({
       anonymous: `Document external ID updated`,
-      you: 'You updated the document external ID',
+      you: "You updated the document external ID",
       user: `${user} updated the document external ID`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT }, () => ({
       anonymous: `Document sent`,
-      you: 'You sent the document',
+      you: "You sent the document",
       user: `${user} sent the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM }, () => ({
       anonymous: `Document moved to team`,
-      you: 'You moved the document to team',
+      you: "You moved the document to team",
       user: `${user} moved the document to team`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED }, ({ data }) => {
       return match(data.recipientRole)
         .with(RecipientRole.SIGNER, () => ({
-          anonymous: 'Recipient signed the document',
-          you: 'You signed the document',
+          anonymous: "Recipient signed the document",
+          you: "You signed the document",
           user: `${user} signed the document`,
         }))
         .with(RecipientRole.VIEWER, () => ({
-          anonymous: 'Recipient viewed the document',
-          you: 'You viewed the document',
+          anonymous: "Recipient viewed the document",
+          you: "You viewed the document",
           user: `${user} viewed the document`,
         }))
         .with(RecipientRole.APPROVER, () => ({
-          anonymous: 'Recipient approved the document',
-          you: 'You approved the document',
+          anonymous: "Recipient approved the document",
+          you: "You approved the document",
           user: `${user} approved the document`,
         }))
         .with(RecipientRole.CC, () => ({
@@ -524,8 +529,8 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
           user: `${user} CC'd the document`,
         }))
         .otherwise(() => ({
-          anonymous: 'Recipient completed their task',
-          you: 'You completed your task',
+          anonymous: "Recipient completed their task",
+          you: "You completed your task",
           user: `${user} completed their task`,
         }));
     })
@@ -542,60 +547,60 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
         }
 
         return {
-          anonymous: 'Recipient rejected the document externally',
-          you: 'The document was rejected externally on behalf of the recipient',
+          anonymous: "Recipient rejected the document externally",
+          you: "The document was rejected externally on behalf of the recipient",
           user: `The document was rejected externally on behalf of ${user}`,
         };
       }
 
       return {
-        anonymous: 'Recipient rejected the document',
-        you: 'You rejected the document',
+        anonymous: "Recipient rejected the document",
+        you: "You rejected the document",
         user: `${user} rejected the document`,
       };
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED }, ({ data }) => {
-      if (data.method === 'external') {
+      if (data.method === "external") {
         return {
-          anonymous: 'Recipient requested an external 2FA token for the document',
-          you: 'You requested an external 2FA token for the document',
+          anonymous: "Recipient requested an external 2FA token for the document",
+          you: "You requested an external 2FA token for the document",
           user: `${user} requested an external 2FA token for the document`,
         };
       }
 
       return {
-        anonymous: 'Recipient requested a 2FA token for the document',
-        you: 'You requested a 2FA token for the document',
+        anonymous: "Recipient requested a 2FA token for the document",
+        you: "You requested a 2FA token for the document",
         user: `${user} requested a 2FA token for the document`,
       };
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED }, ({ data }) => {
-      if (data.method === 'external') {
+      if (data.method === "external") {
         return {
-          anonymous: 'Recipient validated an external 2FA token for the document',
-          you: 'You validated an external 2FA token for the document',
+          anonymous: "Recipient validated an external 2FA token for the document",
+          you: "You validated an external 2FA token for the document",
           user: `${user} validated an external 2FA token for the document`,
         };
       }
 
       return {
-        anonymous: 'Recipient validated a 2FA token for the document',
-        you: 'You validated a 2FA token for the document',
+        anonymous: "Recipient validated a 2FA token for the document",
+        you: "You validated a 2FA token for the document",
         user: `${user} validated a 2FA token for the document`,
       };
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_FAILED }, ({ data }) => {
-      if (data.method === 'external') {
+      if (data.method === "external") {
         return {
-          anonymous: 'Recipient failed to validate an external 2FA token for the document',
-          you: 'You failed to validate an external 2FA token for the document',
+          anonymous: "Recipient failed to validate an external 2FA token for the document",
+          you: "You failed to validate an external 2FA token for the document",
           user: `${user} failed to validate an external 2FA token for the document`,
         };
       }
 
       return {
-        anonymous: 'Recipient failed to validate a 2FA token for the document',
-        you: 'You failed to validate a 2FA token for the document',
+        anonymous: "Recipient failed to validate a 2FA token for the document",
+        you: "You failed to validate a 2FA token for the document",
         user: `${user} failed to validate a 2FA token for the document`,
       };
     })
@@ -630,7 +635,7 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_UPDATED }, () => ({
       anonymous: `Envelope item updated`,
-      you: 'You updated an envelope item',
+      you: "You updated an envelope item",
       user: `${user} updated an envelope item`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_PDF_REPLACED }, ({ data }) => ({
@@ -652,28 +657,28 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       };
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATED }, () => ({
-      anonymous: 'Recipient authenticated with the signing provider',
-      you: 'You authenticated with the signing provider',
+      anonymous: "Recipient authenticated with the signing provider",
+      you: "You authenticated with the signing provider",
       user: `${user} authenticated with the signing provider`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED }, () => ({
       anonymous: `Recipient's signing provider authentication failed`,
-      you: 'Your signing provider authentication failed',
+      you: "Your signing provider authentication failed",
       user: `${user}'s signing provider authentication failed`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED }, () => ({
-      anonymous: 'Recipient requested a remote signature',
-      you: 'You requested a remote signature',
+      anonymous: "Recipient requested a remote signature",
+      you: "You requested a remote signature",
       user: `${user} requested a remote signature`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHORIZED }, () => ({
-      anonymous: 'Recipient authorised the remote signature',
-      you: 'You authorised the remote signature',
+      anonymous: "Recipient authorised the remote signature",
+      you: "You authorised the remote signature",
       user: `${user} authorised the remote signature`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGNED }, () => ({
       anonymous: `Recipient's remote signature was applied`,
-      you: 'Your remote signature was applied',
+      you: "Your remote signature was applied",
       user: `${user}'s remote signature was applied`,
     }))
     .exhaustive();

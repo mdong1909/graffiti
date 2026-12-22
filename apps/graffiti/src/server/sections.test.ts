@@ -1,63 +1,63 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
-import { getPageRedirect, getSection, getTeamUrlFromPath, isRecipientPath } from './sections';
+import { getPageRedirect, getSection, getTeamUrlFromPath, isRecipientPath } from "./sections";
 
-describe('getSection', () => {
-  it('guards the admin tree as admin, and only that tree', () => {
-    expect(getSection('/admin')).toBe('admin');
-    expect(getSection('/admin/users/12')).toBe('admin');
-    expect(getSection('/administrator')).toBe('public');
+describe("getSection", () => {
+  it("guards the admin tree as admin, and only that tree", () => {
+    expect(getSection("/admin")).toBe("admin");
+    expect(getSection("/admin/users/12")).toBe("admin");
+    expect(getSection("/administrator")).toBe("public");
   });
 
-  it('guards settings and team pages', () => {
-    expect(getSection('/settings/profile')).toBe('authenticated');
-    expect(getSection('/t/acme/documents/4')).toBe('authenticated');
-    expect(getSection('/t/acme/settings/general')).toBe('authenticated');
+  it("guards settings and team pages", () => {
+    expect(getSection("/settings/profile")).toBe("authenticated");
+    expect(getSection("/t/acme/documents/4")).toBe("authenticated");
+    expect(getSection("/t/acme/settings/general")).toBe("authenticated");
   });
 
-  it('leaves team sign-in, sign-in, signing and share pages public', () => {
-    expect(getSection('/t/acme/signin')).toBe('public');
-    expect(getSection('/t/acme/signin/')).toBe('public');
-    expect(getSection('/signin')).toBe('public');
-    expect(getSection('/sign/abc123')).toBe('public');
-    expect(getSection('/share/xyz')).toBe('public');
-    expect(getSection('/team/invite/tok')).toBe('public');
-    expect(getSection('/team/verify/email/tok')).toBe('public');
-  });
-});
-
-describe('getPageRedirect', () => {
-  it('sends section roots to their first page', () => {
-    expect(getPageRedirect('/settings')).toBe('/settings/profile');
-    expect(getPageRedirect('/t/acme/settings')).toBe('/t/acme/settings/general');
-    expect(getPageRedirect('/documents')).toBe('/');
-  });
-
-  it('leaves real pages alone', () => {
-    expect(getPageRedirect('/settings/security')).toBeNull();
-    expect(getPageRedirect('/t/acme/documents')).toBeNull();
+  it("leaves team sign-in, sign-in, signing and share pages public", () => {
+    expect(getSection("/t/acme/signin")).toBe("public");
+    expect(getSection("/t/acme/signin/")).toBe("public");
+    expect(getSection("/signin")).toBe("public");
+    expect(getSection("/sign/abc123")).toBe("public");
+    expect(getSection("/share/xyz")).toBe("public");
+    expect(getSection("/team/invite/tok")).toBe("public");
+    expect(getSection("/team/verify/email/tok")).toBe("public");
   });
 });
 
-describe('getTeamUrlFromPath', () => {
-  it('reads the team URL of a team page and nothing else', () => {
-    expect(getTeamUrlFromPath('/t/acme/documents')).toBe('acme');
-    expect(getTeamUrlFromPath('/t/acme')).toBe('acme');
-    expect(getTeamUrlFromPath('/settings/teams')).toBeNull();
-    expect(getTeamUrlFromPath('/team/verify/email/x')).toBeNull();
+describe("getPageRedirect", () => {
+  it("sends section roots to their first page", () => {
+    expect(getPageRedirect("/settings")).toBe("/settings/profile");
+    expect(getPageRedirect("/t/acme/settings")).toBe("/t/acme/settings/general");
+    expect(getPageRedirect("/documents")).toBe("/");
+  });
+
+  it("leaves real pages alone", () => {
+    expect(getPageRedirect("/settings/security")).toBeNull();
+    expect(getPageRedirect("/t/acme/documents")).toBeNull();
   });
 });
 
-describe('isRecipientPath', () => {
-  it('matches signing and report pages', () => {
-    expect(isRecipientPath('/sign/abc')).toBe(true);
-    expect(isRecipientPath('/report/abc')).toBe(true);
+describe("getTeamUrlFromPath", () => {
+  it("reads the team URL of a team page and nothing else", () => {
+    expect(getTeamUrlFromPath("/t/acme/documents")).toBe("acme");
+    expect(getTeamUrlFromPath("/t/acme")).toBe("acme");
+    expect(getTeamUrlFromPath("/settings/teams")).toBeNull();
+    expect(getTeamUrlFromPath("/team/verify/email/x")).toBeNull();
+  });
+});
+
+describe("isRecipientPath", () => {
+  it("matches signing and report pages", () => {
+    expect(isRecipientPath("/sign/abc")).toBe(true);
+    expect(isRecipientPath("/report/abc")).toBe(true);
   });
 
-  it('ignores other pages and a bare prefix', () => {
-    expect(isRecipientPath('/sign')).toBe(false);
-    expect(isRecipientPath('/signin')).toBe(false);
-    expect(isRecipientPath('/d/abc')).toBe(false);
-    expect(isRecipientPath('/t/acme/documents')).toBe(false);
+  it("ignores other pages and a bare prefix", () => {
+    expect(isRecipientPath("/sign")).toBe(false);
+    expect(isRecipientPath("/signin")).toBe(false);
+    expect(isRecipientPath("/d/abc")).toBe(false);
+    expect(isRecipientPath("/t/acme/documents")).toBe(false);
   });
 });

@@ -1,21 +1,21 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
-import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdCondition } from './build-envelope-id-condition';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
+import { parseDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { unsafeBuildEnvelopeIdCondition } from "./build-envelope-id-condition";
 
 export type AdminFindDocumentAuditLogsOptions = {
   envelopeId: string;
   recipientId?: number;
   page?: number;
   perPage?: number;
-  orderByColumn?: 'createdAt' | 'type';
-  orderByDirection?: 'asc' | 'desc';
+  orderByColumn?: "createdAt" | "type";
+  orderByDirection?: "asc" | "desc";
 };
 
 /**
@@ -26,13 +26,13 @@ export const adminFindDocumentAuditLogs = async ({
   recipientId,
   page = 1,
   perPage = 50,
-  orderByColumn = 'createdAt',
-  orderByDirection = 'desc',
+  orderByColumn = "createdAt",
+  orderByDirection = "desc",
 }: AdminFindDocumentAuditLogsOptions) => {
   const envelope = await db.query.envelopes.findFirst({
     where: unsafeBuildEnvelopeIdCondition(
       {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: envelopeId,
       },
       EnvelopeType.DOCUMENT,
@@ -41,7 +41,7 @@ export const adminFindDocumentAuditLogs = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
@@ -62,7 +62,7 @@ export const adminFindDocumentAuditLogs = async ({
       where,
       offset: Math.max(page - 1, 0) * perPage,
       limit: perPage,
-      orderBy: orderByDirection === 'asc' ? asc(orderColumn) : desc(orderColumn),
+      orderBy: orderByDirection === "asc" ? asc(orderColumn) : desc(orderColumn),
     }),
     db.$count(documentAuditLogs, where),
   ]);

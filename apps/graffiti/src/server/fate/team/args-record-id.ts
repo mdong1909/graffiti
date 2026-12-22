@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from "zod";
 
 /**
  * The id of a record a root picks by its arguments (a page of a table, a search): the arguments as `schema` parses
@@ -14,7 +14,10 @@ export const argsRecordId = (schema: z.ZodType, args: unknown): string | null =>
 /**
  * The arguments an `argsRecordId` id holds, or null for an id that `schema` refuses.
  */
-export const parseArgsRecordId = <Schema extends z.ZodType>(schema: Schema, id: string): z.infer<Schema> | null => {
+export const parseArgsRecordId = <Schema extends z.ZodType>(
+  schema: Schema,
+  id: string,
+): z.infer<Schema> | null => {
   try {
     const parsed = schema.safeParse(JSON.parse(id));
 

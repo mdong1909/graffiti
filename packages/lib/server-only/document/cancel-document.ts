@@ -1,20 +1,23 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
-import { jobs } from '@graffiti/lib/jobs/client';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes } from "@graffiti/db/schema";
+import { jobs } from "@graffiti/lib/jobs/client";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { isMemberManagerOrAbove } from '../../utils/teams';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { getMemberRoles } from '../team/get-member-roles';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { isMemberManagerOrAbove } from "../../utils/teams";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { getMemberRoles } from "../team/get-member-roles";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type CancelDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -24,7 +27,13 @@ export type CancelDocumentOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
-export const cancelDocument = async ({ id, userId, teamId, reason, requestMetadata }: CancelDocumentOptions) => {
+export const cancelDocument = async ({
+  id,
+  userId,
+  teamId,
+  reason,
+  requestMetadata,
+}: CancelDocumentOptions) => {
   // Resolve the envelope through the visibility-aware helper so the caller must
   // have read access (ownership OR team membership with sufficient visibility OR
   // team-email). This prevents cancelling a document the caller cannot see.
@@ -45,7 +54,7 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
@@ -54,7 +63,7 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
   const teamRole = await getMemberRoles({
     teamId: envelope.teamId,
     reference: {
-      type: 'User',
+      type: "User",
       id: userId,
     },
   })
@@ -66,13 +75,13 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
   // The document is visible to the caller, but cancelling requires elevated permissions.
   if (!isUserOwner && !isPrivilegedTeamMember) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Not allowed',
+      message: "Not allowed",
     });
   }
 
   if (envelope.status !== DocumentStatus.PENDING) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Only pending documents can be cancelled',
+      message: "Only pending documents can be cancelled",
     });
   }
 
@@ -102,7 +111,7 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
 
   // Send cancellation emails to recipients via the resilient background job.
   await jobs.triggerJob({
-    name: 'send.document.cancelled.emails',
+    name: "send.document.cancelled.emails",
     payload: {
       envelopeId: envelope.id,
       cancellationReason: reason,

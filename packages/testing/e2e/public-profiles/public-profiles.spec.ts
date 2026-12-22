@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db/node';
-import { seedUser } from '@graffiti/db/seed/users';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { seedUser } from "@graffiti/db/seed/users";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
 
-import { teamProfiles } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import { apiSignin } from '../fixtures/authentication';
+import { teamProfiles } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import { apiSignin } from "../fixtures/authentication";
 
-test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
+test("[PUBLIC_PROFILE]: create team profile", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -19,20 +19,22 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
   const publicProfileUrl = team.url;
   const publicProfileBio = `public-profile-bio`;
 
-  await page.getByRole('textbox', { name: 'Bio' }).click();
-  await page.getByRole('textbox', { name: 'Bio' }).fill(publicProfileBio);
+  await page.getByRole("textbox", { name: "Bio" }).click();
+  await page.getByRole("textbox", { name: "Bio" }).fill(publicProfileBio);
 
-  await page.getByRole('button', { name: 'Update' }).click();
+  await page.getByRole("button", { name: "Update" }).click();
 
-  await expect(page.getByRole('status').getByText('Your public profile has been updated.')).toBeVisible();
+  await expect(
+    page.getByRole("status").getByText("Your public profile has been updated."),
+  ).toBeVisible();
 
   // Check that public profile is disabled.
   await page.goto(`${getAppUrl()}/p/${publicProfileUrl}`);
-  await expect(page.locator('body')).toContainText('404 Profile not found');
+  await expect(page.locator("body")).toContainText("404 Profile not found");
 
   // Go back to public profile page.
   await page.goto(`${getAppUrl()}/t/${team.url}/settings/public-profile`);
-  await page.getByRole('switch').click();
+  await page.getByRole("switch").click();
 
   // Expect profile to be enabled via db.
   await expect
@@ -51,5 +53,5 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
 
   // Assert values.
   await page.goto(`${getAppUrl()}/p/${publicProfileUrl}`);
-  await expect(page.getByRole('main')).toContainText(publicProfileBio);
+  await expect(page.getByRole("main")).toContainText(publicProfileBio);
 });

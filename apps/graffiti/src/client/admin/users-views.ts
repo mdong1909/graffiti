@@ -1,6 +1,6 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { ADMIN_ROLE } from '@graffiti/lib/utils/is-admin';
-import { view } from 'react-fate';
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { ADMIN_ROLE } from "@graffiti/lib/utils/is-admin";
+import { view } from "react-fate";
 
 import type {
   AdminResult,
@@ -9,9 +9,9 @@ import type {
   AdminUsersPage,
   AdminUserTeam,
   AdminUserTeamsPage,
-} from '../../server/fate/server';
-import { urlInteger, urlLiteral, urlString } from '../use-url-filters';
-import type { UrlFilterValues } from '../use-url-filters';
+} from "../../server/fate/server";
+import { urlInteger, urlLiteral, urlString } from "../use-url-filters";
+import type { UrlFilterValues } from "../use-url-filters";
 
 export const AdminUserView = view<AdminUser>()({
   id: true,

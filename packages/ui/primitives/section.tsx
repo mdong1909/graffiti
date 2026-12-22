@@ -1,9 +1,9 @@
-import { Card, Group, Stack, Text, Title } from '@mantine/core';
-import type { StackProps } from '@mantine/core';
-import { useId } from 'react';
-import type { ReactNode } from 'react';
+import { Card, Group, Stack, Text, Title } from "@mantine/core";
+import type { StackProps } from "@mantine/core";
+import { useId } from "react";
+import type { ReactNode } from "react";
 
-import classes from './section.module.css';
+import classes from "./section.module.css";
 
 type SectionProps = {
   /** A short noun phrase in sentence case. Leave it out when the page's title already names it. */
@@ -18,7 +18,7 @@ type SectionProps = {
   card?: boolean;
   id?: string;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
   children: ReactNode;
 };
 
@@ -34,7 +34,7 @@ export const Section = ({
   card = false,
   id,
   className,
-  'data-testid': testId,
+  "data-testid": testId,
   children,
 }: SectionProps) => {
   const headingId = useId();
@@ -87,4 +87,6 @@ export const Section = ({
 };
 
 /** A page's sections, spaced by the theme's section gap. */
-export const Sections = (props: Omit<StackProps, 'gap'>) => <Stack {...props} gap="var(--gravity-section-gap)" />;
+export const Sections = (props: Omit<StackProps, "gap">) => (
+  <Stack {...props} gap="var(--gravity-section-gap)" />
+);

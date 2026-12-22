@@ -1,4 +1,4 @@
-import type { JobDefinition, JobRunIO } from './_internal/job';
+import type { JobDefinition, JobRunIO } from "./_internal/job";
 
 type JobRegistry = {
   getDefinition: (name: string) => JobDefinition | undefined;

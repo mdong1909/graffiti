@@ -1,6 +1,11 @@
-import type { AuthContext, GenericEndpointContext, MiddlewareContext, MiddlewareOptions } from 'better-auth';
-import { APIError } from 'better-auth/api';
-import { eq } from 'drizzle-orm';
+import type {
+  AuthContext,
+  GenericEndpointContext,
+  MiddlewareContext,
+  MiddlewareOptions,
+} from "better-auth";
+import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
 
 type AuthMiddlewareContext = MiddlewareContext<
   MiddlewareOptions,
@@ -11,22 +16,23 @@ type AuthMiddlewareContext = MiddlewareContext<
 >;
 
 const SECURITY_EVENT_BY_PATH = {
-  '/change-password': 'PASSWORD_UPDATE',
-  '/reset-password': 'PASSWORD_RESET',
-  '/two-factor/disable': 'AUTH_2FA_DISABLE',
-  '/passkey/verify-registration': 'PASSKEY_CREATED',
-  '/passkey/delete-passkey': 'PASSKEY_DELETED',
-  '/passkey/update-passkey': 'PASSKEY_UPDATED',
-  '/sign-out': 'SIGN_OUT',
-  '/revoke-session': 'SESSION_REVOKED',
-  '/revoke-sessions': 'SESSION_REVOKED',
-  '/revoke-other-sessions': 'SESSION_REVOKED',
-  '/unlink-account': 'ACCOUNT_SSO_UNLINK',
+  "/change-password": "PASSWORD_UPDATE",
+  "/reset-password": "PASSWORD_RESET",
+  "/two-factor/disable": "AUTH_2FA_DISABLE",
+  "/passkey/verify-registration": "PASSKEY_CREATED",
+  "/passkey/delete-passkey": "PASSKEY_DELETED",
+  "/passkey/update-passkey": "PASSKEY_UPDATED",
+  "/sign-out": "SIGN_OUT",
+  "/revoke-session": "SESSION_REVOKED",
+  "/revoke-sessions": "SESSION_REVOKED",
+  "/revoke-other-sessions": "SESSION_REVOKED",
+  "/unlink-account": "ACCOUNT_SSO_UNLINK",
 } as const;
 
 type SecurityEventPath = keyof typeof SECURITY_EVENT_BY_PATH;
 
-const isSecurityEventPath = (path: string): path is SecurityEventPath => path in SECURITY_EVENT_BY_PATH;
+const isSecurityEventPath = (path: string): path is SecurityEventPath =>
+  path in SECURITY_EVENT_BY_PATH;
 
 /**
  * Refuses an account the instance does not take: on a throwaway-mail domain, or the service account
@@ -34,24 +40,24 @@ const isSecurityEventPath = (path: string): path is SecurityEventPath => path in
  */
 export const assertSignupAllowed = async (email: string) => {
   const [{ isDisposableEmail }, { getEmailBlocklistDomains }, serviceAccounts] = await Promise.all([
-    import('@graffiti/lib/constants/auth'),
-    import('@graffiti/lib/server-only/site-settings/get-email-blocklist-domains'),
-    import('@graffiti/lib/server-only/user/service-accounts/deleted-account'),
+    import("@graffiti/lib/constants/auth"),
+    import("@graffiti/lib/server-only/site-settings/get-email-blocklist-domains"),
+    import("@graffiti/lib/server-only/user/service-accounts/deleted-account"),
   ]);
 
   const normalisedEmail = email.toLowerCase();
 
   if (normalisedEmail === serviceAccounts.deletedServiceAccountEmail()) {
-    throw new APIError('FORBIDDEN', {
-      code: 'FORBIDDEN',
-      message: 'Forbidden',
+    throw new APIError("FORBIDDEN", {
+      code: "FORBIDDEN",
+      message: "Forbidden",
     });
   }
 
   if (isDisposableEmail(normalisedEmail, await getEmailBlocklistDomains())) {
-    throw new APIError('BAD_REQUEST', {
-      code: 'SIGNUP_DISPOSABLE_EMAIL',
-      message: 'Disposable email addresses are not accepted',
+    throw new APIError("BAD_REQUEST", {
+      code: "SIGNUP_DISPOSABLE_EMAIL",
+      message: "Disposable email addresses are not accepted",
     });
   }
 };
@@ -67,17 +73,17 @@ type CreatedUser = {
  * team they were added to, so only a self-service sign-up gets a personal team.
  */
 export const onUserCreated = async (user: CreatedUser, ctx: GenericEndpointContext | null) => {
-  const path = ctx?.path ?? '';
+  const path = ctx?.path ?? "";
 
-  const isSelfService = !path.startsWith('/admin/') && !path.startsWith('/sso/');
+  const isSelfService = !path.startsWith("/admin/") && !path.startsWith("/sso/");
 
   if (!isSelfService) {
     return;
   }
 
   const [{ onCreateUserHook }, { logger }] = await Promise.all([
-    import('@graffiti/lib/server-only/user/on-create-user'),
-    import('@graffiti/lib/utils/logger'),
+    import("@graffiti/lib/server-only/user/on-create-user"),
+    import("@graffiti/lib/utils/logger"),
   ]);
 
   await onCreateUserHook({ id: Number(user.id) }).catch((error: unknown) => {
@@ -93,9 +99,9 @@ type CreatedSession = {
 
 export const onSessionCreated = async (session: CreatedSession) => {
   const [{ db }, { users }, { recordUserSecurityEvent }] = await Promise.all([
-    import('@graffiti/db'),
-    import('@graffiti/db/schema'),
-    import('@graffiti/lib/server-only/user/record-user-security-event'),
+    import("@graffiti/db"),
+    import("@graffiti/db/schema"),
+    import("@graffiti/lib/server-only/user/record-user-security-event"),
   ]);
 
   const userId = Number(session.userId);
@@ -109,7 +115,7 @@ export const onSessionCreated = async (session: CreatedSession) => {
 
   await recordUserSecurityEvent({
     userId,
-    type: 'SIGN_IN',
+    type: "SIGN_IN",
     ipAddress: session.ipAddress,
     userAgent: session.userAgent,
   });
@@ -120,20 +126,22 @@ export const onSessionCreated = async (session: CreatedSession) => {
  * sign-ins. Only requests Better Auth answered with success are recorded, except the failed sign-in.
  */
 export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
-  const { recordUserSecurityEvent } = await import('@graffiti/lib/server-only/user/record-user-security-event');
-  const { extractRequestMetadata } = await import('@graffiti/lib/universal/extract-request-metadata');
+  const { recordUserSecurityEvent } =
+    await import("@graffiti/lib/server-only/user/record-user-security-event");
+  const { extractRequestMetadata } =
+    await import("@graffiti/lib/universal/extract-request-metadata");
 
   const didFail = ctx.context.returned instanceof APIError;
 
   const requestMetadata = ctx.request ? extractRequestMetadata(ctx.request) : {};
 
-  if (ctx.path === '/sign-in/email' && didFail) {
+  if (ctx.path === "/sign-in/email" && didFail) {
     const userId = await findUserIdByEmail(ctx.body);
 
     if (userId) {
       await recordUserSecurityEvent({
         userId,
-        type: 'SIGN_IN_FAIL',
+        type: "SIGN_IN_FAIL",
         ...requestMetadata,
       });
     }
@@ -147,10 +155,14 @@ export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
 
   const sessionUserId = ctx.context.session?.user.id ?? ctx.context.newSession?.user.id;
 
-  if (ctx.path === '/two-factor/verify-totp' && ctx.context.session && !ctx.context.session.user.twoFactorEnabled) {
+  if (
+    ctx.path === "/two-factor/verify-totp" &&
+    ctx.context.session &&
+    !ctx.context.session.user.twoFactorEnabled
+  ) {
     await recordUserSecurityEvent({
       userId: Number(ctx.context.session.user.id),
-      type: 'AUTH_2FA_ENABLE',
+      type: "AUTH_2FA_ENABLE",
       ...requestMetadata,
     });
 
@@ -169,22 +181,31 @@ export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
 
   // A reset sends its own email from `onPasswordReset`. A change made while signed in still alerts the
   // owner, in case it was not them.
-  if (ctx.path === '/change-password') {
-    const { sendPasswordChangedEmail } = await import('@graffiti/lib/server-only/auth/send-password-changed-email');
+  if (ctx.path === "/change-password") {
+    const { sendPasswordChangedEmail } =
+      await import("@graffiti/lib/server-only/auth/send-password-changed-email");
 
     await sendPasswordChangedEmail({
       userId: Number(sessionUserId),
-      source: 'UPDATE',
+      source: "UPDATE",
     });
   }
 };
 
 const findUserIdByEmail = async (body: unknown) => {
-  if (typeof body !== 'object' || body === null || !('email' in body) || typeof body.email !== 'string') {
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    !("email" in body) ||
+    typeof body.email !== "string"
+  ) {
     return undefined;
   }
 
-  const [{ db }, { users }] = await Promise.all([import('@graffiti/db'), import('@graffiti/db/schema')]);
+  const [{ db }, { users }] = await Promise.all([
+    import("@graffiti/db"),
+    import("@graffiti/db/schema"),
+  ]);
 
   const user = await db.query.users.findFirst({
     where: eq(users.email, body.email.toLowerCase()),

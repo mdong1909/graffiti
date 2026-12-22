@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import type { EnvelopeType } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import type { EnvelopeType } from "@graffiti/db/enums";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { unsafeBuildEnvelopeIdCondition } from './build-envelope-id-condition';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { unsafeBuildEnvelopeIdCondition } from "./build-envelope-id-condition";
 
 export type unsafeGetEntireEnvelopeOptions = {
   id: EnvelopeIdOptions;
@@ -39,7 +39,7 @@ export const unsafeGetEntireEnvelope = async ({ id, type }: unsafeGetEntireEnvel
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 

@@ -1,5 +1,5 @@
-import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { Button } from '@graffiti/ui/primitives/button';
+import { INTERNAL_CLAIM_ID } from "@graffiti/lib/types/subscription";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogClose,
@@ -8,15 +8,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { WarningIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { TeamQuotaFlagsView, teamQuotaFlagsRequest } from '~/client/team/views';
-import { useOptionalCurrentTeam } from '~/providers/team';
+} from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { WarningIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { TeamQuotaFlagsView, teamQuotaFlagsRequest } from "~/client/team/views";
+import { useOptionalCurrentTeam } from "~/providers/team";
 
-import classes from './team-quota-banner.module.css';
+import classes from "./team-quota-banner.module.css";
 
 export const TeamQuotaBanner = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,11 +26,15 @@ export const TeamQuotaBanner = () => {
   const quotaFlags = useTeamQuotaFlags(team?.url);
 
   const isAnyQuotaExceeded = Boolean(
-    quotaFlags?.isDocumentQuotaExceeded || quotaFlags?.isEmailQuotaExceeded || quotaFlags?.isApiQuotaExceeded,
+    quotaFlags?.isDocumentQuotaExceeded ||
+    quotaFlags?.isEmailQuotaExceeded ||
+    quotaFlags?.isApiQuotaExceeded,
   );
 
   const isAnyQuotaNearing = Boolean(
-    quotaFlags?.isDocumentQuotaNearing || quotaFlags?.isEmailQuotaNearing || quotaFlags?.isApiQuotaNearing,
+    quotaFlags?.isDocumentQuotaNearing ||
+    quotaFlags?.isEmailQuotaNearing ||
+    quotaFlags?.isApiQuotaNearing,
   );
 
   // Every member of the team sees the banner when a quota is exhausted or
@@ -60,7 +64,12 @@ export const TeamQuotaBanner = () => {
             )}
           </div>
 
-          <Button variant="outline" className={classes.button} onClick={() => setIsOpen(true)} size="sm">
+          <Button
+            variant="outline"
+            className={classes.button}
+            onClick={() => setIsOpen(true)}
+            size="sm"
+          >
             Learn more
           </Button>
         </div>
@@ -84,11 +93,19 @@ export const TeamQuotaBanner = () => {
 
           <Notice tone="neutral">
             <ul className={classes.list}>
-              {quotaFlags.isDocumentQuotaExceeded && <li>Document creation has been temporarily paused</li>}
-              {quotaFlags.isEmailQuotaExceeded && <li>Email sending has been temporarily paused</li>}
+              {quotaFlags.isDocumentQuotaExceeded && (
+                <li>Document creation has been temporarily paused</li>
+              )}
+              {quotaFlags.isEmailQuotaExceeded && (
+                <li>Email sending has been temporarily paused</li>
+              )}
               {quotaFlags.isApiQuotaExceeded && <li>API requests have been temporarily paused</li>}
-              {quotaFlags.isDocumentQuotaNearing && <li>Document usage is approaching fair use limits</li>}
-              {quotaFlags.isEmailQuotaNearing && <li>Email usage is approaching fair use limits</li>}
+              {quotaFlags.isDocumentQuotaNearing && (
+                <li>Document usage is approaching fair use limits</li>
+              )}
+              {quotaFlags.isEmailQuotaNearing && (
+                <li>Email usage is approaching fair use limits</li>
+              )}
               {quotaFlags.isApiQuotaNearing && <li>API usage is approaching fair use limits</li>}
             </ul>
           </Notice>
@@ -136,7 +153,7 @@ const useTeamQuotaFlags = (teamUrl: string | undefined) => {
     const load = async () => {
       try {
         const { team } = await fate.request(teamQuotaFlagsRequest(teamUrl), {
-          mode: 'network-only',
+          mode: "network-only",
         });
 
         if (!team) {
@@ -156,7 +173,7 @@ const useTeamQuotaFlags = (teamUrl: string | undefined) => {
     void load();
 
     const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         void load();
       }
     }, QUOTA_FLAGS_POLL_INTERVAL);

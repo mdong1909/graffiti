@@ -1,15 +1,15 @@
-import { getRecipientSuggestions } from '@graffiti/lib/server-only/recipient/get-recipient-suggestions';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { getRecipientSuggestions } from "@graffiti/lib/server-only/recipient/get-recipient-suggestions";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { argsRecordId, parseArgsRecordId } from '../team/args-record-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { argsRecordId, parseArgsRecordId } from "../team/args-record-id";
 
 const ZRecipientSuggestionsArgsSchema = z.object({
   teamId: z.number().int(),
-  query: z.string().max(200).default(''),
+  query: z.string().max(200).default(""),
 });
 
 /**
@@ -21,12 +21,17 @@ export type RecipientSuggestionsRecord = {
   results: string;
 };
 
-export const recipientSuggestionsDataView = dataView<RecipientSuggestionsRecord>('RecipientSuggestions')({
+export const recipientSuggestionsDataView = dataView<RecipientSuggestionsRecord>(
+  "RecipientSuggestions",
+)({
   id: true,
   results: true,
 });
 
-export type RecipientSuggestions = Entity<typeof recipientSuggestionsDataView, 'RecipientSuggestions'>;
+export type RecipientSuggestions = Entity<
+  typeof recipientSuggestionsDataView,
+  "RecipientSuggestions"
+>;
 
 export const recipientSuggestionsType = fateType<RecipientSuggestionsRecord>({
   view: recipientSuggestionsDataView,
@@ -57,7 +62,7 @@ export const recipientSuggestionsType = fateType<RecipientSuggestionsRecord>({
     return records.filter((record) => record !== null);
   },
   root: {
-    name: 'recipientSuggestions',
+    name: "recipientSuggestions",
     id: (_ctx, args) => argsRecordId(ZRecipientSuggestionsArgsSchema, args),
   },
 });

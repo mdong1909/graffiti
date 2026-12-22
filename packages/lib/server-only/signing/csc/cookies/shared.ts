@@ -1,5 +1,5 @@
-import { formatHostCookieName, shouldUseSecureCookies } from '@graffiti/lib/constants/auth';
-import { getAuthSecret } from '@graffiti/lib/utils/auth-secret';
+import { formatHostCookieName, shouldUseSecureCookies } from "@graffiti/lib/constants/auth";
+import { getAuthSecret } from "@graffiti/lib/utils/auth-secret";
 
 /**
  * Shared HMAC secret + base attribute set for the CSC cookies.
@@ -23,10 +23,10 @@ export const getCscCookieSecret = (): string => getAuthSecret();
  *   service-scope error (e.g. empty credential list, refused algorithm) to
  *   the next `/sign/{token}` loader, read-once.
  */
-export const getCscServiceSessionCookieName = () => formatHostCookieName('csc_service_session');
-export const getCscSadSessionCookieName = () => formatHostCookieName('csc_sad_session');
-export const getCscOAuthFlowCookieName = () => formatHostCookieName('csc_oauth_flow');
-export const getCscBlockingErrorCookieName = () => formatHostCookieName('csc_blocking_error');
+export const getCscServiceSessionCookieName = () => formatHostCookieName("csc_service_session");
+export const getCscSadSessionCookieName = () => formatHostCookieName("csc_sad_session");
+export const getCscOAuthFlowCookieName = () => formatHostCookieName("csc_oauth_flow");
+export const getCscBlockingErrorCookieName = () => formatHostCookieName("csc_blocking_error");
 
 /**
  * The TSP redirect back and `/sign/{token}` are both top-level navigations, so
@@ -35,7 +35,7 @@ export const getCscBlockingErrorCookieName = () => formatHostCookieName('csc_blo
 export const getCscCookieBaseOptions = () =>
   ({
     httpOnly: true,
-    path: '/',
-    sameSite: 'lax',
+    path: "/",
+    sameSite: "lax",
     secure: shouldUseSecureCookies(),
   }) as const;

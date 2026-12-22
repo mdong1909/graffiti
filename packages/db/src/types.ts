@@ -1,6 +1,6 @@
-import type * as schema from './schema';
+import type * as schema from "./schema";
 
-export * from './enums';
+export * from "./enums";
 
 export type User = typeof schema.users.$inferSelect;
 export type TeamProfile = typeof schema.teamProfiles.$inferSelect;

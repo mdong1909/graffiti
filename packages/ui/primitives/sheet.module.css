@@ -9,8 +9,8 @@
   }
 
   /* A width rather than Mantine's flex basis, so a caller's `w-full max-w-[350px]` still sizes the sheet. */
-  .content[data-position='left'],
-  .content[data-position='right'] {
+  .content[data-position="left"],
+  .content[data-position="right"] {
     flex: 0 0 auto;
     width: var(--drawer-size);
   }

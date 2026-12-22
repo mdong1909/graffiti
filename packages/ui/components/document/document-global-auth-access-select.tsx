@@ -1,10 +1,10 @@
-import { DOCUMENT_AUTH_TYPES } from '@graffiti/lib/constants/document-auth';
-import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';
-import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
-import type { Option } from '@graffiti/ui/primitives/multiselect';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from '@phosphor-icons/react';
-import tooltipClasses from './settings-tooltip.module.css';
+import { DOCUMENT_AUTH_TYPES } from "@graffiti/lib/constants/document-auth";
+import { DocumentAccessAuth } from "@graffiti/lib/types/document-auth";
+import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
+import type { Option } from "@graffiti/ui/primitives/multiselect";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { InfoIcon } from "@phosphor-icons/react";
+import tooltipClasses from "./settings-tooltip.module.css";
 
 export interface DocumentGlobalAuthAccessSelectProps {
   value?: Array<string>;
@@ -24,8 +24,8 @@ export const DocumentGlobalAuthAccessSelect = ({
   // Convert auth types to MultiSelect options
   const authOptions: Array<Option> = [
     {
-      value: '-1',
-      label: 'No restrictions',
+      value: "-1",
+      label: "No restrictions",
     },
     ...Object.values(DocumentAccessAuth)
       // External 2FA is set through the API. Keep it visible when it is already set, so a save does not drop it.
@@ -42,10 +42,12 @@ export const DocumentGlobalAuthAccessSelect = ({
   ];
 
   // Convert string array to Option array for MultiSelect
-  const selectedOptions = value?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
+  const selectedOptions =
+    value?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
 
   // Convert default value to Option array
-  const defaultOptions = defaultValue?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
+  const defaultOptions =
+    defaultValue?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
 
   const handleChange = (options: Array<Option>) => {
     const values = options.map((option) => option.value);
@@ -59,14 +61,14 @@ export const DocumentGlobalAuthAccessSelect = ({
       options={authOptions}
       onChange={handleChange}
       disabled={disabled}
-      placeholder={placeholder || 'Select access methods'}
+      placeholder={placeholder || "Select access methods"}
       hideClearAllButton={false}
       data-testid="documentAccessSelectValue"
     />
   );
 };
 
-DocumentGlobalAuthAccessSelect.displayName = 'DocumentGlobalAuthAccessSelect';
+DocumentGlobalAuthAccessSelect.displayName = "DocumentGlobalAuthAccessSelect";
 
 export const DocumentGlobalAuthAccessTooltip = () => (
   <Tooltip>
@@ -88,7 +90,8 @@ export const DocumentGlobalAuthAccessTooltip = () => (
           <strong>Require account</strong> - The recipient must be signed in to view the document
         </li>
         <li>
-          <strong>No restrictions</strong> - The document can be accessed directly by the URL sent to the recipient
+          <strong>No restrictions</strong> - The document can be accessed directly by the URL sent
+          to the recipient
         </li>
       </ul>
     </TooltipContent>

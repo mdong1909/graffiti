@@ -1,32 +1,34 @@
-import type { FloatingPosition, PopoverProps } from '@mantine/core';
-import { useIsomorphicEffect } from '@mantine/hooks';
-import * as React from 'react';
+import type { FloatingPosition, PopoverProps } from "@mantine/core";
+import { useIsomorphicEffect } from "@mantine/hooks";
+import * as React from "react";
 
 export type FloatingPlacement = {
-  side?: 'top' | 'right' | 'bottom' | 'left';
-  align?: 'start' | 'center' | 'end';
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
   sideOffset?: number;
   /** Room kept between the content and the viewport's edges, such as under a sticky header. */
-  collisionPadding?: number | Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
+  collisionPadding?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
 };
 
 // Above `Dialog`'s modal (1000), so a menu or popover opened inside a dialog shows over it.
 export const FLOATING_Z_INDEX = 1100;
 
 export const toFloatingPosition = (
-  { side, align = 'center' }: FloatingPlacement,
-  defaultSide: NonNullable<FloatingPlacement['side']>,
+  { side, align = "center" }: FloatingPlacement,
+  defaultSide: NonNullable<FloatingPlacement["side"]>,
 ): FloatingPosition => {
   const resolvedSide = side ?? defaultSide;
 
-  return align === 'center' ? resolvedSide : `${resolvedSide}-${align}`;
+  return align === "center" ? resolvedSide : `${resolvedSide}-${align}`;
 };
 
 /**
  * Radix exposed the trigger's width and the room left as CSS variables, which callers size content with,
  * and kept `collisionPadding` clear of the viewport's edges.
  */
-export const getRadixMiddlewares = ({ collisionPadding }: FloatingPlacement): PopoverProps['middlewares'] => {
+export const getRadixMiddlewares = ({
+  collisionPadding,
+}: FloatingPlacement): PopoverProps["middlewares"] => {
   const padding = collisionPadding ?? 0;
 
   return {
@@ -35,8 +37,11 @@ export const getRadixMiddlewares = ({ collisionPadding }: FloatingPlacement): Po
     size: {
       padding,
       apply: ({ rects, availableHeight, elements }) => {
-        elements.floating.style.setProperty('--popover-trigger-width', `${rects.reference.width}px`);
-        elements.floating.style.setProperty('--popover-available-height', `${availableHeight}px`);
+        elements.floating.style.setProperty(
+          "--popover-trigger-width",
+          `${rects.reference.width}px`,
+        );
+        elements.floating.style.setProperty("--popover-available-height", `${availableHeight}px`);
       },
     },
   };
@@ -125,7 +130,7 @@ export const useDismissOnOutside = (options: UseDismissOnOutsideOptions) => {
         return;
       }
 
-      const outsideEvent = new CustomEvent('floating.interactOutside', { cancelable: true });
+      const outsideEvent = new CustomEvent("floating.interactOutside", { cancelable: true });
 
       if (onInteractOutside) {
         target.addEventListener(outsideEvent.type, onInteractOutside, { once: true });
@@ -137,15 +142,15 @@ export const useDismissOnOutside = (options: UseDismissOnOutsideOptions) => {
       }
     };
 
-    document.addEventListener('pointerdown', onOutside);
+    document.addEventListener("pointerdown", onOutside);
 
     if (isFocusOutsideDismissing) {
-      document.addEventListener('focusin', onOutside);
+      document.addEventListener("focusin", onOutside);
     }
 
     return () => {
-      document.removeEventListener('pointerdown', onOutside);
-      document.removeEventListener('focusin', onOutside);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
     };
   }, [isOpen, isFocusOutsideDismissing]);
 };
@@ -165,7 +170,7 @@ const getPortalLayer = (element: Element) => {
   let current: Element | null = element;
 
   while (current?.parentElement) {
-    if (current.parentElement.hasAttribute('data-portal')) {
+    if (current.parentElement.hasAttribute("data-portal")) {
       return current;
     }
 

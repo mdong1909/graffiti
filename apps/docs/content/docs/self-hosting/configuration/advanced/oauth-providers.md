@@ -71,6 +71,7 @@ Set:
 ### Set environment variables
 
 In your Documenso environment, set:
+
 ```
 NEXT_PRIVATE_GOOGLE_CLIENT_ID=<your-client-id>
 NEXT_PRIVATE_GOOGLE_CLIENT_SECRET=<your-client-secret>
@@ -126,6 +127,7 @@ This allows any Microsoft account to sign in.
 ### Set redirect URI and register
 
 Under **Redirect URI**, select **Web** and enter:
+
 ```bash
 https://<documenso-domain>/api/auth/callback/microsoft
 ```
@@ -164,6 +166,7 @@ After registration you're on the app overview page. Copy the **Application (clie
 ### Set environment variables
 
 In your Documenso environment, set:
+
 ```
 NEXT_PRIVATE_MICROSOFT_CLIENT_ID=<your-application-client-id>
 NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET=<your-client-secret-value>

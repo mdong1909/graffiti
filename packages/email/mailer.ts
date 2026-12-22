@@ -1,15 +1,15 @@
-import type { ReactElement } from 'react';
+import type { ReactElement } from "react";
 
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { logger } from '@graffiti/lib/utils/logger';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { logger } from "@graffiti/lib/utils/logger";
 
-import { attachmentsFitInMessage } from './attachment-size';
-import type { EmailAddress, MailAddress } from './email-address';
-import { toEmailAddress } from './email-address';
-import { nextScopedIdempotencyKey } from './idempotency-scope';
-import type { BrandingSettings } from './providers/branding';
+import { attachmentsFitInMessage } from "./attachment-size";
+import type { EmailAddress, MailAddress } from "./email-address";
+import { toEmailAddress } from "./email-address";
+import { nextScopedIdempotencyKey } from "./idempotency-scope";
+import type { BrandingSettings } from "./providers/branding";
 
-import { render } from './render';
+import { render } from "./render";
 
 type MailAttachment = {
   filename: string;
@@ -59,7 +59,14 @@ type OutboundEmail = {
 type EmailSendResult =
   | { ok: true }
   | { ok: false; error: { code: string; message: string } }
-  | { ok: false; deliveries: Array<{ ok: boolean; recipient: string; error?: { code: string; message: string } }> };
+  | {
+      ok: false;
+      deliveries: Array<{
+        ok: boolean;
+        recipient: string;
+        error?: { code: string; message: string };
+      }>;
+    };
 
 export type EmailSender = (message: OutboundEmail) => Promise<EmailSendResult>;
 
@@ -76,7 +83,7 @@ export const setEmailSender = (sender: EmailSender) => {
 export const sendMail = async (options: SendMailOptions) => {
   if (!emailSender) {
     throw new AppError(AppErrorCode.NOT_SETUP, {
-      message: 'No email sender registered. Call setEmailSender() at startup.',
+      message: "No email sender registered. Call setEmailSender() at startup.",
     });
   }
 
@@ -84,7 +91,8 @@ export const sendMail = async (options: SendMailOptions) => {
 
   const recipients = (Array.isArray(options.to) ? options.to : [options.to]).map(toEmailAddress);
 
-  const idempotencyKey = options.idempotencyKey ?? nextScopedIdempotencyKey(recipients.map(({ email }) => email));
+  const idempotencyKey =
+    options.idempotencyKey ?? nextScopedIdempotencyKey(recipients.map(({ email }) => email));
 
   let { react } = options;
   let [html, text] = await renderBody(react, branding);
@@ -100,7 +108,10 @@ export const sendMail = async (options: SendMailOptions) => {
     if (!fits) {
       attachmentsToSend = undefined;
 
-      logger.warn({ subject: options.subject }, 'Email attachments exceed the 5 MiB cap and were dropped');
+      logger.warn(
+        { subject: options.subject },
+        "Email attachments exceed the 5 MiB cap and were dropped",
+      );
 
       if (options.onAttachmentsTooLarge) {
         react = await options.onAttachmentsTooLarge(attachments);
@@ -132,12 +143,12 @@ const renderBody = (react: ReactElement, branding: BrandingSettings | undefined)
   Promise.all([render(react, { branding }), render(react, { branding, plainText: true })]);
 
 const describeFailure = (result: Exclude<EmailSendResult, { ok: true }>) => {
-  if ('error' in result) {
+  if ("error" in result) {
     return `${result.error.code}: ${result.error.message}`;
   }
 
   return result.deliveries
     .filter((delivery) => !delivery.ok)
-    .map((delivery) => `${delivery.recipient} ${delivery.error?.code ?? 'UNKNOWN'}`)
-    .join(', ');
+    .map((delivery) => `${delivery.recipient} ${delivery.error?.code ?? "UNKNOWN"}`)
+    .join(", ");
 };

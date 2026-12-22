@@ -1,8 +1,8 @@
-import { seedUser } from '@graffiti/db/seed/users';
-import { request as playwrightRequest } from '@playwright/test';
-import { apiSignInAs } from './api-seeds';
-import { getAppUrl } from './app-url';
-import { WEBAPP_ORIGIN_HEADERS } from './authentication';
+import { seedUser } from "@graffiti/db/seed/users";
+import { request as playwrightRequest } from "@playwright/test";
+import { apiSignInAs } from "./api-seeds";
+import { getAppUrl } from "./app-url";
+import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 
 /** A request context with no session, the way a recipient opens their signing link. */
 export const newAnonymousApi = async () =>

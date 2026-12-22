@@ -14,12 +14,12 @@
     transition-duration: 200ms;
   }
 
-  .bar[data-dirty='true'] {
+  .bar[data-dirty="true"] {
     position: sticky;
     bottom: 1.5rem;
   }
 
-  .bar[data-floating='true'] {
+  .bar[data-floating="true"] {
     border-color: var(--mantine-color-default-border);
     background-color: var(--mantine-color-body);
     box-shadow: var(--mantine-shadow-xl);
@@ -64,11 +64,11 @@
    * flush with the fields when docked.
    */
   @media (min-width: 640px) {
-    .bar[data-floating='false'] {
+    .bar[data-floating="false"] {
       padding-inline: 0;
     }
 
-    .bar[data-floating='true'] {
+    .bar[data-floating="true"] {
       margin-inline: -0.5rem;
     }
   }

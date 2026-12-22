@@ -1,18 +1,18 @@
-import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
-import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
-import { isRecipientAuthorized } from '@graffiti/lib/server-only/document/is-recipient-authorized';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
+import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
+import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
+import { isRecipientAuthorized } from "@graffiti/lib/server-only/document/is-recipient-authorized";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { defineHandler } from "void";
+import type { InferProps } from "void";
 
-import { getOptionalSessionState } from '../../../../src/server/require-session';
+import { getOptionalSessionState } from "../../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
   const user = getOptionalSessionState()?.user;
 
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
     return c.notFound();
@@ -38,7 +38,7 @@ export const loader = defineHandler(async (c) => {
   }
 
   const isDocumentAccessValid = await isRecipientAuthorized({
-    type: 'ACCESS',
+    type: "ACCESS",
     documentAuthOptions: document.authOptions,
     recipient,
     userId: user?.id,

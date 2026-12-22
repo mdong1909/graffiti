@@ -2,11 +2,11 @@ import {
   FIELD_PROBE_ANCHOR_SELECTOR,
   FIELD_ROOT_CONTAINER_DEFAULT_BACKGROUND,
   FIELD_ROOT_CONTAINER_PROBE_CLASS_NAME,
-} from '@graffiti/ui/lib/field-root-container-classes';
-import { colord } from 'colord';
+} from "@graffiti/ui/lib/field-root-container-classes";
+import { colord } from "colord";
 
-import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
-import type { FieldCanvasStyle, FieldRenderMode, FieldToRender } from './field-renderer';
+import { KONVA_TRANSPARENT_FILL } from "../konva/constants";
+import type { FieldCanvasStyle, FieldRenderMode, FieldToRender } from "./field-renderer";
 
 export type FieldCanvasStyleCache = Map<string, FieldCanvasStyle | undefined>;
 
@@ -48,7 +48,7 @@ export const getRenderableColor = (value: string | undefined) => {
   // sufficient here. The `transparent` keyword is the one exception colord
   // reports as invalid; we treat it as an explicit transparent request.
   if (!color.isValid()) {
-    return value.trim().toLowerCase() === 'transparent' ? KONVA_TRANSPARENT_FILL : undefined;
+    return value.trim().toLowerCase() === "transparent" ? KONVA_TRANSPARENT_FILL : undefined;
   }
 
   // A fully transparent color is a deliberate choice — honor it by painting
@@ -73,24 +73,24 @@ export const getRenderableColor = (value: string | undefined) => {
  * without using `display: none`, which would prevent border/background resolution.
  */
 const createFieldProbeElement = (field: FieldToRender): HTMLElement => {
-  const $probe = document.createElement('div');
+  const $probe = document.createElement("div");
 
   $probe.className = FIELD_ROOT_CONTAINER_PROBE_CLASS_NAME;
-  $probe.setAttribute('aria-hidden', 'true');
+  $probe.setAttribute("aria-hidden", "true");
 
   $probe.dataset.fieldType = field.type;
-  $probe.dataset.inserted = field.inserted ? 'true' : 'false';
-  $probe.dataset.validate = field.isValidating ? 'true' : 'false';
-  $probe.dataset.readonly = field.fieldMeta?.readOnly ? 'true' : 'false';
+  $probe.dataset.inserted = field.inserted ? "true" : "false";
+  $probe.dataset.validate = field.isValidating ? "true" : "false";
+  $probe.dataset.readonly = field.fieldMeta?.readOnly ? "true" : "false";
 
   Object.assign($probe.style, {
-    position: 'absolute',
-    width: '0',
-    height: '0',
-    overflow: 'hidden',
-    pointerEvents: 'none',
-    visibility: 'hidden',
-    transition: 'none',
+    position: "absolute",
+    width: "0",
+    height: "0",
+    overflow: "hidden",
+    pointerEvents: "none",
+    visibility: "hidden",
+    transition: "none",
   } satisfies Partial<CSSStyleDeclaration>);
 
   return $probe;
@@ -104,7 +104,7 @@ export const isDefaultFieldBackground = (color: string) => {
 };
 
 const computeFieldCanvasStyleFromProbe = (field: FieldToRender): FieldCanvasStyle | undefined => {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
+  if (typeof document === "undefined" || typeof window === "undefined") {
     return undefined;
   }
 
@@ -121,19 +121,20 @@ const computeFieldCanvasStyleFromProbe = (field: FieldToRender): FieldCanvasStyl
 
   const $probe = createFieldProbeElement(field);
 
-  $anchor.insertAdjacentElement('beforeend', $probe);
+  $anchor.insertAdjacentElement("beforeend", $probe);
 
   try {
     const computedStyle = window.getComputedStyle($probe);
     const borderWidth = getPixelValue(computedStyle.borderTopWidth);
     const borderColor = getRenderableColor(computedStyle.borderTopColor);
-    const hasBorderStyle = computedStyle.borderTopStyle !== 'none' && Boolean(borderWidth);
+    const hasBorderStyle = computedStyle.borderTopStyle !== "none" && Boolean(borderWidth);
     const borderRadius = getPixelValue(computedStyle.borderTopLeftRadius);
 
     const backgroundColor = getRenderableColor(computedStyle.backgroundColor);
 
     return {
-      backgroundColor: backgroundColor && isDefaultFieldBackground(backgroundColor) ? undefined : backgroundColor,
+      backgroundColor:
+        backgroundColor && isDefaultFieldBackground(backgroundColor) ? undefined : backgroundColor,
       borderColor: hasBorderStyle ? borderColor : undefined,
       borderRadius,
       borderWidth: hasBorderStyle ? borderWidth : undefined,
@@ -157,7 +158,7 @@ export const resolveFieldCanvasStyle = (
   mode: FieldRenderMode,
   cache?: FieldCanvasStyleCache,
 ): FieldCanvasStyle | undefined => {
-  if (mode !== 'sign') {
+  if (mode !== "sign") {
     return undefined;
   }
 
@@ -185,7 +186,7 @@ export const resolvePrimaryColor = () => {
     return undefined;
   }
 
-  const color = colord(`hsl(${window.getComputedStyle($anchor).getPropertyValue('--primary')})`);
+  const color = colord(`hsl(${window.getComputedStyle($anchor).getPropertyValue("--primary")})`);
 
   return color.isValid() ? color.toRgbString() : undefined;
 };

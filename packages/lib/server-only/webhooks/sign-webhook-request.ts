@@ -1,6 +1,6 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from "node:crypto";
 
-const SECRET_PREFIX = 'whsec_';
+const SECRET_PREFIX = "whsec_";
 
 export type SignWebhookRequestOptions = {
   secret: string;
@@ -22,19 +22,19 @@ export type SignWebhookRequestOptions = {
  */
 export const signWebhookRequest = ({ secret, id, timestamp, body }: SignWebhookRequestOptions) => {
   if (!secret.startsWith(SECRET_PREFIX)) {
-    throw new Error('Webhook secret is not a signing secret');
+    throw new Error("Webhook secret is not a signing secret");
   }
 
-  const key = Buffer.from(secret.slice(SECRET_PREFIX.length), 'base64');
+  const key = Buffer.from(secret.slice(SECRET_PREFIX.length), "base64");
 
-  const signature = createHmac('sha256', key).update(`${id}.${timestamp}.${body}`).digest('base64');
+  const signature = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64");
 
   return {
-    'webhook-id': id,
-    'webhook-timestamp': String(timestamp),
+    "webhook-id": id,
+    "webhook-timestamp": String(timestamp),
     // The value is a space-delimited list, so a second signature can be added during a secret rotation.
-    'webhook-signature': `v1,${signature}`,
+    "webhook-signature": `v1,${signature}`,
   };
 };
 
-export const generateWebhookSecret = () => `${SECRET_PREFIX}${randomBytes(32).toString('base64')}`;
+export const generateWebhookSecret = () => `${SECRET_PREFIX}${randomBytes(32).toString("base64")}`;

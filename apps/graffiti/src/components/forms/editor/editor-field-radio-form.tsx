@@ -1,23 +1,40 @@
-import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { TRadioFieldMeta as RadioFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Group } from '@mantine/core';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from "@graffiti/lib/types/field-meta";
+import type { TRadioFieldMeta as RadioFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Group } from "@mantine/core";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 import {
   EditorGenericFontSizeField,
   EditorGenericHideLabelField,
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
-} from './editor-field-generic-field-forms';
-import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import {
+  EditorFormRemoveValueButton,
+  EditorFormValueList,
+  EditorFormValuesSection,
+} from "./editor-form-parts";
+import classes from "./editor-form.module.css";
 
 const ZRadioFieldFormSchema = ZRadioFieldMeta.pick({
   label: true,
@@ -37,8 +54,8 @@ const ZRadioFieldFormSchema = ZRadioFieldMeta.pick({
     return true;
   },
   {
-    message: 'There cannot be more than one checked option',
-    path: ['values'],
+    message: "There cannot be more than one checked option",
+    path: ["values"],
   },
 );
 
@@ -51,21 +68,21 @@ export type EditorFieldRadioFormProps = {
 
 export const EditorFieldRadioForm = ({
   value = {
-    type: 'radio',
-    direction: 'vertical',
+    type: "radio",
+    direction: "vertical",
   },
   onValueChange,
 }: EditorFieldRadioFormProps) => {
   const form = useForm<TRadioFieldFormSchema>({
     resolver: zodFormResolver<TRadioFieldFormSchema>(ZRadioFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
-      label: value.label || '',
+      label: value.label || "",
       hideLabel: value.hideLabel ?? false,
-      values: value.values || [{ id: 1, checked: false, value: 'Default value' }],
+      values: value.values || [{ id: 1, checked: false, value: "Default value" }],
       required: value.required || false,
       readOnly: value.readOnly || false,
-      direction: value.direction || 'vertical',
+      direction: value.direction || "vertical",
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
     },
   });
@@ -75,15 +92,16 @@ export const EditorFieldRadioForm = ({
   });
 
   const addValue = () => {
-    const currentValues = form.getValues('values') || [];
-    const newId = currentValues.length > 0 ? Math.max(...currentValues.map((val) => val.id)) + 1 : 1;
+    const currentValues = form.getValues("values") || [];
+    const newId =
+      currentValues.length > 0 ? Math.max(...currentValues.map((val) => val.id)) + 1 : 1;
 
-    const newValues = [...currentValues, { id: newId, checked: false, value: '' }];
-    form.setValue('values', newValues);
+    const newValues = [...currentValues, { id: newId, checked: false, value: "" }];
+    form.setValue("values", newValues);
   };
 
   const removeValue = (index: number) => {
-    const currentValues = form.getValues('values') || [];
+    const currentValues = form.getValues("values") || [];
 
     if (currentValues.length === 1) {
       return;
@@ -92,7 +110,7 @@ export const EditorFieldRadioForm = ({
     const newValues = [...currentValues];
     newValues.splice(index, 1);
 
-    form.setValue('values', newValues);
+    form.setValue("values", newValues);
   };
 
   useEffect(() => {
@@ -100,7 +118,7 @@ export const EditorFieldRadioForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'radio',
+        type: "radio",
         ...validatedFormValues.data,
       });
     }
@@ -155,7 +173,7 @@ export const EditorFieldRadioForm = ({
                             checked={field.value}
                             onCheckedChange={(value) => {
                               // Uncheck all other values.
-                              const currentValues = form.getValues('values') || [];
+                              const currentValues = form.getValues("values") || [];
 
                               if (value) {
                                 const newValues = currentValues.map((val) => ({
@@ -163,7 +181,7 @@ export const EditorFieldRadioForm = ({
                                   checked: false,
                                 }));
 
-                                form.setValue('values', newValues);
+                                form.setValue("values", newValues);
                               }
 
                               field.onChange(value);

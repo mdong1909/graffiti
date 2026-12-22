@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { count, eq } from 'drizzle-orm';
-import { expect, test } from '../../../fixtures/test';
-import type { Page } from '../../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopes } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
+import { count, eq } from "drizzle-orm";
+import { expect, test } from "../../../fixtures/test";
+import type { Page } from "../../../fixtures/test";
 
-import { apiSignin } from '../../../fixtures/authentication';
-import { fateSetContents } from '../../../fixtures/fate-editor';
+import { apiSignin } from "../../../fixtures/authentication";
+import { fateSetContents } from "../../../fixtures/fate-editor";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 /**
@@ -39,7 +39,12 @@ type SetContentInput = {
   contentMeta: TEnvelopeContentMetaInput;
 };
 
-const setContents = async (page: Page, teamId: number, envelopeId: string, contents: Array<SetContentInput>) =>
+const setContents = async (
+  page: Page,
+  teamId: number,
+  envelopeId: string,
+  contents: Array<SetContentInput>,
+) =>
   await fateSetContents(page, {
     teamId,
     envelopeId,
@@ -60,16 +65,18 @@ const setupDocument = async (page: Page) => {
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   return { envelopeId: envelope.id, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
 
-test('rejects a content listed twice without changing it', async ({ page }) => {
+test("rejects a content listed twice without changing it", async ({ page }) => {
   const { envelopeId, envelopeItemId, teamId } = await setupDocument(page);
 
-  const created = await setContents(page, teamId, envelopeId, [{ envelopeItemId, contentMeta: textMeta('Original') }]);
+  const created = await setContents(page, teamId, envelopeId, [
+    { envelopeItemId, contentMeta: textMeta("Original") },
+  ]);
 
   expect(created.ok, JSON.stringify(created)).toBeTruthy();
 
@@ -77,16 +84,16 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelopeId),
     }),
-    'content',
+    "content",
   );
 
   const res = await setContents(page, teamId, envelopeId, [
-    { id: content.id, envelopeItemId, contentMeta: textMeta('First edit') },
-    { id: content.id, envelopeItemId, contentMeta: textMeta('Second edit') },
+    { id: content.id, envelopeItemId, contentMeta: textMeta("First edit") },
+    { id: content.id, envelopeItemId, contentMeta: textMeta("Second edit") },
   ]);
 
   expect(res.ok).toBe(false);
-  expect(JSON.stringify(res)).toContain('Content IDs must be unique');
+  expect(JSON.stringify(res)).toContain("Content IDs must be unique");
 
   const contents = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelopeId),
@@ -96,13 +103,13 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
   expect(contents[0].contentMeta).toEqual(content.contentMeta);
 });
 
-test('creates several new contents in one save', async ({ page }) => {
+test("creates several new contents in one save", async ({ page }) => {
   const { envelopeId, envelopeItemId, teamId } = await setupDocument(page);
 
   const res = await setContents(page, teamId, envelopeId, [
-    { envelopeItemId, contentMeta: textMeta('First', 10) },
-    { envelopeItemId, contentMeta: textMeta('Second', 30) },
-    { envelopeItemId, contentMeta: textMeta('Third', 50) },
+    { envelopeItemId, contentMeta: textMeta("First", 10) },
+    { envelopeItemId, contentMeta: textMeta("Second", 30) },
+    { envelopeItemId, contentMeta: textMeta("Third", 50) },
   ]);
 
   expect(res.ok, JSON.stringify(res)).toBeTruthy();

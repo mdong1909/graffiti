@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { teamMonthlyStats, recipients } from '@graffiti/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMonthlyStats, recipients } from "@graffiti/db/schema";
+import { eq, sql } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { RequestMetadata } from '../../universal/extract-request-metadata';
-import { generateDatabaseId } from '../../universal/id';
-import { currentMonthlyPeriod } from '../../universal/monthly-period';
-import { logger } from '../../utils/logger';
-import { reportSenderRateLimit } from '../rate-limit/rate-limits';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { RequestMetadata } from "../../universal/extract-request-metadata";
+import { generateDatabaseId } from "../../universal/id";
+import { currentMonthlyPeriod } from "../../universal/monthly-period";
+import { logger } from "../../utils/logger";
+import { reportSenderRateLimit } from "../rate-limit/rate-limits";
 
 export type ReportSenderByTokenOptions = {
   token: string;
@@ -18,7 +18,10 @@ export type ReportSenderByTokenOptions = {
  * A recipient reports the sender of their document as spam, from the link in their email: counts the report for the
  * sender's team and disables the sender. A repeat report from the same IP is accepted and ignored.
  */
-export const reportSenderByToken = async ({ token, requestMetadata }: ReportSenderByTokenOptions) => {
+export const reportSenderByToken = async ({
+  token,
+  requestMetadata,
+}: ReportSenderByTokenOptions) => {
   const recipient = await db.query.recipients.findFirst({
     where: eq(recipients.token, token),
     columns: {
@@ -41,13 +44,13 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient could not be found',
+      message: "Recipient could not be found",
     });
   }
 
   // Keeps an accidental double report from counting twice.
   const rateLimitResult = await reportSenderRateLimit.check({
-    ip: requestMetadata.ipAddress ?? 'unknown',
+    ip: requestMetadata.ipAddress ?? "unknown",
     identifier: `${recipient.envelopeId}:${recipient.id}`,
   });
 
@@ -63,7 +66,7 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
   await db
     .insert(teamMonthlyStats)
     .values({
-      id: generateDatabaseId('team_monthly_stat'),
+      id: generateDatabaseId("team_monthly_stat"),
       teamId,
       period,
       emailReports: 1,
@@ -76,7 +79,7 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
     })
     .catch((error: unknown) => {
       logger.error({
-        msg: 'Failed to increment team emailReports stat',
+        msg: "Failed to increment team emailReports stat",
         error,
       });
     });

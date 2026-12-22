@@ -96,6 +96,7 @@ When creating a branch, make sure that the branch name:
 - starts with the correct prefix: `feat/` for new features, `fix/` for bug fixes, etc.
 - includes the issue ID you are working on (if applicable).
 - is descriptive.
+
 ```sh
 git checkout -b feat/issue-id-your-branch-name
 
@@ -132,6 +133,7 @@ If you need help getting started, [join us on Discord](https://documen.so/discor
 ## Building
 
 Before pushing code or creating pull requests, please ensure you can successfully create a successful production build. You can build the project by running the following command in your terminal:
+
 ```bash
 npm run build
 ```

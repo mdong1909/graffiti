@@ -1,14 +1,14 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import type { TemplateConfirmationEmailProps } from '../template-components/template-confirmation-email';
-import { TemplateConfirmationEmail } from '../template-components/template-confirmation-email';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import type { TemplateConfirmationEmailProps } from "../template-components/template-confirmation-email";
+import { TemplateConfirmationEmail } from "../template-components/template-confirmation-email";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export const ConfirmEmailTemplate = ({
   confirmationLink,
-  assetBaseUrl = 'http://localhost:3002',
+  assetBaseUrl = "http://localhost:3002",
 }: TemplateConfirmationEmailProps) => {
-  const previewText = 'Please confirm your email address';
+  const previewText = "Please confirm your email address";
 
   return (
     <Html>
@@ -21,7 +21,10 @@ export const ConfirmEmailTemplate = ({
             <Section>
               <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
 
-              <TemplateConfirmationEmail confirmationLink={confirmationLink} assetBaseUrl={assetBaseUrl} />
+              <TemplateConfirmationEmail
+                confirmationLink={confirmationLink}
+                assetBaseUrl={assetBaseUrl}
+              />
             </Section>
           </Container>
           <div className="mx-auto mt-12 max-w-xl" />

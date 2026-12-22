@@ -1,7 +1,7 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateAccessAuth2FA } from '../template-components/template-access-auth-2fa';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateAccessAuth2FA } from "../template-components/template-access-auth-2fa";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type AccessAuth2FAEmailTemplateProps = {
   documentTitle: string;
@@ -18,7 +18,7 @@ export const AccessAuth2FAEmailTemplate = ({
   userEmail,
   userName,
   expiresInMinutes,
-  assetBaseUrl = 'http://localhost:3002',
+  assetBaseUrl = "http://localhost:3002",
 }: AccessAuth2FAEmailTemplateProps) => {
   const previewText = `Your verification code is ${code}`;
 

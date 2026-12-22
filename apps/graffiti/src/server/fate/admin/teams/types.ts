@@ -1,14 +1,14 @@
-import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from '@graffiti/db/enums';
-import { findAdminTeams } from '@graffiti/lib/server-only/admin/find-admin-teams';
-import { findSubscriptionClaims } from '@graffiti/lib/server-only/admin/find-subscription-claims';
-import { findTeamStats } from '@graffiti/lib/server-only/admin/find-team-stats';
-import { getAdminTeam } from '@graffiti/lib/server-only/admin/get-admin-team';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from "@graffiti/db/enums";
+import { findAdminTeams } from "@graffiti/lib/server-only/admin/find-admin-teams";
+import { findSubscriptionClaims } from "@graffiti/lib/server-only/admin/find-subscription-claims";
+import { findTeamStats } from "@graffiti/lib/server-only/admin/find-team-stats";
+import { getAdminTeam } from "@graffiti/lib/server-only/admin/get-admin-team";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { nullWhenNotFound } from '../../errors';
-import { adminType } from '../guard';
-import { adminTeamsPageId, subscriptionClaimsPageId, teamStatsPageId } from './page-ids';
+import { nullWhenNotFound } from "../../errors";
+import { adminType } from "../guard";
+import { adminTeamsPageId, subscriptionClaimsPageId, teamStatsPageId } from "./page-ids";
 
 export type AdminTeamRowRecord = {
   id: number;
@@ -24,7 +24,7 @@ export type AdminTeamRowRecord = {
   ownerEmail: string;
 };
 
-export const adminTeamRowDataView = dataView<AdminTeamRowRecord>('AdminTeamRow')({
+export const adminTeamRowDataView = dataView<AdminTeamRowRecord>("AdminTeamRow")({
   id: true,
   name: true,
   url: true,
@@ -35,7 +35,7 @@ export const adminTeamRowDataView = dataView<AdminTeamRowRecord>('AdminTeamRow')
   ownerEmail: true,
 });
 
-export type AdminTeamRow = Entity<typeof adminTeamRowDataView, 'AdminTeamRow'>;
+export type AdminTeamRow = Entity<typeof adminTeamRowDataView, "AdminTeamRow">;
 
 export type AdminTeamsPageRecord = {
   id: string;
@@ -46,7 +46,7 @@ export type AdminTeamsPageRecord = {
   totalPages: number;
 };
 
-export const adminTeamsPageDataView = dataView<AdminTeamsPageRecord>('AdminTeamsPage')({
+export const adminTeamsPageDataView = dataView<AdminTeamsPageRecord>("AdminTeamsPage")({
   id: true,
   teams: list(adminTeamRowDataView),
   count: true,
@@ -55,7 +55,11 @@ export const adminTeamsPageDataView = dataView<AdminTeamsPageRecord>('AdminTeams
   totalPages: true,
 });
 
-export type AdminTeamsPage = Entity<typeof adminTeamsPageDataView, 'AdminTeamsPage', { teams: Array<AdminTeamRow> }>;
+export type AdminTeamsPage = Entity<
+  typeof adminTeamsPageDataView,
+  "AdminTeamsPage",
+  { teams: Array<AdminTeamRow> }
+>;
 
 export type AdminTeamMemberRecord = {
   id: string;
@@ -66,7 +70,7 @@ export type AdminTeamMemberRecord = {
   teamRole: TeamMemberRole;
 };
 
-export const adminTeamMemberDataView = dataView<AdminTeamMemberRecord>('AdminTeamMember')({
+export const adminTeamMemberDataView = dataView<AdminTeamMemberRecord>("AdminTeamMember")({
   id: true,
   userId: true,
   createdAt: true,
@@ -75,7 +79,7 @@ export const adminTeamMemberDataView = dataView<AdminTeamMemberRecord>('AdminTea
   teamRole: true,
 });
 
-export type AdminTeamMember = Entity<typeof adminTeamMemberDataView, 'AdminTeamMember'>;
+export type AdminTeamMember = Entity<typeof adminTeamMemberDataView, "AdminTeamMember">;
 
 export type AdminTeamInviteRecord = {
   id: string;
@@ -85,7 +89,7 @@ export type AdminTeamInviteRecord = {
   status: TeamMemberInviteStatus;
 };
 
-export const adminTeamInviteDataView = dataView<AdminTeamInviteRecord>('AdminTeamInvite')({
+export const adminTeamInviteDataView = dataView<AdminTeamInviteRecord>("AdminTeamInvite")({
   id: true,
   email: true,
   createdAt: true,
@@ -93,7 +97,7 @@ export const adminTeamInviteDataView = dataView<AdminTeamInviteRecord>('AdminTea
   status: true,
 });
 
-export type AdminTeamInvite = Entity<typeof adminTeamInviteDataView, 'AdminTeamInvite'>;
+export type AdminTeamInvite = Entity<typeof adminTeamInviteDataView, "AdminTeamInvite">;
 
 /**
  * A team as the admin page shows it. The claim, the settings and the monthly stats are JSON text: fate would read
@@ -121,7 +125,7 @@ export type AdminTeamRecord = {
   pendingInvites: Array<AdminTeamInviteRecord>;
 };
 
-export const adminTeamDataView = dataView<AdminTeamRecord>('AdminTeam')({
+export const adminTeamDataView = dataView<AdminTeamRecord>("AdminTeam")({
   id: true,
   name: true,
   url: true,
@@ -139,7 +143,7 @@ export const adminTeamDataView = dataView<AdminTeamRecord>('AdminTeam')({
 
 export type AdminTeam = Entity<
   typeof adminTeamDataView,
-  'AdminTeam',
+  "AdminTeam",
   {
     members: Array<AdminTeamMember>;
     pendingInvites: Array<AdminTeamInvite>;
@@ -162,7 +166,7 @@ export type TeamStatRecord = {
   totalCount: number;
 };
 
-export const teamStatDataView = dataView<TeamStatRecord>('TeamStat')({
+export const teamStatDataView = dataView<TeamStatRecord>("TeamStat")({
   id: true,
   teamId: true,
   teamName: true,
@@ -178,7 +182,7 @@ export const teamStatDataView = dataView<TeamStatRecord>('TeamStat')({
   totalCount: true,
 });
 
-export type TeamStat = Entity<typeof teamStatDataView, 'TeamStat'>;
+export type TeamStat = Entity<typeof teamStatDataView, "TeamStat">;
 
 export type TeamStatsPageRecord = {
   id: string;
@@ -189,7 +193,7 @@ export type TeamStatsPageRecord = {
   totalPages: number;
 };
 
-export const teamStatsPageDataView = dataView<TeamStatsPageRecord>('TeamStatsPage')({
+export const teamStatsPageDataView = dataView<TeamStatsPageRecord>("TeamStatsPage")({
   id: true,
   stats: list(teamStatDataView),
   count: true,
@@ -198,7 +202,11 @@ export const teamStatsPageDataView = dataView<TeamStatsPageRecord>('TeamStatsPag
   totalPages: true,
 });
 
-export type TeamStatsPage = Entity<typeof teamStatsPageDataView, 'TeamStatsPage', { stats: Array<TeamStat> }>;
+export type TeamStatsPage = Entity<
+  typeof teamStatsPageDataView,
+  "TeamStatsPage",
+  { stats: Array<TeamStat> }
+>;
 
 /**
  * A subscription claim. Flags and rate limits are JSON text.
@@ -223,7 +231,7 @@ export type SubscriptionClaimRecord = {
   apiQuota: number | null;
 };
 
-export const subscriptionClaimDataView = dataView<SubscriptionClaimRecord>('SubscriptionClaim')({
+export const subscriptionClaimDataView = dataView<SubscriptionClaimRecord>("SubscriptionClaim")({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -243,7 +251,7 @@ export const subscriptionClaimDataView = dataView<SubscriptionClaimRecord>('Subs
   apiQuota: true,
 });
 
-export type SubscriptionClaim = Entity<typeof subscriptionClaimDataView, 'SubscriptionClaim'>;
+export type SubscriptionClaim = Entity<typeof subscriptionClaimDataView, "SubscriptionClaim">;
 
 export type SubscriptionClaimsPageRecord = {
   id: string;
@@ -254,7 +262,9 @@ export type SubscriptionClaimsPageRecord = {
   totalPages: number;
 };
 
-export const subscriptionClaimsPageDataView = dataView<SubscriptionClaimsPageRecord>('SubscriptionClaimsPage')({
+export const subscriptionClaimsPageDataView = dataView<SubscriptionClaimsPageRecord>(
+  "SubscriptionClaimsPage",
+)({
   id: true,
   claims: list(subscriptionClaimDataView),
   count: true,
@@ -265,7 +275,7 @@ export const subscriptionClaimsPageDataView = dataView<SubscriptionClaimsPageRec
 
 export type SubscriptionClaimsPage = Entity<
   typeof subscriptionClaimsPageDataView,
-  'SubscriptionClaimsPage',
+  "SubscriptionClaimsPage",
   { claims: Array<SubscriptionClaim> }
 >;
 
@@ -299,7 +309,7 @@ export const adminTeamsPageType = adminType<AdminTeamsPageRecord>({
       };
     }),
   root: {
-    name: 'adminTeams',
+    name: "adminTeams",
     id: (_ctx, args) => adminTeamsPageId.fromArgs(args),
   },
 });
@@ -325,8 +335,8 @@ export const adminTeamType = adminType<AdminTeamRecord>({
     return teams.filter((team) => team !== null);
   },
   root: {
-    name: 'adminTeam',
-    id: (_ctx, args) => (typeof args?.id === 'number' ? String(args.id) : null),
+    name: "adminTeam",
+    id: (_ctx, args) => (typeof args?.id === "number" ? String(args.id) : null),
   },
 });
 
@@ -351,7 +361,7 @@ export const teamStatsPageType = adminType<TeamStatsPageRecord>({
       };
     }),
   root: {
-    name: 'adminTeamStats',
+    name: "adminTeamStats",
     id: (_ctx, args) => teamStatsPageId.fromArgs(args),
   },
 });
@@ -377,7 +387,7 @@ export const subscriptionClaimsPageType = adminType<SubscriptionClaimsPageRecord
       };
     }),
   root: {
-    name: 'subscriptionClaims',
+    name: "subscriptionClaims",
     id: (_ctx, args) => subscriptionClaimsPageId.fromArgs(args),
   },
 });

@@ -1,20 +1,27 @@
-import { WebhookCallStatus } from '@graffiti/db/enums';
-import { and, arrayContains, arrayOverlaps, asc, eq, not } from 'drizzle-orm';
+import { WebhookCallStatus } from "@graffiti/db/enums";
+import { and, arrayContains, arrayOverlaps, asc, eq, not } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { webhookCalls, webhooks } from '@graffiti/db/schema';
-import type { Webhook as WebhookModel } from '@graffiti/db/types';
+import { db } from "@graffiti/db";
+import { webhookCalls, webhooks } from "@graffiti/db/schema";
+import type { Webhook as WebhookModel } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TWebhookEvent, TWebhookEventData, TWebhookEventType } from '../../types/webhook-event';
-import { WEBHOOK_REDACTED_FIELDS, WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES } from '../../types/webhook-event';
-import { prefixedId } from '../../universal/id';
-import { logger } from '../../utils/logger';
-import { fetchWithTimeout } from '../../utils/timeout';
-import { assertNotPrivateUrl, isSSRFBypassedHost } from './assert-webhook-url';
-import type { WebhookJsonValue } from './read-webhook-response-body';
-import { readWebhookResponseBody } from './read-webhook-response-body';
-import { generateWebhookSecret, signWebhookRequest } from './sign-webhook-request';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type {
+  TWebhookEvent,
+  TWebhookEventData,
+  TWebhookEventType,
+} from "../../types/webhook-event";
+import {
+  WEBHOOK_REDACTED_FIELDS,
+  WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES,
+} from "../../types/webhook-event";
+import { prefixedId } from "../../universal/id";
+import { logger } from "../../utils/logger";
+import { fetchWithTimeout } from "../../utils/timeout";
+import { assertNotPrivateUrl, isSSRFBypassedHost } from "./assert-webhook-url";
+import type { WebhookJsonValue } from "./read-webhook-response-body";
+import { readWebhookResponseBody } from "./read-webhook-response-body";
+import { generateWebhookSecret, signWebhookRequest } from "./sign-webhook-request";
 
 export type CreateWebhookOptions = {
   teamId: number;
@@ -51,7 +58,7 @@ export type DeliverWebhookEventOptions = {
   timeoutMs: number;
 };
 
-type DeliverableWebhook = Pick<WebhookModel, 'id' | 'webhookUrl' | 'secret'>;
+type DeliverableWebhook = Pick<WebhookModel, "id" | "webhookUrl" | "secret">;
 
 export type WebhookDeliveryResult = {
   eventId: string;
@@ -70,7 +77,13 @@ export class Webhook {
   /**
    * Create a webhook with a generated signing secret.
    */
-  static async create({ teamId, userId, webhookUrl, events, enabled = true }: CreateWebhookOptions) {
+  static async create({
+    teamId,
+    userId,
+    webhookUrl,
+    events,
+    enabled = true,
+  }: CreateWebhookOptions) {
     assertSecureWebhookUrl(webhookUrl);
 
     await assertNoOtherSubscriber({
@@ -109,7 +122,7 @@ export class Webhook {
 
     if (!webhook) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Webhook not found',
+        message: "Webhook not found",
       });
     }
 
@@ -117,11 +130,14 @@ export class Webhook {
   }
 
   static async delete({ id }: { id: string }) {
-    const deleted = await db.delete(webhooks).where(eq(webhooks.id, id)).returning({ id: webhooks.id });
+    const deleted = await db
+      .delete(webhooks)
+      .where(eq(webhooks.id, id))
+      .returning({ id: webhooks.id });
 
     if (deleted.length === 0) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Webhook not found',
+        message: "Webhook not found",
       });
     }
   }
@@ -164,9 +180,13 @@ export class Webhook {
     });
   }
 
-  static createEvent<T extends TWebhookEventType>(type: T, data: TWebhookEventData[T], now = new Date()) {
+  static createEvent<T extends TWebhookEventType>(
+    type: T,
+    data: TWebhookEventData[T],
+    now = new Date(),
+  ) {
     return {
-      id: prefixedId('evt', 24),
+      id: prefixedId("evt", 24),
       type,
       timestamp: now.toISOString(),
       data,
@@ -179,7 +199,11 @@ export class Webhook {
    * Each attempt is signed with its own `webhook-timestamp`; the event ID stays the same, so receivers can drop a
    * repeat.
    */
-  static async deliver({ webhook, event, timeoutMs }: DeliverWebhookEventOptions): Promise<WebhookDeliveryResult> {
+  static async deliver({
+    webhook,
+    event,
+    timeoutMs,
+  }: DeliverWebhookEventOptions): Promise<WebhookDeliveryResult> {
     const now = new Date();
 
     let result: WebhookDeliveryResult;
@@ -188,7 +212,7 @@ export class Webhook {
 
     try {
       if (!webhook.secret) {
-        throw new Error('Webhook has no signing secret');
+        throw new Error("Webhook has no signing secret");
       }
 
       const body = JSON.stringify(event);
@@ -197,12 +221,12 @@ export class Webhook {
       await assertNotPrivateUrl(webhook.webhookUrl);
 
       const response = await fetchWithTimeout(webhook.webhookUrl, {
-        method: 'POST',
+        method: "POST",
         body,
-        redirect: 'manual',
+        redirect: "manual",
         timeoutMs,
         headers: {
-          'content-type': 'application/json',
+          "content-type": "application/json",
           ...signWebhookRequest({
             secret: webhook.secret,
             id: event.id,
@@ -223,7 +247,7 @@ export class Webhook {
         responseCode: response.status,
       };
     } catch (error_) {
-      const error = error_ instanceof Error ? error_.message : 'Unknown error';
+      const error = error_ instanceof Error ? error_.message : "Unknown error";
 
       responseBody = error;
 
@@ -268,20 +292,26 @@ export const isTeamWebhookCondition = (events = webhooks.events) =>
   not(arrayOverlaps(events, WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES));
 
 type StoreWebhookCallOptions = {
-  webhook: Pick<WebhookModel, 'id' | 'webhookUrl'>;
+  webhook: Pick<WebhookModel, "id" | "webhookUrl">;
   event: TWebhookEvent;
   result: WebhookDeliveryResult;
   responseHeaders: Record<string, string>;
   responseBody: WebhookJsonValue;
 };
 
-const storeWebhookCall = async ({ webhook, event, result, responseHeaders, responseBody }: StoreWebhookCallOptions) => {
+const storeWebhookCall = async ({
+  webhook,
+  event,
+  result,
+  responseHeaders,
+  responseBody,
+}: StoreWebhookCallOptions) => {
   const data = {
     ...event.data,
   };
 
   for (const field of WEBHOOK_REDACTED_FIELDS[event.type] ?? []) {
-    Reflect.set(data, field, '[redacted]');
+    Reflect.set(data, field, "[redacted]");
   }
 
   try {
@@ -302,10 +332,10 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
   } catch (error) {
     // The receiver has already acted on the request, so a log that cannot be written must not fail the send.
     logger.error({
-      msg: 'Failed to store webhook call',
+      msg: "Failed to store webhook call",
       webhookId: webhook.id,
       eventId: event.id,
-      error: error instanceof Error ? error.message : 'Unknown error',
+      error: error instanceof Error ? error.message : "Unknown error",
     });
   }
 };
@@ -316,12 +346,12 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
  * Hosts in WEBHOOK_SSRF_BYPASS_HOSTS are exempt, so self-hosters can reach a receiver inside their network.
  */
 export const assertSecureWebhookUrl = (url: string) => {
-  if (new URL(url).protocol === 'https:' || isSSRFBypassedHost(url)) {
+  if (new URL(url).protocol === "https:" || isSSRFBypassedHost(url)) {
     return;
   }
 
   throw new AppError(AppErrorCode.WEBHOOK_HTTPS_REQUIRED, {
-    message: 'Webhooks require an HTTPS URL',
+    message: "Webhooks require an HTTPS URL",
   });
 };
 
@@ -330,8 +360,13 @@ export const assertSecureWebhookUrl = (url: string) => {
  *
  * Disabled webhooks count too, so enabling a webhook can never create a second subscriber.
  */
-const assertNoOtherSubscriber = async ({ teamId, events }: Pick<CreateWebhookOptions, 'teamId' | 'events'>) => {
-  const singleSubscriberEvents = events.filter((event) => WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES.includes(event));
+const assertNoOtherSubscriber = async ({
+  teamId,
+  events,
+}: Pick<CreateWebhookOptions, "teamId" | "events">) => {
+  const singleSubscriberEvents = events.filter((event) =>
+    WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES.includes(event),
+  );
 
   if (singleSubscriberEvents.length === 0) {
     return;
@@ -346,7 +381,7 @@ const assertNoOtherSubscriber = async ({ teamId, events }: Pick<CreateWebhookOpt
 
   if (conflictingWebhook) {
     throw new AppError(AppErrorCode.WEBHOOK_EVENT_ALREADY_SUBSCRIBED, {
-      message: `Webhook ${conflictingWebhook.id} already subscribes to ${singleSubscriberEvents.join(', ')}. Only one webhook per team can subscribe to these events.`,
+      message: `Webhook ${conflictingWebhook.id} already subscribes to ${singleSubscriberEvents.join(", ")}. Only one webhook per team can subscribe to these events.`,
     });
   }
 };

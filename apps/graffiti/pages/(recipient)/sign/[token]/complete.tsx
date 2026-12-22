@@ -1,28 +1,28 @@
-import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
-import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Paper, Stack, Text, Title } from '@mantine/core';
-import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useEffect, useState } from 'react';
-import { match } from 'ts-pattern';
-import { toHref } from '~/client/href';
-import { fetchSigningStatus } from '~/client/signing/sign-routes';
-import { DocumentShareButton } from '~/components/general/document/document-share-button';
+import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
+import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Paper, Stack, Text, Title } from "@mantine/core";
+import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useEffect, useState } from "react";
+import { match } from "ts-pattern";
+import { toHref } from "~/client/href";
+import { fetchSigningStatus } from "~/client/signing/sign-routes";
+import { DocumentShareButton } from "~/components/general/document/document-share-button";
 
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { ClaimAccount } from '~/components/general/claim-account';
-import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
-import { SigningDocumentName } from '~/components/general/document-signing/signing-document-name';
-import { RecipientBranding } from '~/components/general/recipient-branding';
-import { useCspNonce } from '~/utils/nonce';
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { ClaimAccount } from "~/components/general/claim-account";
+import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
+import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
+import { RecipientBranding } from "~/components/general/recipient-branding";
+import { useCspNonce } from "~/utils/nonce";
 
-import classes from '~/components/general/document-signing/signing-complete-page.module.css';
+import classes from "~/components/general/document-signing/signing-complete-page.module.css";
 
-import type { Props } from './complete.server';
+import type { Props } from "./complete.server";
 
 export default function CompletedSigningPage(props: Props) {
   const { sessionData } = useOptionalSession();
@@ -41,11 +41,11 @@ export default function CompletedSigningPage(props: Props) {
   } = props;
 
   const signingStatus = useSigningStatus(
-    recipient?.token ?? '',
+    recipient?.token ?? "",
     match(document?.status)
-      .with(DocumentStatus.COMPLETED, () => 'COMPLETED' as const)
-      .with(DocumentStatus.REJECTED, () => 'REJECTED' as const)
-      .otherwise(() => 'PENDING' as const),
+      .with(DocumentStatus.COMPLETED, () => "COMPLETED" as const)
+      .with(DocumentStatus.REJECTED, () => "REJECTED" as const)
+      .otherwise(() => "PENDING" as const),
   );
 
   if (!isDocumentAccessValid) {
@@ -66,9 +66,9 @@ export default function CompletedSigningPage(props: Props) {
         color="positive"
         eyebrow={<SigningDocumentName title={document.title} />}
         title={match(recipient.role)
-          .with(RecipientRole.VIEWER, () => 'Document Viewed')
-          .with(RecipientRole.APPROVER, () => 'Document Approved')
-          .otherwise(() => 'Document Signed')}
+          .with(RecipientRole.VIEWER, () => "Document Viewed")
+          .with(RecipientRole.APPROVER, () => "Document Approved")
+          .otherwise(() => "Document Signed")}
         actions={
           <>
             <DocumentShareButton
@@ -129,24 +129,35 @@ export default function CompletedSigningPage(props: Props) {
         }
       >
         {match({ status: signingStatus, deletedAt: document.deletedAt })
-          .with({ status: 'COMPLETED' }, () => (
+          .with({ status: "COMPLETED" }, () => (
             <Notice tone="positive" title="Everyone has signed" className={classes.notice}>
               You will receive an email copy of the signed document.
             </Notice>
           ))
-          .with({ status: 'PROCESSING' }, () => (
+          .with({ status: "PROCESSING" }, () => (
             <Notice tone="info" title="Processing document" isRunning className={classes.notice}>
-              All recipients have signed. The document is being processed and you will receive an email copy shortly.
+              All recipients have signed. The document is being processed and you will receive an
+              email copy shortly.
             </Notice>
           ))
           .with({ deletedAt: null }, () => (
-            <Notice tone="info" title="Waiting for others to sign" icon={ClockIcon} className={classes.notice}>
+            <Notice
+              tone="info"
+              title="Waiting for others to sign"
+              icon={ClockIcon}
+              className={classes.notice}
+            >
               You will receive an email copy of the signed document once everyone has signed.
             </Notice>
           ))
           .otherwise(() => (
-            <Notice tone="warning" title="Document no longer available to sign" className={classes.notice}>
-              This document has been cancelled by the owner and is no longer available for others to sign.
+            <Notice
+              tone="warning"
+              title="Document no longer available to sign"
+              className={classes.notice}
+            >
+              This document has been cancelled by the owner and is no longer available for others to
+              sign.
             </Notice>
           ))}
       </StatusPage>
@@ -159,7 +170,10 @@ const SIGNING_STATUS_POLL_MS = 3000;
 /**
  * The document's signing status, polled from `/api/sign/:token/status` while the page is open.
  */
-const useSigningStatus = (token: string, initialStatus: Awaited<ReturnType<typeof fetchSigningStatus>>) => {
+const useSigningStatus = (
+  token: string,
+  initialStatus: Awaited<ReturnType<typeof fetchSigningStatus>>,
+) => {
   const [status, setStatus] = useState(initialStatus);
 
   useEffect(() => {

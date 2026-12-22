@@ -1,12 +1,12 @@
-import type { Tx } from '@graffiti/db';
-import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { and, eq, exists } from 'drizzle-orm';
+import type { Tx } from "@graffiti/db";
+import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { and, eq, exists } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { getRecipientFieldsCondition } from '../../utils/recipient-conditions';
-import { assertRecipientNotExpired } from '../../utils/recipients';
-import { lockEnvelope } from '../envelope/lock-envelope';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { getRecipientFieldsCondition } from "../../utils/recipient-conditions";
+import { assertRecipientNotExpired } from "../../utils/recipients";
+import { lockEnvelope } from "../envelope/lock-envelope";
 
 export type LockFieldForSigningOptions = {
   envelopeId: string;
@@ -19,7 +19,10 @@ export type LockFieldForSigningOptions = {
  * Locks the envelope and re-reads the field and its recipients. Decide what to write from the
  * returned rows, not from reads made before this.
  */
-export const lockFieldForSigning = async (tx: Tx, { envelopeId, fieldId, recipientId }: LockFieldForSigningOptions) => {
+export const lockFieldForSigning = async (
+  tx: Tx,
+  { envelopeId, fieldId, recipientId }: LockFieldForSigningOptions,
+) => {
   const envelope = await lockEnvelope(tx, envelopeId);
 
   if (envelope.deletedAt) {
@@ -78,7 +81,10 @@ export const lockFieldForSigning = async (tx: Tx, { envelopeId, fieldId, recipie
   assertRecipientNotExpired(recipient);
   assertRecipientNotExpired(field.recipient);
 
-  if (recipient.signingStatus === SigningStatus.SIGNED || field.recipient.signingStatus === SigningStatus.SIGNED) {
+  if (
+    recipient.signingStatus === SigningStatus.SIGNED ||
+    field.recipient.signingStatus === SigningStatus.SIGNED
+  ) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Recipient ${recipient.id} has already signed`,
     });

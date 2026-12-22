@@ -136,6 +136,7 @@ Full access to the team, including billing and deleting the team.
 ### Allowed Email Domains
 
 Restrict which email domains can authenticate through your SSO portal. Enter domains separated by spaces:
+
 ```
 example.com subsidiary.example.com
 ```

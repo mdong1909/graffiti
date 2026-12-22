@@ -1,22 +1,27 @@
 // sort-imports-ignore
-import '../konva/pdf-backend';
+import "../konva/pdf-backend";
 
-import type { RecipientRole } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope } from '@graffiti/db/types';
-import { createPdfImage, domCanvasToPdfCanvas, pdfImageToDomImage, toPdfBytes } from '@graffiti/pdf-canvas';
-import Konva from 'konva';
-import type { DateTimeFormatOptions } from 'luxon';
-import { DateTime } from 'luxon';
-import { match, P } from 'ts-pattern';
-import { UAParser } from 'ua-parser-js';
+import type { RecipientRole } from "@graffiti/db/enums";
+import type { DocumentMeta, Envelope } from "@graffiti/db/types";
+import {
+  createPdfImage,
+  domCanvasToPdfCanvas,
+  pdfImageToDomImage,
+  toPdfBytes,
+} from "@graffiti/pdf-canvas";
+import Konva from "konva";
+import type { DateTimeFormatOptions } from "luxon";
+import { DateTime } from "luxon";
+import { match, P } from "ts-pattern";
+import { UAParser } from "ua-parser-js";
 
-import { DOCUMENT_STATUS } from '../../constants/document';
-import { RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
-import type { TDocumentAuditLog } from '../../types/document-audit-logs';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { formatDocumentAuditLogAction } from '../../utils/document-audit-logs';
-import { withPdfFonts } from './fonts';
-import { LOGO_PNG_BASE64 } from './logo-image';
+import { DOCUMENT_STATUS } from "../../constants/document";
+import { RECIPIENT_ROLES_DESCRIPTION } from "../../constants/recipient-roles";
+import type { TDocumentAuditLog } from "../../types/document-audit-logs";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { formatDocumentAuditLogAction } from "../../utils/document-audit-logs";
+import { withPdfFonts } from "./fonts";
+import { LOGO_PNG_BASE64 } from "./logo-image";
 
 type AuditLogRecipient = {
   id: number;
@@ -26,7 +31,7 @@ type AuditLogRecipient = {
 };
 
 type GenerateAuditLogsOptions = {
-  envelope: Omit<Envelope, 'completedAt'> & {
+  envelope: Omit<Envelope, "completedAt"> & {
     documentMeta: DocumentMeta;
   };
   envelopeItems: Array<string>;
@@ -43,12 +48,12 @@ type GenerateAuditLogsOptions = {
 
 const parser = new UAParser();
 
-const textMutedForegroundLight = '#929DAE';
-const textForeground = '#000';
-const textMutedForeground = '#64748B';
+const textMutedForegroundLight = "#929DAE";
+const textForeground = "#000";
+const textMutedForeground = "#64748B";
 const textSm = 9;
 const textXs = 8;
-const fontMedium = '500';
+const fontMedium = "500";
 
 const pageTopMargin = 60;
 const pageBottomMargin = 27;
@@ -77,22 +82,22 @@ const renderOverviewCardLabels = (options: RenderOverviewCardLabelAndTextOptions
     y: 0,
     text: options.label,
     fontStyle: fontMedium,
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fill: textForeground,
     fontSize: textSm,
   });
 
   group.add(label);
 
-  if (typeof text === 'string') {
+  if (typeof text === "string") {
     const value = new Konva.Text({
       x: 0,
       y: label.height() + labelYSpacing,
       width: width - label.width(),
-      fontFamily: 'Inter',
+      fontFamily: "Inter",
       text,
       fill: textForeground,
-      wrap: 'char',
+      wrap: "char",
       fontSize: textSm,
     });
 
@@ -103,10 +108,10 @@ const renderOverviewCardLabels = (options: RenderOverviewCardLabelAndTextOptions
         x: 0,
         y: group.getClientRect().height + 4,
         width: width - label.width(),
-        fontFamily: 'Inter',
-        text: '• ' + textValue,
+        fontFamily: "Inter",
+        text: "• " + textValue,
         fill: textForeground,
-        wrap: 'char',
+        wrap: "char",
         fontSize: textSm,
       });
 
@@ -121,7 +126,7 @@ type RenderVerticalLabelAndTextOptions = {
   label: string;
   text: string;
   width?: number;
-  align?: 'left' | 'right';
+  align?: "left" | "right";
   x?: number;
   y?: number;
   textFontFamily?: string;
@@ -136,8 +141,8 @@ const renderVerticalLabelAndText = (options: RenderVerticalLabelAndTextOptions) 
   });
 
   const konvaLabel = new Konva.Text({
-    align: align ?? 'left',
-    fontFamily: 'Inter',
+    align: align ?? "left",
+    fontFamily: "Inter",
     width,
     text: label,
     fontSize: textXs,
@@ -148,8 +153,8 @@ const renderVerticalLabelAndText = (options: RenderVerticalLabelAndTextOptions) 
 
   const konvaText = new Konva.Text({
     y: group.getClientRect().height + 6,
-    align: align ?? 'left',
-    fontFamily: textFontFamily ?? 'Inter',
+    align: align ?? "left",
+    fontFamily: textFontFamily ?? "Inter",
     width,
     text,
     fontSize: textXs,
@@ -162,7 +167,7 @@ const renderVerticalLabelAndText = (options: RenderVerticalLabelAndTextOptions) 
 };
 
 type RenderOverviewCardOptions = {
-  envelope: Omit<Envelope, 'completedAt'> & {
+  envelope: Omit<Envelope, "completedAt"> & {
     documentMeta: DocumentMeta;
   };
   envelopeItems: Array<string>;
@@ -190,12 +195,12 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const envelopeIdLabel = renderOverviewCardLabels({
-    label: 'Envelope ID',
+    label: "Envelope ID",
     text: envelope.id,
     width: columnWidth,
   });
   const ownerLabel = renderOverviewCardLabels({
-    label: 'Owner',
+    label: "Owner",
     text: `${envelopeOwner.name} (${envelopeOwner.email})`,
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -211,13 +216,15 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const statusLabel = renderOverviewCardLabels({
-    label: 'Status',
-    text: envelope.deletedAt ? 'Deleted' : DOCUMENT_STATUS[envelope.status].description.toUpperCase(),
+    label: "Status",
+    text: envelope.deletedAt
+      ? "Deleted"
+      : DOCUMENT_STATUS[envelope.status].description.toUpperCase(),
     width: columnWidth,
   });
   const timeZoneLabel = renderOverviewCardLabels({
-    label: 'Time Zone',
-    text: envelope.documentMeta?.timezone || 'N/A',
+    label: "Time Zone",
+    text: envelope.documentMeta?.timezone || "N/A",
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
   });
@@ -232,13 +239,17 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const createdAtLabel = renderOverviewCardLabels({
-    label: 'Created At',
-    text: DateTime.fromJSDate(envelope.createdAt).setLocale('en-US').toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+    label: "Created At",
+    text: DateTime.fromJSDate(envelope.createdAt)
+      .setLocale("en-US")
+      .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)"),
     width: columnWidth,
   });
   const lastUpdatedLabel = renderOverviewCardLabels({
-    label: 'Last Updated',
-    text: DateTime.fromJSDate(envelope.updatedAt).setLocale('en-US').toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+    label: "Last Updated",
+    text: DateTime.fromJSDate(envelope.updatedAt)
+      .setLocale("en-US")
+      .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)"),
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
   });
@@ -253,15 +264,16 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const enclosedDocumentsLabel = renderOverviewCardLabels({
-    label: 'Enclosed Documents',
+    label: "Enclosed Documents",
     text: envelopeItems,
     width: columnWidth,
   });
 
   const recipientsLabel = renderOverviewCardLabels({
-    label: 'Recipients',
+    label: "Recipients",
     text: recipients.map(
-      (recipient) => `[${RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}] ${recipient.name} (${recipient.email})`,
+      (recipient) =>
+        `[${RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}] ${recipient.name} (${recipient.email})`,
     ),
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -277,7 +289,7 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
     y: 0,
     width,
     height: overviewCard.getClientRect().height + cardPadding * 2,
-    stroke: '#e5e7eb',
+    stroke: "#e5e7eb",
     strokeWidth: 1.5,
     cornerRadius: 8,
   });
@@ -317,8 +329,8 @@ const renderRow = (options: RenderRowOptions) => {
     x: indicatorWidth + indicatorPaddingRight,
     y: 0,
     width: columnWidth - indicatorWidth - indicatorPaddingRight,
-    text: auditLog.type.replaceAll('_', ' '),
-    fontFamily: 'Inter',
+    text: auditLog.type.replaceAll("_", " "),
+    fontFamily: "Inter",
     fontSize: textSm,
     fontStyle: fontMedium,
     fill: textMutedForeground,
@@ -329,7 +341,7 @@ const renderRow = (options: RenderRowOptions) => {
     y: auditLogTypeText.height() + 4,
     width: columnWidth - indicatorWidth - indicatorPaddingRight,
     text: formatDocumentAuditLogAction(auditLog).description,
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: textSm,
     fill: textForeground,
   });
@@ -337,9 +349,9 @@ const renderRow = (options: RenderRowOptions) => {
   const auditLogTimestampText = new Konva.Text({
     x: columnWidth + columnSpacing,
     width: columnWidth,
-    text: DateTime.fromJSDate(auditLog.createdAt).setLocale('en-US').toLocaleString(dateFormat),
-    fontFamily: 'Inter',
-    align: 'right',
+    text: DateTime.fromJSDate(auditLog.createdAt).setLocale("en-US").toLocaleString(dateFormat),
+    fontFamily: "Inter",
+    align: "right",
     fontSize: textSm,
     fill: textMutedForeground,
   });
@@ -359,7 +371,7 @@ const renderRow = (options: RenderRowOptions) => {
   // Draw border line.
   const borderLine = new Konva.Line({
     points: [0, 0, width - paddingWithinCard * 2, 0],
-    stroke: '#e5e7eb',
+    stroke: "#e5e7eb",
     strokeWidth: 1,
     x: paddingWithinCard,
     y: rowGroup.getClientRect().height + paddingWithinCard + 12,
@@ -374,34 +386,34 @@ const renderRow = (options: RenderRowOptions) => {
 
   // Row 1 Column 1
   const userLabel = renderVerticalLabelAndText({
-    label: 'User'.toUpperCase(),
-    text: auditLog.email || 'N/A',
-    align: 'left',
+    label: "User".toUpperCase(),
+    text: auditLog.email || "N/A",
+    align: "left",
     width: columnWidth,
-    textFontFamily: 'ui-monospace',
+    textFontFamily: "ui-monospace",
   });
 
   // Row 1 Column 2
   const ipAddressLabel = renderVerticalLabelAndText({
-    label: 'IP Address'.toUpperCase(),
-    text: auditLog.ipAddress || 'N/A',
-    align: 'right',
+    label: "IP Address".toUpperCase(),
+    text: auditLog.ipAddress || "N/A",
+    align: "right",
     x: columnWidth + columnSpacing,
     width: columnWidth,
-    textFontFamily: 'ui-monospace',
+    textFontFamily: "ui-monospace",
   });
 
   bottomSection.add(userLabel);
   bottomSection.add(ipAddressLabel);
 
-  parser.setUA(auditLog.userAgent || '');
+  parser.setUA(auditLog.userAgent || "");
   const userAgentInfo = parser.getResult();
 
   // Row 2 Column 1
   const userAgentLabel = renderVerticalLabelAndText({
-    label: 'User Agent'.toUpperCase(),
+    label: "User Agent".toUpperCase(),
     text: formatUserAgent(auditLog.userAgent, userAgentInfo),
-    align: 'left',
+    align: "left",
     width,
     y: bottomSection.getClientRect().height + 16,
   });
@@ -414,7 +426,7 @@ const renderRow = (options: RenderRowOptions) => {
     y: 0,
     width: rowGroup.getClientRect().width,
     height: rowGroup.getClientRect().height + paddingWithinCard * 2,
-    stroke: '#e5e7eb',
+    stroke: "#e5e7eb",
     strokeWidth: 1,
     cornerRadius: 8,
   });
@@ -505,12 +517,12 @@ const renderPages = (options: RenderPagesOptions) => {
       x: margin,
       y: 0,
       height: pageTopMargin,
-      verticalAlign: 'middle',
-      text: 'Audit Log',
+      verticalAlign: "middle",
+      text: "Audit Log",
       fill: textForeground,
-      fontFamily: 'Inter',
+      fontFamily: "Inter",
       fontSize: titleFontSize,
-      fontStyle: '700',
+      fontStyle: "700",
     });
     pageGroup.add(pageTitle);
 
@@ -601,8 +613,8 @@ const drawAuditLogs = async ({
       const footerText = new Konva.Text({
         x: margin,
         y: pageHeight - textXs - 10,
-        text: `${'Envelope ID'}: ${envelope.id}`,
-        fontFamily: 'Inter',
+        text: `${"Envelope ID"}: ${envelope.id}`,
+        fontFamily: "Inter",
         fontSize: textXs,
         fill: textMutedForegroundLight,
       });
@@ -644,8 +656,8 @@ const drawAuditLogs = async ({
       const overflowFooterText = new Konva.Text({
         x: margin,
         y: pageHeight - textXs - 10,
-        text: `${'Envelope ID'}: ${envelope.id}`,
-        fontFamily: 'Inter',
+        text: `${"Envelope ID"}: ${envelope.id}`,
+        fontFamily: "Inter",
         fontSize: textXs,
         fill: textMutedForegroundLight,
       });
@@ -665,7 +677,7 @@ const drawAuditLogs = async ({
 
 const dateFormat: DateTimeFormatOptions = {
   ...DateTime.DATETIME_SHORT,
-  hourCycle: 'h12',
+  hourCycle: "h12",
 };
 
 /**
@@ -673,18 +685,21 @@ const dateFormat: DateTimeFormatOptions = {
  */
 const getAuditLogIndicatorColor = (type: string) =>
   match(type)
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => '#22c55e') // bg-green-500
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => '#ef4444') // bg-red-500
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT, () => '#f97316') // bg-orange-500
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => "#22c55e") // bg-green-500
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => "#ef4444") // bg-red-500
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT, () => "#f97316") // bg-orange-500
     .with(
-      P.union(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED),
-      () => '#3b82f6', // bg-blue-500
+      P.union(
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
+      ),
+      () => "#3b82f6", // bg-blue-500
     )
-    .otherwise(() => '#f1f5f9'); // bg-muted
+    .otherwise(() => "#f1f5f9"); // bg-muted
 
 const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UAParser.IResult) => {
   if (!userAgent) {
-    return 'N/A';
+    return "N/A";
   }
 
   const browser = userAgentInfo.browser.name;

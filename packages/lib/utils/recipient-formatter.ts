@@ -1,4 +1,4 @@
-import type { Recipient } from '@graffiti/db/types';
+import type { Recipient } from "@graffiti/db/types";
 
 export const extractInitials = (text: string) =>
   text
@@ -6,7 +6,7 @@ export const extractInitials = (text: string) =>
     .split(/\s+/)
     .map((name: string) => name.slice(0, 1).toUpperCase())
     .slice(0, 2)
-    .join('');
+    .join("");
 
 // \p{L} matches any Unicode letter (accented, CJK, etc). Anchored to the start so tokens that
 // begin with punctuation or digits ("-", "(John)", "3rd") contribute nothing instead of a stray symbol.
@@ -22,8 +22,10 @@ export const extractFullInitials = (text: string) =>
     .map((name) => name.match(LEADING_LETTER_REGEX)?.[0].toUpperCase())
     .filter(Boolean)
     .slice(0, MAX_FULL_INITIALS)
-    .join('');
+    .join("");
 
-export const recipientAbbreviation = (recipient: Pick<Recipient, 'name' | 'email'>) => {
-  return extractFullInitials(recipient.name).slice(0, 3) || recipient.email.slice(0, 1).toUpperCase();
+export const recipientAbbreviation = (recipient: Pick<Recipient, "name" | "email">) => {
+  return (
+    extractFullInitials(recipient.name).slice(0, 3) || recipient.email.slice(0, 1).toUpperCase()
+  );
 };

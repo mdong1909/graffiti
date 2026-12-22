@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
-import type { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
 type GetTeamMemberInvitesForEmailOptions = {
   /**
@@ -14,7 +14,10 @@ type GetTeamMemberInvitesForEmailOptions = {
 /**
  * The team invites sent to an email, each with the team that sent it.
  */
-export const getTeamMemberInvitesForEmail = async ({ email, status }: GetTeamMemberInvitesForEmailOptions) =>
+export const getTeamMemberInvitesForEmail = async ({
+  email,
+  status,
+}: GetTeamMemberInvitesForEmailOptions) =>
   await db.query.teamMemberInvites.findMany({
     where: and(
       eq(teamMemberInvites.email, email),

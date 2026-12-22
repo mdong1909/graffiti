@@ -1,25 +1,27 @@
-import { SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentMetas, recipients } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
+import { SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { documentMetas, recipients } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { postSignRoute, readSignRouteError } from '../../fixtures/signing';
+import { apiSeedPendingDocument } from "../../fixtures/api-seeds";
+import { postSignRoute, readSignRouteError } from "../../fixtures/signing";
 
-test('a recipient can reject a document only when its current settings allow rejection', async ({ request }) => {
+test("a recipient can reject a document only when its current settings allow rejection", async ({
+  request,
+}) => {
   const { envelope, distributeResult } = await apiSeedPendingDocument({
     meta: {
       allowDocumentRejection: false,
     },
   });
   const [recipient] = distributeResult.recipients;
-  const reason = 'Incorrect payment terms';
+  const reason = "Incorrect payment terms";
 
   const rejectDocument = async () =>
-    await postSignRoute(request, recipient.token, 'reject', {
+    await postSignRoute(request, recipient.token, "reject", {
       envelopeId: envelope.id,
       reason,
     });
@@ -33,7 +35,7 @@ test('a recipient can reject a document only when its current settings allow rej
           rejectionReason: true,
         },
       }),
-      'recipient',
+      "recipient",
     );
 
   const denied = await rejectDocument();

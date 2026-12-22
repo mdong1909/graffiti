@@ -1,26 +1,29 @@
-import { db } from '@graffiti/db/node';
-import { envelopeAttachments, envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { and, asc, desc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeAttachments, envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+import {
+  getEnvelopeEditorSettingsTrigger,
+  openDocumentEnvelopeEditor,
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 const TEST_ATTACHMENTS = {
   first: {
-    label: 'E2E First Attachment',
-    url: 'https://example.com/first-attachment',
+    label: "E2E First Attachment",
+    url: "https://example.com/first-attachment",
   },
   second: {
-    label: 'E2E Second Attachment',
-    url: 'https://example.com/second-attachment',
+    label: "E2E Second Attachment",
+    url: "https://example.com/second-attachment",
   },
   third: {
-    label: 'E2E Third Attachment',
-    url: 'https://example.com/third-attachment',
+    label: "E2E Third Attachment",
+    url: "https://example.com/third-attachment",
   },
 };
 
@@ -32,35 +35,38 @@ type AttachmentFlowResult = {
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
+  await surface.root.getByRole("button", { name: "Update" }).click();
 
-  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 const openAttachmentsPopover = async (root: Page) => {
-  await root.getByRole('button', { name: 'Attachments' }).click();
+  await root.getByRole("button", { name: "Attachments" }).click();
 
-  await expect(root.getByRole('heading', { name: 'Attachments', level: 4 })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Attachments", level: 4 })).toBeVisible();
 };
 
 const addAttachment = async (root: Page, { label, url }: { label: string; url: string }) => {
-  await root.getByRole('button', { name: 'Add Attachment' }).click();
-  await root.getByPlaceholder('Label').fill(label);
-  await root.getByPlaceholder('URL').fill(url);
-  await root.getByRole('button', { name: 'Add', exact: true }).click();
+  await root.getByRole("button", { name: "Add Attachment" }).click();
+  await root.getByPlaceholder("Label").fill(label);
+  await root.getByPlaceholder("URL").fill(url);
+  await root.getByRole("button", { name: "Add", exact: true }).click();
 };
 
-const getAttachmentItems = (root: Page) => root.getByTestId('envelope-attachment-item');
+const getAttachmentItems = (root: Page) => root.getByTestId("envelope-attachment-item");
 
-const getAttachmentDeleteButtons = (root: Page) => getAttachmentItems(root).locator('button');
+const getAttachmentDeleteButtons = (root: Page) => getAttachmentItems(root).locator("button");
 
-const assertAttachmentVisibleInPopover = async (root: Page, { label, url }: { label: string; url: string }) => {
+const assertAttachmentVisibleInPopover = async (
+  root: Page,
+  { label, url }: { label: string; url: string },
+) => {
   const items = getAttachmentItems(root);
   const matchingItem = items.filter({ hasText: label });
 
@@ -73,12 +79,12 @@ const assertAttachmentNotVisibleInPopover = async (root: Page, label: string) =>
 };
 
 const assertAttachmentCount = async (root: Page, count: number) => {
-  const button = root.getByRole('button', { name: 'Attachments' });
+  const button = root.getByRole("button", { name: "Attachments" });
 
   if (count > 0) {
     await expect(button).toContainText(`(${count})`);
   } else {
-    await expect(button).not.toContainText('(');
+    await expect(button).not.toContainText("(");
   }
 };
 
@@ -110,7 +116,7 @@ const assertAttachmentsInDatabase = async ({
           },
         },
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(envelope.envelopeAttachments).toHaveLength(expectedAttachments.length);
@@ -120,7 +126,7 @@ const assertAttachmentsInDatabase = async ({
 
       expect(found).toBeDefined();
       expect(found!.data).toBe(expected.url);
-      expect(found!.type).toBe('link');
+      expect(found!.type).toBe("link");
     }
 
     if (deletedLabel) {
@@ -129,7 +135,9 @@ const assertAttachmentsInDatabase = async ({
   }).toPass({ timeout: 10_000 });
 };
 
-const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<AttachmentFlowResult> => {
+const runAttachmentFlow = async (
+  surface: TEnvelopeEditorSurface,
+): Promise<AttachmentFlowResult> => {
   const externalId = `e2e-attachments-${nanoid()}`;
 
   await updateExternalId(surface, externalId);
@@ -198,8 +206,8 @@ const assertAttachmentsPersistedInDatabase = async ({
 }: {
   surface: TEnvelopeEditorSurface;
   externalId: string;
-  expectedAttachments: AttachmentFlowResult['expectedAttachments'];
-  deletedAttachment: AttachmentFlowResult['deletedAttachment'];
+  expectedAttachments: AttachmentFlowResult["expectedAttachments"];
+  deletedAttachment: AttachmentFlowResult["deletedAttachment"];
 }) => {
   await assertAttachmentsInDatabase({
     externalId,
@@ -209,8 +217,8 @@ const assertAttachmentsPersistedInDatabase = async ({
   });
 };
 
-test.describe('document editor', () => {
-  test('add, verify and delete attachments', async ({ page }) => {
+test.describe("document editor", () => {
+  test("add, verify and delete attachments", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runAttachmentFlow(surface);
 

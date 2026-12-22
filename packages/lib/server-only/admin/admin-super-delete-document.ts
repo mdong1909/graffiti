@@ -1,27 +1,30 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { DocumentStatus, SendStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
-import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { DocumentStatus, SendStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes } from "@graffiti/db/schema";
+import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../constants/app';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import type { RequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { getEmailContext } from '../email/get-email-context';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../constants/app";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import type { RequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { isRecipientEmailValidForSending } from "../../utils/recipients";
+import { getEmailContext } from "../email/get-email-context";
 
 export type AdminSuperDeleteDocumentOptions = {
   envelopeId: string;
   requestMetadata?: RequestMetadata;
 };
 
-export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: AdminSuperDeleteDocumentOptions) => {
+export const adminSuperDeleteDocument = async ({
+  envelopeId,
+  requestMetadata,
+}: AdminSuperDeleteDocumentOptions) => {
   const envelope = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, envelopeId),
     with: {
@@ -39,14 +42,14 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
   const { branding, replyToEmail } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -54,19 +57,27 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
 
   const { status, user } = envelope;
 
-  const isDocumentDeletedEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentDeleted;
+  const isDocumentDeletedEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).documentDeleted;
 
-  const recipientsToNotify = envelope.recipients.filter((recipient) => isRecipientEmailValidForSending(recipient));
+  const recipientsToNotify = envelope.recipients.filter((recipient) =>
+    isRecipientEmailValidForSending(recipient),
+  );
 
   // if the document is pending, send cancellation emails to all recipients
-  if (status === DocumentStatus.PENDING && recipientsToNotify.length > 0 && isDocumentDeletedEmailEnabled) {
+  if (
+    status === DocumentStatus.PENDING &&
+    recipientsToNotify.length > 0 &&
+    isDocumentDeletedEmailEnabled
+  ) {
     await Promise.all(
       recipientsToNotify.map(async (recipient) => {
         if (recipient.sendStatus !== SendStatus.SENT) {
           return;
         }
 
-        const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+        const assetBaseUrl = getAppUrl() || "http://localhost:3000";
         const template = createElement(DocumentCancelTemplate, {
           documentName: envelope.title,
           inviterName: user.name || undefined,
@@ -80,7 +91,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
             name: recipient.name,
           },
           replyTo: replyToEmail,
-          subject: 'Document Cancelled',
+          subject: "Document Cancelled",
           react: template,
           branding,
         });
@@ -97,7 +108,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
         user,
         requestMetadata,
         data: {
-          type: 'HARD',
+          type: "HARD",
         },
       }),
     );

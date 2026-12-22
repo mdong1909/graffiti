@@ -1,17 +1,17 @@
-import { CSS_LENGTH_REGEX } from '@graffiti/lib/types/css-vars';
-import type { TCssVarsSchema } from '@graffiti/lib/types/css-vars';
-import { colord } from 'colord';
-import { toKebabCase } from 'remeda';
+import { CSS_LENGTH_REGEX } from "@graffiti/lib/types/css-vars";
+import type { TCssVarsSchema } from "@graffiti/lib/types/css-vars";
+import { colord } from "colord";
+import { toKebabCase } from "remeda";
 
 // Branding is stored as these shadcn tokens. Gravity's components read Mantine's variables, so each
 // token also sets the Mantine variables that play its part.
 const MANTINE_VARS: Record<string, Array<string>> = {
-  background: ['--mantine-color-body'],
-  foreground: ['--mantine-color-text'],
-  muted: ['--mantine-color-default-hover'],
-  mutedForeground: ['--mantine-color-dimmed'],
-  border: ['--mantine-color-default-border'],
-  destructive: ['--mantine-color-error', '--mantine-color-red-filled'],
+  background: ["--mantine-color-body"],
+  foreground: ["--mantine-color-text"],
+  muted: ["--mantine-color-default-hover"],
+  mutedForeground: ["--mantine-color-dimmed"],
+  border: ["--mantine-color-default-border"],
+  destructive: ["--mantine-color-error", "--mantine-color-red-filled"],
 };
 
 const toNativeCssVars = (vars: TCssVarsSchema) => {
@@ -43,7 +43,7 @@ const toNativeCssVars = (vars: TCssVarsSchema) => {
       cssVars[mantineVar] = rgb;
     }
 
-    if (key === 'primary') {
+    if (key === "primary") {
       Object.assign(cssVars, toAccentVars(rgb));
     }
   }
@@ -72,20 +72,20 @@ const toAccentVars = (seed: string): Record<string, string> => {
 
   const accent = {
     filled: fill,
-    'filled-hover': `oklch(from ${fill} calc(l - 0.05) c h)`,
+    "filled-hover": `oklch(from ${fill} calc(l - 0.05) c h)`,
     light: `color-mix(in srgb, ${shade} 16%, transparent)`,
-    'light-hover': `color-mix(in srgb, ${shade} 24%, transparent)`,
-    'light-color': text,
-    contrast: 'var(--mantine-color-white)',
+    "light-hover": `color-mix(in srgb, ${shade} 24%, transparent)`,
+    "light-color": text,
+    contrast: "var(--mantine-color-white)",
   };
 
   const cssVars: Record<string, string> = {
-    '--gravity-accent-seed': seed,
-    '--gravity-accent-fill': fill,
-    '--gravity-accent-text': text,
-    '--mantine-color-accent-6': shade,
-    '--mantine-color-accent-text': text,
-    '--mantine-color-accent-outline': text,
+    "--gravity-accent-seed": seed,
+    "--gravity-accent-fill": fill,
+    "--gravity-accent-text": text,
+    "--mantine-color-accent-6": shade,
+    "--mantine-color-accent-text": text,
+    "--mantine-color-accent-outline": text,
   };
 
   for (const [part, value] of Object.entries(accent)) {
@@ -111,5 +111,5 @@ export const toNativeCssVarsString = (vars: TCssVarsSchema): string => {
   const map = toNativeCssVars(vars);
   return Object.entries(map)
     .map(([k, v]) => `${k}: ${v};`)
-    .join(' ');
+    .join(" ");
 };

@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "main": "index.cjs",
   "types": "index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "clean": "rimraf node_modules"
   },
@@ -14,8 +17,5 @@
   },
   "devDependencies": {
     "@graffiti/tsconfig": "workspace:*"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

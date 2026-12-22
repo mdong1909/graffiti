@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const ZSecurityAuditLogsFiltersSchema = z.object({
   page: z.number().int().min(1).catch(1),
@@ -15,13 +15,19 @@ export type TSecurityAuditLogsFilters = z.infer<typeof ZSecurityAuditLogsFilters
  */
 export const securityAuditLogsPageId = (userId: number, args: unknown): string => {
   const parsed = ZSecurityAuditLogsFiltersSchema.safeParse(args ?? {});
-  const { page, perPage } = parsed.success ? parsed.data : ZSecurityAuditLogsFiltersSchema.parse({});
+  const { page, perPage } = parsed.success
+    ? parsed.data
+    : ZSecurityAuditLogsFiltersSchema.parse({});
 
   return JSON.stringify([userId, page, perPage]);
 };
 
 export const parseSecurityAuditLogsPageId = (id: string): TSecurityAuditLogsFilters | null => {
-  const ZPageIdSchema = z.tuple([z.number().int(), z.number().int().min(1), z.number().int().min(1).max(100)]);
+  const ZPageIdSchema = z.tuple([
+    z.number().int(),
+    z.number().int().min(1),
+    z.number().int().min(1).max(100),
+  ]);
 
   const tuple = ZPageIdSchema.safeParse(decodeJson(id));
 

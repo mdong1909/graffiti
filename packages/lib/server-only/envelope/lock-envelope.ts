@@ -1,21 +1,21 @@
-import type { Tx } from '@graffiti/db';
-import type { DocumentStatus } from '@graffiti/db/enums';
-import { envelopes } from '@graffiti/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import type { Tx } from "@graffiti/db";
+import type { DocumentStatus } from "@graffiti/db/enums";
+import { envelopes } from "@graffiti/db/schema";
+import { eq, sql } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 // Shorter than the 10s interactive transaction timeout, so a request
 // queued behind a slow holder fails with a 409 here rather than with a 500 from the transaction
 // timeout, and still has time for its own writes once it gets the lock.
-const ENVELOPE_LOCK_TIMEOUT = '5s';
+const ENVELOPE_LOCK_TIMEOUT = "5s";
 
-const POSTGRES_LOCK_NOT_AVAILABLE = '55P03';
+const POSTGRES_LOCK_NOT_AVAILABLE = "55P03";
 
 const isLockNotAvailable = (error: unknown) => {
   let current: unknown = error;
 
-  while (typeof current === 'object' && current !== null) {
+  while (typeof current === "object" && current !== null) {
     if ((current as { code?: unknown }).code === POSTGRES_LOCK_NOT_AVAILABLE) {
       return true;
     }
@@ -57,7 +57,7 @@ export const lockEnvelope = async (tx: Tx, envelopeId: string): Promise<LockedEn
     })
     .from(envelopes)
     .where(eq(envelopes.id, envelopeId))
-    .for('no key update')
+    .for("no key update")
     .catch((error: unknown) => {
       if (isLockNotAvailable(error)) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {

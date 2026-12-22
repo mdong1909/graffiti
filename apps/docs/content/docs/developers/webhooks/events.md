@@ -10,6 +10,7 @@ Reference for all webhook event types and payloads.
 ## Event Payload Structure
 
 All webhook events share a common structure:
+
 ```json
 {
   "event": "DOCUMENT_COMPLETED",
@@ -32,69 +33,69 @@ All webhook events share a common structure:
 
 ### Payload Fields
 
-| Field            | Type      | Description                                            |
-| ---------------- | --------- | ------------------------------------------------------ |
-| `id`             | number    | Legacy numeric v1 document or template ID              |
-| `envelopeId`     | string    | Canonical v2 identifier (`envelope_` + 16 characters)  |
-| `externalId`     | string?   | External identifier for integration                    |
-| `userId`         | number    | Owner's user ID                                        |
-| `authOptions`    | object?   | Document-level authentication options                  |
-| `formValues`     | object?   | PDF form values associated with the document           |
-| `title`          | string    | Document or template title                             |
-| `status`         | string    | Current status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` |
-| `visibility`     | string    | Document visibility setting                            |
-| `createdAt`      | datetime  | Document creation timestamp                            |
-| `updatedAt`      | datetime  | Last modification timestamp                            |
-| `completedAt`    | datetime? | Completion timestamp (when all recipients have signed) |
-| `deletedAt`      | datetime? | Deletion timestamp                                     |
-| `teamId`         | number?   | Team ID if document belongs to a team                  |
-| `templateId`     | number?   | Template ID if created from a template                 |
-| `source`         | string    | Source: `DOCUMENT`, `TEMPLATE`, or `TEMPLATE_DIRECT_LINK` |
-| `documentMeta`   | object?   | Nullable document metadata (subject, message, signing options) |
-| `recipients`     | array     | List of recipient objects                              |
-| `Recipient`      | array     | List of recipient objects (legacy, same as recipients) |
+| Field          | Type      | Description                                                              |
+| -------------- | --------- | ------------------------------------------------------------------------ |
+| `id`           | number    | Legacy numeric v1 document or template ID                                |
+| `envelopeId`   | string    | Canonical v2 identifier (`envelope_` + 16 characters)                    |
+| `externalId`   | string?   | External identifier for integration                                      |
+| `userId`       | number    | Owner's user ID                                                          |
+| `authOptions`  | object?   | Document-level authentication options                                    |
+| `formValues`   | object?   | PDF form values associated with the document                             |
+| `title`        | string    | Document or template title                                               |
+| `status`       | string    | Current status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` |
+| `visibility`   | string    | Document visibility setting                                              |
+| `createdAt`    | datetime  | Document creation timestamp                                              |
+| `updatedAt`    | datetime  | Last modification timestamp                                              |
+| `completedAt`  | datetime? | Completion timestamp (when all recipients have signed)                   |
+| `deletedAt`    | datetime? | Deletion timestamp                                                       |
+| `teamId`       | number?   | Team ID if document belongs to a team                                    |
+| `templateId`   | number?   | Template ID if created from a template                                   |
+| `source`       | string    | Source: `DOCUMENT`, `TEMPLATE`, or `TEMPLATE_DIRECT_LINK`                |
+| `documentMeta` | object?   | Nullable document metadata (subject, message, signing options)           |
+| `recipients`   | array     | List of recipient objects                                                |
+| `Recipient`    | array     | List of recipient objects (legacy, same as recipients)                   |
 
 ### Document Metadata Fields
 
-| Field                      | Type    | Description                             |
-| -------------------------- | ------- | --------------------------------------- |
-| `id`                       | string  | Metadata record identifier              |
-| `subject`                  | string? | Email subject line                      |
-| `message`                  | string? | Email message body                      |
-| `timezone`                 | string  | Timezone for date display               |
-| `dateFormat`               | string  | Date format string                      |
-| `redirectUrl`              | string? | URL to redirect after signing           |
-| `signingOrder`             | string  | `PARALLEL` or `SEQUENTIAL`              |
-| `allowDictateNextSigner`   | boolean | Whether signers can choose the next signer |
-| `typedSignatureEnabled`    | boolean | Whether typed signatures are allowed    |
-| `uploadSignatureEnabled`   | boolean | Whether uploaded signatures are allowed |
-| `drawSignatureEnabled`     | boolean | Whether drawn signatures are allowed    |
-| `language`                 | string  | Document language code                  |
-| `distributionMethod`       | string  | How document is distributed             |
-| `emailSettings`            | object? | Custom email settings for this document |
+| Field                    | Type    | Description                                |
+| ------------------------ | ------- | ------------------------------------------ |
+| `id`                     | string  | Metadata record identifier                 |
+| `subject`                | string? | Email subject line                         |
+| `message`                | string? | Email message body                         |
+| `timezone`               | string  | Timezone for date display                  |
+| `dateFormat`             | string  | Date format string                         |
+| `redirectUrl`            | string? | URL to redirect after signing              |
+| `signingOrder`           | string  | `PARALLEL` or `SEQUENTIAL`                 |
+| `allowDictateNextSigner` | boolean | Whether signers can choose the next signer |
+| `typedSignatureEnabled`  | boolean | Whether typed signatures are allowed       |
+| `uploadSignatureEnabled` | boolean | Whether uploaded signatures are allowed    |
+| `drawSignatureEnabled`   | boolean | Whether drawn signatures are allowed       |
+| `language`               | string  | Document language code                     |
+| `distributionMethod`     | string  | How document is distributed                |
+| `emailSettings`          | object? | Custom email settings for this document    |
 
 ### Recipient Fields
 
-| Field                  | Type      | Description                                |
-| ---------------------- | --------- | ------------------------------------------ |
-| `id`                   | number    | Recipient ID                               |
-| `envelopeId`           | string    | Canonical parent envelope ID               |
-| `documentId`           | number?   | Legacy parent document ID; null for templates |
-| `templateId`           | number?   | Legacy parent template ID; null for documents |
-| `email`                | string    | Recipient email address                    |
-| `name`                 | string    | Recipient name                             |
-| `token`                | string    | Unique signing token                       |
-| `documentDeletedAt`    | datetime? | When the recipient hid the document        |
-| `expiresAt`            | datetime? | When the recipient's signing link expires  |
-| `expirationNotifiedAt` | datetime? | When the expiration notification was sent  |
-| `signedAt`             | datetime? | When recipient signed                      |
-| `authOptions`          | object?   | Per-recipient authentication options       |
+| Field                  | Type      | Description                                             |
+| ---------------------- | --------- | ------------------------------------------------------- |
+| `id`                   | number    | Recipient ID                                            |
+| `envelopeId`           | string    | Canonical parent envelope ID                            |
+| `documentId`           | number?   | Legacy parent document ID; null for templates           |
+| `templateId`           | number?   | Legacy parent template ID; null for documents           |
+| `email`                | string    | Recipient email address                                 |
+| `name`                 | string    | Recipient name                                          |
+| `token`                | string    | Unique signing token                                    |
+| `documentDeletedAt`    | datetime? | When the recipient hid the document                     |
+| `expiresAt`            | datetime? | When the recipient's signing link expires               |
+| `expirationNotifiedAt` | datetime? | When the expiration notification was sent               |
+| `signedAt`             | datetime? | When recipient signed                                   |
+| `authOptions`          | object?   | Per-recipient authentication options                    |
 | `role`                 | string    | Role: `SIGNER`, `VIEWER`, `APPROVER`, `ASSISTANT`, `CC` |
-| `signingOrder`         | number?   | Position in signing sequence               |
-| `readStatus`           | string    | `NOT_OPENED` or `OPENED`                   |
-| `signingStatus`        | string    | `NOT_SIGNED`, `SIGNED`, or `REJECTED`      |
-| `sendStatus`           | string    | `NOT_SENT` or `SENT`                       |
-| `rejectionReason`      | string?   | Reason if recipient rejected               |
+| `signingOrder`         | number?   | Position in signing sequence                            |
+| `readStatus`           | string    | `NOT_OPENED` or `OPENED`                                |
+| `signingStatus`        | string    | `NOT_SIGNED`, `SIGNED`, or `REJECTED`                   |
+| `sendStatus`           | string    | `NOT_SENT` or `SENT`                                    |
+| `rejectionReason`      | string?   | Reason if recipient rejected                            |
 
 Use `recipient.envelopeId` as the reliable parent link. The legacy `documentId` and `templateId` fields depend on the parent envelope type, so one of them is always null.
 
@@ -109,6 +110,7 @@ These events track the document through its lifecycle.
 Triggered when a new document is created.
 
 **Event name:** `DOCUMENT_CREATED`
+
 ```json
 {
   "event": "DOCUMENT_CREATED",
@@ -202,6 +204,7 @@ Triggered when a document is sent to recipients for signing.
 **Event name:** `DOCUMENT_SENT`
 
 The document status changes to `PENDING` and recipients have `sendStatus: "SENT"`.
+
 ```json
 {
   "event": "DOCUMENT_SENT",
@@ -295,6 +298,7 @@ Triggered when a recipient opens the document for the first time.
 **Event name:** `DOCUMENT_OPENED`
 
 The recipient's `readStatus` changes to `OPENED`.
+
 ```json
 {
   "event": "DOCUMENT_OPENED",
@@ -329,6 +333,7 @@ Triggered when a recipient signs the document. This fires for each individual si
 **Event name:** `DOCUMENT_SIGNED`
 
 The recipient's `signingStatus` changes to `SIGNED` and `signedAt` is populated.
+
 ```json
 {
   "event": "DOCUMENT_SIGNED",
@@ -363,6 +368,7 @@ The recipient's `signingStatus` changes to `SIGNED` and `signedAt` is populated.
 Triggered when an individual recipient completes their required action (signing, approving, or viewing). This is useful for tracking per-recipient progress in documents with multiple recipients.
 
 **Event name:** `DOCUMENT_RECIPIENT_COMPLETED`
+
 ```json
 {
   "event": "DOCUMENT_RECIPIENT_COMPLETED",
@@ -398,6 +404,7 @@ Triggered when all recipients have completed their required actions.
 **Event name:** `DOCUMENT_COMPLETED`
 
 The document status changes to `COMPLETED` and `completedAt` is set.
+
 ```json
 {
   "event": "DOCUMENT_COMPLETED",
@@ -543,6 +550,7 @@ Triggered when a recipient rejects the document.
 **Event name:** `DOCUMENT_REJECTED`
 
 The recipient's `signingStatus` changes to `REJECTED` and `rejectionReason` contains their reason.
+
 ```json
 {
   "event": "DOCUMENT_REJECTED",
@@ -579,6 +587,7 @@ Triggered when a pending document is explicitly cancelled with `POST /envelope/c
 This event is **not** triggered when a recipient hides a document from their inbox.
 
 **Event name:** `DOCUMENT_CANCELLED`
+
 ```json
 {
   "event": "DOCUMENT_CANCELLED",
@@ -672,6 +681,7 @@ Triggered when a recipient's signing deadline passes on a pending document befor
 **Event name:** `RECIPIENT_EXPIRED`
 
 The recipient's `expiresAt` contains the signing deadline, and `expirationNotifiedAt` is set when the expiration is processed.
+
 ```json
 {
   "event": "RECIPIENT_EXPIRED",
@@ -708,6 +718,7 @@ The recipient's `expiresAt` contains the signing deadline, and `expirationNotifi
 Triggered when a reminder email is sent to a recipient who has not yet completed their action.
 
 **Event name:** `DOCUMENT_REMINDER_SENT`
+
 ```json
 {
   "event": "DOCUMENT_REMINDER_SENT",
@@ -746,6 +757,7 @@ Template events track changes to reusable document templates. Template payloads 
 Triggered when a new template is created.
 
 **Event name:** `TEMPLATE_CREATED`
+
 ```json
 {
   "event": "TEMPLATE_CREATED",
@@ -768,6 +780,7 @@ Triggered when a new template is created.
 Triggered when a template's settings, recipients, or fields are modified.
 
 **Event name:** `TEMPLATE_UPDATED`
+
 ```json
 {
   "event": "TEMPLATE_UPDATED",
@@ -790,6 +803,7 @@ Triggered when a template's settings, recipients, or fields are modified.
 Triggered when a template is deleted.
 
 **Event name:** `TEMPLATE_DELETED`
+
 ```json
 {
   "event": "TEMPLATE_DELETED",
@@ -812,6 +826,7 @@ Triggered when a template is deleted.
 Triggered when a document is created from a template. This event fires alongside `document.created`, giving you a way to specifically track template usage.
 
 **Event name:** `TEMPLATE_USED`
+
 ```json
 {
   "event": "TEMPLATE_USED",
@@ -835,27 +850,27 @@ Triggered when a document is created from a template. This event fires alongside
 
 ### Document Events
 
-| Event                        | Trigger                                     | Key Changes                                                  |
-| ---------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
-| `DOCUMENT_CREATED`           | Document uploaded or created from template   | `status: "DRAFT"`                                            |
-| `DOCUMENT_SENT`              | Document sent to recipients                  | `status: "PENDING"`, recipients `sendStatus: "SENT"`         |
-| `DOCUMENT_OPENED`            | Recipient opens document for the first time  | Recipient `readStatus: "OPENED"`                             |
-| `DOCUMENT_SIGNED`            | Recipient signs document                     | Recipient `signingStatus: "SIGNED"`, `signedAt` set          |
-| `DOCUMENT_RECIPIENT_COMPLETED` | Recipient completes their action           | Recipient `signingStatus: "SIGNED"`, `signedAt` set          |
-| `DOCUMENT_COMPLETED`         | All recipients complete actions               | `status: "COMPLETED"`, `completedAt` set                     |
-| `DOCUMENT_REJECTED`          | Recipient rejects document                   | Recipient `signingStatus: "REJECTED"`, `rejectionReason` set |
-| `DOCUMENT_CANCELLED`         | Pending document explicitly cancelled, or document deleted | `status: "CANCELLED"` after explicit cancellation; deletion may remove or soft-delete the document |
-| `RECIPIENT_EXPIRED`          | Recipient signing deadline passes            | Recipient `expiresAt` passed, `expirationNotifiedAt` set           |
-| `DOCUMENT_REMINDER_SENT`     | Reminder email sent to recipient             | No status changes                                            |
+| Event                          | Trigger                                                    | Key Changes                                                                                        |
+| ------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `DOCUMENT_CREATED`             | Document uploaded or created from template                 | `status: "DRAFT"`                                                                                  |
+| `DOCUMENT_SENT`                | Document sent to recipients                                | `status: "PENDING"`, recipients `sendStatus: "SENT"`                                               |
+| `DOCUMENT_OPENED`              | Recipient opens document for the first time                | Recipient `readStatus: "OPENED"`                                                                   |
+| `DOCUMENT_SIGNED`              | Recipient signs document                                   | Recipient `signingStatus: "SIGNED"`, `signedAt` set                                                |
+| `DOCUMENT_RECIPIENT_COMPLETED` | Recipient completes their action                           | Recipient `signingStatus: "SIGNED"`, `signedAt` set                                                |
+| `DOCUMENT_COMPLETED`           | All recipients complete actions                            | `status: "COMPLETED"`, `completedAt` set                                                           |
+| `DOCUMENT_REJECTED`            | Recipient rejects document                                 | Recipient `signingStatus: "REJECTED"`, `rejectionReason` set                                       |
+| `DOCUMENT_CANCELLED`           | Pending document explicitly cancelled, or document deleted | `status: "CANCELLED"` after explicit cancellation; deletion may remove or soft-delete the document |
+| `RECIPIENT_EXPIRED`            | Recipient signing deadline passes                          | Recipient `expiresAt` passed, `expirationNotifiedAt` set                                           |
+| `DOCUMENT_REMINDER_SENT`       | Reminder email sent to recipient                           | No status changes                                                                                  |
 
 ### Template Events
 
-| Event              | Trigger                              | Key Changes               |
-| ------------------ | ------------------------------------ | ------------------------- |
-| `TEMPLATE_CREATED` | New template created                 | `source: "TEMPLATE"`      |
-| `TEMPLATE_UPDATED` | Template settings or fields modified | `source: "TEMPLATE"`      |
-| `TEMPLATE_DELETED` | Template deleted                     | `source: "TEMPLATE"`      |
-| `TEMPLATE_USED`    | Document created from template       | `source: "TEMPLATE"`      |
+| Event              | Trigger                              | Key Changes          |
+| ------------------ | ------------------------------------ | -------------------- |
+| `TEMPLATE_CREATED` | New template created                 | `source: "TEMPLATE"` |
+| `TEMPLATE_UPDATED` | Template settings or fields modified | `source: "TEMPLATE"` |
+| `TEMPLATE_DELETED` | Template deleted                     | `source: "TEMPLATE"` |
+| `TEMPLATE_USED`    | Document created from template       | `source: "TEMPLATE"` |
 
 ---
 
@@ -892,36 +907,36 @@ When processing webhook events:
 </div>
 
 ```typescript
-app.post('/webhook', (req, res) => {
-  const secret = req.headers['x-documenso-secret'];
+app.post("/webhook", (req, res) => {
+  const secret = req.headers["x-documenso-secret"];
 
   if (secret !== process.env.WEBHOOK_SECRET) {
-    return res.status(401).send('Unauthorized');
+    return res.status(401).send("Unauthorized");
   }
 
   const { event, payload } = req.body;
 
   switch (event) {
-    case 'DOCUMENT_COMPLETED':
+    case "DOCUMENT_COMPLETED":
       console.log(`Document ${payload.id} completed`);
       break;
-    case 'DOCUMENT_RECIPIENT_COMPLETED':
-      const signer = payload.recipients.find((r) => r.signingStatus === 'SIGNED');
+    case "DOCUMENT_RECIPIENT_COMPLETED":
+      const signer = payload.recipients.find((r) => r.signingStatus === "SIGNED");
       console.log(`${signer?.name} completed their action on document ${payload.id}`);
       break;
-    case 'DOCUMENT_SIGNED':
+    case "DOCUMENT_SIGNED":
       console.log(`Signature added to document ${payload.id}`);
       break;
-    case 'DOCUMENT_REJECTED':
-      const rejecter = payload.recipients.find((r) => r.signingStatus === 'REJECTED');
+    case "DOCUMENT_REJECTED":
+      const rejecter = payload.recipients.find((r) => r.signingStatus === "REJECTED");
       console.log(`${rejecter?.name} rejected: ${rejecter?.rejectionReason}`);
       break;
-    case 'TEMPLATE_USED':
+    case "TEMPLATE_USED":
       console.log(`Template ${payload.templateId} used to create document ${payload.id}`);
       break;
   }
 
-  res.status(200).send('OK');
+  res.status(200).send("OK");
 });
 ```
 

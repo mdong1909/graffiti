@@ -1,16 +1,16 @@
-import { and, eq } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import { and, eq } from "drizzle-orm";
+import { match } from "ts-pattern";
 
-import { db } from '@graffiti/db';
-import { teamMonthlyStats } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teamMonthlyStats } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { currentMonthlyPeriod } from '../../universal/monthly-period';
-import { logger } from '../../utils/logger';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { currentMonthlyPeriod } from "../../universal/monthly-period";
+import { logger } from "../../utils/logger";
 
 type ResetTeamMonthlyStatOptions = {
   teamId: number;
-  counter: 'document' | 'email' | 'api';
+  counter: "document" | "email" | "api";
 };
 
 /**
@@ -26,13 +26,13 @@ export const resetTeamMonthlyStat = async ({ teamId, counter }: ResetTeamMonthly
   });
 
   const data = match(counter)
-    .with('document', () => ({
+    .with("document", () => ({
       documentCount: 0,
     }))
-    .with('email', () => ({
+    .with("email", () => ({
       emailCount: 0,
     }))
-    .with('api', () => ({
+    .with("api", () => ({
       apiCount: 0,
     }))
     .exhaustive();
@@ -47,7 +47,7 @@ export const resetTeamMonthlyStat = async ({ teamId, counter }: ResetTeamMonthly
 
   if (updated.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Monthly stat not found',
+      message: "Monthly stat not found",
     });
   }
 };

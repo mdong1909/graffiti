@@ -1,4 +1,4 @@
-import { FieldType } from '../enums';
+import { FieldType } from "../enums";
 
 const SignatureFieldTypes = [FieldType.SIGNATURE, FieldType.FREE_SIGNATURE] as const;
 

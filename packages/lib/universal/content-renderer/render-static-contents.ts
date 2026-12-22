@@ -1,12 +1,12 @@
-import type { EnvelopeContent } from '@graffiti/db/types';
-import type Konva from 'konva';
-import { sortContentsForRender } from '../../utils/envelope-content';
-import type { FieldRenderMode } from '../field-renderer/field-renderer';
-import type { ContentImageMap } from './content-renderer';
-import { renderContent } from './render-content';
+import type { EnvelopeContent } from "@graffiti/db/types";
+import type Konva from "konva";
+import { sortContentsForRender } from "../../utils/envelope-content";
+import type { FieldRenderMode } from "../field-renderer/field-renderer";
+import type { ContentImageMap } from "./content-renderer";
+import { renderContent } from "./render-content";
 
 type RenderStaticContentsOptions = {
-  contents: Array<Pick<EnvelopeContent, 'id' | 'contentMeta' | 'dataContentId'>>;
+  contents: Array<Pick<EnvelopeContent, "id" | "contentMeta" | "dataContentId">>;
   pageLayer: Konva.Layer;
   pageWidth: number;
   pageHeight: number;

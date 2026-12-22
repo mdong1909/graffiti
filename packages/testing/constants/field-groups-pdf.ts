@@ -1,6 +1,6 @@
-import { FieldType } from '@graffiti/db/enums';
+import { FieldType } from "@graffiti/db/enums";
 
-import { calculateFieldGroupsPdfCell } from './field-groups-pdf-layout';
+import { calculateFieldGroupsPdfCell } from "./field-groups-pdf-layout";
 
 /**
  * A field to place on `assets/field-groups.pdf`.
@@ -26,44 +26,45 @@ export type FieldGroupTestData = {
 };
 
 export const FIELD_GROUPS = {
-  text: 'grp_text',
-  number: 'grp_number',
-  dropdown: 'grp_dropdown',
-  name: 'grp_name',
-  email: 'grp_email',
-  radio: 'grp_radio',
-  checkboxAtLeast: 'grp_checkbox_at_least',
-  checkboxExactly: 'grp_checkbox_exactly',
-  checkboxAtMost: 'grp_checkbox_at_most',
+  text: "grp_text",
+  number: "grp_number",
+  dropdown: "grp_dropdown",
+  name: "grp_name",
+  email: "grp_email",
+  radio: "grp_radio",
+  checkboxAtLeast: "grp_checkbox_at_least",
+  checkboxExactly: "grp_checkbox_exactly",
+  checkboxAtMost: "grp_checkbox_at_most",
 } as const;
 
 export const FIELD_GROUP_EXTERNAL_IDS = {
-  signature: 'signature',
-  textA: 'text-a',
-  textB: 'text-b',
-  textC: 'text-c',
-  textD: 'text-d',
-  textOptional: 'text-optional',
-  numberA: 'number-a',
-  numberB: 'number-b',
-  dropdownA: 'dropdown-a',
-  dropdownB: 'dropdown-b',
-  nameA: 'name-a',
-  nameB: 'name-b',
-  emailA: 'email-a',
-  emailB: 'email-b',
-  radioA: 'radio-a',
-  radioB: 'radio-b',
-  radioC: 'radio-c',
-  checkboxAtLeastA: 'checkbox-at-least-a',
-  checkboxAtLeastB: 'checkbox-at-least-b',
-  checkboxExactlyA: 'checkbox-exactly-a',
-  checkboxExactlyB: 'checkbox-exactly-b',
-  checkboxAtMostA: 'checkbox-at-most-a',
-  checkboxAtMostB: 'checkbox-at-most-b',
+  signature: "signature",
+  textA: "text-a",
+  textB: "text-b",
+  textC: "text-c",
+  textD: "text-d",
+  textOptional: "text-optional",
+  numberA: "number-a",
+  numberB: "number-b",
+  dropdownA: "dropdown-a",
+  dropdownB: "dropdown-b",
+  nameA: "name-a",
+  nameB: "name-b",
+  emailA: "email-a",
+  emailB: "email-b",
+  radioA: "radio-a",
+  radioB: "radio-b",
+  radioC: "radio-c",
+  checkboxAtLeastA: "checkbox-at-least-a",
+  checkboxAtLeastB: "checkbox-at-least-b",
+  checkboxExactlyA: "checkbox-exactly-a",
+  checkboxExactlyB: "checkbox-exactly-b",
+  checkboxAtMostA: "checkbox-at-most-a",
+  checkboxAtMostB: "checkbox-at-most-b",
 } as const;
 
-export type TFieldGroupExternalId = (typeof FIELD_GROUP_EXTERNAL_IDS)[keyof typeof FIELD_GROUP_EXTERNAL_IDS];
+export type TFieldGroupExternalId =
+  (typeof FIELD_GROUP_EXTERNAL_IDS)[keyof typeof FIELD_GROUP_EXTERNAL_IDS];
 
 const option = (id: number, value: string, checked = false) => ({ id, checked, value });
 
@@ -73,7 +74,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.SIGNATURE,
-    fieldMeta: { type: 'signature' },
+    fieldMeta: { type: "signature" },
     page: 1,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: null,
@@ -85,7 +86,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.TEXT,
-    fieldMeta: { type: 'text', required: true, label: 'Company', characterLimit: 40 },
+    fieldMeta: { type: "text", required: true, label: "Company", characterLimit: 40 },
     page: 2,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: FIELD_GROUPS.text,
@@ -93,7 +94,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.TEXT,
-    fieldMeta: { type: 'text', required: true, label: 'Company', characterLimit: 40 },
+    fieldMeta: { type: "text", required: true, label: "Company", characterLimit: 40 },
     page: 2,
     ...calculateFieldGroupsPdfCell(0, 1),
     groupId: FIELD_GROUPS.text,
@@ -101,15 +102,15 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.TEXT,
-    fieldMeta: { type: 'text', required: true, label: 'Company', characterLimit: 40, fontSize: 18 },
+    fieldMeta: { type: "text", required: true, label: "Company", characterLimit: 40, fontSize: 18 },
     page: 2,
-    ...calculateFieldGroupsPdfCell(1, 0, 'full'),
+    ...calculateFieldGroupsPdfCell(1, 0, "full"),
     groupId: FIELD_GROUPS.text,
     externalId: FIELD_GROUP_EXTERNAL_IDS.textC,
   },
   {
     type: FieldType.TEXT,
-    fieldMeta: { type: 'text', required: false, label: 'Notes' },
+    fieldMeta: { type: "text", required: false, label: "Notes" },
     page: 2,
     ...calculateFieldGroupsPdfCell(2, 0),
     groupId: null,
@@ -121,7 +122,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.NUMBER,
-    fieldMeta: { type: 'number', required: true, label: 'Quantity', minValue: 1, maxValue: 100 },
+    fieldMeta: { type: "number", required: true, label: "Quantity", minValue: 1, maxValue: 100 },
     page: 3,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: FIELD_GROUPS.number,
@@ -129,7 +130,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.NUMBER,
-    fieldMeta: { type: 'number', required: true, label: 'Quantity', minValue: 1, maxValue: 100 },
+    fieldMeta: { type: "number", required: true, label: "Quantity", minValue: 1, maxValue: 100 },
     page: 3,
     ...calculateFieldGroupsPdfCell(0, 1),
     groupId: FIELD_GROUPS.number,
@@ -141,7 +142,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.DROPDOWN,
-    fieldMeta: { type: 'dropdown', required: true, values: [{ value: 'Red' }, { value: 'Blue' }] },
+    fieldMeta: { type: "dropdown", required: true, values: [{ value: "Red" }, { value: "Blue" }] },
     page: 4,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: FIELD_GROUPS.dropdown,
@@ -149,7 +150,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.DROPDOWN,
-    fieldMeta: { type: 'dropdown', required: true, values: [{ value: 'Red' }, { value: 'Blue' }] },
+    fieldMeta: { type: "dropdown", required: true, values: [{ value: "Red" }, { value: "Blue" }] },
     page: 4,
     ...calculateFieldGroupsPdfCell(0, 1),
     groupId: FIELD_GROUPS.dropdown,
@@ -157,7 +158,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.NAME,
-    fieldMeta: { type: 'name' },
+    fieldMeta: { type: "name" },
     page: 4,
     ...calculateFieldGroupsPdfCell(1, 0),
     groupId: FIELD_GROUPS.name,
@@ -165,7 +166,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.NAME,
-    fieldMeta: { type: 'name' },
+    fieldMeta: { type: "name" },
     page: 4,
     ...calculateFieldGroupsPdfCell(1, 1),
     groupId: FIELD_GROUPS.name,
@@ -173,7 +174,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.EMAIL,
-    fieldMeta: { type: 'email' },
+    fieldMeta: { type: "email" },
     page: 4,
     ...calculateFieldGroupsPdfCell(2, 0),
     groupId: FIELD_GROUPS.email,
@@ -181,7 +182,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.EMAIL,
-    fieldMeta: { type: 'email' },
+    fieldMeta: { type: "email" },
     page: 4,
     ...calculateFieldGroupsPdfCell(2, 1),
     groupId: FIELD_GROUPS.email,
@@ -193,7 +194,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.RADIO,
-    fieldMeta: { type: 'radio', required: true, values: [option(1, 'A1'), option(2, 'A2')] },
+    fieldMeta: { type: "radio", required: true, values: [option(1, "A1"), option(2, "A2")] },
     page: 5,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: FIELD_GROUPS.radio,
@@ -201,7 +202,12 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.RADIO,
-    fieldMeta: { type: 'radio', required: true, direction: 'horizontal', values: [option(1, 'B1'), option(2, 'B2')] },
+    fieldMeta: {
+      type: "radio",
+      required: true,
+      direction: "horizontal",
+      values: [option(1, "B1"), option(2, "B2")],
+    },
     page: 5,
     ...calculateFieldGroupsPdfCell(0, 1),
     groupId: FIELD_GROUPS.radio,
@@ -209,7 +215,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   },
   {
     type: FieldType.RADIO,
-    fieldMeta: { type: 'radio', required: true, values: [option(1, 'C1', true)] },
+    fieldMeta: { type: "radio", required: true, values: [option(1, "C1", true)] },
     page: 5,
     ...calculateFieldGroupsPdfCell(1, 0),
     groupId: FIELD_GROUPS.radio,
@@ -222,11 +228,11 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: true,
-      validationRule: 'Select at least',
+      validationRule: "Select at least",
       validationLength: 2,
-      values: [option(1, 'A1'), option(2, 'A2')],
+      values: [option(1, "A1"), option(2, "A2")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(0, 0),
@@ -236,11 +242,11 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: true,
-      validationRule: 'Select at least',
+      validationRule: "Select at least",
       validationLength: 2,
-      values: [option(1, 'B1'), option(2, 'B2')],
+      values: [option(1, "B1"), option(2, "B2")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(0, 1),
@@ -250,11 +256,11 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: true,
-      validationRule: 'Select exactly',
+      validationRule: "Select exactly",
       validationLength: 1,
-      values: [option(1, 'A1'), option(2, 'A2')],
+      values: [option(1, "A1"), option(2, "A2")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(1, 0),
@@ -264,11 +270,11 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: true,
-      validationRule: 'Select exactly',
+      validationRule: "Select exactly",
       validationLength: 1,
-      values: [option(1, 'B1')],
+      values: [option(1, "B1")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(1, 1),
@@ -278,11 +284,11 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: false,
-      validationRule: 'Select at most',
+      validationRule: "Select at most",
       validationLength: 2,
-      values: [option(1, 'A1', true), option(2, 'A2')],
+      values: [option(1, "A1", true), option(2, "A2")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(2, 0),
@@ -292,12 +298,12 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      type: 'checkbox',
+      type: "checkbox",
       required: false,
       hideLabel: true,
-      validationRule: 'Select at most',
+      validationRule: "Select at most",
       validationLength: 2,
-      values: [option(1, 'B1'), option(2, 'B2')],
+      values: [option(1, "B1"), option(2, "B2")],
     },
     page: 6,
     ...calculateFieldGroupsPdfCell(2, 1),
@@ -310,7 +316,7 @@ export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
    */
   {
     type: FieldType.TEXT,
-    fieldMeta: { type: 'text', required: true, label: 'Company', characterLimit: 40 },
+    fieldMeta: { type: "text", required: true, label: "Company", characterLimit: 40 },
     page: 7,
     ...calculateFieldGroupsPdfCell(0, 0),
     groupId: FIELD_GROUPS.text,

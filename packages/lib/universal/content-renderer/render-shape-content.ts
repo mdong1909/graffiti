@@ -1,13 +1,18 @@
-import Konva from 'konva';
-import { match } from 'ts-pattern';
+import Konva from "konva";
+import { match } from "ts-pattern";
 
-import type { TContentShapeMeta } from '../../types/envelope-content-meta';
-import { EnvelopeContentShapeType, EnvelopeContentType } from '../../types/envelope-content-meta';
-import type { Rect } from '../../utils/geometry';
-import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
-import { renderBoxContent, upsertContentGroupChild } from './content-generic-items';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
-import { assertContentMetaType, CONTENT_BOUNDS_NODE_NAME, hexToRgba, resolveContentStroke } from './content-renderer';
+import type { TContentShapeMeta } from "../../types/envelope-content-meta";
+import { EnvelopeContentShapeType, EnvelopeContentType } from "../../types/envelope-content-meta";
+import type { Rect } from "../../utils/geometry";
+import { KONVA_TRANSPARENT_FILL } from "../konva/constants";
+import { renderBoxContent, upsertContentGroupChild } from "./content-generic-items";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
+import {
+  assertContentMetaType,
+  CONTENT_BOUNDS_NODE_NAME,
+  hexToRgba,
+  resolveContentStroke,
+} from "./content-renderer";
 
 /**
  * Konva has no fill-only opacity, so the opacity is baked into the fill color
@@ -25,18 +30,23 @@ const resolveShapeStyle = (meta: TContentShapeMeta) => {
   } satisfies Partial<Konva.ShapeConfig>;
 };
 
-export const renderShapeContentElement = (content: ContentToRender, options: RenderContentOptions): Konva.Group => {
+export const renderShapeContentElement = (
+  content: ContentToRender,
+  options: RenderContentOptions,
+): Konva.Group => {
   return renderBoxContent(content, options, ({ contentGroup, meta: boxMeta, geometry }) => {
     const meta = assertContentMetaType(boxMeta, EnvelopeContentType.SHAPE);
 
     // The node type differs per shape, so the reused node must be swapped out.
-    if (contentGroup.getAttr('contentShape') !== meta.shape) {
+    if (contentGroup.getAttr("contentShape") !== meta.shape) {
       contentGroup.findOne(`#${content.renderId}-shape`)?.destroy();
-      contentGroup.setAttr('contentShape', meta.shape);
+      contentGroup.setAttr("contentShape", meta.shape);
     }
 
     match(meta.shape)
-      .with(EnvelopeContentShapeType.RECTANGLE, () => renderRectangleShape(contentGroup, content, meta, geometry))
+      .with(EnvelopeContentShapeType.RECTANGLE, () =>
+        renderRectangleShape(contentGroup, content, meta, geometry),
+      )
       .exhaustive();
   });
 };

@@ -1,6 +1,6 @@
-import { PDF } from '@libpdf/core';
+import { PDF } from "@libpdf/core";
 
-import { createFontNotLoadedError, isFontNotLoadedError } from './errors';
+import { createFontNotLoadedError, isFontNotLoadedError } from "./errors";
 
 export type FontSource = {
   load: (file: string) => Promise<Uint8Array>;
@@ -17,7 +17,10 @@ export type AssetFetcher = (path: string) => Promise<Response>;
  * so faces are fetched from `public/fonts` on first use. `loadFace` keeps the parsed face for the
  * life of the isolate.
  */
-export const createAssetFontSource = (fetchAsset: AssetFetcher, basePath = '/fonts/'): FontSource => {
+export const createAssetFontSource = (
+  fetchAsset: AssetFetcher,
+  basePath = "/fonts/",
+): FontSource => {
   return {
     load: async (file) => {
       const response = await fetchAsset(`${basePath}${encodeURI(file)}`);
@@ -54,22 +57,22 @@ type ShapedGlyph = {
 };
 
 export type ParsedFont = {
-  style: 'normal' | 'italic';
+  style: "normal" | "italic";
   weight: number;
   size: number;
   families: Array<string>;
 };
 
-const INTER_REGULAR = 'inter-regular.ttf';
-const INTER_MEDIUM = 'inter-medium.ttf';
-const INTER_SEMIBOLD = 'inter-semibold.ttf';
-const INTER_BOLD = 'inter-bold.ttf';
-const INTER_ITALIC = 'inter-italic-variablefont_opsz,wght.ttf';
-const CAVEAT = 'caveat-regular.ttf';
-const NOTO_SANS = 'noto-sans.ttf';
-const NOTO_JAPANESE = 'noto-sans-japanese.ttf';
-const NOTO_CHINESE = 'noto-sans-chinese.ttf';
-const NOTO_KOREAN = 'noto-sans-korean.ttf';
+const INTER_REGULAR = "inter-regular.ttf";
+const INTER_MEDIUM = "inter-medium.ttf";
+const INTER_SEMIBOLD = "inter-semibold.ttf";
+const INTER_BOLD = "inter-bold.ttf";
+const INTER_ITALIC = "inter-italic-variablefont_opsz,wght.ttf";
+const CAVEAT = "caveat-regular.ttf";
+const NOTO_SANS = "noto-sans.ttf";
+const NOTO_JAPANESE = "noto-sans-japanese.ttf";
+const NOTO_CHINESE = "noto-sans-chinese.ttf";
+const NOTO_KOREAN = "noto-sans-korean.ttf";
 
 const FALLBACK_TAIL = [NOTO_SANS, NOTO_JAPANESE, NOTO_CHINESE, NOTO_KOREAN];
 
@@ -84,7 +87,7 @@ const pendingFaces = new Map<string, Promise<void>>();
  * options from this global. Drop both when harfbuzzjs takes a wasm module argument.
  */
 export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
-  Reflect.set(globalThis, '__HARFBUZZ_MODULE_ARG__', {
+  Reflect.set(globalThis, "__HARFBUZZ_MODULE_ARG__", {
     instantiateWasm: (
       imports: WebAssembly.Imports,
       receiveInstance: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
@@ -99,9 +102,13 @@ export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
 };
 
 // Loaded on first use: harfbuzzjs has a top-level await, which a CommonJS `require` (the E2E spec loader) cannot load.
-const loadHarfbuzz = () => import('harfbuzzjs');
+const loadHarfbuzz = () => import("harfbuzzjs");
 
-const parseFace = (harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>, file: string, bytes: Uint8Array): Face => {
+const parseFace = (
+  harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>,
+  file: string,
+  bytes: Uint8Array,
+): Face => {
   const { program } = PDF.create().embedFont(bytes);
   const scale = 1 / program.unitsPerEm;
   const hbFont = new harfbuzz.Font(new harfbuzz.Face(new harfbuzz.Blob(bytes)));
@@ -176,7 +183,10 @@ const loadFace = async (file: string, source: FontSource) => {
  * `FontNotLoadedError`, this loads the face, and the whole render runs again. Renders must be
  * idempotent.
  */
-export const withFonts = async <T>(source: FontSource, render: () => Promise<T> | T): Promise<T> => {
+export const withFonts = async <T>(
+  source: FontSource,
+  render: () => Promise<T> | T,
+): Promise<T> => {
   for (;;) {
     try {
       return await render();
@@ -214,12 +224,12 @@ export const parseFont = (font: string): ParsedFont => {
 
   const prefix = font.slice(0, sizeMatch.index);
   let weight = 400;
-  let style: ParsedFont['style'] = 'normal';
+  let style: ParsedFont["style"] = "normal";
 
   for (const token of prefix.split(/\s+/)) {
-    if (token === 'italic' || token === 'oblique') {
-      style = 'italic';
-    } else if (token === 'bold') {
+    if (token === "italic" || token === "oblique") {
+      style = "italic";
+    } else if (token === "bold") {
       weight = 700;
     } else if (/^\d+$/.test(token)) {
       weight = Number(token);
@@ -234,8 +244,8 @@ export const parseFont = (font: string): ParsedFont => {
   };
 };
 
-const getInterFile = (weight: number, style: ParsedFont['style']) => {
-  if (style === 'italic') {
+const getInterFile = (weight: number, style: ParsedFont["style"]) => {
+  if (style === "italic") {
     return INTER_ITALIC;
   }
 
@@ -256,15 +266,15 @@ const getInterFile = (weight: number, style: ParsedFont['style']) => {
 
 const getFamilyFile = (family: string, parsed: ParsedFont): string => {
   switch (family.toLowerCase()) {
-    case 'caveat':
+    case "caveat":
       return CAVEAT;
-    case 'noto sans':
+    case "noto sans":
       return NOTO_SANS;
-    case 'noto sans japanese':
+    case "noto sans japanese":
       return NOTO_JAPANESE;
-    case 'noto sans chinese':
+    case "noto sans chinese":
       return NOTO_CHINESE;
-    case 'noto sans korean':
+    case "noto sans korean":
       return NOTO_KOREAN;
     default:
       return getInterFile(parsed.weight, parsed.style);
@@ -288,14 +298,22 @@ export type TextRun = {
 };
 
 const isInvisible = (codePoint: number) => {
-  return codePoint < 0x20 || (codePoint >= 0x7f && codePoint < 0xa0) || codePoint === 0x20_0b || codePoint === 0xfe_ff;
+  return (
+    codePoint < 0x20 ||
+    (codePoint >= 0x7f && codePoint < 0xa0) ||
+    codePoint === 0x20_0b ||
+    codePoint === 0xfe_ff
+  );
 };
 
 /**
  * Split text into runs of one face each, then shape every run. Each character takes the first face
  * in the chain that has a glyph for it, and falls back to the first face's missing-glyph box.
  */
-export const layoutText = (text: string, parsed: ParsedFont): { runs: Array<TextRun>; width: number } => {
+export const layoutText = (
+  text: string,
+  parsed: ParsedFont,
+): { runs: Array<TextRun>; width: number } => {
   const chain = getFontChain(parsed);
   const primary = getFace(chain[0]);
   const pieces: Array<{ face: Face; text: string }> = [];

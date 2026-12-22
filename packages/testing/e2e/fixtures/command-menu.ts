@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 /**
  * Opens the app command menu via the keyboard shortcut.
@@ -12,7 +12,7 @@ import { expect } from '@playwright/test';
  */
 export const openCommandMenu = async (page: Page, placeholder: string) => {
   await expect(async () => {
-    await page.keyboard.press('Meta+K');
+    await page.keyboard.press("Meta+K");
     await expect(page.getByPlaceholder(placeholder).first()).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15_000 });
 };

@@ -1,4 +1,4 @@
-import type { TFieldMetaSchema } from '../types/field-meta';
+import type { TFieldMetaSchema } from "../types/field-meta";
 
 type TFieldMeta = NonNullable<TFieldMetaSchema>;
 
@@ -9,7 +9,7 @@ type TFieldMeta = NonNullable<TFieldMetaSchema>;
  * discriminator, so older rows can carry meta without it, and checking it would drop their
  * settings in the editor and in rendered PDFs.
  */
-export const getFieldMetaForType = <TType extends TFieldMeta['type']>(
+export const getFieldMetaForType = <TType extends TFieldMeta["type"]>(
   fieldMeta: TFieldMetaSchema | null | undefined,
   _type: TType | ReadonlyArray<TType>,
 ): Extract<TFieldMeta, { type: TType }> | undefined => {

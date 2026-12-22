@@ -1,6 +1,6 @@
-import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
-import type { TNumberFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Button } from '@graffiti/ui/primitives/button';
+import { validateNumberField } from "@graffiti/lib/advanced-fields-validation/validate-number";
+import type { TNumberFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogContent,
@@ -8,16 +8,22 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { createCallable } from 'react-call';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createCallable } from "react-call";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import shared from './dialogs.module.css';
-import classes from './sign-field-dialogs.module.css';
+import shared from "./dialogs.module.css";
+import classes from "./sign-field-dialogs.module.css";
 
 export type SignFieldNumberDialogProps = {
   fieldMeta: TNumberFieldMeta;
@@ -36,7 +42,7 @@ const createNumberFieldSchema = (fieldMeta: TNumberFieldMeta) => {
 
     const hasError = (text: string) => errors.some((error) => error.includes(text));
 
-    if (hasError('does not match the number format')) {
+    if (hasError("does not match the number format")) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: `Number needs to be formatted as ${numberFormat}`,
@@ -45,19 +51,20 @@ const createNumberFieldSchema = (fieldMeta: TNumberFieldMeta) => {
       return;
     }
 
-    if (hasError('could be read as')) {
+    if (hasError("could be read as")) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'This number could be read in more than one way. Please write it without a thousands separator.',
+        message:
+          "This number could be read in more than one way. Please write it without a thousands separator.",
       });
 
       return;
     }
 
-    if (typeof minValue === 'number' && hasError('is less than the minimum value')) {
+    if (typeof minValue === "number" && hasError("is less than the minimum value")) {
       ctx.addIssue({
-        code: 'too_small',
-        origin: 'number',
+        code: "too_small",
+        origin: "number",
         minimum: minValue,
         inclusive: true,
         input: value,
@@ -66,10 +73,10 @@ const createNumberFieldSchema = (fieldMeta: TNumberFieldMeta) => {
       return;
     }
 
-    if (typeof maxValue === 'number' && hasError('is greater than the maximum value')) {
+    if (typeof maxValue === "number" && hasError("is greater than the maximum value")) {
       ctx.addIssue({
-        code: 'too_big',
-        origin: 'number',
+        code: "too_big",
+        origin: "number",
         maximum: maxValue,
         inclusive: true,
         input: value,
@@ -80,7 +87,7 @@ const createNumberFieldSchema = (fieldMeta: TNumberFieldMeta) => {
 
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'Please enter a valid number',
+      message: "Please enter a valid number",
     });
   });
 };
@@ -117,7 +124,7 @@ export const SignFieldNumberDialog = createCallable<SignFieldNumberDialogProps, 
                     <FormItem>
                       <FormControl>
                         <Input
-                          placeholder={fieldMeta.placeholder ?? 'Enter your number here'}
+                          placeholder={fieldMeta.placeholder ?? "Enter your number here"}
                           className={classes.field}
                           {...field}
                         />

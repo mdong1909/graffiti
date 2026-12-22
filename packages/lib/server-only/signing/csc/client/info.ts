@@ -1,8 +1,8 @@
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
 
-import { cscJsonPost, joinCscUrl } from './http';
-import { ZCscInfoResponseSchema } from './types';
-import type { TCscInfoRequest, TCscInfoResponse } from './types';
+import { cscJsonPost, joinCscUrl } from "./http";
+import { ZCscInfoResponseSchema } from "./types";
+import type { TCscInfoRequest, TCscInfoResponse } from "./types";
 
 type CscInfoOptions = TCscInfoRequest & {
   /**
@@ -33,7 +33,7 @@ export const cscInfo = async (opts: CscInfoOptions): Promise<TCscInfoResponse> =
 
   return await cscJsonPost(
     {
-      url: joinCscUrl({ baseUrl, path: 'info' }),
+      url: joinCscUrl({ baseUrl, path: "info" }),
       body: lang ? { lang } : {},
       errorCode: AppErrorCode.CSC_PROVIDER_INFO_FAILED,
       signal,

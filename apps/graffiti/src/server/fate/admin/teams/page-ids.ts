@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { createPageId } from '../page-id';
+import { createPageId } from "../page-id";
 
 const ZPagingSchema = z.object({
   query: z.string().optional().catch(undefined),
@@ -24,10 +24,10 @@ export const teamStatsPageId = createPageId(
       .catch(undefined),
     claimId: z.string().optional().catch(undefined),
     orderByColumn: z
-      .enum(['documentCount', 'emailCount', 'apiCount', 'emailReports', 'totalCount'])
+      .enum(["documentCount", "emailCount", "apiCount", "emailReports", "totalCount"])
       .optional()
       .catch(undefined),
-    orderByDirection: z.enum(['asc', 'desc']).catch('desc'),
+    orderByDirection: z.enum(["asc", "desc"]).catch("desc"),
   }),
 );
 

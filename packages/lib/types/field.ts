@@ -1,8 +1,8 @@
-import { FieldType } from '@graffiti/db/enums';
-import { FieldSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
+import { FieldType } from "@graffiti/db/enums";
+import { FieldSchema } from "@graffiti/db/zod";
+import { z } from "zod";
 
-import { canFieldTypeBeGrouped } from '../constants/field-groups';
+import { canFieldTypeBeGrouped } from "../constants/field-groups";
 import {
   FIELD_SIGNATURE_META_DEFAULT_VALUES,
   ZCheckboxFieldMeta,
@@ -15,7 +15,7 @@ import {
   ZRadioFieldMeta,
   ZSignatureFieldMeta,
   ZTextFieldMeta,
-} from './field-meta';
+} from "./field-meta";
 
 /**
  * The full field response schema.
@@ -57,7 +57,7 @@ export const ZFieldGroupIdSchema = z
   .max(FIELD_GROUP_ID_MAX_LENGTH)
   .nullish()
   .describe(
-    'An optional ID used to group fields together. Fields sharing a group ID act as a single logical field: they are inserted together and share validation rules. Every field in a group must belong to the same recipient and be of the same type.',
+    "An optional ID used to group fields together. Fields sharing a group ID act as a single logical field: they are inserted together and share validation rules. Every field in a group must belong to the same recipient and be of the same type.",
   );
 
 export const ZFieldExternalIdSchema = z
@@ -66,7 +66,7 @@ export const ZFieldExternalIdSchema = z
   .min(1)
   .max(FIELD_EXTERNAL_ID_MAX_LENGTH)
   .nullish()
-  .describe('An optional external identifier for the field. Not validated or used internally.');
+  .describe("An optional external identifier for the field. Not validated or used internally.");
 
 /**
  * Zod refinement which rejects a group ID on field types that cannot be grouped.
@@ -80,41 +80,47 @@ export const refineFieldGroupIdAllowedForType = (
   if (field.groupId && !canFieldTypeBeGrouped(field.type)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ['groupId'],
+      path: ["groupId"],
       message: `${field.type} fields cannot be grouped`,
     });
   }
 };
 
-export const ZFieldPageNumberSchema = z.number().min(1).describe('The page number the field will be on.');
+export const ZFieldPageNumberSchema = z
+  .number()
+  .min(1)
+  .describe("The page number the field will be on.");
 
 export const ZClampedFieldPositionXSchema = z
   .number()
   .min(0)
   .max(100)
-  .describe('The percentage based X coordinate where the field will be placed.');
+  .describe("The percentage based X coordinate where the field will be placed.");
 
 export const ZClampedFieldPositionYSchema = z
   .number()
   .min(0)
   .max(100)
-  .describe('The percentage based Y coordinate where the field will be placed.');
+  .describe("The percentage based Y coordinate where the field will be placed.");
 
 export const ZClampedFieldWidthSchema = z
   .number()
   .min(0)
   .max(100)
-  .describe('The percentage based width of the field on the page.');
+  .describe("The percentage based width of the field on the page.");
 
 export const ZClampedFieldHeightSchema = z
   .number()
   .min(0)
   .max(100)
-  .describe('The percentage based height of the field on the page.');
+  .describe("The percentage based height of the field on the page.");
 
 // ---------------------------------------------
 
-const NumericStringSchema = z.preprocess((val) => (typeof val === 'number' ? String(val) : val), z.string());
+const NumericStringSchema = z.preprocess(
+  (val) => (typeof val === "number" ? String(val) : val),
+  z.string(),
+);
 
 const BaseFieldSchemaUsingNumbers = ZFieldSchema.extend({
   positionX: NumericStringSchema,
@@ -192,7 +198,7 @@ export type TFieldDropdown = z.infer<typeof ZFieldDropdownSchema>;
 /**
  * The full field schema which will enforce all types and meta fields.
  */
-export const ZFullFieldSchema = z.discriminatedUnion('type', [
+export const ZFullFieldSchema = z.discriminatedUnion("type", [
   ZFieldTextSchema,
   ZFieldSignatureSchema,
   ZFieldInitialsSchema,

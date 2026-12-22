@@ -75,6 +75,7 @@ direct link first if you need to modify this recipient.
 ### Copy the link
 
 After selecting a recipient, you'll see your direct link:
+
 ```
 https://app.documenso.com/d/<unique-token>
 ```
@@ -214,6 +215,7 @@ Share the direct link on your website, in emails, or via QR codes at physical lo
 ### Signing from your site
 
 Add signing to your website or app by linking to the direct link:
+
 ```html
 <a href="https://app.documenso.com/d/your-token">Sign our agreement</a>
 ```

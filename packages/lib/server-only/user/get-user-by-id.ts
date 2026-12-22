@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export interface GetUserByIdOptions {
   id: number;

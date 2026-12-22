@@ -1,10 +1,10 @@
-import { Drawer } from '@mantine/core';
-import { useMergedRef, useUncontrolled } from '@mantine/hooks';
-import * as React from 'react';
+import { Drawer } from "@mantine/core";
+import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import { useHideOthers } from './use-hide-others';
-import classes from './sheet.module.css';
+import { cn } from "../lib/utils";
+import { useHideOthers } from "./use-hide-others";
+import classes from "./sheet.module.css";
 
 type SheetContextValue = {
   isOpen: boolean;
@@ -33,9 +33,9 @@ const Sheet = ({ open, defaultOpen, onOpenChange, children }: SheetProps) => {
   return <SheetContext.Provider value={value}>{children}</SheetContext.Provider>;
 };
 
-type SheetPosition = 'top' | 'bottom' | 'left' | 'right';
+type SheetPosition = "top" | "bottom" | "left" | "right";
 
-type SheetSize = 'content' | 'default' | 'sm' | 'lg' | 'xl' | 'full';
+type SheetSize = "content" | "default" | "sm" | "lg" | "xl" | "full";
 
 type SheetContentProps = React.HTMLAttributes<HTMLDivElement> & {
   position?: SheetPosition;
@@ -46,7 +46,18 @@ type SheetContentProps = React.HTMLAttributes<HTMLDivElement> & {
 };
 
 const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
-  ({ position = 'right', size = 'default', className, sheetClass, showOverlay = true, children, ...props }, ref) => {
+  (
+    {
+      position = "right",
+      size = "default",
+      className,
+      sheetClass,
+      showOverlay = true,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const { isOpen, setIsOpen } = useSheetContext();
 
     const [contentNode, setContentNode] = React.useState<HTMLDivElement | null>(null);
@@ -80,13 +91,15 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
   },
 );
 
-SheetContent.displayName = 'SheetContent';
+SheetContent.displayName = "SheetContent";
 
 const SheetTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => <Drawer.Title ref={ref} className={cn(classes.title, className)} {...props} />,
+  ({ className, ...props }, ref) => (
+    <Drawer.Title ref={ref} className={cn(classes.title, className)} {...props} />
+  ),
 );
 
-SheetTitle.displayName = 'SheetTitle';
+SheetTitle.displayName = "SheetTitle";
 
 export { Sheet, SheetContent, SheetTitle };
 
@@ -94,7 +107,7 @@ const useSheetContext = () => {
   const context = React.useContext(SheetContext);
 
   if (!context) {
-    throw new Error('Sheet parts must be rendered inside <Sheet>');
+    throw new Error("Sheet parts must be rendered inside <Sheet>");
   }
 
   return context;
@@ -102,10 +115,10 @@ const useSheetContext = () => {
 
 // The share of the screen the sheet takes along its edge, as the Radix-era sizes had it.
 const SIZES: Record<SheetSize, string> = {
-  content: 'auto',
-  default: '33.333%',
-  sm: '25%',
-  lg: '50%',
-  xl: '83.333%',
-  full: '100%',
+  content: "auto",
+  default: "33.333%",
+  sm: "25%",
+  lg: "50%",
+  xl: "83.333%",
+  full: "100%",
 };

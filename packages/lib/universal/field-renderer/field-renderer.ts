@@ -1,17 +1,17 @@
-import type { FieldType } from '@graffiti/db/enums';
-import type { Field, Signature } from '@graffiti/db/types';
-import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import type Konva from 'konva';
+import type { FieldType } from "@graffiti/db/enums";
+import type { Field, Signature } from "@graffiti/db/types";
+import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import type Konva from "konva";
 
-import type { TFieldMetaSchema } from '../../types/field-meta';
-import { toPixelRect } from '../../utils/geometry';
+import type { TFieldMetaSchema } from "../../types/field-meta";
+import { toPixelRect } from "../../utils/geometry";
 
 export const MIN_FIELD_HEIGHT_PX = 12;
 export const MIN_FIELD_WIDTH_PX = 36;
 
 export type FieldToRender = Pick<
   Field,
-  'envelopeItemId' | 'recipientId' | 'type' | 'page' | 'customText' | 'inserted'
+  "envelopeItemId" | "recipientId" | "type" | "page" | "customText" | "inserted"
 > & {
   renderId: string; // A unique ID for the field in the render.
   width: number;
@@ -20,7 +20,7 @@ export type FieldToRender = Pick<
   positionY: number;
   isValidating?: boolean;
   fieldMeta?: TFieldMetaSchema | null;
-  signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
+  signature?: Pick<Signature, "signatureImageAsBase64" | "typedSignature"> | null;
 };
 
 /**
@@ -32,7 +32,7 @@ export type FieldToRender = Pick<
  * - `sign` - The field is rendered for the signing page.
  * - `export` - The field is rendered for exporting and sealing into the PDF. No backgrounds, interactive elements, etc.
  */
-export type FieldRenderMode = 'edit' | 'sign' | 'export';
+export type FieldRenderMode = "edit" | "sign" | "export";
 
 export type RenderFieldElementOptions = {
   pageLayer: Konva.Layer;
@@ -61,7 +61,7 @@ export type FieldCanvasStyle = {
  * before handing off to the shared percentage helpers.
  */
 export const calculateFieldPosition = (
-  field: Pick<FieldToRender, 'width' | 'height' | 'positionX' | 'positionY'>,
+  field: Pick<FieldToRender, "width" | "height" | "positionX" | "positionY">,
   pageWidth: number,
   pageHeight: number,
 ) => {
@@ -119,9 +119,9 @@ type CalculateMultiItemPositionOptions = {
   /**
    * The direction of the items.
    */
-  direction: 'horizontal' | 'vertical';
+  direction: "horizontal" | "vertical";
 
-  type: 'checkbox' | 'radio';
+  type: "checkbox" | "radio";
 };
 
 /**
@@ -145,7 +145,7 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
   const innerFieldX = fieldPadding;
   const innerFieldY = fieldPadding;
 
-  if (direction === 'horizontal') {
+  if (direction === "horizontal") {
     const itemHeight = innerFieldHeight;
     const itemWidth = innerFieldWidth / itemCount;
 
@@ -156,7 +156,7 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
     let itemInputX = x;
 
     // We need a little different logic to center the radio circle icon.
-    if (type === 'radio') {
+    if (type === "radio") {
       itemInputX = x + itemSize / 2;
       itemInputY = y + itemHeight / 2;
     }
@@ -186,7 +186,7 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
   let itemInputX = innerFieldX;
 
   // We need a little different logic to center the radio circle icon.
-  if (type === 'radio') {
+  if (type === "radio") {
     itemInputX = innerFieldX + itemSize / 2;
     itemInputY = y + itemHeight / 2;
   }

@@ -1,31 +1,44 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, TeamType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, recipients as recipientsTable, users } from '@graffiti/db/schema';
-import { sendMail } from '@graffiti/email/mailer';
-import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
-import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
-import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { renderCustomEmailTemplate } from '@graffiti/lib/utils/render-custom-email-template';
-import { and, eq, inArray } from 'drizzle-orm';
-import { createElement } from 'react';
-import { getAppUrl } from '../../constants/app';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import { isDocumentCompleted } from '../../utils/document';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { buildEnvelopeEmailHeaders } from '../email/build-envelope-email-headers';
-import { getEmailContext } from '../email/get-email-context';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertTeamRatesAndLimits } from '../rate-limit/assert-team-rates-and-limits';
-import { updateRecipientNextReminder } from '../recipient/update-recipient-next-reminder';
-import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+import { db } from "@graffiti/db";
+import {
+  DocumentStatus,
+  EnvelopeType,
+  TeamType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import { documentAuditLogs, recipients as recipientsTable, users } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
+import { DocumentInviteEmailTemplate } from "@graffiti/email/templates/document-invite";
+import { resolveExpiresAt } from "@graffiti/lib/constants/envelope-expiration";
+import {
+  RECIPIENT_ROLE_TO_EMAIL_TYPE,
+  RECIPIENT_ROLES_DESCRIPTION,
+} from "@graffiti/lib/constants/recipient-roles";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { renderCustomEmailTemplate } from "@graffiti/lib/utils/render-custom-email-template";
+import { and, eq, inArray } from "drizzle-orm";
+import { createElement } from "react";
+import { getAppUrl } from "../../constants/app";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import { isDocumentCompleted } from "../../utils/document";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { isRecipientEmailValidForSending } from "../../utils/recipients";
+import { buildEnvelopeEmailHeaders } from "../email/build-envelope-email-headers";
+import { getEmailContext } from "../email/get-email-context";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
+import { updateRecipientNextReminder } from "../recipient/update-recipient-next-reminder";
+import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type ResendDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -35,7 +48,13 @@ export type ResendDocumentOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
-export const resendDocument = async ({ id, userId, recipients, teamId, requestMetadata }: ResendDocumentOptions) => {
+export const resendDocument = async ({
+  id,
+  userId,
+  recipients,
+  teamId,
+  requestMetadata,
+}: ResendDocumentOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
@@ -49,7 +68,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
@@ -90,19 +109,19 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
   });
 
   if (!envelope) {
-    throw new Error('Document not found');
+    throw new Error("Document not found");
   }
 
   if (envelope.recipients.length === 0) {
-    throw new Error('Document has no recipients');
+    throw new Error("Document has no recipients");
   }
 
   if (envelope.status === DocumentStatus.DRAFT) {
-    throw new Error('Can not send draft document');
+    throw new Error("Can not send draft document");
   }
 
   if (isDocumentCompleted(envelope.status)) {
-    throw new Error('Can not send completed document');
+    throw new Error("Can not send completed document");
   }
 
   // A recipientCount of 0 means unlimited recipients are allowed. Block resending
@@ -112,7 +131,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
   const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
 
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
-    throw new AppError('RECIPIENT_LIMIT_EXCEEDED', {
+    throw new AppError("RECIPIENT_LIMIT_EXCEEDED", {
       message: `You cannot send a document with more than ${maximumRecipientCount} recipients`,
       statusCode: 400,
     });
@@ -133,9 +152,9 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
 
   const emailContext = isRecipientSigningRequestEmailEnabled
     ? await getEmailContext({
-        emailType: 'RECIPIENT',
+        emailType: "RECIPIENT",
         source: {
-          type: 'team',
+          type: "team",
           teamId: envelope.teamId,
         },
         meta: envelope.documentMeta,
@@ -187,7 +206,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     teamId: envelope.teamId,
     teamClaim: claims,
     count: recipientsToRemind.length,
-    type: 'email',
+    type: "email",
   });
 
   await Promise.all(
@@ -201,9 +220,10 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       const { email, name } = recipient;
       const selfSigner = email === user.email;
 
-      const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
+      const recipientActionVerb =
+        RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-      let emailMessage = envelope.documentMeta.message || '';
+      let emailMessage = envelope.documentMeta.message || "";
       let emailSubject = `Reminder: Please ${recipientActionVerb} this document`;
 
       if (selfSigner) {
@@ -224,19 +244,20 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       }
 
       const customEmailTemplate = {
-        'signer.name': name,
-        'signer.email': email,
-        'document.name': envelope.title,
+        "signer.name": name,
+        "signer.email": email,
+        "document.name": envelope.title,
       };
 
-      const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+      const assetBaseUrl = getAppUrl() || "http://localhost:3000";
       const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
       const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
         inviterName: user.name || undefined,
-        inviterEmail: teamType === TeamType.TEAM ? envelope.team?.teamEmail?.email || user.email : user.email,
+        inviterEmail:
+          teamType === TeamType.TEAM ? envelope.team?.teamEmail?.email || user.email : user.email,
         assetBaseUrl,
         signDocumentLink,
         customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
@@ -257,7 +278,10 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         },
         replyTo: replyToEmail,
         subject: envelope.documentMeta.subject
-          ? renderCustomEmailTemplate(`Reminder: ${envelope.documentMeta.subject}`, customEmailTemplate)
+          ? renderCustomEmailTemplate(
+              `Reminder: ${envelope.documentMeta.subject}`,
+              customEmailTemplate,
+            )
           : emailSubject,
         react: template,
         branding,
@@ -275,7 +299,12 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
           sendStatus: SendStatus.SENT,
           sentAt: new Date(),
         })
-        .where(and(eq(recipientsTable.id, recipient.id), eq(recipientsTable.sendStatus, SendStatus.NOT_SENT)));
+        .where(
+          and(
+            eq(recipientsTable.id, recipient.id),
+            eq(recipientsTable.sendStatus, SendStatus.NOT_SENT),
+          ),
+        );
 
       await db.insert(documentAuditLogs).values(
         createDocumentAuditLogData({

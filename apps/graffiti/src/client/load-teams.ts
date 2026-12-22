@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZGetTeamsSessionResponseSchema } from '@graffiti/lib/types/team/team-session';
-import type { TGetTeamsSessionResponse } from '@graffiti/lib/types/team/team-session';
-import type { useFateClient } from 'react-fate';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZGetTeamsSessionResponseSchema } from "@graffiti/lib/types/team/team-session";
+import type { TGetTeamsSessionResponse } from "@graffiti/lib/types/team/team-session";
+import type { useFateClient } from "react-fate";
 
-import { ViewerTeamsSessionView, viewerTeamsSessionRequest } from './viewer/views';
+import { ViewerTeamsSessionView, viewerTeamsSessionRequest } from "./viewer/views";
 
 type FateClient = ReturnType<typeof useFateClient>;
 
@@ -13,7 +13,7 @@ type FateClient = ReturnType<typeof useFateClient>;
  */
 export const loadTeams = async (fate: FateClient): Promise<TGetTeamsSessionResponse> => {
   const { viewer } = await fate.request(viewerTeamsSessionRequest(), {
-    mode: 'network-only',
+    mode: "network-only",
   });
 
   if (!viewer) {
@@ -31,8 +31,8 @@ export const loadTeams = async (fate: FateClient): Promise<TGetTeamsSessionRespo
 export const parseTeamsSession = (json: string): TGetTeamsSessionResponse =>
   ZGetTeamsSessionResponseSchema.parse(
     JSON.parse(json, (key, value: unknown) =>
-      DATE_KEYS.has(key) && typeof value === 'string' ? new Date(value) : value,
+      DATE_KEYS.has(key) && typeof value === "string" ? new Date(value) : value,
     ),
   );
 
-const DATE_KEYS = new Set(['createdAt', 'updatedAt']);
+const DATE_KEYS = new Set(["createdAt", "updatedAt"]);

@@ -1,15 +1,29 @@
-import type { FieldType } from '@graffiti/db/enums';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { matchesSearch } from '@graffiti/ui/lib/search-match';
-import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
-import { SearchDialog, SearchEmpty, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
-import { CopySimpleIcon, ShapesIcon, StackIcon, TrashIcon, UserCircleIcon } from '@phosphor-icons/react';
-import { useMemo, useState } from 'react';
+import type { FieldType } from "@graffiti/db/enums";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { matchesSearch } from "@graffiti/ui/lib/search-match";
+import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
+import {
+  SearchDialog,
+  SearchEmpty,
+  SearchList,
+  SearchOption,
+} from "@graffiti/ui/primitives/search-list";
+import {
+  CopySimpleIcon,
+  ShapesIcon,
+  StackIcon,
+  TrashIcon,
+  UserCircleIcon,
+} from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 
-import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
-import { EnvelopeRecipientPicker } from '../envelope-recipient-selector';
-import { EnvelopeCanvasActionButton, EnvelopeCanvasActionButtonGroup } from './envelope-canvas-action-bar';
-import classes from './envelope-canvas.module.css';
+import { fieldButtonList } from "../envelope-editor-fields-drag-drop";
+import { EnvelopeRecipientPicker } from "../envelope-recipient-selector";
+import {
+  EnvelopeCanvasActionButton,
+  EnvelopeCanvasActionButtonGroup,
+} from "./envelope-canvas-action-bar";
+import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasFieldActionButtonsProps = {
   selectedFieldFormIds: Array<string>;
@@ -54,7 +68,9 @@ export const EnvelopeCanvasFieldActionButtons = ({
       return null;
     }
 
-    const recipient = envelope.recipients.find((recipient) => recipient.id === selectedFields[0].recipientId);
+    const recipient = envelope.recipients.find(
+      (recipient) => recipient.id === selectedFields[0].recipientId,
+    );
 
     if (!recipient) {
       return null;
@@ -82,12 +98,20 @@ export const EnvelopeCanvasFieldActionButtons = ({
 
         <EnvelopeCanvasActionButton title="Duplicate" icon={CopySimpleIcon} onClick={onDuplicate} />
 
-        <EnvelopeCanvasActionButton title="Duplicate on all pages" icon={StackIcon} onClick={onDuplicateOnAllPages} />
+        <EnvelopeCanvasActionButton
+          title="Duplicate on all pages"
+          icon={StackIcon}
+          onClick={onDuplicateOnAllPages}
+        />
 
         <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={onDelete} />
       </EnvelopeCanvasActionButtonGroup>
 
-      <SearchDialog label="Change recipient" open={showRecipientSelector} onOpenChange={setShowRecipientSelector}>
+      <SearchDialog
+        label="Change recipient"
+        open={showRecipientSelector}
+        onOpenChange={setShowRecipientSelector}
+      >
         <EnvelopeRecipientPicker
           size="lg"
           label="Select a recipient"
@@ -104,7 +128,11 @@ export const EnvelopeCanvasFieldActionButtons = ({
         />
       </SearchDialog>
 
-      <SearchDialog label="Change field type" open={showFieldTypeSelector} onOpenChange={setShowFieldTypeSelector}>
+      <SearchDialog
+        label="Change field type"
+        open={showFieldTypeSelector}
+        onOpenChange={setShowFieldTypeSelector}
+      >
         <FieldTypePicker
           preselectedFieldType={preselectedFieldType}
           onPick={(type) => {
@@ -125,9 +153,11 @@ type FieldTypePickerProps = {
 };
 
 const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePickerProps) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
-  const shownFields = fieldButtonList.filter((field) => matchesSearch(query, [FRIENDLY_FIELD_TYPE[field.type]]));
+  const shownFields = fieldButtonList.filter((field) =>
+    matchesSearch(query, [FRIENDLY_FIELD_TYPE[field.type]]),
+  );
 
   return (
     <SearchList
@@ -145,13 +175,19 @@ const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePi
       }}
       onEscape={onEscape}
     >
-      {shownFields.length === 0 && <SearchEmpty>No field type matching this description was found.</SearchEmpty>}
+      {shownFields.length === 0 && (
+        <SearchEmpty>No field type matching this description was found.</SearchEmpty>
+      )}
 
       {shownFields.map((field) => {
         const FieldIcon = field.icon;
 
         return (
-          <SearchOption key={field.type} value={field.type} active={field.type === preselectedFieldType}>
+          <SearchOption
+            key={field.type}
+            value={field.type}
+            active={field.type === preselectedFieldType}
+          >
             <FieldIcon size={16} />
             <span className={classes.truncate}>{FRIENDLY_FIELD_TYPE[field.type]}</span>
           </SearchOption>

@@ -1,7 +1,7 @@
-import { colord } from 'colord';
+import { colord } from "colord";
 
-import { DEFAULT_BRAND_COLORS } from '../constants/theme';
-import type { TCssVarsSchema } from '../types/css-vars';
+import { DEFAULT_BRAND_COLORS } from "../constants/theme";
+import type { TCssVarsSchema } from "../types/css-vars";
 
 /**
  * The `brandingColors` tokens that emails actually render — the canonical
@@ -10,20 +10,20 @@ import type { TCssVarsSchema } from '../types/css-vars';
  * both the `EmailBrandingColors` type and the resolver below derive from it.
  */
 const EMAIL_BRANDING_COLOR_KEYS = [
-  'background',
-  'foreground',
-  'muted',
-  'mutedForeground',
-  'primary',
-  'primaryForeground',
-  'secondary',
-  'secondaryForeground',
-  'accent',
-  'accentForeground',
-  'destructive',
-  'destructiveForeground',
-  'warning',
-  'border',
+  "background",
+  "foreground",
+  "muted",
+  "mutedForeground",
+  "primary",
+  "primaryForeground",
+  "secondary",
+  "secondaryForeground",
+  "accent",
+  "accentForeground",
+  "destructive",
+  "destructiveForeground",
+  "warning",
+  "border",
 ] as const satisfies ReadonlyArray<keyof TCssVarsSchema>;
 
 type EmailBrandingColorKey = (typeof EMAIL_BRANDING_COLOR_KEYS)[number];
@@ -65,7 +65,8 @@ const normalizeColorToHex = (value: string | null | undefined): string | null =>
   return parsed.toHex();
 };
 
-const resolve = (value: string | null | undefined, fallback: string): string => normalizeColorToHex(value) ?? fallback;
+const resolve = (value: string | null | undefined, fallback: string): string =>
+  normalizeColorToHex(value) ?? fallback;
 
 /**
  * Resolve a tenant's stored `brandingColors` into an email-ready colour set.
@@ -91,13 +92,25 @@ export const resolveEmailBrandingColors = (
     muted: resolve(brandingColors.muted, DEFAULT_BRAND_COLORS.muted),
     mutedForeground: resolve(brandingColors.mutedForeground, DEFAULT_BRAND_COLORS.mutedForeground),
     primary: resolve(brandingColors.primary, DEFAULT_BRAND_COLORS.primary),
-    primaryForeground: resolve(brandingColors.primaryForeground, DEFAULT_BRAND_COLORS.primaryForeground),
+    primaryForeground: resolve(
+      brandingColors.primaryForeground,
+      DEFAULT_BRAND_COLORS.primaryForeground,
+    ),
     secondary: resolve(brandingColors.secondary, DEFAULT_BRAND_COLORS.secondary),
-    secondaryForeground: resolve(brandingColors.secondaryForeground, DEFAULT_BRAND_COLORS.secondaryForeground),
+    secondaryForeground: resolve(
+      brandingColors.secondaryForeground,
+      DEFAULT_BRAND_COLORS.secondaryForeground,
+    ),
     accent: resolve(brandingColors.accent, DEFAULT_BRAND_COLORS.accent),
-    accentForeground: resolve(brandingColors.accentForeground, DEFAULT_BRAND_COLORS.accentForeground),
+    accentForeground: resolve(
+      brandingColors.accentForeground,
+      DEFAULT_BRAND_COLORS.accentForeground,
+    ),
     destructive: resolve(brandingColors.destructive, DEFAULT_BRAND_COLORS.destructive),
-    destructiveForeground: resolve(brandingColors.destructiveForeground, DEFAULT_BRAND_COLORS.destructiveForeground),
+    destructiveForeground: resolve(
+      brandingColors.destructiveForeground,
+      DEFAULT_BRAND_COLORS.destructiveForeground,
+    ),
     warning: resolve(brandingColors.warning, DEFAULT_BRAND_COLORS.warning),
     border: resolve(brandingColors.border, DEFAULT_BRAND_COLORS.border),
   };

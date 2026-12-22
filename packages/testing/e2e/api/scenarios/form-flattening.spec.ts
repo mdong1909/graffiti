@@ -1,32 +1,32 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
+import fs from "node:fs";
+import path from "node:path";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
 
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { PDF } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
-import { apiReadUpload, apiSignInAs, apiTeamId } from '../../fixtures/api-seeds';
-import { getStoredFile } from '../../fixtures/stored-file';
-import { expect, test } from '../../fixtures/test';
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { PDF } from "@libpdf/core";
+import { eq } from "drizzle-orm";
+import { apiReadUpload, apiSignInAs, apiTeamId } from "../../fixtures/api-seeds";
+import { getStoredFile } from "../../fixtures/stored-file";
+import { expect, test } from "../../fixtures/test";
 
 // Form field names in the test PDF
 const FORM_FIELDS = {
-  TEXT_FIELD: 'test_text_field',
-  COMPANY_NAME: 'company_name',
-  CHECKBOX: 'accept_terms',
-  DROPDOWN: 'country',
+  TEXT_FIELD: "test_text_field",
+  COMPANY_NAME: "company_name",
+  CHECKBOX: "accept_terms",
+  DROPDOWN: "country",
 } as const;
 
 // Test values to insert into form fields
 const TEST_FORM_VALUES = {
-  [FORM_FIELDS.TEXT_FIELD]: 'Hello World',
-  [FORM_FIELDS.COMPANY_NAME]: 'Graffiti Inc.',
+  [FORM_FIELDS.TEXT_FIELD]: "Hello World",
+  [FORM_FIELDS.COMPANY_NAME]: "Graffiti Inc.",
   [FORM_FIELDS.CHECKBOX]: true,
-  [FORM_FIELDS.DROPDOWN]: 'Germany',
+  [FORM_FIELDS.DROPDOWN]: "Germany",
 };
 
 /**
@@ -46,38 +46,45 @@ async function pdfHasFormFields(pdfBuffer: Uint8Array): Promise<boolean> {
 }
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
-test.describe('Form Flattening', () => {
-  const formFieldsPdf = fs.readFileSync(path.join(__dirname, '../../../../../assets/form-fields-test.pdf'));
+test.describe("Form Flattening", () => {
+  const formFieldsPdf = fs.readFileSync(
+    path.join(__dirname, "../../../../../assets/form-fields-test.pdf"),
+  );
 
-  test.describe('Envelope Creation (DOCUMENT type)', () => {
-    test('should flatten form fields when creating a DOCUMENT envelope with formValues', async ({ request }) => {
+  test.describe("Envelope Creation (DOCUMENT type)", () => {
+    test("should flatten form fields when creating a DOCUMENT envelope with formValues", async ({
+      request,
+    }) => {
       const { user, team } = await seedUser();
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
-        title: 'Document with Form Values',
+        title: "Document with Form Values",
         formValues: TEST_FORM_VALUES,
       };
 
       const formData = new FormData();
 
-      formData.append('teamId', String(apiTeamId(api)));
+      formData.append("teamId", String(apiTeamId(api)));
 
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
+      formData.append("payload", JSON.stringify(payload));
+      formData.append(
+        "files",
+        new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
+      );
 
-      const res = await api.post('/api/files/envelope/create', {
+      const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
+      const response = await apiReadUpload<{ id: string }>(res, "envelope create");
 
       // Verify the envelope was created with the correct formValues
       const envelope = assertFound(
@@ -91,7 +98,7 @@ test.describe('Form Flattening', () => {
             },
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(envelope.formValues).toEqual(TEST_FORM_VALUES);
@@ -106,31 +113,36 @@ test.describe('Form Flattening', () => {
       expect(hasFormFields).toBe(false);
     });
 
-    test('should flatten form fields when creating a DOCUMENT envelope without formValues', async ({ request }) => {
+    test("should flatten form fields when creating a DOCUMENT envelope without formValues", async ({
+      request,
+    }) => {
       const { user, team } = await seedUser();
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
-        title: 'Document without Form Values',
+        title: "Document without Form Values",
         // No formValues - but form should still be flattened for DOCUMENT type
       };
 
       const formData = new FormData();
 
-      formData.append('teamId', String(apiTeamId(api)));
+      formData.append("teamId", String(apiTeamId(api)));
 
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
+      formData.append("payload", JSON.stringify(payload));
+      formData.append(
+        "files",
+        new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
+      );
 
-      const res = await api.post('/api/files/envelope/create', {
+      const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
+      const response = await apiReadUpload<{ id: string }>(res, "envelope create");
 
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
@@ -143,7 +155,7 @@ test.describe('Form Flattening', () => {
             },
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       // Get the PDF and verify form fields are flattened
@@ -156,30 +168,30 @@ test.describe('Form Flattening', () => {
     });
   });
 
-  test.describe('Edge Cases', () => {
-    test('should handle PDF without form fields gracefully', async ({ request }) => {
+  test.describe("Edge Cases", () => {
+    test("should handle PDF without form fields gracefully", async ({ request }) => {
       const { user, team } = await seedUser();
       const api = await apiSignInAs(user, team);
 
       // Use a PDF without form fields
-      const examplePdf = fs.readFileSync(path.join(__dirname, '../../../../../assets/example.pdf'));
+      const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../../assets/example.pdf"));
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
-        title: 'Document with No Form Fields',
+        title: "Document with No Form Fields",
         formValues: {
-          nonexistent_field: 'Some Value',
+          nonexistent_field: "Some Value",
         },
       };
 
       const formData = new FormData();
 
-      formData.append('teamId', String(apiTeamId(api)));
+      formData.append("teamId", String(apiTeamId(api)));
 
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
+      formData.append("payload", JSON.stringify(payload));
+      formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
-      const res = await api.post('/api/files/envelope/create', {
+      const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
       });
 
@@ -187,7 +199,7 @@ test.describe('Form Flattening', () => {
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
+      const response = await apiReadUpload<{ id: string }>(res, "envelope create");
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),
@@ -199,37 +211,40 @@ test.describe('Form Flattening', () => {
             },
           },
         }),
-        'envelope',
+        "envelope",
       );
 
-      expect(envelope.formValues).toEqual({ nonexistent_field: 'Some Value' });
+      expect(envelope.formValues).toEqual({ nonexistent_field: "Some Value" });
     });
 
-    test('should handle empty formValues object', async ({ request }) => {
+    test("should handle empty formValues object", async ({ request }) => {
       const { user, team } = await seedUser();
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
-        title: 'Document with Empty Form Values',
+        title: "Document with Empty Form Values",
         formValues: {},
       };
 
       const formData = new FormData();
 
-      formData.append('teamId', String(apiTeamId(api)));
+      formData.append("teamId", String(apiTeamId(api)));
 
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
+      formData.append("payload", JSON.stringify(payload));
+      formData.append(
+        "files",
+        new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
+      );
 
-      const res = await api.post('/api/files/envelope/create', {
+      const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
+      const response = await apiReadUpload<{ id: string }>(res, "envelope create");
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),
@@ -241,7 +256,7 @@ test.describe('Form Flattening', () => {
             },
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       // Form should still be flattened for DOCUMENT type
@@ -251,34 +266,37 @@ test.describe('Form Flattening', () => {
       expect(await pdfHasFormFields(pdfBuffer)).toBe(false);
     });
 
-    test('should handle partial formValues (only some fields)', async ({ request }) => {
+    test("should handle partial formValues (only some fields)", async ({ request }) => {
       const { user, team } = await seedUser();
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
-        title: 'Document with Partial Form Values',
+        title: "Document with Partial Form Values",
         formValues: {
-          [FORM_FIELDS.TEXT_FIELD]: 'Only this field',
+          [FORM_FIELDS.TEXT_FIELD]: "Only this field",
           // Other fields not set
         },
       };
 
       const formData = new FormData();
 
-      formData.append('teamId', String(apiTeamId(api)));
+      formData.append("teamId", String(apiTeamId(api)));
 
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
+      formData.append("payload", JSON.stringify(payload));
+      formData.append(
+        "files",
+        new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
+      );
 
-      const res = await api.post('/api/files/envelope/create', {
+      const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
+      const response = await apiReadUpload<{ id: string }>(res, "envelope create");
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),
@@ -290,12 +308,12 @@ test.describe('Form Flattening', () => {
             },
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       // Should store the partial formValues
       expect(envelope.formValues).toEqual({
-        [FORM_FIELDS.TEXT_FIELD]: 'Only this field',
+        [FORM_FIELDS.TEXT_FIELD]: "Only this field",
       });
 
       // Form should still be flattened

@@ -1,7 +1,7 @@
-import type { SubscriptionClaim } from '@graffiti/db/types';
-import { ZSubscriptionClaimDataSchema } from '@graffiti/lib/types/admin/subscription-claim';
-import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import type { SubscriptionClaim } from "@graffiti/db/types";
+import { ZSubscriptionClaimDataSchema } from "@graffiti/lib/types/admin/subscription-claim";
+import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from "@graffiti/lib/types/subscription";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import {
   Form,
   FormControl,
@@ -10,20 +10,20 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group, Paper, Stack, Text } from '@mantine/core';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group, Paper, Stack, Text } from "@mantine/core";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { ClaimLimitFields } from '../general/claim-limit-fields';
-import classes from './form.module.css';
+import { ClaimLimitFields } from "../general/claim-limit-fields";
+import classes from "./form.module.css";
 
 export type SubscriptionClaimFormValues = z.infer<typeof ZSubscriptionClaimDataSchema>;
 
 type SubscriptionClaimFormProps = {
-  subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
+  subscriptionClaim: Omit<SubscriptionClaim, "id" | "createdAt" | "updatedAt">;
   onFormSubmit: (data: SubscriptionClaimFormValues) => Promise<void>;
   formSubmitTrigger?: React.ReactNode;
 };
@@ -55,7 +55,11 @@ export const SubscriptionClaimForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
-        <Fieldset variant="unstyled" disabled={form.formState.isSubmitting} className={classes.stack}>
+        <Fieldset
+          variant="unstyled"
+          disabled={form.formState.isSubmitting}
+          className={classes.stack}
+        >
           <FormField
             control={form.control}
             name="name"
@@ -104,7 +108,9 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
+                <FormDescription>
+                  Maximum number of uploaded files per envelope allowed
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -124,7 +130,9 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
+                <FormDescription>
+                  Maximum number of recipients per document allowed. 0 = Unlimited
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -144,7 +152,9 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
+                <FormDescription>
+                  Maximum number of contents per envelope allowed. 0 = Unlimited
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -164,7 +174,9 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>Maximum number of image contents per envelope allowed. 0 = Unlimited</FormDescription>
+                <FormDescription>
+                  Maximum number of image contents per envelope allowed. 0 = Unlimited
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -184,7 +196,11 @@ export const SubscriptionClaimForm = ({
                       <FormItem>
                         <FormControl>
                           <Group gap="xs">
-                            <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
+                            <Checkbox
+                              id={`flag-${key}`}
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
 
                             <Text component="label" size="sm" c="dimmed" htmlFor={`flag-${key}`}>
                               {label}

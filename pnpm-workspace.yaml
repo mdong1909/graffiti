@@ -12,12 +12,12 @@ minimumReleaseAge: 4320
 # Void and fate ship alongside gravity and are pinned to its versions (plan X2), so they can't wait out the cooldown.
 minimumReleaseAgeExclude:
   - void
-  - '@void/*'
-  - '@voidzero-dev/*'
+  - "@void/*"
+  - "@voidzero-dev/*"
   - void-fate
   - react-fate
-  - '@nkzw/fate'
-  - '@nkzw/fate-indexeddb'
+  - "@nkzw/fate"
+  - "@nkzw/fate-indexeddb"
 
 catalog:
   react: ^19.2.7
@@ -39,16 +39,16 @@ overrides:
   fflate@0.7: ^0.7.5
   pdfjs-dist: 5.4.296
   postcss: ^8.5.19
-  react: 'catalog:'
-  react-dom: 'catalog:'
-  '@types/react': ^19.2.17
-  '@types/react-dom': ^19.2.3
+  react: "catalog:"
+  react-dom: "catalog:"
+  "@types/react": ^19.2.17
+  "@types/react-dom": ^19.2.3
   typescript: 5.6.2
-  '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
-  '@hono/vite-dev-server>@hono/node-server': ^2.1.11
-  '@hono/vite-dev-server>minimatch': ^11.0.10
+  "@tailwindcss/typography>postcss-selector-parser": ^6.1.5
+  "@hono/vite-dev-server>@hono/node-server": ^2.1.11
+  "@hono/vite-dev-server>minimatch": ^11.0.10
   minimatch@11: ^11.0.10
-  vite@*: 'catalog:'
+  vite@*: "catalog:"
 
 patchedDependencies:
   harfbuzzjs: patches/harfbuzzjs.patch

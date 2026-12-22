@@ -1,13 +1,13 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
-import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { Group } from '@mantine/core';
-import { UploadSimpleIcon } from '@phosphor-icons/react';
-import type { DropEvent, FileRejection } from 'react-dropzone';
-import { useDropzone } from 'react-dropzone';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/lib/constants/upload-mime-types";
+import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { Group } from "@mantine/core";
+import { UploadSimpleIcon } from "@phosphor-icons/react";
+import type { DropEvent, FileRejection } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 
-import { Button } from './button';
+import { Button } from "./button";
 
 export type DocumentUploadButtonProps = {
   className?: string;
@@ -27,7 +27,7 @@ export const DocumentUploadButton = ({
   onDrop,
   onDropRejected,
   disabled,
-  disabledMessage = 'You cannot upload documents at this time.',
+  disabledMessage = "You cannot upload documents at this time.",
   type,
   maxFiles,
   ...props
@@ -47,8 +47,8 @@ export const DocumentUploadButton = ({
   });
 
   const heading = {
-    [EnvelopeType.DOCUMENT]: 'Upload Document',
-    [EnvelopeType.TEMPLATE]: 'Upload Template',
+    [EnvelopeType.DOCUMENT]: "Upload Document",
+    [EnvelopeType.TEMPLATE]: "Upload Template",
   };
 
   return (

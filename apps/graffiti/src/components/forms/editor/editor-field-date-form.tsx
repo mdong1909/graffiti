@@ -3,16 +3,19 @@ import {
   FIELD_DATE_META_DEFAULT_VALUES,
   FIELD_DEFAULT_GENERIC_ALIGN,
   ZDateFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TDateFieldMeta as DateFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form } from '@graffiti/ui/primitives/form/form';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TDateFieldMeta as DateFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Form } from "@graffiti/ui/primitives/form/form";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
-import { EditorGenericFontSizeField, EditorGenericTextAlignField } from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
+import {
+  EditorGenericFontSizeField,
+  EditorGenericTextAlignField,
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZDateFieldFormSchema = ZDateFieldMeta.pick({
   fontSize: true,
@@ -29,13 +32,13 @@ type EditorFieldDateFormProps = {
 
 export const EditorFieldDateForm = ({
   value = {
-    type: 'date',
+    type: "date",
   },
   onValueChange,
 }: EditorFieldDateFormProps) => {
   const form = useForm<TDateFieldFormSchema>({
     resolver: zodFormResolver<TDateFieldFormSchema>(ZDateFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
@@ -55,7 +58,7 @@ export const EditorFieldDateForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'date',
+        type: "date",
         ...validatedFormValues.data,
       });
     }

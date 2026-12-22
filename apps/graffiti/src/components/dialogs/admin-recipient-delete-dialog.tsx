@@ -1,6 +1,6 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -18,23 +18,28 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@graffiti/ui/primitives/tooltip";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { AdminResultView } from '~/client/admin/documents-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { AdminResultView } from "~/client/admin/documents-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 const ZAdminRecipientDeleteFormSchema = z.object({
-  reason: z.string().trim().min(1, { message: 'A reason is required' }).max(500),
+  reason: z.string().trim().min(1, { message: "A reason is required" }).max(500),
 });
 
 type TAdminRecipientDeleteFormSchema = z.infer<typeof ZAdminRecipientDeleteFormSchema>;
@@ -62,14 +67,16 @@ export const AdminRecipientDeleteDialog = ({
   const form = useForm<TAdminRecipientDeleteFormSchema>({
     resolver: zodResolver(ZAdminRecipientDeleteFormSchema),
     defaultValues: {
-      reason: '',
+      reason: "",
     },
   });
 
   const fate = useFateClient();
 
   const recipientLabel =
-    recipientName && recipientName !== recipientEmail ? `${recipientName} (${recipientEmail})` : recipientEmail;
+    recipientName && recipientName !== recipientEmail
+      ? `${recipientName} (${recipientEmail})`
+      : recipientEmail;
 
   const onOpenChange = (open: boolean) => {
     if (form.formState.isSubmitting) {
@@ -98,8 +105,8 @@ export const AdminRecipientDeleteDialog = ({
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      form.setError('root', {
-        message: error.message || 'We encountered an unknown error while removing the recipient.',
+      form.setError("root", {
+        message: error.message || "We encountered an unknown error while removing the recipient.",
       });
     }
   };
@@ -137,8 +144,9 @@ export const AdminRecipientDeleteDialog = ({
           <DialogDescription>
             <Text span fw={500}>
               {recipientLabel}
-            </Text>{' '}
-            and their fields will be removed from this document. They and the document owner will be emailed.
+            </Text>{" "}
+            and their fields will be removed from this document. They and the document owner will be
+            emailed.
           </DialogDescription>
         </DialogHeader>
 
@@ -160,10 +168,16 @@ export const AdminRecipientDeleteDialog = ({
                     <FormLabel required>Reason</FormLabel>
 
                     <FormControl>
-                      <Textarea {...field} rows={3} placeholder={`e.g. Removed at the sender's request`} />
+                      <Textarea
+                        {...field}
+                        rows={3}
+                        placeholder={`e.g. Removed at the sender's request`}
+                      />
                     </FormControl>
 
-                    <FormDescription>Visible to the document owner in the audit log.</FormDescription>
+                    <FormDescription>
+                      Visible to the document owner in the audit log.
+                    </FormDescription>
 
                     <FormMessage />
                   </FormItem>

@@ -1,6 +1,6 @@
-import { defineHandler, defineHead } from 'void';
+import { defineHandler, defineHead } from "void";
 
-import { requireTeamSettingsAccess } from '../../../../../../src/server/team-settings-access';
+import { requireTeamSettingsAccess } from "../../../../../../src/server/team-settings-access";
 
 export const loader = defineHandler(async (c) => {
   await requireTeamSettingsAccess(c);
@@ -9,5 +9,5 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const head = defineHead(() => ({
-  title: 'Team Members',
+  title: "Team Members",
 }));

@@ -1,13 +1,13 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
-import type { FateRecord } from '@nkzw/fate/server';
-import type { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import type { FateRecord } from "@nkzw/fate/server";
+import type { z } from "zod";
 
-import { requireViewer } from '../context';
-import type { FateContext } from '../context';
-import { fateType, viewerMutation } from '../define';
-import type { FateType } from '../define';
+import { requireViewer } from "../context";
+import type { FateContext } from "../context";
+import { fateType, viewerMutation } from "../define";
+import type { FateType } from "../define";
 
 /**
  * The signed-in admin, or the refusal tRPC's `adminProcedure` gave everyone else. A disabled admin never gets
@@ -18,7 +18,7 @@ const requireAdmin = (ctx: FateContext | undefined): SessionUser => {
 
   if (!isAdmin(viewer)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Not authorized to perform this action.',
+      message: "Not authorized to perform this action.",
     });
   }
 

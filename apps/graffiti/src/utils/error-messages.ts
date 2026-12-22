@@ -1,5 +1,5 @@
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { match } from 'ts-pattern';
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { match } from "ts-pattern";
 
 export type ErrorMessageDescriptor = {
   title: string;
@@ -7,47 +7,52 @@ export type ErrorMessageDescriptor = {
 };
 
 const RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE = {
-  title: 'Too many recipients',
+  title: "Too many recipients",
   description:
-    'This document has too many recipients. Please remove some recipients or contact support if you need more.',
+    "This document has too many recipients. Please remove some recipients or contact support if you need more.",
 };
 
 const FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE = {
-  title: 'Fair use limit exceeded',
+  title: "Fair use limit exceeded",
   description: `Your team has reached its plan's fair use limit. Please contact your team administrator or support to continue.`,
 };
 
 const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {
-  title: 'Link unavailable',
-  description: 'This link can no longer be used. Please contact the sender.',
+  title: "Link unavailable",
+  description: "This link can no longer be used. Please contact the sender.",
 };
 
 const MISSING_CONTENT_IMAGE_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: 'Missing images',
-  description: 'One or more image contents have no image. Upload an image for each of them, or remove them.',
+  title: "Missing images",
+  description:
+    "One or more image contents have no image. Upload an image for each of them, or remove them.",
 };
 
 const ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: 'Envelope content limit exceeded',
-  description: 'This envelope has too many content items. Please remove some, or contact support if you need more.',
+  title: "Envelope content limit exceeded",
+  description:
+    "This envelope has too many content items. Please remove some, or contact support if you need more.",
 };
 
 const ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: 'Envelope image content limit exceeded',
+  title: "Envelope image content limit exceeded",
   description:
-    'This envelope has too many image content items. Please remove some, or contact support if you need more.',
+    "This envelope has too many image content items. Please remove some, or contact support if you need more.",
 };
 
 export const getDistributeErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
-    .with('RECIPIENT_LIMIT_EXCEEDED', () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
+    .with("RECIPIENT_LIMIT_EXCEEDED", () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with('MISSING_CONTENT_IMAGE', () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
-    .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE)
+    .with("MISSING_CONTENT_IMAGE", () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
+    .with("ENVELOPE_CONTENT_LIMIT_EXCEEDED", () => ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
+    .with(
+      "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED",
+      () => ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE,
+    )
     .otherwise(() => ({
-      title: 'Something went wrong',
-      description: 'An error occurred while distributing the document.',
+      title: "Something went wrong",
+      description: "An error occurred while distributing the document.",
     }));
 };
 
@@ -59,66 +64,67 @@ export const getDistributeErrorMessage = (code: string): ErrorMessageDescriptor 
 export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with(AppErrorCode.NOT_FOUND, () => ({
-      title: 'Document no longer available',
+      title: "Document no longer available",
       description:
-        'This document can no longer be signed. It may have been removed by the sender, or your signing access may have been revoked. Please contact the sender for a new signing link.',
+        "This document can no longer be signed. It may have been removed by the sender, or your signing access may have been revoked. Please contact the sender for a new signing link.",
     }))
     .with(AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS, () => ({
-      title: 'Some fields were not saved',
+      title: "Some fields were not saved",
       description:
-        'One or more of your required fields have not been saved. Please refresh the page, complete any empty required fields, and try again.',
+        "One or more of your required fields have not been saved. Please refresh the page, complete any empty required fields, and try again.",
     }))
     .with(AppErrorCode.RECIPIENT_OUT_OF_TURN, () => ({
       title: `It's not your turn to sign yet`,
       description:
-        'This document is signed in a set order and other recipients must sign before you. You will receive an email when it is your turn.',
+        "This document is signed in a set order and other recipients must sign before you. You will receive an email when it is your turn.",
     }))
     .with(AppErrorCode.RECIPIENT_EXPIRED, () => ({
-      title: 'Signing link expired',
-      description: 'Your signing link has expired. Please contact the sender to request a new one.',
+      title: "Signing link expired",
+      description: "Your signing link has expired. Please contact the sender to request a new one.",
     }))
     .with(AppErrorCode.ENVELOPE_COMPLETED, () => ({
-      title: 'Document already completed',
-      description: 'This document has already been completed and no further signatures can be added.',
+      title: "Document already completed",
+      description:
+        "This document has already been completed and no further signatures can be added.",
     }))
     .with(AppErrorCode.ENVELOPE_REJECTED, () => ({
-      title: 'Document rejected',
-      description: 'This document has been rejected by a recipient and can no longer be signed.',
+      title: "Document rejected",
+      description: "This document has been rejected by a recipient and can no longer be signed.",
     }))
     .with(AppErrorCode.ENVELOPE_CANCELLED, () => ({
-      title: 'Document cancelled',
+      title: "Document cancelled",
       description:
-        'This document has been cancelled by the sender and can no longer be signed. Please contact the sender if you believe this is a mistake.',
+        "This document has been cancelled by the sender and can no longer be signed. Please contact the sender if you believe this is a mistake.",
     }))
     .with(AppErrorCode.ENVELOPE_DRAFT, () => ({
-      title: 'Document not ready',
+      title: "Document not ready",
       description:
-        'This document has not been sent for signing yet. Please wait for the sender to send it before signing.',
+        "This document has not been sent for signing yet. Please wait for the sender to send it before signing.",
     }))
-    .with('ACCOUNT_DISABLED', () => ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE)
+    .with("ACCOUNT_DISABLED", () => ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE)
     .otherwise(() => ({
-      title: 'Something went wrong',
-      description: 'We were unable to submit this document at this time. Please try again later.',
+      title: "Something went wrong",
+      description: "We were unable to submit this document at this time. Please try again later.",
     }));
 };
 
 export const getUploadErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with('INVALID_DOCUMENT_FILE', () => ({
-      title: 'Error',
-      description: 'The file is not a valid PDF or is password protected.',
+    .with("INVALID_DOCUMENT_FILE", () => ({
+      title: "Error",
+      description: "The file is not a valid PDF or is password protected.",
     }))
-    .with('ENVELOPE_ITEM_LIMIT_EXCEEDED', () => ({
-      title: 'Error',
-      description: 'You have reached the limit of the number of files per envelope.',
+    .with("ENVELOPE_ITEM_LIMIT_EXCEEDED", () => ({
+      title: "Error",
+      description: "You have reached the limit of the number of files per envelope.",
     }))
-    .with('UNSUPPORTED_FILE_TYPE', () => ({
-      title: 'Error',
+    .with("UNSUPPORTED_FILE_TYPE", () => ({
+      title: "Error",
       description: `This file type isn't supported. Please upload a PDF.`,
     }))
     .otherwise(() => ({
-      title: 'Error',
-      description: 'An error occurred while uploading your document.',
+      title: "Error",
+      description: "An error occurred while uploading your document.",
     }));
 };

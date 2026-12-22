@@ -1,33 +1,38 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { setEnvelopeContents } from '@graffiti/lib/server-only/envelope-content/set-envelope-contents';
-import { UNSAFE_deleteEnvelopeItem } from '@graffiti/lib/server-only/envelope-item/delete-envelope-item';
-import { UNSAFE_updateEnvelopeItems } from '@graffiti/lib/server-only/envelope-item/update-envelope-items';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
-import { setDocumentRecipients } from '@graffiti/lib/server-only/recipient/set-document-recipients';
-import { ZSetEnvelopeContentsRequestSchema } from '@graffiti/lib/types/envelope/set-envelope-contents';
-import { ZSetEnvelopeFieldsRequestSchema } from '@graffiti/lib/types/envelope/set-envelope-fields';
-import { ZSetEnvelopeRecipientsRequestSchema } from '@graffiti/lib/types/envelope/set-envelope-recipients';
-import { ZUpdateEnvelopeItemsRequestSchema } from '@graffiti/lib/types/envelope/update-envelope-items';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { setEnvelopeContents } from "@graffiti/lib/server-only/envelope-content/set-envelope-contents";
+import { UNSAFE_deleteEnvelopeItem } from "@graffiti/lib/server-only/envelope-item/delete-envelope-item";
+import { UNSAFE_updateEnvelopeItems } from "@graffiti/lib/server-only/envelope-item/update-envelope-items";
+import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { setFieldsForDocument } from "@graffiti/lib/server-only/field/set-fields-for-document";
+import { setDocumentRecipients } from "@graffiti/lib/server-only/recipient/set-document-recipients";
+import { ZSetEnvelopeContentsRequestSchema } from "@graffiti/lib/types/envelope/set-envelope-contents";
+import { ZSetEnvelopeFieldsRequestSchema } from "@graffiti/lib/types/envelope/set-envelope-fields";
+import { ZSetEnvelopeRecipientsRequestSchema } from "@graffiti/lib/types/envelope/set-envelope-recipients";
+import { ZUpdateEnvelopeItemsRequestSchema } from "@graffiti/lib/types/envelope/update-envelope-items";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { readRecord, viewerMutation } from '../define';
-import { answerWithEnvelope } from '../envelope/mutations';
-import { envelopeRecordId } from '../envelope/record-ids';
-import { recipientDataView, toRecipientRecord } from '../envelope/types';
-import type { Recipient, RecipientRecord } from '../envelope/types';
-import { envelopeContentDataView, fieldDataView, toEnvelopeContentRecord, toFieldRecord } from './types';
-import type { EnvelopeContent, EnvelopeContentRecord, FieldRecord } from './types';
+import { readRecord, viewerMutation } from "../define";
+import { answerWithEnvelope } from "../envelope/mutations";
+import { envelopeRecordId } from "../envelope/record-ids";
+import { recipientDataView, toRecipientRecord } from "../envelope/types";
+import type { Recipient, RecipientRecord } from "../envelope/types";
+import {
+  envelopeContentDataView,
+  fieldDataView,
+  toEnvelopeContentRecord,
+  toFieldRecord,
+} from "./types";
+import type { EnvelopeContent, EnvelopeContentRecord, FieldRecord } from "./types";
 
 /**
  * What saving the editor's fields answers: the envelope's fields as stored after the save.
  */
-const envelopeFieldsDataView = dataView<{ id: string; fields: Array<FieldRecord> }>('Envelope')({
+const envelopeFieldsDataView = dataView<{ id: string; fields: Array<FieldRecord> }>("Envelope")({
   id: true,
   fields: list(fieldDataView),
 });
@@ -44,7 +49,9 @@ export type EnvelopeRecipientsSaveRecord = {
 /**
  * What saving the editor's recipients answers. Not a stored record: never readable by id.
  */
-export const envelopeRecipientsSaveDataView = dataView<EnvelopeRecipientsSaveRecord>('EnvelopeRecipientsSave')({
+export const envelopeRecipientsSaveDataView = dataView<EnvelopeRecipientsSaveRecord>(
+  "EnvelopeRecipientsSave",
+)({
   id: true,
   recipients: list(recipientDataView),
   assignedIds: true,
@@ -52,7 +59,7 @@ export const envelopeRecipientsSaveDataView = dataView<EnvelopeRecipientsSaveRec
 
 export type EnvelopeRecipientsSave = Entity<
   typeof envelopeRecipientsSaveDataView,
-  'EnvelopeRecipientsSave',
+  "EnvelopeRecipientsSave",
   {
     recipients: Array<Recipient>;
   }
@@ -70,7 +77,9 @@ export type EnvelopeContentsSaveRecord = {
 /**
  * What saving the editor's contents answers. Not a stored record: never readable by id.
  */
-export const envelopeContentsSaveDataView = dataView<EnvelopeContentsSaveRecord>('EnvelopeContentsSave')({
+export const envelopeContentsSaveDataView = dataView<EnvelopeContentsSaveRecord>(
+  "EnvelopeContentsSave",
+)({
   id: true,
   contents: list(envelopeContentDataView),
   assignedIds: true,
@@ -78,13 +87,13 @@ export const envelopeContentsSaveDataView = dataView<EnvelopeContentsSaveRecord>
 
 export type EnvelopeContentsSave = Entity<
   typeof envelopeContentsSaveDataView,
-  'EnvelopeContentsSave',
+  "EnvelopeContentsSave",
   {
     contents: Array<EnvelopeContent>;
   }
 >;
 
-const deletedEnvelopeItemDataView = dataView<{ id: string }>('EnvelopeItem')({
+const deletedEnvelopeItemDataView = dataView<{ id: string }>("EnvelopeItem")({
   id: true,
 });
 
@@ -116,8 +125,8 @@ export const ZDeleteEnvelopeItemInputSchema = z.object({
 });
 
 export const envelopeEditorMutations = {
-  'envelope.setRecipients': viewerMutation({
-    type: 'EnvelopeRecipientsSave',
+  "envelope.setRecipients": viewerMutation({
+    type: "EnvelopeRecipientsSave",
     input: ZSetEnvelopeRecipientsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, envelopeType, recipients } = input;
@@ -128,7 +137,7 @@ export const envelopeEditorMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         recipients,
@@ -159,8 +168,8 @@ export const envelopeEditorMutations = {
     },
   }),
 
-  'envelope.setFields': viewerMutation({
-    type: 'Envelope',
+  "envelope.setFields": viewerMutation({
+    type: "Envelope",
     input: ZSetEnvelopeFieldsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, envelopeType, fields } = input;
@@ -171,7 +180,7 @@ export const envelopeEditorMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         fields: fields.map((field) => ({
@@ -197,8 +206,8 @@ export const envelopeEditorMutations = {
     },
   }),
 
-  'envelope.setContents': viewerMutation({
-    type: 'EnvelopeContentsSave',
+  "envelope.setContents": viewerMutation({
+    type: "EnvelopeContentsSave",
     input: ZSetEnvelopeContentsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, contents } = input;
@@ -207,7 +216,7 @@ export const envelopeEditorMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         contents,
@@ -238,15 +247,15 @@ export const envelopeEditorMutations = {
     },
   }),
 
-  'envelope.updateItems': viewerMutation({
-    type: 'Envelope',
+  "envelope.updateItems": viewerMutation({
+    type: "Envelope",
     input: ZUpdateEnvelopeItemsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, data } = input;
 
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         type: null,
@@ -264,7 +273,7 @@ export const envelopeEditorMutations = {
 
       if (!envelope) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Envelope not found',
+          message: "Envelope not found",
         });
       }
 
@@ -285,13 +294,13 @@ export const envelopeEditorMutations = {
       if (hasTitleChange || hasOrderChange) {
         if (hasTitleChange && !permissions.canTitleBeChanged) {
           throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: 'Envelope item title is not editable',
+            message: "Envelope item title is not editable",
           });
         }
 
         if (hasOrderChange && !permissions.canOrderBeChanged) {
           throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: 'Envelope item order is not editable',
+            message: "Envelope item order is not editable",
           });
         }
 
@@ -301,7 +310,7 @@ export const envelopeEditorMutations = {
 
         if (!itemsBelongToEnvelope) {
           throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: 'One or more envelope items to update do not exist',
+            message: "One or more envelope items to update do not exist",
           });
         }
 
@@ -322,15 +331,15 @@ export const envelopeEditorMutations = {
     },
   }),
 
-  'envelopeItem.delete': viewerMutation({
-    type: 'EnvelopeItem',
+  "envelopeItem.delete": viewerMutation({
+    type: "EnvelopeItem",
     input: ZDeleteEnvelopeItemInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, id } = input;
 
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         type: null,
@@ -347,7 +356,7 @@ export const envelopeEditorMutations = {
 
       if (!envelope) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Envelope not found',
+          message: "Envelope not found",
         });
       }
 
@@ -355,7 +364,7 @@ export const envelopeEditorMutations = {
 
       if (!canFileBeChanged) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Envelope item is not editable',
+          message: "Envelope item is not editable",
         });
       }
 
@@ -381,7 +390,7 @@ export const envelopeEditorMutations = {
 const assertDocument = (envelopeType: EnvelopeType) => {
   if (envelopeType !== EnvelopeType.DOCUMENT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Templates are not supported',
+      message: "Templates are not supported",
     });
   }
 };

@@ -1,32 +1,44 @@
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 import {
   getQuotaUsagePercent,
   isQuotaExceeded,
   isQuotaNearing,
   normalizeCapacityLimit,
-} from '@graffiti/lib/universal/quota-usage';
-import { cn } from '@graffiti/ui/lib/utils';
-import type { BadgeProps } from '@graffiti/ui/primitives/badge';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Progress } from '@graffiti/ui/primitives/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Group, Stack, Text, Title } from '@mantine/core';
+} from "@graffiti/lib/universal/quota-usage";
+import { cn } from "@graffiti/ui/lib/utils";
+import type { BadgeProps } from "@graffiti/ui/primitives/badge";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Progress } from "@graffiti/ui/primitives/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Group, Stack, Text, Title } from "@mantine/core";
 
-import type { TeamClaim, TeamMonthlyStat } from '@graffiti/db/types';
-import { EnvelopeIcon, EnvelopeOpenIcon, FileIcon, PlugIcon, UsersIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
-import { useId, useState } from 'react';
+import type { TeamClaim, TeamMonthlyStat } from "@graffiti/db/types";
+import {
+  EnvelopeIcon,
+  EnvelopeOpenIcon,
+  FileIcon,
+  PlugIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { useId, useState } from "react";
 
-import { TeamUsageResetButton } from './team-usage-reset-button';
-import classes from './team-usage-panel.module.css';
+import { TeamUsageResetButton } from "./team-usage-reset-button";
+import classes from "./team-usage-panel.module.css";
 
 type CapacityUsage = {
   members: number;
 };
 
 type UsageRow = {
-  counter: 'document' | 'email' | 'api';
+  counter: "document" | "email" | "api";
   label: ReactNode;
   icon: Icon;
   used: number;
@@ -35,15 +47,17 @@ type UsageRow = {
 
 type TeamUsagePanelProps = {
   teamId: number;
-  monthlyStats: Array<Pick<TeamMonthlyStat, 'period' | 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports'>>;
-  teamClaim: Omit<TeamClaim, 'createdAt' | 'updatedAt'>;
+  monthlyStats: Array<
+    Pick<TeamMonthlyStat, "period" | "documentCount" | "emailCount" | "apiCount" | "emailReports">
+  >;
+  teamClaim: Omit<TeamClaim, "createdAt" | "updatedAt">;
   capacityUsage?: CapacityUsage;
 };
 
 type UsageCardState = {
   status: {
     label: ReactNode;
-    variant: NonNullable<BadgeProps['variant']>;
+    variant: NonNullable<BadgeProps["variant"]>;
   };
   percent: number;
   hasFiniteLimit: boolean;
@@ -63,7 +77,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (limit === null || limit === undefined) {
     return {
-      status: { label: <>Unlimited</>, variant: 'neutral' },
+      status: { label: <>Unlimited</>, variant: "neutral" },
       percent,
       hasFiniteLimit,
       progressClassName: undefined,
@@ -73,7 +87,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (limit === 0) {
     return {
-      status: { label: <>Blocked</>, variant: 'destructive' },
+      status: { label: <>Blocked</>, variant: "destructive" },
       percent,
       hasFiniteLimit,
       progressClassName: undefined,
@@ -83,7 +97,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (used > limit) {
     return {
-      status: { label: <>Exceeded</>, variant: 'destructive' },
+      status: { label: <>Exceeded</>, variant: "destructive" },
       percent,
       hasFiniteLimit,
       progressClassName: classes.exceeded,
@@ -93,7 +107,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (isQuotaExceeded(limit, used)) {
     return {
-      status: { label: <>Limit reached</>, variant: 'orange' },
+      status: { label: <>Limit reached</>, variant: "orange" },
       percent,
       hasFiniteLimit,
       progressClassName: classes.limitReached,
@@ -103,7 +117,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (isQuotaNearing(limit, used)) {
     return {
-      status: { label: <>Near limit</>, variant: 'warning' },
+      status: { label: <>Near limit</>, variant: "warning" },
       percent,
       hasFiniteLimit,
       progressClassName: classes.nearing,
@@ -112,7 +126,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
   }
 
   return {
-    status: { label: <>Within limit</>, variant: 'default' },
+    status: { label: <>Within limit</>, variant: "default" },
     percent,
     hasFiniteLimit,
     progressClassName: undefined,
@@ -131,8 +145,20 @@ type UsageStatCardProps = {
   action?: ReactNode;
 };
 
-const UsageStatCard = ({ label, icon: Icon, used, limit, countOnly = false, footnote, action }: UsageStatCardProps) => {
-  const { status, percent, hasFiniteLimit, progressClassName, subtext } = getUsageCardState({ used, limit, footnote });
+const UsageStatCard = ({
+  label,
+  icon: Icon,
+  used,
+  limit,
+  countOnly = false,
+  footnote,
+  action,
+}: UsageStatCardProps) => {
+  const { status, percent, hasFiniteLimit, progressClassName, subtext } = getUsageCardState({
+    used,
+    limit,
+    footnote,
+  });
 
   return (
     <div className={classes.card}>
@@ -169,7 +195,9 @@ const UsageStatCard = ({ label, icon: Icon, used, limit, countOnly = false, foot
           ) : null}
         </Group>
 
-        {hasFiniteLimit ? <Progress className={cn(classes.progress, progressClassName)} value={percent} /> : null}
+        {hasFiniteLimit ? (
+          <Progress className={cn(classes.progress, progressClassName)} value={percent} />
+        ) : null}
 
         {subtext ? (
           <Text mt="xs" size="xs" c="dimmed">
@@ -183,11 +211,19 @@ const UsageStatCard = ({ label, icon: Icon, used, limit, countOnly = false, foot
   );
 };
 
-export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage }: TeamUsagePanelProps) => {
+export const TeamUsagePanel = ({
+  teamId,
+  monthlyStats,
+  teamClaim,
+  capacityUsage,
+}: TeamUsagePanelProps) => {
   const monthlyUsagePeriodId = useId();
-  const [selectedPeriod, setSelectedPeriod] = useState<string | undefined>(() => monthlyStats[0]?.period);
+  const [selectedPeriod, setSelectedPeriod] = useState<string | undefined>(
+    () => monthlyStats[0]?.period,
+  );
 
-  const selectedStat = monthlyStats.find((stat) => stat.period === selectedPeriod) ?? monthlyStats[0];
+  const selectedStat =
+    monthlyStats.find((stat) => stat.period === selectedPeriod) ?? monthlyStats[0];
 
   // Resetting a counter only affects the current month (the server hardcodes the
   // current period), so only offer the reset action when viewing the current month.
@@ -196,7 +232,7 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
   const capacityRows = capacityUsage
     ? [
         {
-          key: 'members',
+          key: "members",
           label: <>Members</>,
           icon: UsersIcon,
           used: capacityUsage.members,
@@ -207,21 +243,21 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
 
   const monthlyRows: Array<UsageRow> = [
     {
-      counter: 'document',
+      counter: "document",
       label: <>Documents</>,
       icon: FileIcon,
       used: selectedStat?.documentCount ?? 0,
       effectiveLimit: teamClaim.documentQuota,
     },
     {
-      counter: 'email',
+      counter: "email",
       label: <>Emails</>,
       icon: EnvelopeIcon,
       used: selectedStat?.emailCount ?? 0,
       effectiveLimit: teamClaim.emailQuota,
     },
     {
-      counter: 'api',
+      counter: "api",
       label: <>API requests</>,
       icon: PlugIcon,
       used: selectedStat?.apiCount ?? 0,
@@ -234,7 +270,13 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
       {capacityRows.length > 0 ? (
         <div className={classes.grid}>
           {capacityRows.map((row) => (
-            <UsageStatCard key={row.key} label={row.label} icon={row.icon} used={row.used} limit={row.limit} />
+            <UsageStatCard
+              key={row.key}
+              label={row.label}
+              icon={row.icon}
+              used={row.used}
+              limit={row.limit}
+            />
           ))}
         </div>
       ) : null}
@@ -247,7 +289,10 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
 
           {monthlyStats.length > 0 ? (
             <Select value={selectedStat?.period} onValueChange={setSelectedPeriod}>
-              <SelectTrigger className={classes.periodTrigger} aria-labelledby={monthlyUsagePeriodId}>
+              <SelectTrigger
+                className={classes.periodTrigger}
+                aria-labelledby={monthlyUsagePeriodId}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

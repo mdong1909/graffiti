@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -8,17 +8,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { AdminResultView } from '~/client/admin/documents-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { AdminResultView } from "~/client/admin/documents-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminDocumentDeleteDialogProps = {
   envelopeId: string;
@@ -27,7 +27,7 @@ export type AdminDocumentDeleteDialogProps = {
 export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDialogProps) => {
   const router = useRouter();
 
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -53,9 +53,11 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
         }),
       );
 
-      await router.visit('/admin/documents');
+      await router.visit("/admin/documents");
     } catch {
-      setError('We encountered an unknown error while attempting to delete your document. Please try again later.');
+      setError(
+        "We encountered an unknown error while attempting to delete your document. Please try again later.",
+      );
     } finally {
       setIsDeletingDocument(false);
     }
@@ -90,14 +92,20 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
                     </div>
                   )}
 
-                  <Button onClick={handleDeleteDocument} loading={isDeletingDocument} disabled={!reason}>
+                  <Button
+                    onClick={handleDeleteDocument}
+                    loading={isDeletingDocument}
+                    disabled={!reason}
+                  >
                     Delete document
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
           }
-          description={<>Delete the document. This action is irreversible so proceed with caution.</>}
+          description={
+            <>Delete the document. This action is irreversible so proceed with caution.</>
+          }
         />
       </div>
     </div>

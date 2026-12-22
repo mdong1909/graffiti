@@ -1,10 +1,13 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents } from '@graffiti/db/schema';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { createCanvas } from '@napi-rs/canvas';
-import type { APIRequestContext } from '@playwright/test';
-import { apiReadUpload, apiTeamId } from './api-seeds';
+import { db } from "@graffiti/db/node";
+import { envelopeContents } from "@graffiti/db/schema";
+import {
+  EnvelopeContentType,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { createCanvas } from "@napi-rs/canvas";
+import type { APIRequestContext } from "@playwright/test";
+import { apiReadUpload, apiTeamId } from "./api-seeds";
 
 type AttachContentImageOptions = {
   envelopeId: string;
@@ -19,7 +22,7 @@ export const attachContentImage = async (
   api: APIRequestContext,
   { envelopeId, envelopeItemId }: AttachContentImageOptions,
 ) => {
-  const envelopeContentId = generateDatabaseId('envelope_content');
+  const envelopeContentId = generateDatabaseId("envelope_content");
 
   await db.insert(envelopeContents).values({
     id: envelopeContentId,
@@ -37,18 +40,21 @@ export const attachContentImage = async (
     }),
   });
 
-  const png = await createCanvas(60, 30).encode('png');
+  const png = await createCanvas(60, 30).encode("png");
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
-  formData.append('file', new File([new Uint8Array(png)], 'image.png', { type: 'image/png' }));
+  formData.append("teamId", String(apiTeamId(api)));
+  formData.append("file", new File([new Uint8Array(png)], "image.png", { type: "image/png" }));
 
-  const response = await api.post(`/api/files/envelope/${envelopeId}/content/${envelopeContentId}/image`, {
-    multipart: formData,
-  });
+  const response = await api.post(
+    `/api/files/envelope/${envelopeId}/content/${envelopeContentId}/image`,
+    {
+      multipart: formData,
+    },
+  );
 
-  await apiReadUpload(response, 'content image upload');
+  await apiReadUpload(response, "content image upload");
 
   return { envelopeContentId };
 };

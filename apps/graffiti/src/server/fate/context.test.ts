@@ -1,27 +1,27 @@
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { FateRequestError } from '@nkzw/fate/server';
-import { describe, expect, it } from 'vite-plus/test';
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { FateRequestError } from "@nkzw/fate/server";
+import { describe, expect, it } from "vite-plus/test";
 
-import { createFateContext, requireViewer } from './context';
+import { createFateContext, requireViewer } from "./context";
 
 const REQUEST_METADATA = {
-  ipAddress: '203.0.113.7',
-  userAgent: 'test-agent',
+  ipAddress: "203.0.113.7",
+  userAgent: "test-agent",
 };
 
 const sessionFor = ({ banned = false }: { banned?: boolean } = {}): SessionState => ({
   session: {
     id: 1,
-    expiresAt: new Date('2027-01-01T00:00:00.000Z'),
+    expiresAt: new Date("2027-01-01T00:00:00.000Z"),
   },
   user: {
     id: 7,
-    name: 'Ada',
-    email: 'ada@example.com',
+    name: "Ada",
+    email: "ada@example.com",
     emailVerified: true,
     avatarImageId: null,
     twoFactorEnabled: false,
-    role: 'user',
+    role: "user",
     signature: null,
     banned,
   },
@@ -33,22 +33,22 @@ const createBannedContext = () =>
     requestMetadata: REQUEST_METADATA,
   });
 
-describe('createFateContext', () => {
-  it('refuses a disabled user whose session is still alive', () => {
+describe("createFateContext", () => {
+  it("refuses a disabled user whose session is still alive", () => {
     expect(createBannedContext).toThrow(FateRequestError);
     expect(createBannedContext).toThrow(
       expect.objectContaining({
-        code: 'FORBIDDEN',
+        code: "FORBIDDEN",
         issues: {
           appError: expect.objectContaining({
-            code: 'ACCOUNT_DISABLED',
+            code: "ACCOUNT_DISABLED",
           }),
         },
       }),
     );
   });
 
-  it('records the signed-in user as the audit user of the request', () => {
+  it("records the signed-in user as the audit user of the request", () => {
     const ctx = createFateContext({
       sessionState: sessionFor(),
       requestMetadata: REQUEST_METADATA,
@@ -56,19 +56,19 @@ describe('createFateContext', () => {
 
     expect(ctx.metadata).toEqual({
       requestMetadata: REQUEST_METADATA,
-      source: 'app',
-      auth: 'session',
+      source: "app",
+      auth: "session",
       auditUser: {
         id: 7,
-        name: 'Ada',
-        email: 'ada@example.com',
+        name: "Ada",
+        email: "ada@example.com",
       },
     });
   });
 });
 
-describe('requireViewer', () => {
-  it('refuses a signed-out request as unauthorized', () => {
+describe("requireViewer", () => {
+  it("refuses a signed-out request as unauthorized", () => {
     const ctx = createFateContext({
       sessionState: null,
       requestMetadata: REQUEST_METADATA,
@@ -76,7 +76,7 @@ describe('requireViewer', () => {
 
     expect(() => requireViewer(ctx)).toThrow(
       expect.objectContaining({
-        code: 'UNAUTHORIZED',
+        code: "UNAUTHORIZED",
       }),
     );
   });

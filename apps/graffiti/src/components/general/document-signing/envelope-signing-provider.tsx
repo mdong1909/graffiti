@@ -1,22 +1,26 @@
-import { FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import type { Field, Recipient } from '@graffiti/db/types';
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
-import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import type { EnvelopeForSigningResponse } from '@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing';
-import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
+import { FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import type { Field, Recipient } from "@graffiti/db/types";
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
+import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/lib/constants/time-zones";
+import type { EnvelopeForSigningResponse } from "@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing";
+import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
 import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
-} from '@graffiti/lib/types/signing/sign-envelope-field';
-import { getNextDictatableRecipient } from '@graffiti/lib/utils/recipient-groups';
-import { isRecipientBefore } from '@graffiti/lib/utils/recipients';
-import { getSigningItemPendingFields, getSigningItems, isSigningItemPending } from '@graffiti/lib/utils/signing-items';
-import type { SigningItem } from '@graffiti/lib/utils/signing-items';
-import { DateTime } from 'luxon';
-import { createContext, useContext, useMemo, useState } from 'react';
+} from "@graffiti/lib/types/signing/sign-envelope-field";
+import { getNextDictatableRecipient } from "@graffiti/lib/utils/recipient-groups";
+import { isRecipientBefore } from "@graffiti/lib/utils/recipients";
+import {
+  getSigningItemPendingFields,
+  getSigningItems,
+  isSigningItemPending,
+} from "@graffiti/lib/utils/signing-items";
+import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+import { DateTime } from "luxon";
+import { createContext, useContext, useMemo, useState } from "react";
 
-import { signField as signFieldWithToken } from '~/client/signing/sign-routes';
+import { signField as signFieldWithToken } from "~/client/signing/sign-routes";
 
 type EnvelopeSigningContextValue = {
   fullName: string;
@@ -30,9 +34,9 @@ type EnvelopeSigningContextValue = {
   setShowPendingFieldTooltip: (_value: boolean) => void;
 
   envelopeData: EnvelopeForSigningResponse;
-  envelope: EnvelopeForSigningResponse['envelope'];
+  envelope: EnvelopeForSigningResponse["envelope"];
 
-  recipient: EnvelopeForSigningResponse['recipient'];
+  recipient: EnvelopeForSigningResponse["recipient"];
   recipientFields: Array<Field>;
 
   /**
@@ -57,16 +61,16 @@ type EnvelopeSigningContextValue = {
    */
   requiredRecipientFields: Array<Field>;
   selectedAssistantRecipientFields: Array<Field>;
-  nextRecipient: EnvelopeForSigningResponse['envelope']['recipients'][number] | null;
+  nextRecipient: EnvelopeForSigningResponse["envelope"]["recipients"][number] | null;
   otherRecipientCompletedFields: Array<
     Field & {
-      recipient: Pick<Recipient, 'name' | 'email' | 'signingStatus' | 'role'>;
+      recipient: Pick<Recipient, "name" | "email" | "signingStatus" | "role">;
     }
   >;
-  assistantRecipients: EnvelopeForSigningResponse['envelope']['recipients'];
+  assistantRecipients: EnvelopeForSigningResponse["envelope"]["recipients"];
   assistantFields: Array<Field>;
   setSelectedAssistantRecipientId: (_value: number | null) => void;
-  selectedAssistantRecipient: EnvelopeForSigningResponse['envelope']['recipients'][number] | null;
+  selectedAssistantRecipient: EnvelopeForSigningResponse["envelope"]["recipients"][number] | null;
 
   /**
    * Signs a field. The rest of its group is updated with it, so every affected field is
@@ -76,7 +80,7 @@ type EnvelopeSigningContextValue = {
     _fieldId: string,
     _value: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
-  ) => Promise<Array<Pick<Field, 'id' | 'type' | 'inserted' | 'customText'>>>;
+  ) => Promise<Array<Pick<Field, "id" | "type" | "inserted" | "customText">>>;
 
   /**
    * IDs of every field currently being signed, including the other fields of any group
@@ -95,7 +99,7 @@ export const useRequiredEnvelopeSigningContext = () => {
   const context = useEnvelopeSigningContext();
 
   if (!context) {
-    throw new Error('Signing context is required');
+    throw new Error("Signing context is required");
   }
 
   return context;
@@ -121,7 +125,9 @@ const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigning
     .setZone(timezone ?? DEFAULT_DOCUMENT_TIME_ZONE)
     .toFormat(dateFormat ?? DEFAULT_DOCUMENT_DATE_FORMAT);
 
-  const prefillField = <T extends { type: FieldType; inserted: boolean; customText: string; fieldMeta: unknown }>(
+  const prefillField = <
+    T extends { type: FieldType; inserted: boolean; customText: string; fieldMeta: unknown },
+  >(
     field: T,
   ): T => {
     if (field.type !== FieldType.DATE || field.inserted) {
@@ -133,7 +139,7 @@ const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigning
       customText: formattedDate,
       inserted: true,
       fieldMeta: {
-        ...(typeof field.fieldMeta === 'object' ? field.fieldMeta : null),
+        ...(typeof field.fieldMeta === "object" ? field.fieldMeta : null),
         readOnly: true,
       },
     };
@@ -166,15 +172,15 @@ export const EnvelopeSigningProvider = ({
 
   const { envelope, recipient } = envelopeData;
 
-  const [fullName, setFullName] = useState(initialFullName || '');
-  const [email, setEmail] = useState(initialEmail || '');
+  const [fullName, setFullName] = useState(initialFullName || "");
+  const [email, setEmail] = useState(initialEmail || "");
 
   const [showPendingFieldTooltip, setShowPendingFieldTooltip] = useState(false);
 
   /**
    * Replace the provided fields in the local envelope data.
    */
-  const setSignedFields = (signedFields: TSignEnvelopeFieldResponse['signedFields']) => {
+  const setSignedFields = (signedFields: TSignEnvelopeFieldResponse["signedFields"]) => {
     const signedFieldsById = new Map(signedFields.map((field) => [field.id, field]));
 
     const replaceField = <T extends { id: string }>(field: T): T => {
@@ -202,22 +208,30 @@ export const EnvelopeSigningProvider = ({
   // Ensure the user signature doesn't show up if it's not allowed.
   const [signature, setSignature] = useState(
     (() => {
-      const sig = initialSignature || '';
+      const sig = initialSignature || "";
       const isBase64 = isBase64Image(sig);
 
       if (
         !sig &&
-        (envelope.documentMeta.uploadSignatureEnabled || envelope.documentMeta.drawSignatureEnabled) &&
+        (envelope.documentMeta.uploadSignatureEnabled ||
+          envelope.documentMeta.drawSignatureEnabled) &&
         envelopeData.recipientSignature?.signatureImageAsBase64
       ) {
         return envelopeData.recipientSignature.signatureImageAsBase64;
       }
 
-      if (!sig && envelope.documentMeta.typedSignatureEnabled && envelopeData.recipientSignature?.typedSignature) {
+      if (
+        !sig &&
+        envelope.documentMeta.typedSignatureEnabled &&
+        envelopeData.recipientSignature?.typedSignature
+      ) {
         return envelopeData.recipientSignature.typedSignature;
       }
 
-      if (isBase64 && (envelope.documentMeta.uploadSignatureEnabled || envelope.documentMeta.drawSignatureEnabled)) {
+      if (
+        isBase64 &&
+        (envelope.documentMeta.uploadSignatureEnabled || envelope.documentMeta.drawSignatureEnabled)
+      ) {
         return sig;
       }
 
@@ -321,7 +335,7 @@ export const EnvelopeSigningProvider = ({
     .filter((field) => field.inserted);
 
   const nextRecipient = useMemo(() => {
-    if (envelope.documentMeta.signingOrder !== 'SEQUENTIAL') {
+    if (envelope.documentMeta.signingOrder !== "SEQUENTIAL") {
       return null;
     }
 
@@ -419,4 +433,4 @@ export const EnvelopeSigningProvider = ({
   );
 };
 
-EnvelopeSigningProvider.displayName = 'EnvelopeSigningProvider';
+EnvelopeSigningProvider.displayName = "EnvelopeSigningProvider";

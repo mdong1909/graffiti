@@ -1,16 +1,16 @@
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { cn } from '@graffiti/ui/lib/utils';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { FileTextIcon } from '@phosphor-icons/react';
-import { useRef } from 'react';
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import { cn } from "@graffiti/ui/lib/utils";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { FileTextIcon } from "@phosphor-icons/react";
+import { useRef } from "react";
 
-import type { PDFViewerProps } from './pdf-viewer';
-import PDFViewerLazy from './pdf-viewer-lazy';
-import type { EnvelopePdfViewerToolbarControl } from './pdf-viewer-toolbar';
-import { EnvelopePdfViewerToolbar } from './pdf-viewer-toolbar';
-import classes from './pdf-viewer.module.css';
+import type { PDFViewerProps } from "./pdf-viewer";
+import PDFViewerLazy from "./pdf-viewer-lazy";
+import type { EnvelopePdfViewerToolbarControl } from "./pdf-viewer-toolbar";
+import { EnvelopePdfViewerToolbar } from "./pdf-viewer-toolbar";
+import classes from "./pdf-viewer.module.css";
 
 export type EnvelopePdfViewerProps = {
   /**
@@ -21,7 +21,7 @@ export type EnvelopePdfViewerProps = {
   toolbar?: Array<EnvelopePdfViewerToolbarControl>;
 
   toolbarClassName?: string;
-} & Omit<PDFViewerProps, 'data'>;
+} & Omit<PDFViewerProps, "data">;
 
 export const EnvelopePdfViewer = ({
   errorMessage,

@@ -1,6 +1,6 @@
-import type { PDF } from '@libpdf/core';
+import type { PDF } from "@libpdf/core";
 
-import { PDF_SIZE_A4_72PPI } from '../../constants/pdf';
+import { PDF_SIZE_A4_72PPI } from "../../constants/pdf";
 
 const MIN_CERT_PAGE_WIDTH = 300;
 const MIN_CERT_PAGE_HEIGHT = 300;

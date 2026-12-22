@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import { CONTENT_TEXT_MAX_LENGTH } from '../constants/envelope-content';
-import { FIVE_DECIMAL_PLACES, roundTo } from '../utils/geometry';
-import { DataContentType } from './data-content-meta';
+import { z } from "zod";
+import { CONTENT_TEXT_MAX_LENGTH } from "../constants/envelope-content";
+import { FIVE_DECIMAL_PLACES, roundTo } from "../utils/geometry";
+import { DataContentType } from "./data-content-meta";
 
 // Written as a literal since `10 ** -5` is not exact in floating point.
 const CONTENT_NUMBER_STEP = 0.00001;
@@ -14,9 +14,10 @@ const CONTENT_NUMBER_STEP = 0.00001;
  * at a fixed scale and lets values far below the step (e.g. `1e-300`)
  * through as zero.
  */
-const isFiveDecimalPlacesRefinement = (value: number) => roundTo(value, FIVE_DECIMAL_PLACES) === value;
+const isFiveDecimalPlacesRefinement = (value: number) =>
+  roundTo(value, FIVE_DECIMAL_PLACES) === value;
 
-const FIVE_DECIMAL_PLACES_ERROR = { message: 'Must have at most five decimal places' };
+const FIVE_DECIMAL_PLACES_ERROR = { message: "Must have at most five decimal places" };
 
 // Half a step, so sums of stored values compare against a bound without false rejections.
 const GEOMETRY_TOLERANCE = CONTENT_NUMBER_STEP / 2;
@@ -33,15 +34,19 @@ const CONTENT_MIN_LETTER_SPACING = 0;
 const CONTENT_MAX_LETTER_SPACING = 100;
 const DEFAULT_CONTENT_LETTER_SPACING = 0;
 
-const ZContentTextAlignSchema = z.enum(['left', 'center', 'right']).describe('The horizontal alignment of the text');
+const ZContentTextAlignSchema = z
+  .enum(["left", "center", "right"])
+  .describe("The horizontal alignment of the text");
 export type TContentTextAlign = z.infer<typeof ZContentTextAlignSchema>;
 
-export const DEFAULT_CONTENT_TEXT_ALIGN: TContentTextAlign = 'left';
+export const DEFAULT_CONTENT_TEXT_ALIGN: TContentTextAlign = "left";
 
-const ZContentVerticalAlignSchema = z.enum(['top', 'middle', 'bottom']).describe('The vertical alignment of the text');
+const ZContentVerticalAlignSchema = z
+  .enum(["top", "middle", "bottom"])
+  .describe("The vertical alignment of the text");
 export type TContentVerticalAlign = z.infer<typeof ZContentVerticalAlignSchema>;
 
-export const DEFAULT_CONTENT_VERTICAL_ALIGN: TContentVerticalAlign = 'middle';
+export const DEFAULT_CONTENT_VERTICAL_ALIGN: TContentVerticalAlign = "middle";
 
 const ZContentLineHeightSchema = z
   .number()
@@ -49,7 +54,7 @@ const ZContentLineHeightSchema = z
   .min(CONTENT_MIN_LINE_HEIGHT)
   .max(CONTENT_MAX_LINE_HEIGHT)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR)
-  .describe('The line height of the text');
+  .describe("The line height of the text");
 
 const ZContentLetterSpacingSchema = z
   .number()
@@ -57,7 +62,7 @@ const ZContentLetterSpacingSchema = z
   .min(CONTENT_MIN_LETTER_SPACING)
   .max(CONTENT_MAX_LETTER_SPACING)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR)
-  .describe('The spacing between each character');
+  .describe("The spacing between each character");
 
 /**
  * All content geometry is percentage based (0-100) relative to the page, unlike
@@ -67,7 +72,7 @@ const ZContentPageNumberSchema = z
   .number()
   .int()
   .min(1)
-  .describe('The page number the content will be on. Starts from 1.');
+  .describe("The page number the content will be on. Starts from 1.");
 
 const ZContentPercentageSchema = z
   .number()
@@ -87,19 +92,19 @@ const ZContentSizePercentageSchema = z
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR);
 
 const ZContentPositionXSchema = ZContentPercentageSchema.describe(
-  'The percentage based X coordinate where the content will be placed.',
+  "The percentage based X coordinate where the content will be placed.",
 );
 
 const ZContentPositionYSchema = ZContentPercentageSchema.describe(
-  'The percentage based Y coordinate where the content will be placed.',
+  "The percentage based Y coordinate where the content will be placed.",
 );
 
 const ZContentWidthSchema = ZContentSizePercentageSchema.describe(
-  'The percentage based width of the content on the page.',
+  "The percentage based width of the content on the page.",
 );
 
 const ZContentHeightSchema = ZContentSizePercentageSchema.describe(
-  'The percentage based height of the content on the page.',
+  "The percentage based height of the content on the page.",
 );
 
 /**
@@ -113,7 +118,7 @@ const ZContentRotationSchema = z
   .min(0)
   .lt(360)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR)
-  .describe('Rotation in degrees, clockwise, about the top left corner of the content.');
+  .describe("Rotation in degrees, clockwise, about the top left corner of the content.");
 
 /**
  * Non-finite input is treated as no rotation rather than propagated as `NaN`.
@@ -132,16 +137,16 @@ export const normalizeContentRotation = (rotation: number) => {
 // Stored as lowercase `#rrggbb` so the same color always has one spelling and compares equal.
 export const ZContentColorSchema = z
   .string()
-  .regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i, 'Must be a valid hex color')
+  .regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i, "Must be a valid hex color")
   .transform((color) => {
     const hex = color.slice(1).toLowerCase();
 
     const expanded =
       hex.length === 3
         ? hex
-            .split('')
+            .split("")
             .map((digit) => digit + digit)
-            .join('')
+            .join("")
         : hex;
 
     return `#${expanded}`;
@@ -149,13 +154,13 @@ export const ZContentColorSchema = z
   // Piped so the OpenAPI generator has a typed output for response schemas,
   // which a bare transform does not give it.
   .pipe(z.string().regex(/^#[0-9a-f]{6}$/))
-  .describe('A hex color');
+  .describe("A hex color");
 
-export const DEFAULT_CONTENT_TEXT_COLOR = '#000000';
-export const DEFAULT_CONTENT_STROKE_COLOR = '#000000';
+export const DEFAULT_CONTENT_TEXT_COLOR = "#000000";
+export const DEFAULT_CONTENT_STROKE_COLOR = "#000000";
 
 // Todo: Contents - Get the official colors
-export const DEFAULT_CONTENT_HIGHLIGHT_COLOR = '#ffe600';
+export const DEFAULT_CONTENT_HIGHLIGHT_COLOR = "#ffe600";
 const DEFAULT_CONTENT_HIGHLIGHT_FILL_OPACITY = 0.4;
 
 const DEFAULT_CONTENT_FILL_COLOR = null;
@@ -191,23 +196,23 @@ const ZContentStrokeWidthSchema = z
   .max(CONTENT_MAX_STROKE_WIDTH)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR);
 
-const ZContentStrokeStyleSchema = z.enum(['solid', 'dashed', 'dotted']);
+const ZContentStrokeStyleSchema = z.enum(["solid", "dashed", "dotted"]);
 export type TContentStrokeStyle = z.infer<typeof ZContentStrokeStyleSchema>;
 
-const DEFAULT_CONTENT_STROKE_STYLE: TContentStrokeStyle = 'solid';
+const DEFAULT_CONTENT_STROKE_STYLE: TContentStrokeStyle = "solid";
 
 export enum EnvelopeContentType {
-  TEXT = 'text',
-  LINE = 'line',
-  SHAPE = 'shape',
-  HIGHLIGHT = 'highlight',
-  IMAGE = 'image',
+  TEXT = "text",
+  LINE = "line",
+  SHAPE = "shape",
+  HIGHLIGHT = "highlight",
+  IMAGE = "image",
   // Todo: Contents - Add in next iteration
   // STAMP = 'stamp',
 }
 
 export enum EnvelopeContentShapeType {
-  RECTANGLE = 'rectangle',
+  RECTANGLE = "rectangle",
 }
 
 const ZEnvelopeContentShapeTypeSchema = z.nativeEnum(EnvelopeContentShapeType);
@@ -216,7 +221,9 @@ const ZEnvelopeContentShapeTypeSchema = z.nativeEnum(EnvelopeContentShapeType);
  * Typed against `TRotatableContentMeta` so a type can only be listed here once
  * its meta actually has a `rotation` field, keeping `isRotatableContentMeta` honest.
  */
-export const ROTATABLE_CONTENT_TYPES: ReadonlySet<EnvelopeContentType> = new Set<TRotatableContentMeta['type']>([
+export const ROTATABLE_CONTENT_TYPES: ReadonlySet<EnvelopeContentType> = new Set<
+  TRotatableContentMeta["type"]
+>([
   EnvelopeContentType.IMAGE,
   // EnvelopeContentType.STAMP,
   EnvelopeContentType.SHAPE,
@@ -231,9 +238,10 @@ const BOX_CONTENT_TYPES = [
 
 type TBoxContentType = (typeof BOX_CONTENT_TYPES)[number];
 
-export const CONTENT_TYPE_DATA_CONTENT_TYPE: Partial<Record<EnvelopeContentType, DataContentType>> = {
-  [EnvelopeContentType.IMAGE]: DataContentType.IMAGE,
-};
+export const CONTENT_TYPE_DATA_CONTENT_TYPE: Partial<Record<EnvelopeContentType, DataContentType>> =
+  {
+    [EnvelopeContentType.IMAGE]: DataContentType.IMAGE,
+  };
 
 const ZBasePositionalContentMetaSchema = z.object({
   page: ZContentPageNumberSchema,
@@ -264,14 +272,14 @@ const ZContentTextSchema = z
   .max(CONTENT_TEXT_MAX_LENGTH)
   .transform((text) =>
     text
-      .replaceAll(LINE_ENDINGS, '\n')
-      .replaceAll(CONTENT_TEXT_FORBIDDEN_CHARACTERS, '')
-      .replaceAll(LONE_SURROGATE, ''),
+      .replaceAll(LINE_ENDINGS, "\n")
+      .replaceAll(CONTENT_TEXT_FORBIDDEN_CHARACTERS, "")
+      .replaceAll(LONE_SURROGATE, ""),
   )
   // Piped so the OpenAPI generator has a typed output for response schemas,
   // which a bare transform does not give it.
   .pipe(z.string().max(CONTENT_TEXT_MAX_LENGTH))
-  .describe('The text to draw');
+  .describe("The text to draw");
 
 const ZContentFontSizeSchema = z
   .number()
@@ -282,7 +290,7 @@ const ZContentFontSizeSchema = z
 
 export const ZContentTextMetaSchema = ZBasePositionalContentMetaSchema.extend({
   type: z.literal(EnvelopeContentType.TEXT),
-  text: ZContentTextSchema.optional().default(''),
+  text: ZContentTextSchema.optional().default(""),
   textAlign: ZContentTextAlignSchema.optional().default(DEFAULT_CONTENT_TEXT_ALIGN),
   verticalAlign: ZContentVerticalAlignSchema.optional().default(DEFAULT_CONTENT_VERTICAL_ALIGN),
   lineHeight: ZContentLineHeightSchema.optional().default(DEFAULT_CONTENT_LINE_HEIGHT),
@@ -301,7 +309,7 @@ export const CONTENT_TEXT_META_DEFAULT_VALUES: TContentTextMeta = {
   width: 1,
   height: 1,
   zIndex: DEFAULT_CONTENT_Z_INDEX,
-  text: '',
+  text: "",
   textAlign: DEFAULT_CONTENT_TEXT_ALIGN,
   verticalAlign: DEFAULT_CONTENT_VERTICAL_ALIGN,
   lineHeight: DEFAULT_CONTENT_LINE_HEIGHT,
@@ -316,10 +324,10 @@ export const ZContentLineMetaSchema = ZBasePositionalContentMetaSchema.pick({
 }).extend({
   type: z.literal(EnvelopeContentType.LINE),
 
-  x1: ZContentPositionXSchema.describe('The percentage based X coordinate where the line starts.'),
-  y1: ZContentPositionYSchema.describe('The percentage based Y coordinate where the line starts.'),
-  x2: ZContentPositionXSchema.describe('The percentage based X coordinate where the line ends.'),
-  y2: ZContentPositionYSchema.describe('The percentage based Y coordinate where the line ends.'),
+  x1: ZContentPositionXSchema.describe("The percentage based X coordinate where the line starts."),
+  y1: ZContentPositionYSchema.describe("The percentage based Y coordinate where the line starts."),
+  x2: ZContentPositionXSchema.describe("The percentage based X coordinate where the line ends."),
+  y2: ZContentPositionYSchema.describe("The percentage based Y coordinate where the line ends."),
 
   strokeWidth: ZContentStrokeWidthSchema.optional().default(DEFAULT_CONTENT_STROKE_WIDTH),
   strokeColor: ZContentColorSchema.optional().default(DEFAULT_CONTENT_STROKE_COLOR),
@@ -378,7 +386,10 @@ export const CONTENT_RECTANGLE_META_DEFAULT_VALUES: TContentShapeMeta = {
   fillOpacity: DEFAULT_CONTENT_FILL_OPACITY,
 };
 
-export const CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE: Record<EnvelopeContentShapeType, TContentShapeMeta> = {
+export const CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE: Record<
+  EnvelopeContentShapeType,
+  TContentShapeMeta
+> = {
   [EnvelopeContentShapeType.RECTANGLE]: CONTENT_RECTANGLE_META_DEFAULT_VALUES,
 };
 
@@ -430,7 +441,7 @@ export const CONTENT_META_DEFAULT_VALUES: Record<EnvelopeContentType, TEnvelopeC
   [EnvelopeContentType.IMAGE]: CONTENT_IMAGE_META_DEFAULT_VALUES,
 } as const;
 
-const ZEnvelopeContentMetaUnionSchema = z.discriminatedUnion('type', [
+const ZEnvelopeContentMetaUnionSchema = z.discriminatedUnion("type", [
   ZContentTextMetaSchema,
   ZContentLineMetaSchema,
   ZContentShapeMetaSchema,
@@ -438,35 +449,37 @@ const ZEnvelopeContentMetaUnionSchema = z.discriminatedUnion('type', [
   ZContentImageMetaSchema,
 ]);
 
-export const ZEnvelopeContentMetaSchema = ZEnvelopeContentMetaUnionSchema.superRefine((meta, ctx) => {
-  if (meta.type === EnvelopeContentType.LINE) {
-    return;
-  }
+export const ZEnvelopeContentMetaSchema = ZEnvelopeContentMetaUnionSchema.superRefine(
+  (meta, ctx) => {
+    if (meta.type === EnvelopeContentType.LINE) {
+      return;
+    }
 
-  // A rotated box's footprint depends on the page's aspect ratio, which the
-  // schema does not know, so only its pivot is bounded (by the position
-  // schemas) and the editor keeps the footprint on the page when saving. API
-  // callers are told to compensate, see `ZContentRotationSchema`.
-  if (getContentRotation(meta) !== 0) {
-    return;
-  }
+    // A rotated box's footprint depends on the page's aspect ratio, which the
+    // schema does not know, so only its pivot is bounded (by the position
+    // schemas) and the editor keeps the footprint on the page when saving. API
+    // callers are told to compensate, see `ZContentRotationSchema`.
+    if (getContentRotation(meta) !== 0) {
+      return;
+    }
 
-  if (meta.positionX + meta.width > 100 + GEOMETRY_TOLERANCE) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'The content must lie within the page',
-      path: ['width'],
-    });
-  }
+    if (meta.positionX + meta.width > 100 + GEOMETRY_TOLERANCE) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The content must lie within the page",
+        path: ["width"],
+      });
+    }
 
-  if (meta.positionY + meta.height > 100 + GEOMETRY_TOLERANCE) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'The content must lie within the page',
-      path: ['height'],
-    });
-  }
-});
+    if (meta.positionY + meta.height > 100 + GEOMETRY_TOLERANCE) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The content must lie within the page",
+        path: ["height"],
+      });
+    }
+  },
+);
 
 export type TEnvelopeContentMetaInput = z.input<typeof ZEnvelopeContentMetaUnionSchema>;
 
@@ -482,7 +495,9 @@ export const isBoxContentMeta = (meta: TEnvelopeContentMeta): meta is TBoxConten
 
 export type TRotatableContentMeta = Extract<TEnvelopeContentMeta, { rotation: number }>;
 
-export const isRotatableContentMeta = (meta: TEnvelopeContentMeta): meta is TRotatableContentMeta => {
+export const isRotatableContentMeta = (
+  meta: TEnvelopeContentMeta,
+): meta is TRotatableContentMeta => {
   return ROTATABLE_CONTENT_TYPES.has(meta.type);
 };
 

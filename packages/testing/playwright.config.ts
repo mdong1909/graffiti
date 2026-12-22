@@ -1,8 +1,13 @@
-import { existsSync } from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { defineConfig, devices } from '@playwright/test';
-import { APP_DIR, E2E_BASE_URL, E2E_DEFAULT_DATABASE_URL, E2E_PORT } from './e2e/fixtures/dev-server';
+import { existsSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { defineConfig, devices } from "@playwright/test";
+import {
+  APP_DIR,
+  E2E_BASE_URL,
+  E2E_DEFAULT_DATABASE_URL,
+  E2E_PORT,
+} from "./e2e/fixtures/dev-server";
 
 function calculateWorkers() {
   const total = os.cpus().length;
@@ -19,7 +24,7 @@ function calculateWorkers() {
 
 // The app's own `.env`, the one Void reads, so the helpers and the dev server see the same values. A
 // value already in the shell wins: `loadEnvFile` overwrites nothing.
-const envFile = path.join(APP_DIR, '.env');
+const envFile = path.join(APP_DIR, ".env");
 
 if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
@@ -30,14 +35,14 @@ process.env.DATABASE_URL ??= E2E_DEFAULT_DATABASE_URL;
 
 // Each worker seeds through its own pool beside the server's. A pool defaults to ten connections, so ten
 // uncapped workers exceed Postgres's 100 connections and seeds fail.
-process.env.DATABASE_POOL_MAX ??= '5';
+process.env.DATABASE_POOL_MAX ??= "5";
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  testDir: './e2e',
-  globalSetup: './e2e/fixtures/global-setup.ts',
+  testDir: "./e2e",
+  globalSetup: "./e2e/fixtures/global-setup.ts",
   fullyParallel: true,
   workers: 10, // See Projects where 10 is utilized for API tests. We're not running 10 workers for UI tests.
   maxFailures: process.env.CI ? 1 : undefined,
@@ -46,36 +51,36 @@ export default defineConfig({
   // One retry, so a flaky test still shows as flaky in the report instead of passing on its fourth try.
   retries: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [['html'], ['list']],
+  reporter: [["html"], ["list"]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: E2E_BASE_URL,
 
     // Recording every test costs time on the passing ones; the retry of a failure records it.
-    trace: 'on-first-retry',
-    video: 'on-first-retry',
+    trace: "on-first-retry",
+    video: "on-first-retry",
 
     /* Add explicit timeouts for actions */
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
 
     contextOptions: {
-      reducedMotion: 'reduce',
+      reducedMotion: "reduce",
     },
 
     /* Disable animations via cookie for more stable tests */
     storageState: {
       cookies: [
         {
-          name: '__disable_animations',
-          value: 'true',
-          domain: 'localhost',
-          path: '/',
+          name: "__disable_animations",
+          value: "true",
+          domain: "localhost",
+          path: "/",
           expires: -1,
           httpOnly: false,
           secure: false,
-          sameSite: 'Lax' as const,
+          sameSite: "Lax" as const,
         },
       ],
       origins: [],
@@ -88,17 +93,17 @@ export default defineConfig({
   projects: [
     // API Tests e2e/api/**/*.spec.ts
     {
-      name: 'api',
+      name: "api",
       testMatch: /e2e\/api\/.*\.spec\.ts/,
       // Limited by DB connections locally. A CI runner's single dev server is CPU-bound well before that.
       workers: process.env.CI ? 4 : 10,
     },
     // Run UI Tests
     {
-      name: 'ui',
+      name: "ui",
       testMatch: /e2e\/(?!api\/).*\.spec\.ts/,
       use: {
-        ...devices['Desktop Chrome'],
+        ...devices["Desktop Chrome"],
         viewport: { width: 1920, height: 1200 },
       },
       workers: calculateWorkers(),
@@ -143,7 +148,7 @@ export default defineConfig({
     url: E2E_BASE_URL,
     reuseExistingServer: true,
     timeout: 180_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
+    stdout: "pipe",
+    stderr: "pipe",
   },
 });

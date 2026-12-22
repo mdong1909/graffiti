@@ -2,16 +2,28 @@ import {
   CONTENT_MAX_STROKE_WIDTH,
   CONTENT_MIN_STROKE_WIDTH,
   DEFAULT_CONTENT_TEXT_COLOR,
-} from '@graffiti/lib/types/envelope-content-meta';
-import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Slider } from '@graffiti/ui/primitives/slider';
-import { Group, Text } from '@mantine/core';
-import type { Control } from 'react-hook-form';
+} from "@graffiti/lib/types/envelope-content-meta";
+import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Slider } from "@graffiti/ui/primitives/slider";
+import { Group, Text } from "@mantine/core";
+import type { Control } from "react-hook-form";
 
-import classes from './editor-form.module.css';
+import classes from "./editor-form.module.css";
 
 // Can't seem to get the non-any type to work with correct types.
 // Eg Control<{ fontSize?: number } doesn't seem to work when there are required items.
@@ -26,7 +38,7 @@ type GenericContentFieldProps = {
 export const EditorContentColorField = ({
   formControl,
   className,
-  name = 'color',
+  name = "color",
   label,
   defaultColor = DEFAULT_CONTENT_TEXT_COLOR,
 }: GenericContentFieldProps & {
@@ -45,7 +57,7 @@ export const EditorContentColorField = ({
             <Group gap={12} wrap="nowrap">
               <ColorPicker
                 data-testid={`content-form-${name}`}
-                value={typeof field.value === 'string' ? field.value : ''}
+                value={typeof field.value === "string" ? field.value : ""}
                 defaultValue={defaultColor}
                 onChange={(color) => field.onChange(color)}
               />
@@ -62,7 +74,10 @@ export const EditorContentColorField = ({
   );
 };
 
-export const EditorContentStrokeWidthField = ({ formControl, className }: GenericContentFieldProps) => {
+export const EditorContentStrokeWidthField = ({
+  formControl,
+  className,
+}: GenericContentFieldProps) => {
   return (
     <FormField
       control={formControl}
@@ -91,7 +106,10 @@ export const EditorContentStrokeWidthField = ({ formControl, className }: Generi
   );
 };
 
-export const EditorContentStrokeStyleField = ({ formControl, className }: GenericContentFieldProps) => {
+export const EditorContentStrokeStyleField = ({
+  formControl,
+  className,
+}: GenericContentFieldProps) => {
   return (
     <FormField
       control={formControl}
@@ -121,7 +139,7 @@ export const EditorContentStrokeStyleField = ({ formControl, className }: Generi
 export const EditorContentOpacityField = ({
   formControl,
   className,
-  name = 'fillOpacity',
+  name = "fillOpacity",
   label,
 }: GenericContentFieldProps & {
   name?: string;

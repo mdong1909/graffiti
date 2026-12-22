@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { view } from 'react-fate';
-import type { useFateClient } from 'react-fate';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { view } from "react-fate";
+import type { useFateClient } from "react-fate";
 
-import type { Envelope } from '../../server/fate/server';
-import { EnvelopeItemListView, EnvelopeItemView } from './views';
+import type { Envelope } from "../../server/fate/server";
+import { EnvelopeItemListView, EnvelopeItemView } from "./views";
 
 type FateClient = ReturnType<typeof useFateClient>;
 
@@ -28,19 +28,21 @@ export const loadEnvelopeItems = async (fate: FateClient, teamUrl: string, envel
       },
     } as const,
     {
-      mode: 'network-only',
+      mode: "network-only",
     },
   );
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope could not be found',
+      message: "Envelope could not be found",
     });
   }
 
   const { data } = await fate.readView(EnvelopeItemsView, envelope);
 
   return await Promise.all(
-    data.envelopeItems.items.map(async ({ node }) => (await fate.readView(EnvelopeItemView, node)).data),
+    data.envelopeItems.items.map(
+      async ({ node }) => (await fate.readView(EnvelopeItemView, node)).data,
+    ),
   );
 };

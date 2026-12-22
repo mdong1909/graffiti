@@ -1,5 +1,5 @@
-import type { PercentageBox, Size } from '../../utils/geometry';
-import { toPercentage, toPixels } from '../../utils/geometry';
+import type { PercentageBox, Size } from "../../utils/geometry";
+import { toPercentage, toPixels } from "../../utils/geometry";
 
 export const CONTENT_IMAGE_DEFAULT_SIZE = { width: 15, height: 10 } as const;
 
@@ -13,8 +13,18 @@ type ResolveAttachedImageBoxOptions = {
   box: ContentBox;
 };
 
-export const resolveAttachedImageBox = ({ image, page, box }: ResolveAttachedImageBoxOptions): ContentBox => {
-  if (image.width <= 0 || image.height <= 0 || page.width <= 0 || page.height <= 0 || box.width <= 0) {
+export const resolveAttachedImageBox = ({
+  image,
+  page,
+  box,
+}: ResolveAttachedImageBoxOptions): ContentBox => {
+  if (
+    image.width <= 0 ||
+    image.height <= 0 ||
+    page.width <= 0 ||
+    page.height <= 0 ||
+    box.width <= 0
+  ) {
     return box;
   }
 

@@ -1,6 +1,6 @@
-import type { TCssVarsSchema } from '../../types/css-vars';
-import { ZCssVarsSchema } from '../../types/css-vars';
-import { getTeamSettings } from '../team/get-team-settings';
+import type { TCssVarsSchema } from "../../types/css-vars";
+import { ZCssVarsSchema } from "../../types/css-vars";
+import { getTeamSettings } from "../team/get-team-settings";
 
 export type RecipientBrandingPayload = {
   allowCustomBranding: boolean;
@@ -33,7 +33,9 @@ export const loadRecipientBrandingByTeamId = async ({
   }
 
   // brandingColors is stored as JSON; parse defensively. Drop unknown keys via Zod.
-  const parsedColors = settings.brandingColors ? ZCssVarsSchema.safeParse(settings.brandingColors) : null;
+  const parsedColors = settings.brandingColors
+    ? ZCssVarsSchema.safeParse(settings.brandingColors)
+    : null;
 
   return {
     allowCustomBranding: true,

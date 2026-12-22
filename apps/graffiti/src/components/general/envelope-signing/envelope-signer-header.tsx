@@ -1,35 +1,37 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
+import { RecipientRole } from "@graffiti/db/enums";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { CloudArrowDownIcon, ProhibitIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { Separator } from "@graffiti/ui/primitives/separator";
+import { CloudArrowDownIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { match } from "ts-pattern";
 
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { BrandingLogo } from '~/components/general/branding-logo';
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { BrandingLogo } from "~/components/general/branding-logo";
 
-import { BrandingLogoIcon } from '../branding-logo-icon';
-import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
-import { formatFieldsRemaining } from '../document-signing/signing-progress';
-import { EnvelopeSignerCompleteDialog } from './envelope-signing-complete-dialog';
-import { EnvelopeSignerRejectDialog } from './envelope-signing-reject-dialog';
-import classes from './envelope-signer-header.module.css';
+import { BrandingLogoIcon } from "../branding-logo-icon";
+import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
+import { formatFieldsRemaining } from "../document-signing/signing-progress";
+import { EnvelopeSignerCompleteDialog } from "./envelope-signing-complete-dialog";
+import { EnvelopeSignerRejectDialog } from "./envelope-signing-reject-dialog";
+import classes from "./envelope-signer-header.module.css";
 
 export const EnvelopeSignerHeader = () => {
-  const { envelopeData, envelope, recipientFieldsRemaining, recipient } = useRequiredEnvelopeSigningContext();
+  const { envelopeData, envelope, recipientFieldsRemaining, recipient } =
+    useRequiredEnvelopeSigningContext();
 
-  const hasCustomBrandingLogo = envelopeData.settings.brandingEnabled && Boolean(envelopeData.settings.brandingLogo);
+  const hasCustomBrandingLogo =
+    envelopeData.settings.brandingEnabled && Boolean(envelopeData.settings.brandingLogo);
 
   return (
-    <nav className={cn('embed--DocumentWidgetHeader', classes.header)}>
+    <nav className={cn("embed--DocumentWidgetHeader", classes.header)}>
       {/* Left side - Logo and title */}
       <div className={classes.brand}>
         {hasCustomBrandingLogo ? (
@@ -67,7 +69,9 @@ export const EnvelopeSignerHeader = () => {
 
       {/* Right side - Desktop content */}
       <div className={classes.desktopActions}>
-        <p className={classes.remaining}>{formatFieldsRemaining(recipientFieldsRemaining.length)}</p>
+        <p className={classes.remaining}>
+          {formatFieldsRemaining(recipientFieldsRemaining.length)}
+        </p>
 
         <EnvelopeSignerCompleteDialog />
       </div>

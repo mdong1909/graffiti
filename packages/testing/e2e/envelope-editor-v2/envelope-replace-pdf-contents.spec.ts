@@ -1,25 +1,28 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
+import fs from "node:fs";
+import path from "node:path";
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import {
+  EnvelopeContentType,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
 import {
   getContentCountForPage,
   placeContentOnPdf,
   selectEditorTab,
   waitForContentsAutosave,
-} from '../fixtures/contents';
+} from "../fixtures/contents";
 import {
   clickEnvelopeEditorStep,
   getEnvelopeItemReplaceButtons,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 test.use({
   storageState: {
@@ -28,17 +31,22 @@ test.use({
   },
 });
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
+const examplePdfBuffer = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
 
-const multiPagePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/field-font-alignment.pdf'));
+const multiPagePdfBuffer = fs.readFileSync(
+  path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+);
 
 const replacePdf = async (root: Page, buffer: Buffer, name: string) => {
   const replaceButton = getEnvelopeItemReplaceButtons(root).nth(0);
   await expect(replaceButton).toBeVisible();
 
-  const [fileChooser] = await Promise.all([root.waitForEvent('filechooser'), replaceButton.click()]);
+  const [fileChooser] = await Promise.all([
+    root.waitForEvent("filechooser"),
+    replaceButton.click(),
+  ]);
 
-  await fileChooser.setFiles({ name, mimeType: 'application/pdf', buffer });
+  await fileChooser.setFiles({ name, mimeType: "application/pdf", buffer });
 
   await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
   await expect(replaceButton).toBeEnabled({ timeout: 15_000 });
@@ -46,7 +54,7 @@ const replacePdf = async (root: Page, buffer: Buffer, name: string) => {
 
 const seedContent = async (envelopeId: string, envelopeItemId: string, page: number) =>
   await db.insert(envelopeContents).values({
-    id: generateDatabaseId('envelope_content'),
+    id: generateDatabaseId("envelope_content"),
     envelopeId,
     envelopeItemId,
     contentMeta: ZEnvelopeContentMetaSchema.parse({
@@ -71,12 +79,12 @@ const replacePdfViaFieldsStepDialog = async (root: Page, buffer: Buffer, name: s
   // The pencil only shows on hover, so the click is forced.
   await root.locator('[data-testid^="envelope-item-edit-button-"]').first().click({ force: true });
 
-  const dialog = root.getByRole('dialog');
+  const dialog = root.getByRole("dialog");
   await expect(dialog).toBeVisible();
 
   await root
     .locator('[data-testid="envelope-item-edit-dropzone"] input[type="file"]')
-    .setInputFiles({ name, mimeType: 'application/pdf', buffer });
+    .setInputFiles({ name, mimeType: "application/pdf", buffer });
 
   await expect(root.locator('[data-testid="envelope-item-edit-selected-file"]')).toBeVisible();
 
@@ -90,14 +98,14 @@ const replacePdfViaFieldsStepDialog = async (root: Page, buffer: Buffer, name: s
  * load the editor with both in its local state.
  */
 const setUpDocumentWithContentOnPageThree = async (root: Page, envelopeId: string) => {
-  await replacePdf(root, multiPagePdfBuffer, 'multi-page.pdf');
+  await replacePdf(root, multiPagePdfBuffer, "multi-page.pdf");
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
       with: { envelopeItems: true },
     }),
-    'envelope',
+    "envelope",
   );
 
   const envelopeItemId = envelope.envelopeItems[0].id;
@@ -109,8 +117,8 @@ const setUpDocumentWithContentOnPageThree = async (root: Page, envelopeId: strin
 
   // Reload so the editor loads both contents into its local state.
   await root.reload();
-  await clickEnvelopeEditorStep(root, 'addFields');
-  await selectEditorTab(root, 'Contents');
+  await clickEnvelopeEditorStep(root, "addFields");
+  await selectEditorTab(root, "Contents");
 
   await expect.poll(async () => await getContentCountForPage(root, 1)).toBe(1);
 };
@@ -124,7 +132,7 @@ const assertNoContentResurrectedAfterPlacing = async (
   surface: TEnvelopeEditorSurface,
   envelopeId: string,
 ) => {
-  await placeContentOnPdf(root, 'Text', { x: 200, y: 260 });
+  await placeContentOnPdf(root, "Text", { x: 200, y: 260 });
 
   await waitForContentsAutosave(surface);
 
@@ -145,28 +153,30 @@ const assertNoContentResurrectedAfterPlacing = async (
  * finding no content with that id, creates it again on a page which no longer
  * exists.
  */
-test('does not recreate contents removed by a pdf replacement on the upload step', async ({ page }) => {
+test("does not recreate contents removed by a pdf replacement on the upload step", async ({
+  page,
+}) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const { root, envelopeId } = surface;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   await setUpDocumentWithContentOnPageThree(root, envelopeId);
 
   // Replace with a single page PDF, dropping the content on page 3.
-  await clickEnvelopeEditorStep(root, 'upload');
-  await expect(root.getByRole('heading', { name: 'Documents' })).toBeVisible();
+  await clickEnvelopeEditorStep(root, "upload");
+  await expect(root.getByRole("heading", { name: "Documents" })).toBeVisible();
 
-  await replacePdf(root, examplePdfBuffer, 'single-page.pdf');
+  await replacePdf(root, examplePdfBuffer, "single-page.pdf");
 
   await expect.poll(async () => await countContents(envelopeId)).toBe(1);
 
   // Any later save posts every content the editor is holding, so placing one
   // is enough to resurrect a stale content.
-  await clickEnvelopeEditorStep(root, 'addFields');
-  await selectEditorTab(root, 'Contents');
+  await clickEnvelopeEditorStep(root, "addFields");
+  await selectEditorTab(root, "Contents");
 
   await assertNoContentResurrectedAfterPlacing(root, surface, envelopeId);
 });
@@ -177,18 +187,20 @@ test('does not recreate contents removed by a pdf replacement on the upload step
  * the editor's local contents are not flushed or reset around it and must be
  * resynced from the replace response itself.
  */
-test('does not recreate contents removed by a pdf replacement from the fields step dialog', async ({ page }) => {
+test("does not recreate contents removed by a pdf replacement from the fields step dialog", async ({
+  page,
+}) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const { root, envelopeId } = surface;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   await setUpDocumentWithContentOnPageThree(root, envelopeId);
 
   // Replace from the fields step, staying on the contents tab throughout.
-  await replacePdfViaFieldsStepDialog(root, examplePdfBuffer, 'single-page.pdf');
+  await replacePdfViaFieldsStepDialog(root, examplePdfBuffer, "single-page.pdf");
 
   await expect.poll(async () => await countContents(envelopeId)).toBe(1);
 

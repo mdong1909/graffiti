@@ -1,17 +1,23 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, TeamMemberRole } from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
-import type { PeriodSelectorValue } from '@graffiti/lib/server-only/document/find-documents';
-import type { SQL } from 'drizzle-orm';
-import { and, count, eq, gte, ilike, inArray, isNull, ne, or } from 'drizzle-orm';
-import { DateTime } from 'luxon';
+import { db } from "@graffiti/db";
+import {
+  DocumentStatus,
+  EnvelopeType,
+  RecipientRole,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
+import type { PeriodSelectorValue } from "@graffiti/lib/server-only/document/find-documents";
+import type { SQL } from "drizzle-orm";
+import { and, count, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm";
+import { DateTime } from "luxon";
 
-import { STATS_COUNT_CAP } from '../../constants/document';
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { hasExpiredRecipient, recipientExists, senderEmailIs } from '../envelope/query-helpers';
-import { getTeamById } from '../team/get-team';
+import { STATS_COUNT_CAP } from "../../constants/document";
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { hasExpiredRecipient, recipientExists, senderEmailIs } from "../envelope/query-helpers";
+import { getTeamById } from "../team/get-team";
 
 export type GetStatsInput = {
   userId: number;
@@ -39,7 +45,7 @@ const cappedCount = async (condition: SQL | undefined): Promise<number> => {
       .from(envelopes)
       .where(condition)
       .limit(STATS_COUNT_CAP + 1)
-      .as('capped'),
+      .as("capped"),
   );
 
   return Math.min(Number(result?.total ?? 0), STATS_COUNT_CAP);
@@ -49,7 +55,7 @@ export const getStats = async ({
   userId,
   teamId,
   period,
-  search = '',
+  search = "",
   folderId,
   includeAllFolders = false,
   senderIds,
@@ -61,7 +67,7 @@ export const getStats = async ({
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
@@ -83,13 +89,15 @@ export const getStats = async ({
 
     // Folder filter
     if (!includeAllFolders) {
-      conditions.push(folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId));
+      conditions.push(
+        folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId),
+      );
     }
 
     // Period filter
     if (period) {
-      const daysAgo = Number.parseInt(period.replace(/d$/, ''), 10);
-      const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf('day');
+      const daysAgo = Number.parseInt(period.replace(/d$/, ""), 10);
+      const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf("day");
 
       conditions.push(gte(envelopes.createdAt, startOfPeriod.toJSDate()));
     }
@@ -110,7 +118,9 @@ export const getStats = async ({
             db
               .selectDistinct({ envelopeId: recipients.envelopeId })
               .from(recipients)
-              .where(or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)))
+              .where(
+                or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)),
+              )
               .limit(1000),
           ),
         ),
@@ -123,7 +133,11 @@ export const getStats = async ({
   // ─── Shared filter helpers ───────────────────────────────────────────
 
   const visibilityFilter = () =>
-    or(inArray(envelopes.visibility, allowedVisibilities), eq(envelopes.userId, user.id), recipientExists(user.email));
+    or(
+      inArray(envelopes.visibility, allowedVisibilities),
+      eq(envelopes.userId, user.id),
+      recipientExists(user.email),
+    );
 
   const teamDeletedFilter = () => {
     const branches = [and(eq(envelopes.teamId, team.id), isNull(envelopes.deletedAt))];
@@ -141,7 +155,8 @@ export const getStats = async ({
   const accessCondition = (extraBranches: (email: string) => Array<SQL | undefined>) =>
     or(eq(envelopes.teamId, team.id), ...(teamEmail ? extraBranches(teamEmail) : []));
 
-  const forStatus = (...conditions: Array<SQL | undefined>) => and(...buildBaseConditions(), ...conditions);
+  const forStatus = (...conditions: Array<SQL | undefined>) =>
+    and(...buildBaseConditions(), ...conditions);
 
   // ─── Per-status conditions ───────────────────────────────────────────
 
@@ -162,7 +177,10 @@ export const getStats = async ({
       senderEmailIs(email),
       recipientExists(
         email,
-        and(eq(recipients.signingStatus, SigningStatus.SIGNED), ne(recipients.role, RecipientRole.CC)),
+        and(
+          eq(recipients.signingStatus, SigningStatus.SIGNED),
+          ne(recipients.role, RecipientRole.CC),
+        ),
       ),
     ]),
   );

@@ -1,19 +1,21 @@
-import { FieldType, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients } from '@graffiti/db/schema';
-import { seedTestEmail } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../../../fixtures/test';
+import { FieldType, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients } from "@graffiti/db/schema";
+import { seedTestEmail } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../../../fixtures/test";
 
-import { apiSeedDraftDocument, apiTeamId } from '../../../fixtures/api-seeds';
-import { fateSetRecipients } from '../../../fixtures/fate-editor';
-import { fateErrorCode } from '../../../fixtures/fate-envelope';
+import { apiSeedDraftDocument, apiTeamId } from "../../../fixtures/api-seeds";
+import { fateSetRecipients } from "../../../fixtures/fate-editor";
+import { fateErrorCode } from "../../../fixtures/fate-envelope";
 
-test('rejects a recipient listed twice without changing it', async () => {
+test("rejects a recipient listed twice without changing it", async () => {
   const { envelope, api } = await apiSeedDraftDocument({
-    recipients: [{ email: seedTestEmail(), name: 'Signer' }],
-    fieldsPerRecipient: [[{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 20, height: 5 }]],
+    recipients: [{ email: seedTestEmail(), name: "Signer" }],
+    fieldsPerRecipient: [
+      [{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 20, height: 5 }],
+    ],
   });
 
   const [recipient] = envelope.recipients;
@@ -24,14 +26,19 @@ test('rejects a recipient listed twice without changing it', async () => {
   const response = await fateSetRecipients(api, {
     teamId: apiTeamId(api),
     envelopeId: envelope.id,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     recipients: [
       { id: recipient.id, email: recipient.email, name: recipient.name, role: RecipientRole.CC },
-      { id: recipient.id, email: recipient.email, name: recipient.name, role: RecipientRole.SIGNER },
+      {
+        id: recipient.id,
+        email: recipient.email,
+        name: recipient.name,
+        role: RecipientRole.SIGNER,
+      },
     ],
   });
 
-  expect(fateErrorCode(response)).toBe('INVALID_REQUEST');
+  expect(fateErrorCode(response)).toBe("INVALID_REQUEST");
 
   const storedRecipient = assertFound(
     await db.query.recipients.findFirst({
@@ -40,7 +47,7 @@ test('rejects a recipient listed twice without changing it', async () => {
         fields: true,
       },
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(storedRecipient.role).toBe(RecipientRole.SIGNER);

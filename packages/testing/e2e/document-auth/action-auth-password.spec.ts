@@ -1,19 +1,23 @@
-import { FieldType } from '@graffiti/db/enums';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { clickSigningField, expectFieldsInDatabase, waitForSigningCanvas } from '../fixtures/envelope-signing';
-import { expect, test } from '../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
+import {
+  clickSigningField,
+  expectFieldsInDatabase,
+  waitForSigningCanvas,
+} from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin, removeUserPassword } from '../fixtures/authentication';
-import { getDevInboxLink } from '../fixtures/dev-inbox';
-import { waitForHydration } from '../fixtures/hydration';
-import { signSignaturePad } from '../fixtures/signature';
+import { apiSignin, removeUserPassword } from "../fixtures/authentication";
+import { getDevInboxLink } from "../fixtures/dev-inbox";
+import { waitForHydration } from "../fixtures/hydration";
+import { signSignaturePad } from "../fixtures/signature";
 
-test.describe.configure({ mode: 'parallel', timeout: 60_000 });
+test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
-const SEEDED_PASSWORD = 'password';
-const NEW_PASSWORD = 'Test123!';
+const SEEDED_PASSWORD = "password";
+const NEW_PASSWORD = "Test123!";
 
 /**
  * Seed a document requiring PASSWORD action auth for a recipient with an account,
@@ -33,7 +37,7 @@ const seedPasswordActionAuthDocument = async () => {
     updateDocumentOptions: {
       authOptions: createDocumentAuthOptions({
         globalAccessAuth: [],
-        globalActionAuth: ['PASSWORD'],
+        globalActionAuth: ["PASSWORD"],
       }),
     },
     fields: [FieldType.SIGNATURE],
@@ -44,7 +48,7 @@ const seedPasswordActionAuthDocument = async () => {
   const signatureField = fields.find((field) => field.type === FieldType.SIGNATURE);
 
   if (!signatureField) {
-    throw new Error('Expected a signature field to be seeded');
+    throw new Error("Expected a signature field to be seeded");
   }
 
   return {
@@ -54,7 +58,7 @@ const seedPasswordActionAuthDocument = async () => {
   };
 };
 
-test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after setting a password', async ({
+test("[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after setting a password", async ({
   page,
 }) => {
   const { recipient, signUrl, signatureField } = await seedPasswordActionAuthDocument();
@@ -69,20 +73,20 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   // Simulate an OAuth / passkey only account by removing the password after sign in.
   await removeUserPassword(recipient.id);
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
-  await expect(page.getByText('Reauthentication is required to sign this field')).toBeVisible();
-  await expect(page.getByText('No password set')).toBeVisible();
+  await expect(page.getByText("Reauthentication is required to sign this field")).toBeVisible();
+  await expect(page.getByText("No password set")).toBeVisible();
 
   // A bare session must not be able to set a password inline; it gets emailed a link instead.
-  await expect(page.getByLabel('New password')).not.toBeVisible();
+  await expect(page.getByLabel("New password")).not.toBeVisible();
 
-  await page.getByRole('button', { name: 'Send setup link' }).click();
-  await expect(page.getByText('Check your email')).toBeVisible();
+  await page.getByRole("button", { name: "Send setup link" }).click();
+  await expect(page.getByText("Check your email")).toBeVisible();
 
   // Complete the emailed flow, which also invalidates all sessions.
   await page.goto(await getPasswordSetupLink(recipient.email));
@@ -90,10 +94,10 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   // Filling controlled inputs before hydration gets reset by React.
   await waitForHydration(page, 'input[name="password"]');
 
-  await page.getByLabel('Password', { exact: true }).fill(NEW_PASSWORD);
-  await page.getByLabel('Repeat Password').fill(NEW_PASSWORD);
-  await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Your password has been updated successfully.');
+  await page.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
+  await page.getByLabel("Repeat Password").fill(NEW_PASSWORD);
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
 
   // Come back with the new password and the normal reauth form should now work.
   await apiSignin({
@@ -103,23 +107,25 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
-  await expect(dialog.getByText('No password set')).not.toBeVisible();
+  await expect(dialog.getByText("No password set")).not.toBeVisible();
 
-  await dialog.getByLabel('Password').fill(NEW_PASSWORD);
-  await dialog.getByRole('button', { name: 'Sign' }).click();
+  await dialog.getByLabel("Password").fill(NEW_PASSWORD);
+  await dialog.getByRole("button", { name: "Sign" }).click();
 
   await expectFieldsInDatabase([{ fieldId: signatureField.id, inserted: true }]);
 });
 
-test('[DOCUMENT_AUTH]: user with a password sees the normal password reauth form', async ({ page }) => {
+test("[DOCUMENT_AUTH]: user with a password sees the normal password reauth form", async ({
+  page,
+}) => {
   const { recipient, signUrl, signatureField } = await seedPasswordActionAuthDocument();
 
   await apiSignin({
@@ -129,59 +135,61 @@ test('[DOCUMENT_AUTH]: user with a password sees the normal password reauth form
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
-  await expect(page.getByText('Reauthentication is required to sign this field')).toBeVisible();
-  await expect(page.getByText('No password set')).not.toBeVisible();
+  await expect(page.getByText("Reauthentication is required to sign this field")).toBeVisible();
+  await expect(page.getByText("No password set")).not.toBeVisible();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
   // Wrong password is rejected.
-  await dialog.getByLabel('Password').fill('wrong-password');
-  await dialog.getByRole('button', { name: 'Sign' }).click();
-  await expect(dialog.getByText('Unauthorized')).toBeVisible();
+  await dialog.getByLabel("Password").fill("wrong-password");
+  await dialog.getByRole("button", { name: "Sign" }).click();
+  await expect(dialog.getByText("Unauthorized")).toBeVisible();
 
   // Correct password signs the field.
-  await dialog.getByLabel('Password').fill(SEEDED_PASSWORD);
-  await dialog.getByRole('button', { name: 'Sign' }).click();
+  await dialog.getByLabel("Password").fill(SEEDED_PASSWORD);
+  await dialog.getByRole("button", { name: "Sign" }).click();
 
   await expectFieldsInDatabase([{ fieldId: signatureField.id, inserted: true }]);
 });
 
-test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security settings', async ({ page }) => {
+test("[DOCUMENT_AUTH]: passwordless user can request a setup link from security settings", async ({
+  page,
+}) => {
   const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
     password: SEEDED_PASSWORD,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
   await removeUserPassword(user.id);
 
-  await page.goto('/settings/security');
+  await page.goto("/settings/security");
 
-  await expect(page.getByRole('heading', { name: 'Set a password' })).toBeVisible();
-  await expect(page.getByLabel('Current password')).not.toBeVisible();
-  await expect(page.getByLabel('New password')).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Set a password" })).toBeVisible();
+  await expect(page.getByLabel("Current password")).not.toBeVisible();
+  await expect(page.getByLabel("New password")).not.toBeVisible();
 
   // Clicking before hydration is a no-op, so retry until the sent state appears.
   await expect(async () => {
-    await page.getByRole('button', { name: 'Send setup link' }).click();
-    await expect(page.getByRole('button', { name: 'Link sent' })).toBeVisible({ timeout: 2000 });
+    await page.getByRole("button", { name: "Send setup link" }).click();
+    await expect(page.getByRole("button", { name: "Link sent" })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 15_000 });
 
-  expect(await getPasswordSetupLink(user.email)).toContain('/reset-password/');
+  expect(await getPasswordSetupLink(user.email)).toContain("/reset-password/");
 });
 
 const getPasswordSetupLink = async (email: string) =>
   await getDevInboxLink({
     to: email,
-    subject: 'Forgot Password?',
-    pathIncludes: '/reset-password/',
+    subject: "Forgot Password?",
+    pathIncludes: "/reset-password/",
   });

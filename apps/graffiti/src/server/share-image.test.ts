@@ -1,37 +1,45 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
-import { getShareImageSignature } from './share-image';
+import { getShareImageSignature } from "./share-image";
 
-const PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgo=';
+const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo=";
 
-describe('getShareImageSignature', () => {
-  it('uses a recipient signature stored as an image data URL', () => {
+describe("getShareImageSignature", () => {
+  it("uses a recipient signature stored as an image data URL", () => {
     const result = getShareImageSignature({
-      email: 'a@example.com',
-      name: 'Ada',
+      email: "a@example.com",
+      name: "Ada",
       signatures: [{ signatureImageAsBase64: PNG_DATA_URL }],
     });
 
-    expect(result).toEqual({ isRecipient: true, signatureImage: PNG_DATA_URL, signatureName: 'Ada' });
+    expect(result).toEqual({
+      isRecipient: true,
+      signatureImage: PNG_DATA_URL,
+      signatureName: "Ada",
+    });
   });
 
-  it('drops a signature that is a URL, so the renderer never fetches one the signer chose', () => {
+  it("drops a signature that is a URL, so the renderer never fetches one the signer chose", () => {
     const result = getShareImageSignature({
-      email: 'a@example.com',
-      name: 'Ada',
-      signatures: [{ signatureImageAsBase64: 'https://attacker.example/pixel.png' }],
+      email: "a@example.com",
+      name: "Ada",
+      signatures: [{ signatureImageAsBase64: "https://attacker.example/pixel.png" }],
     });
 
     expect(result.signatureImage).toBeNull();
   });
 
-  it('drops an svg data URL, which can reference other resources', () => {
+  it("drops an svg data URL, which can reference other resources", () => {
     const result = getShareImageSignature({
-      email: 'a@example.com',
+      email: "a@example.com",
       name: null,
-      signature: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+      signature: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
     });
 
-    expect(result).toEqual({ isRecipient: false, signatureImage: null, signatureName: 'a@example.com' });
+    expect(result).toEqual({
+      isRecipient: false,
+      signatureImage: null,
+      signatureName: "a@example.com",
+    });
   });
 });

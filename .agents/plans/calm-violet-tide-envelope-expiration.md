@@ -22,7 +22,7 @@ Store expiration as a structured JSON object rather than an enum or raw millisec
 
 ```typescript
 export const ZEnvelopeExpirationPeriod = z.union([
-  z.object({ unit: z.enum(['day', 'week', 'month', 'year']), amount: z.number().int().min(1) }),
+  z.object({ unit: z.enum(["day", "week", "month", "year"]), amount: z.number().int().min(1) }),
   z.object({ disabled: z.literal(true) }),
 ]);
 
@@ -104,17 +104,17 @@ When null on DocumentMeta, the resolved team/org setting is used at send time. V
 Add to `packages/lib/constants/envelope-expiration.ts` alongside the Zod schema:
 
 ```typescript
-import { Duration } from 'luxon';
+import { Duration } from "luxon";
 
-const UNIT_TO_LUXON_KEY: Record<TEnvelopeExpirationPeriod['unit'], string> = {
-  day: 'days',
-  week: 'weeks',
-  month: 'months',
-  year: 'years',
+const UNIT_TO_LUXON_KEY: Record<TEnvelopeExpirationPeriod["unit"], string> = {
+  day: "days",
+  week: "weeks",
+  month: "months",
+  year: "years",
 };
 
 export const DEFAULT_ENVELOPE_EXPIRATION_PERIOD: TEnvelopeExpirationPeriod = {
-  unit: 'month',
+  unit: "month",
   amount: 1,
 };
 
@@ -264,7 +264,7 @@ const expiredRecipients = await prisma.recipient.findMany({
 
 for (const recipient of expiredRecipients) {
   await jobs.triggerJob({
-    name: 'internal.notify-recipient-expired',
+    name: "internal.notify-recipient-expired",
     payload: { recipientId: recipient.id },
   });
 }
@@ -310,7 +310,7 @@ In the signing flow, check `recipient.expiresAt` before allowing any signing act
 ```typescript
 if (recipient.expiresAt && recipient.expiresAt <= new Date()) {
   throw new AppError(AppErrorCode.RECIPIENT_EXPIRED, {
-    message: 'Recipient signing window has expired',
+    message: "Recipient signing window has expired",
   });
 }
 ```

@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { envelopes, teamMembers } from '@graffiti/db/schema';
-import { and, eq, inArray, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopes, teamMembers } from "@graffiti/db/schema";
+import { and, eq, inArray, ne } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import type { TDeleteTeamMembersRequest } from '../../types/team/delete-team-members.types';
-import { isTeamRoleWithinUserHierarchy } from '../../utils/teams';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import type { TDeleteTeamMembersRequest } from "../../types/team/delete-team-members.types";
+import { isTeamRoleWithinUserHierarchy } from "../../utils/teams";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamMembersOptions = TDeleteTeamMembersRequest & {
   userId: number;
@@ -17,13 +17,17 @@ export type DeleteTeamMembersOptions = TDeleteTeamMembersRequest & {
  * Removes members from the team, for its managers, refusing all of them if one is the owner or has a role above
  * the caller's. Their documents in the team go to the owner.
  */
-export const deleteTeamMembers = async ({ userId, teamId, memberIds }: DeleteTeamMembersOptions) => {
+export const deleteTeamMembers = async ({
+  userId,
+  teamId,
+  memberIds,
+}: DeleteTeamMembersOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     columns: {
       id: true,
@@ -50,13 +54,13 @@ export const deleteTeamMembers = async ({ userId, teamId, memberIds }: DeleteTea
     // Ownership must be transferred before the owner can go.
     if (member.userId === team.ownerUserId) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Cannot remove the team owner',
+        message: "Cannot remove the team owner",
       });
     }
 
     if (!isTeamRoleWithinUserHierarchy(currentMember.role, member.role)) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Cannot remove a member with a higher role',
+        message: "Cannot remove a member with a higher role",
       });
     }
   }
@@ -90,7 +94,7 @@ export const deleteTeamMembers = async ({ userId, teamId, memberIds }: DeleteTea
 
   for (const member of membersToDelete) {
     await jobs.triggerJob({
-      name: 'send.team-member-left.email',
+      name: "send.team-member-left.email",
       payload: {
         teamId: team.id,
         memberUserId: member.userId,

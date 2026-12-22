@@ -1,16 +1,16 @@
-import type { SQL } from 'drizzle-orm';
-import { and, desc, eq, exists, ilike, or } from 'drizzle-orm';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import type { SQL } from "drizzle-orm";
+import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients, teams, users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients, teams, users } from "@graffiti/db/schema";
 
-import { MAX_POSTGRES_INT } from '../../constants/app';
+import { MAX_POSTGRES_INT } from "../../constants/app";
 
 const ADMIN_SEARCH_RESULTS_PER_TYPE = 5;
 
-const GROUP_ORDER = ['document', 'user', 'team', 'recipient'] as const;
+const GROUP_ORDER = ["document", "user", "team", "recipient"] as const;
 
 type AdminGlobalSearchResultType = (typeof GROUP_ORDER)[number];
 
@@ -61,7 +61,7 @@ export const adminGlobalSearch = async ({
 
 const resolveSearch = async (query: string): Promise<PartialResults> => {
   // Recognized ID prefixes resolve to a single exact lookup.
-  if (query.startsWith('envelope_')) {
+  if (query.startsWith("envelope_")) {
     return { document: await findDocumentsById(query) };
   }
 
@@ -96,7 +96,7 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
 };
 
 const joinSublabel = (parts: Array<string | null | undefined>) =>
-  parts.filter((part) => part && part.length > 0).join(' · ') || undefined;
+  parts.filter((part) => part && part.length > 0).join(" · ") || undefined;
 
 // ─── Documents ────────────────────────────────────────────────────────────────
 
@@ -152,7 +152,7 @@ const mapUser = (user: UserRow): AdminGlobalSearchResult => ({
   label: user.name || user.email,
   sublabel: joinSublabel([`#${user.id}`, user.email]),
   path: `/admin/users/${user.id}`,
-  value: `user ${user.id} ${user.name ?? ''} ${user.email}`,
+  value: `user ${user.id} ${user.name ?? ""} ${user.email}`,
 });
 
 const findUsersById = async (id: number) => {

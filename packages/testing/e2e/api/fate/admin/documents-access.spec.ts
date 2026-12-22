@@ -1,87 +1,90 @@
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import type { APIRequestContext } from '@playwright/test';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../../../fixtures/app-url';
-import type { Page } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import type { APIRequestContext } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../../../fixtures/app-url";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { newAnonymousApi } from '../../../fixtures/api-contexts';
-import { apiSignin } from '../../../fixtures/authentication';
-import { callFate } from '../../../fixtures/fate';
+import { newAnonymousApi } from "../../../fixtures/api-contexts";
+import { apiSignin } from "../../../fixtures/authentication";
+import { callFate } from "../../../fixtures/fate";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 const seedDocument = async () => {
   const { user: owner, team } = await seedUser();
 
-  return await seedPendingDocument(owner, team.id, ['recipient@test.graffiti.test']);
+  return await seedPendingDocument(owner, team.id, ["recipient@test.graffiti.test"]);
 };
 
-const adminOperations = (envelopeId: string, recipientId: number): Array<Parameters<typeof callFate>[1]> => [
+const adminOperations = (
+  envelopeId: string,
+  recipientId: number,
+): Array<Parameters<typeof callFate>[1]> => [
   {
-    kind: 'query',
-    name: 'adminDocuments',
+    kind: "query",
+    name: "adminDocuments",
     args: {
       query: envelopeId,
     },
-    select: ['id', 'count'],
+    select: ["id", "count"],
   },
   {
-    kind: 'query',
-    name: 'adminUnsealedDocuments',
+    kind: "query",
+    name: "adminUnsealedDocuments",
     args: {},
-    select: ['id', 'count'],
+    select: ["id", "count"],
   },
   {
-    kind: 'query',
-    name: 'adminDocumentAuditLogs',
+    kind: "query",
+    name: "adminDocumentAuditLogs",
     args: {
       envelopeId,
     },
-    select: ['id', 'count', 'auditLogs.auditLog'],
+    select: ["id", "count", "auditLogs.auditLog"],
   },
   {
-    kind: 'mutation',
-    name: 'adminDocument.reseal',
+    kind: "mutation",
+    name: "adminDocument.reseal",
     input: {
       id: envelopeId,
     },
-    select: ['id'],
+    select: ["id"],
   },
   {
-    kind: 'mutation',
-    name: 'adminDocument.delete',
+    kind: "mutation",
+    name: "adminDocument.delete",
     input: {
       id: envelopeId,
-      reason: 'Taken over',
+      reason: "Taken over",
     },
-    select: ['id'],
+    select: ["id"],
   },
   {
-    kind: 'mutation',
-    name: 'adminRecipient.update',
+    kind: "mutation",
+    name: "adminRecipient.update",
     input: {
       id: recipientId,
-      name: 'Taken over',
+      name: "Taken over",
     },
-    select: ['id'],
+    select: ["id"],
   },
   {
-    kind: 'mutation',
-    name: 'adminRecipient.delete',
+    kind: "mutation",
+    name: "adminRecipient.delete",
     input: {
       id: recipientId,
-      reason: 'Taken over',
+      reason: "Taken over",
     },
-    select: ['id'],
+    select: ["id"],
   },
 ];
 
 const downloadAuditLog = async (api: APIRequestContext | Page, envelopeId: string) => {
-  const request = 'context' in api ? api.context().request : api;
+  const request = "context" in api ? api.context().request : api;
 
   return await request.get(`${getAppUrl()}/api/admin/envelopes/${envelopeId}/audit-log.pdf`);
 };
@@ -96,10 +99,10 @@ const expectUntouched = async (envelopeId: string, recipientId: number) => {
   });
 
   expect(envelope?.deletedAt).toBeNull();
-  expect(recipient?.name).not.toBe('Taken over');
+  expect(recipient?.name).not.toBe("Taken over");
 };
 
-test('[ADMIN][FATE][DOCUMENTS]: a signed-out caller is refused every admin document read, change and download', async () => {
+test("[ADMIN][FATE][DOCUMENTS]: a signed-out caller is refused every admin document read, change and download", async () => {
   const document = await seedDocument();
   const [recipient] = document.recipients;
   const api = await newAnonymousApi();
@@ -110,7 +113,7 @@ test('[ADMIN][FATE][DOCUMENTS]: a signed-out caller is refused every admin docum
     expect(result, operation.name).toMatchObject({
       ok: false,
       error: {
-        code: 'UNAUTHORIZED',
+        code: "UNAUTHORIZED",
       },
     });
   }
@@ -122,7 +125,7 @@ test('[ADMIN][FATE][DOCUMENTS]: a signed-out caller is refused every admin docum
   await expectUntouched(document.id, recipient.id);
 });
 
-test('[ADMIN][FATE][DOCUMENTS]: a signed-in non-admin is refused every admin document read, change and download', async ({
+test("[ADMIN][FATE][DOCUMENTS]: a signed-in non-admin is refused every admin document read, change and download", async ({
   page,
 }) => {
   const document = await seedDocument();
@@ -137,7 +140,7 @@ test('[ADMIN][FATE][DOCUMENTS]: a signed-in non-admin is refused every admin doc
     expect(result, operation.name).toMatchObject({
       ok: false,
       error: {
-        code: 'UNAUTHORIZED',
+        code: "UNAUTHORIZED",
       },
     });
   }
@@ -149,7 +152,9 @@ test('[ADMIN][FATE][DOCUMENTS]: a signed-in non-admin is refused every admin doc
   await expectUntouched(document.id, recipient.id);
 });
 
-test('[ADMIN][FATE][DOCUMENTS]: an admin downloads any document audit log as a PDF file', async ({ page }) => {
+test("[ADMIN][FATE][DOCUMENTS]: an admin downloads any document audit log as a PDF file", async ({
+  page,
+}) => {
   const document = await seedDocument();
   const { user: admin } = await seedUser({ isAdmin: true });
 
@@ -158,13 +163,13 @@ test('[ADMIN][FATE][DOCUMENTS]: an admin downloads any document audit log as a P
   const download = await downloadAuditLog(page, document.id);
 
   expect(download.status()).toBe(200);
-  expect(download.headers()['x-ratelimit-limit']).toBe('100');
-  expect(download.headers()['content-type']).toBe('application/pdf');
-  expect(download.headers()['content-disposition']).toContain('attachment');
-  expect(download.headers()['content-disposition']).toContain('Audit Logs.pdf');
-  expect((await download.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  expect(download.headers()["x-ratelimit-limit"]).toBe("100");
+  expect(download.headers()["content-type"]).toBe("application/pdf");
+  expect(download.headers()["content-disposition"]).toContain("attachment");
+  expect(download.headers()["content-disposition"]).toContain("Audit Logs.pdf");
+  expect((await download.body()).subarray(0, 5).toString()).toBe("%PDF-");
 
-  const missing = await downloadAuditLog(page, 'envelope_doesnotexist');
+  const missing = await downloadAuditLog(page, "envelope_doesnotexist");
 
   expect(missing.status()).toBe(404);
 });

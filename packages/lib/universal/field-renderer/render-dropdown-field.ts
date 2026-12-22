@@ -1,17 +1,17 @@
-import { FieldType } from '@graffiti/db/enums';
-import Konva from 'konva';
+import { FieldType } from "@graffiti/db/enums";
+import Konva from "konva";
 
-import { DEFAULT_STANDARD_FONT_SIZE } from '../../constants/pdf';
-import { getFieldMetaForType } from '../../utils/field-meta-for-type';
+import { DEFAULT_STANDARD_FONT_SIZE } from "../../constants/pdf";
+import { getFieldMetaForType } from "../../utils/field-meta-for-type";
 import {
   createFieldHoverInteraction,
   konvaTextFill,
   konvaTextFontFamily,
   upsertFieldGroup,
   upsertFieldRect,
-} from './field-generic-items';
-import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
-import { calculateFieldPosition } from './field-renderer';
+} from "./field-generic-items";
+import type { FieldToRender, RenderFieldElementOptions } from "./field-renderer";
+import { calculateFieldPosition } from "./field-renderer";
 
 type CalculateDropdownPositionOptions = {
   fieldWidth: number;
@@ -46,21 +46,24 @@ const calculateDropdownPosition = (options: CalculateDropdownPositionOptions) =>
   };
 };
 
-export const renderDropdownFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
+export const renderDropdownFieldElement = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+) => {
   const { pageWidth, pageHeight, pageLayer, mode, translations, color } = options;
 
   const { fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const dropdownMeta = getFieldMetaForType(field.fieldMeta, 'dropdown') ?? null;
+  const dropdownMeta = getFieldMetaForType(field.fieldMeta, "dropdown") ?? null;
 
-  let selectedValue = translations?.[FieldType.DROPDOWN] || 'Select Option';
+  let selectedValue = translations?.[FieldType.DROPDOWN] || "Select Option";
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
 
   // Clear previous children to re-render fresh.
   const fieldGroup = upsertFieldGroup(field, options);
   fieldGroup.removeChildren();
-  fieldGroup.off('transform');
+  fieldGroup.off("transform");
 
   const fieldRect = upsertFieldRect(field, options);
   fieldGroup.add(fieldRect);
@@ -72,8 +75,8 @@ export const renderDropdownFieldElement = (field: FieldToRender, options: Render
   const fontSize = dropdownMeta?.fontSize || DEFAULT_STANDARD_FONT_SIZE;
 
   // Don't show any labels when exporting.
-  if (mode === 'export') {
-    selectedValue = '';
+  if (mode === "export") {
+    selectedValue = "";
   }
 
   // Render the default value if readonly.
@@ -90,14 +93,15 @@ export const renderDropdownFieldElement = (field: FieldToRender, options: Render
     selectedValue = field.customText;
   }
 
-  const { arrowX, arrowY, arrowSize, textX, textY, textWidth, textHeight } = calculateDropdownPosition({
-    fieldWidth,
-    fieldHeight,
-  });
+  const { arrowX, arrowY, arrowSize, textX, textY, textWidth, textHeight } =
+    calculateDropdownPosition({
+      fieldWidth,
+      fieldHeight,
+    });
 
   // Selected value text
   const selectedText = new Konva.Text({
-    name: 'dropdown-selected-text',
+    name: "dropdown-selected-text",
     x: textX,
     y: textY,
     width: textWidth,
@@ -106,37 +110,37 @@ export const renderDropdownFieldElement = (field: FieldToRender, options: Render
     fontSize,
     fontFamily: konvaTextFontFamily,
     fill: konvaTextFill,
-    verticalAlign: 'middle',
+    verticalAlign: "middle",
     listening: false,
   });
 
   const arrow = new Konva.Line({
-    name: 'dropdown-arrow',
+    name: "dropdown-arrow",
     x: arrowX,
     y: arrowY,
     points: [0, 0, arrowSize / 2, arrowSize / 2, arrowSize, 0],
-    stroke: '#6B7280',
+    stroke: "#6B7280",
     strokeWidth: 2,
-    lineCap: 'round',
-    lineJoin: 'round',
+    lineCap: "round",
+    lineJoin: "round",
     closed: false,
-    visible: mode !== 'export',
+    visible: mode !== "export",
     listening: false,
   });
 
   fieldGroup.add(selectedText);
 
-  if (!field.inserted || mode === 'export') {
+  if (!field.inserted || mode === "export") {
     fieldGroup.add(arrow);
   }
 
-  fieldGroup.on('transform', () => {
+  fieldGroup.on("transform", () => {
     const groupScaleX = fieldGroup.scaleX();
     const groupScaleY = fieldGroup.scaleY();
 
-    const fieldRect = fieldGroup.findOne('.field-rect');
-    const text = fieldGroup.findOne('.dropdown-selected-text');
-    const arrow = fieldGroup.findOne('.dropdown-arrow');
+    const fieldRect = fieldGroup.findOne(".field-rect");
+    const text = fieldGroup.findOne(".dropdown-selected-text");
+    const arrow = fieldGroup.findOne(".dropdown-arrow");
 
     if (!fieldRect || !text || !arrow) {
       return;
@@ -179,7 +183,7 @@ export const renderDropdownFieldElement = (field: FieldToRender, options: Render
     pageLayer.batchDraw();
   });
 
-  if (color !== 'readOnly' && mode !== 'export') {
+  if (color !== "readOnly" && mode !== "export") {
     createFieldHoverInteraction({ fieldGroup, fieldRect, options });
   }
 

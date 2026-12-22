@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { envelopes } from '@graffiti/db/schema';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { envelopes } from "@graffiti/db/schema";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
-import { deletedAccountServiceAccount } from '../user/service-accounts/deleted-account';
+import { deletedAccountServiceAccount } from "../user/service-accounts/deleted-account";
 
 export type OrphanEnvelopesOptions = {
   teamId: number;
@@ -24,7 +24,11 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       and(
         eq(envelopes.teamId, teamId),
         eq(envelopes.type, EnvelopeType.DOCUMENT),
-        inArray(envelopes.status, [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED]),
+        inArray(envelopes.status, [
+          DocumentStatus.PENDING,
+          DocumentStatus.REJECTED,
+          DocumentStatus.COMPLETED,
+        ]),
         isNull(envelopes.deletedAt),
       ),
     );
@@ -40,7 +44,11 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
       and(
         eq(envelopes.teamId, teamId),
         eq(envelopes.type, EnvelopeType.DOCUMENT),
-        inArray(envelopes.status, [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED]),
+        inArray(envelopes.status, [
+          DocumentStatus.PENDING,
+          DocumentStatus.REJECTED,
+          DocumentStatus.COMPLETED,
+        ]),
       ),
     );
 

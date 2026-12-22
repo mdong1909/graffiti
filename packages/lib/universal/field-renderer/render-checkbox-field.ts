@@ -1,18 +1,18 @@
-import Konva from 'konva';
-import { match } from 'ts-pattern';
+import Konva from "konva";
+import { match } from "ts-pattern";
 
-import { DEFAULT_STANDARD_FONT_SIZE } from '../../constants/pdf';
-import { getFieldMetaForType } from '../../utils/field-meta-for-type';
-import { parseCheckboxCustomText } from '../../utils/fields';
+import { DEFAULT_STANDARD_FONT_SIZE } from "../../constants/pdf";
+import { getFieldMetaForType } from "../../utils/field-meta-for-type";
+import { parseCheckboxCustomText } from "../../utils/fields";
 import {
   createFieldHoverInteraction,
   konvaTextFill,
   konvaTextFontFamily,
   upsertFieldGroup,
   upsertFieldRect,
-} from './field-generic-items';
-import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
-import { calculateFieldPosition, calculateMultiItemPosition } from './field-renderer';
+} from "./field-generic-items";
+import type { FieldToRender, RenderFieldElementOptions } from "./field-renderer";
+import { calculateFieldPosition, calculateMultiItemPosition } from "./field-renderer";
 
 // Do not change any of these values without consulting with the team.
 const checkboxFieldPadding = 8;
@@ -22,12 +22,15 @@ const calculateCheckboxSize = (fontSize: number) => {
   return fontSize;
 };
 
-export const renderCheckboxFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
+export const renderCheckboxFieldElement = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+) => {
   const { pageWidth, pageHeight, pageLayer, mode, color } = options;
 
   const { fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const checkboxMeta = getFieldMetaForType(field.fieldMeta, 'checkbox') ?? null;
+  const checkboxMeta = getFieldMetaForType(field.fieldMeta, "checkbox") ?? null;
   const checkboxValues = checkboxMeta?.values || [];
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
@@ -35,7 +38,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
   // Clear previous children and listeners to re-render fresh.
   const fieldGroup = upsertFieldGroup(field, options);
   fieldGroup.removeChildren();
-  fieldGroup.off('transform');
+  fieldGroup.off("transform");
 
   if (isFirstRender) {
     pageLayer.add(fieldGroup);
@@ -47,11 +50,11 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
   const fontSize = checkboxMeta?.fontSize || DEFAULT_STANDARD_FONT_SIZE;
 
   // Handle rescaling items during transforms.
-  fieldGroup.on('transform', () => {
+  fieldGroup.on("transform", () => {
     const groupScaleX = fieldGroup.scaleX();
     const groupScaleY = fieldGroup.scaleY();
 
-    const fieldRect = fieldGroup.findOne('.field-rect');
+    const fieldRect = fieldGroup.findOne(".field-rect");
 
     if (!fieldRect) {
       return;
@@ -61,13 +64,13 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     const rectHeight = fieldRect.height() * groupScaleY;
 
     const squares = fieldGroup
-      .find('.checkbox-square')
+      .find(".checkbox-square")
       .sort((a, b) => a.id().localeCompare(b.id(), undefined, { numeric: true }));
     const checkmarks = fieldGroup
-      .find('.checkbox-checkmark')
+      .find(".checkbox-checkmark")
       .sort((a, b) => a.id().localeCompare(b.id(), undefined, { numeric: true }));
     const text = fieldGroup
-      .find('.checkbox-text')
+      .find(".checkbox-text")
       .sort((a, b) => a.id().localeCompare(b.id(), undefined, { numeric: true }));
 
     const groupedItems = squares.map((square, i) => ({
@@ -79,17 +82,18 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     groupedItems.forEach((item, i) => {
       const { squareElement, checkmarkElement, textElement } = item;
 
-      const { itemInputX, itemInputY, textX, textY, textWidth, textHeight } = calculateMultiItemPosition({
-        fieldWidth: rectWidth,
-        fieldHeight: rectHeight,
-        itemCount: checkboxValues.length,
-        itemIndex: i,
-        itemSize: calculateCheckboxSize(fontSize),
-        spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
-        fieldPadding: checkboxFieldPadding,
-        direction: checkboxMeta?.direction || 'vertical',
-        type: 'checkbox',
-      });
+      const { itemInputX, itemInputY, textX, textY, textWidth, textHeight } =
+        calculateMultiItemPosition({
+          fieldWidth: rectWidth,
+          fieldHeight: rectHeight,
+          itemCount: checkboxValues.length,
+          itemIndex: i,
+          itemSize: calculateCheckboxSize(fontSize),
+          spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
+          fieldPadding: checkboxFieldPadding,
+          direction: checkboxMeta?.direction || "vertical",
+          type: "checkbox",
+        });
 
       squareElement.setAttrs({
         x: itemInputX,
@@ -126,13 +130,15 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     pageLayer.batchDraw();
   });
 
-  const checkedValues: Array<number> = field.customText ? parseCheckboxCustomText(field.customText) : [];
+  const checkedValues: Array<number> = field.customText
+    ? parseCheckboxCustomText(field.customText)
+    : [];
 
   checkboxValues.forEach(({ value, checked }, index) => {
     const isCheckboxChecked = match(mode)
-      .with('edit', () => checked)
-      .with('sign', () => checkedValues.includes(index))
-      .with('export', () => {
+      .with("edit", () => checked)
+      .with("sign", () => checkedValues.includes(index))
+      .with("export", () => {
         // If it's read-only, check the originally checked state.
         if (checkboxMeta?.readOnly) {
           return checked;
@@ -144,30 +150,31 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
 
     const itemSize = calculateCheckboxSize(fontSize);
 
-    const { itemInputX, itemInputY, textX, textY, textWidth, textHeight } = calculateMultiItemPosition({
-      fieldWidth,
-      fieldHeight,
-      itemCount: checkboxValues.length,
-      itemIndex: index,
-      itemSize,
-      spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
-      fieldPadding: checkboxFieldPadding,
-      direction: checkboxMeta?.direction || 'vertical',
-      type: 'checkbox',
-    });
+    const { itemInputX, itemInputY, textX, textY, textWidth, textHeight } =
+      calculateMultiItemPosition({
+        fieldWidth,
+        fieldHeight,
+        itemCount: checkboxValues.length,
+        itemIndex: index,
+        itemSize,
+        spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
+        fieldPadding: checkboxFieldPadding,
+        direction: checkboxMeta?.direction || "vertical",
+        type: "checkbox",
+      });
 
     const square = new Konva.Rect({
       internalCheckboxIndex: index,
       id: `checkbox-square-${index}`,
-      name: 'checkbox-square',
+      name: "checkbox-square",
       x: itemInputX,
       y: itemInputY,
       width: itemSize,
       height: itemSize,
-      stroke: '#374151',
+      stroke: "#374151",
       strokeWidth: 1.5,
       cornerRadius: 2,
-      fill: 'white',
+      fill: "white",
     });
 
     const checkboxScale = itemSize / 16;
@@ -177,11 +184,11 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     const checkmark = new Konva.Line({
       internalCheckboxIndex: index,
       id: `checkbox-checkmark-${index}`,
-      name: 'checkbox-checkmark',
+      name: "checkbox-checkmark",
       x: itemInputX,
       y: itemInputY,
       strokeWidth: 2,
-      stroke: '#111827',
+      stroke: "#111827",
       points: [3, 8, 7, 12, 13, 4],
       scale: { x: checkboxScale, y: checkboxScale },
       visible: isCheckboxChecked,
@@ -191,7 +198,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     const text = new Konva.Text({
       internalCheckboxIndex: index,
       id: `checkbox-text-${index}`,
-      name: 'checkbox-text',
+      name: "checkbox-text",
       x: textX,
       y: textY,
       text: value,
@@ -200,7 +207,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
       fontSize,
       fontFamily: konvaTextFontFamily,
       fill: konvaTextFill,
-      verticalAlign: 'middle',
+      verticalAlign: "middle",
     });
 
     fieldGroup.add(square);
@@ -211,7 +218,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     }
   });
 
-  if (color !== 'readOnly' && mode !== 'export') {
+  if (color !== "readOnly" && mode !== "export") {
     createFieldHoverInteraction({ fieldGroup, fieldRect, options });
   }
 

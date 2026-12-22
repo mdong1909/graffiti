@@ -1,5 +1,5 @@
-import { getAppUrl } from '../constants/app';
-import { PASSKEY_TIMEOUT } from '../constants/auth';
+import { getAppUrl } from "../constants/app";
+import { PASSKEY_TIMEOUT } from "../constants/auth";
 
 /**
  * Extracts common fields to identify the RP (relying party)
@@ -9,7 +9,7 @@ export const getAuthenticatorOptions = () => {
   const rpId = webAppBaseUrl.hostname;
 
   return {
-    rpName: 'Graffiti',
+    rpName: "Graffiti",
     rpId,
     origin: getAppUrl(),
     timeout: PASSKEY_TIMEOUT,

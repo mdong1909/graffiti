@@ -1,14 +1,19 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import type { TDefaultRecipient } from '@graffiti/lib/types/default-recipients';
-import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
-import type { Option } from '@graffiti/ui/primitives/multiselect';
-import { Stack, Text } from '@mantine/core';
-import { Suspense, useState } from 'react';
-import { useListView, useRequest, useView, useViews } from 'react-fate';
+import { RecipientRole } from "@graffiti/db/enums";
+import type { TDefaultRecipient } from "@graffiti/lib/types/default-recipients";
+import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
+import type { Option } from "@graffiti/ui/primitives/multiselect";
+import { Stack, Text } from "@mantine/core";
+import { Suspense, useState } from "react";
+import { useListView, useRequest, useView, useViews } from "react-fate";
 
-import { TeamMemberListView, TeamMemberView, TeamMembersPageView, teamMembersRequest } from '~/client/team/views';
+import {
+  TeamMemberListView,
+  TeamMemberView,
+  TeamMembersPageView,
+  teamMembersRequest,
+} from "~/client/team/views";
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
@@ -21,7 +26,11 @@ export const DefaultRecipientsMultiSelectCombobox = ({
   onChange,
   teamId,
 }: DefaultRecipientsMultiSelectComboboxProps) => (
-  <Suspense fallback={<DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />}>
+  <Suspense
+    fallback={
+      <DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />
+    }
+  >
     <TeamDefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} teamId={teamId} />
   </Suspense>
 );
@@ -34,7 +43,7 @@ const TeamDefaultRecipientsMultiSelect = ({
   const { teamMembers: pageRef } = useRequest(
     teamMembersRequest({
       teamId,
-      query: '',
+      query: "",
       page: 1,
       perPage: 100,
     }),
@@ -48,7 +57,12 @@ const TeamDefaultRecipientsMultiSelect = ({
   );
 
   return (
-    <DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} members={members} isLoading={false} />
+    <DefaultRecipientsMultiSelect
+      listValues={listValues}
+      onChange={onChange}
+      members={members}
+      isLoading={false}
+    />
   );
 };
 
@@ -81,9 +95,13 @@ const DefaultRecipientsMultiSelect = ({
   }));
 
   const onSelectionChange = (selected: Array<Option>) => {
-    const invalidEmails = selected.filter((option) => !isRecipientEmailValidForSending({ email: option.value }));
+    const invalidEmails = selected.filter(
+      (option) => !isRecipientEmailValidForSending({ email: option.value }),
+    );
 
-    setInvalidEmailError(invalidEmails.length > 0 ? `"${invalidEmails[0].value}" is not a valid email address.` : null);
+    setInvalidEmailError(
+      invalidEmails.length > 0 ? `"${invalidEmails[0].value}" is not a valid email address.` : null,
+    );
 
     const updatedRecipients = selected.flatMap((option) => {
       if (invalidEmails.includes(option)) {

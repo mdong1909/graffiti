@@ -1,16 +1,16 @@
-import { Dialog, DialogClose, DialogContent, DialogFooter } from '@graffiti/ui/primitives/dialog';
+import { Dialog, DialogClose, DialogContent, DialogFooter } from "@graffiti/ui/primitives/dialog";
 
-import { motion } from 'framer-motion';
-import type { HTMLAttributes } from 'react';
-import { useState } from 'react';
+import { motion } from "framer-motion";
+import type { HTMLAttributes } from "react";
+import { useState } from "react";
 
-import { cn } from '../../lib/utils';
-import { Button } from '../button';
-import { SignaturePad } from './signature-pad';
-import { SignatureRender } from './signature-render';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import { Button } from "../button";
+import { SignaturePad } from "./signature-pad";
+import { SignatureRender } from "./signature-render";
+import classes from "./signature-pad.module.css";
 
-export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, 'onChange'> & {
+export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, "onChange"> & {
   disabled?: boolean;
   fullName?: string;
   value?: string;
@@ -35,19 +35,21 @@ export const SignaturePadDialog = ({
   dialogConfirmText,
 }: SignaturePadDialogProps) => {
   const [showSignatureModal, setShowSignatureModal] = useState(false);
-  const [signature, setSignature] = useState<string>(value ?? '');
+  const [signature, setSignature] = useState<string>(value ?? "");
 
   const onOpenChange = (open: boolean) => {
     if (disabled) {
       return;
     }
 
-    setSignature(value ?? '');
+    setSignature(value ?? "");
     setShowSignatureModal(open);
   };
 
   return (
-    <div className={cn(classes.dialogTrigger, className, disabled && classes.dialogTriggerDisabled)}>
+    <div
+      className={cn(classes.dialogTrigger, className, disabled && classes.dialogTriggerDisabled)}
+    >
       {value && (
         <div className={classes.fill}>
           <SignatureRender value={value} />
@@ -74,7 +76,7 @@ export const SignaturePadDialog = ({
               onHover: {
                 scale: 1.1,
                 transition: {
-                  type: 'spring',
+                  type: "spring",
                   stiffness: 300,
                   damping: 12,
                   mass: 0.8,
@@ -96,7 +98,7 @@ export const SignaturePadDialog = ({
                 transition: {
                   pathLength: {
                     duration: 2,
-                    ease: 'easeInOut',
+                    ease: "easeInOut",
                   },
                   opacity: { duration: 0.6 },
                 },

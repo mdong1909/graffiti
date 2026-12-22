@@ -1,14 +1,20 @@
-import type { EnvelopeContent } from '@graffiti/db/types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { EnvelopeContent } from "@graffiti/db/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { ContentImageStatus, ContentImageStatusMap } from '../../universal/content-renderer/content-image-status';
-import type { ContentImageMap, ContentImageSource } from '../../universal/content-renderer/content-renderer';
-import { getDataContentIds } from '../../utils/envelope-content';
-import { getDataContentImageUrl } from '../../utils/envelope-download';
-import { logger } from '../../utils/logger';
-import { loadContentImage } from '../load-content-image';
-import type { ContentImageDetails } from '../load-content-image';
-import { useLatestRef } from './use-latest-ref';
+import type {
+  ContentImageStatus,
+  ContentImageStatusMap,
+} from "../../universal/content-renderer/content-image-status";
+import type {
+  ContentImageMap,
+  ContentImageSource,
+} from "../../universal/content-renderer/content-renderer";
+import { getDataContentIds } from "../../utils/envelope-content";
+import { getDataContentImageUrl } from "../../utils/envelope-download";
+import { logger } from "../../utils/logger";
+import { loadContentImage } from "../load-content-image";
+import type { ContentImageDetails } from "../load-content-image";
+import { useLatestRef } from "./use-latest-ref";
 
 export type ContentImages = {
   images: ContentImageMap;
@@ -24,7 +30,11 @@ export type ContentImages = {
    */
   requestedDataContentIds: ReadonlySet<string>;
 
-  setImage: (dataContentId: string, image: ContentImageSource, details: ContentImageDetails) => void;
+  setImage: (
+    dataContentId: string,
+    image: ContentImageSource,
+    details: ContentImageDetails,
+  ) => void;
 };
 
 type UseContentImagesOptions = {
@@ -32,7 +42,7 @@ type UseContentImagesOptions = {
 
   envelopeItemId: string | null;
 
-  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'dataContentId'>>;
+  contents: Array<Pick<EnvelopeContent, "envelopeItemId" | "dataContentId">>;
   token: string | undefined;
 };
 
@@ -74,7 +84,7 @@ export const useContentImages = ({
     return getDataContentIds(itemContents).sort();
   }, [contents, envelopeItemId]);
 
-  const requestedDataContentIdsKey = requestedDataContentIds.join(',');
+  const requestedDataContentIdsKey = requestedDataContentIds.join(",");
 
   useEffect(() => {
     const unrequestedDataContentIds = requestedDataContentIds.filter(
@@ -89,7 +99,11 @@ export const useContentImages = ({
 
     setState((prev) => ({
       ...prev,
-      loadingStatuses: setDataContentStatuses(prev.loadingStatuses, unrequestedDataContentIds, 'loading'),
+      loadingStatuses: setDataContentStatuses(
+        prev.loadingStatuses,
+        unrequestedDataContentIds,
+        "loading",
+      ),
     }));
 
     for (const dataContentId of unrequestedDataContentIds) {
@@ -103,7 +117,11 @@ export const useContentImages = ({
           setState((prev) => ({
             images: new Map(prev.images).set(dataContentId, image),
             details: new Map(prev.details).set(dataContentId, details),
-            loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], 'loaded'),
+            loadingStatuses: setDataContentStatuses(
+              prev.loadingStatuses,
+              [dataContentId],
+              "loaded",
+            ),
           }));
         })
         .catch((error: unknown) => {
@@ -115,7 +133,11 @@ export const useContentImages = ({
 
           setState((prev) => ({
             ...prev,
-            loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], 'failed'),
+            loadingStatuses: setDataContentStatuses(
+              prev.loadingStatuses,
+              [dataContentId],
+              "failed",
+            ),
           }));
         });
     }
@@ -138,13 +160,16 @@ export const useContentImages = ({
     };
   }, []);
 
-  const setImage = useCallback((dataContentId: string, image: ContentImageSource, details: ContentImageDetails) => {
-    setState((prev) => ({
-      images: new Map(prev.images).set(dataContentId, image),
-      details: new Map(prev.details).set(dataContentId, details),
-      loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], 'loaded'),
-    }));
-  }, []);
+  const setImage = useCallback(
+    (dataContentId: string, image: ContentImageSource, details: ContentImageDetails) => {
+      setState((prev) => ({
+        images: new Map(prev.images).set(dataContentId, image),
+        details: new Map(prev.details).set(dataContentId, details),
+        loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], "loaded"),
+      }));
+    },
+    [],
+  );
 
   return useMemo(
     () => ({
@@ -174,7 +199,7 @@ const setDataContentStatuses = (
 };
 
 const closeImage = (image: ContentImageSource) => {
-  if ('close' in image) {
+  if ("close" in image) {
     image.close();
   }
 };

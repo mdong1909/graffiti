@@ -1,13 +1,13 @@
-import { FieldType } from '@graffiti/db/enums';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
-import { useMemo, useState } from 'react';
+import { FieldType } from "@graffiti/db/enums";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { TRecipientAccessAuth } from "@graffiti/lib/types/document-auth";
+import { useMemo, useState } from "react";
 
-import { completeSigning } from '~/client/signing/sign-routes';
-import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
+import { completeSigning } from "~/client/signing/sign-routes";
+import { scrollToSigningField } from "~/utils/scroll-to-signing-field";
 
-import { DocumentSigningCompleteDialog } from '../document-signing/document-signing-complete-dialog';
-import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import { DocumentSigningCompleteDialog } from "../document-signing/document-signing-complete-dialog";
+import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
 
 export const EnvelopeSignerCompleteDialog = () => {
   const {
@@ -73,7 +73,7 @@ export const EnvelopeSignerCompleteDialog = () => {
     // a credential-scope OAuth URL the recipient must follow to acquire a SAD
     // before the sync sign mutation can run. Short-circuit here so the
     // analytics / completion handlers don't run with a still-unsigned doc.
-    if (result.status === 'REDIRECT') {
+    if (result.status === "REDIRECT") {
       setIsRedirecting(true);
 
       window.location.href = result.redirectUrl;
@@ -86,9 +86,15 @@ export const EnvelopeSignerCompleteDialog = () => {
   const recipientPayload = useMemo(
     () => ({
       name:
-        recipient.name || fullName || recipient.fields.find((field) => field.type === FieldType.NAME)?.customText || '',
+        recipient.name ||
+        fullName ||
+        recipient.fields.find((field) => field.type === FieldType.NAME)?.customText ||
+        "",
       email:
-        recipient.email || email || recipient.fields.find((field) => field.type === FieldType.EMAIL)?.customText || '',
+        recipient.email ||
+        email ||
+        recipient.fields.find((field) => field.type === FieldType.EMAIL)?.customText ||
+        "",
     }),
     [email, fullName, recipient.email, recipient.name, recipient.fields],
   );
@@ -104,9 +110,13 @@ export const EnvelopeSignerCompleteDialog = () => {
       isComplete={pendingRecipientSigningItems.length === 0}
       fieldsValidated={handleOnNextFieldClick}
       recipient={recipient}
-      allowDictateNextSigner={Boolean(nextRecipient && envelope.documentMeta.allowDictateNextSigner)}
-      disableNameInput={recipient.name !== ''}
-      defaultNextSigner={nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined}
+      allowDictateNextSigner={Boolean(
+        nextRecipient && envelope.documentMeta.allowDictateNextSigner,
+      )}
+      disableNameInput={recipient.name !== ""}
+      defaultNextSigner={
+        nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined
+      }
       buttonSize="sm"
       position="center"
     />

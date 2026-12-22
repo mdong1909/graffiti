@@ -1,22 +1,22 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import type { Envelope, Recipient } from '@graffiti/db/types';
-import { eq } from 'drizzle-orm';
-import { match } from 'ts-pattern';
-import type { TDocumentAuth, TDocumentAuthMethods } from '../../types/document-auth';
-import { DocumentAuth } from '../../types/document-auth';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { validateTwoFactorTokenFromEmail } from '../2fa/email/validate-2fa-token-from-email';
-import { verifyTwoFactorAuthenticationToken } from '../2fa/verify-2fa-token';
-import { verifyPassword } from '../2fa/verify-password';
-import { isPasskeyStepUpValid } from '../auth/passkey-step-up';
-import { External2FA } from '../external-2fa/external-2fa';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import type { Envelope, Recipient } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
+import { match } from "ts-pattern";
+import type { TDocumentAuth, TDocumentAuthMethods } from "../../types/document-auth";
+import { DocumentAuth } from "../../types/document-auth";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import { validateTwoFactorTokenFromEmail } from "../2fa/email/validate-2fa-token-from-email";
+import { verifyTwoFactorAuthenticationToken } from "../2fa/verify-2fa-token";
+import { verifyPassword } from "../2fa/verify-password";
+import { isPasskeyStepUpValid } from "../auth/passkey-step-up";
+import { External2FA } from "../external-2fa/external-2fa";
 
 type IsRecipientAuthorizedOptions = {
   // !: Probably find a better name than 'ACCESS_2FA' if requirements change.
-  type: 'ACCESS' | 'ACCESS_2FA' | 'ACTION';
-  documentAuthOptions: Envelope['authOptions'];
-  recipient: Pick<Recipient, 'id' | 'authOptions' | 'email' | 'envelopeId'>;
+  type: "ACCESS" | "ACCESS_2FA" | "ACTION";
+  documentAuthOptions: Envelope["authOptions"];
+  recipient: Pick<Recipient, "id" | "authOptions" | "email" | "envelopeId">;
 
   /**
    * The ID of the user who initiated the request.
@@ -60,26 +60,32 @@ export const isRecipientAuthorized = async ({
   });
 
   const authMethods: Array<TDocumentAuth> = match(type)
-    .with('ACCESS', () => derivedRecipientAccessAuth)
-    .with('ACCESS_2FA', () =>
+    .with("ACCESS", () => derivedRecipientAccessAuth)
+    .with("ACCESS_2FA", () =>
       // Account access is checked separately; it cannot substitute for a required code at completion.
       derivedRecipientAccessAuth.filter(
-        (method) => method === DocumentAuth.TWO_FACTOR_AUTH || method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
+        (method) =>
+          method === DocumentAuth.TWO_FACTOR_AUTH ||
+          method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
       ),
     )
-    .with('ACTION', () => derivedRecipientActionAuth)
+    .with("ACTION", () => derivedRecipientActionAuth)
     .exhaustive();
 
   // Early true return when auth is not required.
-  if (authMethods.length === 0 || authMethods.some((method) => method === DocumentAuth.EXPLICIT_NONE)) {
+  if (
+    authMethods.length === 0 ||
+    authMethods.some((method) => method === DocumentAuth.EXPLICIT_NONE)
+  ) {
     return true;
   }
 
   // Early true return for ACCESS auth if all methods are 2FA since validation happens in ACCESS_2FA.
   if (
-    type === 'ACCESS' &&
+    type === "ACCESS" &&
     authMethods.every(
-      (method) => method === DocumentAuth.TWO_FACTOR_AUTH || method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
+      (method) =>
+        method === DocumentAuth.TWO_FACTOR_AUTH || method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
     )
   ) {
     return true;
@@ -123,11 +129,11 @@ export const isRecipientAuthorized = async ({
       });
     })
     .with({ type: DocumentAuth.TWO_FACTOR_AUTH }, async ({ token, method }) => {
-      if (type === 'ACCESS') {
+      if (type === "ACCESS") {
         return true;
       }
 
-      if (type === 'ACCESS_2FA' && method === 'email') {
+      if (type === "ACCESS_2FA" && method === "email") {
         return await validateTwoFactorTokenFromEmail({
           envelopeId: recipient.envelopeId,
           email: recipient.email,
@@ -148,7 +154,7 @@ export const isRecipientAuthorized = async ({
       });
     })
     .with({ type: DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH }, async ({ token }) => {
-      if (type === 'ACCESS') {
+      if (type === "ACCESS") {
         return true;
       }
 

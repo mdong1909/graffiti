@@ -1,32 +1,32 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { findRecipientByEmail } from '@graffiti/lib/utils/recipients';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import type { DataTableColumnDef, RowSelectionState } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { SkeletonAvatar, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Box, Group } from '@mantine/core';
-import { CircleNotchIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { DateTime } from 'luxon';
-import { useMemo, useTransition } from 'react';
-import { match } from 'ts-pattern';
-import type { TDocumentRow } from '~/client/envelope/records';
-import { toHref } from '~/client/href';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { findRecipientByEmail } from "@graffiti/lib/utils/recipients";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import type { DataTableColumnDef, RowSelectionState } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { SkeletonAvatar, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Box, Group } from "@mantine/core";
+import { CircleNotchIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { DateTime } from "luxon";
+import { useMemo, useTransition } from "react";
+import { match } from "ts-pattern";
+import type { TDocumentRow } from "~/client/envelope/records";
+import { toHref } from "~/client/href";
 
-import { DocumentStatus } from '~/components/general/document/document-status';
-import { useCurrentTeam } from '~/providers/team';
-import { useDocumentsSearchParams } from '~/utils/documents-search-params';
+import { DocumentStatus } from "~/components/general/document/document-status";
+import { useCurrentTeam } from "~/providers/team";
+import { useDocumentsSearchParams } from "~/utils/documents-search-params";
 
-import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { StackAvatarsWithTooltip } from '../general/stack-avatars-with-tooltip';
-import { DocumentsTableActionButton } from './documents-table-action-button';
-import { DocumentsTableActionDropdown } from './documents-table-action-dropdown';
-import classes from './tables.module.css';
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { StackAvatarsWithTooltip } from "../general/stack-avatars-with-tooltip";
+import { DocumentsTableActionButton } from "./documents-table-action-button";
+import { DocumentsTableActionDropdown } from "./documents-table-action-dropdown";
+import classes from "./tables.module.css";
 
 export type DocumentsTableProps = {
   data?: {
@@ -70,7 +70,7 @@ export const DocumentsTable = ({
 
     if (enableSelection) {
       cols.push({
-        id: 'select',
+        id: "select",
         header: ({ table }) => (
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
@@ -96,35 +96,42 @@ export const DocumentsTable = ({
 
     cols.push(
       {
-        header: 'Created',
-        accessorKey: 'createdAt',
+        header: "Created",
+        accessorKey: "createdAt",
         cell: ({ row }) =>
-          isMounted ? formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: 'h12' }) : null,
+          isMounted
+            ? formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: "h12" })
+            : null,
       },
       {
-        header: 'Title',
-        cell: ({ row }) => <DataTableTitle row={row.original} teamUrl={teamUrl} teamEmail={teamEmail} />,
-      },
-      {
-        id: 'sender',
-        header: 'Sender',
-        cell: ({ row }) => row.original.user.name ?? row.original.user.email,
-      },
-      {
-        header: 'Recipient',
-        accessorKey: 'recipient',
+        header: "Title",
         cell: ({ row }) => (
-          <StackAvatarsWithTooltip recipients={row.original.recipients} documentStatus={row.original.status} />
+          <DataTableTitle row={row.original} teamUrl={teamUrl} teamEmail={teamEmail} />
         ),
       },
       {
-        header: 'Status',
-        accessorKey: 'status',
+        id: "sender",
+        header: "Sender",
+        cell: ({ row }) => row.original.user.name ?? row.original.user.email,
+      },
+      {
+        header: "Recipient",
+        accessorKey: "recipient",
+        cell: ({ row }) => (
+          <StackAvatarsWithTooltip
+            recipients={row.original.recipients}
+            documentStatus={row.original.status}
+          />
+        ),
+      },
+      {
+        header: "Status",
+        accessorKey: "status",
         cell: ({ row }) => <DocumentStatus status={row.original.status} />,
         size: 140,
       },
       {
-        header: 'Actions',
+        header: "Actions",
         cell: ({ row }) =>
           (!row.original.deletedAt || isDocumentCompleted(row.original.status)) && (
             <Group gap="md" wrap="nowrap">

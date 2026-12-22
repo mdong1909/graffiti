@@ -1,15 +1,24 @@
-import type { Field } from '@graffiti/db/types';
-import { useFieldPageCoords } from '@graffiti/lib/client-only/hooks/use-field-page-coords';
+import type { Field } from "@graffiti/db/types";
+import { useFieldPageCoords } from "@graffiti/lib/client-only/hooks/use-field-page-coords";
 
-import { cn } from '../../lib/utils';
-import { Tooltip, TooltipArrow, TooltipContent, TooltipProvider, TooltipTrigger } from '../../primitives/tooltip';
-import classes from './field.module.css';
+import { cn } from "../../lib/utils";
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../primitives/tooltip";
+import classes from "./field.module.css";
 
 type EnvelopeFieldToolTipProps = {
-  color?: 'default' | 'warning' | null;
+  color?: "default" | "warning" | null;
   children: React.ReactNode;
   className?: string;
-  field: Pick<Field, 'id' | 'inserted' | 'fieldMeta' | 'positionX' | 'positionY' | 'width' | 'height' | 'page'>;
+  field: Pick<
+    Field,
+    "id" | "inserted" | "fieldMeta" | "positionX" | "positionY" | "width" | "height" | "page"
+  >;
   /**
    * Overrides whether the tooltip is shown. Defaults to showing while the field is not
    * inserted, which does not cover inserted fields that still need attention.
@@ -18,7 +27,7 @@ type EnvelopeFieldToolTipProps = {
   /**
    * The side of the field the tooltip is shown on. Defaults to above it.
    */
-  side?: 'top' | 'bottom';
+  side?: "top" | "bottom";
 };
 
 /**
@@ -27,10 +36,10 @@ type EnvelopeFieldToolTipProps = {
 export function EnvelopeFieldToolTip({
   children,
   color,
-  className = '',
+  className = "",
   field,
   open,
-  side = 'top',
+  side = "top",
 }: EnvelopeFieldToolTipProps) {
   const coords = useFieldPageCoords(field, { relativeToPage: true });
 
@@ -52,7 +61,7 @@ export function EnvelopeFieldToolTip({
           <TooltipContent
             className={cn(
               classes.tooltip,
-              color === 'warning' ? classes.tooltipWarning : classes.tooltipDefault,
+              color === "warning" ? classes.tooltipWarning : classes.tooltipDefault,
               className,
             )}
             side={side}

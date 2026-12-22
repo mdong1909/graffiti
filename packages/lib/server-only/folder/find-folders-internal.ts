@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, folders } from '@graffiti/db/schema';
-import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, folders } from "@graffiti/db/schema";
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import type { TFolderType } from '../../types/folder-type';
-import { logger } from '../../utils/logger';
-import { getTeamById } from '../team/get-team';
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "../../constants/teams";
+import type { TFolderType } from "../../types/folder-type";
+import { logger } from "../../utils/logger";
+import { getTeamById } from "../team/get-team";
 
 export interface FindFoldersInternalOptions {
   userId: number;
@@ -15,18 +15,33 @@ export interface FindFoldersInternalOptions {
   type?: TFolderType;
 }
 
-export const findFoldersInternal = async ({ userId, teamId, parentId, type }: FindFoldersInternalOptions) => {
+export const findFoldersInternal = async ({
+  userId,
+  teamId,
+  parentId,
+  type,
+}: FindFoldersInternalOptions) => {
   const team = await getTeamById({ userId, teamId });
 
-  const visibilityFilter = inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]);
+  const visibilityFilter = inArray(
+    folders.visibility,
+    TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
+  );
 
   // An undefined parent ID does not filter, while null selects the root folders.
   const parentFilter =
-    parentId === undefined ? undefined : parentId === null ? isNull(folders.parentId) : eq(folders.parentId, parentId);
+    parentId === undefined
+      ? undefined
+      : parentId === null
+        ? isNull(folders.parentId)
+        : eq(folders.parentId, parentId);
 
   const whereClause = and(
     parentFilter,
-    or(and(eq(folders.teamId, teamId), visibilityFilter), and(eq(folders.userId, userId), eq(folders.teamId, teamId))),
+    or(
+      and(eq(folders.teamId, teamId), visibilityFilter),
+      and(eq(folders.userId, userId), eq(folders.teamId, teamId)),
+    ),
   );
 
   try {
@@ -40,7 +55,11 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
         try {
           const [subfolders, documentCount, templateCount, subfolderCount] = await Promise.all([
             db.query.folders.findMany({
-              where: and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter),
+              where: and(
+                eq(folders.parentId, folder.id),
+                eq(folders.teamId, teamId),
+                visibilityFilter,
+              ),
               orderBy: desc(folders.createdAt),
             }),
             db.$count(
@@ -59,7 +78,10 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
                 isNull(envelopes.deletedAt),
               ),
             ),
-            db.$count(folders, and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter)),
+            db.$count(
+              folders,
+              and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter),
+            ),
           ]);
 
           const subfoldersWithEmptySubfolders = subfolders.map((subfolder) => ({
@@ -82,7 +104,7 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
             },
           };
         } catch (error) {
-          logger.error({ folderId: folder.id, err: error }, 'Error processing folder');
+          logger.error({ folderId: folder.id, err: error }, "Error processing folder");
           throw error;
         }
       }),
@@ -90,7 +112,7 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
 
     return foldersWithDetails;
   } catch (error) {
-    logger.error({ err: error }, 'Error in findFolders');
+    logger.error({ err: error }, "Error in findFolders");
     throw error;
   }
 };

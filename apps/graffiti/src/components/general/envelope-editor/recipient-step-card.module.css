@@ -116,7 +116,7 @@
     font-size: var(--mantine-font-size-xs);
   }
 
-  [data-mantine-color-scheme='dark'] .groupInfo {
+  [data-mantine-color-scheme="dark"] .groupInfo {
     color: var(--mantine-color-green-4);
   }
 

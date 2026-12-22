@@ -1,8 +1,12 @@
-import type { Context } from 'hono';
-import { setSignedCookie } from 'hono/cookie';
-import { parseSigned } from 'hono/utils/cookie';
+import type { Context } from "hono";
+import { setSignedCookie } from "hono/cookie";
+import { parseSigned } from "hono/utils/cookie";
 
-import { getCscServiceSessionCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
+import {
+  getCscServiceSessionCookieName,
+  getCscCookieBaseOptions,
+  getCscCookieSecret,
+} from "./shared";
 
 /**
  * `csc_service_session` — recipient-scoped attestation that this browser just
@@ -27,7 +31,9 @@ type SetCscServiceSessionCookieOptions = {
   ttlSeconds: number;
 };
 
-export const setCscServiceSessionCookie = async (options: SetCscServiceSessionCookieOptions): Promise<void> => {
+export const setCscServiceSessionCookie = async (
+  options: SetCscServiceSessionCookieOptions,
+): Promise<void> => {
   const { c, recipientToken, ttlSeconds } = options;
 
   await setSignedCookie(c, getCscServiceSessionCookieName(), recipientToken, getCscCookieSecret(), {
@@ -41,15 +47,21 @@ export const setCscServiceSessionCookie = async (options: SetCscServiceSessionCo
  * from a raw `Cookie` header on a standard `Request`. Mirrors
  * `getCscServiceSessionCookie` but works outside Hono's `Context`.
  */
-export const readCscServiceSessionFromRequest = async (request: Request): Promise<string | null> => {
-  const cookieHeader = request.headers.get('cookie');
+export const readCscServiceSessionFromRequest = async (
+  request: Request,
+): Promise<string | null> => {
+  const cookieHeader = request.headers.get("cookie");
 
   if (!cookieHeader) {
     return null;
   }
 
-  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), getCscServiceSessionCookieName());
+  const parsed = await parseSigned(
+    cookieHeader,
+    getCscCookieSecret(),
+    getCscServiceSessionCookieName(),
+  );
   const value = parsed[getCscServiceSessionCookieName()];
 
-  return typeof value === 'string' ? value : null;
+  return typeof value === "string" ? value : null;
 };

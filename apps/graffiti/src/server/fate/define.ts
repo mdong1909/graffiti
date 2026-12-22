@@ -1,26 +1,35 @@
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import { createResolver, resolveSourceById } from '@nkzw/fate/server';
-import type { FateRecord, SourceDefinition, SourceInput, SourcePlan, SourceRegistry } from '@nkzw/fate/server';
-import type { z } from 'zod';
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import { createResolver, resolveSourceById } from "@nkzw/fate/server";
+import type {
+  FateRecord,
+  SourceDefinition,
+  SourceInput,
+  SourcePlan,
+  SourceRegistry,
+} from "@nkzw/fate/server";
+import type { z } from "zod";
 
-import { requireViewer } from './context';
-import type { FateContext } from './context';
-import { withAppErrors } from './errors';
+import { requireViewer } from "./context";
+import type { FateContext } from "./context";
+import { withAppErrors } from "./errors";
 
-type DataViewOf<Item extends FateRecord> = SourceDefinition<Item>['view'];
+type DataViewOf<Item extends FateRecord> = SourceDefinition<Item>["view"];
 
 /**
  * What a client selected of a record, which a mutation hands back to fate with the record it wrote.
  */
 export type FateSelection = {
   select: Array<string>;
-  selectionArgs?: SourceInput['selectionArgs'];
+  selectionArgs?: SourceInput["selectionArgs"];
 };
 
 /**
  * How a root picks its one record from its arguments, or null when they pick none.
  */
-type RootRecordId = (ctx: FateContext, args: FateRecord | undefined) => Promise<string | null> | string | null;
+type RootRecordId = (
+  ctx: FateContext,
+  args: FateRecord | undefined,
+) => Promise<string | null> | string | null;
 
 export type FateType<Item extends FateRecord = FateRecord> = {
   name: string;
@@ -49,8 +58,8 @@ export const fateType = <Item extends FateRecord>({
   root,
 }: {
   view: DataViewOf<Item>;
-  byIds: FateType<Item>['byIds'];
-  root?: FateType<Item>['root'];
+  byIds: FateType<Item>["byIds"];
+  root?: FateType<Item>["root"];
 }): FateType<Item> => ({
   name: view.typeName,
   source: sourceFor(view),
@@ -65,7 +74,10 @@ export const fateTypeServer = (types: ReadonlyArray<FateType>) => {
   const registry: SourceRegistry<FateContext> = new Map();
   const sourceForType = new Map<string, SourceDefinition>();
   const roots: Record<string, DataViewOf<FateRecord>> = {};
-  const queries: Record<string, { resolve: (options: RootQueryOptions) => Promise<FateRecord | null> }> = {};
+  const queries: Record<
+    string,
+    { resolve: (options: RootQueryOptions) => Promise<FateRecord | null> }
+  > = {};
 
   for (const type of types) {
     if (sourceForType.has(type.name)) {
@@ -112,7 +124,7 @@ export const fateTypeServer = (types: ReadonlyArray<FateType>) => {
 
   const sources = {
     getSource: (target: { typeName: string } | SourceDefinition) => {
-      const typeName = 'view' in target ? target.view.typeName : target.typeName;
+      const typeName = "view" in target ? target.view.typeName : target.typeName;
       const source = sourceForType.get(typeName);
 
       if (!source) {
@@ -181,7 +193,7 @@ export const viewerMutation = <const Type extends string, Schema extends z.ZodTy
     ctx: FateContext;
     input: z.infer<Schema>;
     select: Array<string>;
-    selectionArgs?: SourceInput['selectionArgs'];
+    selectionArgs?: SourceInput["selectionArgs"];
   }) =>
     await withAppErrors(
       async () =>
@@ -199,29 +211,29 @@ export const viewerMutation = <const Type extends string, Schema extends z.ZodTy
 
 type RootQueryOptions = {
   ctx: FateContext;
-  input: Omit<SourceInput, 'select'>;
+  input: Omit<SourceInput, "select">;
   select: Array<string>;
 };
 
 const isDataView = (field: unknown): field is DataViewOf<FateRecord> & { kind?: unknown } =>
-  typeof field === 'object' && field !== null && 'typeName' in field && 'fields' in field;
+  typeof field === "object" && field !== null && "typeName" in field && "fields" in field;
 
 const sourceFor = <Item extends FateRecord>(view: DataViewOf<Item>): SourceDefinition<Item> => {
-  const relations: NonNullable<SourceDefinition['relations']> = {};
+  const relations: NonNullable<SourceDefinition["relations"]> = {};
 
   for (const [name, field] of Object.entries<unknown>(view.fields)) {
     if (isDataView(field)) {
       relations[name] = {
-        kind: field.kind === 'list' ? 'many' : 'one',
-        localKey: 'id',
-        foreignKey: 'id',
+        kind: field.kind === "list" ? "many" : "one",
+        localKey: "id",
+        foreignKey: "id",
         source: () => sourceFor(field),
       };
     }
   }
 
   return {
-    id: 'id',
+    id: "id",
     view,
     relations,
   };

@@ -29,12 +29,12 @@ Before configuring a webhook in Documenso, you need an endpoint that can receive
 **Node.js (Express)**
 
 ```javascript
-const express = require('express');
+const express = require("express");
 const app = express();
 
 app.use(express.json());
 
-app.post('/webhooks/documenso', (req, res) => {
+app.post("/webhooks/documenso", (req, res) => {
   const { event, payload, createdAt } = req.body;
 
   console.log(`Received event: ${event}`);
@@ -43,10 +43,10 @@ app.post('/webhooks/documenso', (req, res) => {
 
   // Process the webhook event
   switch (event) {
-    case 'DOCUMENT_COMPLETED':
+    case "DOCUMENT_COMPLETED":
       // Handle completed document
       break;
-    case 'DOCUMENT_SIGNED':
+    case "DOCUMENT_SIGNED":
       // Handle signed document
       break;
     // Handle other events...
@@ -57,10 +57,9 @@ app.post('/webhooks/documenso', (req, res) => {
 });
 
 app.listen(3000, () => {
-  console.log('Webhook server running on port 3000');
+  console.log("Webhook server running on port 3000");
 });
-
-````
+```
 
 **Python (Flask)**
 
@@ -93,7 +92,7 @@ def handle_webhook():
 
 if __name__ == '__main__':
     app.run(port=3000)
-````
+```
 
 **Go**
 
@@ -187,11 +186,11 @@ Click the **Create Webhook** button to open the configuration dialog.
 
 Fill in the following fields:
 
-| Field | Description |
-| ----- | ----------- |
-| **Webhook URL** | The HTTP or HTTPS endpoint that will receive webhook events |
-| **Events** | Select which events should trigger this webhook |
-| **Secret** (optional) | A secret key used to sign the payload for verification |
+| Field                 | Description                                                 |
+| --------------------- | ----------------------------------------------------------- |
+| **Webhook URL**       | The HTTP or HTTPS endpoint that will receive webhook events |
+| **Events**            | Select which events should trigger this webhook             |
+| **Secret** (optional) | A secret key used to sign the payload for verification      |
 
 </div>
 
@@ -209,13 +208,13 @@ Click **Create Webhook** to save your configuration. The webhook is now active a
 
 Your webhook endpoint must meet these requirements:
 
-| Requirement | Details |
-| ----------- | ------- |
-| **Protocol** | HTTP and HTTPS are accepted; use HTTPS in production |
-| **Response** | Must return a `2xx` status code within 10 seconds |
-| **Method** | Must accept HTTP POST requests |
-| **Content-Type** | Must accept `application/json` payloads |
-| **Availability** | Must be publicly accessible from the internet |
+| Requirement      | Details                                              |
+| ---------------- | ---------------------------------------------------- |
+| **Protocol**     | HTTP and HTTPS are accepted; use HTTPS in production |
+| **Response**     | Must return a `2xx` status code within 10 seconds    |
+| **Method**       | Must accept HTTP POST requests                       |
+| **Content-Type** | Must accept `application/json` payloads              |
+| **Availability** | Must be publicly accessible from the internet        |
 
 ::: warning
 Documenso performs a best-effort check that rejects webhook URLs which use or resolve to private
@@ -234,22 +233,22 @@ For local development, use a tunneling service like [ngrok](https://ngrok.com) o
 
 When creating a webhook, you can subscribe to one or more events:
 
-| Event | Trigger |
-| ----- | ------- |
-| `DOCUMENT_CREATED` | A new document is created |
-| `DOCUMENT_SENT` | A document is sent to recipients |
-| `DOCUMENT_OPENED` | A recipient opens the document for the first time |
-| `DOCUMENT_SIGNED` | A recipient signs the document |
-| `DOCUMENT_RECIPIENT_COMPLETED` | A recipient completes their required action |
-| `DOCUMENT_COMPLETED` | All recipients have completed their actions |
-| `DOCUMENT_REJECTED` | A recipient rejects the document |
-| `DOCUMENT_CANCELLED` | A pending document is explicitly cancelled or a document owner deletes it |
-| `RECIPIENT_EXPIRED` | A recipient's signing deadline passes before they sign or reject |
-| `DOCUMENT_REMINDER_SENT` | A reminder email is sent to a recipient |
-| `TEMPLATE_CREATED` | A new template is created |
-| `TEMPLATE_UPDATED` | A template is modified |
-| `TEMPLATE_DELETED` | A template is deleted |
-| `TEMPLATE_USED` | A document is created from a template |
+| Event                          | Trigger                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `DOCUMENT_CREATED`             | A new document is created                                                 |
+| `DOCUMENT_SENT`                | A document is sent to recipients                                          |
+| `DOCUMENT_OPENED`              | A recipient opens the document for the first time                         |
+| `DOCUMENT_SIGNED`              | A recipient signs the document                                            |
+| `DOCUMENT_RECIPIENT_COMPLETED` | A recipient completes their required action                               |
+| `DOCUMENT_COMPLETED`           | All recipients have completed their actions                               |
+| `DOCUMENT_REJECTED`            | A recipient rejects the document                                          |
+| `DOCUMENT_CANCELLED`           | A pending document is explicitly cancelled or a document owner deletes it |
+| `RECIPIENT_EXPIRED`            | A recipient's signing deadline passes before they sign or reject          |
+| `DOCUMENT_REMINDER_SENT`       | A reminder email is sent to a recipient                                   |
+| `TEMPLATE_CREATED`             | A new template is created                                                 |
+| `TEMPLATE_UPDATED`             | A template is modified                                                    |
+| `TEMPLATE_DELETED`             | A template is deleted                                                     |
+| `TEMPLATE_USED`                | A document is created from a template                                     |
 
 You can subscribe to all events or select specific ones based on your needs. For example, if you only need to know when documents are fully signed, subscribe only to `DOCUMENT_COMPLETED`.
 
@@ -324,6 +323,7 @@ Click on a webhook to view its details
 Review the logs
 
 Each webhook call shows the following details:
+
 - Status (success/failure)
 - Event type
 - Timestamp
@@ -369,11 +369,11 @@ A delivery fails when the endpoint returns a non-`2xx` response, the 10-second t
 
 For self-hosted deployments, retries are handled by the background-job provider selected with `NEXT_PRIVATE_JOBS_PROVIDER`:
 
-| Provider | Total attempts | Retry timing |
-| -------- | -------------- | ------------ |
-| Local (default) | 4 | Back-to-back, with no backoff |
-| BullMQ | 3 | Exponential backoff starting at 1 second |
-| Inngest | 5 | Inngest platform backoff |
+| Provider        | Total attempts | Retry timing                             |
+| --------------- | -------------- | ---------------------------------------- |
+| Local (default) | 4              | Back-to-back, with no backoff            |
+| BullMQ          | 3              | Exponential backoff starting at 1 second |
+| Inngest         | 5              | Inngest platform backoff                 |
 
 Only the individual delivery (`WebhookCall`) record is marked as failed. Documenso does not automatically disable the webhook or apply a circuit breaker, so future matching events continue to be delivered. After automatic attempts are exhausted, you can manually resend a failed delivery from the dashboard.
 
@@ -407,4 +407,7 @@ Handle duplicate deliveries gracefully.
 
 - [Webhook Events](/docs/developers/webhooks/events) - Detailed payload structure for each event type
 - [Webhook Verification](/docs/developers/webhooks/verification) - Secure your webhooks with signature verification
+
+```
+
 ```

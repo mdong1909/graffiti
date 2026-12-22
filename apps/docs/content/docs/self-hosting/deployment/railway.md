@@ -107,6 +107,7 @@ If you prefer more control over the setup, deploy Documenso manually:
 ### Configure the build
 
 Railway automatically detects the `railway.toml` configuration file in the repository, which specifies:
+
 ```toml
 [build]
 builder = "DOCKERFILE"
@@ -135,6 +136,7 @@ No additional build configuration is needed.
 Click on the Documenso service and go to the "Variables" tab. Add the following variables:
 
 **Required variables:**
+
 ```bash
 NEXTAUTH_SECRET=<generate with: openssl rand -base64 32>
 NEXT_PRIVATE_ENCRYPTION_KEY=<minimum 32 character random string>
@@ -157,22 +159,22 @@ Use `${{Postgres.DATABASE_URL}}` to reference the Railway-managed PostgreSQL con
 
 **Optional variables:**
 
-| Variable                          | Description                        | Default |
-| --------------------------------- | ---------------------------------- | ------- |
-| `PORT`                            | Application port                   | `3000`  |
-| `NEXT_PUBLIC_DISABLE_SIGNUP`          | Master switch — disable all signup methods             | `false` |
-| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP` | Disable email/password signup only                     | `false` |
-| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP`   | Block new accounts via Google OAuth                    | `false` |
-| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP`| Block new accounts via Microsoft OAuth                 | `false` |
-| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`     | Block new accounts via OIDC (incl. team SSO portal)     | `false` |
-| `NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS` | Comma-separated list of allowed signup email domains   |         |
-| `NEXT_PUBLIC_DISABLE_SIGNIN`          | Master switch — disable all signin methods             | `false` |
-| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN` | Disable email/password signin only                     | `false` |
-| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN`   | Hide the Google signin button                          | `false` |
-| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN`| Hide the Microsoft signin button                       | `false` |
-| `NEXT_PUBLIC_DISABLE_OIDC_SIGNIN`     | Hide the OIDC signin button                            | `false` |
-| `NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT` | Disable auto-redirect to OIDC when it is the only transport | `false` |
-| `NEXT_PRIVATE_SIGNING_PASSPHRASE`     | Passphrase for signing certificate                     | -       |
+| Variable                                    | Description                                                 | Default |
+| ------------------------------------------- | ----------------------------------------------------------- | ------- |
+| `PORT`                                      | Application port                                            | `3000`  |
+| `NEXT_PUBLIC_DISABLE_SIGNUP`                | Master switch — disable all signup methods                  | `false` |
+| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP` | Disable email/password signup only                          | `false` |
+| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP`         | Block new accounts via Google OAuth                         | `false` |
+| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP`      | Block new accounts via Microsoft OAuth                      | `false` |
+| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`           | Block new accounts via OIDC (incl. team SSO portal)         | `false` |
+| `NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS`       | Comma-separated list of allowed signup email domains        |         |
+| `NEXT_PUBLIC_DISABLE_SIGNIN`                | Master switch — disable all signin methods                  | `false` |
+| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN` | Disable email/password signin only                          | `false` |
+| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN`         | Hide the Google signin button                               | `false` |
+| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN`      | Hide the Microsoft signin button                            | `false` |
+| `NEXT_PUBLIC_DISABLE_OIDC_SIGNIN`           | Hide the OIDC signin button                                 | `false` |
+| `NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT`    | Disable auto-redirect to OIDC when it is the only transport | `false` |
+| `NEXT_PRIVATE_SIGNING_PASSPHRASE`           | Passphrase for signing certificate                          | -       |
 
 </div>
 
@@ -193,6 +195,7 @@ Railway manages environment variables through its dashboard. The full list of co
 ### Referencing Railway Services
 
 Railway allows referencing other services in your project using the `${{ServiceName.VARIABLE}}` syntax:
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=${{Postgres.DATABASE_URL}}
 ```
@@ -210,6 +213,7 @@ Railway's managed PostgreSQL handles database provisioning automatically. The da
 ### Database Connection
 
 For Railway deployments, use the same connection string for both pooled and direct connections:
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=${{Postgres.DATABASE_URL}}
 NEXT_PRIVATE_DIRECT_DATABASE_URL=${{Postgres.DATABASE_URL}}
@@ -294,6 +298,7 @@ DNS propagation can take up to 24 hours.
 ### Update environment variable
 
 Update `NEXT_PUBLIC_WEBAPP_URL` to match your custom domain:
+
 ```bash
 NEXT_PUBLIC_WEBAPP_URL=https://sign.yourdomain.com
 ```
@@ -437,6 +442,7 @@ For production use, provide your own certificate:
 ### Base64-encode your certificate
 
 Run this and copy the output (single line, no newlines):
+
 ```bash
 base64 -i your-cert.p12 | tr -d '\n'
 ```
@@ -448,6 +454,7 @@ base64 -i your-cert.p12 | tr -d '\n'
 ### Add environment variables in Railway
 
 In your Documenso service variables, set:
+
 ```bash
 NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS=<base64-encoded-certificate>
 NEXT_PRIVATE_SIGNING_PASSPHRASE=<certificate-password>

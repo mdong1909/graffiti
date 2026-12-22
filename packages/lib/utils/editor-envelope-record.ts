@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZEnvelopeContentSchema } from '../types/envelope-content';
-import { ZEditorEnvelopeSchema } from '../types/envelope-editor';
-import type { TEditorEnvelope } from '../types/envelope-editor';
-import { ZFieldSchema } from '../types/field';
-import { ZRecipientLiteSchema } from '../types/recipient';
-import type { TRecipientLite } from '../types/recipient';
+import { ZEnvelopeContentSchema } from "../types/envelope-content";
+import { ZEditorEnvelopeSchema } from "../types/envelope-editor";
+import type { TEditorEnvelope } from "../types/envelope-editor";
+import { ZFieldSchema } from "../types/field";
+import { ZRecipientLiteSchema } from "../types/recipient";
+import type { TRecipientLite } from "../types/recipient";
 
 /**
  * A list field as fate sends it.
@@ -180,7 +180,9 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
  * The answer of the `envelope.setRecipients` mutation: the recipients as saved, each new one with the `clientId` the
  * save named it by.
  */
-export const parseRecipientsSave = (value: unknown): Array<TRecipientLite & { clientId: string | null }> => {
+export const parseRecipientsSave = (
+  value: unknown,
+): Array<TRecipientLite & { clientId: string | null }> => {
   const save = z
     .object({
       recipients: recordList(ZRecipientRecordDataSchema),
@@ -206,7 +208,7 @@ export const parseRecipientsSave = (value: unknown): Array<TRecipientLite & { cl
 /**
  * The answer of the `envelope.setFields` mutation: the envelope's fields as saved.
  */
-export const parseFieldsSave = (value: unknown): TEditorEnvelope['fields'] =>
+export const parseFieldsSave = (value: unknown): TEditorEnvelope["fields"] =>
   nodes(
     z
       .object({
@@ -219,7 +221,9 @@ export const parseFieldsSave = (value: unknown): TEditorEnvelope['fields'] =>
  * The answer of the `envelope.setContents` mutation: the contents as saved, each new one with the `formId` the save
  * named it by.
  */
-export const parseContentsSave = (value: unknown): Array<TEditorEnvelope['contents'][number] & { formId?: string }> => {
+export const parseContentsSave = (
+  value: unknown,
+): Array<TEditorEnvelope["contents"][number] & { formId?: string }> => {
   const save = z
     .object({
       contents: recordList(ZEnvelopeContentRecordDataSchema),
@@ -245,7 +249,8 @@ export const parseContentsSave = (value: unknown): Array<TEditorEnvelope['conten
 /**
  * The records of a list field as fate sends it.
  */
-export const nodes = <Node>(list: RecordList<Node>): Array<Node> => list.items.map((item) => item.node);
+export const nodes = <Node>(list: RecordList<Node>): Array<Node> =>
+  list.items.map((item) => item.node);
 
 const toRecipientInput = (recipient: RecipientRecordData) => ({
   ...recipient,

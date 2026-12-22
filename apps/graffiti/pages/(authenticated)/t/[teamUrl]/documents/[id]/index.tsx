@@ -1,30 +1,30 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import { nodes, toEditorEnvelope } from '@graffiti/lib/utils/editor-envelope-record';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Card, CardContent } from '@graffiti/ui/primitives/card';
-import { EntityPage } from '@graffiti/ui/primitives/entity-page';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Anchor } from '@mantine/core';
-import { CaretLeftIcon, FileTextIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useCallback, useMemo } from 'react';
-import { useListView, useRefetch, useView, useViews } from 'react-fate';
-import { match } from 'ts-pattern';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { EnvelopeRenderProvider } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import { nodes, toEditorEnvelope } from "@graffiti/lib/utils/editor-envelope-record";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Card, CardContent } from "@graffiti/ui/primitives/card";
+import { EntityPage } from "@graffiti/ui/primitives/entity-page";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import { Section } from "@graffiti/ui/primitives/section";
+import { Anchor } from "@mantine/core";
+import { CaretLeftIcon, FileTextIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useCallback, useMemo } from "react";
+import { useListView, useRefetch, useView, useViews } from "react-fate";
+import { match } from "ts-pattern";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
 
-import { DocumentRendererView, documentRendererRequest } from '~/client/envelope/editor-views';
-import { EnvelopeScreenRefreshProvider } from '~/client/envelope/envelope-screen-refresh';
-import { toDocumentPageEnvelope } from '~/client/envelope/records';
-import type { TDocumentPageEnvelope } from '~/client/envelope/records';
+import { DocumentRendererView, documentRendererRequest } from "~/client/envelope/editor-views";
+import { EnvelopeScreenRefreshProvider } from "~/client/envelope/envelope-screen-refresh";
+import { toDocumentPageEnvelope } from "~/client/envelope/records";
+import type { TDocumentPageEnvelope } from "~/client/envelope/records";
 import {
   DocumentPageEnvelopeView,
   EnvelopeItemListView,
@@ -32,32 +32,36 @@ import {
   envelopeRequest,
   RecipientListView,
   RecipientView,
-} from '~/client/envelope/views';
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { toHref } from '~/client/href';
-import classes from '~/components/pages/team/team-documents.module.css';
+} from "~/client/envelope/views";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { toHref } from "~/client/href";
+import classes from "~/components/pages/team/team-documents.module.css";
 
-import { DocumentPageViewButton } from '../../../../../../src/components/general/document/document-page-view-button';
-import { DocumentPageViewDropdown } from '../../../../../../src/components/general/document/document-page-view-dropdown';
-import { useDocumentPageViewFacts } from '../../../../../../src/components/general/document/document-page-view-information';
-import { DocumentPageViewRecentActivity } from '../../../../../../src/components/general/document/document-page-view-recent-activity';
-import { DocumentPageViewRecipients } from '../../../../../../src/components/general/document/document-page-view-recipients';
-import { DocumentRecipientLinkCopyDialog } from '../../../../../../src/components/general/document/document-recipient-link-copy-dialog';
+import { DocumentPageViewButton } from "../../../../../../src/components/general/document/document-page-view-button";
+import { DocumentPageViewDropdown } from "../../../../../../src/components/general/document/document-page-view-dropdown";
+import { useDocumentPageViewFacts } from "../../../../../../src/components/general/document/document-page-view-information";
+import { DocumentPageViewRecentActivity } from "../../../../../../src/components/general/document/document-page-view-recent-activity";
+import { DocumentPageViewRecipients } from "../../../../../../src/components/general/document/document-page-view-recipients";
+import { DocumentRecipientLinkCopyDialog } from "../../../../../../src/components/general/document/document-recipient-link-copy-dialog";
 import {
   DOCUMENT_STATUS_MARK_COLORS,
   DocumentStatusBadge,
-} from '../../../../../../src/components/general/document/document-status';
-import { EnvelopeRendererFileSelector } from '../../../../../../src/components/general/envelope-editor/envelope-file-selector';
-import { EnvelopeGenericPageRenderer } from '../../../../../../src/components/general/envelope-editor/envelope-generic-page-renderer';
-import { GenericErrorLayout } from '../../../../../../src/components/general/generic-error-layout';
-import { EnvelopePdfViewer } from '../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer';
-import { useCurrentTeam } from '../../../../../../src/providers/team';
+} from "../../../../../../src/components/general/document/document-status";
+import { EnvelopeRendererFileSelector } from "../../../../../../src/components/general/envelope-editor/envelope-file-selector";
+import { EnvelopeGenericPageRenderer } from "../../../../../../src/components/general/envelope-editor/envelope-generic-page-renderer";
+import { GenericErrorLayout } from "../../../../../../src/components/general/generic-error-layout";
+import { EnvelopePdfViewer } from "../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer";
+import { useCurrentTeam } from "../../../../../../src/providers/team";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function DocumentPage({ teamUrl, envelopeId, ...page }: Props) {
   return (
-    <AppFatePage {...page} record={`${teamUrl}:${envelopeId}`} missing={<DocumentNotFound teamUrl={teamUrl} />}>
+    <AppFatePage
+      {...page}
+      record={`${teamUrl}:${envelopeId}`}
+      missing={<DocumentNotFound teamUrl={teamUrl} />}
+    >
       {(mode) => <DocumentPageContent teamUrl={teamUrl} envelopeId={envelopeId} mode={mode} />}
     </AppFatePage>
   );
@@ -100,7 +104,10 @@ const DocumentPageContent = ({
   );
 
   const envelope = useMemo(
-    () => (envelopeRecord ? toDocumentPageEnvelope(envelopeRecord, recipients, [...envelopeItems]) : null),
+    () =>
+      envelopeRecord
+        ? toDocumentPageEnvelope(envelopeRecord, recipients, [...envelopeItems])
+        : null,
     [envelopeRecord, recipients, envelopeItems],
   );
 
@@ -110,7 +117,12 @@ const DocumentPageContent = ({
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
-      <DocumentPageView envelope={envelope} teamUrl={teamUrl} envelopeId={envelopeId} userId={user.id} />
+      <DocumentPageView
+        envelope={envelope}
+        teamUrl={teamUrl}
+        envelopeId={envelopeId}
+        userId={user.id}
+      />
     </EnvelopeScreenRefreshProvider>
   );
 };
@@ -150,7 +162,13 @@ const DocumentPageView = ({
 
       <EntityPage
         className={classes.entityPage}
-        mark={<Mark size="lg" color={DOCUMENT_STATUS_MARK_COLORS[envelope.status]} icon={FileTextIcon} />}
+        mark={
+          <Mark
+            size="lg"
+            color={DOCUMENT_STATUS_MARK_COLORS[envelope.status]}
+            icon={FileTextIcon}
+          />
+        }
         title={envelope.title}
         badge={
           <>
@@ -160,17 +178,20 @@ const DocumentPageView = ({
           </>
         }
         about={match(envelope.status)
-          .with(DocumentStatus.COMPLETED, () => 'This document has been signed by all recipients')
-          .with(DocumentStatus.REJECTED, () => 'This document has been rejected by a recipient')
-          .with(DocumentStatus.CANCELLED, () => 'This document has been cancelled')
-          .with(DocumentStatus.DRAFT, () => 'This document is currently a draft and has not been sent')
+          .with(DocumentStatus.COMPLETED, () => "This document has been signed by all recipients")
+          .with(DocumentStatus.REJECTED, () => "This document has been rejected by a recipient")
+          .with(DocumentStatus.CANCELLED, () => "This document has been cancelled")
+          .with(
+            DocumentStatus.DRAFT,
+            () => "This document is currently a draft and has not been sent",
+          )
           .with(DocumentStatus.PENDING, () => {
             const pendingRecipients = envelope.recipients.filter(
-              (recipient) => recipient.signingStatus === 'NOT_SIGNED',
+              (recipient) => recipient.signingStatus === "NOT_SIGNED",
             );
 
             return pendingRecipients.length === 1
-              ? 'Waiting on 1 recipient'
+              ? "Waiting on 1 recipient"
               : `Waiting on ${pendingRecipients.length} recipients`;
           })
           .exhaustive()}
@@ -183,7 +204,11 @@ const DocumentPageView = ({
         }
       >
         <Section>
-          <DocumentPageRenderer teamUrl={teamUrl} envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
+          <DocumentPageRenderer
+            teamUrl={teamUrl}
+            envelopeId={envelopeId}
+            isMultiEnvelopeItem={isMultiEnvelopeItem}
+          />
         </Section>
 
         <DocumentPageViewRecipients envelope={envelope} documentRootPath={documentRootPath} />
@@ -249,7 +274,7 @@ const DocumentPageRendererContent = ({
   isMultiEnvelopeItem,
 }: {
   envelope: TEditorEnvelope;
-  signatures: Parameters<typeof EnvelopeRenderProvider>[0]['signatures'];
+  signatures: Parameters<typeof EnvelopeRenderProvider>[0]["signatures"];
   isMultiEnvelopeItem: boolean;
 }) => (
   <EnvelopeRenderProvider
@@ -266,7 +291,9 @@ const DocumentPageRendererContent = ({
       showRecipientTooltip: true,
     }}
   >
-    {isMultiEnvelopeItem && <EnvelopeRendererFileSelector fields={envelope.fields} className={classes.fileSelector} />}
+    {isMultiEnvelopeItem && (
+      <EnvelopeRendererFileSelector fields={envelope.fields} className={classes.fileSelector} />
+    )}
 
     <Card className={classes.viewerCard} gradient>
       <CardContent className={classes.viewerCardContent}>
@@ -285,9 +312,10 @@ const DocumentNotFound = ({ teamUrl }: { teamUrl: string }) => (
     errorCode={404}
     errorCodeMap={{
       404: {
-        heading: 'Not found',
-        subHeading: '404 Not found',
-        message: 'The document you are looking for may have been removed, renamed or may have never existed.',
+        heading: "Not found",
+        subHeading: "404 Not found",
+        message:
+          "The document you are looking for may have been removed, renamed or may have never existed.",
       },
     }}
     primaryButton={

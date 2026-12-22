@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, recipients, teamMembers, users } from '@graffiti/db/schema';
-import type { SQL } from 'drizzle-orm';
-import { and, eq, exists, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType, TeamMemberRole } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes, recipients, teamMembers, users } from "@graffiti/db/schema";
+import type { SQL } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamAnalyticsScopeOptions = {
   teamId: number;
@@ -23,7 +23,11 @@ export type GetTeamAnalyticsScopeOptions = {
  * visibility meets the caller's role threshold, the caller owns it, or the caller
  * is a recipient. Only non-deleted team documents are considered.
  */
-export const getTeamAnalyticsScope = async ({ teamId, userId, userEmail }: GetTeamAnalyticsScopeOptions) => {
+export const getTeamAnalyticsScope = async ({
+  teamId,
+  userId,
+  userEmail,
+}: GetTeamAnalyticsScopeOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
@@ -46,7 +50,7 @@ export const getTeamAnalyticsScope = async ({ teamId, userId, userEmail }: GetTe
 
   if (!team) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You are not allowed to view analytics for this team',
+      message: "You are not allowed to view analytics for this team",
     });
   }
 
@@ -92,7 +96,9 @@ export type TeamAnalyticsMember = {
 /**
  * The users who are current members of the team.
  */
-export const getTeamAnalyticsMembers = async (teamId: number): Promise<Array<TeamAnalyticsMember>> => {
+export const getTeamAnalyticsMembers = async (
+  teamId: number,
+): Promise<Array<TeamAnalyticsMember>> => {
   const members = await db
     .select({
       id: users.id,
@@ -140,13 +146,13 @@ export const toTeamAnalyticsCount = (count: string | number | bigint): number =>
     value = BigInt(count);
   } catch {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'Analytics count is not an integer',
+      message: "Analytics count is not an integer",
     });
   }
 
   if (value < BigInt(0) || value > MAX_SAFE_COUNT) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'Analytics count exceeds the safe integer range',
+      message: "Analytics count exceeds the safe integer range",
     });
   }
 
@@ -166,7 +172,7 @@ export const buildFirstSentCtes = ({
   sentFrom: Date;
   sentTo: Date;
 }) => {
-  const scopedEnvelopes = db.$with('scopedEnvelopes').as(
+  const scopedEnvelopes = db.$with("scopedEnvelopes").as(
     db
       .select({
         id: envelopes.id,
@@ -178,11 +184,13 @@ export const buildFirstSentCtes = ({
       .where(envelopeScope),
   );
 
-  const firstSent = db.$with('firstSent').as(
+  const firstSent = db.$with("firstSent").as(
     db
       .select({
         envelopeId: documentAuditLogs.envelopeId,
-        sentAt: sql<Date>`min(${documentAuditLogs.createdAt})`.mapWith(documentAuditLogs.createdAt).as('sentAt'),
+        sentAt: sql<Date>`min(${documentAuditLogs.createdAt})`
+          .mapWith(documentAuditLogs.createdAt)
+          .as("sentAt"),
       })
       .from(documentAuditLogs)
       .innerJoin(scopedEnvelopes, eq(scopedEnvelopes.id, documentAuditLogs.envelopeId))
@@ -199,7 +207,10 @@ export const buildFirstSentCtes = ({
   return { scopedEnvelopes, firstSent };
 };
 
-export const countWhere = (condition: SQL | undefined) => sql<string>`count(*) filter (where ${condition})`;
+export const countWhere = (condition: SQL | undefined) =>
+  sql<string>`count(*) filter (where ${condition})`;
 
-export const countDistinctWhere = (column: SQL | { getSQL: () => SQL }, condition: SQL | undefined) =>
-  sql<string>`count(distinct ${column}) filter (where ${condition})`;
+export const countDistinctWhere = (
+  column: SQL | { getSQL: () => SQL },
+  condition: SQL | undefined,
+) => sql<string>`count(distinct ${column}) filter (where ${condition})`;

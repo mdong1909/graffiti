@@ -1,16 +1,16 @@
-import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, recipients } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
-import { expect, test } from '../../fixtures/test';
+import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, recipients } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../../fixtures/app-url";
+import { expect, test } from "../../fixtures/test";
 
-import { getSignRoute, postSignRoute, readSignRouteError } from '../../fixtures/signing';
+import { getSignRoute, postSignRoute, readSignRouteError } from "../../fixtures/signing";
 
 const seedTwoSignerDocument = async () => {
   const { user, team } = await seedUser();
@@ -43,7 +43,7 @@ const seedTwoSignerDocument = async () => {
 
 const signatureValue = {
   type: FieldType.SIGNATURE,
-  value: 'Signature',
+  value: "Signature",
 };
 
 const findField = async (fieldId: string) =>
@@ -51,7 +51,7 @@ const findField = async (fieldId: string) =>
     await db.query.fields.findFirst({
       where: eq(fields.id, fieldId),
     }),
-    'field',
+    "field",
   );
 
 const findRecipient = async (recipientId: number) =>
@@ -59,40 +59,40 @@ const findRecipient = async (recipientId: number) =>
     await db.query.recipients.findFirst({
       where: eq(recipients.id, recipientId),
     }),
-    'recipient',
+    "recipient",
   );
 
-test.describe('recipient signing token routes', () => {
-  test('a recipient signs, completes and reads the status, items and attachments with their token', async ({
+test.describe("recipient signing token routes", () => {
+  test("a recipient signs, completes and reads the status, items and attachments with their token", async ({
     request,
   }) => {
     const { envelopeId, first } = await seedTwoSignerDocument();
 
-    const signResponse = await postSignRoute(request, first.token, 'field', {
+    const signResponse = await postSignRoute(request, first.token, "field", {
       fieldId: first.fieldId,
       fieldValue: signatureValue,
     });
 
     expect(signResponse.status()).toBe(200);
-    expect(signResponse.headers()['x-ratelimit-limit']).toBe('100');
+    expect(signResponse.headers()["x-ratelimit-limit"]).toBe("100");
     expect((await findField(first.fieldId)).inserted).toBe(true);
 
-    const completeResponse = await postSignRoute(request, first.token, 'complete', {
+    const completeResponse = await postSignRoute(request, first.token, "complete", {
       envelopeId,
     });
 
     expect(await completeResponse.json()).toEqual({
-      status: 'SIGNED',
+      status: "SIGNED",
     });
     expect((await findRecipient(first.id)).signingStatus).toBe(SigningStatus.SIGNED);
 
-    const statusResponse = await getSignRoute(request, first.token, 'status');
+    const statusResponse = await getSignRoute(request, first.token, "status");
 
     expect(await statusResponse.json()).toEqual({
-      status: 'PENDING',
+      status: "PENDING",
     });
 
-    const itemsResponse = await getSignRoute(request, first.token, 'items', {
+    const itemsResponse = await getSignRoute(request, first.token, "items", {
       envelopeId,
     });
 
@@ -102,7 +102,7 @@ test.describe('recipient signing token routes', () => {
       }),
     ]);
 
-    const attachmentsResponse = await getSignRoute(request, first.token, 'attachments', {
+    const attachmentsResponse = await getSignRoute(request, first.token, "attachments", {
       envelopeId,
     });
 
@@ -111,12 +111,12 @@ test.describe('recipient signing token routes', () => {
     });
   });
 
-  test('a wrong token reads and changes nothing', async ({ request }) => {
+  test("a wrong token reads and changes nothing", async ({ request }) => {
     const { envelopeId, first } = await seedTwoSignerDocument();
 
-    const wrongToken = 'not-a-recipient-token';
+    const wrongToken = "not-a-recipient-token";
 
-    const signResponse = await postSignRoute(request, wrongToken, 'field', {
+    const signResponse = await postSignRoute(request, wrongToken, "field", {
       fieldId: first.fieldId,
       fieldValue: signatureValue,
     });
@@ -124,21 +124,23 @@ test.describe('recipient signing token routes', () => {
     expect(signResponse.status()).toBe(404);
     expect((await findField(first.fieldId)).inserted).toBe(false);
 
-    const completeResponse = await postSignRoute(request, wrongToken, 'complete', {
+    const completeResponse = await postSignRoute(request, wrongToken, "complete", {
       envelopeId,
     });
 
     expect((await readSignRouteError(completeResponse))?.code).toBe(AppErrorCode.NOT_FOUND);
 
-    expect((await getSignRoute(request, wrongToken, 'status')).status()).toBe(404);
-    expect((await getSignRoute(request, wrongToken, 'items', { envelopeId })).status()).toBe(404);
-    expect((await getSignRoute(request, wrongToken, 'attachments', { envelopeId })).status()).toBe(404);
+    expect((await getSignRoute(request, wrongToken, "status")).status()).toBe(404);
+    expect((await getSignRoute(request, wrongToken, "items", { envelopeId })).status()).toBe(404);
+    expect((await getSignRoute(request, wrongToken, "attachments", { envelopeId })).status()).toBe(
+      404,
+    );
   });
 
   test("a recipient cannot sign another recipient's field", async ({ request }) => {
     const { first, second } = await seedTwoSignerDocument();
 
-    const response = await postSignRoute(request, first.token, 'field', {
+    const response = await postSignRoute(request, first.token, "field", {
       fieldId: second.fieldId,
       fieldValue: signatureValue,
     });
@@ -147,7 +149,7 @@ test.describe('recipient signing token routes', () => {
     expect((await findField(second.fieldId)).inserted).toBe(false);
   });
 
-  test('a completed or rejected document takes no more signatures', async ({ request }) => {
+  test("a completed or rejected document takes no more signatures", async ({ request }) => {
     const completed = await seedTwoSignerDocument();
 
     await db
@@ -157,15 +159,15 @@ test.describe('recipient signing token routes', () => {
       })
       .where(eq(envelopes.id, completed.envelopeId));
 
-    const onCompleted = await postSignRoute(request, completed.first.token, 'field', {
+    const onCompleted = await postSignRoute(request, completed.first.token, "field", {
       fieldId: completed.first.fieldId,
       fieldValue: signatureValue,
     });
 
     expect((await readSignRouteError(onCompleted))?.code).toBe(AppErrorCode.INVALID_REQUEST);
     expect((await findField(completed.first.fieldId)).inserted).toBe(false);
-    expect(await (await getSignRoute(request, completed.first.token, 'status')).json()).toEqual({
-      status: 'COMPLETED',
+    expect(await (await getSignRoute(request, completed.first.token, "status")).json()).toEqual({
+      status: "COMPLETED",
     });
 
     const rejected = await seedTwoSignerDocument();
@@ -177,7 +179,7 @@ test.describe('recipient signing token routes', () => {
       })
       .where(eq(envelopes.id, rejected.envelopeId));
 
-    const onRejected = await postSignRoute(request, rejected.second.token, 'field', {
+    const onRejected = await postSignRoute(request, rejected.second.token, "field", {
       fieldId: rejected.second.fieldId,
       fieldValue: signatureValue,
     });
@@ -186,16 +188,16 @@ test.describe('recipient signing token routes', () => {
     expect((await findField(rejected.second.fieldId)).inserted).toBe(false);
   });
 
-  test('completing needs the access auth the recipient must pass', async ({ request }) => {
+  test("completing needs the access auth the recipient must pass", async ({ request }) => {
     const { envelopeId, first } = await seedTwoSignerDocument();
 
-    await postSignRoute(request, first.token, 'field', {
+    await postSignRoute(request, first.token, "field", {
       fieldId: first.fieldId,
       fieldValue: signatureValue,
     });
 
     // The email code is only offered to a recipient whose access auth asks for two-factor auth.
-    const emailBefore = await postSignRoute(request, first.token, 'access-auth-email');
+    const emailBefore = await postSignRoute(request, first.token, "access-auth-email");
 
     expect((await readSignRouteError(emailBefore))?.code).toBe(AppErrorCode.INVALID_REQUEST);
 
@@ -203,13 +205,13 @@ test.describe('recipient signing token routes', () => {
       .update(recipients)
       .set({
         authOptions: createRecipientAuthOptions({
-          accessAuth: ['TWO_FACTOR_AUTH'],
+          accessAuth: ["TWO_FACTOR_AUTH"],
           actionAuth: [],
         }),
       })
       .where(eq(recipients.id, first.id));
 
-    const response = await postSignRoute(request, first.token, 'complete', {
+    const response = await postSignRoute(request, first.token, "complete", {
       envelopeId,
     });
 
@@ -217,13 +219,13 @@ test.describe('recipient signing token routes', () => {
     expect((await findRecipient(first.id)).signingStatus).toBe(SigningStatus.NOT_SIGNED);
   });
 
-  test('a malformed body is refused, and so is a post from another site', async ({ request }) => {
+  test("a malformed body is refused, and so is a post from another site", async ({ request }) => {
     const { first } = await seedTwoSignerDocument();
 
     const malformed = await request.post(`${getAppUrl()}/api/sign/${first.token}/field`, {
       headers: {
         Origin: new URL(getAppUrl()).origin,
-        'content-type': 'application/json',
+        "content-type": "application/json",
       },
       data: '{"fieldId":',
     });
@@ -232,7 +234,7 @@ test.describe('recipient signing token routes', () => {
 
     const crossSite = await request.post(`${getAppUrl()}/api/sign/${first.token}/field`, {
       headers: {
-        Origin: 'https://evil.example.net',
+        Origin: "https://evil.example.net",
       },
       data: {
         fieldId: first.fieldId,

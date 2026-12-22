@@ -1,8 +1,8 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import type { TemplateDocumentCompletedProps } from '../template-components/template-document-completed';
-import { TemplateDocumentCompleted } from '../template-components/template-document-completed';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import type { TemplateDocumentCompletedProps } from "../template-components/template-document-completed";
+import { TemplateDocumentCompleted } from "../template-components/template-document-completed";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentCompletedProps> & {
   customBody?: string;
@@ -10,13 +10,13 @@ export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentComple
 };
 
 export const DocumentCompletedEmailTemplate = ({
-  downloadLink = 'https://example.com',
-  documentName = 'Open Source Pledge.pdf',
-  assetBaseUrl = 'http://localhost:3002',
+  downloadLink = "https://example.com",
+  documentName = "Open Source Pledge.pdf",
+  assetBaseUrl = "http://localhost:3002",
   customBody,
   reportUrl,
 }: DocumentCompletedEmailTemplateProps) => {
-  const previewText = 'Completed Document';
+  const previewText = "Completed Document";
 
   return (
     <Html>

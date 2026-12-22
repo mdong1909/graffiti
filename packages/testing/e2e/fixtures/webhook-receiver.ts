@@ -1,21 +1,21 @@
-import { createHmac, randomBytes } from 'node:crypto';
-import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { createHmac, randomBytes } from "node:crypto";
+import type { IncomingHttpHeaders, OutgoingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 
-import { db } from '@graffiti/db/node';
-import { webhooks } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { expect } from '@playwright/test';
+import { db } from "@graffiti/db/node";
+import { webhooks } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { expect } from "@playwright/test";
 
-const RECEIVER_HOST = '127.0.0.1';
+const RECEIVER_HOST = "127.0.0.1";
 
 /**
  * The server under test refuses loopback webhook URLs unless the host is in its SSRF bypass list.
  * Skip a test that needs a delivery when the list does not hold the receiver host.
  */
-export const canDeliverToWebhookReceiver = (process.env.WEBHOOK_SSRF_BYPASS_HOSTS ?? '')
-  .split(',')
+export const canDeliverToWebhookReceiver = (process.env.WEBHOOK_SSRF_BYPASS_HOSTS ?? "")
+  .split(",")
   .map((host) => host.trim())
   .includes(RECEIVER_HOST);
 
@@ -42,13 +42,13 @@ export const startWebhookReceiver = async () => {
   const server = createServer((req, res) => {
     const chunks: Array<Buffer> = [];
 
-    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on("data", (chunk: Buffer) => chunks.push(chunk));
 
-    req.on('end', () => {
+    req.on("end", () => {
       requests.push({
-        path: req.url ?? '',
+        path: req.url ?? "",
         headers: req.headers,
-        body: Buffer.concat(chunks).toString('utf8'),
+        body: Buffer.concat(chunks).toString("utf8"),
       });
 
       res.writeHead(response.status, response.headers).end(response.body);
@@ -95,27 +95,30 @@ export const seedWebhook = async ({
     .values({
       webhookUrl,
       events,
-      secret: `whsec_${randomBytes(32).toString('base64')}`,
+      secret: `whsec_${randomBytes(32).toString("base64")}`,
       enabled,
       userId,
       teamId,
     })
     .returning()
-    .then(([webhook]) => assertFound(webhook, 'webhook'));
+    .then(([webhook]) => assertFound(webhook, "webhook"));
 
 /**
  * Checks the headers and the signature as a receiver would, with the algorithm from the Standard Webhooks spec.
  */
-export const expectValidWebhookSignature = ({ headers, body }: ReceivedWebhookRequest, secret: string) => {
-  expect(headers['webhook-id']).toMatch(/^evt_[\w-]+$/);
-  expect(headers['webhook-timestamp']).toMatch(/^\d+$/);
-  expect(headers['webhook-signature']).toMatch(/^v1,[A-Za-z0-9+/]+=*$/);
+export const expectValidWebhookSignature = (
+  { headers, body }: ReceivedWebhookRequest,
+  secret: string,
+) => {
+  expect(headers["webhook-id"]).toMatch(/^evt_[\w-]+$/);
+  expect(headers["webhook-timestamp"]).toMatch(/^\d+$/);
+  expect(headers["webhook-signature"]).toMatch(/^v1,[A-Za-z0-9+/]+=*$/);
 
-  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
 
-  const signature = createHmac('sha256', key)
-    .update(`${headers['webhook-id']}.${headers['webhook-timestamp']}.${body}`)
-    .digest('base64');
+  const signature = createHmac("sha256", key)
+    .update(`${headers["webhook-id"]}.${headers["webhook-timestamp"]}.${body}`)
+    .digest("base64");
 
-  expect(headers['webhook-signature']).toBe(`v1,${signature}`);
+  expect(headers["webhook-signature"]).toBe(`v1,${signature}`);
 };

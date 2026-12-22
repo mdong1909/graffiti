@@ -1,8 +1,8 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -12,20 +12,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Label } from '@graffiti/ui/primitives/label';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { Controller, useForm } from 'react-hook-form';
+} from "@graffiti/ui/primitives/dialog";
+import { Label } from "@graffiti/ui/primitives/label";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { Controller, useForm } from "react-hook-form";
 
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { EnvelopeIdView } from '~/client/envelope/views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { toHref } from '~/client/href';
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { EnvelopeIdView } from "~/client/envelope/views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { toHref } from "~/client/href";
 
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 type EnvelopeDuplicateDialogProps = {
   envelopeId: string;
@@ -33,7 +33,11 @@ type EnvelopeDuplicateDialogProps = {
   trigger?: React.ReactNode;
 };
 
-export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: EnvelopeDuplicateDialogProps) => {
+export const EnvelopeDuplicateDialog = ({
+  envelopeId,
+  envelopeType,
+  trigger,
+}: EnvelopeDuplicateDialogProps) => {
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
@@ -52,7 +56,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
     },
   });
 
-  const includeRecipients = form.watch('includeRecipients');
+  const includeRecipients = form.watch("includeRecipients");
 
   const [onDuplicate, isDuplicating] = usePendingAction(async () => {
     const { includeRecipients, includeFields, includeContents } = form.getValues();
@@ -80,8 +84,8 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
     } catch {
       setError(
         isDocument
-          ? 'This document could not be duplicated at this time. Please try again.'
-          : 'This template could not be duplicated at this time. Please try again.',
+          ? "This document could not be duplicated at this time. Please try again."
+          : "This template could not be duplicated at this time. Please try again.",
       );
     }
   });
@@ -106,9 +110,15 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}</DialogTitle>
+          <DialogTitle>
+            {isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}
+          </DialogTitle>
           <DialogDescription>
-            {isDocument ? <>This document will be duplicated.</> : <>This template will be duplicated.</>}
+            {isDocument ? (
+              <>This document will be duplicated.</>
+            ) : (
+              <>This template will be duplicated.</>
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -125,7 +135,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
                     field.onChange(checked === true);
 
                     if (!checked) {
-                      form.setValue('includeFields', false);
+                      form.setValue("includeFields", false);
                     }
                   }}
                 />

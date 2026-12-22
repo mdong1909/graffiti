@@ -4,17 +4,33 @@ import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   resolveFieldFontSize,
   ZInitialsFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TInitialsFieldMeta as InitialsFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TInitialsFieldMeta as InitialsFieldMeta } from "@graffiti/lib/types/field-meta";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { EditorGenericFontSizeField, EditorGenericTextAlignField } from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+import {
+  EditorGenericFontSizeField,
+  EditorGenericTextAlignField,
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZInitialsFieldFormSchema = ZInitialsFieldMeta.pick({
   fontSize: true,
@@ -31,17 +47,17 @@ type EditorFieldInitialsFormProps = {
 
 export const EditorFieldInitialsForm = ({
   value = {
-    type: 'initials',
+    type: "initials",
   },
   onValueChange,
 }: EditorFieldInitialsFormProps) => {
   const form = useForm<TInitialsFieldFormSchema>({
     resolver: zodResolver(ZInitialsFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       fontSize: resolveFieldFontSize(value),
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
-      fontFamily: value.fontFamily ?? 'sans-serif',
+      fontFamily: value.fontFamily ?? "sans-serif",
     },
   });
 
@@ -57,7 +73,7 @@ export const EditorFieldInitialsForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'initials',
+        type: "initials",
         ...validatedFormValues.data,
       });
     }
@@ -79,14 +95,17 @@ export const EditorFieldInitialsForm = ({
                   <Select
                     value={field.value}
                     onValueChange={(fontFamily) => {
-                      const fontSize = form.getValues('fontSize');
+                      const fontSize = form.getValues("fontSize");
 
-                      if (fontFamily === 'handwriting' && fontSize === DEFAULT_FIELD_FONT_SIZE) {
-                        form.setValue('fontSize', DEFAULT_HANDWRITING_INITIALS_FONT_SIZE);
+                      if (fontFamily === "handwriting" && fontSize === DEFAULT_FIELD_FONT_SIZE) {
+                        form.setValue("fontSize", DEFAULT_HANDWRITING_INITIALS_FONT_SIZE);
                       }
 
-                      if (fontFamily === 'sans-serif' && fontSize === DEFAULT_HANDWRITING_INITIALS_FONT_SIZE) {
-                        form.setValue('fontSize', DEFAULT_FIELD_FONT_SIZE);
+                      if (
+                        fontFamily === "sans-serif" &&
+                        fontSize === DEFAULT_HANDWRITING_INITIALS_FONT_SIZE
+                      ) {
+                        form.setValue("fontSize", DEFAULT_FIELD_FONT_SIZE);
                       }
 
                       field.onChange(fontFamily);

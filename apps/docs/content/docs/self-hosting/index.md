@@ -61,6 +61,7 @@ Choose a deployment method based on your needs:
 ## Quick Start
 
 Get Documenso running locally in under 5 minutes:
+
 ```bash
 git clone https://github.com/documenso/documenso.git
 cd documenso

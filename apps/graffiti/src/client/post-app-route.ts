@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 
 /**
  * Posts to one of the app's own routes (`routes/api/*`): a `FormData` as multipart, anything else as JSON. A
@@ -11,8 +11,8 @@ export const postAppRoute = async (
   const isForm = body instanceof FormData;
 
   const response = await fetch(path, {
-    method: 'POST',
-    headers: isForm ? undefined : { 'content-type': 'application/json' },
+    method: "POST",
+    headers: isForm ? undefined : { "content-type": "application/json" },
     body: isForm ? body : JSON.stringify(body),
   });
 

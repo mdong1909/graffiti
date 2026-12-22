@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import type { ReadStatus } from '@graffiti/db/enums';
-import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, count, eq, isNull, ne, notInArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { ReadStatus } from "@graffiti/db/enums";
+import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, count, eq, isNull, ne, notInArray } from "drizzle-orm";
 
 export type GetInboxCountOptions = {
   userEmail: string;
@@ -24,7 +24,11 @@ export const getInboxCount = async ({ userEmail, readStatus }: GetInboxCountOpti
         readStatus ? eq(recipients.readStatus, readStatus) : undefined,
         ne(recipients.role, RecipientRole.CC),
         eq(envelopes.type, EnvelopeType.DOCUMENT),
-        notInArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.REJECTED, DocumentStatus.CANCELLED]),
+        notInArray(envelopes.status, [
+          DocumentStatus.DRAFT,
+          DocumentStatus.REJECTED,
+          DocumentStatus.CANCELLED,
+        ]),
         isNull(envelopes.deletedAt),
       ),
     );

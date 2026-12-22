@@ -1,18 +1,23 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Box, Divider, Flex, Group, Text, Title } from '@mantine/core';
-import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useState } from 'react';
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Box, Divider, Flex, Group, Text, Title } from "@mantine/core";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useState } from "react";
 
-import { authClient } from '~/client/auth-client';
-import classes from '~/components/pages/unauthenticated/auth-page.module.css';
+import { authClient } from "~/client/auth-client";
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
-import type { Props } from './signin.server';
+import type { Props } from "./signin.server";
 
-export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificationRequired }: Props) {
+export default function TeamSignIn({
+  teamName,
+  teamUrl,
+  providerId,
+  isVerificationRequired,
+}: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmationChecked, setIsConfirmationChecked] = useState(false);
   const [signInError, setSignInError] = useState<SignInError | null>(null);
@@ -22,8 +27,8 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
 
     if (!providerId) {
       setSignInError({
-        title: 'Single sign-on is not set up',
-        description: 'This team has not finished configuring its authentication portal.',
+        title: "Single sign-on is not set up",
+        description: "This team has not finished configuring its authentication portal.",
       });
 
       return;
@@ -39,8 +44,9 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
 
     if (error) {
       setSignInError({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
+        title: "An unknown error occurred",
+        description:
+          "We encountered an unknown error while attempting to sign you In. Please try again later.",
       });
     }
 
@@ -51,7 +57,11 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
     return (
       <Flex align="flex-start" w="100%" maw="32rem">
         <div className={classes.sideIcon}>
-          <EnvelopeSimpleIcon size={24} weight="duotone" className={cn(classes.bigIcon, classes.accentIcon)} />
+          <EnvelopeSimpleIcon
+            size={24}
+            weight="duotone"
+            className={cn(classes.bigIcon, classes.accentIcon)}
+          />
         </div>
 
         <Box>
@@ -60,8 +70,8 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
           </Title>
 
           <Text c="dimmed" mt="md">
-            To gain access to your account, please confirm your email address by clicking on the confirmation link from
-            your inbox.
+            To gain access to your account, please confirm your email address by clicking on the
+            confirmation link from your inbox.
           </Text>
 
           <Box mt="md">
@@ -99,11 +109,14 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
           <Checkbox
             id={`flag-3rd-party-service`}
             checked={isConfirmationChecked}
-            onCheckedChange={(checked) => setIsConfirmationChecked(checked === 'indeterminate' ? false : checked)}
+            onCheckedChange={(checked) =>
+              setIsConfirmationChecked(checked === "indeterminate" ? false : checked)
+            }
           />
 
           <Text component="label" c="dimmed" size="sm" htmlFor={`flag-3rd-party-service`}>
-            I understand that I am providing my credentials to a 3rd party service configured by this team
+            I understand that I am providing my credentials to a 3rd party service configured by
+            this team
           </Text>
         </Group>
 

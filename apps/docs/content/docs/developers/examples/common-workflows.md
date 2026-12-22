@@ -41,12 +41,12 @@ Distribute the document via <code>POST /envelope/distribute</code> to send signi
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 type Recipient = {
   email: string;
   name: string;
-  role: 'SIGNER' | 'APPROVER' | 'CC' | 'VIEWER';
+  role: "SIGNER" | "APPROVER" | "CC" | "VIEWER";
 };
 
 type CreateAndSendResult = {
@@ -70,11 +70,11 @@ async function createAndSendDocument(
     role: recipient.role,
     signingOrder: index + 1,
     fields:
-      recipient.role === 'SIGNER'
+      recipient.role === "SIGNER"
         ? [
             {
               identifier: 0,
-              type: 'SIGNATURE',
+              type: "SIGNATURE",
               page: 1,
               positionX: 10,
               positionY: 80 - index * 10,
@@ -83,7 +83,7 @@ async function createAndSendDocument(
             },
             {
               identifier: 0,
-              type: 'DATE',
+              type: "DATE",
               page: 1,
               positionX: 50,
               positionY: 80 - index * 10,
@@ -96,22 +96,22 @@ async function createAndSendDocument(
 
   const formData = new FormData();
   formData.append(
-    'payload',
+    "payload",
     JSON.stringify({
-      type: 'DOCUMENT',
+      type: "DOCUMENT",
       title,
       externalId,
       recipients: recipientPayload,
       meta: {
         subject: `Please sign: ${title}`,
-        message: 'Please review and sign the attached document.',
+        message: "Please review and sign the attached document.",
       },
     }),
   );
-  formData.append('files', new Blob([pdfBuffer], { type: 'application/pdf' }), filename);
+  formData.append("files", new Blob([pdfBuffer], { type: "application/pdf" }), filename);
 
   const createResponse = await fetch(`${BASE_URL}/envelope/create`, {
-    method: 'POST',
+    method: "POST",
     headers: { Authorization: API_TOKEN },
     body: formData,
   });
@@ -124,10 +124,10 @@ async function createAndSendDocument(
   const { id: envelopeId } = await createResponse.json();
 
   const distributeResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: API_TOKEN,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ envelopeId }),
   });
@@ -141,33 +141,31 @@ async function createAndSendDocument(
 
   return {
     envelopeId,
-    recipients: distributeResult.recipients.map(
-      (r: { email: string; signingUrl: string }) => ({
-        email: r.email,
-        signingUrl: r.signingUrl,
-      }),
-    ),
+    recipients: distributeResult.recipients.map((r: { email: string; signingUrl: string }) => ({
+      email: r.email,
+      signingUrl: r.signingUrl,
+    })),
   };
 }
 
-const fs = require('fs');
-const pdfBuffer = fs.readFileSync('./contract.pdf');
+const fs = require("fs");
+const pdfBuffer = fs.readFileSync("./contract.pdf");
 
 const result = await createAndSendDocument(
   pdfBuffer,
-  'contract.pdf',
-  'Service Agreement',
-  'nda-contract-ndac214',
+  "contract.pdf",
+  "Service Agreement",
+  "nda-contract-ndac214",
   [
-    { email: 'client@example.com', name: 'John Smith', role: 'SIGNER' },
-    { email: 'manager@company.com', name: 'Jane Doe', role: 'SIGNER' },
-    { email: 'legal@company.com', name: 'Legal Team', role: 'CC' },
+    { email: "client@example.com", name: "John Smith", role: "SIGNER" },
+    { email: "manager@company.com", name: "Jane Doe", role: "SIGNER" },
+    { email: "legal@company.com", name: "Legal Team", role: "CC" },
   ],
 );
 
-console.log('Document sent:', result.envelopeId);
+console.log("Document sent:", result.envelopeId);
 result.recipients.forEach((r) => console.log(`${r.email}: ${r.signingUrl}`));
-````
+```
 
 **curl**
 
@@ -251,7 +249,7 @@ DISTRIBUTE_RESPONSE=$(curl -s -X POST "${BASE_URL}/envelope/distribute" \
 
 echo "Document sent!"
 echo $DISTRIBUTE_RESPONSE | jq '.recipients[] | {email, signingUrl}'
-````
+```
 
 `externalId` is your application's own reference for this document, such as an invoice number or a database key. Documenso stores it on the envelope and repeats it in every webhook as `payload.externalId`, so your handler can match the event to your record without keeping a lookup table of Documenso IDs. To react when everyone has signed, see [Workflow 4](#workflow-4-wait-for-completion-with-webhooks). To fetch the finished PDF, see [Workflow 5](#workflow-5-download-signed-documents).
 
@@ -294,7 +292,7 @@ links
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 type EmployeeData = {
   email: string;
@@ -326,17 +324,17 @@ async function sendEmploymentContract(
   });
 
   if (!templateResponse.ok) {
-    throw new Error('Template not found');
+    throw new Error("Template not found");
   }
 
   const template = await templateResponse.json();
 
   const employeeRecipient = template.recipients.find(
-    (r: TemplateRecipient) => r.role === 'SIGNER' && r.signingOrder === 1,
+    (r: TemplateRecipient) => r.role === "SIGNER" && r.signingOrder === 1,
   );
 
   if (!employeeRecipient) {
-    throw new Error('Template missing employee recipient');
+    throw new Error("Template missing employee recipient");
   }
 
   const fieldsByLabel = new Map<string, TemplateField>();
@@ -348,56 +346,54 @@ async function sendEmploymentContract(
 
   const prefillFields = [];
 
-  const positionField = fieldsByLabel.get('position') || fieldsByLabel.get('job title');
+  const positionField = fieldsByLabel.get("position") || fieldsByLabel.get("job title");
   if (positionField) {
-    prefillFields.push({ id: positionField.id, type: 'text', value: employee.position });
+    prefillFields.push({ id: positionField.id, type: "text", value: employee.position });
   }
 
-  const salaryField = fieldsByLabel.get('salary') || fieldsByLabel.get('compensation');
+  const salaryField = fieldsByLabel.get("salary") || fieldsByLabel.get("compensation");
   if (salaryField) {
     prefillFields.push({
       id: salaryField.id,
-      type: 'number',
+      type: "number",
       value: employee.salary.toString(),
     });
   }
 
-  const startDateField = fieldsByLabel.get('start date');
+  const startDateField = fieldsByLabel.get("start date");
   if (startDateField) {
     prefillFields.push({
       id: startDateField.id,
-      type: 'date',
+      type: "date",
       value: employee.startDate,
     });
   }
 
-  const departmentField = fieldsByLabel.get('department');
+  const departmentField = fieldsByLabel.get("department");
   if (departmentField) {
     prefillFields.push({
       id: departmentField.id,
-      type: 'dropdown',
+      type: "dropdown",
       value: employee.department,
     });
   }
 
   const createResponse = await fetch(`${BASE_URL}/template/use`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: API_TOKEN,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       templateId,
-      recipients: [
-        { id: employeeRecipient.id, email: employee.email, name: employee.name },
-      ],
+      recipients: [{ id: employeeRecipient.id, email: employee.email, name: employee.name }],
       prefillFields,
       override: {
         title: `Employment Contract - ${employee.name}`,
         subject: `Your Employment Contract at ${employee.department}`,
         message: `Hi ${employee.name},\n\nPlease review and sign your employment contract for the ${employee.position} position.\n\nStart date: ${employee.startDate}`,
       },
-      externalId: `emp-${Date.now()}-${employee.email.split('@')[0]}`,
+      externalId: `emp-${Date.now()}-${employee.email.split("@")[0]}`,
     }),
   });
 
@@ -409,10 +405,10 @@ async function sendEmploymentContract(
   const document = await createResponse.json();
 
   const distributeResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: API_TOKEN,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ envelopeId: document.envelopeId }),
   });
@@ -431,17 +427,17 @@ async function sendEmploymentContract(
 }
 
 const result = await sendEmploymentContract(123, {
-  email: 'alice.johnson@example.com',
-  name: 'Alice Johnson',
-  position: 'Senior Engineer',
+  email: "alice.johnson@example.com",
+  name: "Alice Johnson",
+  position: "Senior Engineer",
   salary: 120000,
-  startDate: '2025-03-01',
-  department: 'Engineering',
+  startDate: "2025-03-01",
+  department: "Engineering",
 });
 
-console.log('Contract sent:', result.documentId);
-console.log('Signing URL:', result.signingUrl);
-````
+console.log("Contract sent:", result.documentId);
+console.log("Signing URL:", result.signingUrl);
+```
 
 **curl**
 
@@ -503,7 +499,7 @@ DISTRIBUTE_RESPONSE=$(curl -s -X POST "${BASE_URL}/envelope/distribute" \
 
 echo "Document created: $(echo $RESPONSE | jq -r '.id')"
 echo "Signing URL: $(echo $DISTRIBUTE_RESPONSE | jq -r '.recipients[0].signingUrl')"
-````
+```
 
 ---
 
@@ -543,7 +539,7 @@ Process in batches with a short delay to respect rate limits (e.g. 1000 requests
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 type BulkRecipient = {
   email: string;
@@ -565,16 +561,14 @@ async function bulkSendFromTemplate(
   });
 
   if (!templateResponse.ok) {
-    throw new Error('Template not found');
+    throw new Error("Template not found");
   }
 
   const template = await templateResponse.json();
-  const signerSlot = template.recipients.find(
-    (r: { role: string }) => r.role === 'SIGNER',
-  );
+  const signerSlot = template.recipients.find((r: { role: string }) => r.role === "SIGNER");
 
   if (!signerSlot) {
-    throw new Error('Template has no signer recipient');
+    throw new Error("Template has no signer recipient");
   }
 
   const results: BulkSendResult = { successful: [], failed: [] };
@@ -585,39 +579,37 @@ async function bulkSendFromTemplate(
     const batchResults = await Promise.allSettled(
       batch.map(async (recipient) => {
         const response = await fetch(`${BASE_URL}/template/use`, {
-          method: 'POST',
+          method: "POST",
           headers: {
             Authorization: API_TOKEN,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             templateId,
-            recipients: [
-              { id: signerSlot.id, email: recipient.email, name: recipient.name },
-            ],
+            recipients: [{ id: signerSlot.id, email: recipient.email, name: recipient.name }],
             externalId: `bulk-${Date.now()}-${recipient.email}`,
           }),
         });
 
         if (!response.ok) {
           const error = await response.json();
-          throw new Error(error.message || 'Unknown error');
+          throw new Error(error.message || "Unknown error");
         }
 
         const document = await response.json();
 
         const distributeResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-          method: 'POST',
+          method: "POST",
           headers: {
             Authorization: API_TOKEN,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({ envelopeId: document.envelopeId }),
         });
 
         if (!distributeResponse.ok) {
           const error = await distributeResponse.json();
-          throw new Error(error.message || 'Failed to distribute document');
+          throw new Error(error.message || "Failed to distribute document");
         }
 
         const distributeResult = await distributeResponse.json();
@@ -630,7 +622,7 @@ async function bulkSendFromTemplate(
     );
 
     batchResults.forEach((result, index) => {
-      if (result.status === 'fulfilled') {
+      if (result.status === "fulfilled") {
         results.successful.push(result.value);
       } else {
         results.failed.push({
@@ -649,9 +641,9 @@ async function bulkSendFromTemplate(
 }
 
 const recipients = [
-  { email: 'employee1@company.com', name: 'Employee One' },
-  { email: 'employee2@company.com', name: 'Employee Two' },
-  { email: 'employee3@company.com', name: 'Employee Three' },
+  { email: "employee1@company.com", name: "Employee One" },
+  { email: "employee2@company.com", name: "Employee Two" },
+  { email: "employee3@company.com", name: "Employee Three" },
 ];
 
 const results = await bulkSendFromTemplate(456, recipients);
@@ -659,7 +651,7 @@ const results = await bulkSendFromTemplate(456, recipients);
 console.log(`Sent: ${results.successful.length}`);
 console.log(`Failed: ${results.failed.length}`);
 results.failed.forEach((f) => console.error(`${f.email}: ${f.error}`));
-````
+```
 
 **curl**
 
@@ -721,7 +713,7 @@ for RECIPIENT in "${RECIPIENTS[@]}"; do
   # Rate limiting delay
   sleep 0.5
 done
-````
+```
 
 ::: info
 The API allows 1000 requests per minute (your team may have its own lower limit). For large
@@ -759,9 +751,10 @@ unreliable
 </div>
 
 ### Create a Webhook Endpoint
+
 ```typescript
 // Express.js webhook handler
-import express from 'express';
+import express from "express";
 
 const app = express();
 app.use(express.json());
@@ -788,58 +781,58 @@ type WebhookPayload = {
   createdAt: string;
 };
 
-app.post('/webhooks/documenso', (req, res) => {
+app.post("/webhooks/documenso", (req, res) => {
   // Verify webhook signature
-  const secret = req.headers['x-documenso-secret'] as string;
+  const secret = req.headers["x-documenso-secret"] as string;
 
   if (secret !== WEBHOOK_SECRET) {
-    console.error('Invalid webhook secret');
-    return res.status(401).send('Unauthorized');
+    console.error("Invalid webhook secret");
+    return res.status(401).send("Unauthorized");
   }
 
   const { event, payload } = req.body as WebhookPayload;
 
   switch (event) {
-    case 'DOCUMENT_SENT':
+    case "DOCUMENT_SENT":
       console.log(`Document ${payload.id} sent to recipients`);
       // Update your database, notify users, etc.
       break;
 
-    case 'DOCUMENT_OPENED':
-      const opener = payload.Recipient.find((r) => r.signingStatus === 'NOT_SIGNED');
+    case "DOCUMENT_OPENED":
+      const opener = payload.Recipient.find((r) => r.signingStatus === "NOT_SIGNED");
       console.log(`${opener?.name} opened document ${payload.id}`);
       break;
 
-    case 'DOCUMENT_SIGNED':
-      const signer = payload.Recipient.find((r) => r.signingStatus === 'SIGNED' && r.signedAt);
+    case "DOCUMENT_SIGNED":
+      const signer = payload.Recipient.find((r) => r.signingStatus === "SIGNED" && r.signedAt);
       console.log(`${signer?.name} signed document ${payload.id}`);
       // Trigger next steps in your workflow
       break;
 
-    case 'DOCUMENT_COMPLETED':
+    case "DOCUMENT_COMPLETED":
       console.log(`Document ${payload.id} completed at ${payload.completedAt}`);
       // All signatures collected - trigger fulfillment
       handleDocumentCompleted(payload);
       break;
 
-    case 'DOCUMENT_REJECTED':
-      const rejecter = payload.Recipient.find((r) => r.signingStatus === 'REJECTED');
+    case "DOCUMENT_REJECTED":
+      const rejecter = payload.Recipient.find((r) => r.signingStatus === "REJECTED");
       console.log(`${rejecter?.name} rejected: ${rejecter?.rejectionReason}`);
       // Handle rejection - notify admin, restart process, etc.
       break;
   }
 
   // Always respond 200 quickly
-  res.status(200).send('OK');
+  res.status(200).send("OK");
 });
 
-async function handleDocumentCompleted(payload: WebhookPayload['payload']) {
+async function handleDocumentCompleted(payload: WebhookPayload["payload"]) {
   // Example: Update order status, send confirmation, download PDF
   console.log(`Processing completed document: ${payload.externalId || payload.id}`);
   // Your business logic here
 }
 
-app.listen(3000, () => console.log('Webhook server running on port 3000'));
+app.listen(3000, () => console.log("Webhook server running on port 3000"));
 ```
 
 ### Register the Webhook
@@ -892,6 +885,7 @@ See [Webhook Setup](/docs/developers/webhooks/setup) for detailed instructions.
 ### Poll as Fallback
 
 For critical workflows, implement polling as a fallback in case webhooks fail:
+
 ```typescript
 async function pollForCompletion(
   envelopeId: string,
@@ -907,12 +901,12 @@ async function pollForCompletion(
 
     const envelope = await response.json();
 
-    if (envelope.status === 'COMPLETED') {
+    if (envelope.status === "COMPLETED") {
       return true;
     }
 
-    if (envelope.status === 'REJECTED') {
-      throw new Error('Document was rejected');
+    if (envelope.status === "REJECTED") {
+      throw new Error("Document was rejected");
     }
 
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
@@ -952,31 +946,31 @@ The `version` query parameter accepts `original`, `pending`, or `signed`.
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
-type DownloadVersion = 'original' | 'pending' | 'signed';
+type DownloadVersion = "original" | "pending" | "signed";
 
 async function downloadDocument(
   envelopeId: string,
-  version: DownloadVersion = 'signed',
+  version: DownloadVersion = "signed",
 ): Promise<{ buffer: Buffer; filename: string }> {
   const envelopeResponse = await fetch(`${BASE_URL}/envelope/${envelopeId}`, {
     headers: { Authorization: API_TOKEN },
   });
 
   if (!envelopeResponse.ok) {
-    throw new Error('Envelope not found');
+    throw new Error("Envelope not found");
   }
 
   const envelope = await envelopeResponse.json();
 
-  if (version === 'signed' && envelope.status !== 'COMPLETED') {
-    throw new Error('Document must be completed to download signed version');
+  if (version === "signed" && envelope.status !== "COMPLETED") {
+    throw new Error("Document must be completed to download signed version");
   }
 
   const envelopeItem = envelope.envelopeItems[0];
   if (!envelopeItem) {
-    throw new Error('No document found in envelope');
+    throw new Error("No document found in envelope");
   }
 
   const downloadResponse = await fetch(
@@ -990,14 +984,14 @@ async function downloadDocument(
   }
 
   const buffer = Buffer.from(await downloadResponse.arrayBuffer());
-  const filename = `${envelope.title.replace(/[^a-z0-9]/gi, '_')}_${version}.pdf`;
+  const filename = `${envelope.title.replace(/[^a-z0-9]/gi, "_")}_${version}.pdf`;
 
   return { buffer, filename };
 }
 
 async function downloadAllCompletedDocuments(outputDir: string): Promise<void> {
-  const fs = require('fs');
-  const path = require('path');
+  const fs = require("fs");
+  const path = require("path");
 
   let page = 1;
   let hasMore = true;
@@ -1012,7 +1006,7 @@ async function downloadAllCompletedDocuments(outputDir: string): Promise<void> {
 
     for (const envelope of data) {
       try {
-        const { buffer, filename } = await downloadDocument(envelope.id, 'signed');
+        const { buffer, filename } = await downloadDocument(envelope.id, "signed");
         const filepath = path.join(outputDir, filename);
         fs.writeFileSync(filepath, buffer);
         console.log(`Downloaded: ${filename}`);
@@ -1027,11 +1021,11 @@ async function downloadAllCompletedDocuments(outputDir: string): Promise<void> {
   }
 }
 
-const { buffer, filename } = await downloadDocument('envelope_abc123', 'signed');
-require('fs').writeFileSync(`./downloads/${filename}`, buffer);
+const { buffer, filename } = await downloadDocument("envelope_abc123", "signed");
+require("fs").writeFileSync(`./downloads/${filename}`, buffer);
 
-await downloadAllCompletedDocuments('./downloads');
-````
+await downloadAllCompletedDocuments("./downloads");
+```
 
 **curl**
 
@@ -1074,7 +1068,7 @@ curl -s -X GET "${BASE_URL}/envelope/item/${ITEM_ID}/download?version=original" 
   -o "${OUTPUT_DIR}/${ORIG_FILENAME}"
 
 echo "Downloaded: ${OUTPUT_DIR}/${ORIG_FILENAME}"
-````
+```
 
 ::: warning
 The signed PDF is only available after all recipients have completed signing (document status is
@@ -1090,6 +1084,7 @@ Implement robust error handling for production integrations.
 
 ::: details Retry with Exponential Backoff
     Retry on 429 (rate limit) and 5xx errors with exponential backoff; respect <code>Retry-After</code> when present.
+
 ```typescript
 type RetryOptions = {
   maxRetries?: number;
@@ -1112,7 +1107,7 @@ async function fetchWithRetry(
 
       // Retry on rate limit
       if (response.status === 429) {
-        const retryAfter = response.headers.get('Retry-After');
+        const retryAfter = response.headers.get("Retry-After");
         // Honor Retry-After exactly; the cap only applies to the exponential fallback.
         const delay = retryAfter
           ? parseInt(retryAfter) * 1000
@@ -1139,13 +1134,14 @@ async function fetchWithRetry(
     }
   }
 
-  throw lastError || new Error('Max retries exceeded');
+  throw lastError || new Error("Max retries exceeded");
 }
 ```
 :::
 
 ::: details Error Response Handling
     Parse API errors into a typed class and handle by status code (400, 401, 404, 429, etc.).
+
 ```typescript
 type ApiError = {
   message: string;
@@ -1161,7 +1157,7 @@ class DocumensoApiError extends Error {
 
   constructor(error: ApiError) {
     super(error.message);
-    this.name = 'DocumensoApiError';
+    this.name = "DocumensoApiError";
     this.code = error.code;
     this.statusCode = error.statusCode;
     this.details = error.details;
@@ -1172,7 +1168,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const error = await response.json();
     throw new DocumensoApiError({
-      message: error.message || 'Unknown error',
+      message: error.message || "Unknown error",
       code: error.code,
       statusCode: response.status,
       details: error.details,
@@ -1185,34 +1181,34 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 // Usage with specific error handling
 try {
   const response = await fetch(`${BASE_URL}/envelope/create`, {
-    method: 'POST',
+    method: "POST",
     headers: { Authorization: API_TOKEN },
     body: formData,
   });
 
   const envelope = await handleApiResponse<{ id: string }>(response);
-  console.log('Created:', envelope.id);
+  console.log("Created:", envelope.id);
 } catch (error) {
   if (error instanceof DocumensoApiError) {
     switch (error.statusCode) {
       case 400:
-        console.error('Invalid request:', error.message);
+        console.error("Invalid request:", error.message);
         // Fix request and retry
         break;
       case 401:
-        console.error('Authentication failed - check API token');
+        console.error("Authentication failed - check API token");
         break;
       case 404:
-        console.error('Resource not found:', error.message);
+        console.error("Resource not found:", error.message);
         break;
       case 429:
-        console.error('Rate limited - slow down requests');
+        console.error("Rate limited - slow down requests");
         break;
       default:
-        console.error('API error:', error.message);
+        console.error("API error:", error.message);
     }
   } else {
-    console.error('Network or unknown error:', error);
+    console.error("Network or unknown error:", error);
   }
 }
 ```
@@ -1220,10 +1216,11 @@ try {
 
 ::: details Validation Before API Calls
     Validate recipients (email, name, role) and PDF (magic bytes, size) before calling the API.
+
 ```typescript
 function validateRecipients(recipients: Array<{ email: string; name: string; role: string }>) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const validRoles = ['SIGNER', 'APPROVER', 'CC', 'VIEWER'];
+  const validRoles = ["SIGNER", "APPROVER", "CC", "VIEWER"];
 
   const errors: string[] = [];
 
@@ -1240,15 +1237,15 @@ function validateRecipients(recipients: Array<{ email: string; name: string; rol
   });
 
   if (errors.length > 0) {
-    throw new Error(`Validation failed:\n${errors.join('\n')}`);
+    throw new Error(`Validation failed:\n${errors.join("\n")}`);
   }
 }
 
 function validatePdfFile(buffer: Buffer, maxSizeMb = 10) {
   // Check PDF magic bytes
   const pdfHeader = buffer.slice(0, 5).toString();
-  if (pdfHeader !== '%PDF-') {
-    throw new Error('File is not a valid PDF');
+  if (pdfHeader !== "%PDF-") {
+    throw new Error("File is not a valid PDF");
   }
 
   // Check file size

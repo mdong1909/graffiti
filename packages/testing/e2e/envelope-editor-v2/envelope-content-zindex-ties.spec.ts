@@ -1,15 +1,18 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import type Konva from 'konva';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import {
+  EnvelopeContentType,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import type Konva from "konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from '../fixtures/contents';
-import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
+import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from "../fixtures/contents";
+import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 
 /**
  * Contents sharing a `zIndex` are stacked by their database ID everywhere the
@@ -28,12 +31,12 @@ const seedTiedContents = async (envelopeId: string) => {
       where: eq(envelopes.id, envelopeId),
       with: { envelopeItems: true },
     }),
-    'envelope',
+    "envelope",
   );
 
   await db.insert(envelopeContents).values(
     POSITIONS.map((positionX) => ({
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId,
       envelopeItemId: envelope.envelopeItems[0].id,
       contentMeta: ZEnvelopeContentMetaSchema.parse({
@@ -71,14 +74,15 @@ const getCanvasStackingOrder = async (root: Page) => {
   const groups = await getContentGroupsForPage(root);
   const { width } = await root.evaluate(() => {
     const konva = (window as unknown as { Konva: typeof Konva }).Konva;
-    const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
+    const stage = konva.stages.find((currentStage) => currentStage.attrs.id === "page-1");
 
     return { width: (stage?.width() ?? 1) / (stage?.scaleX() ?? 1) };
   });
 
   return groups.map((group) =>
     POSITIONS.reduce((closest, position) =>
-      Math.abs((position / 100) * width - group.rect.x) < Math.abs((closest / 100) * width - group.rect.x)
+      Math.abs((position / 100) * width - group.rect.x) <
+      Math.abs((closest / 100) * width - group.rect.x)
         ? position
         : closest,
     ),
@@ -86,18 +90,18 @@ const getCanvasStackingOrder = async (root: Page) => {
 };
 
 const openContentsTab = async (root: Page) => {
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
 };
 
-test('contents sharing a zIndex stack by database ID in the editor', async ({ page }) => {
+test("contents sharing a zIndex stack by database ID in the editor", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
 
   const envelopeId = surface.envelopeId;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   const expectedOrder = await seedTiedContents(envelopeId);
@@ -108,7 +112,9 @@ test('contents sharing a zIndex stack by database ID in the editor', async ({ pa
     await page.reload();
     await openContentsTab(page);
 
-    await expect.poll(async () => (await getContentGroupsForPage(page)).length).toBe(POSITIONS.length);
+    await expect
+      .poll(async () => (await getContentGroupsForPage(page)).length)
+      .toBe(POSITIONS.length);
 
     expect(await getCanvasStackingOrder(page)).toEqual(expectedOrder);
   }

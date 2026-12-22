@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { envelopeAttachments } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { asc, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopeAttachments } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { asc, eq } from "drizzle-orm";
 
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 
 export type FindAttachmentsByEnvelopeIdOptions = {
   envelopeId: string;
@@ -17,7 +17,7 @@ export const findAttachmentsByEnvelopeId = async ({
   teamId,
 }: FindAttachmentsByEnvelopeIdOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
-    id: { type: 'envelopeId', id: envelopeId },
+    id: { type: "envelopeId", id: envelopeId },
     userId,
     teamId,
     type: null,
@@ -29,7 +29,7 @@ export const findAttachmentsByEnvelopeId = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 

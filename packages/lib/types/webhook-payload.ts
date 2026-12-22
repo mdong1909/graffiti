@@ -8,11 +8,11 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope, Recipient } from '@graffiti/db/types';
-import { z } from 'zod';
+} from "@graffiti/db/enums";
+import type { DocumentMeta, Envelope, Recipient } from "@graffiti/db/types";
+import { z } from "zod";
 
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from './webhook-event';
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "./webhook-event";
 
 /**
  * Schema for recipient data in webhook payloads.
@@ -136,8 +136,8 @@ export const mapEnvelopeToWebhookDocumentPayload = (
       ? {
           ...documentMeta,
           // Not sure why is optional in the database schema.
-          timezone: 'Etc/UTC',
-          dateFormat: 'yyyy-MM-dd hh:mm a',
+          timezone: "Etc/UTC",
+          dateFormat: "yyyy-MM-dd hh:mm a",
         }
       : null,
     recipients: mappedRecipients,

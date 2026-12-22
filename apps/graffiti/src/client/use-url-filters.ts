@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
-import { useSearchParams } from './use-search-params';
+import { useSearchParams } from "./use-search-params";
 
 export type UrlParser<T> = {
   parse(raw: string | null): T;
@@ -15,19 +15,19 @@ export type UrlFilterValues<TParsers extends UrlParsers> = {
 };
 
 type UrlFilterUpdateOptions = {
-  history?: 'push' | 'replace';
+  history?: "push" | "replace";
   /** Wait this long before touching the URL, for text inputs. The values update at once. */
   debounceMs?: number;
 };
 
 export const urlString: UrlParser<string> = {
-  parse: (raw) => raw ?? '',
-  serialize: (value) => (value === '' ? null : value),
+  parse: (raw) => raw ?? "",
+  serialize: (value) => (value === "" ? null : value),
 };
 
 export const urlInteger: UrlParser<number | null> = {
   parse: (raw) => {
-    if (raw === null || raw === '') {
+    if (raw === null || raw === "") {
       return null;
     }
 
@@ -39,14 +39,16 @@ export const urlInteger: UrlParser<number | null> = {
 };
 
 export const urlBoolean: UrlParser<boolean> = {
-  parse: (raw) => raw === 'true',
-  serialize: (value) => (value ? 'true' : null),
+  parse: (raw) => raw === "true",
+  serialize: (value) => (value ? "true" : null),
 };
 
 /**
  * Unknown values parse to `null`, so a hand-edited URL falls back to the default.
  */
-export const urlLiteral = <TValue extends string>(options: ReadonlyArray<TValue>): UrlParser<TValue | null> => ({
+export const urlLiteral = <TValue extends string>(
+  options: ReadonlyArray<TValue>,
+): UrlParser<TValue | null> => ({
   parse: (raw) => options.find((option) => option === raw) ?? null,
   serialize: (value) => value,
 });
@@ -55,7 +57,10 @@ export const parseUrlFilters = <TParsers extends UrlParsers>(
   parsers: TParsers,
   searchParams: URLSearchParams,
 ): UrlFilterValues<TParsers> => {
-  const entries = Object.entries(parsers).map(([key, parser]) => [key, parser.parse(searchParams.get(key))]);
+  const entries = Object.entries(parsers).map(([key, parser]) => [
+    key,
+    parser.parse(searchParams.get(key)),
+  ]);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each entry comes from its own parser
   return Object.fromEntries(entries) as UrlFilterValues<TParsers>;
@@ -118,7 +123,10 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
     };
   }, []);
 
-  const update = (updates: Partial<UrlFilterValues<TParsers>>, options: UrlFilterUpdateOptions = {}) => {
+  const update = (
+    updates: Partial<UrlFilterValues<TParsers>>,
+    options: UrlFilterUpdateOptions = {},
+  ) => {
     setValues((previous) => ({ ...previous, ...updates }));
 
     pendingUpdates.current = { ...pendingUpdates.current, ...updates };
@@ -129,13 +137,17 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
 
     const flush = () => {
       // Read the live URL: the router's query can lag behind a push that has not landed yet.
-      const next = applyUrlFilters(parsers, new URLSearchParams(window.location.search), pendingUpdates.current);
+      const next = applyUrlFilters(
+        parsers,
+        new URLSearchParams(window.location.search),
+        pendingUpdates.current,
+      );
 
       pendingUpdates.current = {};
       timer.current = null;
       lastPushedQuery.current = next.toString();
 
-      void setSearchParams(next, { replace: options.history === 'replace' });
+      void setSearchParams(next, { replace: options.history === "replace" });
     };
 
     if (options.debounceMs) {

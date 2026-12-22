@@ -1,10 +1,10 @@
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites, teamMembers, teamMonthlyStats, teams } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites, teamMembers, teamMonthlyStats, teams } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 type GetAdminTeamOptions = {
   teamId: number;
@@ -65,7 +65,7 @@ export const getAdminTeam = async ({ teamId }: GetAdminTeamOptions) => {
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

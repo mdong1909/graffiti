@@ -1,17 +1,17 @@
-import { Body, Container, Head, Hr, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import type { TemplateRecipientExpiredProps } from '../template-components/template-recipient-expired';
-import { TemplateRecipientExpired } from '../template-components/template-recipient-expired';
+import { Body, Container, Head, Hr, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import type { TemplateRecipientExpiredProps } from "../template-components/template-recipient-expired";
+import { TemplateRecipientExpired } from "../template-components/template-recipient-expired";
 
 export type RecipientExpiredEmailTemplateProps = Partial<TemplateRecipientExpiredProps>;
 
 export const RecipientExpiredTemplate = ({
-  documentName = 'Open Source Pledge.pdf',
-  recipientName = 'John Doe',
-  recipientEmail = 'john@example.com',
-  documentLink = 'https://example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  documentName = "Open Source Pledge.pdf",
+  recipientName = "John Doe",
+  recipientEmail = "john@example.com",
+  documentLink = "https://example.com",
+  assetBaseUrl = "http://localhost:3002",
 }: RecipientExpiredEmailTemplateProps) => {
   const previewText = `The signing window for "${recipientName}" on document "${documentName}" has expired.`;
 

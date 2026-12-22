@@ -1,9 +1,9 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
-import { useDocumentElement } from '@graffiti/lib/client-only/hooks/use-document-element';
-import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
+import { useDocumentElement } from "@graffiti/lib/client-only/hooks/use-document-element";
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
   CONTENT_IMAGE_META_DEFAULT_VALUES,
@@ -13,21 +13,27 @@ import {
   CONTENT_TYPE_DATA_CONTENT_TYPE,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-} from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
-import { CONTENT_IMAGE_DEFAULT_SIZE } from '@graffiti/lib/universal/content-renderer/content-image-box';
-import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
-import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { HighlighterIcon, ImageIcon, ScanIcon, SquareIcon, TextAlignLeftIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { match } from 'ts-pattern';
-import { useCurrentTeam } from '~/providers/team';
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
+import { CONTENT_IMAGE_DEFAULT_SIZE } from "@graffiti/lib/universal/content-renderer/content-image-box";
+import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
+import { resolveEnvelopeContentLimits } from "@graffiti/lib/utils/envelope-content";
+import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import {
+  HighlighterIcon,
+  ImageIcon,
+  ScanIcon,
+  SquareIcon,
+  TextAlignLeftIcon,
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { match } from "ts-pattern";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './envelope-editor-drag-drop.module.css';
+import classes from "./envelope-editor-drag-drop.module.css";
 
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
@@ -48,32 +54,32 @@ export const contentButtonList: Array<ContentDragDropItem> = [
     key: EnvelopeContentType.TEXT,
     type: EnvelopeContentType.TEXT,
     icon: TextAlignLeftIcon,
-    name: 'Text',
+    name: "Text",
   },
   {
     key: EnvelopeContentType.LINE,
     type: EnvelopeContentType.LINE,
     icon: ScanIcon,
-    name: 'Line',
+    name: "Line",
   },
   {
     key: `${EnvelopeContentType.SHAPE}:${EnvelopeContentShapeType.RECTANGLE}`,
     type: EnvelopeContentType.SHAPE,
     shape: EnvelopeContentShapeType.RECTANGLE,
     icon: SquareIcon,
-    name: 'Rectangle',
+    name: "Rectangle",
   },
   {
     key: EnvelopeContentType.HIGHLIGHT,
     type: EnvelopeContentType.HIGHLIGHT,
     icon: HighlighterIcon,
-    name: 'Highlight',
+    name: "Highlight",
   },
   {
     key: EnvelopeContentType.IMAGE,
     type: EnvelopeContentType.IMAGE,
     icon: ImageIcon,
-    name: 'Image',
+    name: "Image",
   },
 ];
 
@@ -81,7 +87,9 @@ type EnvelopeEditorContentDragDropProps = {
   selectedEnvelopeItemId: string | null;
 };
 
-export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: EnvelopeEditorContentDragDropProps) => {
+export const EnvelopeEditorContentDragDrop = ({
+  selectedEnvelopeItemId,
+}: EnvelopeEditorContentDragDropProps) => {
   const { envelope, editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
 
   const team = useCurrentTeam();
@@ -118,7 +126,12 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
   const onMouseMove = useCallback(
     (event: MouseEvent) => {
       setIsContentWithinBounds(
-        isWithinPageBounds(event, PDF_VIEWER_PAGE_SELECTOR, contentBounds.current.width, contentBounds.current.height),
+        isWithinPageBounds(
+          event,
+          PDF_VIEWER_PAGE_SELECTOR,
+          contentBounds.current.width,
+          contentBounds.current.height,
+        ),
       );
 
       setCoords({
@@ -139,7 +152,12 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
       if (
         !$page ||
-        !isWithinPageBounds(event, PDF_VIEWER_PAGE_SELECTOR, contentBounds.current.width, contentBounds.current.height)
+        !isWithinPageBounds(
+          event,
+          PDF_VIEWER_PAGE_SELECTOR,
+          contentBounds.current.width,
+          contentBounds.current.height,
+        )
       ) {
         setSelectedContent(null);
         return;
@@ -147,7 +165,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute("data-page-number") ?? "1", 10);
 
       let pageX = ((event.pageX - left) / width) * 100;
       let pageY = ((event.pageY - top) / height) * 100;
@@ -207,13 +225,13 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
         contentBounds.current = resolveDragBounds(selectedContent, $page);
       }
 
-      window.addEventListener('mousemove', onMouseMove);
-      window.addEventListener('mouseup', onMouseClick);
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseClick);
     }
 
     return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseClick);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseClick);
     };
   }, [onMouseClick, onMouseMove, selectedContent]);
 
@@ -273,7 +291,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
       {selectedContent && (
         <div
           data-outside={!isContentWithinBounds || undefined}
-          className={cn(classes.ghost, getRecipientColorStyles('green').base)}
+          className={cn(classes.ghost, getRecipientColorStyles("green").base)}
           style={{
             top: coords.y,
             left: coords.x,
@@ -344,7 +362,11 @@ const buildContentMeta = ({
       ...CONTENT_IMAGE_DEFAULT_SIZE,
     }))
     .with(EnvelopeContentType.SHAPE, () => ({
-      ...structuredClone(CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE[item.shape ?? EnvelopeContentShapeType.RECTANGLE]),
+      ...structuredClone(
+        CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE[
+          item.shape ?? EnvelopeContentShapeType.RECTANGLE
+        ],
+      ),
       page,
       positionX,
       positionY,
@@ -353,7 +375,7 @@ const buildContentMeta = ({
     }))
     .with(EnvelopeContentType.TEXT, () => ({
       ...structuredClone(CONTENT_TEXT_META_DEFAULT_VALUES),
-      text: '',
+      text: "",
       page,
       positionX,
       positionY,

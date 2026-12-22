@@ -16,6 +16,7 @@ Timestamp servers add a trusted timestamp to signatures, proving when the docume
 | `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` | Comma-separated list of timestamp authority URLs |
 
 ## Configuration
+
 ```bash
 NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY=http://timestamp.digicert.com,http://timestamp.globalsign.com/tsa/r6advanced1
 ```
@@ -46,6 +47,7 @@ until one succeeds.
 ### Contact Information
 
 Set contact information embedded in PDF signatures:
+
 ```bash
 NEXT_PUBLIC_SIGNING_CONTACT_INFO=support@example.com
 ```

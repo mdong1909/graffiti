@@ -1,6 +1,6 @@
-import { getSigningTimestampAuthority } from '@graffiti/lib/constants/app';
-import { HttpTimestampAuthority } from '@libpdf/core';
-import { once } from 'remeda';
+import { getSigningTimestampAuthority } from "@graffiti/lib/constants/app";
+import { HttpTimestampAuthority } from "@libpdf/core";
+import { once } from "remeda";
 
 const setupTimestampAuthorities = once(() => {
   const timestampAuthority = getSigningTimestampAuthority();
@@ -11,7 +11,7 @@ const setupTimestampAuthorities = once(() => {
 
   const timestampAuthorities = timestampAuthority
     .trim()
-    .split(',')
+    .split(",")
     .filter(Boolean)
     .map((url) => {
       return new HttpTimestampAuthority(url);

@@ -1,11 +1,11 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZDocumentAccessAuthSchema } from '@graffiti/lib/types/document-auth';
-import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { RecipientRole } from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZDocumentAccessAuthSchema } from "@graffiti/lib/types/document-auth";
+import type { TRecipientAccessAuth } from "@graffiti/lib/types/document-auth";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -14,27 +14,40 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Group, Paper, Stack, Text } from '@mantine/core';
-import { CheckCircleIcon, EyeIcon, FileTextIcon, SealCheckIcon, SignatureIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Group, Paper, Stack, Text } from "@mantine/core";
+import {
+  CheckCircleIcon,
+  EyeIcon,
+  FileTextIcon,
+  SealCheckIcon,
+  SignatureIcon,
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { AccessAuth2FAForm } from '~/components/general/document-signing/access-auth-2fa-form';
-import { DocumentSigningDisclosure } from '~/components/general/document-signing/document-signing-disclosure';
+import { AccessAuth2FAForm } from "~/components/general/document-signing/access-auth-2fa-form";
+import { DocumentSigningDisclosure } from "~/components/general/document-signing/document-signing-disclosure";
 
-import { getSigningCompletionErrorMessage } from '~/utils/error-messages';
+import { getSigningCompletionErrorMessage } from "~/utils/error-messages";
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
-import classes from './document-signing.module.css';
+import classes from "./document-signing.module.css";
 
 export type DocumentSigningCompleteDialogProps = {
   isSubmitting: boolean;
@@ -49,7 +62,7 @@ export type DocumentSigningCompleteDialogProps = {
     accessAuthOptions?: TRecipientAccessAuth,
     directRecipient?: { name: string; email: string },
   ) => void | Promise<void>;
-  recipient: Pick<Recipient, 'name' | 'email' | 'role' | 'token'>;
+  recipient: Pick<Recipient, "name" | "email" | "role" | "token">;
   disabled?: boolean;
   allowDictateNextSigner?: boolean;
   defaultNextSigner?: {
@@ -60,8 +73,8 @@ export type DocumentSigningCompleteDialogProps = {
     name: string;
     email: string;
   };
-  buttonSize?: 'sm' | 'lg';
-  position?: 'start' | 'end' | 'center';
+  buttonSize?: "sm" | "lg";
+  position?: "start" | "end" | "center";
   disableNameInput?: boolean;
 
   /** When provided, replaces the confirmation form (and 2FA step) as the dialog body. */
@@ -71,8 +84,8 @@ export type DocumentSigningCompleteDialogProps = {
 };
 
 const ZNextSignerFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: zEmail('Invalid email address'),
+  name: z.string().min(1, "Name is required"),
+  email: zEmail("Invalid email address"),
   accessAuthOptions: ZDocumentAccessAuthSchema.optional(),
 });
 
@@ -80,7 +93,7 @@ type TNextSignerFormSchema = z.infer<typeof ZNextSignerFormSchema>;
 
 const ZDirectRecipientFormSchema = z.object({
   name: z.string(),
-  email: zEmail('Invalid email address'),
+  email: zEmail("Invalid email address"),
 });
 
 type TDirectRecipientFormSchema = z.infer<typeof ZDirectRecipientFormSchema>;
@@ -96,7 +109,7 @@ export const DocumentSigningCompleteDialog = ({
   allowDictateNextSigner = false,
   recipientPayload,
   defaultNextSigner,
-  buttonSize = 'lg',
+  buttonSize = "lg",
   position,
   disableNameInput = false,
   children,
@@ -115,23 +128,23 @@ export const DocumentSigningCompleteDialog = ({
   const form = useForm<TNextSignerFormSchema>({
     resolver: canDictateNextSigner ? zodResolver(ZNextSignerFormSchema) : undefined,
     defaultValues: {
-      name: defaultNextSigner?.name ?? '',
-      email: defaultNextSigner?.email ?? '',
+      name: defaultNextSigner?.name ?? "",
+      email: defaultNextSigner?.email ?? "",
     },
   });
 
   const recipientForm = useForm<TDirectRecipientFormSchema>({
     resolver: zodResolver(ZDirectRecipientFormSchema),
     values: {
-      name: recipientPayload?.name ?? '',
-      email: recipientPayload?.email ?? '',
+      name: recipientPayload?.name ?? "",
+      email: recipientPayload?.email ?? "",
     },
   });
 
   const completionRequires2FA = useMemo(
     () =>
-      derivedRecipientAccessAuth.includes('TWO_FACTOR_AUTH') ||
-      derivedRecipientAccessAuth.includes('EXTERNAL_TWO_FACTOR_AUTH'),
+      derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH") ||
+      derivedRecipientAccessAuth.includes("EXTERNAL_TWO_FACTOR_AUTH"),
     [derivedRecipientAccessAuth],
   );
 
@@ -144,8 +157,8 @@ export const DocumentSigningCompleteDialog = ({
       setCompletionError(null);
 
       form.reset({
-        name: defaultNextSigner?.name ?? '',
-        email: defaultNextSigner?.email ?? '',
+        name: defaultNextSigner?.name ?? "",
+        email: defaultNextSigner?.email ?? "",
       });
     }
 
@@ -180,7 +193,9 @@ export const DocumentSigningCompleteDialog = ({
       }
 
       const nextSigner =
-        allowDictateNextSigner && data.name && data.email ? { name: data.name, email: data.email } : undefined;
+        allowDictateNextSigner && data.name && data.email
+          ? { name: data.name, email: data.email }
+          : undefined;
 
       await onSignatureComplete(nextSigner, data.accessAuthOptions, recipientOverridePayload);
     } catch (error) {
@@ -188,18 +203,20 @@ export const DocumentSigningCompleteDialog = ({
 
       if (AppErrorCode.TWO_FACTOR_AUTH_FAILED === err.code) {
         // This was a 2FA validation failure - show the 2FA dialog again with error
-        form.setValue('accessAuthOptions', undefined);
+        form.setValue("accessAuthOptions", undefined);
 
-        setTwoFactorValidationError('Invalid verification code. Please try again.');
+        setTwoFactorValidationError("Invalid verification code. Please try again.");
         setShowTwoFactorForm(true);
 
         return;
       }
 
       if (AppErrorCode.TOO_MANY_REQUESTS === err.code && data.accessAuthOptions) {
-        form.setValue('accessAuthOptions', undefined);
+        form.setValue("accessAuthOptions", undefined);
 
-        setTwoFactorValidationError('Too many verification attempts. Please wait 15 minutes and try again.');
+        setTwoFactorValidationError(
+          "Too many verification attempts. Please wait 15 minutes and try again.",
+        );
         setShowTwoFactorForm(true);
 
         return;
@@ -213,7 +230,7 @@ export const DocumentSigningCompleteDialog = ({
   };
 
   const onTwoFactorFormSubmit = (validatedAuthOptions: TRecipientAccessAuth) => {
-    form.setValue('accessAuthOptions', validatedAuthOptions);
+    form.setValue("accessAuthOptions", validatedAuthOptions);
 
     setShowTwoFactorForm(false);
     setTwoFactorValidationError(null);
@@ -247,10 +264,18 @@ export const DocumentSigningCompleteDialog = ({
           <DialogTitle>Are you sure?</DialogTitle>
           <DialogDescription>
             {match(recipient.role)
-              .with(RecipientRole.VIEWER, () => <>You are about to complete viewing the following document</>)
-              .with(RecipientRole.SIGNER, () => <>You are about to complete signing the following document</>)
-              .with(RecipientRole.APPROVER, () => <>You are about to complete approving the following document</>)
-              .with(RecipientRole.ASSISTANT, () => <>You are about to complete assisting the following document</>)
+              .with(RecipientRole.VIEWER, () => (
+                <>You are about to complete viewing the following document</>
+              ))
+              .with(RecipientRole.SIGNER, () => (
+                <>You are about to complete signing the following document</>
+              ))
+              .with(RecipientRole.APPROVER, () => (
+                <>You are about to complete approving the following document</>
+              ))
+              .with(RecipientRole.ASSISTANT, () => (
+                <>You are about to complete assisting the following document</>
+              ))
               .with(RecipientRole.CC, () => null)
               .exhaustive()}
           </DialogDescription>
@@ -375,7 +400,11 @@ export const DocumentSigningCompleteDialog = ({
                       Cancel
                     </Button>
 
-                    <Button type="submit" disabled={!isComplete} loading={form.formState.isSubmitting}>
+                    <Button
+                      type="submit"
+                      disabled={!isComplete}
+                      loading={form.formState.isSubmitting}
+                    >
                       {match(recipient.role)
                         .with(RecipientRole.VIEWER, () => <>Mark as Viewed</>)
                         .with(RecipientRole.SIGNER, () => <>Sign</>)

@@ -1,10 +1,10 @@
-import { getSigningTimestampAuthority } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { HttpTimestampAuthority } from '@libpdf/core';
-import type { TimestampAuthority } from '@libpdf/core';
+import { getSigningTimestampAuthority } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { HttpTimestampAuthority } from "@libpdf/core";
+import type { TimestampAuthority } from "@libpdf/core";
 
-import type { CscTransport } from './transport';
-import { CscTspTimestampAuthority } from './tsp-timestamp-authority';
+import type { CscTransport } from "./transport";
+import { CscTspTimestampAuthority } from "./tsp-timestamp-authority";
 
 /**
  * Two-phase TSA resolution for the CSC transport.
@@ -46,7 +46,10 @@ import { CscTspTimestampAuthority } from './tsp-timestamp-authority';
  * `serviceToken` is the decrypted, non-expired service-scope bearer for
  * the current recipient — used only when the TSP source is selected.
  */
-export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: string): TimestampAuthority => {
+export const resolveCscSignTimeTsa = (
+  transport: CscTransport,
+  serviceToken: string,
+): TimestampAuthority => {
   if (transport.supportsTimestamp) {
     return new CscTspTimestampAuthority({ transport, serviceToken });
   }
@@ -61,7 +64,7 @@ export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: str
   // configuration before any recipient hit this code path.
   throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
     message:
-      'CSC sign-time TSA unresolved: TSP does not advertise signatures/timestamp and getSigningTimestampAuthority is unset. This should have been caught by the boot-time guard in buildCscTransport.',
+      "CSC sign-time TSA unresolved: TSP does not advertise signatures/timestamp and getSigningTimestampAuthority is unset. This should have been caught by the boot-time guard in buildCscTransport.",
   });
 };
 
@@ -77,7 +80,7 @@ export const resolveCscSealTimeTsa = (): { urls: Array<string> } => {
   if (envUrls.length === 0) {
     throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
       message:
-        'CSC seal-time archival timestamps require getSigningTimestampAuthority. This should have been caught by the boot-time guard in buildCscTransport — the env var is required at seal time even when the TSP advertises signatures/timestamp.',
+        "CSC seal-time archival timestamps require getSigningTimestampAuthority. This should have been caught by the boot-time guard in buildCscTransport — the env var is required at seal time even when the TSP advertises signatures/timestamp.",
     });
   }
 
@@ -100,7 +103,7 @@ const parseTsaEnv = (raw: string | undefined): Array<string> => {
   }
 
   return raw
-    .split(',')
+    .split(",")
     .map((url) => url.trim())
     .filter(Boolean);
 };

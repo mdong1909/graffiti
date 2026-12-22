@@ -1,28 +1,28 @@
-import { DocumentStatus, ReadStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients } from '@graffiti/db/schema';
+import { DocumentStatus, ReadStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients } from "@graffiti/db/schema";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
-} from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { eq } from 'drizzle-orm';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+} from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { eq } from "drizzle-orm";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignin } from '../../fixtures/authentication';
-import { callFate } from '../../fixtures/fate';
+import { apiSignin } from "../../fixtures/authentication";
+import { callFate } from "../../fixtures/fate";
 
 const inboxCount = async (page: Page, readStatus: ReadStatus) => {
   const result = await callFate(page, {
-    kind: 'query',
-    name: 'inboxCount',
+    kind: "query",
+    name: "inboxCount",
     args: {
       readStatus,
     },
-    select: ['count'],
+    select: ["count"],
   });
 
   expect(result.ok, JSON.stringify(result)).toBeTruthy();
@@ -30,7 +30,7 @@ const inboxCount = async (page: Page, readStatus: ReadStatus) => {
   return (result.ok ? (result.data as { count: number }) : { count: -1 }).count;
 };
 
-test('should only count unread documents the recipient can still act on', async ({ page }) => {
+test("should only count unread documents the recipient can still act on", async ({ page }) => {
   const { user: sender, team: senderTeam } = await seedUser();
   const { user: recipient } = await seedUser();
 

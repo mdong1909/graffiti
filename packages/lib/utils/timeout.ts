@@ -14,7 +14,10 @@ export const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number) =>
  * Wrapper around `fetch` that aborts the request after `timeoutMs`.
  * Throws with a descriptive message on timeout.
  */
-export const fetchWithTimeout = async (input: string | URL | Request, init: RequestInit & { timeoutMs: number }) => {
+export const fetchWithTimeout = async (
+  input: string | URL | Request,
+  init: RequestInit & { timeoutMs: number },
+) => {
   const { timeoutMs, ...fetchInit } = init;
 
   const controller = new AbortController();
@@ -23,7 +26,7 @@ export const fetchWithTimeout = async (input: string | URL | Request, init: Requ
   try {
     return await fetch(input, { ...fetchInit, signal: controller.signal });
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (error instanceof DOMException && error.name === "AbortError") {
       throw new Error(`Request timed out after ${timeoutMs}ms`, { cause: error });
     }
 

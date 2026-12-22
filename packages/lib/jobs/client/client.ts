@@ -1,5 +1,5 @@
-import type { JobDefinition, TriggerJobOptions } from './_internal/job';
-import type { JobProvider } from './base';
+import type { JobDefinition, TriggerJobOptions } from "./_internal/job";
+import type { JobProvider } from "./base";
 
 export class JobClient<T extends ReadonlyArray<JobDefinition> = []> {
   private _provider: JobProvider | null = null;
@@ -7,7 +7,9 @@ export class JobClient<T extends ReadonlyArray<JobDefinition> = []> {
   private readonly _definitions: Map<string, JobDefinition>;
 
   public constructor(definitions: T) {
-    this._definitions = new Map(definitions.map((definition) => [definition.trigger.name, definition]));
+    this._definitions = new Map(
+      definitions.map((definition) => [definition.trigger.name, definition]),
+    );
   }
 
   /**
@@ -23,7 +25,7 @@ export class JobClient<T extends ReadonlyArray<JobDefinition> = []> {
 
   public async triggerJob(options: TriggerJobOptions<T>) {
     if (!this._provider) {
-      throw new Error('No job provider is registered. Call jobs.setProvider() at startup.');
+      throw new Error("No job provider is registered. Call jobs.setProvider() at startup.");
     }
 
     return await this._provider.triggerJob(options);

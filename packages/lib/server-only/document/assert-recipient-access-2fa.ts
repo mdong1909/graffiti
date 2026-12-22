@@ -1,21 +1,21 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs } from '@graffiti/db/schema';
-import type { Envelope, Recipient } from '@graffiti/db/types';
+import { db } from "@graffiti/db";
+import { documentAuditLogs } from "@graffiti/db/schema";
+import type { Envelope, Recipient } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import type { TRecipientAccessAuth } from '../../types/document-auth';
-import { DocumentAuth } from '../../types/document-auth';
-import type { RequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { assertRateLimit } from '../rate-limit/rate-limit-middleware';
-import { verifyAccess2FACodeRateLimit } from '../rate-limit/rate-limits';
-import { isRecipientAuthorized } from './is-recipient-authorized';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import type { TRecipientAccessAuth } from "../../types/document-auth";
+import { DocumentAuth } from "../../types/document-auth";
+import type { RequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import { assertRateLimit } from "../rate-limit/rate-limit-middleware";
+import { verifyAccess2FACodeRateLimit } from "../rate-limit/rate-limits";
+import { isRecipientAuthorized } from "./is-recipient-authorized";
 
 export type AssertRecipientAccess2FAOptions = {
-  envelope: Pick<Envelope, 'id' | 'authOptions'>;
-  recipient: Pick<Recipient, 'id' | 'name' | 'email' | 'authOptions' | 'envelopeId'>;
+  envelope: Pick<Envelope, "id" | "authOptions">;
+  recipient: Pick<Recipient, "id" | "name" | "email" | "authOptions" | "envelopeId">;
   accessAuthOptions?: TRecipientAccessAuth;
   userId?: number;
   requestMetadata?: RequestMetadata;
@@ -47,7 +47,7 @@ export const assertRecipientAccess2FA = async ({
 
   if (!accessAuthOptions) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Access authentication required',
+      message: "Access authentication required",
     });
   }
 
@@ -59,13 +59,13 @@ export const assertRecipientAccess2FA = async ({
 
   assertRateLimit(
     await verifyAccess2FACodeRateLimit.check({
-      ip: requestMetadata?.ipAddress ?? 'unknown',
+      ip: requestMetadata?.ipAddress ?? "unknown",
       identifier: String(recipient.id),
     }),
   );
 
   const isValid = await isRecipientAuthorized({
-    type: 'ACCESS_2FA',
+    type: "ACCESS_2FA",
     documentAuthOptions: envelope.authOptions,
     recipient,
     userId, // Can be undefined for non-account recipients
@@ -89,7 +89,7 @@ export const assertRecipientAccess2FA = async ({
     );
 
     throw new AppError(AppErrorCode.TWO_FACTOR_AUTH_FAILED, {
-      message: 'Invalid 2FA authentication',
+      message: "Invalid 2FA authentication",
     });
   }
 
@@ -104,16 +104,16 @@ export const assertRecipientAccess2FA = async ({
 
 const getAccessAuth2FAMethod = (accessAuthOptions: TRecipientAccessAuth) => {
   if (accessAuthOptions.type === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH) {
-    return 'external' as const;
+    return "external" as const;
   }
 
   if (accessAuthOptions.type !== DocumentAuth.TWO_FACTOR_AUTH) {
     return undefined;
   }
 
-  if (accessAuthOptions.method === 'authenticator') {
-    return 'authenticator' as const;
+  if (accessAuthOptions.method === "authenticator") {
+    return "authenticator" as const;
   }
 
-  return 'email' as const;
+  return "email" as const;
 };

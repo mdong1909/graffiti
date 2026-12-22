@@ -1,9 +1,20 @@
-import { formatTeamUrl } from '@graffiti/lib/utils/teams';
+import { formatTeamUrl } from "@graffiti/lib/utils/teams";
 
-import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import { TemplateImage } from '../template-components/template-image';
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Hr,
+  Html,
+  Link,
+  Preview,
+  Section,
+  Text,
+} from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import { TemplateImage } from "../template-components/template-image";
 
 export type ConfirmTeamEmailProps = {
   assetBaseUrl: string;
@@ -14,11 +25,11 @@ export type ConfirmTeamEmailProps = {
 };
 
 export const ConfirmTeamEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://example.com',
-  teamName = 'Team Name',
-  teamUrl = 'demo',
-  token = '',
+  assetBaseUrl = "http://localhost:3002",
+  baseUrl = "https://example.com",
+  teamName = "Team Name",
+  teamUrl = "demo",
+  token = "",
 }: ConfirmTeamEmailProps) => {
   const previewText = `Accept team email request for ${teamName} on Graffiti`;
 
@@ -33,15 +44,21 @@ export const ConfirmTeamEmailTemplate = ({
             <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
 
             <Section>
-              <TemplateImage className="mx-auto" assetBaseUrl={assetBaseUrl} staticAsset="mail-open.png" />
+              <TemplateImage
+                className="mx-auto"
+                assetBaseUrl={assetBaseUrl}
+                staticAsset="mail-open.png"
+              />
             </Section>
 
             <Section className="p-2 text-muted-foreground">
-              <Text className="text-center font-medium text-foreground text-lg">Verify your team email address</Text>
+              <Text className="text-center font-medium text-foreground text-lg">
+                Verify your team email address
+              </Text>
 
               <Text className="text-center text-base">
-                <span className="font-bold">{teamName}</span> has requested to use your email address for their team on
-                Graffiti.
+                <span className="font-bold">{teamName}</span> has requested to use your email
+                address for their team on Graffiti.
               </Text>
 
               <div className="mx-auto mt-6 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
@@ -50,17 +67,24 @@ export const ConfirmTeamEmailTemplate = ({
 
               <Section className="mt-6">
                 <Text className="my-0 text-sm">
-                  By accepting this request, you will be granting <strong>{teamName}</strong> access to:
+                  By accepting this request, you will be granting <strong>{teamName}</strong> access
+                  to:
                 </Text>
 
                 <ul className="mt-2 mb-0">
-                  <li className="text-sm">View all documents sent to and from this email address</li>
-                  <li className="mt-1 text-sm">Allow document recipients to reply directly to this email address</li>
-                  <li className="mt-1 text-sm">Send documents on behalf of the team using the email address</li>
+                  <li className="text-sm">
+                    View all documents sent to and from this email address
+                  </li>
+                  <li className="mt-1 text-sm">
+                    Allow document recipients to reply directly to this email address
+                  </li>
+                  <li className="mt-1 text-sm">
+                    Send documents on behalf of the team using the email address
+                  </li>
                 </ul>
 
                 <Text className="mt-2 text-sm">
-                  You can revoke access at any time in your team settings on Graffiti{' '}
+                  You can revoke access at any time in your team settings on Graffiti{" "}
                   <Link href={`${baseUrl}/settings/teams`}>here</Link>.
                 </Text>
               </Section>
@@ -75,7 +99,9 @@ export const ConfirmTeamEmailTemplate = ({
               </Section>
             </Section>
 
-            <Text className="text-center text-muted-foreground text-xs">Link expires in 1 hour.</Text>
+            <Text className="text-center text-muted-foreground text-xs">
+              Link expires in 1 hour.
+            </Text>
           </Container>
 
           <Hr className="mx-auto mt-12 max-w-xl" />

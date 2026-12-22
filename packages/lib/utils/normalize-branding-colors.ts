@@ -1,4 +1,4 @@
-import type { TCssVarsSchema } from '../types/css-vars';
+import type { TCssVarsSchema } from "../types/css-vars";
 
 /**
  * Normalise a branding-colours payload coming from a settings form.
@@ -33,7 +33,7 @@ export const normalizeBrandingColors = (
   const cleaned: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(input)) {
-    if (typeof value === 'string' && value.trim() !== '') {
+    if (typeof value === "string" && value.trim() !== "") {
       cleaned[key] = value;
     }
   }

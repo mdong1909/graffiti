@@ -1,11 +1,11 @@
-import { AppError, AppErrorCode } from '../errors/app-error';
-import { SignatureLevel } from '../types/signature-level';
-import type { TSignatureLevel } from '../types/signature-level';
-import { getConfig } from '../utils/config';
+import { AppError, AppErrorCode } from "../errors/app-error";
+import { SignatureLevel } from "../types/signature-level";
+import type { TSignatureLevel } from "../types/signature-level";
+import { getConfig } from "../utils/config";
 
 export const getDocumentUploadSizeLimit = () => getConfig().VITE_DOCUMENT_SIZE_UPLOAD_LIMIT || 50;
 
-export const getAppUrl = () => getConfig().APP_URL ?? 'http://localhost:3000';
+export const getAppUrl = () => getConfig().APP_URL ?? "http://localhost:3000";
 
 /**
  * The sub-path the app is served under (no trailing slash), e.g. "/ESign". Returns an empty string
@@ -16,9 +16,9 @@ export const getAppUrl = () => getConfig().APP_URL ?? 'http://localhost:3000';
  */
 export const getBasePath = (): string => {
   try {
-    return new URL(getAppUrl()).pathname.replace(/\/$/, '');
+    return new URL(getAppUrl()).pathname.replace(/\/$/, "");
   } catch {
-    return '';
+    return "";
   }
 };
 
@@ -40,9 +40,9 @@ export const getSigningContactInfo = () => getConfig().SIGNING_CONTACT_INFO ?? g
 export const IS_AI_FEATURES_CONFIGURED = (): boolean => true;
 
 export const getSigningTimestampAuthority = () => getConfig().SIGNING_TIMESTAMP_AUTHORITY;
-export const getSigningReason = () => getConfig().SIGNING_REASON || 'Signed by Graffiti';
+export const getSigningReason = () => getConfig().SIGNING_REASON || "Signed by Graffiti";
 
-export const getSigningTransport = () => getConfig().SIGNING_TRANSPORT || 'local';
+export const getSigningTransport = () => getConfig().SIGNING_TRANSPORT || "local";
 
 /**
  * Whether this Graffiti instance is running in CSC (Cloud Signature Consortium) mode.
@@ -51,7 +51,7 @@ export const getSigningTransport = () => getConfig().SIGNING_TRANSPORT || 'local
  * Advanced and Qualified Electronic Signatures (AES/QES). It is instance-wide
  * and mutually exclusive with the other signing transports.
  */
-export const IS_INSTANCE_CSC_MODE = (): boolean => getConfig().SIGNING_TRANSPORT === 'csc';
+export const IS_INSTANCE_CSC_MODE = (): boolean => getConfig().SIGNING_TRANSPORT === "csc";
 
 /**
  * The default signature level applied to envelopes created on a CSC-mode

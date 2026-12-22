@@ -18,14 +18,14 @@ Setup is in the [README](README.md#local-development). This file covers how a ch
 
 ## Checks
 
-| Command                    | What it checks                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm run typegen`         | Generates Void's types; run it once on a fresh clone before lint and knip        |
-| `pnpm run typecheck`       | Types in the app (after `void prepare`) and every package                         |
-| `pnpm run lint`            | Formatting and lint (`vp check`). `pnpm run lint:fix` fixes what it can         |
-| `pnpm test`                | Unit tests in every package (Vitest). `vp test run` inside one package runs only its own |
-| `pnpm run knip`            | Unused files, exports and dependencies                                           |
-| `pnpm run test:e2e`        | The Playwright suite                                                              |
+| Command              | What it checks                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm run typegen`   | Generates Void's types; run it once on a fresh clone before lint and knip                |
+| `pnpm run typecheck` | Types in the app (after `void prepare`) and every package                                |
+| `pnpm run lint`      | Formatting and lint (`vp check`). `pnpm run lint:fix` fixes what it can                  |
+| `pnpm test`          | Unit tests in every package (Vitest). `vp test run` inside one package runs only its own |
+| `pnpm run knip`      | Unused files, exports and dependencies                                                   |
+| `pnpm run test:e2e`  | The Playwright suite                                                                     |
 
 CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `vp build` for the app, and runs the E2E suite in four shards against its own Postgres.
 

@@ -1,19 +1,19 @@
-import '../src/app.css';
+import "../src/app.css";
 
-import { SessionProvider } from '@graffiti/lib/client-only/providers/session';
-import { TooltipProvider } from '@graffiti/ui/primitives/tooltip';
-import { UiProvider } from '@graffiti/ui/primitives/ui-provider';
-import { useNonce, useRouter, useShared } from '@void/react';
-import type { ComponentProps, ReactNode } from 'react';
-import { useCallback, useEffect } from 'react';
-import { useFateClient } from 'react-fate';
-import { ThemeProvider, useTheme } from 'remix-themes';
-import { VoidFateClient } from 'void-fate/react';
-import { z } from 'zod';
+import { SessionProvider } from "@graffiti/lib/client-only/providers/session";
+import { TooltipProvider } from "@graffiti/ui/primitives/tooltip";
+import { UiProvider } from "@graffiti/ui/primitives/ui-provider";
+import { useNonce, useRouter, useShared } from "@void/react";
+import type { ComponentProps, ReactNode } from "react";
+import { useCallback, useEffect } from "react";
+import { useFateClient } from "react-fate";
+import { ThemeProvider, useTheme } from "remix-themes";
+import { VoidFateClient } from "void-fate/react";
+import { z } from "zod";
 
-import { loadSession } from '../src/client/load-session';
-import { loadTeams } from '../src/client/load-teams';
-import { applyPublicConfig } from '../src/client/public-config';
+import { loadSession } from "../src/client/load-session";
+import { loadTeams } from "../src/client/load-teams";
+import { applyPublicConfig } from "../src/client/public-config";
 
 // Zod 4 probes `new Function` the first time it parses an object. The CSP reports the probe as a
 // `script-src eval` violation even though Zod catches the error, and Workers forbid eval anyway.
@@ -30,7 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   // Server-rendered inputs look ready before React takes them over, and hydration resets controlled
   // inputs to their state. E2E tests wait for this mark before typing (`e2e/fixtures/test.ts`).
   useEffect(() => {
-    document.documentElement.dataset.hydrated = 'true';
+    document.documentElement.dataset.hydrated = "true";
   }, []);
 
   return (
@@ -44,7 +44,10 @@ export default function Layout({ children }: { children: ReactNode }) {
       )}
 
       <LiveUiProvider nonce={nonce}>
-        <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
+        <VoidFateClient
+          durableMutations={NO_DURABLE_MUTATIONS}
+          userId={session ? String(session.user.id) : null}
+        >
           <AppSessionProvider initialSession={session} pathname={router.path}>
             <TooltipProvider>{children}</TooltipProvider>
           </AppSessionProvider>
@@ -63,7 +66,7 @@ const AppSessionProvider = ({
   children,
   initialSession,
   pathname,
-}: Omit<ComponentProps<typeof SessionProvider>, 'loadSession' | 'loadTeams'>) => {
+}: Omit<ComponentProps<typeof SessionProvider>, "loadSession" | "loadTeams">) => {
   const fate = useFateClient();
 
   const loadSessionTeams = useCallback(async () => await loadTeams(fate), [fate]);
@@ -81,7 +84,13 @@ const AppSessionProvider = ({
 };
 
 // The shared `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
-const LiveUiProvider = ({ nonce, children }: { nonce: string | undefined; children: ReactNode }) => {
+const LiveUiProvider = ({
+  nonce,
+  children,
+}: {
+  nonce: string | undefined;
+  children: ReactNode;
+}) => {
   const [theme] = useTheme();
 
   return (
@@ -102,7 +111,7 @@ const ThemeClassSync = () => {
 
     const root = document.documentElement;
 
-    root.classList.remove('light', 'dark');
+    root.classList.remove("light", "dark");
     root.classList.add(theme);
     root.dataset.theme = theme;
   }, [theme]);

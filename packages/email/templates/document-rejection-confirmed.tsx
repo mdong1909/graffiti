@@ -1,7 +1,7 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateDocumentRejectionConfirmed } from '../template-components/template-document-rejection-confirmed';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateDocumentRejectionConfirmed } from "../template-components/template-document-rejection-confirmed";
+import { TemplateFooter } from "../template-components/template-footer";
 
 type DocumentRejectionConfirmedEmailProps = {
   recipientName: string;
@@ -16,7 +16,7 @@ export function DocumentRejectionConfirmedEmail({
   documentName,
   documentOwnerName,
   reason,
-  assetBaseUrl = 'http://localhost:3002',
+  assetBaseUrl = "http://localhost:3002",
 }: DocumentRejectionConfirmedEmailProps) {
   const previewText = `You have rejected the document '${documentName}'`;
 

@@ -1,7 +1,7 @@
-import { TeamMemberRoleSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
+import { TeamMemberRoleSchema } from "@graffiti/db/zod";
+import { z } from "zod";
 
-import { domainRegex } from '../../utils/domain-regex';
+import { domainRegex } from "../../utils/domain-regex";
 
 export const ZUpdateTeamAuthenticationPortalRequestSchema = z.object({
   teamId: z.number(),
@@ -10,11 +10,13 @@ export const ZUpdateTeamAuthenticationPortalRequestSchema = z.object({
     enabled: z.boolean(),
     clientId: z.string(),
     clientSecret: z.string().optional(),
-    wellKnownUrl: z.union([z.string().url(), z.literal('')]),
+    wellKnownUrl: z.union([z.string().url(), z.literal("")]),
     autoProvisionUsers: z.boolean(),
     allowedDomains: z.array(z.string().regex(domainRegex)),
     allowPersonalTeams: z.boolean(),
   }),
 });
 
-export type TUpdateTeamAuthenticationPortalRequest = z.infer<typeof ZUpdateTeamAuthenticationPortalRequestSchema>;
+export type TUpdateTeamAuthenticationPortalRequest = z.infer<
+  typeof ZUpdateTeamAuthenticationPortalRequestSchema
+>;

@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db';
-import { documentDatas, envelopes } from '@graffiti/db/schema';
-import type { DocumentData } from '@graffiti/db/types';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { PDF } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentDatas, envelopes } from "@graffiti/db/schema";
+import type { DocumentData } from "@graffiti/db/types";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { isTspEnvelope } from "@graffiti/lib/types/signature-level";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { PDF } from "@libpdf/core";
+import { eq } from "drizzle-orm";
 
-import { buildTspAnchorName, buildTspStampName } from './pdf-names';
+import { buildTspAnchorName, buildTspStampName } from "./pdf-names";
 
 export type MaterializeTspAnchorsForEnvelopeOptions = {
   envelopeId: string;
@@ -177,12 +177,14 @@ export const materializeTspAnchorsForEnvelope = async ({
 
     // CRITICAL: persist via `putPdfFileServerSide` (raw). The normalised path
     // would call `form.flatten()` without `skipSignatures` and wipe anchors.
-    const fileName = envelope.title.endsWith('.pdf') ? envelope.title : `${envelope.title || 'envelope'}.pdf`;
+    const fileName = envelope.title.endsWith(".pdf")
+      ? envelope.title
+      : `${envelope.title || "envelope"}.pdf`;
 
     const uploaded = await putPdfFileServerSide(
       {
         name: fileName,
-        type: 'application/pdf',
+        type: "application/pdf",
         arrayBuffer: async () => newBytes,
       },
       documentData.initialData ?? undefined,

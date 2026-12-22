@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { PROTECTED_TEAM_URLS } from '../constants/teams';
+import { PROTECTED_TEAM_URLS } from "../constants/teams";
 
 /**
  * Restrict team URLs schema.
@@ -20,12 +20,15 @@ import { PROTECTED_TEAM_URLS } from '../constants/teams';
 export const ZTeamUrlSchema = z
   .string()
   .trim()
-  .min(3, { message: 'Team URL must be at least 3 characters long.' })
-  .max(30, { message: 'Team URL must not exceed 30 characters.' })
+  .min(3, { message: "Team URL must be at least 3 characters long." })
+  .max(30, { message: "Team URL must not exceed 30 characters." })
   .toLowerCase()
-  .regex(/^[a-z0-9].*[^_-]$/, 'Team URL cannot start or end with dashes or underscores.')
-  .regex(/^(?!.*[-_]{2})/, 'Team URL cannot contain consecutive dashes or underscores.')
-  .regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/, 'Team URL can only contain letters, numbers, dashes and underscores.')
+  .regex(/^[a-z0-9].*[^_-]$/, "Team URL cannot start or end with dashes or underscores.")
+  .regex(/^(?!.*[-_]{2})/, "Team URL cannot contain consecutive dashes or underscores.")
+  .regex(
+    /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/,
+    "Team URL can only contain letters, numbers, dashes and underscores.",
+  )
   .refine((value) => !PROTECTED_TEAM_URLS.includes(value), {
-    message: 'This URL is already in use.',
+    message: "This URL is already in use.",
   });

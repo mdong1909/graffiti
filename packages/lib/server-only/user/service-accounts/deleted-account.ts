@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../../../constants/app';
-import { getConfig } from '../../../utils/config';
-import { createPersonalTeam } from '../../team/create-team';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../../../constants/app";
+import { getConfig } from "../../../utils/config";
+import { createPersonalTeam } from "../../team/create-team";
 
 export const deletedServiceAccountEmail = () => {
   const configuredEmail = getConfig().DELETED_SERVICE_ACCOUNT_EMAIL;
@@ -38,7 +38,7 @@ export const deletedAccountServiceAccount = async () => {
   const serviceAccount = await findDeletedAccountServiceAccount();
 
   if (!serviceAccount?.ownedTeams[0]) {
-    throw new Error('Could not create the deleted account service account');
+    throw new Error("Could not create the deleted account service account");
   }
 
   return serviceAccount;
@@ -68,7 +68,7 @@ const insertDeletedAccountServiceUser = async () => {
   const [inserted] = await db
     .insert(users)
     .values({
-      name: 'Deleted Account',
+      name: "Deleted Account",
       email,
       emailVerified: true,
       createdAt: now,
@@ -88,7 +88,7 @@ const insertDeletedAccountServiceUser = async () => {
   const concurrentlyInserted = await findDeletedAccountServiceAccount();
 
   if (!concurrentlyInserted) {
-    throw new Error('Could not create the deleted account service account');
+    throw new Error("Could not create the deleted account service account");
   }
 
   return concurrentlyInserted.id;

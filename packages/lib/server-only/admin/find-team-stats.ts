@@ -1,10 +1,10 @@
-import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { match } from "ts-pattern";
 
-import { db } from '@graffiti/db';
-import { teamClaims, teamMonthlyStats, teams } from '@graffiti/db/schema';
-import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { db } from "@graffiti/db";
+import { teamClaims, teamMonthlyStats, teams } from "@graffiti/db/schema";
+import type { FindResultResponse } from "@graffiti/lib/types/search-params";
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 
 type FindTeamStatsOptions = {
   query?: string;
@@ -12,8 +12,8 @@ type FindTeamStatsOptions = {
   claimId?: string;
   page?: number;
   perPage?: number;
-  orderByColumn?: 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports' | 'totalCount';
-  orderByDirection?: 'asc' | 'desc';
+  orderByColumn?: "documentCount" | "emailCount" | "apiCount" | "emailReports" | "totalCount";
+  orderByDirection?: "asc" | "desc";
 };
 
 /**
@@ -26,7 +26,7 @@ export const findTeamStats = async ({
   page = 1,
   perPage = 10,
   orderByColumn,
-  orderByDirection = 'desc',
+  orderByDirection = "desc",
 }: FindTeamStatsOptions) => {
   const offset = Math.max(page - 1, 0) * perPage;
 
@@ -41,7 +41,7 @@ export const findTeamStats = async ({
 
   // A number is a team id lookup, which an indexed equality match answers without scanning every name.
   const queryFilter = match(query)
-    .with(undefined, '', () => undefined)
+    .with(undefined, "", () => undefined)
     .when(
       (value) => /^\d+$/.test(value),
       (value) => eq(teams.id, Number(value)),
@@ -54,17 +54,21 @@ export const findTeamStats = async ({
     claimId ? eq(teamClaims.originalSubscriptionClaimId, claimId) : undefined,
   );
 
-  const direction = orderByDirection === 'asc' ? asc : desc;
+  const direction = orderByDirection === "asc" ? asc : desc;
 
   const orderBy = match(orderByColumn)
-    .with('documentCount', () => [direction(teamMonthlyStats.documentCount)])
-    .with('emailCount', () => [direction(teamMonthlyStats.emailCount)])
-    .with('apiCount', () => [direction(teamMonthlyStats.apiCount)])
-    .with('emailReports', () => [direction(teamMonthlyStats.emailReports)])
-    .with('totalCount', () => [direction(totalCountExpression)])
+    .with("documentCount", () => [direction(teamMonthlyStats.documentCount)])
+    .with("emailCount", () => [direction(teamMonthlyStats.emailCount)])
+    .with("apiCount", () => [direction(teamMonthlyStats.apiCount)])
+    .with("emailReports", () => [direction(teamMonthlyStats.emailReports)])
+    .with("totalCount", () => [direction(totalCountExpression)])
     .with(undefined, () =>
       // Default ordering mirrors the desired SQL: email, api, document descending.
-      [desc(teamMonthlyStats.emailCount), desc(teamMonthlyStats.apiCount), desc(teamMonthlyStats.documentCount)],
+      [
+        desc(teamMonthlyStats.emailCount),
+        desc(teamMonthlyStats.apiCount),
+        desc(teamMonthlyStats.documentCount),
+      ],
     )
     .exhaustive();
 
@@ -82,8 +86,8 @@ export const findTeamStats = async ({
       documentQuota: teamClaims.documentQuota,
       emailQuota: teamClaims.emailQuota,
       apiQuota: teamClaims.apiQuota,
-      totalCount: totalCountExpression.as('totalCount'),
-      totalRows: sql<number>`count(*) over()`.as('totalRows'),
+      totalCount: totalCountExpression.as("totalCount"),
+      totalRows: sql<number>`count(*) over()`.as("totalRows"),
     })
     .from(teamMonthlyStats)
     .innerJoin(teams, eq(teams.id, teamMonthlyStats.teamId))

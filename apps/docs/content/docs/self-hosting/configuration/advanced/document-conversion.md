@@ -13,13 +13,13 @@ Documenso can accept `.docx` uploads in addition to PDFs. When a user uploads a 
 
 This feature is **opt-in for self-hosted instances**. When the conversion service is not configured, DOCX uploads are rejected in the UI and only PDFs are accepted.
 
-| Property                | Value                                                                |
-| ----------------------- | -------------------------------------------------------------------- |
-| Conversion engine       | [Gotenberg](https://gotenberg.dev) + LibreOffice                     |
-| Input format            | `.docx` (Office Open XML Word documents)                             |
-| Output format           | PDF                                                                  |
-| Network requirement     | Documenso must reach the Gotenberg HTTP API                          |
-| Default request timeout | 30 seconds per file                                                  |
+| Property                | Value                                                            |
+| ----------------------- | ---------------------------------------------------------------- |
+| Conversion engine       | [Gotenberg](https://gotenberg.dev) + LibreOffice                 |
+| Input format            | `.docx` (Office Open XML Word documents)                         |
+| Output format           | PDF                                                              |
+| Network requirement     | Documenso must reach the Gotenberg HTTP API                      |
+| Default request timeout | 30 seconds per file                                              |
 | Failure handling        | An internal circuit breaker opens for 30 seconds after a failure |
 
 ::: info
@@ -40,6 +40,7 @@ are rejected at the upload step even when Gotenberg is configured.
 The upstream `gotenberg/gotenberg:8-libreoffice` image works out of the box, but it ships only **metric-compatible font substitutes** (Carlito for Calibri, Liberation for Arial/Times/Courier). Layout widths are preserved but documents will look noticeably different from Word.
 
 For better fidelity, especially for non-Latin scripts, build a derived image that adds Microsoft Core Fonts and additional language fonts. The Documenso repository ships a reference Dockerfile at [`docker/development/Dockerfile.gotenberg`](https://github.com/documenso/documenso/blob/main/docker/development/Dockerfile.gotenberg) that you can use as a starting point:
+
 ```dockerfile
 FROM gotenberg/gotenberg:8-libreoffice
 
@@ -76,6 +77,7 @@ image.
 :::
 
 Build and publish the image to a registry you control:
+
 ```bash
 docker build -t registry.example.com/documenso/gotenberg:8 \
   -f Dockerfile.gotenberg .
@@ -91,6 +93,7 @@ The Gotenberg service should run **alongside** your Documenso container, not exp
 **Docker Compose**
 
 Add a `gotenberg` service to the `compose.yml` you use for Documenso:
+
 ```yaml
 services:
   gotenberg:
@@ -111,7 +114,7 @@ services:
       - --pdfengines-disable-routes
       - --webhook-disable
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health']
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -133,6 +136,7 @@ Do **not** publish Gotenberg's port (`3000`) to the host. Documenso reaches it o
 **Kubernetes**
 
 Create a Deployment, Service, and Secret. Example manifests:
+
 ```yaml
 apiVersion: v1
 kind: Secret
@@ -194,6 +198,7 @@ spec:
 ```
 
 Then reference the in-cluster URL from Documenso's environment:
+
 ```
 NEXT_PRIVATE_DOCUMENT_CONVERSION_URL=http://gotenberg.documenso.svc.cluster.local:3000
 NEXT_PRIVATE_DOCUMENT_CONVERSION_USERNAME=documenso
@@ -203,6 +208,7 @@ NEXT_PRIVATE_DOCUMENT_CONVERSION_PASSWORD=replace-me-with-a-strong-password
 **External Instance**
 
 Documenso does not have to colocate with Gotenberg. You can point it at any reachable Gotenberg deployment: a managed instance, a shared internal service, or a Gotenberg-compatible API.
+
 ```bash
 NEXT_PRIVATE_DOCUMENT_CONVERSION_URL=https://gotenberg.internal.example.com
 NEXT_PRIVATE_DOCUMENT_CONVERSION_USERNAME=documenso
@@ -219,15 +225,15 @@ The remote instance must:
 
 The flags in the examples above are not arbitrary. Each one matters for a production deployment.
 
-| Flag                              | Why it matters                                                                                                                                                                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--api-enable-basic-auth`         | Requires HTTP Basic credentials on every API route. Without this, anyone with network access to the container can convert arbitrary documents.                                                                                                                       |
-| `--libreoffice-deny-private-ips`  | Rejects any outbound fetch LibreOffice tries to make to private, loopback, link-local, or cloud-metadata addresses while processing a document. Mitigates SSRF via malicious `.docx` files that embed `TargetMode="External"` references. Requires Gotenberg 8.32.0. |
-| `--api-timeout=500s`              | Server-side request ceiling. Documenso aborts at 30 s by default, so this is a safety net for very large documents.                                                                                                                                                  |
-| `--libreoffice-auto-start`        | Starts LibreOffice at container boot so the first request is not slow.                                                                                                                                                                                               |
-| `--libreoffice-start-timeout=300s`| Allows LibreOffice up to 5 minutes to come up under load.                                                                                                                                                                                                            |
-| `--pdfengines-disable-routes`     | Disables the PDF engines routes Documenso does not use. Shrinks the attack surface.                                                                                                                                                                                  |
-| `--webhook-disable`               | Disables webhook callbacks. Documenso uses synchronous requests only.                                                                                                                                                                                                |
+| Flag                               | Why it matters                                                                                                                                                                                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--api-enable-basic-auth`          | Requires HTTP Basic credentials on every API route. Without this, anyone with network access to the container can convert arbitrary documents.                                                                                                                       |
+| `--libreoffice-deny-private-ips`   | Rejects any outbound fetch LibreOffice tries to make to private, loopback, link-local, or cloud-metadata addresses while processing a document. Mitigates SSRF via malicious `.docx` files that embed `TargetMode="External"` references. Requires Gotenberg 8.32.0. |
+| `--api-timeout=500s`               | Server-side request ceiling. Documenso aborts at 30 s by default, so this is a safety net for very large documents.                                                                                                                                                  |
+| `--libreoffice-auto-start`         | Starts LibreOffice at container boot so the first request is not slow.                                                                                                                                                                                               |
+| `--libreoffice-start-timeout=300s` | Allows LibreOffice up to 5 minutes to come up under load.                                                                                                                                                                                                            |
+| `--pdfengines-disable-routes`      | Disables the PDF engines routes Documenso does not use. Shrinks the attack surface.                                                                                                                                                                                  |
+| `--webhook-disable`                | Disables webhook callbacks. Documenso uses synchronous requests only.                                                                                                                                                                                                |
 
 ## Configure Documenso
 
@@ -235,17 +241,17 @@ Set the following environment variables on the Documenso container and restart i
 
 ### Required
 
-| Variable                              | Description                                                            |
-| ------------------------------------- | ---------------------------------------------------------------------- |
-| `NEXT_PRIVATE_DOCUMENT_CONVERSION_URL`| Base URL of the Gotenberg service (e.g., `http://gotenberg:3000`). Leave unset to disable the feature. |
+| Variable                               | Description                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `NEXT_PRIVATE_DOCUMENT_CONVERSION_URL` | Base URL of the Gotenberg service (e.g., `http://gotenberg:3000`). Leave unset to disable the feature. |
 
 ### Optional
 
-| Variable                                    | Default | Description                                                                                  |
-| ------------------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `NEXT_PRIVATE_DOCUMENT_CONVERSION_USERNAME` |         | HTTP Basic auth username. Set when Gotenberg runs with `--api-enable-basic-auth`.            |
-| `NEXT_PRIVATE_DOCUMENT_CONVERSION_PASSWORD` |         | HTTP Basic auth password. Set together with the username.                                    |
-| `NEXT_PRIVATE_DOCUMENT_CONVERSION_TIMEOUT_MS`| `30000` | Per-request timeout in milliseconds. Increase for very large documents.                      |
+| Variable                                      | Default | Description                                                                       |
+| --------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| `NEXT_PRIVATE_DOCUMENT_CONVERSION_USERNAME`   |         | HTTP Basic auth username. Set when Gotenberg runs with `--api-enable-basic-auth`. |
+| `NEXT_PRIVATE_DOCUMENT_CONVERSION_PASSWORD`   |         | HTTP Basic auth password. Set together with the username.                         |
+| `NEXT_PRIVATE_DOCUMENT_CONVERSION_TIMEOUT_MS` | `30000` | Per-request timeout in milliseconds. Increase for very large documents.           |
 
 ::: info
 When `NEXT_PRIVATE_DOCUMENT_CONVERSION_URL` is set, the public flag
@@ -254,6 +260,7 @@ need to set it yourself, and setting it manually has no effect.
 :::
 
 ### Example `.env` Snippet
+
 ```bash
 # Document conversion (DOCX -> PDF)
 NEXT_PRIVATE_DOCUMENT_CONVERSION_URL=http://gotenberg:3000
@@ -279,6 +286,7 @@ Restart so the new environment variables are picked up.
 ### Confirm Gotenberg is healthy
 
 From a shell inside the Documenso container or another container on the same network:
+
 ```bash
 curl -fsS http://gotenberg:3000/health
 ```
@@ -317,10 +325,10 @@ Successful conversions log a `document_conversion_attempt` event with `result: "
 
 Conversion is CPU- and memory-bound on LibreOffice. As a starting point:
 
-| Workload                      | Suggested resources                  |
-| ----------------------------- | ------------------------------------ |
-| Light (a few DOCX per minute) | 1 vCPU, 1 GB RAM                     |
-| Moderate (sustained uploads)  | 2 vCPU, 2 GB RAM                     |
+| Workload                      | Suggested resources                                          |
+| ----------------------------- | ------------------------------------------------------------ |
+| Light (a few DOCX per minute) | 1 vCPU, 1 GB RAM                                             |
+| Moderate (sustained uploads)  | 2 vCPU, 2 GB RAM                                             |
 | Heavy / multi-tenant          | Horizontally scale Gotenberg replicas behind a load balancer |
 
 Gotenberg is stateless. Each container handles one or more concurrent requests independently. Scale horizontally rather than vertically once a single replica is saturated.
@@ -347,6 +355,7 @@ will fail fast during that window; this is intentional and self-recovers.
 
 ::: details Uploads fail with 'Failed to convert document to PDF'
 Gotenberg was reachable but returned a non-2xx response. Check the Gotenberg container logs:
+
 ```bash
 docker compose logs -f gotenberg
 ```

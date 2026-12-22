@@ -4,93 +4,93 @@
 // data in the database.
 //
 /////////////////////////////////////////////////////////////////////////////////////////////
-import { DocumentSource, FieldType } from '@graffiti/db/enums';
-import { z } from 'zod';
+import { DocumentSource, FieldType } from "@graffiti/db/enums";
+import { z } from "zod";
 
-import { zEmail } from '../utils/zod';
-import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from './document-auth';
+import { zEmail } from "../utils/zod";
+import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from "./document-auth";
 
 const ZDocumentAuditLogTypeSchema = z.enum([
   // Document actions.
-  'EMAIL_SENT',
+  "EMAIL_SENT",
 
   // Document modification events.
-  'CONTENT_CREATED',
-  'CONTENT_DELETED',
-  'CONTENT_UPDATED',
-  'FIELD_CREATED',
-  'FIELD_DELETED',
-  'FIELD_UPDATED',
-  'RECIPIENT_CREATED',
-  'RECIPIENT_DELETED',
-  'RECIPIENT_UPDATED',
+  "CONTENT_CREATED",
+  "CONTENT_DELETED",
+  "CONTENT_UPDATED",
+  "FIELD_CREATED",
+  "FIELD_DELETED",
+  "FIELD_UPDATED",
+  "RECIPIENT_CREATED",
+  "RECIPIENT_DELETED",
+  "RECIPIENT_UPDATED",
 
-  'ENVELOPE_ITEM_CREATED',
-  'ENVELOPE_ITEM_DELETED',
-  'ENVELOPE_ITEM_UPDATED',
-  'ENVELOPE_ITEM_PDF_REPLACED',
+  "ENVELOPE_ITEM_CREATED",
+  "ENVELOPE_ITEM_DELETED",
+  "ENVELOPE_ITEM_UPDATED",
+  "ENVELOPE_ITEM_PDF_REPLACED",
 
   // Document events.
-  'DOCUMENT_COMPLETED', // When the document is sealed and fully completed.
-  'DOCUMENT_CREATED', // When the document is created.
-  'DOCUMENT_DELETED', // When the document is soft deleted.
-  'DOCUMENT_CANCELLED', // When a privileged member cancels the document.
-  'DOCUMENT_FIELDS_AUTO_INSERTED', // When a field is auto inserted during send due to default values (radio/dropdown/checkbox).
-  'DOCUMENT_FIELD_INSERTED', // When a field is inserted (signed/approved/etc) by a recipient.
-  'DOCUMENT_FIELD_UNINSERTED', // When a field is uninserted by a recipient.
-  'DOCUMENT_FIELD_PREFILLED', // When a field is prefilled by an assistant.
-  'DOCUMENT_VISIBILITY_UPDATED', // When the document visibility scope is updated
-  'DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED', // When the global access authentication is updated.
-  'DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED', // When the global action authentication is updated.
-  'DOCUMENT_META_UPDATED', // When the document meta data is updated.
-  'DOCUMENT_OPENED', // When the document is opened by a recipient.
-  'DOCUMENT_VIEWED', // When the document is viewed by a recipient.
-  'DOCUMENT_RECIPIENT_REJECTED', // When a recipient rejects the document.
-  'DOCUMENT_RECIPIENT_COMPLETED', // When a recipient completes all their required tasks for the document.
-  'DOCUMENT_RECIPIENT_EXPIRED', // When a recipient's signing window expires.
-  'DOCUMENT_SENT', // When the document transitions from DRAFT to PENDING.
-  'DOCUMENT_TITLE_UPDATED', // When the document title is updated.
-  'DOCUMENT_EXTERNAL_ID_UPDATED', // When the document external ID is updated.
-  'DOCUMENT_MOVED_TO_TEAM', // When the document is moved to a team.
-  'DOCUMENT_DELEGATED_OWNER_CREATED', // When the document delegated owner is created.
+  "DOCUMENT_COMPLETED", // When the document is sealed and fully completed.
+  "DOCUMENT_CREATED", // When the document is created.
+  "DOCUMENT_DELETED", // When the document is soft deleted.
+  "DOCUMENT_CANCELLED", // When a privileged member cancels the document.
+  "DOCUMENT_FIELDS_AUTO_INSERTED", // When a field is auto inserted during send due to default values (radio/dropdown/checkbox).
+  "DOCUMENT_FIELD_INSERTED", // When a field is inserted (signed/approved/etc) by a recipient.
+  "DOCUMENT_FIELD_UNINSERTED", // When a field is uninserted by a recipient.
+  "DOCUMENT_FIELD_PREFILLED", // When a field is prefilled by an assistant.
+  "DOCUMENT_VISIBILITY_UPDATED", // When the document visibility scope is updated
+  "DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED", // When the global access authentication is updated.
+  "DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED", // When the global action authentication is updated.
+  "DOCUMENT_META_UPDATED", // When the document meta data is updated.
+  "DOCUMENT_OPENED", // When the document is opened by a recipient.
+  "DOCUMENT_VIEWED", // When the document is viewed by a recipient.
+  "DOCUMENT_RECIPIENT_REJECTED", // When a recipient rejects the document.
+  "DOCUMENT_RECIPIENT_COMPLETED", // When a recipient completes all their required tasks for the document.
+  "DOCUMENT_RECIPIENT_EXPIRED", // When a recipient's signing window expires.
+  "DOCUMENT_SENT", // When the document transitions from DRAFT to PENDING.
+  "DOCUMENT_TITLE_UPDATED", // When the document title is updated.
+  "DOCUMENT_EXTERNAL_ID_UPDATED", // When the document external ID is updated.
+  "DOCUMENT_MOVED_TO_TEAM", // When the document is moved to a team.
+  "DOCUMENT_DELEGATED_OWNER_CREATED", // When the document delegated owner is created.
 
   // ACCESS AUTH 2FA events.
-  'DOCUMENT_ACCESS_AUTH_2FA_REQUESTED', // When ACCESS AUTH 2FA is requested.
-  'DOCUMENT_ACCESS_AUTH_2FA_VALIDATED', // When ACCESS AUTH 2FA is successfully validated.
-  'DOCUMENT_ACCESS_AUTH_2FA_FAILED', // When ACCESS AUTH 2FA validation fails.
+  "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED", // When ACCESS AUTH 2FA is requested.
+  "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED", // When ACCESS AUTH 2FA is successfully validated.
+  "DOCUMENT_ACCESS_AUTH_2FA_FAILED", // When ACCESS AUTH 2FA validation fails.
 
   // CSC / TSP signing events.
-  'DOCUMENT_RECIPIENT_CSC_AUTHENTICATED', // Service-scope OAuth complete; CSC credential persisted.
-  'DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED', // Service-scope OAuth completed but TSP returned a blocking error (empty credential list / invalid cert / refused algorithm).
-  'DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED', // Recipient clicked Sign; CSC session created with captured per-item hashes.
-  'DOCUMENT_RECIPIENT_CSC_AUTHORIZED', // Credential-scope OAuth complete; SAD attached to the CSC session.
-  'DOCUMENT_RECIPIENT_CSC_SIGNED', // TSP returned signatures and they were embedded into the recipient's PDF bytes.
+  "DOCUMENT_RECIPIENT_CSC_AUTHENTICATED", // Service-scope OAuth complete; CSC credential persisted.
+  "DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED", // Service-scope OAuth completed but TSP returned a blocking error (empty credential list / invalid cert / refused algorithm).
+  "DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED", // Recipient clicked Sign; CSC session created with captured per-item hashes.
+  "DOCUMENT_RECIPIENT_CSC_AUTHORIZED", // Credential-scope OAuth complete; SAD attached to the CSC session.
+  "DOCUMENT_RECIPIENT_CSC_SIGNED", // TSP returned signatures and they were embedded into the recipient's PDF bytes.
 ]);
 
 const ZDocumentAuditLogEmailTypeSchema = z.enum([
-  'SIGNING_REQUEST',
-  'VIEW_REQUEST',
-  'APPROVE_REQUEST',
-  'ASSISTING_REQUEST',
-  'CC',
-  'DOCUMENT_COMPLETED',
-  'REMINDER',
+  "SIGNING_REQUEST",
+  "VIEW_REQUEST",
+  "APPROVE_REQUEST",
+  "ASSISTING_REQUEST",
+  "CC",
+  "DOCUMENT_COMPLETED",
+  "REMINDER",
 ]);
 
 const ZDocumentMetaDiffTypeSchema = z.enum([
-  'DATE_FORMAT',
-  'MESSAGE',
-  'PASSWORD',
-  'REDIRECT_URL',
-  'SUBJECT',
-  'TIMEZONE',
-  'EMAIL_REPLY_TO',
-  'EMAIL_SETTINGS',
+  "DATE_FORMAT",
+  "MESSAGE",
+  "PASSWORD",
+  "REDIRECT_URL",
+  "SUBJECT",
+  "TIMEZONE",
+  "EMAIL_REPLY_TO",
+  "EMAIL_SETTINGS",
 ]);
 
-const ZContentDiffTypeSchema = z.enum(['PROPERTY']);
-const ZFieldDiffTypeSchema = z.enum(['DIMENSION', 'POSITION', 'GROUP_ID', 'EXTERNAL_ID']);
-const ZRecipientDiffTypeSchema = z.enum(['NAME', 'ROLE', 'EMAIL', 'ACCESS_AUTH', 'ACTION_AUTH']);
+const ZContentDiffTypeSchema = z.enum(["PROPERTY"]);
+const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION", "GROUP_ID", "EXTERNAL_ID"]);
+const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH", "ACTION_AUTH"]);
 
 export const DOCUMENT_AUDIT_LOG_TYPE = ZDocumentAuditLogTypeSchema.enum;
 export const DOCUMENT_EMAIL_TYPE = ZDocumentAuditLogEmailTypeSchema.enum;
@@ -202,7 +202,7 @@ const ZRecipientDiffEmailSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.EMAIL),
 });
 
-const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion('type', [
+const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion("type", [
   ZRecipientDiffActionAuthSchema,
   ZRecipientDiffAccessAuthSchema,
   ZRecipientDiffNameSchema,
@@ -333,7 +333,7 @@ const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
 const ZDocumentAuditLogEventDocumentDeletedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED),
   data: z.object({
-    type: z.enum(['SOFT', 'HARD']),
+    type: z.enum(["SOFT", "HARD"]),
   }),
 });
 
@@ -603,7 +603,7 @@ const ZAccessAuth2FADataSchema = z.object({
    *
    * Absent on logs written before the method was recorded.
    */
-  method: z.enum(['email', 'authenticator', 'external']).optional(),
+  method: z.enum(["email", "authenticator", "external"]).optional(),
 });
 
 /**
@@ -920,8 +920,12 @@ export type TDocumentAuditLog = z.infer<typeof ZDocumentAuditLogSchema>;
 export type TDocumentAuditLogContentDiffSchema = z.infer<typeof ZDocumentAuditLogContentDiffSchema>;
 export type TDocumentAuditLogFieldDiffSchema = z.infer<typeof ZDocumentAuditLogFieldDiffSchema>;
 
-export type TDocumentAuditLogDocumentMetaDiffSchema = z.infer<typeof ZDocumentAuditLogDocumentMetaSchema>;
+export type TDocumentAuditLogDocumentMetaDiffSchema = z.infer<
+  typeof ZDocumentAuditLogDocumentMetaSchema
+>;
 
-export type TDocumentAuditLogRecipientDiffSchema = z.infer<typeof ZDocumentAuditLogRecipientDiffSchema>;
+export type TDocumentAuditLogRecipientDiffSchema = z.infer<
+  typeof ZDocumentAuditLogRecipientDiffSchema
+>;
 
 export type TDocumentAuditLogBaseSchema = z.infer<typeof ZDocumentAuditLogBaseSchema>;

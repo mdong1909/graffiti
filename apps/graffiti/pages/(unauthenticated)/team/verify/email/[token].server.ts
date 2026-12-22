@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db';
-import { teamEmailVerifications } from '@graffiti/db/schema';
-import { isTokenExpired } from '@graffiti/lib/utils/token-verification';
-import { eq } from 'drizzle-orm';
-import type { InferProps } from 'void';
-import { defineHandler, defineHead } from 'void';
+import { db } from "@graffiti/db";
+import { teamEmailVerifications } from "@graffiti/db/schema";
+import { isTokenExpired } from "@graffiti/lib/utils/token-verification";
+import { eq } from "drizzle-orm";
+import type { InferProps } from "void";
+import { defineHandler, defineHead } from "void";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: 'Verify team email' }));
+export const head = defineHead(() => ({ title: "Verify team email" }));
 
 export const loader = defineHandler(async (c) => {
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
-    return { state: 'InvalidLink' } as const;
+    return { state: "InvalidLink" } as const;
   }
 
   const teamEmailVerification = await db.query.teamEmailVerifications.findFirst({
@@ -33,18 +33,18 @@ export const loader = defineHandler(async (c) => {
   });
 
   if (!teamEmailVerification || isTokenExpired(teamEmailVerification.expiresAt)) {
-    return { state: 'InvalidLink' } as const;
+    return { state: "InvalidLink" } as const;
   }
 
   if (teamEmailVerification.completed) {
     return {
-      state: 'AlreadyCompleted',
+      state: "AlreadyCompleted",
       teamName: teamEmailVerification.team.name,
     } as const;
   }
 
   return {
-    state: 'Pending',
+    state: "Pending",
     token,
     email: teamEmailVerification.email,
     teamName: teamEmailVerification.team.name,

@@ -84,6 +84,7 @@ Verify the new flow against your account, then delete the deprecated calls.
 </div>
 
 The main data differences are as follows:
+
 - ID format changed from number to string (e.g. `42` to `envelope_abc123`)
 - pageNumber becomes page
 - pageX becomes positionX
@@ -125,41 +126,41 @@ Full reference in the [V2 OpenAPI reference](https://openapi.documenso.com).
 
 #### Documents
 
-| Deprecated endpoint                               | Replacement                                           |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| `GET /api/v2/document`                            | `GET /api/v2/envelope`                                |
-| `GET /api/v2/document/{documentId}`               | `GET /api/v2/envelope/{envelopeId}`                   |
+| Deprecated endpoint                               | Replacement                                                                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v2/document`                            | `GET /api/v2/envelope`                                                                                                       |
+| `GET /api/v2/document/{documentId}`               | `GET /api/v2/envelope/{envelopeId}`                                                                                          |
 | `POST /api/v2/document/get-many`                  | `POST /api/v2/envelope/get-many` (body changes from `documentIds: number[]` to `ids: { type: "documentId"; ids: number[] }`) |
-| `POST /api/v2/document/create`                    | `POST /api/v2/envelope/create`                        |
-| `POST /api/v2/document/create/beta`               | `POST /api/v2/envelope/create`                        |
-| `POST /api/v2/document/update`                    | `POST /api/v2/envelope/update`                        |
-| `POST /api/v2/document/delete`                    | `POST /api/v2/envelope/delete`                        |
-| `POST /api/v2/document/duplicate`                 | `POST /api/v2/envelope/duplicate`                     |
-| `POST /api/v2/document/distribute`                | `POST /api/v2/envelope/distribute`                    |
-| `POST /api/v2/document/redistribute`              | `POST /api/v2/envelope/redistribute`                  |
-| `GET /api/v2/document/attachment`                 | `GET /api/v2/envelope/attachment`                     |
-| `POST /api/v2/document/attachment/create`         | `POST /api/v2/envelope/attachment/create`             |
-| `POST /api/v2/document/attachment/update`         | `POST /api/v2/envelope/attachment/update`             |
-| `POST /api/v2/document/attachment/delete`         | `POST /api/v2/envelope/attachment/delete`             |
-| `GET /api/v2/document/{documentId}/download`      | `GET /api/v2/envelope/item/{envelopeItemId}/download` |
-| `GET /api/v2/document/{documentId}/download-beta` | `GET /api/v2/envelope/item/{envelopeItemId}/download` |
+| `POST /api/v2/document/create`                    | `POST /api/v2/envelope/create`                                                                                               |
+| `POST /api/v2/document/create/beta`               | `POST /api/v2/envelope/create`                                                                                               |
+| `POST /api/v2/document/update`                    | `POST /api/v2/envelope/update`                                                                                               |
+| `POST /api/v2/document/delete`                    | `POST /api/v2/envelope/delete`                                                                                               |
+| `POST /api/v2/document/duplicate`                 | `POST /api/v2/envelope/duplicate`                                                                                            |
+| `POST /api/v2/document/distribute`                | `POST /api/v2/envelope/distribute`                                                                                           |
+| `POST /api/v2/document/redistribute`              | `POST /api/v2/envelope/redistribute`                                                                                         |
+| `GET /api/v2/document/attachment`                 | `GET /api/v2/envelope/attachment`                                                                                            |
+| `POST /api/v2/document/attachment/create`         | `POST /api/v2/envelope/attachment/create`                                                                                    |
+| `POST /api/v2/document/attachment/update`         | `POST /api/v2/envelope/attachment/update`                                                                                    |
+| `POST /api/v2/document/attachment/delete`         | `POST /api/v2/envelope/attachment/delete`                                                                                    |
+| `GET /api/v2/document/{documentId}/download`      | `GET /api/v2/envelope/item/{envelopeItemId}/download`                                                                        |
+| `GET /api/v2/document/{documentId}/download-beta` | `GET /api/v2/envelope/item/{envelopeItemId}/download`                                                                        |
 
 #### Templates
 
-| Deprecated endpoint                   | Replacement                                      |
-| ------------------------------------- | ------------------------------------------------ |
-| `GET /api/v2/template`                | `GET /api/v2/envelope` (with `type=TEMPLATE`)    |
-| `GET /api/v2/template/{templateId}`   | `GET /api/v2/envelope/{envelopeId}`              |
+| Deprecated endpoint                   | Replacement                                                                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v2/template`                | `GET /api/v2/envelope` (with `type=TEMPLATE`)                                                                                |
+| `GET /api/v2/template/{templateId}`   | `GET /api/v2/envelope/{envelopeId}`                                                                                          |
 | `POST /api/v2/template/get-many`      | `POST /api/v2/envelope/get-many` (body changes from `templateIds: number[]` to `ids: { type: "templateId"; ids: number[] }`) |
-| `POST /api/v2/template/create`        | `POST /api/v2/envelope/create` (`type=TEMPLATE`) |
-| `POST /api/v2/template/create/beta`   | `POST /api/v2/envelope/create` (`type=TEMPLATE`) |
-| `POST /api/v2/template/update`        | `POST /api/v2/envelope/update`                   |
-| `POST /api/v2/template/duplicate`     | `POST /api/v2/envelope/duplicate`                |
-| `POST /api/v2/template/delete`        | `POST /api/v2/envelope/delete`                   |
-| `POST /api/v2/template/use`           | `POST /api/v2/envelope/use`                      |
-| `POST /api/v2/template/direct/create` | **Pending replacement**                               |
-| `POST /api/v2/template/direct/delete` | **Pending replacement**                               |
-| `POST /api/v2/template/direct/toggle` | **Pending replacement**                               |
+| `POST /api/v2/template/create`        | `POST /api/v2/envelope/create` (`type=TEMPLATE`)                                                                             |
+| `POST /api/v2/template/create/beta`   | `POST /api/v2/envelope/create` (`type=TEMPLATE`)                                                                             |
+| `POST /api/v2/template/update`        | `POST /api/v2/envelope/update`                                                                                               |
+| `POST /api/v2/template/duplicate`     | `POST /api/v2/envelope/duplicate`                                                                                            |
+| `POST /api/v2/template/delete`        | `POST /api/v2/envelope/delete`                                                                                               |
+| `POST /api/v2/template/use`           | `POST /api/v2/envelope/use`                                                                                                  |
+| `POST /api/v2/template/direct/create` | **Pending replacement**                                                                                                      |
+| `POST /api/v2/template/direct/delete` | **Pending replacement**                                                                                                      |
+| `POST /api/v2/template/direct/toggle` | **Pending replacement**                                                                                                      |
 
 #### Document fields
 

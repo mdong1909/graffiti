@@ -1,4 +1,4 @@
-import classes from './error-message.module.css';
+import classes from "./error-message.module.css";
 
 export type ErrorMessageProps = {
   status: number;

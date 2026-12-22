@@ -1,6 +1,6 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import type { TFieldOverflowMode } from '../../types/field-meta';
+import type { TFieldOverflowMode } from "../../types/field-meta";
 
 type OverflowLayoutParams = {
   /** The resolved overflow mode ('crop' | 'auto' | 'horizontal' | 'vertical'). */
@@ -25,10 +25,10 @@ type OverflowLayoutParams = {
   letterSpacing: number;
 
   /** Horizontal text alignment. */
-  textAlign: 'left' | 'center' | 'right';
+  textAlign: "left" | "center" | "right";
 
   /** Vertical text alignment. */
-  verticalAlign: 'top' | 'middle' | 'bottom';
+  verticalAlign: "top" | "middle" | "bottom";
 
   /** Text x position within the group (e.g. padding offset). */
   baseX: number;
@@ -60,9 +60,9 @@ type OverflowLayoutResult = {
   y: number;
   width: number;
   height: number;
-  wrap: 'word' | 'none';
-  textAlign: 'left' | 'center' | 'right';
-  verticalAlign: 'top' | 'middle' | 'bottom';
+  wrap: "word" | "none";
+  textAlign: "left" | "center" | "right";
+  verticalAlign: "top" | "middle" | "bottom";
 };
 
 /**
@@ -86,7 +86,8 @@ const calculateLayout = (params: {
   exceedsHeightWhenWrapped: boolean;
   hasRoomForMoreThanOneLine: boolean;
 } => {
-  const { textToRender, fontSize, fontFamily, lineHeight, letterSpacing, baseWidth, baseHeight } = params;
+  const { textToRender, fontSize, fontFamily, lineHeight, letterSpacing, baseWidth, baseHeight } =
+    params;
 
   // Measure the text without width constraint to get natural width and single-line height.
   const unwrappedNode = new Konva.Text({
@@ -112,7 +113,7 @@ const calculateLayout = (params: {
     lineHeight,
     letterSpacing,
     width: baseWidth,
-    wrap: 'word',
+    wrap: "word",
   });
 
   const exceedsHeightWhenWrapped = wrappedNode.height() > baseHeight;
@@ -133,7 +134,7 @@ const calculateLayout = (params: {
 const calculateHorizontalOverflow = (params: OverflowLayoutParams): OverflowLayoutResult => {
   const { textAlign, baseX, baseY, baseWidth, baseHeight, groupX, pageWidth } = params;
 
-  if (textAlign === 'right') {
+  if (textAlign === "right") {
     // Extend leftward to page left edge.
     // Right edge of text stays at (baseX + baseWidth) within the group.
     const newX = -groupX;
@@ -144,13 +145,13 @@ const calculateHorizontalOverflow = (params: OverflowLayoutParams): OverflowLayo
       y: baseY,
       width: newWidth,
       height: baseHeight,
-      wrap: 'none',
+      wrap: "none",
       textAlign,
       verticalAlign: params.verticalAlign,
     };
   }
 
-  if (textAlign === 'center') {
+  if (textAlign === "center") {
     // Extend symmetrically from the text center toward the closer page edge.
     const leftSpace = groupX + baseX;
     const rightSpace = pageWidth - (groupX + baseX + baseWidth);
@@ -164,7 +165,7 @@ const calculateHorizontalOverflow = (params: OverflowLayoutParams): OverflowLayo
       y: baseY,
       width: newWidth,
       height: baseHeight,
-      wrap: 'none',
+      wrap: "none",
       textAlign,
       verticalAlign: params.verticalAlign,
     };
@@ -178,7 +179,7 @@ const calculateHorizontalOverflow = (params: OverflowLayoutParams): OverflowLayo
     y: baseY,
     width: newWidth,
     height: baseHeight,
-    wrap: 'none',
+    wrap: "none",
     textAlign,
     verticalAlign: params.verticalAlign,
   };
@@ -193,9 +194,10 @@ const calculateHorizontalOverflow = (params: OverflowLayoutParams): OverflowLayo
  * - middle aligned: extends symmetrically up and down toward the closer page edge
  */
 const calculateVerticalOverflow = (params: OverflowLayoutParams): OverflowLayoutResult => {
-  const { verticalAlign, textAlign, baseX, baseY, baseWidth, baseHeight, groupY, pageHeight } = params;
+  const { verticalAlign, textAlign, baseX, baseY, baseWidth, baseHeight, groupY, pageHeight } =
+    params;
 
-  if (verticalAlign === 'bottom') {
+  if (verticalAlign === "bottom") {
     // Extend upward to page top edge.
     // Bottom edge of text stays at (baseY + baseHeight) within the group.
     const newY = -groupY;
@@ -206,13 +208,13 @@ const calculateVerticalOverflow = (params: OverflowLayoutParams): OverflowLayout
       y: newY,
       width: baseWidth,
       height: newHeight,
-      wrap: 'word',
+      wrap: "word",
       textAlign,
-      verticalAlign: 'bottom',
+      verticalAlign: "bottom",
     };
   }
 
-  if (verticalAlign === 'middle') {
+  if (verticalAlign === "middle") {
     // Extend both up and down from the field center.
     // Text stays vertically centered at the original field position.
     const upSpace = groupY + baseY;
@@ -227,9 +229,9 @@ const calculateVerticalOverflow = (params: OverflowLayoutParams): OverflowLayout
       y: newY,
       width: baseWidth,
       height: newHeight,
-      wrap: 'word',
+      wrap: "word",
       textAlign,
-      verticalAlign: 'middle',
+      verticalAlign: "middle",
     };
   }
 
@@ -241,9 +243,9 @@ const calculateVerticalOverflow = (params: OverflowLayoutParams): OverflowLayout
     y: baseY,
     width: baseWidth,
     height: newHeight,
-    wrap: 'word',
+    wrap: "word",
     textAlign,
-    verticalAlign: 'top',
+    verticalAlign: "top",
   };
 };
 
@@ -260,23 +262,23 @@ export const calculateOverflowLayout = (params: OverflowLayoutParams): OverflowL
   const { overflowMode, isLabel, baseX, baseY, baseWidth, baseHeight } = params;
 
   // No overflow for placeholders or crop mode — return original field bounds.
-  if (isLabel || overflowMode === 'crop') {
+  if (isLabel || overflowMode === "crop") {
     return {
       x: baseX,
       y: baseY,
       width: baseWidth,
       height: baseHeight,
-      wrap: 'word',
+      wrap: "word",
       textAlign: params.textAlign,
       verticalAlign: params.verticalAlign,
     };
   }
 
-  if (overflowMode === 'horizontal') {
+  if (overflowMode === "horizontal") {
     return calculateHorizontalOverflow(params);
   }
 
-  if (overflowMode === 'vertical') {
+  if (overflowMode === "vertical") {
     return calculateVerticalOverflow(params);
   }
 
@@ -301,7 +303,7 @@ export const calculateOverflowLayout = (params: OverflowLayoutParams): OverflowL
         y: baseY,
         width: baseWidth,
         height: baseHeight,
-        wrap: 'none',
+        wrap: "none",
         textAlign: params.textAlign,
         verticalAlign: params.verticalAlign,
       };
@@ -309,7 +311,7 @@ export const calculateOverflowLayout = (params: OverflowLayoutParams): OverflowL
 
     return calculateHorizontalOverflow({
       ...params,
-      textAlign: params.textAlign === 'center' ? 'left' : params.textAlign,
+      textAlign: params.textAlign === "center" ? "left" : params.textAlign,
     });
   }
 
@@ -323,13 +325,13 @@ export const calculateOverflowLayout = (params: OverflowLayoutParams): OverflowL
       y: baseY,
       width: baseWidth,
       height: baseHeight,
-      wrap: 'word',
+      wrap: "word",
       textAlign: params.textAlign,
       verticalAlign: params.verticalAlign,
     };
   }
 
-  const verticalAlignOverride = params.verticalAlign === 'middle' ? 'top' : params.verticalAlign;
+  const verticalAlignOverride = params.verticalAlign === "middle" ? "top" : params.verticalAlign;
 
   return calculateVerticalOverflow({
     ...params,

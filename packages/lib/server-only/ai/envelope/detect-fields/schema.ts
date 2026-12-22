@@ -1,5 +1,5 @@
-import { FieldType } from '@graffiti/db/enums';
-import z from 'zod';
+import { FieldType } from "@graffiti/db/enums";
+import z from "zod";
 
 export const DETECTABLE_FIELD_TYPES = [
   FieldType.SIGNATURE,
@@ -15,7 +15,7 @@ export const DETECTABLE_FIELD_TYPES = [
 
 export const ZDetectableFieldType = z.enum(DETECTABLE_FIELD_TYPES);
 
-export const ZConfidenceLevel = z.enum(['low', 'medium-low', 'medium', 'medium-high', 'high']);
+export const ZConfidenceLevel = z.enum(["low", "medium-low", "medium", "medium-high", "high"]);
 
 export type TConfidenceLevel = z.infer<typeof ZConfidenceLevel>;
 
@@ -29,16 +29,18 @@ const ZBox2DSchema = z.array(z.number().min(0).max(1000)).length(4);
  * Schema for a detected field.
  */
 const ZDetectedFieldSchema = z.object({
-  type: ZDetectableFieldType.describe(`The field type based on nearby labels and visual appearance`),
+  type: ZDetectableFieldType.describe(
+    `The field type based on nearby labels and visual appearance`,
+  ),
   recipientKey: z
     .string()
     .describe(
       'Recipient identifier from nearby labels (e.g., "Tenant", "Landlord", "Buyer", "Seller"). Empty string if no recipient indicated.',
     ),
   box2d: ZBox2DSchema.describe(
-    'Box2D [yMin, xMin, yMax, xMax] coordinates of the FILLABLE AREA only (exclude labels).',
+    "Box2D [yMin, xMin, yMax, xMax] coordinates of the FILLABLE AREA only (exclude labels).",
   ),
-  confidence: ZConfidenceLevel.describe('The confidence in the detection'),
+  confidence: ZConfidenceLevel.describe("The confidence in the detection"),
 });
 
 export type DetectedField = z.infer<typeof ZDetectedFieldSchema>;
@@ -46,5 +48,5 @@ export type DetectedField = z.infer<typeof ZDetectedFieldSchema>;
 export const ZSubmitDetectedFieldsInputSchema = z.object({
   fields: z
     .array(ZDetectedFieldSchema)
-    .describe('List of detected EMPTY fillable fields. Exclude pre-filled content and label text.'),
+    .describe("List of detected EMPTY fillable fields. Exclude pre-filled content and label text."),
 });

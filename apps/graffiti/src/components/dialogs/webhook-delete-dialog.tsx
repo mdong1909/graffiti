@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -8,19 +8,26 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type WebhookDeleteDialogProps = {
   webhook: {
@@ -50,7 +57,7 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
   const form = useForm<TDeleteWebhookFormSchema>({
     resolver: zodResolver(ZDeleteWebhookFormSchema),
     values: {
-      webhookUrl: '',
+      webhookUrl: "",
     },
   });
 
@@ -68,8 +75,9 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
       setOpen(false);
     } catch {
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to delete it. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to delete it. Please try again later.",
       });
     }
   };
@@ -82,14 +90,17 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
-      <DialogTrigger asChild>{children ?? <Button variant="destructive">Delete</Button>}</DialogTrigger>
+      <DialogTrigger asChild>
+        {children ?? <Button variant="destructive">Delete</Button>}
+      </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete Webhook</DialogTitle>
 
           <DialogDescription>
-            Please note that this action is irreversible. Once confirmed, your webhook will be permanently deleted.
+            Please note that this action is irreversible. Once confirmed, your webhook will be
+            permanently deleted.
           </DialogDescription>
         </DialogHeader>
 
@@ -102,7 +113,7 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Confirm by typing:{' '}
+                      Confirm by typing:{" "}
                       <Text span fw={600} size="sm" className={classes.danger}>
                         {deleteMessage}
                       </Text>

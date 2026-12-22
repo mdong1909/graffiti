@@ -1,5 +1,5 @@
-import { Anchor, Box } from '@mantine/core';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { Anchor, Box } from "@mantine/core";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import type {
   ColumnDef,
   PaginationState,
@@ -7,20 +7,20 @@ import type {
   Table as TTable,
   Updater,
   VisibilityState,
-} from '@tanstack/react-table';
-import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import type React from 'react';
-import { useMemo } from 'react';
+} from "@tanstack/react-table";
+import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import type React from "react";
+import { useMemo } from "react";
 
-import { cn } from '../lib/utils';
-import { EmptyNote } from './empty-note';
-import { SkeletonLine } from './skeletons';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
-import classes from './data-table.module.css';
+import { cn } from "../lib/utils";
+import { EmptyNote } from "./empty-note";
+import { SkeletonLine } from "./skeletons";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
+import classes from "./data-table.module.css";
 
 type DataTableChildren<TData> = (_table: TTable<TData>) => React.ReactNode;
 
-export type { ColumnDef as DataTableColumnDef, RowSelectionState } from '@tanstack/react-table';
+export type { ColumnDef as DataTableColumnDef, RowSelectionState } from "@tanstack/react-table";
 
 export interface DataTableProps<TData, TValue> {
   className?: string;
@@ -91,7 +91,7 @@ export function DataTable<TData, TValue>({
   const manualPagination = Boolean(currentPage !== undefined && totalPages !== undefined);
 
   const onTablePaginationChange = (updater: Updater<PaginationState>) => {
-    if (typeof updater === 'function') {
+    if (typeof updater === "function") {
       const newState = updater(pagination);
 
       onPaginationChange?.(newState.pageIndex + 1, newState.pageSize);
@@ -102,7 +102,7 @@ export function DataTable<TData, TValue>({
 
   const onTableRowSelectionChange = (updater: Updater<RowSelectionState>) => {
     if (onRowSelectionChange) {
-      const newSelection = typeof updater === 'function' ? updater(rowSelection ?? {}) : updater;
+      const newSelection = typeof updater === "function" ? updater(rowSelection ?? {}) : updater;
       onRowSelectionChange(newSelection);
     }
   };
@@ -134,7 +134,9 @@ export function DataTable<TData, TValue>({
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead key={header.id}>
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   );
                 })}
@@ -146,7 +148,7 @@ export function DataTable<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
+                  data-state={row.getIsSelected() && "selected"}
                   className={rowClassName}
                   onClick={() => onRowClick?.(row.original)}
                 >
@@ -189,7 +191,12 @@ export function DataTable<TData, TValue>({
                       action={
                         hasFilters &&
                         onClearFilters !== undefined && (
-                          <Anchor component="button" type="button" size="sm" onClick={() => onClearFilters()}>
+                          <Anchor
+                            component="button"
+                            type="button"
+                            size="sm"
+                            onClick={() => onClearFilters()}
+                          >
                             Clear filters
                           </Anchor>
                         )

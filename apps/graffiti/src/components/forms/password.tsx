@@ -1,37 +1,48 @@
-import { ZCurrentPasswordSchema, ZPasswordSchema } from '@graffiti/lib/types/auth/password';
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group } from '@mantine/core';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/lib/types/auth/password";
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import classes from './form.module.css';
+import classes from "./form.module.css";
 
-import { authClient } from '../../client/auth-client';
-import { hasTwoFactorCode, TwoFactorCodeDialog, ZTwoFactorCodeFieldSchema } from './2fa/two-factor-code-dialog';
+import { authClient } from "../../client/auth-client";
+import {
+  hasTwoFactorCode,
+  TwoFactorCodeDialog,
+  ZTwoFactorCodeFieldSchema,
+} from "./2fa/two-factor-code-dialog";
 
 const ZPasswordFormSchema = ZTwoFactorCodeFieldSchema.extend({
   currentPassword: ZCurrentPasswordSchema,
   password: ZPasswordSchema,
   repeatedPassword: ZPasswordSchema,
 }).refine((data) => data.password === data.repeatedPassword, {
-  message: 'Passwords do not match',
-  path: ['repeatedPassword'],
+  message: "Passwords do not match",
+  path: ["repeatedPassword"],
 });
 
 export type TPasswordFormSchema = z.infer<typeof ZPasswordFormSchema>;
 
 export type PasswordFormProps = {
   className?: string;
-  user: SessionState['user'];
+  user: SessionState["user"];
 };
 
 export const PasswordForm = ({ className, user }: PasswordFormProps) => {
@@ -41,11 +52,11 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
 
   const form = useForm<TPasswordFormSchema>({
     values: {
-      currentPassword: '',
-      password: '',
-      repeatedPassword: '',
-      totpCode: '',
-      backupCode: '',
+      currentPassword: "",
+      password: "",
+      repeatedPassword: "",
+      totpCode: "",
+      backupCode: "",
     },
     resolver: zodResolver(ZPasswordFormSchema),
   });
@@ -58,10 +69,10 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
     // Collect the 2FA code in a dialog once the password fields are valid.
     if (user.twoFactorEnabled && !hasTwoFactorCode(values)) {
       if (isTwoFactorDialogOpen) {
-        const message = 'A code is required';
+        const message = "A code is required";
 
-        form.setError('totpCode', { message });
-        form.setError('backupCode', { message });
+        form.setError("totpCode", { message });
+        form.setError("backupCode", { message });
       }
 
       setIsTwoFactorDialogOpen(true);
@@ -84,15 +95,15 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
       const errorMessage = getPasswordChangeErrorMessage(error.code);
 
       if (isTwoFactorError(error.code)) {
-        form.setError('totpCode', { message: errorMessage });
-        form.setError('backupCode', { message: errorMessage });
+        form.setError("totpCode", { message: errorMessage });
+        form.setError("backupCode", { message: errorMessage });
 
         return;
       }
 
       // The note sits beside the form's own button, which the code dialog would cover.
       setIsTwoFactorDialogOpen(false);
-      form.setError('root', { message: errorMessage });
+      form.setError("root", { message: errorMessage });
 
       return;
     }
@@ -105,7 +116,11 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
   return (
     <Form {...form}>
       {/* method="post" so a pre-hydration native submit can't leak passwords into the URL. */}
-      <form method="post" className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <form
+        method="post"
+        className={cn(classes.form, className)}
+        onSubmit={form.handleSubmit(onFormSubmit)}
+      >
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
@@ -155,7 +170,13 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
 
           <Button type="submit" loading={isSubmitting}>
             {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-            {isSubmitting ? <>Updating password...</> : saved.isOn ? <>Password updated</> : <>Update password</>}
+            {isSubmitting ? (
+              <>Updating password...</>
+            ) : saved.isOn ? (
+              <>Password updated</>
+            ) : (
+              <>Update password</>
+            )}
           </Button>
         </Group>
       </form>
@@ -172,20 +193,20 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
 };
 
 const isTwoFactorError = (code: string | undefined) =>
-  code === 'INCORRECT_TWO_FACTOR_CODE' || code === 'TWO_FACTOR_MISSING_CREDENTIALS';
+  code === "INCORRECT_TWO_FACTOR_CODE" || code === "TWO_FACTOR_MISSING_CREDENTIALS";
 
 const getPasswordChangeErrorMessage = (code: string | undefined) => {
   if (isTwoFactorError(code)) {
-    return 'The two factor code you provided is invalid. Please try again.';
+    return "The two factor code you provided is invalid. Please try again.";
   }
 
-  if (code === 'INVALID_PASSWORD') {
-    return 'Current password is incorrect.';
+  if (code === "INVALID_PASSWORD") {
+    return "Current password is incorrect.";
   }
 
-  if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND') {
-    return 'User has no password.';
+  if (code === "CREDENTIAL_ACCOUNT_NOT_FOUND") {
+    return "User has no password.";
   }
 
-  return 'We encountered an unknown error while attempting to update your password. Please try again later.';
+  return "We encountered an unknown error while attempting to update your password. Please try again later.";
 };

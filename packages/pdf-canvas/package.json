@@ -1,12 +1,12 @@
 {
   "name": "@graffiti/pdf-canvas",
   "version": "0.0.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "files": [
     "src/",
     "index.ts"
   ],
+  "main": "./index.ts",
+  "types": "./index.ts",
   "scripts": {
     "typecheck": "tsrs --noEmit",
     "test": "vp test run"

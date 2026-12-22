@@ -1,4 +1,4 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -7,7 +7,7 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
+} from "@graffiti/db/enums";
 import {
   documentAuditLogs,
   documentMetas,
@@ -16,23 +16,30 @@ import {
   fields as fieldsTable,
   recipients,
   users,
-} from '@graffiti/db/schema';
-import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Field, Recipient } from '@graffiti/db/types';
-import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
-import { materializeTspAnchorsForEnvelope } from '@graffiti/lib/server-only/signing/csc/materialize-anchors';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { and, eq, ne, notInArray, sql } from 'drizzle-orm';
-import pMap from 'p-map';
-import { isDeepEqual } from 'remeda';
+} from "@graffiti/db/schema";
+import type {
+  DocumentData,
+  DocumentMeta,
+  Envelope,
+  EnvelopeItem,
+  Field,
+  Recipient,
+} from "@graffiti/db/types";
+import { resolveExpiresAt } from "@graffiti/lib/constants/envelope-expiration";
+import { materializeTspAnchorsForEnvelope } from "@graffiti/lib/server-only/signing/csc/materialize-anchors";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { checkboxValidationSigns } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+import { and, eq, ne, notInArray, sql } from "drizzle-orm";
+import pMap from "p-map";
+import { isDeepEqual } from "remeda";
 
-import { validateCheckboxLength } from '../../advanced-fields-validation/validate-checkbox';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { ZDocumentFormValuesSchema } from '../../types/document-form-values';
+import { validateCheckboxLength } from "../../advanced-fields-validation/validate-checkbox";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import { ZDocumentFormValuesSchema } from "../../types/document-form-values";
 import {
   ZCheckboxFieldMeta,
   ZDropdownFieldMeta,
@@ -40,34 +47,43 @@ import {
   ZNumberFieldMeta,
   ZRadioFieldMeta,
   ZTextFieldMeta,
-} from '../../types/field-meta';
-import { isTspEnvelope } from '../../types/signature-level';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import { getFileServerSide } from '../../universal/upload/get-file.server';
-import { putNormalizedPdfFileServerSide } from '../../universal/upload/put-file.server';
-import { isDocumentCompleted } from '../../utils/document';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertEnvelopeContentLimits, getContentsMissingImages } from '../../utils/envelope-content';
-import { assertFieldGroupsValid, groupFieldsByGroupId } from '../../utils/field-groups';
-import { toCheckboxCustomText, toRadioCustomText } from '../../utils/fields';
-import { logger } from '../../utils/logger';
-import { getRecipientsInActiveSigningStep } from '../../utils/recipient-groups';
-import { getRecipientsWithMissingFields, isRecipientEmailValidForSending } from '../../utils/recipients';
-import { loadContentImages } from '../data-content/load-content-images';
+} from "../../types/field-meta";
+import { isTspEnvelope } from "../../types/signature-level";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import { getFileServerSide } from "../../universal/upload/get-file.server";
+import { putNormalizedPdfFileServerSide } from "../../universal/upload/put-file.server";
+import { isDocumentCompleted } from "../../utils/document";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import {
+  assertEnvelopeContentLimits,
+  getContentsMissingImages,
+} from "../../utils/envelope-content";
+import { assertFieldGroupsValid, groupFieldsByGroupId } from "../../utils/field-groups";
+import { toCheckboxCustomText, toRadioCustomText } from "../../utils/fields";
+import { logger } from "../../utils/logger";
+import { getRecipientsInActiveSigningStep } from "../../utils/recipient-groups";
+import {
+  getRecipientsWithMissingFields,
+  isRecipientEmailValidForSending,
+} from "../../utils/recipients";
+import { loadContentImages } from "../data-content/load-content-images";
 import {
   commitRenderedEnvelopeItems,
   RENDER_CONTENTS_CONCURRENCY,
   renderContentsIntoEnvelopeItem,
-} from '../envelope-content/insert-contents-into-envelope-item';
-import type { RenderedEnvelopeItem } from '../envelope-content/insert-contents-into-envelope-item';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { External2FA } from '../external-2fa/external-2fa';
-import { insertFormValuesInPdf } from '../pdf/insert-form-values-in-pdf';
-import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+} from "../envelope-content/insert-contents-into-envelope-item";
+import type { RenderedEnvelopeItem } from "../envelope-content/insert-contents-into-envelope-item";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { External2FA } from "../external-2fa/external-2fa";
+import { insertFormValuesInPdf } from "../pdf/insert-form-values-in-pdf";
+import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type SendDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -77,7 +93,13 @@ export type SendDocumentOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
-export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetadata }: SendDocumentOptions) => {
+export const sendDocument = async ({
+  id,
+  userId,
+  teamId,
+  sendEmail,
+  requestMetadata,
+}: SendDocumentOptions) => {
   const sender = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
@@ -87,7 +109,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
 
   if (!sender) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
       statusCode: 404,
     });
   }
@@ -108,7 +130,10 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
     where: envelopeWhere,
     with: {
       recipients: {
-        orderBy: (recipient, { asc }) => [sql`${recipient.signingOrder} asc nulls last`, asc(recipient.id)],
+        orderBy: (recipient, { asc }) => [
+          sql`${recipient.signingOrder} asc nulls last`,
+          asc(recipient.id),
+        ],
       },
       fields: true,
       documentMeta: true,
@@ -153,30 +178,34 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   });
 
   if (!envelope) {
-    throw new Error('Document not found');
+    throw new Error("Document not found");
   }
 
   if (envelope.recipients.length === 0) {
-    throw new Error('Document has no recipients');
+    throw new Error("Document has no recipients");
   }
 
   // A recipientCount of 0 means unlimited recipients are allowed.
   const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
 
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
-    throw new AppError('RECIPIENT_LIMIT_EXCEEDED', {
+    throw new AppError("RECIPIENT_LIMIT_EXCEEDED", {
       message: `You cannot send a document with more than ${maximumRecipientCount} recipients`,
       statusCode: 400,
     });
   }
 
   if (isDocumentCompleted(envelope.status)) {
-    throw new Error('Can not send completed document');
+    throw new Error("Can not send completed document");
   }
 
   const signingOrder = envelope.documentMeta?.signingOrder || DocumentSigningOrder.PARALLEL;
 
-  if (isTspEnvelope(envelope) && signingOrder === DocumentSigningOrder.PARALLEL && envelope.documentMeta) {
+  if (
+    isTspEnvelope(envelope) &&
+    signingOrder === DocumentSigningOrder.PARALLEL &&
+    envelope.documentMeta
+  ) {
     logger.warn(
       `[CSC] Coercing signingOrder=PARALLEL → SEQUENTIAL for ${envelope.signatureLevel} envelope ${envelope.id} at send time. The schema-layer guard should have caught this earlier.`,
     );
@@ -192,7 +221,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   }
 
   if (envelope.envelopeItems.length === 0) {
-    throw new Error('Missing envelope items');
+    throw new Error("Missing envelope items");
   }
 
   if (envelope.formValues && envelope.status === DocumentStatus.DRAFT) {
@@ -232,8 +261,8 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   const contentsMissingImages = getContentsMissingImages(envelope.contents);
 
   if (contentsMissingImages.length > 0) {
-    throw new AppError('MISSING_CONTENT_IMAGE', {
-      message: `The following contents have no image attached: ${contentsMissingImages.map((content) => content.id).join(', ')}.`,
+    throw new AppError("MISSING_CONTENT_IMAGE", {
+      message: `The following contents have no image attached: ${contentsMissingImages.map((content) => content.id).join(", ")}.`,
       statusCode: 400,
     });
   }
@@ -261,17 +290,22 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
       async (envelopeItem) =>
         renderContentsIntoEnvelopeItem({
           envelopeItemId: envelopeItem.id,
-          contents: envelope.contents.filter((content) => content.envelopeItemId === envelopeItem.id),
+          contents: envelope.contents.filter(
+            (content) => content.envelopeItemId === envelopeItem.id,
+          ),
           images,
         }),
       { concurrency: RENDER_CONTENTS_CONCURRENCY },
     );
 
-    renderedEnvelopeItems = results.filter((result): result is RenderedEnvelopeItem => result !== null);
+    renderedEnvelopeItems = results.filter(
+      (result): result is RenderedEnvelopeItem => result !== null,
+    );
   }
 
   const allRecipientsHaveNoActionToTake = envelope.recipients.every(
-    (recipient) => recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
+    (recipient) =>
+      recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
   );
 
   if (allRecipientsHaveNoActionToTake) {
@@ -305,7 +339,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
     }
 
     await jobs.triggerJob({
-      name: 'internal.seal-document',
+      name: "internal.seal-document",
       payload: {
         envelopeId: envelope.id,
         requestMetadata: requestMetadata?.requestMetadata,
@@ -323,7 +357,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
 
     if (!sealedEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
@@ -380,7 +414,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
 
     if (!lockedEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
@@ -458,7 +492,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
 
     if (!sentEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
@@ -468,7 +502,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   await Promise.all(
     recipientsToNotify.map(async (recipient) => {
       await jobs.triggerJob({
-        name: 'send.signing.requested.email',
+        name: "send.signing.requested.email",
         payload: {
           userId,
           envelopeId: envelope.id,
@@ -489,7 +523,10 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   return updatedEnvelope;
 };
 
-const assertStatusUnchangedSinceRead = (envelope: Pick<Envelope, 'id' | 'status'>, lockedStatus: DocumentStatus) => {
+const assertStatusUnchangedSinceRead = (
+  envelope: Pick<Envelope, "id" | "status">,
+  lockedStatus: DocumentStatus,
+) => {
   if (lockedStatus !== envelope.status) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Document ${envelope.id} was changed by another request while it was being sent, try again`,
@@ -514,7 +551,7 @@ const sortById = (recipients: Array<Recipient>) =>
  * Who is emailed and the auth checks are decided from the read made before the lock.
  */
 const assertRecipientsUnchangedSinceRead = (
-  envelope: Pick<Envelope, 'id'> & { recipients: Array<Recipient> },
+  envelope: Pick<Envelope, "id"> & { recipients: Array<Recipient> },
   lockedRecipients: Array<Recipient>,
 ) => {
   if (!isDeepEqual(sortById(envelope.recipients), sortById(lockedRecipients))) {
@@ -536,7 +573,7 @@ const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSn
   if (recipientsWithMissingFields.length > 0) {
     const missingRecipientDescriptions = recipientsWithMissingFields
       .map((r) => (r.name ? `${r.name} (${r.email}, id: ${r.id})` : `${r.email} (id: ${r.id})`))
-      .join(', ');
+      .join(", ");
 
     throw new AppError(AppErrorCode.MISSING_SIGNATURE_FIELD, {
       message: `The following recipients are missing required fields: ${missingRecipientDescriptions}. Signers must have at least one signature field.`,
@@ -556,7 +593,7 @@ const resolveFieldsToAutoInsert = ({ recipients, fields }: SendFieldsSnapshot) =
 
   if (hasFieldWithoutRecipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found',
+      message: "Recipient not found",
     });
   }
 
@@ -575,12 +612,18 @@ const resolveFieldsToAutoInsert = ({ recipients, fields }: SendFieldsSnapshot) =
   return fieldsToAutoInsert;
 };
 
-type SigningRequestRecipient = Pick<Recipient, 'role' | 'signingOrder' | 'signingStatus' | 'sendStatus'>;
+type SigningRequestRecipient = Pick<
+  Recipient,
+  "role" | "signingOrder" | "signingStatus" | "sendStatus"
+>;
 
 type GetSigningRequestRecipientsOptions<T extends SigningRequestRecipient> = {
-  envelope: Pick<Envelope, 'signatureLevel'> & {
+  envelope: Pick<Envelope, "signatureLevel"> & {
     recipients: Array<T>;
-    documentMeta: Pick<DocumentMeta, 'signingOrder' | 'emailSettings' | 'distributionMethod'> | null;
+    documentMeta: Pick<
+      DocumentMeta,
+      "signingOrder" | "emailSettings" | "distributionMethod"
+    > | null;
   };
   sendEmail?: boolean;
 };
@@ -600,7 +643,8 @@ const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
   // Only send email if one of the following is true:
   // - It is explicitly set
   // - The email is enabled for signing requests AND sendEmail is undefined
-  const shouldSendEmails = sendEmail || (isRecipientSigningRequestEmailEnabled && sendEmail === undefined);
+  const shouldSendEmails =
+    sendEmail || (isRecipientSigningRequestEmailEnabled && sendEmail === undefined);
 
   if (!shouldSendEmails) {
     return [];
@@ -620,7 +664,7 @@ const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
 
 const injectFormValuesIntoDocument = async (
   envelope: Envelope,
-  envelopeItem: Pick<EnvelopeItem, 'id'> & { documentData: DocumentData },
+  envelopeItem: Pick<EnvelopeItem, "id"> & { documentData: DocumentData },
 ) => {
   const file = await getFileServerSide(envelopeItem.documentData);
 
@@ -631,13 +675,13 @@ const injectFormValuesIntoDocument = async (
 
   let fileName = envelope.title;
 
-  if (!envelope.title.endsWith('.pdf')) {
+  if (!envelope.title.endsWith(".pdf")) {
     fileName = `${envelope.title}.pdf`;
   }
 
   const { documentData: newDocumentData } = await putNormalizedPdfFileServerSide({
     name: fileName,
-    type: 'application/pdf',
+    type: "application/pdf",
     arrayBuffer: async () => prefilled,
   });
 
@@ -658,7 +702,7 @@ const injectFormValuesIntoDocument = async (
  */
 const extractRecipientAutoInsertValues = (
   fields: Array<Field>,
-  recipient: Pick<Recipient, 'id' | 'email'>,
+  recipient: Pick<Recipient, "id" | "email">,
 ): Array<{ fieldId: string; customText: string }> => {
   const autoInsertValues: Array<{ fieldId: string; customText: string }> = [];
 
@@ -702,7 +746,7 @@ const extractRecipientAutoInsertValues = (
  */
 const extractFieldAutoInsertValues = (
   unknownField: Field,
-  recipient: Pick<Recipient, 'email'>,
+  recipient: Pick<Recipient, "email">,
 ): { fieldId: string; customText: string } | null => {
   const parsedField = ZFieldAndMetaSchema.safeParse(unknownField);
 
@@ -795,7 +839,7 @@ const extractGroupedOptionFieldAutoInsertValues = (
       if (item.id !== itemWithCheckedOption.id) {
         return {
           fieldId: item.id,
-          customText: '',
+          customText: "",
         };
       }
 
@@ -817,7 +861,7 @@ const extractGroupedOptionFieldAutoInsertValues = (
     // even when nothing is pre-checked.
     if (validationRule && validationLength && !validation) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Invalid checkbox validation rule',
+        message: "Invalid checkbox validation rule",
       });
     }
 
@@ -827,7 +871,10 @@ const extractGroupedOptionFieldAutoInsertValues = (
       return values.flatMap((value, index) => (value.checked ? [index] : []));
     });
 
-    const totalCheckedCount = itemCheckedIndices.reduce((total, indices) => total + indices.length, 0);
+    const totalCheckedCount = itemCheckedIndices.reduce(
+      (total, indices) => total + indices.length,
+      0,
+    );
 
     if (totalCheckedCount === 0) {
       return [];
@@ -843,7 +890,8 @@ const extractGroupedOptionFieldAutoInsertValues = (
 
     return items.map((item, index) => ({
       fieldId: item.id,
-      customText: itemCheckedIndices[index].length > 0 ? toCheckboxCustomText(itemCheckedIndices[index]) : '',
+      customText:
+        itemCheckedIndices[index].length > 0 ? toCheckboxCustomText(itemCheckedIndices[index]) : "",
     }));
   }
 

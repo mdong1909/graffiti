@@ -159,8 +159,8 @@ emailDomain: {
 <Button
   variant="ghost"
   className={cn(
-    'justify-start md:w-full',
-    pathname?.startsWith('/admin/email-domains') && 'bg-secondary',
+    "justify-start md:w-full",
+    pathname?.startsWith("/admin/email-domains") && "bg-secondary",
   )}
   asChild
 >

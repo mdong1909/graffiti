@@ -1,13 +1,13 @@
-import { ActionIcon } from '@mantine/core';
-import { DotsThreeIcon } from '@phosphor-icons/react';
-import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
+import { ActionIcon } from "@mantine/core";
+import { DotsThreeIcon } from "@phosphor-icons/react";
+import { forwardRef } from "react";
+import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 
-import { cn } from '../lib/utils';
-import { SkeletonAvatar, SkeletonLine } from './skeletons';
-import classes from './row-list.module.css';
+import { cn } from "../lib/utils";
+import { SkeletonAvatar, SkeletonLine } from "./skeletons";
+import classes from "./row-list.module.css";
 
-export type RowListProps = ComponentPropsWithoutRef<'ul'> & {
+export type RowListProps = ComponentPropsWithoutRef<"ul"> & {
   /** Draws the list as a card of its own; leave it off inside a card that already draws one. */
   bordered?: boolean;
 };
@@ -40,7 +40,7 @@ export type ListRowProps = {
   /** What opens under the row and belongs to it. */
   detail?: ReactNode;
   dim?: boolean;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -49,7 +49,7 @@ export type ListRowProps = {
  */
 export const ListRow = ({
   href,
-  component: Link = 'a',
+  component: Link = "a",
   onClick,
   mark,
   title,
@@ -60,7 +60,7 @@ export const ListRow = ({
   end,
   detail,
   dim = false,
-  'data-testid': testId,
+  "data-testid": testId,
 }: ListRowProps) => {
   const content = (
     <>
@@ -125,7 +125,7 @@ export const ListRowMenuButton = forwardRef<HTMLButtonElement, ListRowMenuButton
   ),
 );
 
-ListRowMenuButton.displayName = 'ListRowMenuButton';
+ListRowMenuButton.displayName = "ListRowMenuButton";
 
 type PlaceholderRowsProps = {
   rows: number;
@@ -139,13 +139,19 @@ type PlaceholderRowsProps = {
   end?: ReactNode;
 };
 
-const TITLE_WIDTHS = ['45%', '35%', '40%', '30%'];
+const TITLE_WIDTHS = ["45%", "35%", "40%", "30%"];
 
 /**
  * The rows a `RowList` draws while its data loads, each built as a `ListRow` so it is exactly as
  * tall as the row it stands in for.
  */
-export const PlaceholderRows = ({ rows, mark = 28, summary = true, time = false, end }: PlaceholderRowsProps) =>
+export const PlaceholderRows = ({
+  rows,
+  mark = 28,
+  summary = true,
+  time = false,
+  end,
+}: PlaceholderRowsProps) =>
   Array.from({ length: rows }, (_, index) => (
     <ListRow
       key={index}
@@ -158,7 +164,13 @@ export const PlaceholderRows = ({ rows, mark = 28, summary = true, time = false,
   ));
 
 // A text line's bone, centred in a box as tall as the line it stands in for.
-const PlaceholderLine = ({ line = 'title', width }: { line?: 'title' | 'summary'; width: string | number }) => (
+const PlaceholderLine = ({
+  line = "title",
+  width,
+}: {
+  line?: "title" | "summary";
+  width: string | number;
+}) => (
   <span className={classes.placeholder} data-line={line}>
     <SkeletonLine width={width} />
   </span>

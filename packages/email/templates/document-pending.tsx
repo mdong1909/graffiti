@@ -1,16 +1,16 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import type { TemplateDocumentPendingProps } from '../template-components/template-document-pending';
-import { TemplateDocumentPending } from '../template-components/template-document-pending';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import type { TemplateDocumentPendingProps } from "../template-components/template-document-pending";
+import { TemplateDocumentPending } from "../template-components/template-document-pending";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentPendingEmailTemplateProps = Partial<TemplateDocumentPendingProps>;
 
 export const DocumentPendingEmailTemplate = ({
-  documentName = 'Open Source Pledge.pdf',
-  assetBaseUrl = 'http://localhost:3002',
+  documentName = "Open Source Pledge.pdf",
+  assetBaseUrl = "http://localhost:3002",
 }: DocumentPendingEmailTemplateProps) => {
-  const previewText = 'Pending Document';
+  const previewText = "Pending Document";
 
   return (
     <Html>

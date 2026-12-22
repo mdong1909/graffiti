@@ -1,8 +1,8 @@
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { cn } from '@graffiti/ui/lib/utils';
-import { ScrollArea } from '@graffiti/ui/primitives/scroll-area';
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { cn } from "@graffiti/ui/lib/utils";
+import { ScrollArea } from "@graffiti/ui/primitives/scroll-area";
 
-import classes from './envelope-file-selector.module.css';
+import classes from "./envelope-file-selector.module.css";
 
 type EnvelopeItemSelectorProps = {
   number: number;
@@ -24,7 +24,7 @@ const EnvelopeItemSelector = ({
   return (
     <button
       type="button"
-      title={typeof primaryText === 'string' ? primaryText : undefined}
+      title={typeof primaryText === "string" ? primaryText : undefined}
       data-selected={isSelected || undefined}
       className={classes.item}
       {...buttonProps}
@@ -65,7 +65,7 @@ export const EnvelopeRendererFileSelector = ({
             secondaryText={
               secondaryOverride ??
               (fields.filter((field) => field.envelopeItemId === doc.id).length === 1
-                ? '1 Field'
+                ? "1 Field"
                 : `${fields.filter((field) => field.envelopeItemId === doc.id).length} Fields`)
             }
             isSelected={currentEnvelopeItem?.id === doc.id}

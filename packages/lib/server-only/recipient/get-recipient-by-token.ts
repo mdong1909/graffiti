@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { recipients } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { recipients } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export interface GetRecipientByTokenOptions {
   token: string;
@@ -18,7 +18,7 @@ export const getRecipientByToken = async ({ token }: GetRecipientByTokenOptions)
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found',
+      message: "Recipient not found",
     });
   }
 

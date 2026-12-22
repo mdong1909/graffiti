@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { TeamType } from '@graffiti/db/enums';
-import { teamMembers, teams, users } from '@graffiti/db/schema';
-import { addUserToTeam } from '@graffiti/lib/server-only/team/accept-team-invitation';
-import { createPersonalTeam } from '@graffiti/lib/server-only/team/create-team';
-import { getTeamIdFromSsoProviderId } from '@graffiti/lib/utils/team-authentication-portal';
-import { APIError } from 'better-auth/api';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { TeamType } from "@graffiti/db/enums";
+import { teamMembers, teams, users } from "@graffiti/db/schema";
+import { addUserToTeam } from "@graffiti/lib/server-only/team/accept-team-invitation";
+import { createPersonalTeam } from "@graffiti/lib/server-only/team/create-team";
+import { getTeamIdFromSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { APIError } from "better-auth/api";
+import { and, eq } from "drizzle-orm";
 
-import { isEmailDomainAllowed } from './policy';
+import { isEmailDomainAllowed } from "./policy";
 
 type SsoCallbackContext = {
   path: string;
@@ -20,7 +20,7 @@ type SsoCallbackContext = {
  * neither.
  */
 export const assertTeamSsoEmailAllowed = async (ctx: SsoCallbackContext, email: string) => {
-  if (!ctx?.path.startsWith('/sso/callback')) {
+  if (!ctx?.path.startsWith("/sso/callback")) {
     return;
   }
 
@@ -30,24 +30,24 @@ export const assertTeamSsoEmailAllowed = async (ctx: SsoCallbackContext, email: 
   // Graffiti registers `/sso/callback/:providerId` with every identity provider, so nothing
   // legitimate arrives there.
   if (!providerId) {
-    throw new APIError('FORBIDDEN', {
-      code: 'SSO_CALLBACK_NOT_ALLOWED',
-      message: 'Sign in through your team page',
+    throw new APIError("FORBIDDEN", {
+      code: "SSO_CALLBACK_NOT_ALLOWED",
+      message: "Sign in through your team page",
     });
   }
 
   const allowedDomains = await findTeamSsoAllowedDomains(providerId);
 
   if (!isEmailDomainAllowed(allowedDomains, email)) {
-    throw new APIError('FORBIDDEN', {
-      code: 'EMAIL_DOMAIN_NOT_ALLOWED',
-      message: 'Your email domain is not allowed for this team',
+    throw new APIError("FORBIDDEN", {
+      code: "EMAIL_DOMAIN_NOT_ALLOWED",
+      message: "Your email domain is not allowed for this team",
     });
   }
 };
 
 export const assertTeamSsoSessionAllowed = async (ctx: SsoCallbackContext, userId: number) => {
-  if (!ctx?.path.startsWith('/sso/callback')) {
+  if (!ctx?.path.startsWith("/sso/callback")) {
     return;
   }
 
@@ -59,9 +59,9 @@ export const assertTeamSsoSessionAllowed = async (ctx: SsoCallbackContext, userI
   });
 
   if (!user) {
-    throw new APIError('FORBIDDEN', {
-      code: 'SSO_USER_NOT_FOUND',
-      message: 'User not found',
+    throw new APIError("FORBIDDEN", {
+      code: "SSO_USER_NOT_FOUND",
+      message: "User not found",
     });
   }
 
@@ -151,9 +151,9 @@ const findTeamSsoAllowedDomains = async (providerId: string) => {
   const allowedDomains = team?.teamAuthenticationPortal.allowedDomains;
 
   if (!allowedDomains) {
-    throw new APIError('FORBIDDEN', {
-      code: 'SSO_PROVIDER_NOT_FOUND',
-      message: 'This team has no SSO provider',
+    throw new APIError("FORBIDDEN", {
+      code: "SSO_PROVIDER_NOT_FOUND",
+      message: "This team has no SSO provider",
     });
   }
 

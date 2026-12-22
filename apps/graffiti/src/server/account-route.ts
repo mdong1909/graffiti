@@ -1,15 +1,15 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
-import { apiAccountRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { defineHandler } from 'void';
-import type { CloudContext } from 'void';
-import { getSession, requireAuth } from 'void/auth';
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/lib/errors/app-error";
+import { apiAccountRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { defineHandler } from "void";
+import type { CloudContext } from "void";
+import { getSession, requireAuth } from "void/auth";
 
-import { toSessionState } from '../shared/session-state';
-import { rateLimitMiddleware } from './rate-limit';
-import { getRequestInfo } from './request-state';
+import { toSessionState } from "../shared/session-state";
+import { rateLimitMiddleware } from "./rate-limit";
+import { getRequestInfo } from "./request-state";
 
 type AccountRequest = {
   c: CloudContext;
@@ -32,7 +32,7 @@ export const defineAccountHandler = (run: (request: AccountRequest) => Promise<R
     const viewer = toSessionState(getSession())?.user;
 
     if (!viewer) {
-      throw new Error('requireAuth passed without a session');
+      throw new Error("requireAuth passed without a session");
     }
 
     try {
@@ -43,8 +43,8 @@ export const defineAccountHandler = (run: (request: AccountRequest) => Promise<R
         viewer,
         metadata: {
           requestMetadata: getRequestInfo().requestMetadata,
-          source: 'app',
-          auth: 'session',
+          source: "app",
+          auth: "session",
           auditUser: {
             id: viewer.id,
             name: viewer.name,
@@ -57,7 +57,8 @@ export const defineAccountHandler = (run: (request: AccountRequest) => Promise<R
         throw error;
       }
 
-      const status = error.statusCode ?? genericErrorCodeToTrpcErrorCodeMap[error.code]?.status ?? 400;
+      const status =
+        error.statusCode ?? genericErrorCodeToTrpcErrorCodeMap[error.code]?.status ?? 400;
 
       return Response.json(AppError.toJSON(error), {
         status,

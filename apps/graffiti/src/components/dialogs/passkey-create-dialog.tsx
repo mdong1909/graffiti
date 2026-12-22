@@ -1,6 +1,6 @@
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,33 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { UAParser } from 'ua-parser-js';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { KeyIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { UAParser } from "ua-parser-js";
+import { z } from "zod";
 
-import { authClient } from '../../client/auth-client';
-import shared from './dialogs.module.css';
-import classes from './passkey-create-dialog.module.css';
+import { authClient } from "../../client/auth-client";
+import shared from "./dialogs.module.css";
+import classes from "./passkey-create-dialog.module.css";
 
 export type PasskeyCreateDialogProps = {
   trigger?: React.ReactNode;
   onSuccess?: () => Promise<void> | void;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZCreatePasskeyFormSchema = z.object({
   passkeyName: ZNameSchema,
@@ -49,7 +56,7 @@ const extractDefaultPasskeyName = () => {
   const operatingSystem = result.os.name;
   const browser = result.browser.name;
 
-  let passkeyName = '';
+  let passkeyName = "";
 
   if (operatingSystem && browser) {
     passkeyName = `${browser} (${operatingSystem})`;
@@ -65,7 +72,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   const form = useForm<TCreatePasskeyFormSchema>({
     resolver: zodResolver(ZCreatePasskeyFormSchema),
     defaultValues: {
-      passkeyName: '',
+      passkeyName: "",
     },
   });
 
@@ -78,13 +85,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
     if (error) {
       // The browser reports a dismissed prompt as a cancelled registration.
-      const code = 'code' in error ? error.code : undefined;
+      const code = "code" in error ? error.code : undefined;
 
-      if (code === 'ERROR_CEREMONY_ABORTED') {
+      if (code === "ERROR_CEREMONY_ABORTED") {
         return;
       }
 
-      setFormError(code ?? 'UNKNOWN');
+      setFormError(code ?? "UNKNOWN");
 
       return;
     }
@@ -107,7 +114,11 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   }, [open, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button variant="secondary">
@@ -145,12 +156,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
               <Notice tone="neutral">
                 <p>
-                  When you click continue, you will be prompted to add the first available authenticator on your system.
+                  When you click continue, you will be prompted to add the first available
+                  authenticator on your system.
                 </p>
 
                 <p>
-                  If you do not want to use the authenticator prompted, you can close it, which will then display the
-                  next available authenticator.
+                  If you do not want to use the authenticator prompted, you can close it, which will
+                  then display the next available authenticator.
                 </p>
               </Notice>
 
@@ -158,16 +170,16 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                 <Notice
                   tone="danger"
                   title={
-                    formError === 'InvalidStateError'
-                      ? 'Passkey creation cancelled due to one of the following reasons:'
+                    formError === "InvalidStateError"
+                      ? "Passkey creation cancelled due to one of the following reasons:"
                       : undefined
                   }
                 >
                   {match(formError)
-                    .with('ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED', () => (
+                    .with("ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED", () => (
                       <>This passkey has already been registered.</>
                     ))
-                    .with('InvalidStateError', () => (
+                    .with("InvalidStateError", () => (
                       <ul className={classes.reasons}>
                         <li>Cancelled by user</li>
                         <li>Passkey already exists for the provided authenticator</li>

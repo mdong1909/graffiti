@@ -1,9 +1,9 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { Code, Text } from '@mantine/core';
-import { HouseIcon, WarningCircleIcon } from '@phosphor-icons/react';
-import type { ErrorPageProps } from '@void/react';
-import { Link } from '@void/react';
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Code, Text } from "@mantine/core";
+import { HouseIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import type { ErrorPageProps } from "@void/react";
+import { Link } from "@void/react";
 
 export default function RecipientErrorPage({ error }: ErrorPageProps) {
   return (

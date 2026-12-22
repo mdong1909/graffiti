@@ -1,22 +1,22 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import type { Team } from '@graffiti/db/types';
-import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
-import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
-import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import type { Team } from "@graffiti/db/types";
+import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
+import { getDocumentAndSenderByToken } from "@graffiti/lib/server-only/document/get-document-by-token";
+import { getEnvelopeById } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { defineHandler } from "void";
+import type { InferProps } from "void";
 
-import { getOptionalSessionState } from '../../../../src/server/require-session';
+import { getOptionalSessionState } from "../../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
   const user = getOptionalSessionState()?.user;
 
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
     return c.notFound();
@@ -42,7 +42,7 @@ export const loader = defineHandler(async (c) => {
   if (user) {
     isOwnerOrTeamMember = await getEnvelopeById({
       id: {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: document.envelopeId,
       },
       type: EnvelopeType.DOCUMENT,
@@ -61,7 +61,7 @@ export const loader = defineHandler(async (c) => {
   }
 
   const documentPathForEditing =
-    isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + '/' + document.envelopeId : null;
+    isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + "/" + document.envelopeId : null;
 
   const branding = await loadRecipientBrandingByTeamId({ teamId: document.teamId });
 

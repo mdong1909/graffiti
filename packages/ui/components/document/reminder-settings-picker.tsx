@@ -2,42 +2,50 @@ import type {
   TEnvelopeReminderDurationPeriod,
   TEnvelopeReminderPeriod,
   TEnvelopeReminderSettings,
-} from '@graffiti/lib/constants/envelope-reminder';
-import { ZEnvelopeReminderDurationPeriod } from '@graffiti/lib/constants/envelope-reminder';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+} from "@graffiti/lib/constants/envelope-reminder";
+import { ZEnvelopeReminderDurationPeriod } from "@graffiti/lib/constants/envelope-reminder";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
 
-import classes from './duration-picker.module.css';
+import classes from "./duration-picker.module.css";
 
-type ReminderMode = 'enabled' | 'disabled' | 'inherit';
+type ReminderMode = "enabled" | "disabled" | "inherit";
 
 const getMode = (value: TEnvelopeReminderSettings | null | undefined): ReminderMode => {
   if (value === null || value === undefined) {
-    return 'inherit';
+    return "inherit";
   }
 
-  if ('disabled' in value.sendAfter) {
-    return 'disabled';
+  if ("disabled" in value.sendAfter) {
+    return "disabled";
   }
 
-  return 'enabled';
+  return "enabled";
 };
 
 const getPeriodAmount = (period: TEnvelopeReminderPeriod | undefined): number => {
-  if (period && 'amount' in period) {
+  if (period && "amount" in period) {
     return period.amount;
   }
 
   return 1;
 };
 
-const getPeriodUnit = (period: TEnvelopeReminderPeriod | undefined): TEnvelopeReminderDurationPeriod['unit'] => {
-  if (period && 'unit' in period) {
+const getPeriodUnit = (
+  period: TEnvelopeReminderPeriod | undefined,
+): TEnvelopeReminderDurationPeriod["unit"] => {
+  if (period && "unit" in period) {
     return period.unit;
   }
 
-  return 'day';
+  return "day";
 };
 
 export type ReminderSettingsPickerProps = {
@@ -61,12 +69,12 @@ export const ReminderSettingsPicker = ({
   const repeatEveryUnit = getPeriodUnit(value?.repeatEvery);
 
   const onModeChange = (newMode: string) => {
-    if (newMode === 'inherit') {
+    if (newMode === "inherit") {
       onChange(null);
       return;
     }
 
-    if (newMode === 'disabled') {
+    if (newMode === "disabled") {
       onChange({
         sendAfter: { disabled: true },
         repeatEvery: { disabled: true },
@@ -80,7 +88,9 @@ export const ReminderSettingsPicker = ({
     });
   };
 
-  const updateSendAfter = (updates: Partial<{ amount: number; unit: TEnvelopeReminderDurationPeriod['unit'] }>) => {
+  const updateSendAfter = (
+    updates: Partial<{ amount: number; unit: TEnvelopeReminderDurationPeriod["unit"] }>,
+  ) => {
     const newAmount = Math.max(1, Math.floor(updates.amount ?? sendAfterAmount));
     const newUnit = updates.unit ?? sendAfterUnit;
 
@@ -90,7 +100,9 @@ export const ReminderSettingsPicker = ({
     });
   };
 
-  const updateRepeatEvery = (updates: Partial<{ amount: number; unit: TEnvelopeReminderDurationPeriod['unit'] }>) => {
+  const updateRepeatEvery = (
+    updates: Partial<{ amount: number; unit: TEnvelopeReminderDurationPeriod["unit"] }>,
+  ) => {
     const newAmount = Math.max(1, Math.floor(updates.amount ?? repeatEveryAmount));
     const newUnit = updates.unit ?? repeatEveryUnit;
 
@@ -101,7 +113,7 @@ export const ReminderSettingsPicker = ({
   };
 
   const onRepeatModeChange = (newMode: string) => {
-    if (newMode === 'disabled') {
+    if (newMode === "disabled") {
       onChange({
         sendAfter: value?.sendAfter ?? { unit: sendAfterUnit, amount: sendAfterAmount },
         repeatEvery: { disabled: true },
@@ -115,7 +127,7 @@ export const ReminderSettingsPicker = ({
     });
   };
 
-  const repeatMode = value?.repeatEvery && 'disabled' in value.repeatEvery ? 'disabled' : 'enabled';
+  const repeatMode = value?.repeatEvery && "disabled" in value.repeatEvery ? "disabled" : "enabled";
 
   return (
     <div className={classes.stackLoose} data-testid="reminder-settings-picker">
@@ -133,7 +145,7 @@ export const ReminderSettingsPicker = ({
         </SelectContent>
       </Select>
 
-      {mode === 'enabled' && (
+      {mode === "enabled" && (
         <div className={classes.stackLoose}>
           <div className={classes.stack}>
             <Label className={classes.label}>Send first reminder after</Label>
@@ -178,7 +190,7 @@ export const ReminderSettingsPicker = ({
               </SelectContent>
             </Select>
 
-            {repeatMode === 'enabled' && (
+            {repeatMode === "enabled" && (
               <div className={classes.row}>
                 <Input
                   type="number"
@@ -229,9 +241,9 @@ const UnitSelect = ({
     </SelectTrigger>
 
     <SelectContent>
-      <SelectItem value="day">{amount === 1 ? 'Day' : 'Days'}</SelectItem>
-      <SelectItem value="week">{amount === 1 ? 'Week' : 'Weeks'}</SelectItem>
-      <SelectItem value="month">{amount === 1 ? 'Month' : 'Months'}</SelectItem>
+      <SelectItem value="day">{amount === 1 ? "Day" : "Days"}</SelectItem>
+      <SelectItem value="week">{amount === 1 ? "Week" : "Weeks"}</SelectItem>
+      <SelectItem value="month">{amount === 1 ? "Month" : "Months"}</SelectItem>
     </SelectContent>
   </Select>
 );

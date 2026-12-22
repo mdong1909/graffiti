@@ -5,7 +5,7 @@
  * are not `HttpOnly`, such as the preferred team URL cookie.
  */
 export const extractCookieFromDocument = (cookieName: string): string | null => {
-  const cookiePairs = document.cookie.split(';');
+  const cookiePairs = document.cookie.split(";");
 
   const cookie = cookiePairs.find((pair) => pair.trim().startsWith(`${cookieName}=`));
 
@@ -13,5 +13,5 @@ export const extractCookieFromDocument = (cookieName: string): string | null => 
     return null;
   }
 
-  return cookie.split('=')[1].trim();
+  return cookie.split("=")[1].trim();
 };

@@ -1,11 +1,11 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { CheckCircleIcon, FlagIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { reportSender } from '~/client/signing/sign-routes';
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { CheckCircleIcon, FlagIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { reportSender } from "~/client/signing/sign-routes";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function ReportSenderPage({ token }: Props) {
   const [isReported, setIsReported] = useState(false);
@@ -49,11 +49,14 @@ export default function ReportSenderPage({ token }: Props) {
       }
       footer={
         hasReportFailed && (
-          <ControlNote>We were unable to report this sender at this time. Please try again later.</ControlNote>
+          <ControlNote>
+            We were unable to report this sender at this time. Please try again later.
+          </ControlNote>
         )
       }
     >
-      If you did not expect this email or believe it is spam, you can report the sender to our team for review.
+      If you did not expect this email or believe it is spam, you can report the sender to our team
+      for review.
     </StatusPage>
   );
 }

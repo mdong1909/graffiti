@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { isUniqueViolation } from '@graffiti/db/errors';
-import { teams } from '@graffiti/db/schema';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { and, eq, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { isUniqueViolation } from "@graffiti/db/errors";
+import { teams } from "@graffiti/db/schema";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { and, eq, ne } from "drizzle-orm";
 
-import { logger } from '../../utils/logger';
-import { buildTeamAccessCondition } from './team-access';
+import { logger } from "../../utils/logger";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamOptions = {
   userId: number;
@@ -28,7 +28,7 @@ export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): P
 
       if (foundTeamWithUrl) {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-          message: 'Team URL already exists.',
+          message: "Team URL already exists.",
         });
       }
     }
@@ -43,14 +43,14 @@ export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): P
         buildTeamAccessCondition(teams, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
         }),
       )
       .returning({ id: teams.id });
 
     if (updatedTeams.length === 0) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Team not found',
+        message: "Team not found",
       });
     }
   } catch (error) {
@@ -58,7 +58,7 @@ export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): P
 
     if (isUniqueViolation(error)) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-        message: 'Team URL already exists.',
+        message: "Team URL already exists.",
       });
     }
 

@@ -98,7 +98,7 @@
     transition: transform 200ms ease;
   }
 
-  .advancedTrigger[data-state='open'] .advancedChevron {
+  .advancedTrigger[data-state="open"] .advancedChevron {
     transform: rotate(180deg);
   }
 

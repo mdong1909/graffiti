@@ -1,7 +1,7 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -9,16 +9,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type EnvelopesBulkDeleteDialogProps = {
   envelopeIds: Array<string>;
@@ -26,7 +26,7 @@ export type EnvelopesBulkDeleteDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 export const EnvelopesBulkDeleteDialog = ({
   envelopeIds,
@@ -76,7 +76,7 @@ export const EnvelopesBulkDeleteDialog = ({
         }),
       );
     } catch {
-      setError('An error occurred while deleting the items.');
+      setError("An error occurred while deleting the items.");
 
       return;
     }
@@ -104,10 +104,10 @@ export const EnvelopesBulkDeleteDialog = ({
           <DialogDescription>
             {isDocument
               ? envelopeIds.length === 1
-                ? 'You are about to delete the selected document.'
+                ? "You are about to delete the selected document."
                 : `You are about to delete ${envelopeIds.length} documents.`
               : envelopeIds.length === 1
-                ? 'You are about to delete the selected template.'
+                ? "You are about to delete the selected template."
                 : `You are about to delete ${envelopeIds.length} templates.`}
           </DialogDescription>
         </DialogHeader>
@@ -154,7 +154,12 @@ export const EnvelopesBulkDeleteDialog = ({
             </>
           ) : (
             <>
-              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)} disabled={isPending}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsOpen(false)}
+                disabled={isPending}
+              >
                 Cancel
               </Button>
 

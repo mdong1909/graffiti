@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '../errors/app-error';
+import { AppError, AppErrorCode } from "../errors/app-error";
 
 /**
  * Every setting package code reads, named as in `apps/graffiti/env.ts`. The app owns the schema
@@ -11,13 +11,13 @@ export type AppConfig = {
   readonly BETTER_AUTH_SECRET?: string;
   readonly ENCRYPTION_KEY?: string;
   readonly ENCRYPTION_SECONDARY_KEY?: string;
-  readonly SIGNING_TRANSPORT?: 'local' | 'csc';
+  readonly SIGNING_TRANSPORT?: "local" | "csc";
   readonly SIGNING_P12_BASE64?: string;
   readonly SIGNING_PASSPHRASE?: string;
   readonly SIGNING_CSC_PROVIDER_BASE_URL?: string;
   readonly SIGNING_CSC_OAUTH_CLIENT_ID?: string;
   readonly SIGNING_CSC_OAUTH_CLIENT_SECRET?: string;
-  readonly SIGNING_CSC_SIGNATURE_LEVEL?: 'AES' | 'QES';
+  readonly SIGNING_CSC_SIGNATURE_LEVEL?: "AES" | "QES";
   readonly SIGNING_TIMESTAMP_AUTHORITY?: string;
   readonly SIGNING_REASON?: string;
   readonly SIGNING_CONTACT_INFO?: string;
@@ -42,11 +42,11 @@ export type AppConfig = {
  */
 export type PublicConfig = Pick<
   AppConfig,
-  | 'APP_URL'
-  | 'SIGNING_TRANSPORT'
-  | 'VITE_TURNSTILE_SITE_KEY'
-  | 'VITE_DOCUMENT_SIZE_UPLOAD_LIMIT'
-  | 'VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT'
+  | "APP_URL"
+  | "SIGNING_TRANSPORT"
+  | "VITE_TURNSTILE_SITE_KEY"
+  | "VITE_DOCUMENT_SIZE_UPLOAD_LIMIT"
+  | "VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT"
 >;
 
 let readConfig: () => AppConfig = () => ({});
@@ -97,10 +97,13 @@ export const pickPublicConfig = (config: AppConfig): PublicConfig => {
  * Reads a setting and asserts it is set and non-empty. Throws `error` when given, otherwise an
  * `AppError(MISSING_ENV_VAR)` naming the missing key.
  */
-export const requireConfig = <K extends keyof AppConfig>(key: K, error?: Error): NonNullable<AppConfig[K]> => {
+export const requireConfig = <K extends keyof AppConfig>(
+  key: K,
+  error?: Error,
+): NonNullable<AppConfig[K]> => {
   const value = getConfig()[key];
 
-  if (value === undefined || value === null || value === '') {
+  if (value === undefined || value === null || value === "") {
     throw (
       error ??
       new AppError(AppErrorCode.MISSING_ENV_VAR, {

@@ -1,9 +1,9 @@
-import { sendMail } from '@graffiti/email/mailer';
-import { AdminUserCreatedTemplate } from '@graffiti/email/templates/admin-user-created';
-import { ForgotPasswordTemplate } from '@graffiti/email/templates/forgot-password';
-import { createElement } from 'react';
+import { sendMail } from "@graffiti/email/mailer";
+import { AdminUserCreatedTemplate } from "@graffiti/email/templates/admin-user-created";
+import { ForgotPasswordTemplate } from "@graffiti/email/templates/forgot-password";
+import { createElement } from "react";
 
-import { getAppUrl } from '../../constants/app';
+import { getAppUrl } from "../../constants/app";
 
 type SendResetPasswordEmailOptions = {
   user: {
@@ -14,9 +14,9 @@ type SendResetPasswordEmailOptions = {
 };
 
 export const sendResetPasswordEmail = async ({ user, url }: SendResetPasswordEmailOptions) => {
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
-  const isWelcome = new URL(url).searchParams.get('callbackURL')?.includes('welcome=1') === true;
+  const isWelcome = new URL(url).searchParams.get("callbackURL")?.includes("welcome=1") === true;
 
   const template = isWelcome
     ? createElement(AdminUserCreatedTemplate, { assetBaseUrl, resetPasswordLink: url })
@@ -27,7 +27,7 @@ export const sendResetPasswordEmail = async ({ user, url }: SendResetPasswordEma
       address: user.email,
       name: user.name,
     },
-    subject: isWelcome ? 'Welcome to Graffiti' : 'Forgot Password?',
+    subject: isWelcome ? "Welcome to Graffiti" : "Forgot Password?",
     react: template,
   });
 };

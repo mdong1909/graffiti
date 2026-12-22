@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { apiSignInAs } from '../fixtures/api-seeds';
-import { attachContentImage } from '../fixtures/content-image';
-import { expect, test } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { apiSignInAs } from "../fixtures/api-seeds";
+import { attachContentImage } from "../fixtures/content-image";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
 /**
  * A page and everything drawn on it appear together. The page image is held
@@ -22,7 +22,7 @@ import { apiSignin } from '../fixtures/authentication';
 
 const IMAGE_LOAD_MS = 4000;
 
-test('a page waiting on its content images shows a loader', async ({ page }) => {
+test("a page waiting on its content images shows a loader", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const document = await seedBlankDocument(user, team.id);
@@ -34,7 +34,7 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const api = await apiSignInAs(user, team);
@@ -44,7 +44,7 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
     envelopeItemId: envelope.envelopeItems[0].id,
   });
 
-  await page.route('**/dataContent/**/image', async (route) => {
+  await page.route("**/dataContent/**/image", async (route) => {
     await new Promise((resolve) => {
       setTimeout(resolve, IMAGE_LOAD_MS);
     });
@@ -58,17 +58,17 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
     redirectPath: `/t/${team.url}/documents/${envelope.id}/edit?step=addFields`,
   });
 
-  const pageLoader = page.getByTestId('page-loader').first();
+  const pageLoader = page.getByTestId("page-loader").first();
   const pageImage = page.locator('img[alt=""]').first();
 
   // While the content image is on its way, neither the page nor its contents
   // are shown.
   await expect(pageLoader).toBeVisible();
   await expect(pageImage).not.toBeVisible();
-  await expect(page.locator('.konva-container canvas')).toHaveCount(0);
+  await expect(page.locator(".konva-container canvas")).toHaveCount(0);
 
   // Once it lands they appear together.
   await expect(pageImage).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.konva-container canvas').first()).toBeVisible();
+  await expect(page.locator(".konva-container canvas").first()).toBeVisible();
   await expect(pageLoader).toHaveCount(0);
 });

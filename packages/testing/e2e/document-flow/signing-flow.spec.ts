@@ -1,4 +1,4 @@
-import path from 'node:path';
+import path from "node:path";
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -6,23 +6,23 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentMetas, envelopes, fields, recipients } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { DateTime } from 'luxon';
-import { expect, test } from '../fixtures/test';
+} from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { documentMetas, envelopes, fields, recipients } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { DateTime } from "luxon";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 import {
   completeSigning,
   insertSigningFields,
   openSigningPage,
   setupTypedSignature,
-} from '../fixtures/envelope-signing';
+} from "../fixtures/envelope-signing";
 
 // Can't use the function in server-only/document due to it indirectly using
 // require imports.
@@ -34,10 +34,10 @@ const getDocumentByToken = async (token: string) => {
     },
   });
 
-  return assertFound(recipient, 'recipient').envelope;
+  return assertFound(recipient, "recipient").envelope;
 };
 
-test('[DOCUMENT_FLOW]: should be able to upload a PDF document', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -48,9 +48,9 @@ test('[DOCUMENT_FLOW]: should be able to upload a PDF document', async ({ page }
 
   // Upload document.
   const [fileChooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
+    page.waitForEvent("filechooser"),
     page
-      .locator('input[type=file]')
+      .locator("input[type=file]")
       .nth(1)
       .evaluate((e) => {
         if (e instanceof HTMLInputElement) {
@@ -59,26 +59,26 @@ test('[DOCUMENT_FLOW]: should be able to upload a PDF document', async ({ page }
       }),
   ]);
 
-  await fileChooser.setFiles(path.join(__dirname, '../../../../assets/example.pdf'));
+  await fileChooser.setFiles(path.join(__dirname, "../../../../assets/example.pdf"));
 
   // Wait to be redirected to the edit page.
   await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
 });
 
-test('[DOCUMENT_FLOW]: should be able to approve a document', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should be able to approve a document", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['user@graffiti.test', 'approver@graffiti.test'],
+    recipients: ["user@graffiti.test", "approver@graffiti.test"],
     recipientsCreateOptions: [
       {
-        email: 'user@graffiti.test',
+        email: "user@graffiti.test",
         role: RecipientRole.SIGNER,
       },
       {
-        email: 'approver@graffiti.test',
+        email: "approver@graffiti.test",
         role: RecipientRole.APPROVER,
       },
     ],
@@ -92,8 +92,8 @@ test('[DOCUMENT_FLOW]: should be able to approve a document', async ({ page }) =
 
     const canvas = await openSigningPage(page, signUrl);
     await expect(
-      page.getByRole('heading', {
-        name: role === RecipientRole.SIGNER ? 'Sign Document' : 'Approve Document',
+      page.getByRole("heading", {
+        name: role === RecipientRole.SIGNER ? "Sign Document" : "Approve Document",
       }),
     ).toBeVisible();
 
@@ -101,15 +101,20 @@ test('[DOCUMENT_FLOW]: should be able to approve a document', async ({ page }) =
     await insertSigningFields(page, canvas, fields);
 
     await page
-      .getByRole('button', { name: role === RecipientRole.SIGNER ? 'Complete' : 'Approve', exact: true })
+      .getByRole("button", {
+        name: role === RecipientRole.SIGNER ? "Complete" : "Approve",
+        exact: true,
+      })
       .first()
       .click();
-    await page.getByRole('button', { name: role === RecipientRole.SIGNER ? 'Sign' : 'Approve' }).click();
+    await page
+      .getByRole("button", { name: role === RecipientRole.SIGNER ? "Sign" : "Approve" })
+      .click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 });
 
-test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should be able to sign a document with custom date", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const now = DateTime.utc();
@@ -117,7 +122,7 @@ test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', asyn
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['user1@example.com'],
+    recipients: ["user1@example.com"],
     fields: [FieldType.DATE],
   });
 
@@ -131,15 +136,16 @@ test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', asyn
   await completeSigning(page);
 
   await page.waitForURL(`/sign/${token}/complete`);
-  await expect(page.getByText('Document Signed')).toBeVisible();
+  await expect(page.getByText("Document Signed")).toBeVisible();
 
-  const signedRecipient = recipients.find((recipient) => recipient.email === 'user1@example.com');
+  const signedRecipient = recipients.find((recipient) => recipient.email === "user1@example.com");
 
   const field = await db.query.fields.findFirst({
-    where: (table, { and, eq }) => and(eq(table.recipientId, signedRecipient!.id), eq(table.envelopeId, document.id)),
+    where: (table, { and, eq }) =>
+      and(eq(table.recipientId, signedRecipient!.id), eq(table.envelopeId, document.id)),
   });
 
-  const insertedDate = DateTime.fromFormat(field?.customText ?? '', 'yyyy-MM-dd hh:mm a');
+  const insertedDate = DateTime.fromFormat(field?.customText ?? "", "yyyy-MM-dd hh:mm a");
 
   expect(Math.abs(insertedDate.diff(now).minutes)).toBeLessThanOrEqual(1);
 
@@ -151,13 +157,15 @@ test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', asyn
   }).toPass();
 });
 
-test('[DOCUMENT_FLOW]: should prevent out-of-order signing in sequential mode', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should prevent out-of-order signing in sequential mode", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['user1@example.com', 'user2@example.com', 'user3@example.com'],
+    recipients: ["user1@example.com", "user2@example.com", "user3@example.com"],
     fields: [FieldType.SIGNATURE],
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 3 }],
   });
@@ -180,16 +188,16 @@ test('[DOCUMENT_FLOW]: should prevent out-of-order signing in sequential mode', 
   await page.goto(`/sign/${activeRecipient?.token}`);
 
   await expect(page).not.toHaveURL(`/sign/${activeRecipient?.token}/waiting`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 });
 
-test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['signer1@example.com', 'cc@example.com', 'signer2@example.com'],
+    recipients: ["signer1@example.com", "cc@example.com", "signer2@example.com"],
     fields: [FieldType.SIGNATURE],
     recipientsCreateOptions: [
       { signingOrder: 1 },
@@ -211,9 +219,9 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
-  const firstSigner = recipients.find((r) => r.email === 'signer1@example.com');
-  const ccRecipient = recipients.find((r) => r.email === 'cc@example.com');
-  const lastSigner = recipients.find((r) => r.email === 'signer2@example.com');
+  const firstSigner = recipients.find((r) => r.email === "signer1@example.com");
+  const ccRecipient = recipients.find((r) => r.email === "cc@example.com");
+  const lastSigner = recipients.find((r) => r.email === "signer2@example.com");
 
   // CC recipients cannot have fields.
   await db.delete(fields).where(eq(fields.recipientId, ccRecipient!.id));
@@ -224,14 +232,14 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
 
   // Sign as the first signer.
   const firstSignerCanvas = await openSigningPage(page, `/sign/${firstSigner?.token}`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
   await setupTypedSignature(page);
 
   const firstSignerField = assertFound(
     await db.query.fields.findFirst({
       where: eq(fields.recipientId, firstSigner!.id),
     }),
-    'firstSigner field',
+    "firstSigner field",
   );
 
   await insertSigningFields(page, firstSignerCanvas, [firstSignerField]);
@@ -242,7 +250,7 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
   // The CC recipient at order 2 must not block the last signer at order 3.
   const lastSignerCanvas = await openSigningPage(page, `/sign/${lastSigner?.token}`);
   await expect(page).not.toHaveURL(`/sign/${lastSigner?.token}/waiting`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await setupTypedSignature(page);
 
@@ -250,7 +258,7 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     await db.query.fields.findFirst({
       where: eq(fields.recipientId, lastSigner!.id),
     }),
-    'lastSigner field',
+    "lastSigner field",
   );
 
   await insertSigningFields(page, lastSignerCanvas, [lastSignerField]);
@@ -266,7 +274,7 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
           await db.query.envelopes.findFirst({
             where: eq(envelopes.id, document.id),
           }),
-          'final document',
+          "final document",
         );
 
         return finalDocument.status;
@@ -276,13 +284,15 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     .toBe(DocumentStatus.COMPLETED);
 });
 
-test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing order', async ({ page }) => {
+test("[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing order", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['signer1@example.com', 'cc@example.com', 'signer2@example.com'],
+    recipients: ["signer1@example.com", "cc@example.com", "signer2@example.com"],
     fields: [FieldType.SIGNATURE],
     recipientsCreateOptions: [
       { signingOrder: 1 },
@@ -303,23 +313,23 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
-  const firstSigner = recipients.find((r) => r.email === 'signer1@example.com');
-  const ccRecipient = recipients.find((r) => r.email === 'cc@example.com');
-  const lastSigner = recipients.find((r) => r.email === 'signer2@example.com');
+  const firstSigner = recipients.find((r) => r.email === "signer1@example.com");
+  const ccRecipient = recipients.find((r) => r.email === "cc@example.com");
+  const lastSigner = recipients.find((r) => r.email === "signer2@example.com");
 
   // CC recipients cannot have fields.
   await db.delete(fields).where(eq(fields.recipientId, ccRecipient!.id));
 
   // Sign as the first signer.
   const firstSignerCanvas = await openSigningPage(page, `/sign/${firstSigner?.token}`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
   await setupTypedSignature(page);
 
   const firstSignerField = assertFound(
     await db.query.fields.findFirst({
       where: eq(fields.recipientId, firstSigner!.id),
     }),
-    'firstSigner field',
+    "firstSigner field",
   );
 
   await insertSigningFields(page, firstSignerCanvas, [firstSignerField]);
@@ -330,7 +340,7 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
   // The unsigned CC recipient at order 2 must not block the last signer at order 3.
   const lastSignerCanvas = await openSigningPage(page, `/sign/${lastSigner?.token}`);
   await expect(page).not.toHaveURL(`/sign/${lastSigner?.token}/waiting`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await setupTypedSignature(page);
 
@@ -338,7 +348,7 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     await db.query.fields.findFirst({
       where: eq(fields.recipientId, lastSigner!.id),
     }),
-    'lastSigner field',
+    "lastSigner field",
   );
 
   await insertSigningFields(page, lastSignerCanvas, [lastSignerField]);
@@ -354,7 +364,7 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
           await db.query.envelopes.findFirst({
             where: eq(envelopes.id, document.id),
           }),
-          'final document',
+          "final document",
         );
 
         return finalDocument.status;
@@ -364,20 +374,22 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     .toBe(DocumentStatus.COMPLETED);
 });
 
-test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the document', async ({ page }) => {
+test("[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the document", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['redirect-signer@example.com'],
+    recipients: ["redirect-signer@example.com"],
     fields: [FieldType.DATE],
   });
 
   await db
     .update(documentMetas)
     .set({
-      redirectUrl: 'https://example.com',
+      redirectUrl: "https://example.com",
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
@@ -387,7 +399,7 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
   await insertSigningFields(page, canvas, [fields[0]]);
   await completeSigning(page);
 
-  await page.waitForURL('https://example.com');
+  await page.waitForURL("https://example.com");
 
   await expect(async () => {
     const { status } = await getDocumentByToken(token);
@@ -396,13 +408,15 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
   }).toPass();
 });
 
-test('[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fields', async ({ page }) => {
+test("[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fields", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     teamId: team.id,
     owner: user,
-    recipients: ['shared@example.com', 'shared@example.com'],
+    recipients: ["shared@example.com", "shared@example.com"],
     fields: [FieldType.DATE],
   });
 

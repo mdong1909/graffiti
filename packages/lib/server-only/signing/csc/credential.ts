@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
-import { cscCredentials } from '@graffiti/db/schema';
-import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { cscCredentials } from "@graffiti/db/schema";
+import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
+import { eq } from "drizzle-orm";
 
 /**
  * DB helpers for `CscCredential` — the per-recipient row that holds the
@@ -65,7 +65,9 @@ type UpsertCscCredentialInput = {
  * callback success. Replaces every prior byte payload — a re-auth always
  * supersedes the prior cert + token (TSPs may have rotated either).
  */
-export const upsertCscCredential = async (input: UpsertCscCredentialInput): Promise<CscCredentialRow> => {
+export const upsertCscCredential = async (
+  input: UpsertCscCredentialInput,
+): Promise<CscCredentialRow> => {
   const {
     recipientId,
     providerId,

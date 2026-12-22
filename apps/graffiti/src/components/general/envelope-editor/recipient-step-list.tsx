@@ -1,8 +1,8 @@
-import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { updateEditorSigners } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
-import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/db/enums";
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { updateEditorSigners } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
+import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import {
   extractRecipientToNewStep,
   getLastLockedStepIndex,
@@ -12,28 +12,35 @@ import {
   normalizeGroupedSigningOrders,
   reorderStep,
   ungroupStep,
-} from '@graffiti/lib/utils/recipient-groups';
-import { canEditorRecipientBeModified, isAssistantLastSigner } from '@graffiti/lib/utils/recipients';
-import type { RecipientAutoCompleteOption } from '@graffiti/ui/components/recipient/recipient-autocomplete-input';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { BeforeCapture, DropResult } from '@hello-pangea/dnd';
-import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { Stack } from '@mantine/core';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/lib/utils/recipient-groups";
+import {
+  canEditorRecipientBeModified,
+  isAssistantLastSigner,
+} from "@graffiti/lib/utils/recipients";
+import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
+import { Stack } from "@mantine/core";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { RecipientSuggestionsView, readRecipientSuggestions, recipientSuggestionsRequest } from '~/client/team/views';
-import type { TRecipientSuggestion } from '~/client/team/views';
+import {
+  RecipientSuggestionsView,
+  readRecipientSuggestions,
+  recipientSuggestionsRequest,
+} from "~/client/team/views";
+import type { TRecipientSuggestion } from "~/client/team/views";
 
-import { useCspNonce } from '~/utils/nonce';
+import { useCspNonce } from "~/utils/nonce";
 
-import { RecipientRow } from './recipient-row';
-import { RecipientStepCard } from './recipient-step-card';
-import type { DraggingType } from './recipient-step-card';
-import classes from './recipient-step-list.module.css';
+import { RecipientRow } from "./recipient-row";
+import { RecipientStepCard } from "./recipient-step-card";
+import type { DraggingType } from "./recipient-step-card";
+import classes from "./recipient-step-list.module.css";
 
-type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
+type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 
 export type RecipientStepListProps = {
   showAdvancedSettings: boolean;
@@ -52,25 +59,32 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   const isGroupingEnabled = !isCscMode;
 
   const [draggingType, setDraggingType] = useState<DraggingType>(null);
-  const [recipientSearchQuery, setRecipientSearchQuery] = useState('');
+  const [recipientSearchQuery, setRecipientSearchQuery] = useState("");
   const [listError, setListError] = useState<string | null>(null);
 
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
-  const { recipientSuggestions, isLoading } = useRecipientSuggestions(envelope.teamId, debouncedRecipientSearchQuery);
+  const { recipientSuggestions, isLoading } = useRecipientSuggestions(
+    envelope.teamId,
+    debouncedRecipientSearchQuery,
+  );
 
-  const watchedSigners = form.watch('signers');
-  const isSequential = form.watch('signingOrder') === DocumentSigningOrder.SEQUENTIAL;
+  const watchedSigners = form.watch("signers");
+  const isSequential = form.watch("signingOrder") === DocumentSigningOrder.SEQUENTIAL;
   const { isSubmitting } = form.formState;
 
-  const { steps, ccRecipients } = useMemo(() => groupRecipientsBySigningOrder(watchedSigners), [watchedSigners]);
+  const { steps, ccRecipients } = useMemo(
+    () => groupRecipientsBySigningOrder(watchedSigners),
+    [watchedSigners],
+  );
 
   // Signing is sequential, so anyone who has already acted is at or before the
   // current step. Those steps hold persisted orders that cannot be rewritten,
   // so ordering is locked up to and including the last of them; everything
   // after can still be rearranged freely.
   const lastLockedStepIndex = useMemo(
-    () => getLastLockedStepIndex(steps, (signer) => canEditorRecipientBeModified(envelope, signer.id)),
+    () =>
+      getLastLockedStepIndex(steps, (signer) => canEditorRecipientBeModified(envelope, signer.id)),
     [steps, envelope],
   );
 
@@ -92,23 +106,25 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
       updateEditorSigners(form, updatedSigners);
 
-      void form.trigger('signers');
+      void form.trigger("signers");
     },
     [form],
   );
 
   const handleRoleChange = useCallback(
     (signerIndex: number, role: RecipientRole) => {
-      const currentSigners = form.getValues('signers');
-      const signingOrder = form.getValues('signingOrder');
+      const currentSigners = form.getValues("signers");
+      const signingOrder = form.getValues("signingOrder");
 
       if (role === RecipientRole.ASSISTANT && signingOrder === DocumentSigningOrder.PARALLEL) {
-        form.setValue('signingOrder', DocumentSigningOrder.SEQUENTIAL, {
+        form.setValue("signingOrder", DocumentSigningOrder.SEQUENTIAL, {
           shouldValidate: true,
           shouldDirty: true,
         });
 
-        setListError('Signing order is enabled. You cannot add assistants when signing order is disabled.');
+        setListError(
+          "Signing order is enabled. You cannot add assistants when signing order is disabled.",
+        );
 
         return;
       }
@@ -128,20 +144,20 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
   const handleRemove = useCallback(
     (signerIndex: number) => {
-      const signer = form.getValues('signers')[signerIndex];
+      const signer = form.getValues("signers")[signerIndex];
 
       if (!signer) {
         return;
       }
 
       if (!canSignerBeModified(signer)) {
-        setListError('Cannot remove signer. This signer has already signed the document.');
+        setListError("Cannot remove signer. This signer has already signed the document.");
 
         return;
       }
 
       const updatedSigners = normalizeGroupedSigningOrders(
-        form.getValues('signers').filter((s) => s.formId !== signer.formId),
+        form.getValues("signers").filter((s) => s.formId !== signer.formId),
         canSignerBeModified,
       );
 
@@ -152,7 +168,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
   const handleUngroup = useCallback(
     (stepIndex: number) => {
-      applySigners(ungroupStep(form.getValues('signers'), stepIndex, canSignerBeModified));
+      applySigners(ungroupStep(form.getValues("signers"), stepIndex, canSignerBeModified));
     },
     [form, canSignerBeModified, applySigners],
   );
@@ -163,7 +179,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
         shouldValidate: true,
         shouldDirty: true,
       });
-      form.setValue(`signers.${signerIndex}.name`, suggestion.name || '', {
+      form.setValue(`signers.${signerIndex}.name`, suggestion.name || "", {
         shouldValidate: true,
         shouldDirty: true,
       });
@@ -172,14 +188,14 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   );
 
   const onBeforeCapture = useCallback((before: BeforeCapture) => {
-    setDraggingType(before.draggableId.startsWith('step-') ? 'STEP' : 'RECIPIENT');
+    setDraggingType(before.draggableId.startsWith("step-") ? "STEP" : "RECIPIENT");
   }, []);
 
   const onDragEnd = useCallback(
     (result: DropResult) => {
       setDraggingType(null);
 
-      const currentSigners = form.getValues('signers');
+      const currentSigners = form.getValues("signers");
 
       // Drag-and-drop ids are anchored to the first member's formId so they
       // stay stable across reorders; resolve them back to step indexes here.
@@ -188,7 +204,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
       const findStepIndexByAnchor = (anchorFormId: string) =>
         currentSteps.findIndex((step) => step.members[0]?.formId === anchorFormId);
 
-      if (result.type === 'STEP') {
+      if (result.type === "STEP") {
         if (result.combine) {
           // Unreachable while combining is disabled, but kept as a guard so a
           // stray combine result can never form a group on a CSC envelope.
@@ -196,60 +212,82 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
             return;
           }
 
-          const targetStepIndex = findStepIndexByAnchor(result.combine.draggableId.slice('step-'.length));
+          const targetStepIndex = findStepIndexByAnchor(
+            result.combine.draggableId.slice("step-".length),
+          );
 
           if (targetStepIndex === -1) {
             return;
           }
 
-          applySigners(mergeSteps(currentSigners, result.source.index, targetStepIndex, canSignerBeModified));
+          applySigners(
+            mergeSteps(currentSigners, result.source.index, targetStepIndex, canSignerBeModified),
+          );
 
           return;
         }
 
         if (result.destination) {
-          applySigners(reorderStep(currentSigners, result.source.index, result.destination.index, canSignerBeModified));
+          applySigners(
+            reorderStep(
+              currentSigners,
+              result.source.index,
+              result.destination.index,
+              canSignerBeModified,
+            ),
+          );
         }
 
         return;
       }
 
-      if (result.type === 'RECIPIENT' && result.destination) {
-        const formId = result.draggableId.slice('recipient-'.length);
+      if (result.type === "RECIPIENT" && result.destination) {
+        const formId = result.draggableId.slice("recipient-".length);
         const { droppableId } = result.destination;
 
-        if (droppableId === 'gap-end') {
-          applySigners(extractRecipientToNewStep(currentSigners, formId, currentSteps.length, canSignerBeModified));
+        if (droppableId === "gap-end") {
+          applySigners(
+            extractRecipientToNewStep(
+              currentSigners,
+              formId,
+              currentSteps.length,
+              canSignerBeModified,
+            ),
+          );
 
           return;
         }
 
-        if (droppableId.startsWith('gap-')) {
-          const insertStepIndex = findStepIndexByAnchor(droppableId.slice('gap-'.length));
+        if (droppableId.startsWith("gap-")) {
+          const insertStepIndex = findStepIndexByAnchor(droppableId.slice("gap-".length));
 
           if (insertStepIndex === -1) {
             return;
           }
 
-          applySigners(extractRecipientToNewStep(currentSigners, formId, insertStepIndex, canSignerBeModified));
+          applySigners(
+            extractRecipientToNewStep(currentSigners, formId, insertStepIndex, canSignerBeModified),
+          );
 
           return;
         }
 
-        if (droppableId.startsWith('step-members-')) {
+        if (droppableId.startsWith("step-members-")) {
           // Unreachable while the card drop-zones are disabled, but kept as a
           // guard so a stray drop can never form a group on a CSC envelope.
           if (!isGroupingEnabled) {
             return;
           }
 
-          const targetStepIndex = findStepIndexByAnchor(droppableId.slice('step-members-'.length));
+          const targetStepIndex = findStepIndexByAnchor(droppableId.slice("step-members-".length));
 
           if (targetStepIndex === -1) {
             return;
           }
 
-          applySigners(moveRecipientToStep(currentSigners, formId, targetStepIndex, canSignerBeModified));
+          applySigners(
+            moveRecipientToStep(currentSigners, formId, targetStepIndex, canSignerBeModified),
+          );
         }
       }
     },
@@ -295,7 +333,11 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
       ) : (
         <>
           <DragDropContext nonce={cspNonce} onBeforeCapture={onBeforeCapture} onDragEnd={onDragEnd}>
-            <Droppable droppableId="recipient-steps" type="STEP" isCombineEnabled={isGroupingEnabled}>
+            <Droppable
+              droppableId="recipient-steps"
+              type="STEP"
+              isCombineEnabled={isGroupingEnabled}
+            >
               {(provided) => (
                 <div {...provided.droppableProps} ref={provided.innerRef} className={classes.list}>
                   {steps.map((step, stepIndex) => {
@@ -367,8 +409,8 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
           {isAssistantLastSigner(watchedSigners) && (
             <ControlNote tone="warning">
-              Having an assistant as the last signer means they will be unable to take any action as there are no
-              subsequent signers to assist.
+              Having an assistant as the last signer means they will be unable to take any action as
+              there are no subsequent signers to assist.
             </ControlNote>
           )}
         </Stack>
@@ -401,7 +443,9 @@ const useRecipientSuggestions = (teamId: number, query: string) => {
     let isCancelled = false;
 
     const load = async (): Promise<Array<TRecipientSuggestion>> => {
-      const { recipientSuggestions: ref } = await fate.request(recipientSuggestionsRequest(teamId, query));
+      const { recipientSuggestions: ref } = await fate.request(
+        recipientSuggestionsRequest(teamId, query),
+      );
 
       if (!ref) {
         return [];

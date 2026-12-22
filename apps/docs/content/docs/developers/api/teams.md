@@ -118,24 +118,24 @@ const TEAM_API_TOKEN = process.env.DOCUMENSO_TEAM_API_TOKEN;
 const form = new FormData();
 
 const payload = {
-  type: 'DOCUMENT',
-  title: 'Team Contract',
+  type: "DOCUMENT",
+  title: "Team Contract",
   recipients: [
     {
-      email: 'signer@example.com',
-      name: 'John Smith',
-      role: 'SIGNER',
+      email: "signer@example.com",
+      name: "John Smith",
+      role: "SIGNER",
     },
   ],
 };
 
-form.append('payload', JSON.stringify(payload));
-form.append('files', fs.createReadStream('./contract.pdf'), {
-  contentType: 'application/pdf',
+form.append("payload", JSON.stringify(payload));
+form.append("files", fs.createReadStream("./contract.pdf"), {
+  contentType: "application/pdf",
 });
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/create', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/create", {
+  method: "POST",
   headers: {
     Authorization: TEAM_API_TOKEN,
   },
@@ -143,8 +143,8 @@ const response = await fetch('https://app.documenso.com/api/v2/envelope/create',
 });
 
 const { id } = await response.json();
-console.log('Created team document:', id);
-````
+console.log("Created team document:", id);
+```
 
 ### List Team Documents
 
@@ -160,13 +160,13 @@ curl -X GET "https://app.documenso.com/api/v2/envelope?type=DOCUMENT" \
 # Filter by status
 curl -X GET "https://app.documenso.com/api/v2/envelope?type=DOCUMENT&status=PENDING" \
   -H "Authorization: api_xxxxxxxxxxxxxxxx"
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope?type=DOCUMENT', {
-  method: 'GET',
+const response = await fetch("https://app.documenso.com/api/v2/envelope?type=DOCUMENT", {
+  method: "GET",
   headers: {
     Authorization: TEAM_API_TOKEN,
   },
@@ -174,8 +174,7 @@ const response = await fetch('https://app.documenso.com/api/v2/envelope?type=DOC
 
 const { data, count } = await response.json();
 console.log(`Found ${count} team documents`);
-
-````
+```
 
 ## Working with Team Templates
 
@@ -212,7 +211,7 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/create" \
     ]
   }' \
   -F "files=@./nda-template.pdf;type=application/pdf"
-````
+```
 
 **TypeScript**
 
@@ -220,17 +219,17 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/create" \
 const form = new FormData();
 
 const payload = {
-  type: 'TEMPLATE',
-  title: 'NDA Template',
+  type: "TEMPLATE",
+  title: "NDA Template",
   recipients: [
     {
-      email: 'placeholder@example.com',
-      name: 'Signer',
-      role: 'SIGNER',
+      email: "placeholder@example.com",
+      name: "Signer",
+      role: "SIGNER",
       fields: [
         {
           identifier: 0,
-          type: 'SIGNATURE',
+          type: "SIGNATURE",
           page: 1,
           positionX: 10,
           positionY: 80,
@@ -242,13 +241,13 @@ const payload = {
   ],
 };
 
-form.append('payload', JSON.stringify(payload));
-form.append('files', fs.createReadStream('./nda-template.pdf'), {
-  contentType: 'application/pdf',
+form.append("payload", JSON.stringify(payload));
+form.append("files", fs.createReadStream("./nda-template.pdf"), {
+  contentType: "application/pdf",
 });
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/create', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/create", {
+  method: "POST",
   headers: {
     Authorization: TEAM_API_TOKEN,
   },
@@ -256,8 +255,8 @@ const response = await fetch('https://app.documenso.com/api/v2/envelope/create',
 });
 
 const { id } = await response.json();
-console.log('Created team template envelope:', id);
-````
+console.log("Created team template envelope:", id);
+```
 
 ### List Team Templates
 
@@ -266,42 +265,42 @@ console.log('Created team template envelope:', id);
 ```bash
 curl -X GET "https://app.documenso.com/api/v2/envelope?type=TEMPLATE" \
   -H "Authorization: api_xxxxxxxxxxxxxxxx"
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope?type=TEMPLATE', {
-  method: 'GET',
+const response = await fetch("https://app.documenso.com/api/v2/envelope?type=TEMPLATE", {
+  method: "GET",
   headers: {
     Authorization: TEAM_API_TOKEN,
   },
 });
 
 const { data } = await response.json();
-console.log('Team templates:', data);
-
-````
+console.log("Team templates:", data);
+```
 
 ## Team Member Roles
 
-| Role      | Description                                                         |
-| --------- | ------------------------------------------------------------------- |
-| `ADMIN`   | Full control over team settings, members, and all resources         |
-| `MANAGER` | Can manage documents, templates, and view team resources            |
-| `MEMBER`  | Can create and manage their own documents within the team           |
+| Role      | Description                                                 |
+| --------- | ----------------------------------------------------------- |
+| `ADMIN`   | Full control over team settings, members, and all resources |
+| `MANAGER` | Can manage documents, templates, and view team resources    |
+| `MEMBER`  | Can create and manage their own documents within the team   |
 
 ### Document Visibility
 
 Team documents have visibility settings that control who can access them:
 
-| Visibility         | Description                                      |
-| ------------------ | ------------------------------------------------ |
-| `EVERYONE`         | All team members can view the document           |
-| `MANAGER_AND_ABOVE`| Only managers and admins can view                |
-| `ADMIN`            | Only admins can view                             |
+| Visibility          | Description                            |
+| ------------------- | -------------------------------------- |
+| `EVERYONE`          | All team members can view the document |
+| `MANAGER_AND_ABOVE` | Only managers and admins can view      |
+| `ADMIN`             | Only admins can view                   |
 
 Set visibility when creating a document:
+
 ```typescript
 const payload = {
   type: 'DOCUMENT',
@@ -309,28 +308,35 @@ const payload = {
   visibility: 'ADMIN', // Only team admins can view
   recipients: [...],
 };
-````
+```
 
 ## Multi-Team Workflow
 
 To work with multiple teams, create and manage separate API tokens for each team.
 
 ### Example: Sync Documents Across Teams
+
 ```typescript
 // Tokens for different teams
 const SALES_TEAM_TOKEN = process.env.SALES_TEAM_API_TOKEN;
 const LEGAL_TEAM_TOKEN = process.env.LEGAL_TEAM_API_TOKEN;
 
 // Get pending documents from sales team
-const salesResponse = await fetch('https://app.documenso.com/api/v2/envelope?type=DOCUMENT&status=PENDING', {
-  headers: { Authorization: SALES_TEAM_TOKEN },
-});
+const salesResponse = await fetch(
+  "https://app.documenso.com/api/v2/envelope?type=DOCUMENT&status=PENDING",
+  {
+    headers: { Authorization: SALES_TEAM_TOKEN },
+  },
+);
 const salesDocs = await salesResponse.json();
 
 // Get completed documents from legal team
-const legalResponse = await fetch('https://app.documenso.com/api/v2/envelope?type=DOCUMENT&status=COMPLETED', {
-  headers: { Authorization: LEGAL_TEAM_TOKEN },
-});
+const legalResponse = await fetch(
+  "https://app.documenso.com/api/v2/envelope?type=DOCUMENT&status=COMPLETED",
+  {
+    headers: { Authorization: LEGAL_TEAM_TOKEN },
+  },
+);
 const legalDocs = await legalResponse.json();
 
 console.log(`Sales team: ${salesDocs.count} pending`);
@@ -346,6 +352,7 @@ console.log(`Legal team: ${legalDocs.count} completed`);
 | `404`  | Resource not found or not accessible by this team |
 
 ### Example Error Response
+
 ```json
 {
   "message": "You do not have permission to access this resource"

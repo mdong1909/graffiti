@@ -1,13 +1,19 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
-import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
-import type { SelectProps } from '@graffiti/ui/primitives/select';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from '@phosphor-icons/react';
-import { forwardRef } from 'react';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { DOCUMENT_VISIBILITY } from "@graffiti/lib/constants/document-visibility";
+import { DocumentVisibility } from "@graffiti/lib/types/document-visibility";
+import type { SelectProps } from "@graffiti/ui/primitives/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { InfoIcon } from "@phosphor-icons/react";
+import { forwardRef } from "react";
 
-import classes from './settings-tooltip.module.css';
+import classes from "./settings-tooltip.module.css";
 
 export type DocumentVisibilitySelectType = SelectProps & {
   currentTeamMemberRole?: string;
@@ -17,7 +23,10 @@ export type DocumentVisibilitySelectType = SelectProps & {
 };
 
 export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVisibilitySelectType>(
-  ({ currentTeamMemberRole, isTeamSettings = false, disabled, canUpdateVisibility, ...props }, ref) => {
+  (
+    { currentTeamMemberRole, isTeamSettings = false, disabled, canUpdateVisibility, ...props },
+    ref,
+  ) => {
     const isAdmin = currentTeamMemberRole === TeamMemberRole.ADMIN;
     const isManager = currentTeamMemberRole === TeamMemberRole.MANAGER;
     const canEdit = isTeamSettings || canUpdateVisibility;
@@ -29,8 +38,13 @@ export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVi
         </SelectTrigger>
 
         <SelectContent>
-          <SelectItem value={DocumentVisibility.EVERYONE}>{DOCUMENT_VISIBILITY.EVERYONE.value}</SelectItem>
-          <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE} disabled={!isAdmin && !isManager}>
+          <SelectItem value={DocumentVisibility.EVERYONE}>
+            {DOCUMENT_VISIBILITY.EVERYONE.value}
+          </SelectItem>
+          <SelectItem
+            value={DocumentVisibility.MANAGER_AND_ABOVE}
+            disabled={!isAdmin && !isManager}
+          >
             {DOCUMENT_VISIBILITY.MANAGER_AND_ABOVE.value}
           </SelectItem>
           <SelectItem value={DocumentVisibility.ADMIN} disabled={!isAdmin}>
@@ -42,7 +56,7 @@ export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVi
   },
 );
 
-DocumentVisibilitySelect.displayName = 'DocumentVisibilitySelect';
+DocumentVisibilitySelect.displayName = "DocumentVisibilitySelect";
 
 export const DocumentVisibilityTooltip = () => {
   return (
@@ -57,8 +71,8 @@ export const DocumentVisibilityTooltip = () => {
         </h2>
 
         <p>
-          Controls which team members can view and access this document. The document owner and assigned recipients will
-          always have access.
+          Controls which team members can view and access this document. The document owner and
+          assigned recipients will always have access.
         </p>
 
         <ul className={classes.list}>

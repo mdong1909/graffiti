@@ -1,12 +1,16 @@
-import type { SettingsNavGroups, SettingsNavItem, UnifiedSettingsScope } from '@graffiti/lib/utils/settings-nav';
-import { Stack } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useMemo } from 'react';
-import { toHref } from '~/client/href';
+import type {
+  SettingsNavGroups,
+  SettingsNavItem,
+  UnifiedSettingsScope,
+} from "@graffiti/lib/utils/settings-nav";
+import { Stack } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useMemo } from "react";
+import { toHref } from "~/client/href";
 
-import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from './settings-sidebar-mobile';
-import { SettingsTeamSwitcher } from './settings-team-switcher';
-import classes from './unified-settings-sidebar-mobile.module.css';
+import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from "./settings-sidebar-mobile";
+import { SettingsTeamSwitcher } from "./settings-team-switcher";
+import classes from "./unified-settings-sidebar-mobile.module.css";
 
 export type UnifiedSettingsSidebarMobileProps = {
   groups: SettingsNavGroups;
@@ -26,23 +30,23 @@ export const UnifiedSettingsSidebarMobile = ({
   const visibleScopes = useMemo<Array<UnifiedSettingsScope>>(() => {
     const scopes: Array<UnifiedSettingsScope> = [];
     if (groups.team) {
-      scopes.push('team');
+      scopes.push("team");
     }
-    scopes.push('account');
+    scopes.push("account");
     return scopes;
   }, [groups]);
 
   // Falls back to the Account group rather than rendering nothing — an empty scope group
   // would leave the mobile viewport with no settings navigation at all.
-  const activeGroup = (activeScope === 'team' ? groups.team : null) ?? groups.account;
+  const activeGroup = (activeScope === "team" ? groups.team : null) ?? groups.account;
 
   const handleScopeChange = (scope: UnifiedSettingsScope) => {
     if (scope === activeScope) {
       return;
     }
-    if (scope === 'team' && groups.team) {
+    if (scope === "team" && groups.team) {
       void router.visit(toHref(groups.team.items[0].path));
-    } else if (scope === 'account') {
+    } else if (scope === "account") {
       void router.visit(toHref(groups.account.items[0].path));
     }
   };
@@ -65,16 +69,16 @@ export const UnifiedSettingsSidebarMobile = ({
               data-active={isActive}
               data-testid={`unified-settings-mobile-tab-${scope}`}
             >
-              {scope === 'team' && <>Team</>}
-              {scope === 'account' && <>Account</>}
+              {scope === "team" && <>Team</>}
+              {scope === "account" && <>Account</>}
             </button>
           );
         })}
       </div>
     ) : (
       <SettingsSidebarMobileHeading>
-        {activeScope === 'team' && <>Team</>}
-        {activeScope === 'account' && <>Account</>}
+        {activeScope === "team" && <>Team</>}
+        {activeScope === "account" && <>Account</>}
       </SettingsSidebarMobileHeading>
     );
 
@@ -85,7 +89,7 @@ export const UnifiedSettingsSidebarMobile = ({
       groups={[activeGroup]}
       activeItem={activeItem}
     >
-      {activeScope === 'team' && (
+      {activeScope === "team" && (
         <Stack gap="xs" px="md">
           <SettingsTeamSwitcher currentTeamUrl={currentTeamUrl} />
         </Stack>

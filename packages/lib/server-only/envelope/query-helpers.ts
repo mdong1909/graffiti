@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
-import type { SQL } from 'drizzle-orm';
-import { and, eq, exists, isNotNull, lte, ne } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
+import type { SQL } from "drizzle-orm";
+import { and, eq, exists, isNotNull, lte, ne } from "drizzle-orm";
 
 /**
  * Reusable EXISTS subquery: checks that the envelope has at least one recipient whose

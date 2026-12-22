@@ -1,6 +1,6 @@
-import type { ErrorPageProps } from '@void/react';
+import type { ErrorPageProps } from "@void/react";
 
-import { ErrorMessage } from '../src/client/error-message';
+import { ErrorMessage } from "../src/client/error-message";
 
 export default function ErrorPage({ error }: ErrorPageProps) {
   return (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 type AsyncActionOptions<Result> = {
   onSuccess?: (result: Result) => void | Promise<void>;
@@ -14,20 +14,20 @@ export const useAsyncAction = <Args extends Array<unknown>, Result>(
   action: (...args: Args) => Promise<Result>,
   { onSuccess, onError }: AsyncActionOptions<Result> = {},
 ) => {
-  const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<"idle" | "pending" | "success" | "error">("idle");
 
   const mutateAsync = async (...args: Args) => {
-    setStatus('pending');
+    setStatus("pending");
 
     try {
       const result = await action(...args);
 
       await onSuccess?.(result);
-      setStatus('success');
+      setStatus("success");
 
       return result;
     } catch (error) {
-      setStatus('error');
+      setStatus("error");
       onError?.(error);
 
       throw error;
@@ -36,7 +36,7 @@ export const useAsyncAction = <Args extends Array<unknown>, Result>(
 
   return {
     mutateAsync,
-    isPending: status === 'pending',
-    isSuccess: status === 'success',
+    isPending: status === "pending",
+    isSuccess: status === "success",
   };
 };

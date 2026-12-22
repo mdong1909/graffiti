@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
 /**
  * Wait for React to hydrate the element matching the given selector.
@@ -19,7 +19,7 @@ export const waitForHydration = async (page: Page, selector: string, timeout = 1
         return false;
       }
 
-      return Object.keys(element).some((key) => key.startsWith('__reactFiber'));
+      return Object.keys(element).some((key) => key.startsWith("__reactFiber"));
     },
     selector,
     { timeout },

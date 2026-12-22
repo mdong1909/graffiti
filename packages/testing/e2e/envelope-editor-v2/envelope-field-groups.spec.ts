@@ -1,12 +1,12 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import type { Field } from '@graffiti/db/types';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { and, desc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import type { Field } from "@graffiti/db/types";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { and, desc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   changeSelectedFieldType,
@@ -28,19 +28,19 @@ import {
   selectFieldSettingsGroupSuggestion,
   setFieldSettingsExternalId,
   setFieldSettingsGroupId,
-} from '../fixtures/envelope-editor';
-import type { TCanvasPosition, TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { expectStatusTextToBeVisible } from '../fixtures/generic';
-import { getKonvaElementCountForPage, getKonvaFieldGroupHighlightAt } from '../fixtures/konva';
+} from "../fixtures/envelope-editor";
+import type { TCanvasPosition, TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expectStatusTextToBeVisible } from "../fixtures/generic";
+import { getKonvaElementCountForPage, getKonvaFieldGroupHighlightAt } from "../fixtures/konva";
 
 type TFlowResult = {
   externalId: string;
 };
 
 const TEST_VALUES = {
-  conflictingGroupError: 'This group ID is used by fields of a different type or recipient',
-  validationRemovedNotice: 'Group validation removed',
-  syncFailedBadge: 'Sync failed, changes not saved',
+  conflictingGroupError: "This group ID is used by fields of a different type or recipient",
+  validationRemovedNotice: "Group validation removed",
+  syncFailedBadge: "Sync failed, changes not saved",
 };
 
 /**
@@ -58,19 +58,22 @@ const POSITIONS = {
  * Duplicated fields are offset by 3% of the page. Fields are 30px tall, so a point ~25px
  * below the original row centre lands inside the clone but outside the original.
  */
-const DUPLICATE_RADIO_POSITION: TCanvasPosition = { x: POSITIONS.rowFour.x + 18, y: POSITIONS.rowFour.y + 28 };
+const DUPLICATE_RADIO_POSITION: TCanvasPosition = {
+  x: POSITIONS.rowFour.x + 18,
+  y: POSITIONS.rowFour.y + 28,
+};
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
+  await surface.root.getByRole("button", { name: "Update" }).click();
 
-  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 const setupRecipientForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
@@ -87,8 +90,8 @@ const prepareFieldsStep = async (surface: TEnvelopeEditorSurface, externalIdPref
   await updateExternalId(surface, externalId);
   await setupRecipientForFieldPlacement(surface);
 
-  await clickEnvelopeEditorStep(surface.root, 'addFields');
-  await expect(surface.root.getByText('Selected Recipient')).toBeVisible();
+  await clickEnvelopeEditorStep(surface.root, "addFields");
+  await expect(surface.root.getByText("Selected Recipient")).toBeVisible();
   await expect(getFieldsCanvas(surface.root)).toBeVisible();
 
   return externalId;
@@ -99,10 +102,10 @@ const prepareFieldsStep = async (surface: TEnvelopeEditorSurface, externalIdPref
  * saved state.
  */
 const reloadFieldsStep = async (root: Page) => {
-  await clickEnvelopeEditorStep(root, 'upload');
-  await expect(root.getByRole('heading', { name: 'Recipients' })).toBeVisible();
+  await clickEnvelopeEditorStep(root, "upload");
+  await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getFieldsCanvas(root)).toBeVisible();
 };
 
@@ -118,7 +121,7 @@ const findEnvelopeFields = async (surface: TEnvelopeEditorSurface, externalId: s
       orderBy: desc(envelopes.createdAt),
       with: { fields: true },
     }),
-    'envelope',
+    "envelope",
   );
 
   // Order by vertical position so fields map back to the rows they were placed on.
@@ -136,51 +139,54 @@ const getFieldMeta = (field: Field): Record<string, unknown> => {
 // ---------------------------------------------------------------------------
 
 const ADVANCED_VALUES = {
-  label: 'Company',
-  externalId: 'ext-company-field',
+  label: "Company",
+  externalId: "ext-company-field",
 };
 
 const runAdvancedSectionFlow = async (surface: TEnvelopeEditorSurface): Promise<TFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, 'e2e-field-advanced');
+  const externalId = await prepareFieldsStep(surface, "e2e-field-advanced");
 
   // Text field: has a label but no hide label toggle, which is only for option fields.
-  await placeFieldOnCanvas(root, 'Text', POSITIONS.rowOne);
-  await root.getByTestId('field-form-label').fill(ADVANCED_VALUES.label);
+  await placeFieldOnCanvas(root, "Text", POSITIONS.rowOne);
+  await root.getByTestId("field-form-label").fill(ADVANCED_VALUES.label);
   await expect(getFieldSettingsHideLabelCheckbox(root)).toHaveCount(0);
 
   await setFieldSettingsExternalId(root, ADVANCED_VALUES.externalId);
   await expect(getFieldSettingsGroupIdInput(root)).toBeVisible();
 
   // Signature field: can have an external ID but cannot be grouped.
-  await placeFieldOnCanvas(root, 'Signature', POSITIONS.rowTwo);
+  await placeFieldOnCanvas(root, "Signature", POSITIONS.rowTwo);
   await openFieldSettingsAdvancedSection(root);
   await expect(getFieldSettingsExternalIdInput(root)).toBeVisible();
   await expect(getFieldSettingsGroupIdInput(root)).toHaveCount(0);
 
   // Checkbox field: has no label but can hide its option labels.
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowThree);
-  await expect(root.getByTestId('field-form-label')).toHaveCount(0);
-  await expect(root.getByText('Hide Option Labels')).toBeVisible();
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowThree);
+  await expect(root.getByTestId("field-form-label")).toHaveCount(0);
+  await expect(root.getByText("Hide Option Labels")).toBeVisible();
   await getFieldSettingsHideLabelCheckbox(root).click();
 
   // Reload and confirm the settings survived.
   await reloadFieldsStep(root);
-  expect(await getKonvaElementCountForPage(root, 1, '.field-group')).toBe(3);
+  expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(3);
 
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
-  await expect(root.getByTestId('field-form-label')).toHaveValue(ADVANCED_VALUES.label);
+  await expect(root.getByTestId("field-form-label")).toHaveValue(ADVANCED_VALUES.label);
 
   await openFieldSettingsAdvancedSection(root);
   await expect(getFieldSettingsExternalIdInput(root)).toHaveValue(ADVANCED_VALUES.externalId);
 
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
-  await expect(getFieldSettingsHideLabelCheckbox(root)).toHaveAttribute('data-state', 'checked');
+  await expect(getFieldSettingsHideLabelCheckbox(root)).toHaveAttribute("data-state", "checked");
 
   return { externalId };
 };
 
-const assertAdvancedSectionPersisted = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertAdvancedSectionPersisted = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const [textField, signatureField, checkboxField] = await findEnvelopeFields(surface, externalId);
 
   expect(textField.type).toBe(FieldType.TEXT);
@@ -205,46 +211,52 @@ type TGroupAssignmentFlowResult = TFlowResult & {
   groupId: string;
 };
 
-const runGroupAssignmentFlow = async (surface: TEnvelopeEditorSurface): Promise<TGroupAssignmentFlowResult> => {
+const runGroupAssignmentFlow = async (
+  surface: TEnvelopeEditorSurface,
+): Promise<TGroupAssignmentFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, 'e2e-field-group-assignment');
+  const externalId = await prepareFieldsStep(surface, "e2e-field-group-assignment");
 
   // Three text fields and a checkbox which must never be offered the text group.
-  await placeFieldOnCanvas(root, 'Text', POSITIONS.rowOne);
-  await placeFieldOnCanvas(root, 'Text', POSITIONS.rowTwo);
-  await placeFieldOnCanvas(root, 'Text', POSITIONS.rowThree);
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowFour);
+  await placeFieldOnCanvas(root, "Text", POSITIONS.rowOne);
+  await placeFieldOnCanvas(root, "Text", POSITIONS.rowTwo);
+  await placeFieldOnCanvas(root, "Text", POSITIONS.rowThree);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowFour);
 
   // Field A: make it required and create a group for it.
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
-  await root.getByTestId('field-form-required').click();
+  await root.getByTestId("field-form-required").click();
 
   const groupId = await createFieldSettingsGroup(root);
 
   // Field B: join by typing the ID. The suggestion lists the single existing field and
   // B adopts the group's shared settings.
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
-  await expect(root.getByTestId('field-form-required')).toHaveAttribute('data-state', 'unchecked');
+  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "unchecked");
 
   await openFieldSettingsAdvancedSection(root);
   await getFieldSettingsGroupIdInput(root).click();
-  await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: groupId })).toContainText('1 item');
+  await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: groupId })).toContainText(
+    "1 item",
+  );
 
   await setFieldSettingsGroupId(root, groupId);
-  await expect(root.getByTestId('field-form-required')).toHaveAttribute('data-state', 'checked');
+  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "checked");
 
   // Field C: escape discards a typed ID instead of joining the group.
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
   await openFieldSettingsAdvancedSection(root);
   await getFieldSettingsGroupIdInput(root).fill(groupId);
-  await getFieldSettingsGroupIdInput(root).press('Escape');
-  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue('');
-  await expect(root.getByTestId('field-form-required')).toHaveAttribute('data-state', 'unchecked');
+  await getFieldSettingsGroupIdInput(root).press("Escape");
+  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue("");
+  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "unchecked");
 
   // Field C: join from the suggestion list, which now shows two fields.
   await getFieldSettingsGroupIdInput(root).click();
-  await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: groupId })).toContainText('2 items');
-  await root.keyboard.press('Escape');
+  await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: groupId })).toContainText(
+    "2 items",
+  );
+  await root.keyboard.press("Escape");
 
   await selectFieldSettingsGroupSuggestion(root, groupId);
 
@@ -253,15 +265,17 @@ const runGroupAssignmentFlow = async (surface: TEnvelopeEditorSurface): Promise<
   await openFieldSettingsAdvancedSection(root);
   await getFieldSettingsGroupIdInput(root).click();
   await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: groupId })).toHaveCount(0);
-  await expect(getFieldSettingsGroupSuggestions(root).filter({ hasText: 'Create Group' })).toHaveCount(1);
-  await root.keyboard.press('Escape');
+  await expect(
+    getFieldSettingsGroupSuggestions(root).filter({ hasText: "Create Group" }),
+  ).toHaveCount(1);
+  await root.keyboard.press("Escape");
 
   await setFieldSettingsGroupId(root, groupId);
   await expect(root.getByText(TEST_VALUES.conflictingGroupError)).toBeVisible();
 
   // Field C leaves the group.
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
-  await setFieldSettingsGroupId(root, '');
+  await setFieldSettingsGroupId(root, "");
 
   // Reload and confirm the group assignments survived.
   await reloadFieldsStep(root);
@@ -272,12 +286,14 @@ const runGroupAssignmentFlow = async (surface: TEnvelopeEditorSurface): Promise<
 
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
   await openFieldSettingsAdvancedSection(root);
-  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue('');
+  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue("");
 
   // Hovering a grouped field highlights the rest of its group, which stays lightly tinted
   // while one of its fields is selected. Ungrouped field C is never highlighted.
-  const getHighlightAt = async (position: TCanvasPosition) => await getKonvaFieldGroupHighlightAt(root, 1, position);
-  const hoverCanvas = async (position: TCanvasPosition) => await getFieldsCanvas(root).hover({ position, force: true });
+  const getHighlightAt = async (position: TCanvasPosition) =>
+    await getKonvaFieldGroupHighlightAt(root, 1, position);
+  const hoverCanvas = async (position: TCanvasPosition) =>
+    await getFieldsCanvas(root).hover({ position, force: true });
 
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
   await expect.poll(async () => await getHighlightAt(POSITIONS.rowTwo)).toBeCloseTo(0.3);
@@ -323,56 +339,63 @@ type TSharedSettingsFlowResult = TFlowResult & {
 };
 
 const SHARED_SETTINGS_VALUES = {
-  validationRule: 'Select at least',
+  validationRule: "Select at least",
   validationLength: 2,
-  fontSize: '20',
+  fontSize: "20",
 };
 
-const runSharedSettingsFlow = async (surface: TEnvelopeEditorSurface): Promise<TSharedSettingsFlowResult> => {
+const runSharedSettingsFlow = async (
+  surface: TEnvelopeEditorSurface,
+): Promise<TSharedSettingsFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, 'e2e-field-group-sync');
+  const externalId = await prepareFieldsStep(surface, "e2e-field-group-sync");
 
   // Checkbox group of three.
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowOne);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowOne);
   const checkboxGroupId = await createFieldSettingsGroup(root);
 
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowTwo);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowTwo);
   await selectFieldSettingsGroupSuggestion(root, checkboxGroupId);
 
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowThree);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowThree);
   await selectFieldSettingsGroupSuggestion(root, checkboxGroupId);
 
   // Edit A: the validation rule and required flag sync, the font size does not.
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
 
-  await root.getByTestId('field-form-validationRule').click();
-  await root.getByRole('option', { name: SHARED_SETTINGS_VALUES.validationRule }).click();
-  await root.getByTestId('field-form-validationLength').click();
-  await root.getByRole('option', { name: String(SHARED_SETTINGS_VALUES.validationLength), exact: true }).click();
+  await root.getByTestId("field-form-validationRule").click();
+  await root.getByRole("option", { name: SHARED_SETTINGS_VALUES.validationRule }).click();
+  await root.getByTestId("field-form-validationLength").click();
+  await root
+    .getByRole("option", { name: String(SHARED_SETTINGS_VALUES.validationLength), exact: true })
+    .click();
 
-  await root.getByTestId('field-form-required').click();
-  await root.getByTestId('field-form-fontSize').fill(SHARED_SETTINGS_VALUES.fontSize);
+  await root.getByTestId("field-form-required").click();
+  await root.getByTestId("field-form-fontSize").fill(SHARED_SETTINGS_VALUES.fontSize);
 
   // Radio group of two, each with a checked option. Only one may remain checked.
-  await placeFieldOnCanvas(root, 'Radio', POSITIONS.rowFour);
-  await root.getByTestId('field-form-values-0-checked').click();
+  await placeFieldOnCanvas(root, "Radio", POSITIONS.rowFour);
+  await root.getByTestId("field-form-values-0-checked").click();
   const radioGroupId = await createFieldSettingsGroup(root);
 
-  await placeFieldOnCanvas(root, 'Radio', POSITIONS.rowFive);
+  await placeFieldOnCanvas(root, "Radio", POSITIONS.rowFive);
   await selectFieldSettingsGroupSuggestion(root, radioGroupId);
-  await root.getByTestId('field-form-values-0-checked').click();
+  await root.getByTestId("field-form-values-0-checked").click();
 
   // Reload and confirm the sync is reflected in the sidebar for a sibling.
   await reloadFieldsStep(root);
 
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
-  await expect(root.getByTestId('field-form-required')).toHaveAttribute('data-state', 'checked');
-  await expect(root.getByTestId('field-form-validationLength')).toContainText(
+  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "checked");
+  await expect(root.getByTestId("field-form-validationLength")).toContainText(
     String(SHARED_SETTINGS_VALUES.validationLength),
   );
 
   await selectFieldOnCanvas(root, POSITIONS.rowFour);
-  await expect(root.getByTestId('field-form-values-0-checked')).toHaveAttribute('data-state', 'unchecked');
+  await expect(root.getByTestId("field-form-values-0-checked")).toHaveAttribute(
+    "data-state",
+    "unchecked",
+  );
 
   return { externalId, checkboxGroupId, radioGroupId };
 };
@@ -430,86 +453,91 @@ type TGroupInvalidationFlowResult = TFlowResult & {
   radioGroupId: string;
 };
 
-const runGroupInvalidationFlow = async (surface: TEnvelopeEditorSurface): Promise<TGroupInvalidationFlowResult> => {
+const runGroupInvalidationFlow = async (
+  surface: TEnvelopeEditorSurface,
+): Promise<TGroupInvalidationFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, 'e2e-field-group-invalidation');
+  const externalId = await prepareFieldsStep(surface, "e2e-field-group-invalidation");
 
   // Three single option checkboxes requiring at least three options across the group.
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowOne);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowOne);
   const checkboxGroupId = await createFieldSettingsGroup(root);
 
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowTwo);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowTwo);
   await selectFieldSettingsGroupSuggestion(root, checkboxGroupId);
 
-  await placeFieldOnCanvas(root, 'Checkbox', POSITIONS.rowThree);
+  await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowThree);
   await selectFieldSettingsGroupSuggestion(root, checkboxGroupId);
 
-  await root.getByTestId('field-form-validationRule').click();
-  await root.getByRole('option', { name: 'Select at least' }).click();
-  await root.getByTestId('field-form-validationLength').click();
-  await root.getByRole('option', { name: '3', exact: true }).click();
+  await root.getByTestId("field-form-validationRule").click();
+  await root.getByRole("option", { name: "Select at least" }).click();
+  await root.getByTestId("field-form-validationLength").click();
+  await root.getByRole("option", { name: "3", exact: true }).click();
 
   // The group's three options already satisfy the rule, so the edited field gains none.
-  await expect(root.getByTestId('field-form-values-0-value')).toBeVisible();
-  await expect(root.getByTestId('field-form-values-1-value')).toHaveCount(0);
+  await expect(root.getByTestId("field-form-values-0-value")).toBeVisible();
+  await expect(root.getByTestId("field-form-values-1-value")).toHaveCount(0);
 
   // Deleting a field drops the group's options below the rule, so the rule is removed.
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
-  await getFieldActionToolbarButton(root, 'Remove').click();
+  await getFieldActionToolbarButton(root, "Remove").click();
   await expectStatusTextToBeVisible(root, TEST_VALUES.validationRemovedNotice);
   await root
-    .getByRole('status')
+    .getByRole("status")
     .filter({ hasText: TEST_VALUES.validationRemovedNotice })
-    .getByRole('button', { name: 'Dismiss' })
+    .getByRole("button", { name: "Dismiss" })
     .click();
 
   // The length select falls back to its placeholder once the rule is removed.
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
-  await expect(root.getByTestId('field-form-validationLength')).toContainText('Pick a number');
+  await expect(root.getByTestId("field-form-validationLength")).toContainText("Pick a number");
 
   // Re-apply "at least 3". The group has two options left, so the edited field gains only the
   // one option it is short, then removing it in the sidebar drops the group below the rule again.
-  await root.getByTestId('field-form-validationRule').click();
-  await root.getByRole('option', { name: 'Select at least' }).click();
-  await root.getByTestId('field-form-validationLength').click();
-  await root.getByRole('option', { name: '3', exact: true }).click();
+  await root.getByTestId("field-form-validationRule").click();
+  await root.getByRole("option", { name: "Select at least" }).click();
+  await root.getByTestId("field-form-validationLength").click();
+  await root.getByRole("option", { name: "3", exact: true }).click();
 
-  await expect(root.getByTestId('field-form-values-1-value')).toBeVisible();
-  await expect(root.getByTestId('field-form-values-2-value')).toHaveCount(0);
+  await expect(root.getByTestId("field-form-values-1-value")).toBeVisible();
+  await expect(root.getByTestId("field-form-values-2-value")).toHaveCount(0);
   await expect(root.getByText(TEST_VALUES.validationRemovedNotice)).toHaveCount(0);
 
-  await root.getByTestId('field-form-values-1-remove').click();
+  await root.getByTestId("field-form-values-1-remove").click();
   await expectStatusTextToBeVisible(root, TEST_VALUES.validationRemovedNotice);
   await root
-    .getByRole('status')
+    .getByRole("status")
     .filter({ hasText: TEST_VALUES.validationRemovedNotice })
-    .getByRole('button', { name: 'Dismiss' })
+    .getByRole("button", { name: "Dismiss" })
     .click();
 
   // The open settings form shows the rule as removed.
-  await expect(root.getByTestId('field-form-validationLength')).toContainText('Pick a number');
+  await expect(root.getByTestId("field-form-validationLength")).toContainText("Pick a number");
 
   // Changing the type of a grouped field removes it from the group.
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
-  await changeSelectedFieldType(root, 'Text');
+  await changeSelectedFieldType(root, "Text");
   await openFieldSettingsAdvancedSection(root);
-  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue('');
+  await expect(getFieldSettingsGroupIdInput(root)).toHaveValue("");
 
   // Duplicating a checked grouped radio produces an unchecked clone in the same group.
-  await placeFieldOnCanvas(root, 'Radio', POSITIONS.rowFour);
-  await root.getByTestId('field-form-values-0-checked').click();
+  await placeFieldOnCanvas(root, "Radio", POSITIONS.rowFour);
+  await root.getByTestId("field-form-values-0-checked").click();
   const radioGroupId = await createFieldSettingsGroup(root);
 
   await selectFieldOnCanvas(root, POSITIONS.rowFour);
-  await getFieldActionToolbarButton(root, 'Duplicate').click();
-  expect(await getKonvaElementCountForPage(root, 1, '.field-group')).toBe(4);
+  await getFieldActionToolbarButton(root, "Duplicate").click();
+  expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(4);
 
   // The clone is offset by 3% of the page from the original, so click just below the
   // original's bottom edge to select the clone. The original's action bar sits over that
   // spot, so the selection is cleared first to remove it.
   await getFieldsCanvas(root).click({ position: POSITIONS.rowFive });
   await selectFieldOnCanvas(root, DUPLICATE_RADIO_POSITION);
-  await expect(root.getByTestId('field-form-values-0-checked')).toHaveAttribute('data-state', 'unchecked');
+  await expect(root.getByTestId("field-form-values-0-checked")).toHaveAttribute(
+    "data-state",
+    "unchecked",
+  );
   await openFieldSettingsAdvancedSection(root);
   await expect(getFieldSettingsGroupIdInput(root)).toHaveValue(radioGroupId);
 
@@ -562,29 +590,29 @@ const assertGroupInvalidationPersisted = async (
 // Tests
 // ---------------------------------------------------------------------------
 
-test.describe('document editor', () => {
-  test('field advanced settings: external ID, hide label and groupable types', async ({ page }) => {
+test.describe("document editor", () => {
+  test("field advanced settings: external ID, hide label and groupable types", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runAdvancedSectionFlow(surface);
 
     await assertAdvancedSectionPersisted(surface, externalId);
   });
 
-  test('create, join and leave a field group', async ({ page }) => {
+  test("create, join and leave a field group", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runGroupAssignmentFlow(surface);
 
     await assertGroupAssignmentPersisted(surface, result);
   });
 
-  test('shared settings stay in sync across a field group', async ({ page }) => {
+  test("shared settings stay in sync across a field group", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runSharedSettingsFlow(surface);
 
     await assertSharedSettingsPersisted(surface, result);
   });
 
-  test('invalid field groups heal themselves instead of failing to save', async ({ page }) => {
+  test("invalid field groups heal themselves instead of failing to save", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runGroupInvalidationFlow(surface);
 

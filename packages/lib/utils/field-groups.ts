@@ -1,13 +1,18 @@
-import { FieldType } from '@graffiti/db/enums';
-import { isDeepEqual } from 'remeda';
+import { FieldType } from "@graffiti/db/enums";
+import { isDeepEqual } from "remeda";
 
-import { validateCheckboxField } from '../advanced-fields-validation/validate-checkbox';
-import { validateRadioField } from '../advanced-fields-validation/validate-radio';
-import { canFieldTypeBeGrouped, FIELD_GROUP_SHARED_META_DEFAULTS } from '../constants/field-groups';
-import { AppError, AppErrorCode } from '../errors/app-error';
-import { FIELD_META_DEFAULT_VALUES, ZCheckboxFieldMeta, ZFieldMetaSchema, ZRadioFieldMeta } from '../types/field-meta';
-import type { TFieldMetaSchema, TFieldMetaValue } from '../types/field-meta';
-import { prefixedId } from '../universal/id';
+import { validateCheckboxField } from "../advanced-fields-validation/validate-checkbox";
+import { validateRadioField } from "../advanced-fields-validation/validate-radio";
+import { canFieldTypeBeGrouped, FIELD_GROUP_SHARED_META_DEFAULTS } from "../constants/field-groups";
+import { AppError, AppErrorCode } from "../errors/app-error";
+import {
+  FIELD_META_DEFAULT_VALUES,
+  ZCheckboxFieldMeta,
+  ZFieldMetaSchema,
+  ZRadioFieldMeta,
+} from "../types/field-meta";
+import type { TFieldMetaSchema, TFieldMetaValue } from "../types/field-meta";
+import { prefixedId } from "../universal/id";
 
 /**
  * The minimum shape required to validate a group of fields.
@@ -78,7 +83,10 @@ export const mergeFieldGroupSharedMeta = <T extends TFieldMetaSchema>(
  *
  * Returns a list of error messages, an empty list means the group is valid.
  */
-export const validateFieldGroup = (groupId: string, items: Array<FieldGroupItem>): Array<string> => {
+export const validateFieldGroup = (
+  groupId: string,
+  items: Array<FieldGroupItem>,
+): Array<string> => {
   const errors: Array<string> = [];
 
   if (items.length === 0) {
@@ -104,7 +112,9 @@ export const validateFieldGroup = (groupId: string, items: Array<FieldGroupItem>
   }
 
   const firstSharedMeta = extractFieldGroupSharedMeta(firstItem.type, firstItem.fieldMeta);
-  const otherSharedMetas = items.slice(1).map((item) => extractFieldGroupSharedMeta(item.type, item.fieldMeta));
+  const otherSharedMetas = items
+    .slice(1)
+    .map((item) => extractFieldGroupSharedMeta(item.type, item.fieldMeta));
 
   const mismatchedSharedKeys = Object.keys(firstSharedMeta).filter((key) =>
     otherSharedMetas.some((sharedMeta) => !isDeepEqual(sharedMeta[key], firstSharedMeta[key])),
@@ -112,7 +122,7 @@ export const validateFieldGroup = (groupId: string, items: Array<FieldGroupItem>
 
   if (mismatchedSharedKeys.length > 0) {
     errors.push(
-      `Group "${groupId}": the following field meta values must be identical for all fields in the group: ${mismatchedSharedKeys.join(', ')}`,
+      `Group "${groupId}": the following field meta values must be identical for all fields in the group: ${mismatchedSharedKeys.join(", ")}`,
     );
   }
 
@@ -154,7 +164,10 @@ const validateRadioFieldGroup = (groupId: string, items: Array<FieldGroupItem>):
   return errors.map((error) => `Group "${groupId}": ${error}`);
 };
 
-const validateCheckboxFieldGroup = (groupId: string, items: Array<FieldGroupItem>): Array<string> => {
+const validateCheckboxFieldGroup = (
+  groupId: string,
+  items: Array<FieldGroupItem>,
+): Array<string> => {
   const groupOptions = items.flatMap((item) => {
     const parsed = ZCheckboxFieldMeta.safeParse(item.fieldMeta);
 
@@ -202,8 +215,8 @@ export const assertFieldGroupsValid = (fields: Array<FieldGroupItem>): void => {
 
   if (errors.length > 0) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: errors.join('. '),
-      userMessage: errors.join('. '),
+      message: errors.join(". "),
+      userMessage: errors.join(". "),
     });
   }
 };
@@ -227,7 +240,10 @@ export const assertFieldGroupAllowedForType = (type: FieldType, groupId?: string
 /**
  * Parses field meta, falling back to the default meta for the field type when missing or invalid.
  */
-export const parseFieldMetaOrDefault = (type: FieldType, fieldMeta: TFieldMetaSchema | null): TFieldMetaSchema => {
+export const parseFieldMetaOrDefault = (
+  type: FieldType,
+  fieldMeta: TFieldMetaSchema | null,
+): TFieldMetaSchema => {
   // Stored meta is only typed through the column's JSON type, not validated, so it can
   // still be malformed or an empty object at runtime.
   const parsed = ZFieldMetaSchema.safeParse(fieldMeta);
@@ -235,7 +251,7 @@ export const parseFieldMetaOrDefault = (type: FieldType, fieldMeta: TFieldMetaSc
   return parsed.success && parsed.data ? parsed.data : FIELD_META_DEFAULT_VALUES[type];
 };
 
-const FIELD_GROUP_ID_PREFIX = 'grp';
+const FIELD_GROUP_ID_PREFIX = "grp";
 const FIELD_GROUP_ID_LENGTH = 6;
 const FIELD_GROUP_ID_MAX_ATTEMPTS = 20;
 

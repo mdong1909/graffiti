@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,29 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useState, useTransition } from 'react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useState, useTransition } from "react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { AdminUserView } from '~/client/admin/users-views';
-import type { TAdminUser } from '~/client/admin/users-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { AdminUserView } from "~/client/admin/users-views";
+import type { TAdminUser } from "~/client/admin/users-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminUserDisableDialogProps = {
   className?: string;
   userToDisable: TAdminUser;
 };
 
-export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDisableDialogProps) => {
-  const [email, setEmail] = useState('');
+export const AdminUserDisableDialog = ({
+  className,
+  userToDisable,
+}: AdminUserDisableDialogProps) => {
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -50,9 +53,9 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
-        .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to disable this user.')
-        .otherwise(() => 'An error occurred while disabling the user.');
+        .with(AppErrorCode.NOT_FOUND, () => "User not found.")
+        .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to disable this user.")
+        .otherwise(() => "An error occurred while disabling the user.");
 
       setError(errorMessage);
     }
@@ -72,8 +75,8 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
               <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Disable Account</DialogTitle>
                 <Notice tone="danger" className={classes.dangerSelection}>
-                  This action is reversible, but please be careful as the account may be affected permanently (e.g.
-                  their settings and contents not being restored properly).
+                  This action is reversible, but please be careful as the account may be affected
+                  permanently (e.g. their settings and contents not being restored properly).
                 </Notice>
               </DialogHeader>
               <div>
@@ -103,8 +106,8 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
         }
         description={
           <>
-            Disabling the user results in the user not being able to use the account. It also disables all the related
-            contents such as subscription, webhooks, teams, and API keys.
+            Disabling the user results in the user not being able to use the account. It also
+            disables all the related contents such as subscription, webhooks, teams, and API keys.
           </>
         }
       />

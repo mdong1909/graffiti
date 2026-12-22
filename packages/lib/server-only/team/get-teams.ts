@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { teamMembers } from '@graffiti/db/schema';
-import { TeamSchema } from '@graffiti/db/zod';
-import { eq } from 'drizzle-orm';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { teamMembers } from "@graffiti/db/schema";
+import { TeamSchema } from "@graffiti/db/zod";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
 
-import { buildTeamAccessCondition } from './team-access';
+import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamsOptions = {
   userId: number;

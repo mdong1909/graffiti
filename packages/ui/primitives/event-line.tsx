@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import classes from './event-line.module.css';
+import classes from "./event-line.module.css";
 
 type EventLineProps = {
   /** What kind of thing happened: a `Mark` at `xs`. */

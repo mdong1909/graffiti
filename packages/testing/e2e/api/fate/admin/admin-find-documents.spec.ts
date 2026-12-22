@@ -1,16 +1,16 @@
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { customAlphabet } from 'nanoid';
-import type { Page } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { customAlphabet } from "nanoid";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { apiSignin } from '../../../fixtures/authentication';
-import { callFate } from '../../../fixtures/fate';
-import { parseJsonText } from '../../../fixtures/json';
+import { apiSignin } from "../../../fixtures/authentication";
+import { callFate } from "../../../fixtures/fate";
+import { parseJsonText } from "../../../fixtures/json";
 
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 type AdminDocumentsPage = {
   count: number;
@@ -25,14 +25,14 @@ type AdminDocumentsPage = {
 
 const callAdminFindDocuments = async (page: Page, query: string) => {
   const outcome = await callFate(page, {
-    kind: 'query',
-    name: 'adminDocuments',
+    kind: "query",
+    name: "adminDocuments",
     args: {
       query,
       page: 1,
       perPage: 20,
     },
-    select: ['id', 'count', 'documents.id', 'documents.title'],
+    select: ["id", "count", "documents.id", "documents.title"],
   });
 
   if (!outcome.ok) {
@@ -55,24 +55,26 @@ const callAdminFindDocuments = async (page: Page, query: string) => {
 
 // ─── Access control ──────────────────────────────────────────────────────────
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: non-admin user is refused', async ({ page }) => {
+test("[ADMIN][FATE][FIND_DOCUMENTS]: non-admin user is refused", async ({ page }) => {
   const { user: nonAdminUser } = await seedUser({ isAdmin: false });
 
   await apiSignin({ page, email: nonAdminUser.email, redirectPath: null });
 
-  const { outcome } = await callAdminFindDocuments(page, 'recipient:anything');
+  const { outcome } = await callAdminFindDocuments(page, "recipient:anything");
 
   expect(outcome).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 });
 
 // ─── recipient: prefix ───────────────────────────────────────────────────────
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient email', async ({ page }) => {
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient email", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
 
@@ -82,9 +84,14 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient email
     createDocumentOptions: { title: `recipient-find-match-${nanoid()}` },
   });
 
-  const otherDocument = await seedPendingDocument(sender, team.id, [`other-${nanoid()}@test.graffiti.test`], {
-    createDocumentOptions: { title: `recipient-find-other-${nanoid()}` },
-  });
+  const otherDocument = await seedPendingDocument(
+    sender,
+    team.id,
+    [`other-${nanoid()}@test.graffiti.test`],
+    {
+      createDocumentOptions: { title: `recipient-find-other-${nanoid()}` },
+    },
+  );
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
@@ -96,7 +103,7 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient email
   expect(result?.data.map((document) => document.id)).not.toContain(otherDocument.id);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient name case-insensitively', async ({
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient name case-insensitively", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -112,53 +119,68 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix matches by recipient name 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
   // Query the uppercased name: matching must be case-insensitive.
-  const { outcome, result } = await callAdminFindDocuments(page, `recipient:${recipientName.toUpperCase()}`);
+  const { outcome, result } = await callAdminFindDocuments(
+    page,
+    `recipient:${recipientName.toUpperCase()}`,
+  );
 
   expect(outcome.ok).toBe(true);
   expect(result?.count).toBe(1);
   expect(result?.data.map((document) => document.id)).toContain(matchingDocument.id);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with empty value returns no results', async ({ page }) => {
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with empty value returns no results", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
-  const emptyValueSearch = await callAdminFindDocuments(page, 'recipient:');
+  const emptyValueSearch = await callAdminFindDocuments(page, "recipient:");
 
   expect(emptyValueSearch.outcome.ok).toBe(true);
   expect(emptyValueSearch.result?.data).toEqual([]);
   expect(emptyValueSearch.result?.count).toBe(0);
 
   // Whitespace-only values are treated the same as empty.
-  const whitespaceValueSearch = await callAdminFindDocuments(page, 'recipient:   ');
+  const whitespaceValueSearch = await callAdminFindDocuments(page, "recipient:   ");
 
   expect(whitespaceValueSearch.outcome.ok).toBe(true);
   expect(whitespaceValueSearch.result?.data).toEqual([]);
   expect(whitespaceValueSearch.result?.count).toBe(0);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with no matches returns no results', async ({ page }) => {
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with no matches returns no results", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
-  const { outcome, result } = await callAdminFindDocuments(page, 'recipient:zzzz-no-such-recipient-9x7q');
+  const { outcome, result } = await callAdminFindDocuments(
+    page,
+    "recipient:zzzz-no-such-recipient-9x7q",
+  );
 
   expect(outcome.ok).toBe(true);
   expect(result?.data).toEqual([]);
   expect(result?.count).toBe(0);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with numeric value matches by exact recipient ID', async ({
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with numeric value matches by exact recipient ID", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
 
-  const matchingDocument = await seedPendingDocument(sender, team.id, [`recipient-id-${nanoid()}@test.graffiti.test`], {
-    createDocumentOptions: { title: `recipient-id-match-${nanoid()}` },
-  });
+  const matchingDocument = await seedPendingDocument(
+    sender,
+    team.id,
+    [`recipient-id-${nanoid()}@test.graffiti.test`],
+    {
+      createDocumentOptions: { title: `recipient-id-match-${nanoid()}` },
+    },
+  );
 
   const recipient = matchingDocument.recipients[0];
 
@@ -183,7 +205,7 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with numeric value matches
   expect(result?.data.map((document) => document.id)).not.toContain(decoyDocument.id);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with nonexistent recipient ID returns no results', async ({
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with nonexistent recipient ID returns no results", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -192,14 +214,14 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with nonexistent recipient
 
   // Int4 max - 1: a valid ID-shaped number that no autoincrement recipient
   // sequence will plausibly reach, and that no other test seeds as text.
-  const { outcome, result } = await callAdminFindDocuments(page, 'recipient:2147483646');
+  const { outcome, result } = await callAdminFindDocuments(page, "recipient:2147483646");
 
   expect(outcome.ok).toBe(true);
   expect(result?.data).toEqual([]);
   expect(result?.count).toBe(0);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with oversized number falls back to text search', async ({
+test("[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with oversized number falls back to text search", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -207,7 +229,7 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with oversized number fall
 
   // 99999999999999 exceeds Int4, so it cannot be an ID lookup: it must be
   // treated as text (and must not 500).
-  const oversizedNumber = '99999999999999';
+  const oversizedNumber = "99999999999999";
 
   const matchingDocument = await seedPendingDocument(
     sender,
@@ -226,7 +248,7 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: recipient prefix with oversized number fall
   expect(result?.data.map((document) => document.id)).toContain(matchingDocument.id);
 });
 
-test('[ADMIN][FATE][FIND_DOCUMENTS]: user and team prefixes with oversized numbers return no results', async ({
+test("[ADMIN][FATE][FIND_DOCUMENTS]: user and team prefixes with oversized numbers return no results", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -236,13 +258,13 @@ test('[ADMIN][FATE][FIND_DOCUMENTS]: user and team prefixes with oversized numbe
   // 99999999999999 exceeds Int4, so it can never be a valid user or team ID.
   // The ID schema must reject it so the query returns empty instead of
   // overflowing Postgres and erroring.
-  const userSearch = await callAdminFindDocuments(page, 'user:99999999999999');
+  const userSearch = await callAdminFindDocuments(page, "user:99999999999999");
 
   expect(userSearch.outcome.ok).toBe(true);
   expect(userSearch.result?.data).toEqual([]);
   expect(userSearch.result?.count).toBe(0);
 
-  const teamSearch = await callAdminFindDocuments(page, 'team:99999999999999');
+  const teamSearch = await callAdminFindDocuments(page, "team:99999999999999");
 
   expect(teamSearch.outcome.ok).toBe(true);
   expect(teamSearch.result?.data).toEqual([]);

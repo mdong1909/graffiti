@@ -1,16 +1,16 @@
-import { Group, Text, UnstyledButton } from '@mantine/core';
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { Group, Text, UnstyledButton } from "@mantine/core";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
-import classes from './control-note.module.css';
+import classes from "./control-note.module.css";
 
-export type ControlNoteTone = 'error' | 'warning' | 'info' | 'positive';
+export type ControlNoteTone = "error" | "warning" | "info" | "positive";
 
 export type ControlNoteProps = {
   tone?: ControlNoteTone;
   /** What to do about it, after the words: Try again. */
   action?: { label: string; onClick: () => void };
-  'data-testid'?: string;
+  "data-testid"?: string;
   children?: ReactNode;
 };
 
@@ -22,8 +22,13 @@ export type ControlNoteProps = {
  * `<ControlNote>{error}</ControlNote>`. Errors are announced as alerts, the rest as status.
  * A line about a whole page is a `Notice`.
  */
-export const ControlNote = ({ tone = 'error', action, 'data-testid': testId, children }: ControlNoteProps) => {
-  if (children === null || children === undefined || children === false || children === '') {
+export const ControlNote = ({
+  tone = "error",
+  action,
+  "data-testid": testId,
+  children,
+}: ControlNoteProps) => {
+  if (children === null || children === undefined || children === false || children === "") {
     return null;
   }
 
@@ -35,7 +40,7 @@ export const ControlNote = ({ tone = 'error', action, 'data-testid': testId, chi
       gap={6}
       wrap="nowrap"
       align="flex-start"
-      role={tone === 'error' ? 'alert' : 'status'}
+      role={tone === "error" ? "alert" : "status"}
       data-tone={tone}
       data-testid={testId}
       className={classes.note}
@@ -47,7 +52,7 @@ export const ControlNote = ({ tone = 'error', action, 'data-testid': testId, chi
 
         {action && (
           <>
-            {' '}
+            {" "}
             <UnstyledButton className={classes.action} onClick={action.onClick}>
               {action.label}
             </UnstyledButton>

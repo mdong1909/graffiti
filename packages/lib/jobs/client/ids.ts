@@ -1,5 +1,5 @@
-import { sha256 } from '@noble/hashes/sha2';
-import { bytesToHex } from '@noble/hashes/utils';
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
 
 const READABLE_PREFIX_LENGTH = 60;
 const HASH_LENGTH = 24;
@@ -13,13 +13,13 @@ const HASH_LENGTH = 24;
  * helps in the dashboard; the hash of the raw parts keeps two parts that sanitise alike apart.
  */
 export const buildJobInstanceId = (...parts: Array<string>) => {
-  const raw = parts.join(':');
+  const raw = parts.join(":");
 
   const hash = bytesToHex(sha256(new TextEncoder().encode(raw))).slice(0, HASH_LENGTH);
 
   const readable = raw
-    .replaceAll(/[^A-Za-z0-9_-]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
+    .replaceAll(/[^A-Za-z0-9_-]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "")
     .slice(0, READABLE_PREFIX_LENGTH);
 
   return readable.length > 0 ? `${readable}-${hash}` : hash;

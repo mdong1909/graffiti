@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import type { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites } from '@graffiti/db/schema';
-import { and, desc, eq, ilike } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites } from "@graffiti/db/schema";
+import { and, desc, eq, ilike } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
+import { buildTeamAccessCondition } from "./team-access";
 
 type FindTeamMemberInvitesOptions = {
   userId: number;
@@ -33,7 +33,7 @@ export const findTeamMemberInvites = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     columns: {
       id: true,

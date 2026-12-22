@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { teamClaims, teams } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamClaims, teams } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 /**
  * The team's claim, with no access check: callers either checked access already or act for the system.

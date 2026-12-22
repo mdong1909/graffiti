@@ -1,10 +1,10 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Group, VisuallyHidden } from '@mantine/core';
-import { DownloadSimpleIcon, TrashIcon, XCircleIcon, XIcon } from '@phosphor-icons/react';
-import { useEffect } from 'react';
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Group, VisuallyHidden } from "@mantine/core";
+import { DownloadSimpleIcon, TrashIcon, XCircleIcon, XIcon } from "@phosphor-icons/react";
+import { useEffect } from "react";
 
-import classes from './tables.module.css';
+import classes from "./tables.module.css";
 
 export type EnvelopesTableBulkActionBarProps = {
   selectedCount: number;
@@ -29,13 +29,13 @@ export const EnvelopesTableBulkActionBar = ({
     const onKeyDown = (event: KeyboardEvent) => {
       // Dialogs and popovers call preventDefault when they close on Escape, so
       // this only clears the selection when nothing else consumed the key press.
-      if (event.key === 'Escape' && !event.defaultPrevented) {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         onClearSelection();
       }
     };
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedCount, onClearSelection]);
 
   if (selectedCount === 0) {
@@ -59,14 +59,26 @@ export const EnvelopesTableBulkActionBar = ({
       <div className={classes.bulkDivider} />
 
       {onDownloadClick && (
-        <Button type="button" variant="ghost" size="sm" onClick={onDownloadClick} className={classes.bulkButton}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onDownloadClick}
+          className={classes.bulkButton}
+        >
           <DownloadSimpleIcon size={16} className={classes.bulkIcon} />
           Download
         </Button>
       )}
 
       {onCancelClick && (
-        <Button type="button" variant="ghost" size="sm" onClick={onCancelClick} className={classes.bulkButton}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onCancelClick}
+          className={classes.bulkButton}
+        >
           <XCircleIcon size={16} className={classes.bulkIcon} />
           Cancel
         </Button>

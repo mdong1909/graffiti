@@ -1,31 +1,37 @@
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Box, Group, Text } from '@mantine/core';
-import { useMemo, useState } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { RadioGroup, RadioGroupItem } from "@graffiti/ui/primitives/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Box, Group, Text } from "@mantine/core";
+import { useMemo, useState } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   SubscriptionClaimListView,
   SubscriptionClaimsPageView,
   SubscriptionClaimView,
   allSubscriptionClaimsRequest,
-} from '~/client/admin/teams-views';
-import { AppFatePage } from '~/client/fate/app-fate-page';
+} from "~/client/admin/teams-views";
+import { AppFatePage } from "~/client/fate/app-fate-page";
 
-import { useSearchParams } from '~/client/use-search-params';
-import { urlInteger, urlString, useUrlFilters } from '~/client/use-url-filters';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { AdminTeamStatsTable } from '~/components/tables/admin-team-stats-table';
-import type { TeamStatsDisplayMode } from '~/components/tables/admin-team-stats-table';
-import classes from '~/components/pages/admin/admin-pages.module.css';
+import { useSearchParams } from "~/client/use-search-params";
+import { urlInteger, urlString, useUrlFilters } from "~/client/use-url-filters";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { AdminTeamStatsTable } from "~/components/tables/admin-team-stats-table";
+import type { TeamStatsDisplayMode } from "~/components/tables/admin-team-stats-table";
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
-const ALL_CLAIMS_VALUE = 'all';
+const ALL_CLAIMS_VALUE = "all";
 
 /**
  * The earliest UTC calendar month for which stats exist (the month the feature launched).
@@ -44,8 +50,11 @@ const generatePeriodOptions = (): Array<string> => {
   let year = now.getUTCFullYear();
   let month = now.getUTCMonth() + 1;
 
-  while (year > EARLIEST_PERIOD.year || (year === EARLIEST_PERIOD.year && month >= EARLIEST_PERIOD.month)) {
-    periods.push(`${year}-${String(month).padStart(2, '0')}`);
+  while (
+    year > EARLIEST_PERIOD.year ||
+    (year === EARLIEST_PERIOD.year && month >= EARLIEST_PERIOD.month)
+  ) {
+    periods.push(`${year}-${String(month).padStart(2, "0")}`);
 
     month -= 1;
 
@@ -74,12 +83,12 @@ const TeamStatsContent = () => {
     page: urlInteger,
   });
 
-  const [displayMode, setDisplayMode] = useState<TeamStatsDisplayMode>('usage');
+  const [displayMode, setDisplayMode] = useState<TeamStatsDisplayMode>("usage");
 
   const periodOptions = useMemo(() => generatePeriodOptions(), []);
 
-  const selectedPeriod = searchParams.get('period') ?? currentMonthlyPeriod();
-  const selectedClaim = searchParams.get('claimId') ?? ALL_CLAIMS_VALUE;
+  const selectedPeriod = searchParams.get("period") ?? currentMonthlyPeriod();
+  const selectedClaim = searchParams.get("claimId") ?? ALL_CLAIMS_VALUE;
 
   const { subscriptionClaims: claimsPageRef } = usePageRequest(allSubscriptionClaimsRequest());
   const claimsPage = useView(SubscriptionClaimsPageView, claimsPageRef);
@@ -96,7 +105,7 @@ const TeamStatsContent = () => {
         page: null,
       },
       {
-        history: 'replace',
+        history: "replace",
         debounceMs: 500,
       },
     );
@@ -105,8 +114,8 @@ const TeamStatsContent = () => {
   const onPeriodChange = (value: string) => {
     const params = new URLSearchParams(window.location.search);
 
-    params.set('period', value);
-    params.delete('page');
+    params.set("period", value);
+    params.delete("page");
 
     void setSearchParams(params);
   };
@@ -115,12 +124,12 @@ const TeamStatsContent = () => {
     const params = new URLSearchParams(window.location.search);
 
     if (value === ALL_CLAIMS_VALUE) {
-      params.delete('claimId');
+      params.delete("claimId");
     } else {
-      params.set('claimId', value);
+      params.set("claimId", value);
     }
 
-    params.delete('page');
+    params.delete("page");
 
     void setSearchParams(params);
   };
@@ -177,7 +186,9 @@ const TeamStatsContent = () => {
       <RadioGroup
         value={displayMode}
         onValueChange={(value) =>
-          setDisplayMode(value === 'quotas' ? 'quotas' : value === 'averages' ? 'averages' : 'usage')
+          setDisplayMode(
+            value === "quotas" ? "quotas" : value === "averages" ? "averages" : "usage",
+          )
         }
         className={classes.radioPanel}
       >
@@ -204,8 +215,9 @@ const TeamStatsContent = () => {
       </RadioGroup>
 
       <Notice tone="neutral" className={classes.statsNote}>
-        Documents, emails and api values may not be accurate since they record the amount of times the action was
-        attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.
+        Documents, emails and api values may not be accurate since they record the amount of times
+        the action was attempted. Meaning these values may go over the actual quota, get rejected,
+        and will still be recorded.
       </Notice>
     </div>
   );

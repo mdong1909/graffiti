@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type AssertTeamManagerOptions = {
   teamId: number;
@@ -27,7 +27,7 @@ export const assertTeamManager = async ({ teamId, userId }: AssertTeamManagerOpt
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 };

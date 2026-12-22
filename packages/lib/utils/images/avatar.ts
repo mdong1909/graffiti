@@ -1,14 +1,14 @@
-import { transformImage } from './images';
+import { transformImage } from "./images";
 
 export const optimiseAvatar = async (bytes: string) => {
-  const optimised = await transformImage(Buffer.from(bytes, 'base64'), {
+  const optimised = await transformImage(Buffer.from(bytes, "base64"), {
     transform: {
       width: 512,
       height: 512,
-      fit: 'cover',
+      fit: "cover",
     },
     output: {
-      format: 'image/jpeg',
+      format: "image/jpeg",
       quality: 75,
     },
   });
@@ -19,12 +19,12 @@ export const optimiseAvatar = async (bytes: string) => {
 export const loadAvatar = async (bytes: Uint8Array) => {
   const content = await transformImage(bytes, {
     output: {
-      format: 'image/jpeg',
+      format: "image/jpeg",
     },
   });
 
   return {
-    contentType: 'image/jpeg',
+    contentType: "image/jpeg",
     content: new Uint8Array(content),
   };
 };

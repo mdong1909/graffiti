@@ -1,21 +1,27 @@
-import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Envelope, Recipient } from '@graffiti/db/types';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+import {
+  DocumentStatus,
+  EnvelopeType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import type { Envelope, Recipient } from "@graffiti/db/types";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { AppError, AppErrorCode } from '../errors/app-error';
+import { AppError, AppErrorCode } from "../errors/app-error";
 
 const ZEnvelopeIdSchema = z.string().regex(/^envelope_.{2,}$/);
 
 const MAX_ENVELOPE_IDS_PER_REQUEST = 20;
 
 export type EnvelopeIdOptions = {
-  type: 'envelopeId';
+  type: "envelopeId";
   id: string;
 };
 
 export type EnvelopeIdsOptions = {
-  type: 'envelopeId';
+  type: "envelopeId";
   ids: Array<string>;
 };
 
@@ -24,12 +30,15 @@ export type EnvelopeIdsOptions = {
  *
  * This is UNSAFE because does not validate access.
  */
-export const unsafeBuildEnvelopeIdQuery = (options: EnvelopeIdOptions, expectedEnvelopeType: EnvelopeType | null) => {
+export const unsafeBuildEnvelopeIdQuery = (
+  options: EnvelopeIdOptions,
+  expectedEnvelopeType: EnvelopeType | null,
+) => {
   const parsed = ZEnvelopeIdSchema.safeParse(options.id);
 
   if (!parsed.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid envelope ID',
+      message: "Invalid envelope ID",
     });
   }
 
@@ -52,10 +61,13 @@ export const unsafeBuildEnvelopeIdQuery = (options: EnvelopeIdOptions, expectedE
  *
  * @throws AppError if any ID is invalid or if the array exceeds the maximum limit
  */
-export const unsafeBuildEnvelopeIdsQuery = (options: EnvelopeIdsOptions, expectedEnvelopeType: EnvelopeType | null) => {
+export const unsafeBuildEnvelopeIdsQuery = (
+  options: EnvelopeIdsOptions,
+  expectedEnvelopeType: EnvelopeType | null,
+) => {
   if (!options.ids || options.ids.length === 0) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'At least one ID is required',
+      message: "At least one ID is required",
     });
   }
 
@@ -105,13 +117,13 @@ export const areContentsImprinted = (status: DocumentStatus) => {
   return status !== DocumentStatus.DRAFT;
 };
 
-export const canContentBeChanged = (envelope: Pick<Envelope, 'status'>) => {
+export const canContentBeChanged = (envelope: Pick<Envelope, "status">) => {
   return envelope.status === DocumentStatus.DRAFT;
 };
 
 export const getEnvelopeItemPermissions = (
-  envelope: Pick<Envelope, 'completedAt' | 'deletedAt' | 'type' | 'status'>,
-  recipients: Array<Pick<Recipient, 'role' | 'signingStatus' | 'sendStatus'>>,
+  envelope: Pick<Envelope, "completedAt" | "deletedAt" | "type" | "status">,
+  recipients: Array<Pick<Recipient, "role" | "signingStatus" | "sendStatus">>,
 ): EnvelopeItemPermissions => {
   // Always reject completed/rejected/cancelled/deleted envelopes.
   if (
@@ -160,7 +172,7 @@ export const getEnvelopeItemPermissions = (
 };
 
 export const removePdfExtension = (fileName: string) => {
-  return fileName.replace(/\.pdf$/i, '');
+  return fileName.replace(/\.pdf$/i, "");
 };
 
 type CopiedEnvelopeItemTitleOptions = {
@@ -180,7 +192,9 @@ export const getCopiedEnvelopeItemTitle = ({
   envelopeTitle,
 }: CopiedEnvelopeItemTitleOptions) => {
   const title =
-    customTitle?.trim() || removePdfExtension(templateItemTitle).trim() || removePdfExtension(envelopeTitle).trim();
+    customTitle?.trim() ||
+    removePdfExtension(templateItemTitle).trim() ||
+    removePdfExtension(envelopeTitle).trim();
 
   return title || envelopeTitle;
 };

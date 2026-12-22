@@ -1,6 +1,6 @@
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -10,17 +10,24 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Fieldset, Group } from '@mantine/core';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Fieldset, Group } from "@mantine/core";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { authClient } from '../../client/auth-client';
-import classes from './tables.module.css';
+import { authClient } from "../../client/auth-client";
+import classes from "./tables.module.css";
 
 export type SettingsSecurityPasskeyTableActionsProps = {
   className?: string;
@@ -69,7 +76,7 @@ export const SettingsSecurityPasskeyTableActions = ({
     setIsUpdatingPasskey(false);
 
     if (error) {
-      setUpdateError('We are unable to update this passkey at the moment. Please try again later.');
+      setUpdateError("We are unable to update this passkey at the moment. Please try again later.");
 
       return;
     }
@@ -90,7 +97,7 @@ export const SettingsSecurityPasskeyTableActions = ({
     setIsDeletingPasskey(false);
 
     if (error) {
-      setDeleteError('We are unable to remove this passkey at the moment. Please try again later.');
+      setDeleteError("We are unable to remove this passkey at the moment. Please try again later.");
 
       return;
     }

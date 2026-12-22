@@ -1,8 +1,8 @@
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
-import { HTTPException } from 'hono/http-exception';
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { HTTPException } from "hono/http-exception";
 
-import { requireSession } from './require-session';
+import { requireSession } from "./require-session";
 
 type SessionContext = Parameters<typeof requireSession>[0] & {
   redirect: (location: string) => Response;
@@ -19,7 +19,7 @@ export const requireAdmin = (c: SessionContext): SessionState => {
   const state = requireSession(c);
 
   if (!isAdmin(state.user)) {
-    throw new HTTPException(302, { res: c.redirect('/') });
+    throw new HTTPException(302, { res: c.redirect("/") });
   }
 
   return state;

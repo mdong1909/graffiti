@@ -1,21 +1,24 @@
-import type { ImageLoadingState, PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { PDF_VIEWER_PAGE_CLASSNAME } from '@graffiti/lib/constants/pdf-viewer';
-import { cn } from '@graffiti/ui/lib/utils';
-import pMap from 'p-map';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
-import type React from 'react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type {
+  ImageLoadingState,
+  PageRenderData,
+} from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/lib/constants/pdf-viewer";
+import { cn } from "@graffiti/ui/lib/utils";
+import pMap from "p-map";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
+import type React from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { FileTextIcon } from '@phosphor-icons/react';
-import type { ScrollTarget } from '../virtual-list/use-virtual-list';
-import { useVirtualList } from '../virtual-list/use-virtual-list';
-import { PdfViewerPageImage } from './pdf-viewer-page-image';
-import { PdfViewerErrorState, PdfViewerLoadingState } from './pdf-viewer-states';
-import { useScrollToPage } from './use-scroll-to-page';
-import classes from './pdf-viewer.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { FileTextIcon } from "@phosphor-icons/react";
+import type { ScrollTarget } from "../virtual-list/use-virtual-list";
+import { useVirtualList } from "../virtual-list/use-virtual-list";
+import { PdfViewerPageImage } from "./pdf-viewer-page-image";
+import { PdfViewerErrorState, PdfViewerLoadingState } from "./pdf-viewer-states";
+import { useScrollToPage } from "./use-scroll-to-page";
+import classes from "./pdf-viewer.module.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
@@ -24,7 +27,7 @@ type PageMeta = {
   height: number;
 };
 
-type LoadingState = 'loading' | 'loaded' | 'error';
+type LoadingState = "loading" | "loaded" | "error";
 
 const LOW_RENDER_RESOLUTION = 1;
 const HIGH_RENDER_RESOLUTION = 2;
@@ -84,7 +87,7 @@ export default function PDFViewer({
 }: PDFViewerProps) {
   const $el = useRef<HTMLDivElement>(null);
 
-  const [loadingState, setLoadingState] = useState<LoadingState>('loading');
+  const [loadingState, setLoadingState] = useState<LoadingState>("loading");
 
   const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
 
@@ -99,16 +102,16 @@ export default function PDFViewer({
 
     const fetchMetadata = async () => {
       try {
-        setLoadingState('loading');
+        setLoadingState("loading");
         setPages([]);
 
         if (isCancelled) {
           return;
         }
 
-        let result: Uint8Array | null = typeof data === 'string' ? null : new Uint8Array(data);
+        let result: Uint8Array | null = typeof data === "string" ? null : new Uint8Array(data);
 
-        if (typeof data === 'string') {
+        if (typeof data === "string") {
           const response = await fetch(data);
 
           if (!response.ok) {
@@ -122,7 +125,8 @@ export default function PDFViewer({
           return;
         }
 
-        const loadedPdf = await pdfjsLib.getDocument({ data: result, cMapUrl: '/static/cmaps/' }).promise;
+        const loadedPdf = await pdfjsLib.getDocument({ data: result, cMapUrl: "/static/cmaps/" })
+          .promise;
 
         if (isCancelled) {
           await loadedPdf.destroy();
@@ -137,15 +141,18 @@ export default function PDFViewer({
         pdfRef.current = loadedPdf;
 
         // Fetch the pages
-        const pages = await pMap(Array.from({ length: loadedPdf.numPages }), async (_, pageIndex) => {
-          const page = await loadedPdf.getPage(pageIndex + 1);
-          const viewport = page.getViewport({ scale: 1 });
+        const pages = await pMap(
+          Array.from({ length: loadedPdf.numPages }),
+          async (_, pageIndex) => {
+            const page = await loadedPdf.getPage(pageIndex + 1);
+            const viewport = page.getViewport({ scale: 1 });
 
-          return {
-            width: viewport.width,
-            height: viewport.height,
-          };
-        });
+            return {
+              width: viewport.width,
+              height: viewport.height,
+            };
+          },
+        );
 
         if (isCancelled) {
           return;
@@ -153,14 +160,14 @@ export default function PDFViewer({
 
         setPages(pages);
 
-        setLoadingState('loaded');
+        setLoadingState("loaded");
       } catch (error) {
         if (isCancelled) {
           return;
         }
 
         logger.error(error);
-        setLoadingState('error');
+        setLoadingState("error");
       }
     };
 
@@ -178,13 +185,13 @@ export default function PDFViewer({
 
   // Notify when document is loaded
   useEffect(() => {
-    if (loadingState === 'loaded' && onDocumentLoad) {
+    if (loadingState === "loaded" && onDocumentLoad) {
       onDocumentLoad();
     }
   }, [loadingState, onDocumentLoad]);
 
-  const isLoading = loadingState === 'loading';
-  const hasError = loadingState === 'error';
+  const isLoading = loadingState === "loading";
+  const hasError = loadingState === "error";
 
   if (!data) {
     return (
@@ -205,7 +212,7 @@ export default function PDFViewer({
       {hasError && <PdfViewerErrorState />}
 
       {/* Loaded State */}
-      {loadingState === 'loaded' && pages.length > 0 && pdfRef.current && (
+      {loadingState === "loaded" && pages.length > 0 && pdfRef.current && (
         <VirtualizedPageList
           scrollParentRef={scrollParentRef}
           constraintRef={$el}
@@ -249,7 +256,8 @@ const VirtualizedPageList = ({
     constraintRef,
     contentRef,
     itemCount: numPages,
-    itemSize: (index, width) => getPageItemSize(pages[index], getDisplayWidth(width, zoom, maxPageWidth)),
+    itemSize: (index, width) =>
+      getPageItemSize(pages[index], getDisplayWidth(width, zoom, maxPageWidth)),
     overscan: 5,
   });
 
@@ -270,18 +278,20 @@ const VirtualizedPageList = ({
     }
 
     const contentEl = contentRef.current;
-    const scrollEl = scrollParentRef === 'window' ? document.scrollingElement : scrollParentRef.current;
+    const scrollEl =
+      scrollParentRef === "window" ? document.scrollingElement : scrollParentRef.current;
 
     if (!contentEl || !scrollEl) {
       return;
     }
 
-    const viewportHeight = scrollParentRef === 'window' ? window.innerHeight : scrollEl.clientHeight;
+    const viewportHeight =
+      scrollParentRef === "window" ? window.innerHeight : scrollEl.clientHeight;
 
     // Only depends on the content above the page list, which is unaffected by zoom.
     const contentOffsetTop =
       contentEl.getBoundingClientRect().top -
-      (scrollParentRef === 'window' ? 0 : scrollEl.getBoundingClientRect().top) +
+      (scrollParentRef === "window" ? 0 : scrollEl.getBoundingClientRect().top) +
       scrollEl.scrollTop;
 
     const oldMetrics = computePageMetrics(pages, previousDisplayWidth);
@@ -303,7 +313,9 @@ const VirtualizedPageList = ({
     }
 
     const pageFraction =
-      oldMetrics.sizes[pageIndex] > 0 ? (oldCenterY - oldMetrics.offsets[pageIndex]) / oldMetrics.sizes[pageIndex] : 0;
+      oldMetrics.sizes[pageIndex] > 0
+        ? (oldCenterY - oldMetrics.offsets[pageIndex]) / oldMetrics.sizes[pageIndex]
+        : 0;
 
     const newCenterY = newMetrics.offsets[pageIndex] + pageFraction * newMetrics.sizes[pageIndex];
 
@@ -319,10 +331,10 @@ const VirtualizedPageList = ({
       data-page-count={numPages}
       style={{
         height: `${totalSize}px`,
-        width: displayWidth > 0 ? `${displayWidth}px` : '100%',
+        width: displayWidth > 0 ? `${displayWidth}px` : "100%",
         // Not flex centering: overflowing pages must stay reachable by scrolling.
-        margin: '0 auto',
-        position: 'relative',
+        margin: "0 auto",
+        position: "relative",
       }}
     >
       {virtualItems.map((virtualItem) => {
@@ -340,7 +352,7 @@ const VirtualizedPageList = ({
           <div
             key={virtualItem.key}
             style={{
-              position: 'absolute',
+              position: "absolute",
               top: 0,
               left: 0,
               width: displayWidth,
@@ -374,7 +386,8 @@ const getDisplayWidth = (constraintWidth: number, zoom: number, maxPageWidth?: n
     return 0;
   }
 
-  const baseWidth = maxPageWidth !== undefined ? Math.min(constraintWidth, maxPageWidth) : constraintWidth;
+  const baseWidth =
+    maxPageWidth !== undefined ? Math.min(constraintWidth, maxPageWidth) : constraintWidth;
 
   return Math.floor(baseWidth * zoom);
 };
@@ -438,11 +451,12 @@ const PdfViewerPage = ({
   // dependencies so both appear at once.
   const [isCustomRendererReady, setIsCustomRendererReady] = useState(false);
 
-  const isPageReady = imageLoadingState === 'loaded' && (!CustomPageRenderer || isCustomRendererReady);
+  const isPageReady =
+    imageLoadingState === "loaded" && (!CustomPageRenderer || isCustomRendererReady);
 
   return (
     <div className={classes.page} style={{ width: scaledWidth, height: scaledHeight }}>
-      {CustomPageRenderer && imageLoadingState === 'loaded' && (
+      {CustomPageRenderer && imageLoadingState === "loaded" && (
         <CustomPageRenderer
           pageData={{
             scale,
@@ -456,7 +470,11 @@ const PdfViewerPage = ({
         />
       )}
 
-      <PdfViewerPageImage imageLoadingState={imageLoadingState} isPageReady={isPageReady} imageProps={imageProps} />
+      <PdfViewerPageImage
+        imageLoadingState={imageLoadingState}
+        isPageReady={isPageReady}
+        imageProps={imageProps}
+      />
     </div>
   );
 };
@@ -464,10 +482,16 @@ const PdfViewerPage = ({
 /**
  * Manages rendering a page from a pdf.
  */
-const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: PdfViewerPageProps) => {
-  const [imageLoadingState, setImageLoadingState] = useState<ImageLoadingState>('loading');
+const usePdfPageImage = ({
+  pageNumber,
+  pdf,
+  scale,
+  scaledWidth,
+  scaledHeight,
+}: PdfViewerPageProps) => {
+  const [imageLoadingState, setImageLoadingState] = useState<ImageLoadingState>("loading");
 
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState("");
   const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -523,14 +547,14 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
 
         const renderScale = scale * resolution;
         const viewport = page.getViewport({ scale: renderScale });
-        const canvas = document.createElement('canvas');
+        const canvas = document.createElement("canvas");
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
 
-        const context = canvas.getContext('2d');
+        const context = canvas.getContext("2d");
 
         if (!context) {
-          throw new Error('Failed to get canvas context');
+          throw new Error("Failed to get canvas context");
         }
 
         currentTask = page.render({
@@ -548,16 +572,16 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
 
         setRenderedImageMeta(resolution);
 
-        setImageUrl(canvas.toDataURL('image/jpeg'));
+        setImageUrl(canvas.toDataURL("image/jpeg"));
       } catch (error) {
-        if (error instanceof Error && error.name === 'RenderingCancelledException') {
+        if (error instanceof Error && error.name === "RenderingCancelledException") {
           return;
         }
 
         if (!isCancelled) {
           logger.error(error);
 
-          setImageLoadingState('error');
+          setImageLoadingState("error");
         }
       } finally {
         if (renderTaskRef.current === currentTask) {
@@ -585,7 +609,7 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
   }, [pdf, pageNumber, scale]);
 
   const imageProps = useMemo(
-    (): React.ImgHTMLAttributes<HTMLImageElement> & { alt: ''; 'data-page-number': number } => ({
+    (): React.ImgHTMLAttributes<HTMLImageElement> & { alt: ""; "data-page-number": number } => ({
       className: PDF_VIEWER_PAGE_CLASSNAME,
       width: scaledWidth,
       height: scaledHeight,
@@ -595,13 +619,13 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
       style: {
         width: scaledWidth,
         height: scaledHeight,
-        maxWidth: 'none',
+        maxWidth: "none",
       },
-      alt: '',
-      onLoad: () => setImageLoadingState('loaded'),
-      onError: () => setImageLoadingState('error'),
+      alt: "",
+      onLoad: () => setImageLoadingState("loaded"),
+      onError: () => setImageLoadingState("error"),
       src: imageUrl,
-      'data-page-number': pageNumber,
+      "data-page-number": pageNumber,
       draggable: false,
     }),
     [scaledWidth, scaledHeight, imageUrl, pageNumber],

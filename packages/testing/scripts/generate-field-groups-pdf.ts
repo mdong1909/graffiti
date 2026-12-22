@@ -6,19 +6,19 @@
  * The layout is driven by `constants/field-groups-pdf-layout.ts`, which is also used to position
  * the fields, so regenerate the PDF whenever that layout changes.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { PDF, rgb } from '@libpdf/core';
+import fs from "node:fs";
+import path from "node:path";
+import { PDF, rgb } from "@libpdf/core";
 
 import {
   calculateFieldGroupsPdfCell,
   FIELD_GROUPS_PDF_GRID,
   FIELD_GROUPS_PDF_PAGE,
   FIELD_GROUPS_PDF_PAGES,
-} from '../constants/field-groups-pdf-layout';
+} from "../constants/field-groups-pdf-layout";
 
-const OUTPUT_PATH = path.join(__dirname, '../../../assets/field-groups.pdf');
-const FONT_DIR = path.join(__dirname, '../../../apps/graffiti/public/fonts');
+const OUTPUT_PATH = path.join(__dirname, "../../../assets/field-groups.pdf");
+const FONT_DIR = path.join(__dirname, "../../../apps/graffiti/public/fonts");
 
 const COLORS = {
   text: rgb(0.1, 0.1, 0.1),
@@ -27,7 +27,12 @@ const COLORS = {
   cellFill: rgb(0.97, 0.97, 0.97),
 };
 
-const percentToPoints = (percentX: number, percentY: number, percentWidth: number, percentHeight: number) => {
+const percentToPoints = (
+  percentX: number,
+  percentY: number,
+  percentWidth: number,
+  percentHeight: number,
+) => {
   const { width: pageWidth, height: pageHeight } = FIELD_GROUPS_PDF_PAGE;
 
   const width = (percentWidth / 100) * pageWidth;
@@ -43,11 +48,15 @@ const percentToPoints = (percentX: number, percentY: number, percentWidth: numbe
 const generate = async () => {
   const pdf = PDF.create();
 
-  const regularFont = pdf.embedFont(new Uint8Array(fs.readFileSync(path.join(FONT_DIR, 'inter-regular.ttf'))));
-  const boldFont = pdf.embedFont(new Uint8Array(fs.readFileSync(path.join(FONT_DIR, 'inter-bold.ttf'))));
+  const regularFont = pdf.embedFont(
+    new Uint8Array(fs.readFileSync(path.join(FONT_DIR, "inter-regular.ttf"))),
+  );
+  const boldFont = pdf.embedFont(
+    new Uint8Array(fs.readFileSync(path.join(FONT_DIR, "inter-bold.ttf"))),
+  );
 
   FIELD_GROUPS_PDF_PAGES.forEach((pageSpec, pageIndex) => {
-    const page = pdf.addPage({ size: 'letter' });
+    const page = pdf.addPage({ size: "letter" });
 
     const { width: pageWidth, height: pageHeight } = FIELD_GROUPS_PDF_PAGE;
     const marginX = (FIELD_GROUPS_PDF_GRID.startX / 100) * pageWidth;
@@ -83,7 +92,12 @@ const generate = async () => {
 
       row.cells.forEach((cellWidth, columnIndex) => {
         const cell = calculateFieldGroupsPdfCell(rowIndex, columnIndex, cellWidth);
-        const { x, y, width, height } = percentToPoints(cell.positionX, cell.positionY, cell.width, cell.height);
+        const { x, y, width, height } = percentToPoints(
+          cell.positionX,
+          cell.positionY,
+          cell.width,
+          cell.height,
+        );
 
         page.drawRectangle({
           x,

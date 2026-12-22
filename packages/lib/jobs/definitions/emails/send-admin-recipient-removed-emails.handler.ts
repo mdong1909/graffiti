@@ -1,16 +1,16 @@
-import { db } from '@graffiti/db';
-import { envelopes } from '@graffiti/db/schema';
-import { RecipientRemovedByAdminEmailTemplate } from '@graffiti/email/templates/recipient-removed-by-admin';
-import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { envelopes } from "@graffiti/db/schema";
+import { RecipientRemovedByAdminEmailTemplate } from "@graffiti/email/templates/recipient-removed-by-admin";
+import { eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
-import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendAdminRecipientRemovedEmailsJobDefinition } from './send-admin-recipient-removed-emails';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { isRecipientEmailValidForSending } from "../../../utils/recipients";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendAdminRecipientRemovedEmailsJobDefinition } from "./send-admin-recipient-removed-emails";
 
 export const run = async ({
   payload,
@@ -39,17 +39,18 @@ export const run = async ({
     return;
   }
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
-  const shouldNotifyRecipient = notifyRecipient && isRecipientEmailValidForSending({ email: recipientEmail });
+  const shouldNotifyRecipient =
+    notifyRecipient && isRecipientEmailValidForSending({ email: recipientEmail });
 
   // The document's `recipientRemoved` email preference is intentionally ignored
   // for admin removals. Team email disabling and limits still apply.
   if (shouldNotifyRecipient) {
     const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
-      emailType: 'RECIPIENT',
+      emailType: "RECIPIENT",
       source: {
-        type: 'team',
+        type: "team",
         teamId: envelope.teamId,
       },
       meta: envelope.documentMeta,
@@ -62,12 +63,12 @@ export const run = async ({
         await assertTeamRatesAndLimits({
           teamId,
           teamClaim: claims,
-          type: 'email',
+          type: "email",
           count: 1,
         });
       } catch {
         io.logger.warn({
-          msg: 'Admin recipient removed email dropped: org email limit exceeded',
+          msg: "Admin recipient removed email dropped: org email limit exceeded",
           teamId,
           envelopeId: envelope.id,
         });
@@ -78,21 +79,21 @@ export const run = async ({
 
     if (isWithinEmailLimits) {
       const template = createElement(RecipientRemovedByAdminEmailTemplate, {
-        audience: 'recipient',
+        audience: "recipient",
         documentName: envelope.title,
         recipientName,
         recipientEmail,
         assetBaseUrl,
       });
 
-      await io.runTask('send-admin-recipient-removed-email-recipient', async () => {
+      await io.runTask("send-admin-recipient-removed-email-recipient", async () => {
         await sendMail({
           to: {
             address: recipientEmail,
             name: recipientName,
           },
           replyTo: replyToEmail,
-          subject: 'You have been removed from a document',
+          subject: "You have been removed from a document",
           react: template,
           branding,
         });
@@ -107,29 +108,29 @@ export const run = async ({
   }
 
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
   });
 
   const ownerTemplate = createElement(RecipientRemovedByAdminEmailTemplate, {
-    audience: 'owner',
+    audience: "owner",
     documentName: envelope.title,
     recipientName,
     recipientEmail,
     assetBaseUrl,
   });
 
-  await io.runTask('send-admin-recipient-removed-email-owner', async () => {
+  await io.runTask("send-admin-recipient-removed-email-owner", async () => {
     await sendMail({
       to: {
         address: ownerEmail,
-        name: envelope.user.name || '',
+        name: envelope.user.name || "",
       },
-      subject: 'A recipient has been removed from your document',
+      subject: "A recipient has been removed from your document",
       react: ownerTemplate,
       branding,
     });

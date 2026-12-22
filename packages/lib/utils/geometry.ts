@@ -1,4 +1,4 @@
-import { clamp } from 'remeda';
+import { clamp } from "remeda";
 
 export type Size = {
   width: number;

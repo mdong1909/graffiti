@@ -1,6 +1,6 @@
-import { defineHandler } from 'void';
-import { env } from 'void/env';
-import { storage } from 'void/storage';
+import { defineHandler } from "void";
+import { env } from "void/env";
+import { storage } from "void/storage";
 
 /**
  * VOID-WORKAROUND(seed-storage): seeds run in Node, which cannot write to the dev server's local R2,
@@ -11,19 +11,19 @@ import { storage } from 'void/storage';
 export const GET = defineHandler(async (c) => {
   const trustedKey = env.AUTH_TRUSTED_KEY;
 
-  if (!import.meta.env.DEV || !trustedKey || c.req.header('x-auth-trusted-key') !== trustedKey) {
+  if (!import.meta.env.DEV || !trustedKey || c.req.header("x-auth-trusted-key") !== trustedKey) {
     return c.notFound();
   }
 
-  const object = await storage.get(c.req.query('key') ?? '');
+  const object = await storage.get(c.req.query("key") ?? "");
 
   if (!object) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   return new Response(object.body, {
     headers: {
-      'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",
     },
   });
 });
@@ -31,19 +31,19 @@ export const GET = defineHandler(async (c) => {
 export const PUT = defineHandler(async (c) => {
   const trustedKey = env.AUTH_TRUSTED_KEY;
 
-  if (!import.meta.env.DEV || !trustedKey || c.req.header('x-auth-trusted-key') !== trustedKey) {
+  if (!import.meta.env.DEV || !trustedKey || c.req.header("x-auth-trusted-key") !== trustedKey) {
     return c.notFound();
   }
 
-  const key = c.req.query('key');
+  const key = c.req.query("key");
 
-  if (!key?.startsWith('seed/')) {
-    return c.json({ error: 'Only seed/ keys can be written' }, 400);
+  if (!key?.startsWith("seed/")) {
+    return c.json({ error: "Only seed/ keys can be written" }, 400);
   }
 
   await storage.put(key, await c.req.arrayBuffer(), {
     httpMetadata: {
-      contentType: c.req.header('content-type') ?? 'application/octet-stream',
+      contentType: c.req.header("content-type") ?? "application/octet-stream",
     },
   });
 

@@ -1,18 +1,18 @@
-import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
-import type { RecipientStep } from '@graffiti/lib/utils/recipient-groups';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
-import { Draggable, Droppable } from '@hello-pangea/dnd';
-import { DotsSixVerticalIcon, UsersIcon } from '@phosphor-icons/react';
+import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
+import type { RecipientStep } from "@graffiti/lib/utils/recipient-groups";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
+import { Draggable, Droppable } from "@hello-pangea/dnd";
+import { DotsSixVerticalIcon, UsersIcon } from "@phosphor-icons/react";
 
-import { RecipientRow } from './recipient-row';
-import type { RecipientRowProps } from './recipient-row';
-import classes from './recipient-step-card.module.css';
+import { RecipientRow } from "./recipient-row";
+import type { RecipientRowProps } from "./recipient-row";
+import classes from "./recipient-step-card.module.css";
 
-type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
+type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 
-export type DraggingType = 'STEP' | 'RECIPIENT' | null;
+export type DraggingType = "STEP" | "RECIPIENT" | null;
 
 /**
  * Skips the drop animation. The post-drop state update re-sorts and renumbers
@@ -27,19 +27,19 @@ const getDraggableStyle = (provided: DraggableProvided, snapshot: DraggableState
 
   return {
     ...provided.draggableProps.style,
-    transitionDuration: '0.001s',
+    transitionDuration: "0.001s",
   };
 };
 
 type RecipientStepCardSharedRowProps = Pick<
   RecipientRowProps,
-  | 'showAdvancedSettings'
-  | 'recipientSuggestions'
-  | 'isLoadingSuggestions'
-  | 'onRoleChange'
-  | 'onRemove'
-  | 'onAutoCompleteSelect'
-  | 'onSearchQueryChange'
+  | "showAdvancedSettings"
+  | "recipientSuggestions"
+  | "isLoadingSuggestions"
+  | "onRoleChange"
+  | "onRemove"
+  | "onAutoCompleteSelect"
+  | "onSearchQueryChange"
 >;
 
 export type RecipientStepCardProps = {
@@ -88,7 +88,13 @@ export type RecipientStepCardProps = {
  *   grows its drop area by the row's height, which covers a strip of the
  *   normal size entirely, leaving no place to drop after the last group.
  */
-const RecipientStepGap = ({ droppableId, isEnd = false }: { droppableId: string; isEnd?: boolean }) => (
+const RecipientStepGap = ({
+  droppableId,
+  isEnd = false,
+}: {
+  droppableId: string;
+  isEnd?: boolean;
+}) => (
   <Droppable droppableId={droppableId} type="RECIPIENT">
     {(provided, snapshot) => (
       <div
@@ -123,7 +129,7 @@ export const RecipientStepCard = ({
   rowProps,
 }: RecipientStepCardProps) => {
   const isGroup = step.members.length > 1;
-  const isCombineTarget = draggingType === 'STEP' && Boolean(draggableSnapshot.combineTargetFor);
+  const isCombineTarget = draggingType === "STEP" && Boolean(draggableSnapshot.combineTargetFor);
 
   const stepLabel = step.order;
 
@@ -141,9 +147,13 @@ export const RecipientStepCard = ({
     >
       <RecipientStepGap droppableId={`gap-${stepAnchor}`} />
 
-      <Droppable droppableId={`step-members-${stepAnchor}`} type="RECIPIENT" isDropDisabled={!isGroupingEnabled}>
+      <Droppable
+        droppableId={`step-members-${stepAnchor}`}
+        type="RECIPIENT"
+        isDropDisabled={!isGroupingEnabled}
+      >
         {(droppableProvided, droppableSnapshot) => {
-          const isJoinTarget = draggingType === 'RECIPIENT' && droppableSnapshot.isDraggingOver;
+          const isJoinTarget = draggingType === "RECIPIENT" && droppableSnapshot.isDraggingOver;
           const isHighlighted = isCombineTarget || isJoinTarget;
 
           return (
@@ -173,7 +183,7 @@ export const RecipientStepCard = ({
                   <DotsSixVerticalIcon className={classes.dragIcon} size={16} />
                 </span>
 
-                <Badge variant={isGroup ? 'default' : 'neutral'} size="small">
+                <Badge variant={isGroup ? "default" : "neutral"} size="small">
                   Group {stepLabel}
                 </Badge>
 
@@ -223,7 +233,9 @@ export const RecipientStepCard = ({
                           signerIndex={signerIndex}
                           signer={member}
                           isSequential={true}
-                          isInputDisabled={memberSnapshot.isDragging || draggableSnapshot.isDragging}
+                          isInputDisabled={
+                            memberSnapshot.isDragging || draggableSnapshot.isDragging
+                          }
                           canBeModified={canBeModified}
                           isRemoveDisabled={isRemoveDisabled}
                           dragHandleProps={memberProvided.dragHandleProps}

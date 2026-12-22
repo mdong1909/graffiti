@@ -49,8 +49,8 @@ interface CreateDocumentOptions {
 
 ```typescript
 // ✅ Use `type` keyword for type-only imports
-import type { Envelope, Recipient } from '@graffiti/db/types';
-import { DocumentStatus } from '@graffiti/db/enums';
+import type { Envelope, Recipient } from "@graffiti/db/types";
+import { DocumentStatus } from "@graffiti/db/enums";
 
 // Types in function signatures
 export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) => {
@@ -62,7 +62,7 @@ export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) =>
 
 ```typescript
 // ✅ Extract inline types to named types
-type FinalRecipient = Pick<Recipient, 'name' | 'email' | 'role' | 'authOptions'> & {
+type FinalRecipient = Pick<Recipient, "name" | "email" | "role" | "authOptions"> & {
   templateRecipientId: number;
   fields: Field[];
 };
@@ -80,22 +80,22 @@ Imports should be organized in the following order with blank lines between grou
 
 ```typescript
 // 1. React imports
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from "react";
 
 // 2. Third-party library imports (alphabetically)
-import { zodResolver } from '@hookform/resolvers/zod';
-import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
-import type { Envelope, Recipient } from '@graffiti/db/types';
-import { match } from 'ts-pattern';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
+import type { Envelope, Recipient } from "@graffiti/db/types";
+import { match } from "ts-pattern";
 
 // 3. Internal package imports (from @graffiti/*)
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { db } from '@graffiti/db';
-import { Button } from '@graffiti/ui/primitives/button';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { db } from "@graffiti/db";
+import { Button } from "@graffiti/ui/primitives/button";
 
 // 4. Relative imports
-import { getTeamById } from '../team/get-team';
-import type { FindResultResponse } from './types';
+import { getTeamById } from "../team/get-team";
+import type { FindResultResponse } from "./types";
 ```
 
 ### Destructuring Imports
@@ -103,10 +103,10 @@ import type { FindResultResponse } from './types';
 ```typescript
 // ✅ Destructure specific exports
 // ✅ Use type imports for types
-import type { Envelope } from '@graffiti/db/types';
+import type { Envelope } from "@graffiti/db/types";
 
-import { Button } from '@graffiti/ui/primitives/button';
-import { Input } from '@graffiti/ui/primitives/input';
+import { Button } from "@graffiti/ui/primitives/button";
+import { Input } from "@graffiti/ui/primitives/input";
 ```
 
 ---
@@ -117,10 +117,7 @@ import { Input } from '@graffiti/ui/primitives/input';
 
 ```typescript
 // ✅ Always use arrow functions for functions
-export const createDocument = async ({
-  userId,
-  title,
-}: CreateDocumentOptions) => {
+export const createDocument = async ({ userId, title }: CreateDocumentOptions) => {
   // ...
 };
 
@@ -255,7 +252,7 @@ try {
   return {
     status: 404,
     body: {
-      message: 'Document not found',
+      message: "Document not found",
     },
   };
 }
@@ -266,7 +263,7 @@ try {
 ```typescript
 // ✅ Use AppError for application errors
 throw new AppError(AppErrorCode.NOT_FOUND, {
-  message: 'Template not found',
+  message: "Template not found",
 });
 
 // ✅ Use descriptive error messages
@@ -290,7 +287,7 @@ try {
   toast({
     title: t`An error occurred`,
     description: error.message,
-    variant: 'destructive',
+    variant: "destructive",
   });
 }
 ```
@@ -303,10 +300,7 @@ try {
 
 ```typescript
 // ✅ Mark async functions clearly
-export const createDocument = async ({
-  userId,
-  title,
-}: Options): Promise<Document> => {
+export const createDocument = async ({ userId, title }: Options): Promise<Document> => {
   // ...
 };
 
@@ -338,7 +332,7 @@ onClick={() => void onFormSubmit()}
 
 ```typescript
 // ✅ Blank line after imports
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
 export const findDocuments = async () => {
   // ...
@@ -394,12 +388,12 @@ const coords = { x: 0, y: 0 };
 // ✅ Array items on separate lines when objects
 const recipients = [
   {
-    name: 'John',
-    email: 'john@example.com',
+    name: "John",
+    email: "john@example.com",
   },
   {
-    name: 'Jane',
-    email: 'jane@example.com',
+    name: "Jane",
+    email: "jane@example.com",
   },
 ];
 ```
@@ -422,7 +416,7 @@ const canEdit = true;
 const shouldRender = true;
 
 // ✅ Prefix with $ for DOM elements
-const $page = document.querySelector('.page');
+const $page = document.querySelector(".page");
 const $inputRef = useRef<HTMLInputElement>(null);
 ```
 
@@ -447,7 +441,7 @@ type TCreateDocumentSchema = z.infer<typeof ZCreateDocumentSchema>;
 
 ```typescript
 // ✅ UPPER_SNAKE_CASE for true constants
-const DEFAULT_DOCUMENT_DATE_FORMAT = 'dd/MM/yyyy';
+const DEFAULT_DOCUMENT_DATE_FORMAT = "dd/MM/yyyy";
 const MAX_FILE_SIZE = 1024 * 1024 * 5;
 
 // ✅ camelCase for const variables that aren't "constants"
@@ -484,8 +478,8 @@ const docMeta = {};
 
 // ✅ Common abbreviations that are widely understood are acceptable
 const userId = 123;
-const htmlElement = document.querySelector('div');
-const apiResponse = await fetch('/api');
+const htmlElement = document.querySelector("div");
+const apiResponse = await fetch("/api");
 ```
 
 ---
@@ -495,26 +489,26 @@ const apiResponse = await fetch('/api');
 ### Using ts-pattern
 
 ```typescript
-import { match } from 'ts-pattern';
+import { match } from "ts-pattern";
 
 // ✅ Use match for complex conditionals
 const result = match(status)
   .with(ExtendedDocumentStatus.DRAFT, () => ({
-    status: 'draft',
+    status: "draft",
   }))
   .with(ExtendedDocumentStatus.PENDING, () => ({
-    status: 'pending',
+    status: "pending",
   }))
   .with(ExtendedDocumentStatus.COMPLETED, () => ({
-    status: 'completed',
+    status: "completed",
   }))
   .exhaustive();
 
 // ✅ Use .otherwise() for default case when not exhaustive
 const value = match(type)
-  .with('text', () => 'Text field')
-  .with('number', () => 'Number field')
-  .otherwise(() => 'Unknown field');
+  .with("text", () => "Text field")
+  .with("number", () => "Number field")
+  .otherwise(() => "Unknown field");
 ```
 
 ---
@@ -583,7 +577,7 @@ const documents = await db.query.envelopes.findMany({
 ```typescript
 // ✅ Use optional chaining for potentially undefined values
 const email = user?.email;
-const recipientToken = recipient?.token ?? '';
+const recipientToken = recipient?.token ?? "";
 
 // ✅ Use nullish coalescing for defaults
 const pageSize = perPage ?? 10;
@@ -594,9 +588,9 @@ const status = documentStatus ?? DocumentStatus.DRAFT;
 
 ```typescript
 // ✅ Use functional array methods
-const activeRecipients = recipients.filter((r) => r.signingStatus === 'SIGNED');
+const activeRecipients = recipients.filter((r) => r.signingStatus === "SIGNED");
 const recipientEmails = recipients.map((r) => r.email);
-const hasSignedRecipients = recipients.some((r) => r.signingStatus === 'SIGNED');
+const hasSignedRecipients = recipients.some((r) => r.signingStatus === "SIGNED");
 
 // ✅ Use find instead of filter + [0]
 const recipient = recipients.find((r) => r.id === recipientId);

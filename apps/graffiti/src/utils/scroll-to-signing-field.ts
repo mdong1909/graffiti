@@ -1,13 +1,19 @@
-import type { Field } from '@graffiti/db/types';
-import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
+import type { Field } from "@graffiti/db/types";
+import {
+  PDF_VIEWER_CONTENT_SELECTOR,
+  PDF_VIEWER_PAGE_SELECTOR,
+} from "@graffiti/lib/constants/pdf-viewer";
 
 /**
  * Marks an element which is fixed to the bottom of the viewport and covers the document,
  * so fields underneath it are not treated as visible.
  */
-export const SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE = 'data-signing-viewport-overlay';
+export const SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE = "data-signing-viewport-overlay";
 
-type SigningFieldPosition = Pick<Field, 'envelopeItemId' | 'page' | 'positionX' | 'positionY' | 'width' | 'height'>;
+type SigningFieldPosition = Pick<
+  Field,
+  "envelopeItemId" | "page" | "positionX" | "positionY" | "width" | "height"
+>;
 
 type ScrollToSigningFieldOptions = {
   field: SigningFieldPosition;
@@ -52,7 +58,9 @@ export const scrollToSigningField = ({
 
       if (!$page) {
         // Page not in the DOM yet (virtualised away), so ask the viewer to scroll to it.
-        document.querySelector(PDF_VIEWER_CONTENT_SELECTOR)?.setAttribute('data-scroll-to-page', String(field.page));
+        document
+          .querySelector(PDF_VIEWER_CONTENT_SELECTOR)
+          ?.setAttribute("data-scroll-to-page", String(field.page));
 
         return;
       }
@@ -75,13 +83,18 @@ export const scrollToSigningField = ({
       const visibleCentre = (visibleBounds.top + visibleBounds.bottom) / 2;
 
       const top = fieldCentre - visibleCentre;
-      const left = getNearestScrollOffset(fieldBounds.left, fieldBounds.right, visibleBounds.left, visibleBounds.right);
+      const left = getNearestScrollOffset(
+        fieldBounds.left,
+        fieldBounds.right,
+        visibleBounds.left,
+        visibleBounds.right,
+      );
 
       if (top === 0 && left === 0) {
         return;
       }
 
-      ($scrollContainer ?? window).scrollBy({ top, left, behavior: 'smooth' });
+      ($scrollContainer ?? window).scrollBy({ top, left, behavior: "smooth" });
     },
     isEnvelopeItemSwitch ? 150 : 50,
   );
@@ -90,7 +103,10 @@ export const scrollToSigningField = ({
 /**
  * The field's extent in viewport coordinates.
  */
-const getFieldViewportBounds = ($page: HTMLElement, field: SigningFieldPosition): ViewportBounds => {
+const getFieldViewportBounds = (
+  $page: HTMLElement,
+  field: SigningFieldPosition,
+): ViewportBounds => {
   const pageRect = $page.getBoundingClientRect();
 
   const top = pageRect.top + (Number(field.positionY) / 100) * pageRect.height;
@@ -129,7 +145,9 @@ const getVisibleViewportBounds = ($scrollContainer: HTMLElement | null): Viewpor
     bounds.right = Math.min(bounds.right, containerLeft + $scrollContainer.clientWidth);
   }
 
-  for (const $overlay of document.querySelectorAll<HTMLElement>(`[${SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE}]`)) {
+  for (const $overlay of document.querySelectorAll<HTMLElement>(
+    `[${SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE}]`,
+  )) {
     const overlayRect = $overlay.getBoundingClientRect();
 
     // A hidden overlay has no size. One which covers the whole band leaves nowhere to
@@ -146,7 +164,12 @@ const getVisibleViewportBounds = ($scrollContainer: HTMLElement | null): Viewpor
  * The smallest scroll along one axis which brings a range into view. Zero if it already
  * is, and the start is favoured when the range is larger than the visible area.
  */
-const getNearestScrollOffset = (start: number, end: number, visibleStart: number, visibleEnd: number) => {
+const getNearestScrollOffset = (
+  start: number,
+  end: number,
+  visibleStart: number,
+  visibleEnd: number,
+) => {
   if (start >= visibleStart && end <= visibleEnd) {
     return 0;
   }
@@ -166,7 +189,7 @@ const findScrollContainer = ($element: HTMLElement): HTMLElement | null => {
   while ($current) {
     const { overflowY } = window.getComputedStyle($current);
 
-    if (overflowY === 'auto' || overflowY === 'scroll') {
+    if (overflowY === "auto" || overflowY === "scroll") {
       return $current;
     }
 

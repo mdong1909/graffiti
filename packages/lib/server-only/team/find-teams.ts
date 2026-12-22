@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { teamMembers, teams } from '@graffiti/db/schema';
-import type { Team } from '@graffiti/db/types';
-import type { AnyColumn } from 'drizzle-orm';
-import { and, asc, desc, eq, getTableColumns, ilike } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMembers, teams } from "@graffiti/db/schema";
+import type { Team } from "@graffiti/db/types";
+import type { AnyColumn } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, ilike } from "drizzle-orm";
 
-import type { FindResultResponse } from '../../types/search-params';
-import { buildTeamAccessCondition } from './team-access';
+import type { FindResultResponse } from "../../types/search-params";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type FindTeamsOptions = {
   userId: number;
@@ -14,16 +14,22 @@ export type FindTeamsOptions = {
   perPage?: number;
   orderBy?: {
     column: keyof Team;
-    direction: 'asc' | 'desc';
+    direction: "asc" | "desc";
   };
 };
 
 /**
  * A page of the teams the user belongs to, each with their role in it.
  */
-export const findTeams = async ({ userId, query, page = 1, perPage = 10, orderBy }: FindTeamsOptions) => {
-  const orderByColumn = orderBy?.column ?? 'name';
-  const orderByDirection = orderBy?.direction ?? 'desc';
+export const findTeams = async ({
+  userId,
+  query,
+  page = 1,
+  perPage = 10,
+  orderBy,
+}: FindTeamsOptions) => {
+  const orderByColumn = orderBy?.column ?? "name";
+  const orderByDirection = orderBy?.direction ?? "desc";
 
   const whereClause = (team: { id: AnyColumn; name: AnyColumn }) =>
     and(
@@ -38,7 +44,7 @@ export const findTeams = async ({ userId, query, page = 1, perPage = 10, orderBy
       where: whereClause,
       offset: Math.max(page - 1, 0) * perPage,
       limit: perPage,
-      orderBy: orderByDirection === 'asc' ? asc(orderByColumnSql) : desc(orderByColumnSql),
+      orderBy: orderByDirection === "asc" ? asc(orderByColumnSql) : desc(orderByColumnSql),
       with: {
         members: {
           where: eq(teamMembers.userId, userId),

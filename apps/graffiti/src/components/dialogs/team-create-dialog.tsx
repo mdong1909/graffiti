@@ -1,10 +1,10 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZCreateTeamRequestSchema } from '@graffiti/lib/types/team/create-team.types';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZCreateTeamRequestSchema } from "@graffiti/lib/types/team/create-team.types";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -13,24 +13,31 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import { unwrapMutation } from '../../client/fate/unwrap-mutation';
-import { TeamIdView } from '../../client/team/views';
-import classes from './dialogs.module.css';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import { TeamIdView } from "../../client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamCreateDialogProps = {
   trigger?: React.ReactNode;
   onCreated?: () => Promise<void>;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZCreateTeamFormSchema = ZCreateTeamRequestSchema.pick({
   teamName: true,
@@ -41,10 +48,10 @@ type TCreateTeamFormSchema = z.infer<typeof ZCreateTeamFormSchema>;
 
 const mapTextToUrl = (text: string) => {
   return text
-    .normalize('NFD')
-    .replaceAll(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replaceAll(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replaceAll(/\s+/g, '-');
+    .replaceAll(/\s+/g, "-");
 };
 
 export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDialogProps) => {
@@ -55,13 +62,13 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
 
   const [open, setOpen] = useState(false);
 
-  const actionSearchParam = searchParams?.get('action');
+  const actionSearchParam = searchParams?.get("action");
 
   const form = useForm({
     resolver: zodResolver(ZCreateTeamFormSchema),
     defaultValues: {
-      teamName: '',
-      teamUrl: '',
+      teamName: "",
+      teamUrl: "",
     },
   });
 
@@ -87,22 +94,23 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
-        form.setError('teamUrl', {
-          type: 'manual',
-          message: 'This URL is already in use.',
+        form.setError("teamUrl", {
+          type: "manual",
+          message: "This URL is already in use.",
         });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to create a team. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to create a team. Please try again later.",
       });
     }
   };
 
   useEffect(() => {
-    if (actionSearchParam === 'add-team') {
+    if (actionSearchParam === "add-team") {
       setOpen(true);
       updateSearchParams({ action: null });
     }
@@ -113,7 +121,11 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
   }, [open, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className={classes.noShrink} variant="secondary">
@@ -126,7 +138,9 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
         <DialogHeader>
           <DialogTitle>Create team</DialogTitle>
 
-          <DialogDescription>Create a team to collaborate with your team members.</DialogDescription>
+          <DialogDescription>
+            Create a team to collaborate with your team members.
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -145,9 +159,9 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
                           const oldGeneratedUrl = mapTextToUrl(field.value);
                           const newGeneratedUrl = mapTextToUrl(event.target.value);
 
-                          const urlField = form.getValues('teamUrl');
+                          const urlField = form.getValues("teamUrl");
                           if (urlField === oldGeneratedUrl) {
-                            form.setValue('teamUrl', newGeneratedUrl);
+                            form.setValue("teamUrl", newGeneratedUrl);
                           }
 
                           field.onChange(event);
@@ -170,7 +184,11 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
                     </FormControl>
                     {!form.formState.errors.teamUrl && (
                       <span className={classes.hint}>
-                        {field.value ? `${getAppUrl()}/t/${field.value}` : <>A unique URL to identify your team</>}
+                        {field.value ? (
+                          `${getAppUrl()}/t/${field.value}`
+                        ) : (
+                          <>A unique URL to identify your team</>
+                        )}
                       </span>
                     )}
 
@@ -190,7 +208,11 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
                   Cancel
                 </Button>
 
-                <Button type="submit" data-testid="dialog-create-team-button" loading={form.formState.isSubmitting}>
+                <Button
+                  type="submit"
+                  data-testid="dialog-create-team-button"
+                  loading={form.formState.isSubmitting}
+                >
                   Create Team
                 </Button>
               </DialogFooter>

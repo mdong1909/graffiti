@@ -1,19 +1,25 @@
-import { CONTENT_TEXT_MAX_LENGTH } from '@graffiti/lib/constants/envelope-content';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Group } from '@mantine/core';
-import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
-import type { TContentTextFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
+import { CONTENT_TEXT_MAX_LENGTH } from "@graffiti/lib/constants/envelope-content";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Group } from "@mantine/core";
+import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
+import type { TContentTextFormSchema } from "~/components/general/envelope-editor/content-settings-form-provider";
 
-import { EditorContentColorField } from './editor-content-generic-field-forms';
+import { EditorContentColorField } from "./editor-content-generic-field-forms";
 import {
   EditorGenericFontSizeField,
   EditorGenericLetterSpacingField,
   EditorGenericLineHeightField,
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
-} from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 export const EditorContentTextForm = () => {
   const { form, isReady } = useContentSettingsForm<TContentTextFormSchema>();

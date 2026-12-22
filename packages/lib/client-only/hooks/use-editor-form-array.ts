@@ -1,12 +1,12 @@
-import { getPdfPagesCount } from '@graffiti/lib/constants/pdf-viewer';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
-import type { Resolver } from 'react-hook-form';
-import { z } from 'zod';
+import { getPdfPagesCount } from "@graffiti/lib/constants/pdf-viewer";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
+import { z } from "zod";
 
-import { useLatestRef } from './use-latest-ref';
+import { useLatestRef } from "./use-latest-ref";
 
 const LOCAL_FORM_ID_LENGTH = 12;
 
@@ -28,7 +28,7 @@ type UseEditorFormArrayOptions<TItem extends EditorItem, TSource> = {
 
   sources: Array<TSource>;
 
-  mapSource: (source: TSource) => Omit<TItem, 'formId'>;
+  mapSource: (source: TSource) => Omit<TItem, "formId">;
 
   /**
    * Receives a getter so the values are read when the save is sent, not when
@@ -60,7 +60,10 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 
   const toDefaultValues = useCallback(
     (items: Array<TSource>): EditorFormArrayValues => ({
-      items: items.map((source) => ({ ...mapSourceRef.current(source), formId: createLocalFormId() })),
+      items: items.map((source) => ({
+        ...mapSourceRef.current(source),
+        formId: createLocalFormId(),
+      })),
     }),
     [],
   );
@@ -75,8 +78,8 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 
   const { append, remove, update, fields } = useFieldArray({
     control: form.control,
-    name: 'items',
-    keyName: 'react-hook-form-id',
+    name: "items",
+    keyName: "react-hook-form-id",
   });
 
   // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- The form is typed on EditorItem because react-hook-form cannot infer paths through a generic TItem; the resolver validates against TItem's schema.
@@ -89,7 +92,10 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See the note on `items`.
   const getItems = useCallback(() => form.getValues().items as Array<TItem>, [form]);
 
-  const findIndex = useCallback((formId: string) => getItems().findIndex((item) => item.formId === formId), [getItems]);
+  const findIndex = useCallback(
+    (formId: string) => getItems().findIndex((item) => item.formId === formId),
+    [getItems],
+  );
 
   const findItem = useCallback(
     (formId: string): TItem | undefined => getItems().find((item) => item.formId === formId),
@@ -172,7 +178,10 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
     [findIndex, getItems, update, triggerChange],
   );
 
-  const selectedItem = useMemo(() => items.find((item) => item.formId === selectedFormId), [items, selectedFormId]);
+  const selectedItem = useMemo(
+    () => items.find((item) => item.formId === selectedFormId),
+    [items, selectedFormId],
+  );
 
   useEffect(() => {
     if (selectedFormId && !items.some((item) => item.formId === selectedFormId)) {

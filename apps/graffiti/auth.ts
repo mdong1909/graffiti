@@ -1,10 +1,10 @@
-import { passkey } from '@better-auth/passkey';
-import { sso } from '@better-auth/sso';
-import { createAuthMiddleware } from 'better-auth/api';
-import { admin, captcha, genericOAuth, twoFactor } from 'better-auth/plugins';
-import { defineAuth } from 'void/auth';
+import { passkey } from "@better-auth/passkey";
+import { sso } from "@better-auth/sso";
+import { createAuthMiddleware } from "better-auth/api";
+import { admin, captcha, genericOAuth, twoFactor } from "better-auth/plugins";
+import { defineAuth } from "void/auth";
 
-import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from './src/server/auth/policy';
+import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/policy";
 
 // User IDs stay integers (plan X10): thousands of call sites type `userId: number`.
 //
@@ -16,26 +16,27 @@ export default defineAuth(({ defaults, env }) => {
     const value = env[key];
 
     // `env.ts` parses toggles into booleans; the policy compares their string form.
-    if (typeof value === 'boolean') {
+    if (typeof value === "boolean") {
       return String(value);
     }
 
-    return typeof value === 'string' ? value : undefined;
+    return typeof value === "string" ? value : undefined;
   });
 
-  const appUrl = typeof env.APP_URL === 'string' && env.APP_URL.length > 0 ? env.APP_URL : undefined;
-  const trustedKey = typeof env.AUTH_TRUSTED_KEY === 'string' ? env.AUTH_TRUSTED_KEY : undefined;
+  const appUrl =
+    typeof env.APP_URL === "string" && env.APP_URL.length > 0 ? env.APP_URL : undefined;
+  const trustedKey = typeof env.AUTH_TRUSTED_KEY === "string" ? env.AUTH_TRUSTED_KEY : undefined;
 
   const oidc = policy.oidc;
 
   return {
     ...defaults,
-    appName: 'Graffiti',
+    appName: "Graffiti",
     advanced: {
       ...defaults.advanced,
       database: {
         ...defaults.advanced?.database,
-        generateId: 'serial',
+        generateId: "serial",
       },
     },
     session: {
@@ -47,14 +48,16 @@ export default defineAuth(({ defaults, env }) => {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        const { sendResetPasswordEmail } = await import('@graffiti/lib/server-only/auth/send-reset-password-email');
+        const { sendResetPasswordEmail } =
+          await import("@graffiti/lib/server-only/auth/send-reset-password-email");
 
         await sendResetPasswordEmail({ user, url });
       },
       onPasswordReset: async ({ user }) => {
-        const { sendPasswordChangedEmail } = await import('@graffiti/lib/server-only/auth/send-password-changed-email');
+        const { sendPasswordChangedEmail } =
+          await import("@graffiti/lib/server-only/auth/send-password-changed-email");
 
-        await sendPasswordChangedEmail({ userId: Number(user.id), source: 'RESET' });
+        await sendPasswordChangedEmail({ userId: Number(user.id), source: "RESET" });
       },
     },
     emailVerification: {
@@ -62,7 +65,8 @@ export default defineAuth(({ defaults, env }) => {
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
-        const { sendVerificationEmail } = await import('@graffiti/lib/server-only/auth/send-verification-email');
+        const { sendVerificationEmail } =
+          await import("@graffiti/lib/server-only/auth/send-verification-email");
 
         await sendVerificationEmail({ user, url });
       },
@@ -77,7 +81,7 @@ export default defineAuth(({ defaults, env }) => {
         ? {
             microsoft: {
               ...policy.microsoft,
-              tenantId: 'common',
+              tenantId: "common",
             },
           }
         : null),
@@ -91,23 +95,23 @@ export default defineAuth(({ defaults, env }) => {
     user: {
       additionalFields: {
         signature: {
-          type: 'string',
+          type: "string",
           required: false,
           input: true,
         },
         avatarImageId: {
-          type: 'string',
+          type: "string",
           required: false,
           input: false,
         },
         lastSignedIn: {
-          type: 'date',
+          type: "date",
           required: false,
           input: false,
           defaultValue: () => new Date(),
         },
         source: {
-          type: 'string',
+          type: "string",
           required: false,
           input: false,
         },
@@ -115,22 +119,22 @@ export default defineAuth(({ defaults, env }) => {
     },
     plugins: [
       admin({
-        defaultRole: 'user',
-        adminRoles: ['admin'],
+        defaultRole: "user",
+        adminRoles: ["admin"],
       }),
       twoFactor({
-        issuer: 'Graffiti',
+        issuer: "Graffiti",
       }),
       passkey({
         rpID: appUrl ? new URL(appUrl).hostname : undefined,
-        rpName: 'Graffiti',
+        rpName: "Graffiti",
         origin: appUrl ? new URL(appUrl).origin : undefined,
       }),
       sso({
         provisionUser: async ({ user, provider }) => {
           const [{ getTeamIdFromSsoProviderId }, { provisionTeamSsoUser }] = await Promise.all([
-            import('@graffiti/lib/utils/team-authentication-portal'),
-            import('./src/server/auth/team-sso'),
+            import("@graffiti/lib/utils/team-authentication-portal"),
+            import("./src/server/auth/team-sso"),
           ]);
 
           const teamId = getTeamIdFromSsoProviderId(provider.providerId);
@@ -148,9 +152,9 @@ export default defineAuth(({ defaults, env }) => {
       ...(policy.turnstileSecretKey
         ? [
             captcha({
-              provider: 'cloudflare-turnstile',
+              provider: "cloudflare-turnstile",
               secretKey: policy.turnstileSecretKey,
-              endpoints: ['/sign-up/email', '/sign-in/email', '/request-password-reset'],
+              endpoints: ["/sign-up/email", "/sign-in/email", "/request-password-reset"],
             }),
           ]
         : []),
@@ -159,14 +163,16 @@ export default defineAuth(({ defaults, env }) => {
             genericOAuth({
               config: [
                 {
-                  providerId: 'oidc',
+                  providerId: "oidc",
                   discoveryUrl: oidc.wellKnownUrl,
                   clientId: oidc.clientId,
                   clientSecret: oidc.clientSecret,
-                  scopes: ['openid', 'email', 'profile'],
+                  scopes: ["openid", "email", "profile"],
                   prompt: oidc.prompt,
                   mapProfileToUser: (profile) => ({
-                    emailVerified: oidc.skipEmailVerification ? true : profile.emailVerified === true,
+                    emailVerified: oidc.skipEmailVerification
+                      ? true
+                      : profile.emailVerified === true,
                   }),
                 },
               ],
@@ -175,15 +181,15 @@ export default defineAuth(({ defaults, env }) => {
         : []),
     ],
     rateLimit: {
-      storage: 'database',
+      storage: "database",
       customRules: {
-        '/**': (request, rule) =>
-          trustedKey && request.headers.get('x-auth-trusted-key') === trustedKey ? false : rule,
+        "/**": (request, rule) =>
+          trustedKey && request.headers.get("x-auth-trusted-key") === trustedKey ? false : rule,
       },
     },
     hooks: {
       after: createAuthMiddleware(async (ctx) => {
-        const { recordAuthEvent } = await import('./src/server/auth/hooks');
+        const { recordAuthEvent } = await import("./src/server/auth/hooks");
 
         await recordAuthEvent(ctx);
       }),
@@ -193,15 +199,15 @@ export default defineAuth(({ defaults, env }) => {
         create: {
           before: async (user, ctx) => {
             const [{ assertSignupAllowed }, { assertTeamSsoEmailAllowed }] = await Promise.all([
-              import('./src/server/auth/hooks'),
-              import('./src/server/auth/team-sso'),
+              import("./src/server/auth/hooks"),
+              import("./src/server/auth/team-sso"),
             ]);
 
             await assertSignupAllowed(user.email);
             await assertTeamSsoEmailAllowed(ctx, user.email);
           },
           after: async (user, ctx) => {
-            const { onUserCreated } = await import('./src/server/auth/hooks');
+            const { onUserCreated } = await import("./src/server/auth/hooks");
 
             await onUserCreated(user, ctx);
           },
@@ -212,12 +218,12 @@ export default defineAuth(({ defaults, env }) => {
           // An existing account signing in again through team SSO creates no user, so the
           // portal's allowed domains are checked here as well.
           before: async (session, ctx) => {
-            const { assertTeamSsoSessionAllowed } = await import('./src/server/auth/team-sso');
+            const { assertTeamSsoSessionAllowed } = await import("./src/server/auth/team-sso");
 
             await assertTeamSsoSessionAllowed(ctx, Number(session.userId));
           },
           after: async (session) => {
-            const { onSessionCreated } = await import('./src/server/auth/hooks');
+            const { onSessionCreated } = await import("./src/server/auth/hooks");
 
             await onSessionCreated(session);
           },

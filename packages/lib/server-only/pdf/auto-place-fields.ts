@@ -1,10 +1,10 @@
-import type { FieldType } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
-import { ZEnvelopeFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
-import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
-import { PDF, rgb } from '@libpdf/core';
+import type { FieldType } from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
+import { ZEnvelopeFieldAndMetaSchema } from "@graffiti/lib/types/field-meta";
+import type { TFieldAndMeta } from "@graffiti/lib/types/field-meta";
+import { PDF, rgb } from "@libpdf/core";
 
-import { parseFieldMetaFromPlaceholder, parseFieldTypeFromPlaceholder } from './helpers';
+import { parseFieldMetaFromPlaceholder, parseFieldTypeFromPlaceholder } from "./helpers";
 
 const PLACEHOLDER_REGEX = /\{\{([^}]+)\}\}/g;
 const DEFAULT_FIELD_HEIGHT_PERCENT = 2;
@@ -22,7 +22,10 @@ type BoundingBox = {
  *
  * Mutates the PDF in place. Coordinates use bottom-left origin (standard PDF coordinates).
  */
-const whiteoutRegions = (pdfDoc: PDF, regions: Array<{ pageIndex: number; bbox: BoundingBox }>): void => {
+const whiteoutRegions = (
+  pdfDoc: PDF,
+  regions: Array<{ pageIndex: number; bbox: BoundingBox }>,
+): void => {
   const pages = pdfDoc.getPages();
 
   for (const { pageIndex, bbox } of regions) {
@@ -87,7 +90,7 @@ const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<Placeholde
         continue;
       }
 
-      const placeholderData = innerMatch[1].split(',').map((property) => property.trim());
+      const placeholderData = innerMatch[1].split(",").map((property) => property.trim());
       const [fieldTypeString, recipientOrMeta, ...fieldMetaData] = placeholderData;
 
       let fieldType: FieldType;
@@ -113,7 +116,7 @@ const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<Placeholde
 
       const rawFieldMeta = Object.fromEntries(
         fieldMetaData.map((property): [string, string] => {
-          const [key = '', value = ''] = property.split('=');
+          const [key = "", value = ""] = property.split("=");
 
           return [key, value];
         }),
@@ -155,7 +158,10 @@ const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<Placeholde
  *
  * Accepts optional pre-extracted placeholders to avoid re-parsing the PDF.
  */
-const removePlaceholdersFromPDF = async (pdf: Buffer, placeholders?: Array<PlaceholderInfo>): Promise<Buffer> => {
+const removePlaceholdersFromPDF = async (
+  pdf: Buffer,
+  placeholders?: Array<PlaceholderInfo>,
+): Promise<Buffer> => {
   const resolved = placeholders ?? (await extractPlaceholdersFromPDF(pdf));
 
   const pdfDoc = await PDF.load(new Uint8Array(pdf));
@@ -210,7 +216,7 @@ export const extractPdfPlaceholders = async (
  */
 export const convertPlaceholdersToFieldInputs = (
   placeholders: Array<PlaceholderInfo>,
-  recipientResolver: (recipientPlaceholder: string, placeholder: string) => Pick<Recipient, 'id'>,
+  recipientResolver: (recipientPlaceholder: string, placeholder: string) => Pick<Recipient, "id">,
   envelopeItemId?: string,
 ): Array<FieldToCreate> => {
   return placeholders.map((p) => {
@@ -219,7 +225,8 @@ export const convertPlaceholdersToFieldInputs = (
     const widthPercent = (p.width / p.pageWidth) * 100;
     const heightPercent = (p.height / p.pageHeight) * 100;
 
-    const finalHeightPercent = heightPercent > MIN_HEIGHT_THRESHOLD ? heightPercent : DEFAULT_FIELD_HEIGHT_PERCENT;
+    const finalHeightPercent =
+      heightPercent > MIN_HEIGHT_THRESHOLD ? heightPercent : DEFAULT_FIELD_HEIGHT_PERCENT;
 
     const recipient = recipientResolver(p.recipient, p.placeholder);
 

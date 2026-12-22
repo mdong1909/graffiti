@@ -1,4 +1,4 @@
-import type { VoidFateSnapshot } from 'void-fate/server';
+import type { VoidFateSnapshot } from "void-fate/server";
 
 /**
  * What a page loader returns for `AppFatePage`: the snapshot it prefetched on a full page load, or `navigated` on
@@ -6,10 +6,10 @@ import type { VoidFateSnapshot } from 'void-fate/server';
  */
 export type FatePageLoaderData =
   | {
-      status: 'found';
+      status: "found";
       snapshot: VoidFateSnapshot;
     }
   | {
-      status: 'navigated';
+      status: "navigated";
       snapshot: null;
     };

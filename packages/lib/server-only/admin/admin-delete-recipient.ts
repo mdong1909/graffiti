@@ -1,6 +1,6 @@
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -8,17 +8,20 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
-import { documentAuditLogs, recipients } from '@graffiti/db/schema';
+} from "@graffiti/db/enums";
+import { documentAuditLogs, recipients } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { isTspEnvelope } from '../../types/signature-level';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { isTspEnvelope } from "../../types/signature-level";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import {
+  getRecipientsInActiveSigningStep,
+  isRecipientTurnBySigningOrder,
+} from "../../utils/recipient-groups";
+import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
 
 export type AdminDeleteRecipientOptions = {
   recipientId: number;
@@ -31,7 +34,11 @@ export type AdminDeleteRecipientOptions = {
  * recipients who have opened the document or inserted fields, as long as they
  * have not signed.
  */
-export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadata }: AdminDeleteRecipientOptions) => {
+export const adminDeleteRecipient = async ({
+  recipientId,
+  reason,
+  requestMetadata,
+}: AdminDeleteRecipientOptions) => {
   const recipient = await db.query.recipients.findFirst({
     where: eq(recipients.id, recipientId),
     with: {
@@ -57,7 +64,7 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found',
+      message: "Recipient not found",
     });
   }
 
@@ -65,19 +72,19 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
 
   if (envelope.type !== EnvelopeType.DOCUMENT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Recipient does not belong to a document',
+      message: "Recipient does not belong to a document",
     });
   }
 
   if (envelope.completedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Document already complete',
+      message: "Document already complete",
     });
   }
 
   if (recipient.signingStatus === SigningStatus.SIGNED) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Recipient has already completed signing',
+      message: "Recipient has already completed signing",
     });
   }
 
@@ -108,10 +115,11 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
     return deleted;
   });
 
-  const shouldNotifyRecipient = recipient.sendStatus === SendStatus.SENT && recipient.role !== RecipientRole.CC;
+  const shouldNotifyRecipient =
+    recipient.sendStatus === SendStatus.SENT && recipient.role !== RecipientRole.CC;
 
   await jobs.triggerJob({
-    name: 'send.admin.recipient.removed.emails',
+    name: "send.admin.recipient.removed.emails",
     payload: {
       envelopeId: envelope.id,
       recipientEmail: recipient.email,
@@ -138,7 +146,9 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
     orderBy: [sql`${recipients.signingOrder} asc nulls last`, asc(recipients.id)],
   });
 
-  const signableRecipients = remainingRecipients.filter((recipient) => recipient.role !== RecipientRole.CC);
+  const signableRecipients = remainingRecipients.filter(
+    (recipient) => recipient.role !== RecipientRole.CC,
+  );
 
   // A document left with no signers stays pending rather than sealing with no signatures.
   const haveAllRecipientsSigned =
@@ -147,7 +157,7 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
 
   if (haveAllRecipientsSigned) {
     await jobs.triggerJob({
-      name: 'internal.seal-document',
+      name: "internal.seal-document",
       payload: {
         envelopeId: envelope.id,
         requestMetadata: requestMetadata.requestMetadata,
@@ -166,7 +176,9 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
   }).filter(
     (recipient) =>
       recipient.sendStatus !== SendStatus.SENT &&
-      isRecipientTurnBySigningOrder(remainingRecipients, recipient, { strictlySequential: isTspEnvelope(envelope) }),
+      isRecipientTurnBySigningOrder(remainingRecipients, recipient, {
+        strictlySequential: isTspEnvelope(envelope),
+      }),
   );
 
   if (recipientsToSend.length === 0) {
@@ -176,7 +188,7 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
   await Promise.allSettled(
     recipientsToSend.map(async (recipient) =>
       jobs.triggerJob({
-        name: 'send.signing.requested.email',
+        name: "send.signing.requested.email",
         payload: {
           userId: envelope.userId,
           envelopeId: envelope.id,

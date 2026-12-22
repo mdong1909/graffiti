@@ -1,18 +1,24 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SkeletonLines } from '@graffiti/ui/primitives/skeletons';
-import { Box } from '@mantine/core';
-import { CircleNotchIcon, PencilSimpleIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useDeferredValue, useMemo } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { ADMIN_ROLE, isAdmin } from "@graffiti/lib/utils/is-admin";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { SkeletonLines } from "@graffiti/ui/primitives/skeletons";
+import { Box } from "@mantine/core";
+import { CircleNotchIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useDeferredValue, useMemo } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   ADMIN_USERS_URL_FILTERS,
@@ -21,10 +27,10 @@ import {
   AdminUsersPageView,
   adminUsersRequest,
   toAdminUsersFilters,
-} from '~/client/admin/users-views';
-import type { TAdminUsersFilters } from '~/client/admin/users-views';
-import { useUrlFilters } from '~/client/use-url-filters';
-import classes from './tables.module.css';
+} from "~/client/admin/users-views";
+import type { TAdminUsersFilters } from "~/client/admin/users-views";
+import { useUrlFilters } from "~/client/use-url-filters";
+import classes from "./tables.module.css";
 
 export const AdminDashboardUsersTable = () => {
   const [searchParams, setSearchParams] = useUrlFilters(ADMIN_USERS_URL_FILTERS);
@@ -63,7 +69,7 @@ export const AdminDashboardUsersTable = () => {
         page: null,
       },
       {
-        history: 'replace',
+        history: "replace",
         debounceMs: 300,
       },
     );
@@ -138,32 +144,32 @@ const AdminUsersResults = ({
   const columns = useMemo(() => {
     return [
       {
-        header: 'ID',
-        accessorKey: 'id',
+        header: "ID",
+        accessorKey: "id",
         cell: ({ row }) => <div>{row.original.id}</div>,
       },
       {
-        header: 'Name',
-        accessorKey: 'name',
+        header: "Name",
+        accessorKey: "name",
         cell: ({ row }) => <div>{row.original.name}</div>,
       },
       {
-        header: 'Email',
-        accessorKey: 'email',
+        header: "Email",
+        accessorKey: "email",
         cell: ({ row }) => <div>{row.original.email}</div>,
       },
       {
-        header: 'Role',
-        accessorKey: 'role',
-        cell: ({ row }) => (isAdmin(row.original) ? 'Admin' : 'User'),
+        header: "Role",
+        accessorKey: "role",
+        cell: ({ row }) => (isAdmin(row.original) ? "Admin" : "User"),
       },
       {
-        header: 'Documents',
-        accessorKey: 'documentCount',
+        header: "Documents",
+        accessorKey: "documentCount",
       },
       {
-        header: '',
-        accessorKey: 'edit',
+        header: "",
+        accessorKey: "edit",
         cell: ({ row }) => {
           return (
             <Button className={classes.editButton} asChild>
@@ -175,7 +181,7 @@ const AdminUsersResults = ({
           );
         },
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, []);
 
   return (
@@ -192,4 +198,4 @@ const AdminUsersResults = ({
   );
 };
 
-const ALL_ROLES_VALUE = 'ALL';
+const ALL_ROLES_VALUE = "ALL";

@@ -1,10 +1,10 @@
-import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import type { Recipient } from '@graffiti/db/types';
-import type { SQL } from 'drizzle-orm';
-import { and, eq, gt, ne, or, sql } from 'drizzle-orm';
+import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import type { Recipient } from "@graffiti/db/types";
+import type { SQL } from "drizzle-orm";
+import { and, eq, gt, ne, or, sql } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../errors/app-error';
+import { AppError, AppErrorCode } from "../errors/app-error";
 
 const matchAll = sql`true`;
 
@@ -13,25 +13,27 @@ const matchAll = sql`true`;
  * positioned strictly after the assistant. Same-step peers are never included.
  */
 export const getLaterSigningStepRecipientsCondition = (
-  assistant: Pick<Recipient, 'id' | 'signingOrder' | 'envelopeId'>,
+  assistant: Pick<Recipient, "id" | "signingOrder" | "envelopeId">,
 ): SQL => {
   // A NaN or undefined bound would make the comparison match nothing or everything depending on
   // the driver, so fail closed.
   if (!Number.isFinite(assistant.id)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Assistant id must be a finite number',
+      message: "Assistant id must be a finite number",
     });
   }
 
-  if (typeof assistant.signingOrder !== 'number' || !Number.isFinite(assistant.signingOrder)) {
+  if (typeof assistant.signingOrder !== "number" || !Number.isFinite(assistant.signingOrder)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Assistant signing order must be a finite number',
+      message: "Assistant signing order must be a finite number",
     });
   }
 
   return (
-    and(eq(recipients.envelopeId, assistant.envelopeId), gt(recipients.signingOrder, assistant.signingOrder)) ??
-    matchAll
+    and(
+      eq(recipients.envelopeId, assistant.envelopeId),
+      gt(recipients.signingOrder, assistant.signingOrder),
+    ) ?? matchAll
   );
 };
 
@@ -40,7 +42,9 @@ export const getLaterSigningStepRecipientsCondition = (
  * themself, plus recipients positioned strictly after them, never their own
  * group peers. Scoped to the assistant's envelope.
  */
-const getAssistableRecipientsCondition = (assistant: Pick<Recipient, 'id' | 'signingOrder' | 'envelopeId'>): SQL => {
+const getAssistableRecipientsCondition = (
+  assistant: Pick<Recipient, "id" | "signingOrder" | "envelopeId">,
+): SQL => {
   return (
     and(
       eq(recipients.envelopeId, assistant.envelopeId),
@@ -62,7 +66,7 @@ export const getRecipientFieldsCondition = ({
   recipient,
   allowAssistantAccessToOtherRecipients,
 }: {
-  recipient: Pick<Recipient, 'id' | 'role' | 'signingOrder' | 'envelopeId'>;
+  recipient: Pick<Recipient, "id" | "role" | "signingOrder" | "envelopeId">;
   allowAssistantAccessToOtherRecipients: boolean;
 }): SQL => {
   if (recipient.role !== RecipientRole.ASSISTANT || !allowAssistantAccessToOtherRecipients) {

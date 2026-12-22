@@ -1,8 +1,8 @@
-import { expect } from '@playwright/test';
-import { E2E_BASE_URL } from './dev-server';
+import { expect } from "@playwright/test";
+import { E2E_BASE_URL } from "./dev-server";
 
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 export type DevInboxMessage = {
   id: string;
@@ -10,35 +10,38 @@ export type DevInboxMessage = {
   to: string;
 };
 
-const DEV_TRIGGER_TOKEN_PATH = path.join(__dirname, '../../../../apps/graffiti/.void/dev-trigger-token');
+const DEV_TRIGGER_TOKEN_PATH = path.join(
+  __dirname,
+  "../../../../apps/graffiti/.void/dev-trigger-token",
+);
 
-const DEV_INBOX_PATH = '/__void/inbox';
+const DEV_INBOX_PATH = "/__void/inbox";
 
 const fetchInbox = async (inboxPath: string, init?: RequestInit) => {
-  const token = readFileSync(DEV_TRIGGER_TOKEN_PATH, 'utf8').trim();
+  const token = readFileSync(DEV_TRIGGER_TOKEN_PATH, "utf8").trim();
 
   return await fetch(`${E2E_BASE_URL}${DEV_INBOX_PATH}${inboxPath}`, {
     ...init,
     headers: {
-      'x-void-dev-trigger': token,
+      "x-void-dev-trigger": token,
     },
   });
 };
 
 const decodeHtml = (value: string) =>
   value
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&amp;', '&');
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
 
 /**
  * Void's dev inbox has no JSON API: the list is an HTML table whose rows hold the subject link and
  * the recipients.
  */
 export const listDevInboxMessages = async (): Promise<Array<DevInboxMessage>> => {
-  const response = await fetchInbox('');
+  const response = await fetchInbox("");
 
   if (!response.ok) {
     throw new Error(`Dev inbox returned ${response.status}. Is the dev server running?`);
@@ -74,7 +77,11 @@ type WaitForDevInboxMessageOptions = {
 };
 
 /** Match on the recipient so parallel workers sharing one inbox don't read each other's mail. */
-export const waitForDevInboxMessage = async ({ to, subject, timeoutMs = 15_000 }: WaitForDevInboxMessageOptions) => {
+export const waitForDevInboxMessage = async ({
+  to,
+  subject,
+  timeoutMs = 15_000,
+}: WaitForDevInboxMessageOptions) => {
   const deadline = Date.now() + timeoutMs;
 
   while (Date.now() < deadline) {
@@ -97,13 +104,17 @@ export const waitForDevInboxMessage = async ({ to, subject, timeoutMs = 15_000 }
 
 const decodeQuotedPrintable = (value: string) =>
   value
-    .replaceAll(/=\r?\n/g, '')
-    .replaceAll(/=([0-9A-F]{2})/g, (_match, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+    .replaceAll(/=\r?\n/g, "")
+    .replaceAll(/=([0-9A-F]{2})/g, (_match, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    );
 
 const decodeBase64Parts = (raw: string) =>
   Array.from(
-    raw.matchAll(/Content-Transfer-Encoding:\s*base64\r?\n(?:[^\r\n]+\r?\n)*\r?\n([A-Za-z0-9+/=\r\n]+)/gi),
-    (part) => Buffer.from(part[1].replaceAll(/\s/g, ''), 'base64').toString('utf8'),
+    raw.matchAll(
+      /Content-Transfer-Encoding:\s*base64\r?\n(?:[^\r\n]+\r?\n)*\r?\n([A-Za-z0-9+/=\r\n]+)/gi,
+    ),
+    (part) => Buffer.from(part[1].replaceAll(/\s/g, ""), "base64").toString("utf8"),
   );
 
 type GetDevInboxLinkOptions = WaitForDevInboxMessageOptions & {

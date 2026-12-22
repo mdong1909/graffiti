@@ -1,30 +1,43 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { DocumentAuth } from '@graffiti/lib/types/document-auth';
-import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { Button } from '@graffiti/ui/primitives/button';
-import { DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group, Stack } from '@mantine/core';
-import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+import { RecipientRole } from "@graffiti/db/enums";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import { Button } from "@graffiti/ui/primitives/button";
+import { DialogFooter } from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Group, Stack } from "@mantine/core";
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { postAccountRoute } from '~/client/account-route';
-import { PasskeyCreateDialog } from '~/components/dialogs/passkey-create-dialog';
+import { postAccountRoute } from "~/client/account-route";
+import { PasskeyCreateDialog } from "~/components/dialogs/passkey-create-dialog";
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
-import classes from './document-signing.module.css';
+import classes from "./document-signing.module.css";
 
 export type DocumentSigningAuthPasskeyProps = {
-  actionTarget?: 'FIELD' | 'DOCUMENT';
+  actionTarget?: "FIELD" | "DOCUMENT";
   open: boolean;
   onOpenChange: (value: boolean) => void;
   onReauthFormSubmit: (values?: TRecipientActionAuth) => Promise<void> | void;
@@ -36,15 +49,15 @@ const ZPasskeyAuthFormSchema = z.object({
 
 type TPasskeyAuthFormSchema = z.infer<typeof ZPasskeyAuthFormSchema>;
 
-type PasskeyRequestOptions = Parameters<typeof startAuthentication>[0]['optionsJSON'];
+type PasskeyRequestOptions = Parameters<typeof startAuthentication>[0]["optionsJSON"];
 
 const ZPasskeyStepUpResponseSchema = z.object({
   tokenReference: z.string(),
-  options: z.custom<PasskeyRequestOptions>((value) => typeof value === 'object' && value !== null),
+  options: z.custom<PasskeyRequestOptions>((value) => typeof value === "object" && value !== null),
 });
 
 export const DocumentSigningAuthPasskey = ({
-  actionTarget = 'FIELD',
+  actionTarget = "FIELD",
   onReauthFormSubmit,
   open,
   onOpenChange,
@@ -62,7 +75,7 @@ export const DocumentSigningAuthPasskey = ({
   const form = useForm<TPasskeyAuthFormSchema>({
     resolver: zodResolver(ZPasskeyAuthFormSchema),
     defaultValues: {
-      passkeyId: preferredPasskeyId ? String(preferredPasskeyId) : '',
+      passkeyId: preferredPasskeyId ? String(preferredPasskeyId) : "",
     },
   });
 
@@ -74,7 +87,7 @@ export const DocumentSigningAuthPasskey = ({
       setIsCurrentlyAuthenticating(true);
 
       const { options, tokenReference } = await postAccountRoute(
-        '/api/account/passkey-step-up',
+        "/api/account/passkey-step-up",
         {
           preferredPasskeyId: Number(passkeyId),
         },
@@ -95,7 +108,7 @@ export const DocumentSigningAuthPasskey = ({
     } catch (error_) {
       setIsCurrentlyAuthenticating(false);
 
-      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
+      if (error_ instanceof Error && error_.name === "NotAllowedError") {
         return;
       }
 
@@ -108,7 +121,7 @@ export const DocumentSigningAuthPasskey = ({
 
   useEffect(() => {
     form.reset({
-      passkeyId: preferredPasskeyId ? String(preferredPasskeyId) : '',
+      passkeyId: preferredPasskeyId ? String(preferredPasskeyId) : "",
     });
 
     setFormErrorCode(null);
@@ -119,35 +132,45 @@ export const DocumentSigningAuthPasskey = ({
       <Stack gap="md">
         <Notice tone="warning">
           {match({ role: recipient.role, actionTarget })
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "FIELD" }, () => (
               <>Your browser does not support passkeys, which is required to sign this field.</>
             ))
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "DOCUMENT" }, () => (
               <>Your browser does not support passkeys, which is required to sign this document.</>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.APPROVER, actionTarget: "FIELD" }, () => (
               <>Your browser does not support passkeys, which is required to approve this field.</>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-              <>Your browser does not support passkeys, which is required to approve this document.</>
+            .with({ role: RecipientRole.APPROVER, actionTarget: "DOCUMENT" }, () => (
+              <>
+                Your browser does not support passkeys, which is required to approve this document.
+              </>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.VIEWER, actionTarget: "FIELD" }, () => (
               <>Your browser does not support passkeys, which is required to view this field.</>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-              <>Your browser does not support passkeys, which is required to mark this document as viewed.</>
+            .with({ role: RecipientRole.VIEWER, actionTarget: "DOCUMENT" }, () => (
+              <>
+                Your browser does not support passkeys, which is required to mark this document as
+                viewed.
+              </>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "FIELD" }, () => (
               <>Your browser does not support passkeys, which is required to view this field.</>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "DOCUMENT" }, () => (
               <>Your browser does not support passkeys, which is required to view this document.</>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-              <>Your browser does not support passkeys, which is required to assist with this field.</>
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "FIELD" }, () => (
+              <>
+                Your browser does not support passkeys, which is required to assist with this field.
+              </>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-              <>Your browser does not support passkeys, which is required to assist with this document.</>
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "DOCUMENT" }, () => (
+              <>
+                Your browser does not support passkeys, which is required to assist with this
+                document.
+              </>
             ))
             .exhaustive()}
         </Notice>
@@ -188,34 +211,34 @@ export const DocumentSigningAuthPasskey = ({
       <Stack gap="md">
         <Notice tone="warning">
           {match({ role: recipient.role, actionTarget })
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "FIELD" }, () => (
               <>You need to setup a passkey to sign this field.</>
             ))
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "DOCUMENT" }, () => (
               <>You need to setup a passkey to sign this document.</>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.APPROVER, actionTarget: "FIELD" }, () => (
               <>You need to setup a passkey to approve this field.</>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.APPROVER, actionTarget: "DOCUMENT" }, () => (
               <>You need to setup a passkey to approve this document.</>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.VIEWER, actionTarget: "FIELD" }, () => (
               <>You need to setup a passkey to view this field.</>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.VIEWER, actionTarget: "DOCUMENT" }, () => (
               <>You need to setup a passkey to mark this document as viewed.</>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "FIELD" }, () => (
               <>You need to setup a passkey to view this field.</>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "DOCUMENT" }, () => (
               <>You need to setup a passkey to view this document.</>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "FIELD" }, () => (
               <>You need to setup a passkey to assist with this field.</>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "DOCUMENT" }, () => (
               <>You need to setup a passkey to assist with this document.</>
             ))
             .exhaustive()}
@@ -226,7 +249,10 @@ export const DocumentSigningAuthPasskey = ({
             Cancel
           </Button>
 
-          <PasskeyCreateDialog onSuccess={async () => refetchPasskeys()} trigger={<Button>Setup</Button>} />
+          <PasskeyCreateDialog
+            onSuccess={async () => refetchPasskeys()}
+            trigger={<Button>Setup</Button>}
+          />
         </DialogFooter>
       </Stack>
     );
@@ -247,7 +273,10 @@ export const DocumentSigningAuthPasskey = ({
                   <FormControl>
                     <Select {...field} onValueChange={field.onChange}>
                       <SelectTrigger className={classes.selectMuted}>
-                        <SelectValue data-testid="documentAccessSelectValue" placeholder="Select passkey" />
+                        <SelectValue
+                          data-testid="documentAccessSelectValue"
+                          placeholder="Select passkey"
+                        />
                       </SelectTrigger>
 
                       <SelectContent position="popper">

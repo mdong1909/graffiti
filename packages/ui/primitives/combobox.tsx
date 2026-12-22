@@ -1,10 +1,10 @@
-import { CheckIcon, Combobox as MantineCombobox, InputBase, Popover } from '@mantine/core';
-import * as React from 'react';
+import { CheckIcon, Combobox as MantineCombobox, InputBase, Popover } from "@mantine/core";
+import * as React from "react";
 
-import { matchesSearch } from '../lib/search-match';
-import { cn } from '../lib/utils';
-import { SearchEmpty, SearchList, SearchOption } from './search-list';
-import classes from './combobox.module.css';
+import { matchesSearch } from "../lib/search-match";
+import { cn } from "../lib/utils";
+import { SearchEmpty, SearchList, SearchOption } from "./search-list";
+import classes from "./combobox.module.css";
 
 type ComboboxProps = {
   className?: string;
@@ -28,7 +28,7 @@ const Combobox = ({
   testId,
 }: ComboboxProps) => {
   const [open, setOpen] = React.useState(false);
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = React.useState("");
 
   const shownOptions = options.filter((option) => matchesSearch(query, [option]));
 
@@ -36,7 +36,7 @@ const Combobox = ({
     setOpen(isOpen);
 
     if (!isOpen) {
-      setQuery('');
+      setQuery("");
     }
   };
 
@@ -45,10 +45,17 @@ const Combobox = ({
     onOpenChange(false);
   };
 
-  const placeholderValue = placeholder ?? 'Select an option';
+  const placeholderValue = placeholder ?? "Select an option";
 
   return (
-    <Popover opened={open} onChange={onOpenChange} position="bottom-start" width="target" zIndex={1001} trapFocus>
+    <Popover
+      opened={open}
+      onChange={onOpenChange}
+      position="bottom-start"
+      width="target"
+      zIndex={1001}
+      trapFocus
+    >
       <Popover.Target>
         <InputBase
           component="button"
@@ -84,7 +91,10 @@ const Combobox = ({
 
           {shownOptions.map((option) => (
             <SearchOption key={option} value={option} active={option === value}>
-              <CheckIcon className={cn(classes.check, option !== value && classes.checkHidden)} aria-hidden />
+              <CheckIcon
+                className={cn(classes.check, option !== value && classes.checkHidden)}
+                aria-hidden
+              />
 
               {option}
             </SearchOption>
@@ -99,7 +109,7 @@ export { Combobox };
 
 // The dialog closes on a window Escape listener; an open dropdown inside it takes the key first.
 export const stopEscapeAtDropdown = (event: React.KeyboardEvent) => {
-  if (event.key === 'Escape') {
+  if (event.key === "Escape") {
     event.stopPropagation();
   }
 };

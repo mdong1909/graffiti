@@ -1,16 +1,16 @@
-import { Body, Container, Head, Hr, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import type { TemplateDocumentCancelProps } from '../template-components/template-document-cancel';
-import { TemplateDocumentCancel } from '../template-components/template-document-cancel';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Hr, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import type { TemplateDocumentCancelProps } from "../template-components/template-document-cancel";
+import { TemplateDocumentCancel } from "../template-components/template-document-cancel";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentCancelEmailTemplateProps = Partial<TemplateDocumentCancelProps>;
 
 export const DocumentCancelTemplate = ({
-  inviterName = 'Lucas Smith',
-  inviterEmail = 'lucas@example.com',
-  documentName = 'Open Source Pledge.pdf',
-  assetBaseUrl = 'http://localhost:3002',
+  inviterName = "Lucas Smith",
+  inviterEmail = "lucas@example.com",
+  documentName = "Open Source Pledge.pdf",
+  assetBaseUrl = "http://localhost:3002",
   cancellationReason,
 }: DocumentCancelEmailTemplateProps) => {
   const previewText = `${inviterName} has cancelled the document ${documentName}, you don't need to sign it anymore.`;

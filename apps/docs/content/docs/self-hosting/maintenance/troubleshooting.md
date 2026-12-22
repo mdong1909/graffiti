@@ -32,6 +32,7 @@ kubectl logs -l app.kubernetes.io/name=documenso -n documenso -f
 ### Filtering Logs
 
 Filter logs to find specific errors:
+
 ```bash
 # Docker - find errors
 docker logs documenso 2>&1 | grep -i error
@@ -46,6 +47,7 @@ docker logs --tail 100 documenso
 ### Health Checks
 
 Documenso exposes a health endpoint to verify the application is running:
+
 ```bash
 curl http://localhost:3000/api/health
 ```
@@ -124,6 +126,7 @@ passwords and API keys.
 **Symptoms:** Container exits immediately or enters a crash loop.
 
 **Check the exit code:**
+
 ```bash
 docker inspect documenso --format='{{.State.ExitCode}}'
 ```
@@ -151,6 +154,7 @@ docker inspect documenso --format='{{.State.ExitCode}}'
 **Symptoms:** Application starts but crashes during operation.
 
 **Check for memory issues:**
+
 ```bash
 # Docker
 docker stats documenso
@@ -190,6 +194,7 @@ Review application logs around the time of crash
 **Cause:** Startup probe fails before the application is ready.
 
 **Solution:** Increase startup probe timeout in your deployment:
+
 ```yaml
 startupProbe:
   httpGet:
@@ -206,6 +211,7 @@ This allows up to 5 minutes (60 x 5 seconds) for startup.
 **Symptoms:** "Port already in use" error.
 
 **Find what's using the port:**
+
 ```bash
 # Linux/macOS
 lsof -i :3000
@@ -237,6 +243,7 @@ Change Documenso's port mapping: `-p 3001:3000`
 ## Database Issues
 
 ### Connection Refused
+
 ```
 Error: connect ECONNREFUSED 127.0.0.1:5432
 ```
@@ -255,6 +262,7 @@ Error: connect ECONNREFUSED 127.0.0.1:5432
 <div class="step">
 
     Verify PostgreSQL is running:
+
 ```bash
 # Direct PostgreSQL
 pg_isready -h localhost -p 5432
@@ -286,6 +294,7 @@ Verify network connectivity between containers
 </div>
 
 ### Authentication Failed
+
 ```
 Error: password authentication failed for user "documenso"
 ```
@@ -315,6 +324,7 @@ Verify credentials match database configuration
 <div class="step">
 
     Reset the password:
+
 ```sql
 ALTER USER documenso WITH PASSWORD 'newpassword';
 ```
@@ -324,17 +334,20 @@ ALTER USER documenso WITH PASSWORD 'newpassword';
 </div>
 
 ### Database Does Not Exist
+
 ```
 Error: database "documenso" does not exist
 ```
 
 **Solution:** Create the database:
+
 ```sql
 CREATE DATABASE documenso;
 GRANT ALL PRIVILEGES ON DATABASE documenso TO documenso;
 ```
 
 ### Too Many Connections
+
 ```
 Error: too many connections for role "documenso"
 ```
@@ -352,6 +365,7 @@ Error: too many connections for role "documenso"
 <div class="step">
 
     Reduce connection pool size in connection string:
+
 ```
 postgresql://user:password@host:5432/documenso?connection_limit=5
 ```
@@ -377,6 +391,7 @@ Implement connection pooling with PgBouncer
 **Symptoms:** Application fails to start with migration errors.
 
 **Check migration status:**
+
 ```sql
 SELECT * FROM _prisma_migrations WHERE finished_at IS NULL;
 ```
@@ -403,6 +418,7 @@ Fix the underlying issue
 <div class="step">
 
     Mark migration as rolled back:
+
 ```sql
 UPDATE _prisma_migrations SET rolled_back_at = NOW() WHERE migration_name = 'failed_migration';
 ```
@@ -418,11 +434,13 @@ Restart the application
 </div>
 
 ### SSL Required
+
 ```
 Error: SSL/TLS required
 ```
 
 **Solution:** Add SSL mode to connection string:
+
 ```
 postgresql://user:password@host:5432/documenso?sslmode=require
 ```
@@ -442,6 +460,7 @@ postgresql://user:password@host:5432/documenso?sslmode=require
 <div class="step">
 
     Check email configuration:
+
 ```bash
 docker exec documenso printenv | grep SMTP
 ```
@@ -463,6 +482,7 @@ docker exec documenso printenv | grep SMTP
 <div class="step">
 
     Test SMTP connectivity:
+
 ```bash
 # Test connection to SMTP server
 telnet smtp.example.com 587
@@ -473,6 +493,7 @@ telnet smtp.example.com 587
 </div>
 
 ### SMTP Connection Timeout
+
 ```
 Error: Connection timeout
 ```
@@ -502,6 +523,7 @@ Check outbound firewall rules for ports 25, 465, 587
 <div class="step">
 
     Test connectivity from the container:
+
 ```bash
 docker exec documenso nc -zv smtp.example.com 587
 ```
@@ -511,6 +533,7 @@ docker exec documenso nc -zv smtp.example.com 587
 </div>
 
 ### SMTP Authentication Failed
+
 ```
 Error: Invalid login or authentication failed
 ```
@@ -591,6 +614,7 @@ Test deliverability at [mail-tester.com](https://www.mail-tester.com)
 </div>
 
 ### From Address Not Authorized
+
 ```
 Error: Sender address rejected
 ```
@@ -626,6 +650,7 @@ Check provider-specific sender authorization requirements
 ## Signing Issues
 
 ### No Certificate Found
+
 ```
 Error: No certificate found for local signing
 ```
@@ -643,6 +668,7 @@ Error: No certificate found for local signing
 <div class="step">
 
     Verify certificate configuration:
+
 ```bash
 docker exec documenso printenv | grep SIGNING
 ```
@@ -652,6 +678,7 @@ docker exec documenso printenv | grep SIGNING
 <div class="step">
 
     Check file exists at configured path:
+
 ```bash
 docker exec documenso ls -la /opt/documenso/cert.p12
 ```
@@ -667,6 +694,7 @@ Ensure either `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH` or `NEXT_PRIVATE_SIGNING_LO
 </div>
 
 ### Certificate Permission Denied
+
 ```
 Error: EACCES: permission denied, open '/opt/documenso/cert.p12'
 ```
@@ -674,6 +702,7 @@ Error: EACCES: permission denied, open '/opt/documenso/cert.p12'
 **Cause:** Application cannot read the certificate file.
 
 **Solution:** Fix file permissions:
+
 ```bash
 # On host before mounting
 sudo chown 1001 certificate.p12
@@ -681,6 +710,7 @@ chmod 400 certificate.p12
 ```
 
 ### Invalid Certificate Password
+
 ```
 Error: mac verify failure
 ```
@@ -706,6 +736,7 @@ Check for trailing whitespace or encoding issues
 <div class="step">
 
     Test the password:
+
 ```bash
 openssl pkcs12 -in certificate.p12 -noout
 ```
@@ -715,6 +746,7 @@ openssl pkcs12 -in certificate.p12 -noout
 </div>
 
 ### Failed to Get Private Key
+
 ```
 Error: Failed to get private key bags
 ```
@@ -722,6 +754,7 @@ Error: Failed to get private key bags
 **Cause:** Certificate has no password or incompatible encryption.
 
 **Solution:** Re-create the certificate with a password and compatible encryption:
+
 ```bash
 openssl pkcs12 -export -out certificate.p12 -inkey private.key -in certificate.crt \
     -keypbe PBE-SHA1-3DES \
@@ -735,6 +768,7 @@ will fail.
 :::
 
 ### Certificate Expired
+
 ```
 Error: Certificate has expired
 ```
@@ -746,6 +780,7 @@ Error: Certificate has expired
 <div class="step">
 
     Check expiration date:
+
 ```bash
 openssl pkcs12 -in certificate.p12 -nokeys | openssl x509 -noout -dates
 ```
@@ -767,6 +802,7 @@ Update the certificate file and restart Documenso
 </div>
 
 ### Base64 Decode Error
+
 ```
 Error: Invalid base64 in NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS
 ```
@@ -774,6 +810,7 @@ Error: Invalid base64 in NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS
 **Cause:** Incorrect base64 encoding or line breaks in the value.
 
 **Solution:** Encode without line breaks:
+
 ```bash
 # macOS
 base64 -i certificate.p12 | tr -d '\n'
@@ -787,6 +824,7 @@ base64 -w 0 certificate.p12
 ## Storage Issues
 
 ### S3 Access Denied
+
 ```
 Error: Access Denied
 ```
@@ -804,6 +842,7 @@ Error: Access Denied
 <div class="step">
 
     Verify IAM user has required permissions:
+
 ```json
 {
   "Effect": "Allow",
@@ -829,6 +868,7 @@ Verify credentials are correct and not expired
 </div>
 
 ### S3 Bucket Not Found
+
 ```
 Error: The specified bucket does not exist
 ```
@@ -846,6 +886,7 @@ Error: The specified bucket does not exist
 <div class="step">
 
     Verify bucket exists:
+
 ```bash
 aws s3 ls s3://your-bucket
 ```
@@ -867,6 +908,7 @@ Create the bucket if it doesn't exist
 </div>
 
 ### Signature Mismatch
+
 ```
 Error: SignatureDoesNotMatch
 ```
@@ -889,6 +931,7 @@ Verify credentials are correct
 <div class="step">
 
     Synchronize server time using NTP:
+
 ```bash
 # Check time
 date
@@ -902,6 +945,7 @@ sudo ntpdate pool.ntp.org
 </div>
 
 ### Path-Style Access Required
+
 ```
 Error: The bucket you are attempting to access must be addressed using the specified endpoint
 ```
@@ -909,6 +953,7 @@ Error: The bucket you are attempting to access must be addressed using the speci
 **Cause:** S3-compatible service requires path-style URLs.
 
 **Solution:** Enable path-style access:
+
 ```bash
 NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE=true
 ```
@@ -960,6 +1005,7 @@ For very large files, verify S3 multipart upload is working
 <div class="step">
 
     Check container resource usage:
+
 ```bash
 docker stats documenso
 ```
@@ -969,6 +1015,7 @@ docker stats documenso
 <div class="step">
 
     Monitor database performance:
+
 ```sql
 SELECT query, calls, mean_time
 FROM pg_stat_statements
@@ -1006,6 +1053,7 @@ Check for memory pressure or CPU throttling
 <div class="step">
 
     Increase memory limits:
+
 ```yaml
 # Docker Compose
 services:
@@ -1037,6 +1085,7 @@ Review and optimize any custom integrations
 **Symptoms:** Slow queries, timeouts.
 
 **Diagnostic queries:**
+
 ```sql
 -- Check table sizes
 SELECT relname, pg_size_pretty(pg_total_relation_size(relid))
@@ -1057,6 +1106,7 @@ ORDER BY duration DESC;
 <div class="step">
 
     Run VACUUM ANALYZE to update statistics:
+
 ```sql
 VACUUM ANALYZE;
 ```
@@ -1130,6 +1180,7 @@ Verify certificate is valid and not causing retries
 <div class="step">
 
     Verify container is running and port is exposed:
+
 ```bash
 docker ps | grep documenso
 ```
@@ -1139,6 +1190,7 @@ docker ps | grep documenso
 <div class="step">
 
     Check port binding:
+
 ```bash
 netstat -tlnp | grep 3000
 ```
@@ -1148,6 +1200,7 @@ netstat -tlnp | grep 3000
 <div class="step">
 
     Test local connectivity:
+
 ```bash
 curl http://localhost:3000/api/health
 ```
@@ -1179,6 +1232,7 @@ Check proxy configuration points to correct port
 <div class="step">
 
     Ensure headers are forwarded correctly:
+
 ```nginx
 proxy_set_header Host $host;
 proxy_set_header X-Real-IP $remote_addr;
@@ -1195,6 +1249,7 @@ proxy_set_header X-Forwarded-Proto $scheme;
 **Symptoms:** Real-time updates not working.
 
 **Solution:** Configure reverse proxy for WebSocket support:
+
 ```nginx
 location / {
     proxy_http_version 1.1;
@@ -1204,6 +1259,7 @@ location / {
 ```
 
 ### DNS Resolution Failures
+
 ```
 Error: getaddrinfo ENOTFOUND hostname
 ```
@@ -1227,6 +1283,7 @@ Verify hostname is correct
 <div class="step">
 
     Check DNS configuration:
+
 ```bash
 docker exec documenso cat /etc/resolv.conf
 ```
@@ -1254,6 +1311,7 @@ Gather this information before seeking support:
 <div class="step">
 
     **Documenso version:**
+
 ```bash
 docker inspect documenso --format='{{.Config.Image}}'
 ```

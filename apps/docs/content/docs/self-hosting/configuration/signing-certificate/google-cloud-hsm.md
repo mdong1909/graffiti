@@ -61,6 +61,7 @@ Export the public certificate from the HSM key; Documenso needs it to embed in s
 | `NEXT_PRIVATE_SIGNING_GCLOUD_HSM_SECRET_MANAGER_CERT_PATH`     | Google Secret Manager path for certificate retrieval |
 
 ## Configuration Example
+
 ```bash
 NEXT_PRIVATE_SIGNING_TRANSPORT=gcloud-hsm
 NEXT_PRIVATE_SIGNING_GCLOUD_HSM_KEY_PATH=projects/my-project/locations/global/keyRings/documenso/cryptoKeys/signing-key/cryptoKeyVersions/1
@@ -71,11 +72,13 @@ NEXT_PRIVATE_SIGNING_GCLOUD_APPLICATION_CREDENTIALS_CONTENTS=eyJ0eXBlIjoic2Vydml
 ## Key Path Format
 
 The HSM key path follows this format:
+
 ```
 projects/{project}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}/cryptoKeyVersions/{version}
 ```
 
 Example:
+
 ```
 projects/my-company/locations/us-east1/keyRings/document-signing/cryptoKeys/prod-signing/cryptoKeyVersions/1
 ```
@@ -83,6 +86,7 @@ projects/my-company/locations/us-east1/keyRings/document-signing/cryptoKeys/prod
 ## Creating an HSM Key
 
 Using gcloud CLI:
+
 ```bash
 # Create a key ring
 gcloud kms keyrings create document-signing \

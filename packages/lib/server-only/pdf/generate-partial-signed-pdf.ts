@@ -1,10 +1,10 @@
-import type { FieldWithSignature } from '@graffiti/db/types';
-import { PDF } from '@libpdf/core';
+import type { FieldWithSignature } from "@graffiti/db/types";
+import { PDF } from "@libpdf/core";
 
-import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
-import { loadContentImages } from '../data-content/load-content-images';
-import type { OverlayContent } from './insert-field-in-pdf-v2';
-import { insertPageOverlays } from './insert-page-overlay';
+import type { ContentImageMap } from "../../universal/content-renderer/content-renderer";
+import { loadContentImages } from "../data-content/load-content-images";
+import type { OverlayContent } from "./insert-field-in-pdf-v2";
+import { insertPageOverlays } from "./insert-page-overlay";
 
 type GeneratePartialSignedPdfOptions = {
   pdfData: Uint8Array;
@@ -31,7 +31,7 @@ export const generatePartialSignedPdf = async ({
   const pdfDoc = await PDF.load(pdfData);
 
   pdfDoc.flattenAll();
-  pdfDoc.upgradeVersion('1.7');
+  pdfDoc.upgradeVersion("1.7");
 
   const images = preloadedImages ?? (await loadContentImages(contents));
 

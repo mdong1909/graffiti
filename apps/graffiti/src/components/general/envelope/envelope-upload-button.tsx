@@ -1,24 +1,24 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { cn } from '@graffiti/ui/lib/utils';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
-import type { FileRejection } from 'react-dropzone';
-import { uploadEnvelope } from '~/client/envelope/envelope-files';
-import { toHref } from '~/client/href';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { TIME_ZONES } from "@graffiti/lib/constants/time-zones";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
+import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
+import { cn } from "@graffiti/ui/lib/utils";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { DocumentUploadButton } from "@graffiti/ui/primitives/document-upload-button";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { ErrorCode as DropzoneErrorCode } from "react-dropzone";
+import type { FileRejection } from "react-dropzone";
+import { uploadEnvelope } from "~/client/envelope/envelope-files";
+import { toHref } from "~/client/href";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { useCurrentTeam } from '~/providers/team';
-import { getUploadErrorMessage } from '~/utils/error-messages';
-import classes from './envelope.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { useCurrentTeam } from "~/providers/team";
+import { getUploadErrorMessage } from "~/utils/error-messages";
+import classes from "./envelope.module.css";
 
 export type EnvelopeUploadButtonProps = {
   className?: string;
@@ -34,14 +34,16 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   const router = useRouter();
 
-  const userTimezone = TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const userTimezone = TIME_ZONES.find(
+    (timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
 
   const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const [isLoading, setIsLoading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const disabledMessage = user.emailVerified ? undefined : 'Verify your email to upload documents.';
+  const disabledMessage = user.emailVerified ? undefined : "Verify your email to upload documents.";
 
   const onFileDrop = async (files: Array<File>) => {
     setUploadError(null);
@@ -57,15 +59,20 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
         },
       } satisfies TCreateEnvelopePayload;
 
-      const { id } = await uploadEnvelope({ teamId: team.id, payload, files }).catch((error: unknown) => {
-        logger.error(error);
+      const { id } = await uploadEnvelope({ teamId: team.id, payload, files }).catch(
+        (error: unknown) => {
+          logger.error(error);
 
-        throw error;
-      });
+          throw error;
+        },
+      );
 
-      const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
+      const pathPrefix =
+        type === EnvelopeType.DOCUMENT
+          ? formatDocumentsPath(team.url)
+          : formatTemplatesPath(team.url);
 
-      const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
+      const aiQueryParam = team.preferences.aiFeaturesEnabled ? "?ai=true" : "";
 
       await router.visit(toHref(`${pathPrefix}/${id}/edit${aiQueryParam}`));
     } catch (error_) {

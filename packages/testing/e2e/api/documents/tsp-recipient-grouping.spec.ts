@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients as recipientsTable } from '@graffiti/db/schema';
-import { asc, eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
-import type { APIRequestContext } from '../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients as recipientsTable } from "@graffiti/db/schema";
+import { asc, eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
+import type { APIRequestContext } from "../../fixtures/test";
 
-import { apiCreateRecipientsRaw, apiSeedDraftDocument } from '../../fixtures/api-seeds';
+import { apiCreateRecipientsRaw, apiSeedDraftDocument } from "../../fixtures/api-seeds";
 
 /**
  * AES/QES envelopes cannot contain signing groups: two recipients sharing a
@@ -28,23 +28,28 @@ const createRecipients = async (
     recipients.map((recipient, index) => ({
       email: `tsp-grouping-${Date.now()}-${index}@test.graffiti.test`,
       name: `TSP Recipient ${index}`,
-      role: 'SIGNER',
+      role: "SIGNER",
       ...recipient,
     })),
   );
 
 const seedEnvelopeAtSignatureLevel = async (signatureLevel: string) => {
-  const { envelope, api } = await apiSeedDraftDocument({ title: `[TEST] ${signatureLevel} grouping` });
+  const { envelope, api } = await apiSeedDraftDocument({
+    title: `[TEST] ${signatureLevel} grouping`,
+  });
 
   await db.update(envelopes).set({ signatureLevel }).where(eq(envelopes.id, envelope.id));
 
   return { envelopeId: envelope.id, api };
 };
 
-test('[TSP_GROUPING]: rejects two recipients sharing a signing order on an AES envelope', async () => {
-  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel('AES');
+test("[TSP_GROUPING]: rejects two recipients sharing a signing order on an AES envelope", async () => {
+  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel("AES");
 
-  const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 1 }]);
+  const response = await createRecipients(api, envelopeId, [
+    { signingOrder: 1 },
+    { signingOrder: 1 },
+  ]);
 
   expect(response.ok).toBe(false);
 
@@ -55,8 +60,8 @@ test('[TSP_GROUPING]: rejects two recipients sharing a signing order on an AES e
   expect(recipients).toHaveLength(0);
 });
 
-test('[TSP_GROUPING]: rejects a second recipient joining an existing step on an AES envelope', async () => {
-  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel('AES');
+test("[TSP_GROUPING]: rejects a second recipient joining an existing step on an AES envelope", async () => {
+  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel("AES");
 
   const first = await createRecipients(api, envelopeId, [{ signingOrder: 1 }]);
 
@@ -74,8 +79,8 @@ test('[TSP_GROUPING]: rejects a second recipient joining an existing step on an 
   expect(recipients).toHaveLength(1);
 });
 
-test('[TSP_GROUPING]: numbers recipients created without a signing order on a QES envelope', async () => {
-  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel('QES');
+test("[TSP_GROUPING]: numbers recipients created without a signing order on a QES envelope", async () => {
+  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel("QES");
 
   const response = await createRecipients(api, envelopeId, [{}, { signingOrder: 3 }, {}]);
 
@@ -100,10 +105,13 @@ test('[TSP_GROUPING]: numbers recipients created without a signing order on a QE
   expect(recipientsAfter.map((recipient) => recipient.signingOrder)).toEqual([4, 3, 5, 6]);
 });
 
-test('[TSP_GROUPING]: accepts distinct signing orders on an AES envelope', async () => {
-  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel('AES');
+test("[TSP_GROUPING]: accepts distinct signing orders on an AES envelope", async () => {
+  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel("AES");
 
-  const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 2 }]);
+  const response = await createRecipients(api, envelopeId, [
+    { signingOrder: 1 },
+    { signingOrder: 2 },
+  ]);
 
   expect(response.ok, JSON.stringify(response)).toBeTruthy();
 
@@ -114,10 +122,13 @@ test('[TSP_GROUPING]: accepts distinct signing orders on an AES envelope', async
   expect(recipients).toHaveLength(2);
 });
 
-test('[TSP_GROUPING]: still allows signing groups on an SES envelope', async () => {
-  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel('SES');
+test("[TSP_GROUPING]: still allows signing groups on an SES envelope", async () => {
+  const { envelopeId, api } = await seedEnvelopeAtSignatureLevel("SES");
 
-  const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 1 }]);
+  const response = await createRecipients(api, envelopeId, [
+    { signingOrder: 1 },
+    { signingOrder: 1 },
+  ]);
 
   expect(response.ok, JSON.stringify(response)).toBeTruthy();
 

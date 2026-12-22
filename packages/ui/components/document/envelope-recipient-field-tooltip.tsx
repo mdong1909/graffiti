@@ -1,7 +1,7 @@
-import { FieldType, SigningStatus } from '@graffiti/db/enums';
-import type { Field, Recipient } from '@graffiti/db/types';
-import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
-import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
+import { FieldType, SigningStatus } from "@graffiti/db/enums";
+import type { Field, Recipient } from "@graffiti/db/types";
+import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
 import {
   AddressBookIcon,
   CalendarDotsIcon,
@@ -15,23 +15,31 @@ import {
   SignatureIcon,
   TextTIcon,
   UserIcon,
-} from '@phosphor-icons/react';
-import { useCallback, useEffect, useState } from 'react';
-import type { ElementType } from 'react';
+} from "@phosphor-icons/react";
+import { useCallback, useEffect, useState } from "react";
+import type { ElementType } from "react";
 
-import { isTemplateRecipientEmailPlaceholder } from '../../../lib/constants/template';
-import { extractInitials } from '../../../lib/utils/recipient-formatter';
-import { Avatar, AvatarFallback } from '../../primitives/avatar';
-import { FRIENDLY_FIELD_TYPE } from '../../primitives/document-flow/types';
-import { PopoverHover } from '../../primitives/popover';
-import classes from './envelope-recipient-field-tooltip.module.css';
+import { isTemplateRecipientEmailPlaceholder } from "../../../lib/constants/template";
+import { extractInitials } from "../../../lib/utils/recipient-formatter";
+import { Avatar, AvatarFallback } from "../../primitives/avatar";
+import { FRIENDLY_FIELD_TYPE } from "../../primitives/document-flow/types";
+import { PopoverHover } from "../../primitives/popover";
+import classes from "./envelope-recipient-field-tooltip.module.css";
 
 interface EnvelopeRecipientFieldTooltipProps {
   field: Pick<
     Field,
-    'id' | 'inserted' | 'positionX' | 'positionY' | 'width' | 'height' | 'page' | 'type' | 'fieldMeta'
+    | "id"
+    | "inserted"
+    | "positionX"
+    | "positionY"
+    | "width"
+    | "height"
+    | "page"
+    | "type"
+    | "fieldMeta"
   > & {
-    recipient: Pick<Recipient, 'name' | 'email' | 'signingStatus'>;
+    recipient: Pick<Recipient, "name" | "email" | "signingStatus">;
   };
   showFieldStatus?: boolean;
   showRecipientTooltip?: boolean;
@@ -73,7 +81,9 @@ export function EnvelopeRecipientFieldTooltip({
   });
 
   const calculateCoords = useCallback(() => {
-    const $page = document.querySelector<HTMLElement>(`${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`);
+    const $page = document.querySelector<HTMLElement>(
+      `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
+    );
 
     if (!$page) {
       return;
@@ -104,15 +114,17 @@ export function EnvelopeRecipientFieldTooltip({
       calculateCoords();
     };
 
-    window.addEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
 
     return () => {
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener("resize", onResize);
     };
   }, [calculateCoords]);
 
   useEffect(() => {
-    const $page = document.querySelector<HTMLElement>(`${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`);
+    const $page = document.querySelector<HTMLElement>(
+      `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
+    );
 
     if (!$page) {
       return;
@@ -191,12 +203,18 @@ export function EnvelopeRecipientFieldTooltip({
           <div className={classes.recipient}>
             <p className={classes.recipientName}>{field.recipient.name || field.recipient.email}</p>
 
-            {!isTemplateRecipientEmailPlaceholder(field.recipient.email) && field.recipient.name && (
-              <p className={classes.recipientEmail}>{field.recipient.email}</p>
-            )}
+            {!isTemplateRecipientEmailPlaceholder(field.recipient.email) &&
+              field.recipient.name && (
+                <p className={classes.recipientEmail}>{field.recipient.email}</p>
+              )}
           </div>
 
-          <button type="button" className={classes.hideButton} onClick={() => setHideField(true)} title="Hide field">
+          <button
+            type="button"
+            className={classes.hideButton}
+            onClick={() => setHideField(true)}
+            title="Hide field"
+          >
             <EyeSlashIcon size={14} />
           </button>
         </div>

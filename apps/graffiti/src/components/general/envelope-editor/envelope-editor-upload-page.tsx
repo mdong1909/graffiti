@@ -1,31 +1,37 @@
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { DocumentDropzone } from '@graffiti/ui/primitives/document-dropzone';
-import type { DropResult } from '@hello-pangea/dnd';
-import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { Box, Loader, Text } from '@mantine/core';
-import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from '@phosphor-icons/react';
-import { useMemo, useRef, useState } from 'react';
-import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
-import type { FileRejection } from 'react-dropzone';
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@graffiti/ui/primitives/card";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { DocumentDropzone } from "@graffiti/ui/primitives/document-dropzone";
+import type { DropResult } from "@hello-pangea/dnd";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
+import { Box, Loader, Text } from "@mantine/core";
+import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { useMemo, useRef, useState } from "react";
+import { ErrorCode as DropzoneErrorCode, useDropzone } from "react-dropzone";
+import type { FileRejection } from "react-dropzone";
 
-import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from '~/client/envelope/envelope-files';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-delete-dialog';
-import { useCurrentTeam } from '~/providers/team';
-import { useCspNonce } from '~/utils/nonce';
+import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from "~/client/envelope/envelope-files";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { EnvelopeItemDeleteDialog } from "~/components/dialogs/envelope-item-delete-dialog";
+import { useCurrentTeam } from "~/providers/team";
+import { useCspNonce } from "~/utils/nonce";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { EnvelopeEditorRecipientForm } from './envelope-editor-recipient-form';
-import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
-import classes from './envelope-editor-upload-page.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { EnvelopeEditorRecipientForm } from "./envelope-editor-recipient-form";
+import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
+import classes from "./envelope-editor-upload-page.module.css";
 
 type LocalFile = {
   id: string;
@@ -98,7 +104,7 @@ export const EnvelopeEditorUploadPage = () => {
   const replacingItemIdRef = useRef<string | null>(null);
 
   const { open: openReplaceFilePicker, getInputProps: getReplaceInputProps } = useDropzone({
-    accept: { 'application/pdf': ['.pdf'] },
+    accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
     multiple: false,
@@ -120,28 +126,34 @@ export const EnvelopeEditorUploadPage = () => {
     },
   });
 
-  const [createEnvelopeItems, isCreatingEnvelopeItems] = usePendingAction(async (files: Array<File>) => {
-    const data = await uploadEnvelopeItems({
-      teamId: team.id,
-      envelopeId: envelope.id,
-      files,
-    });
+  const [createEnvelopeItems, isCreatingEnvelopeItems] = usePendingAction(
+    async (files: Array<File>) => {
+      const data = await uploadEnvelopeItems({
+        teamId: team.id,
+        envelopeId: envelope.id,
+        files,
+      });
 
-    const createdEnvelopes = data.filter(
-      (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
-    );
+      const createdEnvelopes = data.filter(
+        (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
+      );
 
-    setLocalEnvelope({
-      envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
-    });
-  });
+      setLocalEnvelope({
+        envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
+      });
+    },
+  );
 
   const envelopeItemPermissions = useMemo(
     () => getEnvelopeItemPermissions(envelope, envelope.recipients),
     [envelope, envelope.recipients],
   );
 
-  const applyReplacement = ({ data, fields, contents }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
+  const applyReplacement = ({
+    data,
+    fields,
+    contents,
+  }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
     // Update the envelope item with the new documentDataId.
     setLocalEnvelope({
       envelopeItems: envelope.envelopeItems.map((item) =>
@@ -183,7 +195,9 @@ export const EnvelopeEditorUploadPage = () => {
     await createPromise.catch((error: unknown) => {
       logger.error(error);
 
-      setPendingUploads((prev) => prev.map((upload) => (isNewUpload(upload) ? { ...upload, isError: true } : upload)));
+      setPendingUploads((prev) =>
+        prev.map((upload) => (isNewUpload(upload) ? { ...upload, isError: true } : upload)),
+      );
 
       throw error;
     });
@@ -222,7 +236,9 @@ export const EnvelopeEditorUploadPage = () => {
     const fieldsWithoutDeletedItem = editorFields.resetForm(
       envelope.fields.filter((field) => field.envelopeItemId !== envelopeItemId),
     );
-    const contentsWithoutDeletedItem = envelope.contents.filter((content) => content.envelopeItemId !== envelopeItemId);
+    const contentsWithoutDeletedItem = envelope.contents.filter(
+      (content) => content.envelopeItemId !== envelopeItemId,
+    );
 
     setLocalEnvelope({
       envelopeItems: envelope.envelopeItems.filter((item) => item.id !== envelopeItemId),
@@ -248,12 +264,14 @@ export const EnvelopeEditorUploadPage = () => {
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(destinationIndex, 0, reorderedItem);
 
-    updateEnvelopeItems(items.map((item, index) => ({ envelopeItemId: item.id, order: index + 1 })));
+    updateEnvelopeItems(
+      items.map((item, index) => ({ envelopeItemId: item.id, order: index + 1 })),
+    );
   };
 
   const dropzoneDisabledMessage = useMemo(() => {
     if (!envelopeItemPermissions.canFileBeChanged) {
-      return 'Cannot upload items after the document has been sent';
+      return "Cannot upload items after the document has been sent";
     }
 
     if (maximumEnvelopeItemCount <= localFiles.length) {
@@ -374,7 +392,9 @@ export const EnvelopeEditorUploadPage = () => {
                                         return;
                                       }
 
-                                      updateEnvelopeItems([{ envelopeItemId: localFile.envelopeItemId, title }]);
+                                      updateEnvelopeItems([
+                                        { envelopeItemId: localFile.envelopeItemId, title },
+                                      ]);
                                     }}
                                   />
                                 ) : (
@@ -393,7 +413,9 @@ export const EnvelopeEditorUploadPage = () => {
 
                                 {localFile.envelopeItemId !== null &&
                                   replaceFailedItemIds.includes(localFile.envelopeItemId) && (
-                                    <ControlNote>Something went wrong while replacing the PDF</ControlNote>
+                                    <ControlNote>
+                                      Something went wrong while replacing the PDF
+                                    </ControlNote>
                                   )}
                               </div>
                             </div>
@@ -469,7 +491,7 @@ export const EnvelopeEditorUploadPage = () => {
 
       {editorConfig.general.allowAddFieldsStep && (
         <div className={classes.footer}>
-          <Button type="button" onClick={() => void navigateToStep('addFields')}>
+          <Button type="button" onClick={() => void navigateToStep("addFields")}>
             Add Fields
           </Button>
         </div>

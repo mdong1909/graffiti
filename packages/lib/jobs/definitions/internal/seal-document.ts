@@ -1,9 +1,9 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZRequestMetadataSchema } from '../../../universal/extract-request-metadata';
-import type { JobDefinition } from '../../client/_internal/job';
+import { ZRequestMetadataSchema } from "../../../universal/extract-request-metadata";
+import type { JobDefinition } from "../../client/_internal/job";
 
-const SEAL_DOCUMENT_JOB_DEFINITION_ID = 'internal.seal-document';
+const SEAL_DOCUMENT_JOB_DEFINITION_ID = "internal.seal-document";
 
 const SEAL_DOCUMENT_JOB_DEFINITION_SCHEMA = z.object({
   envelopeId: z.string(),
@@ -16,16 +16,19 @@ export type TSealDocumentJobDefinition = z.infer<typeof SEAL_DOCUMENT_JOB_DEFINI
 
 export const SEAL_DOCUMENT_JOB_DEFINITION = {
   id: SEAL_DOCUMENT_JOB_DEFINITION_ID,
-  name: 'Seal Document',
-  version: '1.0.0',
+  name: "Seal Document",
+  version: "1.0.0",
   optimizeParallelism: true,
   trigger: {
     name: SEAL_DOCUMENT_JOB_DEFINITION_ID,
     schema: SEAL_DOCUMENT_JOB_DEFINITION_SCHEMA,
   },
   handler: async ({ payload, io }) => {
-    const handler = await import('./seal-document.handler');
+    const handler = await import("./seal-document.handler");
 
     await handler.run({ payload, io });
   },
-} as const satisfies JobDefinition<typeof SEAL_DOCUMENT_JOB_DEFINITION_ID, TSealDocumentJobDefinition>;
+} as const satisfies JobDefinition<
+  typeof SEAL_DOCUMENT_JOB_DEFINITION_ID,
+  TSealDocumentJobDefinition
+>;

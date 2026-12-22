@@ -1,4 +1,4 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
+import { AsyncLocalStorage } from "node:async_hooks";
 
 type Scope = {
   key: string;
@@ -12,8 +12,10 @@ const storage = new AsyncLocalStorage<Scope>();
  * gets a key built from `key`, its position in the step and its recipients, so a retried step sends
  * the same keys again and the provider drops the repeats.
  */
-export const withEmailIdempotencyScope = async <T>(key: string, callback: () => Promise<T>): Promise<T> =>
-  await storage.run({ key, sent: 0 }, callback);
+export const withEmailIdempotencyScope = async <T>(
+  key: string,
+  callback: () => Promise<T>,
+): Promise<T> => await storage.run({ key, sent: 0 }, callback);
 
 export const nextScopedIdempotencyKey = (recipients: Array<string>): string | undefined => {
   const scope = storage.getStore();
@@ -24,5 +26,5 @@ export const nextScopedIdempotencyKey = (recipients: Array<string>): string | un
 
   scope.sent += 1;
 
-  return `${scope.key}:${scope.sent}:${recipients.join(',')}`;
+  return `${scope.key}:${scope.sent}:${recipients.join(",")}`;
 };

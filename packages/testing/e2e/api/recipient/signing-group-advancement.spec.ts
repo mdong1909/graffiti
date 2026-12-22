@@ -1,13 +1,13 @@
-import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expectDevInboxMessageCount } from '../../fixtures/dev-inbox';
-import { completeAsRecipient } from '../../fixtures/signing';
-import { expect, test } from '../../fixtures/test';
+import { DocumentSigningOrder, SendStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";
+import { completeAsRecipient } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 /**
  * A signing group is a set of recipients sharing one `signingOrder`. Two
@@ -31,7 +31,7 @@ const expectRecipientToBeSent = async (recipientId: number) => {
           await db.query.recipients.findFirst({
             where: eq(recipients.id, recipientId),
           }),
-          'recipient',
+          "recipient",
         );
 
         return {
@@ -99,7 +99,7 @@ const seedGroupedDocument = async () => {
   };
 };
 
-test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, and only that step', async () => {
+test("[SIGNING_GROUPS]: unlocking a step activates every member of that step, and only that step", async () => {
   const { first, groupA, groupB, last } = await seedGroupedDocument();
 
   await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
@@ -116,7 +116,7 @@ test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, an
     await db.query.recipients.findFirst({
       where: eq(recipients.id, last.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(lastAfter.sendStatus).toBe(SendStatus.NOT_SENT);
@@ -124,7 +124,7 @@ test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, an
   await expectDevInboxMessageCount(last.email, 0);
 });
 
-test('[SIGNING_GROUPS]: the next step stays locked until every member of the group has signed', async () => {
+test("[SIGNING_GROUPS]: the next step stays locked until every member of the group has signed", async () => {
   const { first, groupA, groupB, last } = await seedGroupedDocument();
 
   await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
@@ -136,7 +136,7 @@ test('[SIGNING_GROUPS]: the next step stays locked until every member of the gro
     await db.query.recipients.findFirst({
       where: eq(recipients.id, last.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(lastWhileGroupPending.sendStatus).toBe(SendStatus.NOT_SENT);

@@ -1,16 +1,19 @@
-import type { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from '@graffiti/db/types';
-import { getTeamsSession } from '@graffiti/lib/server-only/team/get-teams-session';
-import { findUserSecurityAuditLogs } from '@graffiti/lib/server-only/user/find-user-security-audit-logs';
-import { getUserAuthMethods } from '@graffiti/lib/server-only/user/get-user-auth-methods';
-import { ZGetTeamsSessionResponseSchema } from '@graffiti/lib/types/team/team-session';
-import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import type { UserSecurityAuditLogType } from "@graffiti/db/enums";
+import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from "@graffiti/db/types";
+import { getTeamsSession } from "@graffiti/lib/server-only/team/get-teams-session";
+import { findUserSecurityAuditLogs } from "@graffiti/lib/server-only/user/find-user-security-audit-logs";
+import { getUserAuthMethods } from "@graffiti/lib/server-only/user/get-user-auth-methods";
+import { ZGetTeamsSessionResponseSchema } from "@graffiti/lib/types/team/team-session";
+import type { TUserAuthMethod } from "@graffiti/lib/types/user-auth-method";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { parseSecurityAuditLogsPageId, securityAuditLogsPageId } from './security-audit-logs-page-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import {
+  parseSecurityAuditLogsPageId,
+  securityAuditLogsPageId,
+} from "./security-audit-logs-page-id";
 
 export type ViewerRecord = {
   id: number;
@@ -27,7 +30,7 @@ export type ViewerRecord = {
   teamsSession: string;
 };
 
-export const viewerDataView = dataView<ViewerRecord>('Viewer')({
+export const viewerDataView = dataView<ViewerRecord>("Viewer")({
   id: true,
   name: true,
   email: true,
@@ -35,7 +38,7 @@ export const viewerDataView = dataView<ViewerRecord>('Viewer')({
   teamsSession: true,
 });
 
-export type Viewer = Entity<typeof viewerDataView, 'Viewer'>;
+export type Viewer = Entity<typeof viewerDataView, "Viewer">;
 
 export type SecurityAuditLogRecord = {
   id: number;
@@ -48,7 +51,7 @@ export type SecurityAuditLogRecord = {
   createdAt: string;
 };
 
-export const securityAuditLogDataView = dataView<SecurityAuditLogRecord>('SecurityAuditLog')({
+export const securityAuditLogDataView = dataView<SecurityAuditLogRecord>("SecurityAuditLog")({
   id: true,
   type: true,
   userAgent: true,
@@ -56,7 +59,7 @@ export const securityAuditLogDataView = dataView<SecurityAuditLogRecord>('Securi
   createdAt: true,
 });
 
-export type SecurityAuditLog = Entity<typeof securityAuditLogDataView, 'SecurityAuditLog'>;
+export type SecurityAuditLog = Entity<typeof securityAuditLogDataView, "SecurityAuditLog">;
 
 /**
  * A page of the viewer's security activity as the table pages it, by number with a total
@@ -71,7 +74,9 @@ export type SecurityAuditLogsPageRecord = {
   totalPages: number;
 };
 
-export const securityAuditLogsPageDataView = dataView<SecurityAuditLogsPageRecord>('SecurityAuditLogsPage')({
+export const securityAuditLogsPageDataView = dataView<SecurityAuditLogsPageRecord>(
+  "SecurityAuditLogsPage",
+)({
   id: true,
   logs: list(securityAuditLogDataView),
   count: true,
@@ -82,7 +87,7 @@ export const securityAuditLogsPageDataView = dataView<SecurityAuditLogsPageRecor
 
 export type SecurityAuditLogsPage = Entity<
   typeof securityAuditLogsPageDataView,
-  'SecurityAuditLogsPage',
+  "SecurityAuditLogsPage",
   { logs: Array<SecurityAuditLog> }
 >;
 
@@ -98,13 +103,13 @@ export const viewerType = fateType<ViewerRecord>({
       return [];
     }
 
-    const authMethods = plan.selectedPaths.has('authMethods')
+    const authMethods = plan.selectedPaths.has("authMethods")
       ? await getUserAuthMethods({
           userId: viewer.id,
         })
       : [];
 
-    const teamsSession = plan.selectedPaths.has('teamsSession')
+    const teamsSession = plan.selectedPaths.has("teamsSession")
       ? JSON.stringify(
           ZGetTeamsSessionResponseSchema.parse(
             await getTeamsSession({
@@ -112,7 +117,7 @@ export const viewerType = fateType<ViewerRecord>({
             }),
           ),
         )
-      : '[]';
+      : "[]";
 
     return [
       {
@@ -125,7 +130,7 @@ export const viewerType = fateType<ViewerRecord>({
     ];
   },
   root: {
-    name: 'viewer',
+    name: "viewer",
     id: (ctx) => String(requireViewer(ctx).id),
   },
 });
@@ -171,7 +176,7 @@ export const securityAuditLogsPageType = fateType<SecurityAuditLogsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'securityAuditLogs',
+    name: "securityAuditLogs",
     id: (ctx, args) => securityAuditLogsPageId(requireViewer(ctx).id, args),
   },
 });

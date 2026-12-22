@@ -1,22 +1,22 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
-import { logDocumentAccess } from '@graffiti/lib/utils/logger';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { defineHandler, defineHead } from 'void';
-import type { InferProps } from 'void';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { getEnvelopeById } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
+import { logDocumentAccess } from "@graffiti/lib/utils/logger";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { defineHandler, defineHead } from "void";
+import type { InferProps } from "void";
 
-import { requireSession } from '../../../../../../src/server/require-session';
+import { requireSession } from "../../../../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: 'Document logs' }));
+export const head = defineHead(() => ({ title: "Document logs" }));
 
 export const loader = defineHandler(async (c) => {
   const { user } = requireSession(c);
 
-  const id = c.req.param('id');
-  const teamUrl = c.req.param('teamUrl');
+  const id = c.req.param("id");
+  const teamUrl = c.req.param("teamUrl");
 
   if (!id || !teamUrl) {
     return c.notFound();
@@ -33,7 +33,7 @@ export const loader = defineHandler(async (c) => {
 
   const envelope = await getEnvelopeById({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id,
     },
     type: EnvelopeType.DOCUMENT,

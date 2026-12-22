@@ -1,12 +1,12 @@
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Anchor, Box, Divider, Text, Title } from '@mantine/core';
-import { Link } from '@void/react';
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Anchor, Box, Divider, Text, Title } from "@mantine/core";
+import { Link } from "@void/react";
 
-import { SignInForm } from '~/components/forms/signin';
-import { SIGNUP_ERROR_MESSAGES } from '~/components/forms/signup';
-import classes from '~/components/pages/unauthenticated/auth-page.module.css';
+import { SignInForm } from "~/components/forms/signin";
+import { SIGNUP_ERROR_MESSAGES } from "~/components/forms/signup";
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
-import type { Props } from './signin.server';
+import type { Props } from "./signin.server";
 
 export default function SignIn({
   isGoogleSSOEnabled,
@@ -45,11 +45,14 @@ export default function SignIn({
         />
 
         <Text c="dimmed" size="sm" ta="center" mt="lg">
-          Don't have an account?{' '}
+          Don't have an account?{" "}
           <Anchor
             c="accent"
             renderRoot={(props) => (
-              <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'} {...props} />
+              <Link
+                href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup"}
+                {...props}
+              />
             )}
           >
             Sign up

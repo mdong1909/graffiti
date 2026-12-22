@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,29 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useState, useTransition } from 'react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useState, useTransition } from "react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { AdminUserView } from '~/client/admin/users-views';
-import type { TAdminUser } from '~/client/admin/users-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { AdminUserView } from "~/client/admin/users-views";
+import type { TAdminUser } from "~/client/admin/users-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminUserResetTwoFactorDialogProps = {
   className?: string;
   user: TAdminUser;
 };
 
-export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserResetTwoFactorDialogProps) => {
-  const [email, setEmail] = useState('');
+export const AdminUserResetTwoFactorDialog = ({
+  className,
+  user,
+}: AdminUserResetTwoFactorDialogProps) => {
+  const [email, setEmail] = useState("");
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,12 +56,14 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
+        .with(AppErrorCode.NOT_FOUND, () => "User not found.")
         .with(
           AppErrorCode.UNAUTHORIZED,
-          () => 'You are not authorized to reset two factor authentcation for this user.',
+          () => "You are not authorized to reset two factor authentcation for this user.",
         )
-        .otherwise(() => 'An error occurred while resetting two factor authentication for the user.');
+        .otherwise(
+          () => "An error occurred while resetting two factor authentication for the user.",
+        );
 
       setError(errorMessage);
     }
@@ -68,7 +73,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
     setOpen(newOpen);
 
     if (!newOpen) {
-      setEmail('');
+      setEmail("");
       setError(null);
     }
   };
@@ -88,7 +93,8 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                 <DialogTitle>Reset Two Factor Authentication</DialogTitle>
               </DialogHeader>
               <Notice tone="danger" className={classes.dangerSelection}>
-                This action is irreversible. Please ensure you have informed the user before proceeding.
+                This action is irreversible. Please ensure you have informed the user before
+                proceeding.
               </Notice>
               <div>
                 <DialogDescription>
@@ -116,8 +122,8 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
         }
         description={
           <>
-            Reset the users two factor authentication. This action is irreversible and will disable two factor
-            authentication for the user.
+            Reset the users two factor authentication. This action is irreversible and will disable
+            two factor authentication for the user.
           </>
         }
       />

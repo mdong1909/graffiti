@@ -1,11 +1,11 @@
-import { DocumentMetaSchema } from '@graffiti/db/zod';
-import { EnvelopeItemSchema } from '@graffiti/db/zod';
-import { EnvelopeSchema } from '@graffiti/db/zod';
-import { TeamSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
-import { ZEnvelopeContentSchema } from './envelope-content';
-import { ZFieldSchema } from './field';
-import { ZRecipientLiteSchema } from './recipient';
+import { DocumentMetaSchema } from "@graffiti/db/zod";
+import { EnvelopeItemSchema } from "@graffiti/db/zod";
+import { EnvelopeSchema } from "@graffiti/db/zod";
+import { TeamSchema } from "@graffiti/db/zod";
+import { z } from "zod";
+import { ZEnvelopeContentSchema } from "./envelope-content";
+import { ZFieldSchema } from "./field";
+import { ZRecipientLiteSchema } from "./recipient";
 
 /**
  * The full envelope response schema.

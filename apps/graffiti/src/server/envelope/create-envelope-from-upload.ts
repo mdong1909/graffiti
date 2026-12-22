@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { teams } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
-import { isTeamMemberCondition } from '@graffiti/lib/server-only/envelope/team-membership';
-import { extractPdfPlaceholders } from '@graffiti/lib/server-only/pdf/auto-place-fields';
-import { insertFormValuesInPdf } from '@graffiti/lib/server-only/pdf/insert-form-values-in-pdf';
-import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
-import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
-import type { ZCreateEnvelopePayloadSchema } from '@graffiti/lib/types/envelope/create-envelope';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { and, eq } from 'drizzle-orm';
-import { match, P } from 'ts-pattern';
-import type { z } from 'zod';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { teams } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { createEnvelope } from "@graffiti/lib/server-only/envelope/create-envelope";
+import { isTeamMemberCondition } from "@graffiti/lib/server-only/envelope/team-membership";
+import { extractPdfPlaceholders } from "@graffiti/lib/server-only/pdf/auto-place-fields";
+import { insertFormValuesInPdf } from "@graffiti/lib/server-only/pdf/insert-form-values-in-pdf";
+import { normalizePdf } from "@graffiti/lib/server-only/pdf/normalize-pdf";
+import { readPdfUpload } from "@graffiti/lib/server-only/pdf/read-pdf-upload";
+import type { ZCreateEnvelopePayloadSchema } from "@graffiti/lib/types/envelope/create-envelope";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { and, eq } from "drizzle-orm";
+import { match, P } from "ts-pattern";
+import type { z } from "zod";
 
 type CreateEnvelopeFromUploadOptions = {
   /**
@@ -59,7 +59,7 @@ export const createEnvelopeFromUpload = async ({
 
   if (type !== EnvelopeType.DOCUMENT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Templates are not supported',
+      message: "Templates are not supported",
     });
   }
 
@@ -77,14 +77,14 @@ export const createEnvelopeFromUpload = async ({
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
   const { envelopeItemCount } = team.teamClaim;
 
   if (files.length > envelopeItemCount) {
-    throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_ITEM_LIMIT_EXCEEDED", {
       message: `You cannot upload more than ${envelopeItemCount} envelope items per envelope`,
       statusCode: 400,
     });
@@ -110,7 +110,7 @@ export const createEnvelopeFromUpload = async ({
 
       const { documentData, filePageCount } = await putPdfFileServerSide({
         name: file.name,
-        type: 'application/pdf',
+        type: "application/pdf",
         arrayBuffer: async () => cleanedPdf,
       });
 
@@ -132,7 +132,7 @@ export const createEnvelopeFromUpload = async ({
 
     if (!documentDataId) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document data not found',
+        message: "Document data not found",
       });
     }
 

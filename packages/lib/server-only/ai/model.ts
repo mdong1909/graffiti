@@ -1,20 +1,20 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type ModelPart =
   | {
-      type: 'text';
+      type: "text";
       text: string;
     }
   | {
-      type: 'image';
+      type: "image";
       mimeType: string;
       data: Uint8Array;
     };
 
 export type ModelMessage = {
-  role: 'user' | 'model';
+  role: "user" | "model";
   parts: Array<ModelPart>;
 };
 
@@ -23,14 +23,14 @@ export type GeminiRequest = {
     parts: Array<{ text: string }>;
   };
   contents: Array<{
-    role: 'user' | 'model';
+    role: "user" | "model";
     parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }>;
   }>;
   generationConfig: {
     temperature: number;
-    responseMimeType: 'application/json';
+    responseMimeType: "application/json";
     responseJsonSchema: unknown;
-    thinkingConfig?: { thinkingLevel: 'low' };
+    thinkingConfig?: { thinkingLevel: "low" };
   };
 };
 
@@ -43,7 +43,7 @@ export type RunModel = (request: GeminiRequest) => Promise<GeminiResponse>;
 const BASE64_CHUNK_SIZE = 0x80_00;
 
 const toBase64 = (data: Uint8Array) => {
-  let binary = '';
+  let binary = "";
 
   for (let offset = 0; offset < data.length; offset += BASE64_CHUNK_SIZE) {
     binary += String.fromCharCode(...data.subarray(offset, offset + BASE64_CHUNK_SIZE));
@@ -74,7 +74,7 @@ export const buildGeminiRequest = ({
     contents: messages.map((message) => ({
       role: message.role,
       parts: message.parts.map((part) => {
-        if (part.type === 'text') {
+        if (part.type === "text") {
           return { text: part.text };
         }
 
@@ -88,9 +88,9 @@ export const buildGeminiRequest = ({
     })),
     generationConfig: {
       temperature,
-      responseMimeType: 'application/json',
-      responseJsonSchema: z.toJSONSchema(schema, { io: 'input' }),
-      thinkingConfig: hasLowThinking ? { thinkingLevel: 'low' } : undefined,
+      responseMimeType: "application/json",
+      responseJsonSchema: z.toJSONSchema(schema, { io: "input" }),
+      thinkingConfig: hasLowThinking ? { thinkingLevel: "low" } : undefined,
     },
   };
 };
@@ -118,7 +118,7 @@ export const parseGeminiResponse = (response: unknown): GeminiResponse => {
 
   if (!parsed.success) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'The AI model returned no answer',
+      message: "The AI model returned no answer",
     });
   }
 
@@ -126,10 +126,13 @@ export const parseGeminiResponse = (response: unknown): GeminiResponse => {
 };
 
 export const extractModelText = (response: GeminiResponse) => {
-  return response.candidates[0].content.parts.map((part) => part.text ?? '').join('');
+  return response.candidates[0].content.parts.map((part) => part.text ?? "").join("");
 };
 
-type GenerateStructuredOptions<TSchema extends z.ZodType> = Omit<BuildGeminiRequestOptions, 'schema'> & {
+type GenerateStructuredOptions<TSchema extends z.ZodType> = Omit<
+  BuildGeminiRequestOptions,
+  "schema"
+> & {
   schema: TSchema;
   runModel: RunModel;
 };
@@ -148,7 +151,7 @@ export const generateStructured = async <TSchema extends z.ZodType>({
 
   if (!text) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'The AI model returned no answer',
+      message: "The AI model returned no answer",
     });
   }
 
@@ -158,7 +161,7 @@ export const generateStructured = async <TSchema extends z.ZodType>({
     json = JSON.parse(text);
   } catch {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'The AI model returned an invalid answer',
+      message: "The AI model returned an invalid answer",
     });
   }
 
@@ -166,7 +169,7 @@ export const generateStructured = async <TSchema extends z.ZodType>({
 
   if (!parsed.success) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'The AI model returned an invalid answer',
+      message: "The AI model returned an invalid answer",
     });
   }
 

@@ -1,20 +1,31 @@
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
-import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { ActionIcon, Box, Group, Text } from '@mantine/core';
-import { ArrowsClockwiseIcon, FileImageIcon, ImageSquareIcon, TrashIcon } from '@phosphor-icons/react';
-import { useDropzone } from 'react-dropzone';
-import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import {
+  APP_CONTENT_IMAGE_MIME_TYPES,
+  getContentImageUploadSizeLimit,
+} from "@graffiti/lib/constants/envelope-content";
+import { formatFileSize, megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { ActionIcon, Box, Group, Text } from "@mantine/core";
+import {
+  ArrowsClockwiseIcon,
+  FileImageIcon,
+  ImageSquareIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import { useDropzone } from "react-dropzone";
+import { ContentImageUploadDialog } from "~/components/general/envelope-editor/content-image-upload-dialog";
 
-import classes from './editor-form.module.css';
+import classes from "./editor-form.module.css";
 
 type EditorContentImageSettingsProps = {
   formId: string;
   dataContentId?: string | null;
 };
 
-export const EditorContentImageSettings = ({ formId, dataContentId }: EditorContentImageSettingsProps) => {
+export const EditorContentImageSettings = ({
+  formId,
+  dataContentId,
+}: EditorContentImageSettingsProps) => {
   const { editorContents } = useCurrentEnvelopeEditor();
   const { contentImages } = useCurrentEnvelopeRender();
 
@@ -56,9 +67,12 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
           </Text>
 
           <Text size="xs" c="dimmed" truncate>
-            {[details ? formatFileSize(details.fileSize) : null, image ? `${image.width} * ${image.height}` : null]
+            {[
+              details ? formatFileSize(details.fileSize) : null,
+              image ? `${image.width} * ${image.height}` : null,
+            ]
               .filter((part) => part !== null)
-              .join(' · ')}
+              .join(" · ")}
           </Text>
         </Box>
 
@@ -88,11 +102,11 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
   return (
     <div
       {...getRootProps({
-        role: 'button',
+        role: "button",
         tabIndex: 0,
         onClick: () => void ContentImageUploadDialog.call({ formId }),
         onKeyDown: (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
+          if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
 
             // Otherwise the dropzone's own key handler opens a second picker.

@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { createPasskeyStepUpOptions } from '@graffiti/lib/server-only/auth/passkey-step-up';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { createPasskeyStepUpOptions } from "@graffiti/lib/server-only/auth/passkey-step-up";
+import { z } from "zod";
 
-import { defineAccountHandler } from '../../../src/server/account-route';
+import { defineAccountHandler } from "../../../src/server/account-route";
 
 const ZPasskeyStepUpRequestSchema = z.object({
   preferredPasskeyId: z.number().optional(),
@@ -17,7 +17,7 @@ export const POST = defineAccountHandler(async ({ c, viewer }) => {
 
   if (!parsed.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid passkey step-up request',
+      message: "Invalid passkey step-up request",
     });
   }
 

@@ -1,7 +1,7 @@
-import { getAppUrl } from '@graffiti/lib/constants/app';
+import { getAppUrl } from "@graffiti/lib/constants/app";
 
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export interface TemplateResetPasswordProps {
   userName: string;
@@ -19,7 +19,9 @@ export const TemplateResetPassword = ({ assetBaseUrl }: TemplateResetPasswordPro
           Password updated!
         </Text>
 
-        <Text className="my-1 text-center text-base text-muted-foreground">Your password has been updated.</Text>
+        <Text className="my-1 text-center text-base text-muted-foreground">
+          Your password has been updated.
+        </Text>
 
         <Section className="mt-8 mb-6 text-center">
           <Button

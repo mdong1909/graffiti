@@ -1,12 +1,12 @@
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
-import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { logger } from '@graffiti/lib/utils/logger';
-import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
+import { formatFileSize, megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { logger } from "@graffiti/lib/utils/logger";
+import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogClose,
@@ -16,24 +16,31 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { FileIcon, UploadSimpleIcon, XIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
-import type { FileRejection } from 'react-dropzone';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import type { FileRejection } from "react-dropzone";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { replaceEnvelopeItemPdf } from '~/client/envelope/envelope-files';
-import { useCurrentTeam } from '~/providers/team';
+import { replaceEnvelopeItemPdf } from "~/client/envelope/envelope-files";
+import { useCurrentTeam } from "~/providers/team";
 
-import shared from './dialogs.module.css';
-import classes from './envelope-item-edit-dialog.module.css';
+import shared from "./dialogs.module.css";
+import classes from "./envelope-item-edit-dialog.module.css";
 
 const ZEditEnvelopeItemFormSchema = z.object({
   title: ZDocumentTitleSchema,
@@ -48,7 +55,7 @@ export type EnvelopeItemEditDialogProps = {
   envelopeItem: { id: string; title: string };
   allowConfigureTitle: boolean;
   trigger: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 export const EnvelopeItemEditDialog = ({
   envelopeItem,
@@ -58,11 +65,19 @@ export const EnvelopeItemEditDialog = ({
 }: EnvelopeItemEditDialogProps) => {
   const team = useCurrentTeam();
 
-  const { envelope, editorFields, editorContents, setLocalEnvelope, flushAutosave, registerPendingMutation } =
-    useCurrentEnvelopeEditor();
+  const {
+    envelope,
+    editorFields,
+    editorContents,
+    setLocalEnvelope,
+    flushAutosave,
+    registerPendingMutation,
+  } = useCurrentEnvelopeEditor();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(null);
+  const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(
+    null,
+  );
   const [isDropping, setIsDropping] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
 
@@ -73,10 +88,16 @@ export const EnvelopeItemEditDialog = ({
     },
   });
 
-  const applyReplacement = ({ data, fields, contents }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
+  const applyReplacement = ({
+    data,
+    fields,
+    contents,
+  }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
     setLocalEnvelope({
       envelopeItems: envelope.envelopeItems.map((item) =>
-        item.id === data.id ? { ...item, documentDataId: data.documentDataId, title: data.title } : item,
+        item.id === data.id
+          ? { ...item, documentDataId: data.documentDataId, title: data.title }
+          : item,
       ),
     });
 
@@ -98,7 +119,8 @@ export const EnvelopeItemEditDialog = ({
   const fieldsOnExcessPages =
     replacementFile !== null
       ? envelope.fields.filter(
-          (field) => field.envelopeItemId === envelopeItem.id && field.page > replacementFile.pageCount,
+          (field) =>
+            field.envelopeItemId === envelopeItem.id && field.page > replacementFile.pageCount,
         )
       : [];
 
@@ -119,7 +141,7 @@ export const EnvelopeItemEditDialog = ({
     try {
       const arrayBuffer = await file.arrayBuffer();
       const fileData = new Uint8Array(arrayBuffer.slice(0));
-      const { PDF } = await import('@libpdf/core');
+      const { PDF } = await import("@libpdf/core");
       const pdfDoc = await PDF.load(fileData);
 
       setReplacementFile({
@@ -129,14 +151,14 @@ export const EnvelopeItemEditDialog = ({
     } catch (error) {
       logger.error(error);
 
-      setFileError('The file is not a valid PDF or is password protected.');
+      setFileError("The file is not a valid PDF or is password protected.");
     }
 
     setIsDropping(false);
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { 'application/pdf': ['.pdf'] },
+    accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
     disabled: form.formState.isSubmitting,
@@ -169,8 +191,8 @@ export const EnvelopeItemEditDialog = ({
 
       setIsOpen(false);
     } catch {
-      form.setError('root', {
-        message: 'Something went wrong while updating the envelope item.',
+      form.setError("root", {
+        message: "Something went wrong while updating the envelope item.",
       });
     }
   };
@@ -185,7 +207,11 @@ export const EnvelopeItemEditDialog = ({
   }, [isOpen, form, envelopeItem.title]);
 
   return (
-    <Dialog {...props} open={isOpen} onOpenChange={(value) => !form.formState.isSubmitting && setIsOpen(value)}>
+    <Dialog
+      {...props}
+      open={isOpen}
+      onOpenChange={(value) => !form.formState.isSubmitting && setIsOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger}
       </DialogTrigger>
@@ -223,7 +249,10 @@ export const EnvelopeItemEditDialog = ({
 
                 {replacementFile ? (
                   <div className={classes.selection}>
-                    <div data-testid="envelope-item-edit-selected-file" className={classes.selectedFile}>
+                    <div
+                      data-testid="envelope-item-edit-selected-file"
+                      className={classes.selectedFile}
+                    >
                       <div className={classes.fileName}>
                         <FileIcon size={16} className={classes.fileIcon} />
                         <div className={shared.grow}>
@@ -232,10 +261,12 @@ export const EnvelopeItemEditDialog = ({
                           </Text>
                           <Text c="dimmed" size="xs">
                             {formatFileSize(replacementFile.file.size)}
-                            {isDropping ? ' · …' : ' · '}
+                            {isDropping ? " · …" : " · "}
                             {!isDropping &&
                               replacementFile.pageCount !== null &&
-                              (replacementFile.pageCount === 1 ? '1 page' : `${replacementFile.pageCount} pages`)}
+                              (replacementFile.pageCount === 1
+                                ? "1 page"
+                                : `${replacementFile.pageCount} pages`)}
                           </Text>
                         </div>
                       </div>
@@ -255,7 +286,7 @@ export const EnvelopeItemEditDialog = ({
                     {fieldsOnExcessPages.length > 0 && (
                       <Notice tone="warning" data-testid="envelope-item-edit-field-warning">
                         {fieldsOnExcessPages.length === 1
-                          ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
+                          ? "1 field will be deleted because the new PDF has fewer pages than the current one."
                           : `${fieldsOnExcessPages.length} fields will be deleted because the new PDF has fewer pages than the current one.`}
                       </Notice>
                     )}

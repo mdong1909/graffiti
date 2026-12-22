@@ -11,12 +11,12 @@ How to confirm that an email is genuinely from Documenso, and what to do if you 
 
 All email sent by Documenso originates from one of the following domains. If you receive an email claiming to be from Documenso and the sender address does not end in one of these domains, treat it as suspicious.
 
-| Domain                   | Used for                                                       |
-| ------------------------ | -------------------------------------------------------------- |
-| `app.documenso.com`      | Transactional email                                            |
-| `documensomail.com`      | Transactional email                                            |
-| `documensoemail.com`     | Transactional email                                            |
-| Custom domain            | [Enterprise teams](/docs/users/teams/email-domains) using a custom email domain |
+| Domain               | Used for                                                                        |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `app.documenso.com`  | Transactional email                                                             |
+| `documensomail.com`  | Transactional email                                                             |
+| `documensoemail.com` | Transactional email                                                             |
+| Custom domain        | [Enterprise teams](/docs/users/teams/email-domains) using a custom email domain |
 
 Typical sender addresses include:
 

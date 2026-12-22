@@ -1,16 +1,16 @@
-import LogoImage from '@graffiti/assets/logo.png';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { Sheet, SheetContent } from '@graffiti/ui/primitives/sheet';
-import { ThemeSwitcher } from '@graffiti/ui/primitives/theme-switcher';
-import { Stack, Text } from '@mantine/core';
-import { Link } from '@void/react';
-import { useMemo } from 'react';
-import { auth } from 'void/client';
-import { toHref } from '~/client/href';
+import LogoImage from "@graffiti/assets/logo.png";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { Sheet, SheetContent } from "@graffiti/ui/primitives/sheet";
+import { ThemeSwitcher } from "@graffiti/ui/primitives/theme-switcher";
+import { Stack, Text } from "@mantine/core";
+import { Link } from "@void/react";
+import { useMemo } from "react";
+import { auth } from "void/client";
+import { toHref } from "~/client/href";
 
-import classes from './app-nav-mobile.module.css';
+import classes from "./app-nav-mobile.module.css";
 
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { useOptionalCurrentTeam } from "~/providers/team";
 
 export type AppNavMobileProps = {
   isMenuOpen: boolean;
@@ -32,8 +32,8 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     if (!navigationTeam) {
       return [
         {
-          href: '/settings/profile',
-          text: 'Settings',
+          href: "/settings/profile",
+          text: "Settings",
         },
       ];
     }
@@ -43,11 +43,11 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     return [
       {
         href: `/t/${teamUrl}/documents`,
-        text: 'Documents',
+        text: "Documents",
       },
       {
-        href: '/settings/profile',
-        text: 'Settings',
+        href: "/settings/profile",
+        text: "Settings",
       },
     ];
   }, [currentTeam, teams]);
@@ -56,12 +56,23 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
       <SheetContent className={classes.sheet}>
         <Link href="/" onClick={handleMenuItemClick}>
-          <img src={LogoImage} alt="Graffiti Logo" className={classes.logo} width={84} height={25} />
+          <img
+            src={LogoImage}
+            alt="Graffiti Logo"
+            className={classes.logo}
+            width={84}
+            height={25}
+          />
         </Link>
 
         <Stack mt="xl" w="100%" align="flex-start" gap="md">
           {menuNavigationLinks.map(({ href, text }) => (
-            <Link key={href} className={classes.navItem} href={toHref(href)} onClick={() => handleMenuItemClick()}>
+            <Link
+              key={href}
+              className={classes.navItem}
+              href={toHref(href)}
+              onClick={() => handleMenuItemClick()}
+            >
               {text}
             </Link>
           ))}

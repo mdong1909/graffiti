@@ -1,85 +1,85 @@
-import { seedUser } from '@graffiti/db/seed/users';
-import type { APIRequestContext } from '@playwright/test';
-import { expect, test } from '../../../fixtures/test';
+import { seedUser } from "@graffiti/db/seed/users";
+import type { APIRequestContext } from "@playwright/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { newAdminApi, newAnonymousApi } from '../../../fixtures/api-contexts';
-import { apiSignInAs } from '../../../fixtures/api-seeds';
-import { callFate } from '../../../fixtures/fate';
+import { newAdminApi, newAnonymousApi } from "../../../fixtures/api-contexts";
+import { apiSignInAs } from "../../../fixtures/api-seeds";
+import { callFate } from "../../../fixtures/fate";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 const adminUserQueries = (userId: number) => [
   {
-    name: 'adminUser',
+    name: "adminUser",
     args: {
       id: userId,
     },
-    select: ['id', 'email'],
+    select: ["id", "email"],
   },
   {
-    name: 'adminUsers',
+    name: "adminUsers",
     args: {
       page: 1,
     },
-    select: ['count', 'users.email'],
+    select: ["count", "users.email"],
   },
   {
-    name: 'adminUserTeams',
+    name: "adminUserTeams",
     args: {
       userId,
     },
-    select: ['count', 'teams.name'],
+    select: ["count", "teams.name"],
   },
 ];
 
 const adminUserMutations = (userId: number) => [
   {
-    name: 'adminUser.create',
+    name: "adminUser.create",
     input: {
       email: `refused-${userId}@test.graffiti.com`,
-      name: 'Refused',
+      name: "Refused",
     },
   },
   {
-    name: 'adminUser.update',
+    name: "adminUser.update",
     input: {
       id: userId,
-      name: 'Taken over',
+      name: "Taken over",
     },
   },
   {
-    name: 'adminUser.delete',
-    input: {
-      id: userId,
-    },
-  },
-  {
-    name: 'adminUser.enable',
+    name: "adminUser.delete",
     input: {
       id: userId,
     },
   },
   {
-    name: 'adminUser.disable',
+    name: "adminUser.enable",
     input: {
       id: userId,
     },
   },
   {
-    name: 'adminUser.resetTwoFactor',
+    name: "adminUser.disable",
+    input: {
+      id: userId,
+    },
+  },
+  {
+    name: "adminUser.resetTwoFactor",
     input: {
       userId,
     },
   },
   {
-    name: 'siteSetting.update',
+    name: "siteSetting.update",
     input: {
-      id: 'site.banner',
+      id: "site.banner",
       enabled: true,
       data: {
-        content: 'Taken over',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
+        content: "Taken over",
+        bgColor: "#000000",
+        textColor: "#FFFFFF",
       },
     },
   },
@@ -88,41 +88,41 @@ const adminUserMutations = (userId: number) => [
 const expectRefusedEverywhere = async (api: APIRequestContext, userId: number) => {
   for (const query of adminUserQueries(userId)) {
     const result = await callFate(api, {
-      kind: 'query',
+      kind: "query",
       ...query,
     });
 
     expect(result, query.name).toMatchObject({
       ok: false,
       error: {
-        code: 'UNAUTHORIZED',
+        code: "UNAUTHORIZED",
       },
     });
   }
 
   for (const mutation of adminUserMutations(userId)) {
     const result = await callFate(api, {
-      kind: 'mutation',
+      kind: "mutation",
       ...mutation,
-      select: ['id'],
+      select: ["id"],
     });
 
     expect(result, mutation.name).toMatchObject({
       ok: false,
       error: {
-        code: 'UNAUTHORIZED',
+        code: "UNAUTHORIZED",
       },
     });
   }
 };
 
-test('[FATE_ADMIN_USERS]: a signed-out caller is refused every admin user root and mutation', async () => {
+test("[FATE_ADMIN_USERS]: a signed-out caller is refused every admin user root and mutation", async () => {
   const { user } = await seedUser();
 
   await expectRefusedEverywhere(await newAnonymousApi(), user.id);
 });
 
-test('[FATE_ADMIN_USERS]: a non-admin is refused every admin user root and mutation', async () => {
+test("[FATE_ADMIN_USERS]: a non-admin is refused every admin user root and mutation", async () => {
   const { user: nonAdmin } = await seedUser({ isAdmin: false });
   const { user } = await seedUser();
 
@@ -131,12 +131,12 @@ test('[FATE_ADMIN_USERS]: a non-admin is refused every admin user root and mutat
   const admin = await newAdminApi();
 
   const untouched = await callFate(admin, {
-    kind: 'query',
-    name: 'adminUser',
+    kind: "query",
+    name: "adminUser",
     args: {
       id: user.id,
     },
-    select: ['name', 'banned'],
+    select: ["name", "banned"],
   });
 
   expect(untouched).toMatchObject({
@@ -149,18 +149,18 @@ test('[FATE_ADMIN_USERS]: a non-admin is refused every admin user root and mutat
   });
 });
 
-test('[FATE_ADMIN_USERS]: an admin lists only admins when filtering by the admin role', async () => {
+test("[FATE_ADMIN_USERS]: an admin lists only admins when filtering by the admin role", async () => {
   const { user: nonAdmin } = await seedUser({ isAdmin: false });
   const admin = await newAdminApi();
 
   const result = await callFate(admin, {
-    kind: 'query',
-    name: 'adminUsers',
+    kind: "query",
+    name: "adminUsers",
     args: {
       query: nonAdmin.email,
-      role: 'admin',
+      role: "admin",
     },
-    select: ['count', 'users.email'],
+    select: ["count", "users.email"],
   });
 
   expect(result).toMatchObject({

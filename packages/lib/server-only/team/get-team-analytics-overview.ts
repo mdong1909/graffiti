@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
 import type {
   TGetTeamAnalyticsOverviewRequest,
   TGetTeamAnalyticsOverviewResponse,
-} from '@graffiti/lib/types/team/get-team-analytics.types';
+} from "@graffiti/lib/types/team/get-team-analytics.types";
 
-import { and, eq, gte, inArray, lt } from 'drizzle-orm';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
+import { and, eq, gte, inArray, lt } from "drizzle-orm";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { resolveTeamAnalyticsRange } from "../../utils/team-analytics-range";
 
 import {
   buildFirstSentCtes,
@@ -17,7 +17,7 @@ import {
   getTeamAnalyticsMembers,
   getTeamAnalyticsScope,
   toTeamAnalyticsCount,
-} from './get-team-analytics-scope';
+} from "./get-team-analytics-scope";
 
 export type GetTeamAnalyticsOverviewOptions = TGetTeamAnalyticsOverviewRequest & {
   userId: number;
@@ -55,13 +55,18 @@ export const getTeamAnalyticsOverview = async ({
   });
 
   const inCurrentWindow = and(gte(firstSent.sentAt, start), lt(firstSent.sentAt, end));
-  const inPreviousWindow = and(gte(firstSent.sentAt, previousStart), lt(firstSent.sentAt, previousEnd));
+  const inPreviousWindow = and(
+    gte(firstSent.sentAt, previousStart),
+    lt(firstSent.sentAt, previousEnd),
+  );
   const isCompleted = eq(scopedEnvelopes.status, DocumentStatus.COMPLETED);
 
   // Only current members count as active, so senders who have since left the team
   // can never push "active" above "total".
   const activeMemberFilter =
-    memberUserIds.length > 0 ? and(inCurrentWindow, inArray(scopedEnvelopes.userId, memberUserIds)) : inCurrentWindow;
+    memberUserIds.length > 0
+      ? and(inCurrentWindow, inArray(scopedEnvelopes.userId, memberUserIds))
+      : inCurrentWindow;
 
   const [row] = await db
     .with(scopedEnvelopes, firstSent)
@@ -77,7 +82,7 @@ export const getTeamAnalyticsOverview = async ({
 
   if (!row) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'Analytics overview query returned no result',
+      message: "Analytics overview query returned no result",
     });
   }
 
@@ -95,8 +100,14 @@ export const getTeamAnalyticsOverview = async ({
     completionRate: {
       completed: completedCurrent,
       sent: sentCurrent,
-      rate: calculateTeamAnalyticsCompletionRate({ completed: completedCurrent, sent: sentCurrent }),
-      previousRate: calculateTeamAnalyticsCompletionRate({ completed: completedPrevious, sent: sentPrevious }),
+      rate: calculateTeamAnalyticsCompletionRate({
+        completed: completedCurrent,
+        sent: sentCurrent,
+      }),
+      previousRate: calculateTeamAnalyticsCompletionRate({
+        completed: completedPrevious,
+        sent: sentPrevious,
+      }),
     },
     members: {
       total: memberUserIds.length,

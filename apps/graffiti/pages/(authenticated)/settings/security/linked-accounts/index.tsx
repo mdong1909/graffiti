@@ -1,7 +1,7 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
 import {
   Dialog,
   DialogContent,
@@ -10,20 +10,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Text } from '@mantine/core';
-import { DateTime } from 'luxon';
-import { useMemo, useState } from 'react';
+} from "@graffiti/ui/primitives/dialog";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Text } from "@mantine/core";
+import { DateTime } from "luxon";
+import { useMemo, useState } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
+import { logger } from "@graffiti/lib/utils/logger";
 
-import { authClient } from '../../../../../src/client/auth-client';
-import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
-import { SettingsHeader } from '../../../../../src/components/general/settings-header';
-import classes from '../../../../../src/components/pages/settings/settings-pages.module.css';
+import { authClient } from "../../../../../src/client/auth-client";
+import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
+import { SettingsHeader } from "../../../../../src/components/general/settings-header";
+import classes from "../../../../../src/components/pages/settings/settings-pages.module.css";
 
 export default function SettingsSecurityLinkedAccounts() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
@@ -41,20 +41,26 @@ export default function SettingsSecurityLinkedAccounts() {
   const columns = useMemo(() => {
     return [
       {
-        header: 'Provider',
-        accessorKey: 'providerId',
+        header: "Provider",
+        accessorKey: "providerId",
         cell: ({ row }) => row.original.providerId,
       },
       {
-        header: 'Linked At',
-        accessorKey: 'createdAt',
+        header: "Linked At",
+        accessorKey: "createdAt",
         cell: ({ row }) =>
-          row.original.createdAt ? DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative() : 'Unknown',
+          row.original.createdAt
+            ? DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative()
+            : "Unknown",
       },
       {
-        id: 'actions',
+        id: "actions",
         cell: ({ row }) => (
-          <AccountUnlinkDialog accountId={row.original.id} provider={row.original.providerId} onSuccess={refetch} />
+          <AccountUnlinkDialog
+            accountId={row.original.id}
+            provider={row.original.providerId}
+            onSuccess={refetch}
+          />
         ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
@@ -62,7 +68,10 @@ export default function SettingsSecurityLinkedAccounts() {
 
   return (
     <div>
-      <SettingsHeader title="Linked Accounts" subtitle="View and manage all login methods linked to your account." />
+      <SettingsHeader
+        title="Linked Accounts"
+        subtitle="View and manage all login methods linked to your account."
+      />
 
       <Sections>
         <Section>
@@ -144,15 +153,15 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
           <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className={classes.spacedTop}>
-            You are about to remove the{' '}
+            You are about to remove the{" "}
             <Text span fw={600}>
               {provider}
-            </Text>{' '}
+            </Text>{" "}
             login method from your account.
           </DialogDescription>
         </DialogHeader>
 
-        <ControlNote>{hasFailed && 'Failed to unlink account'}</ControlNote>
+        <ControlNote>{hasFailed && "Failed to unlink account"}</ControlNote>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)}>

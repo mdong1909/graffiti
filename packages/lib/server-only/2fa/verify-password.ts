@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { accounts } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { accounts } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { verifyPasswordHash } from '../auth/password-hash';
+import { verifyPasswordHash } from "../auth/password-hash";
 
 type VerifyPasswordOptions = {
   userId: number;
@@ -14,7 +14,7 @@ type VerifyPasswordOptions = {
  */
 export const verifyPassword = async ({ userId, password }: VerifyPasswordOptions) => {
   const account = await db.query.accounts.findFirst({
-    where: and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')),
+    where: and(eq(accounts.userId, userId), eq(accounts.providerId, "credential")),
     columns: {
       password: true,
     },

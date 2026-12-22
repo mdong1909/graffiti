@@ -1,8 +1,8 @@
-import type { Tx } from '@graffiti/db';
-import { fields } from '@graffiti/db/schema';
-import { and, eq, isNotNull } from 'drizzle-orm';
+import type { Tx } from "@graffiti/db";
+import { fields } from "@graffiti/db/schema";
+import { and, eq, isNotNull } from "drizzle-orm";
 
-import { reconcileFieldGroupsAfterRemoval } from '../../utils/field-group-reconciliation';
+import { reconcileFieldGroupsAfterRemoval } from "../../utils/field-group-reconciliation";
 
 type ReconcileEnvelopeFieldGroupsOptions = {
   envelopeId: string;
@@ -16,7 +16,10 @@ type ReconcileEnvelopeFieldGroupsOptions = {
  *
  * Must run in the transaction which removed the fields, after they are gone.
  */
-export const reconcileEnvelopeFieldGroups = async ({ envelopeId, tx }: ReconcileEnvelopeFieldGroupsOptions) => {
+export const reconcileEnvelopeFieldGroups = async ({
+  envelopeId,
+  tx,
+}: ReconcileEnvelopeFieldGroupsOptions) => {
   const groupedFields = await tx
     .select()
     .from(fields)

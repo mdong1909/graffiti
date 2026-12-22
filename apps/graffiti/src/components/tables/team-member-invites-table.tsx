@@ -1,33 +1,42 @@
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
-import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
+import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { ListRow, ListRowMenuButton, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { Stack } from '@mantine/core';
-import { ClockCounterClockwiseIcon, MagnifyingGlassIcon, TrashIcon } from '@phosphor-icons/react';
-import { Suspense, useState } from 'react';
-import { useFateClient, useRequest, useView } from 'react-fate';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import {
+  ListRow,
+  ListRowMenuButton,
+  PlaceholderRows,
+  RowList,
+} from "@graffiti/ui/primitives/row-list";
+import { Stack } from "@mantine/core";
+import { ClockCounterClockwiseIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
+import { Suspense, useState } from "react";
+import { useFateClient, useRequest, useView } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useRefetchOnTeamDataChange } from '~/client/team/team-data-changed';
-import { TeamIdView, TeamMemberInvitesPageView, teamMemberInvitesRequest } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
-import { parseTeamTableSearchParams } from '~/shared/team-table-search-params';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
+import {
+  TeamIdView,
+  TeamMemberInvitesPageView,
+  teamMemberInvitesRequest,
+} from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
+import { parseTeamTableSearchParams } from "~/shared/team-table-search-params";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import classes from './tables.module.css';
+import classes from "./tables.module.css";
 
 export const TeamMemberInvitesTable = () => (
   <Suspense fallback={<TeamMemberInvitesTableSkeleton />}>
@@ -40,7 +49,9 @@ const TeamMemberInvitesTableContent = () => {
   const updateSearchParams = useUpdateSearchParams();
   const team = useCurrentTeam();
 
-  const [feedback, setFeedback] = useState<{ tone: 'positive' | 'danger'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "positive" | "danger"; message: string } | null>(
+    null,
+  );
 
   const fate = useFateClient();
 
@@ -66,18 +77,21 @@ const TeamMemberInvitesTableContent = () => {
       );
 
       setFeedback({
-        tone: 'positive',
-        message: 'Invitation has been resent',
+        tone: "positive",
+        message: "Invitation has been resent",
       });
     } catch {
       setFeedback({
-        tone: 'danger',
-        message: 'Unable to resend invitation. Please try again.',
+        tone: "danger",
+        message: "Unable to resend invitation. Please try again.",
       });
     }
   };
 
-  const deleteTeamMemberInvites = async (input: { teamId: number; invitationIds: Array<string> }) => {
+  const deleteTeamMemberInvites = async (input: {
+    teamId: number;
+    invitationIds: Array<string>;
+  }) => {
     setFeedback(null);
 
     try {
@@ -91,8 +105,8 @@ const TeamMemberInvitesTableContent = () => {
       await refetch();
     } catch {
       setFeedback({
-        tone: 'danger',
-        message: 'Unable to delete invitation. Please try again.',
+        tone: "danger",
+        message: "Unable to delete invitation. Please try again.",
       });
     }
   };

@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { envelopes } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { envelopes } from "@graffiti/db/schema";
 import type {
   TGetTeamAnalyticsStatusBreakdownRequest,
   TGetTeamAnalyticsStatusBreakdownResponse,
-} from '@graffiti/lib/types/team/get-team-analytics.types';
-import { and, count, gte, lt } from 'drizzle-orm';
+} from "@graffiti/lib/types/team/get-team-analytics.types";
+import { and, count, gte, lt } from "drizzle-orm";
 
-import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
-import { getTeamAnalyticsScope } from './get-team-analytics-scope';
+import { resolveTeamAnalyticsRange } from "../../utils/team-analytics-range";
+import { getTeamAnalyticsScope } from "./get-team-analytics-scope";
 
 export type GetTeamAnalyticsStatusBreakdownOptions = TGetTeamAnalyticsStatusBreakdownRequest & {
   userId: number;

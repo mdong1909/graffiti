@@ -1,14 +1,14 @@
-import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients, documentAuditLogs, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { and, eq } from 'drizzle-orm';
-import { expectDevInboxMessageCount } from '../../fixtures/dev-inbox';
-import { completeDocumentWithTokenViaApi } from '../../fixtures/signing';
-import { expect, test } from '../../fixtures/test';
+import { DocumentSigningOrder, SendStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients, documentAuditLogs, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { and, eq } from "drizzle-orm";
+import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";
+import { completeDocumentWithTokenViaApi } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 /**
  * Dictation lets a signer rewrite who signs next. It cannot be allowed to
@@ -26,7 +26,7 @@ import { expect, test } from '../../fixtures/test';
 
 // The dev inbox outlives a run, so each test dictates its own address.
 const createDictatedSigner = () => ({
-  name: 'Dictated Signer',
+  name: "Dictated Signer",
   email: seedTestEmail(),
 });
 
@@ -50,7 +50,7 @@ const expectRecipientToBeSent = async (recipientId: number) => {
           await db.query.recipients.findFirst({
             where: eq(recipients.id, recipientId),
           }),
-          'recipient',
+          "recipient",
         );
 
         return {
@@ -104,7 +104,9 @@ const seedDictationDocument = async (signingOrders: Array<number>) => {
   });
 };
 
-test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a group', async ({ request }) => {
+test("[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a group", async ({
+  request,
+}) => {
   const dictatedSigner = createDictatedSigner();
 
   // Steps: 1 = first, 2 = two grouped recipients.
@@ -120,13 +122,13 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
     await db.query.recipients.findFirst({
       where: eq(recipients.id, groupA.id),
     }),
-    'recipient',
+    "recipient",
   );
   const groupBAfter = assertFound(
     await db.query.recipients.findFirst({
       where: eq(recipients.id, groupB.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   // Neither member of the group may be rewritten.
@@ -137,7 +139,10 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
 
   // The dictated identity must not have leaked onto anyone.
   const dictated = await db.query.recipients.findFirst({
-    where: and(eq(recipients.envelopeId, first.envelopeId), eq(recipients.email, dictatedSigner.email)),
+    where: and(
+      eq(recipients.envelopeId, first.envelopeId),
+      eq(recipients.email, dictatedSigner.email),
+    ),
   });
 
   expect(dictated).toBeUndefined();
@@ -153,7 +158,7 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
   await expectRecipientToBeSent(groupB.id);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is still unsigned', async ({
+test("[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is still unsigned", async ({
   request,
 }) => {
   const dictatedSigner = createDictatedSigner();
@@ -172,7 +177,7 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
     await db.query.recipients.findFirst({
       where: eq(recipients.id, last.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   // The step never unlocked, so there was nothing to dictate.
@@ -194,7 +199,7 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
     await db.query.recipients.findFirst({
       where: eq(recipients.id, last.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(lastAfterGroupComplete.email).toBe(dictatedSigner.email);

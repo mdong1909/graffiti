@@ -1,14 +1,14 @@
-import { Checkbox as MantineCheckbox } from '@mantine/core';
-import * as React from 'react';
+import { Checkbox as MantineCheckbox } from "@mantine/core";
+import * as React from "react";
 
 type CheckboxProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'checked' | 'defaultChecked' | 'size' | 'type'
+  "checked" | "defaultChecked" | "size" | "type"
 > & {
-  checked?: boolean | 'indeterminate';
+  checked?: boolean | "indeterminate";
   defaultChecked?: boolean;
   // Method syntax, as Radix declared it, so callers that only take a boolean still type-check.
-  onCheckedChange?(this: void, checked: boolean | 'indeterminate'): void;
+  onCheckedChange?(this: void, checked: boolean | "indeterminate"): void;
 };
 
 // Radix's API on Mantine's checkbox. `aria-checked` and `data-state` stay on the input, where the E2E fixtures
@@ -20,9 +20,9 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       size="sm"
       className={className}
       checked={checked === undefined ? undefined : checked === true}
-      indeterminate={checked === 'indeterminate'}
-      aria-checked={checked === 'indeterminate' ? 'mixed' : checked}
-      data-state={checked === 'indeterminate' ? 'indeterminate' : checked ? 'checked' : 'unchecked'}
+      indeterminate={checked === "indeterminate"}
+      aria-checked={checked === "indeterminate" ? "mixed" : checked}
+      data-state={checked === "indeterminate" ? "indeterminate" : checked ? "checked" : "unchecked"}
       onChange={(event) => {
         onChange?.(event);
         onCheckedChange?.(event.currentTarget.checked);
@@ -32,6 +32,6 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ),
 );
 
-Checkbox.displayName = 'Checkbox';
+Checkbox.displayName = "Checkbox";
 
 export { Checkbox };

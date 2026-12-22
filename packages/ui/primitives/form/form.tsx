@@ -1,11 +1,11 @@
-import { Input, Stack } from '@mantine/core';
-import * as React from 'react';
-import type { ControllerProps, FieldPath, FieldValues } from 'react-hook-form';
-import { Controller, FormProvider, useFormContext } from 'react-hook-form';
-import type { SlotProps } from '../slot';
-import { Slot } from '../slot';
+import { Input, Stack } from "@mantine/core";
+import * as React from "react";
+import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
+import { Controller, FormProvider, useFormContext } from "react-hook-form";
+import type { SlotProps } from "../slot";
+import { Slot } from "../slot";
 
-import { Label } from '../label';
+import { Label } from "../label";
 
 const Form = FormProvider;
 
@@ -16,7 +16,7 @@ type FormFieldContextValue<
   name: TName;
 };
 
-const FormFieldContext = React.createContext<FormFieldContextValue>({ name: '' });
+const FormFieldContext = React.createContext<FormFieldContextValue>({ name: "" });
 
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
@@ -54,7 +54,7 @@ type FormItemContextValue = {
   id: string;
 };
 
-const FormItemContext = React.createContext<FormItemContextValue>({ id: '' });
+const FormItemContext = React.createContext<FormItemContextValue>({ id: "" });
 
 // Spaced as Mantine's own input wrapper spaces a label, field, description and error.
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -68,7 +68,7 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
     );
   },
 );
-FormItem.displayName = 'FormItem';
+FormItem.displayName = "FormItem";
 
 const FormLabel = React.forwardRef<
   HTMLLabelElement,
@@ -80,9 +80,9 @@ const FormLabel = React.forwardRef<
 
   return <Label ref={ref} htmlFor={formItemId} {...props} />;
 });
-FormLabel.displayName = 'FormLabel';
+FormLabel.displayName = "FormLabel";
 
-const FormControl = React.forwardRef<HTMLElement, Omit<SlotProps, 'ref'>>(({ ...props }, ref) => {
+const FormControl = React.forwardRef<HTMLElement, Omit<SlotProps, "ref">>(({ ...props }, ref) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
 
   return (
@@ -95,34 +95,36 @@ const FormControl = React.forwardRef<HTMLElement, Omit<SlotProps, 'ref'>>(({ ...
     />
   );
 });
-FormControl.displayName = 'FormControl';
+FormControl.displayName = "FormControl";
 
-const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  (props, ref) => {
-    const { formDescriptionId } = useFormField();
+const FormDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>((props, ref) => {
+  const { formDescriptionId } = useFormField();
 
-    return <Input.Description ref={ref} id={formDescriptionId} {...props} />;
-  },
-);
-FormDescription.displayName = 'FormDescription';
+  return <Input.Description ref={ref} id={formDescriptionId} {...props} />;
+});
+FormDescription.displayName = "FormDescription";
 
-const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ children, ...props }, ref) => {
-    const { error, formMessageId } = useFormField();
+const FormMessage = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(({ children, ...props }, ref) => {
+  const { error, formMessageId } = useFormField();
 
-    const body = error ? String(error?.message) : children;
+  const body = error ? String(error?.message) : children;
 
-    if (!body) {
-      return null;
-    }
+  if (!body) {
+    return null;
+  }
 
-    return (
-      <Input.Error ref={ref} id={formMessageId} {...props}>
-        {body}
-      </Input.Error>
-    );
-  },
-);
-FormMessage.displayName = 'FormMessage';
+  return (
+    <Input.Error ref={ref} id={formMessageId} {...props}>
+      {body}
+    </Input.Error>
+  );
+});
+FormMessage.displayName = "FormMessage";
 
 export { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage };

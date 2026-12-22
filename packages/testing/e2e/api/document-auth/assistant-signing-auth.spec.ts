@@ -1,12 +1,12 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { postSignRoute } from '../../fixtures/signing';
+import { apiSeedPendingDocument } from "../../fixtures/api-seeds";
+import { postSignRoute } from "../../fixtures/signing";
 
 type SeededEnvelopes = {
   assistantToken: string;
@@ -23,18 +23,18 @@ type SeededEnvelopes = {
  */
 const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
   const envelopeA = await apiSeedPendingDocument({
-    title: '[TEST] Envelope A',
+    title: "[TEST] Envelope A",
     recipients: [
       {
         email: `assistant-${Date.now()}@graffiti.test`,
-        name: 'Assistant',
-        role: 'ASSISTANT',
+        name: "Assistant",
+        role: "ASSISTANT",
         signingOrder: 1,
       },
       {
         email: `signer-a-${Date.now()}@graffiti.test`,
-        name: 'Signer A',
-        role: 'SIGNER',
+        name: "Signer A",
+        role: "SIGNER",
         signingOrder: 2,
       },
     ],
@@ -45,19 +45,19 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
     ],
   });
 
-  const assistant = envelopeA.distributeResult.recipients.find((r) => r.role === 'ASSISTANT');
+  const assistant = envelopeA.distributeResult.recipients.find((r) => r.role === "ASSISTANT");
 
   if (!assistant) {
-    throw new Error('Assistant recipient not found in envelope A');
+    throw new Error("Assistant recipient not found in envelope A");
   }
 
   const envelopeB = await apiSeedPendingDocument({
-    title: '[TEST] Envelope B',
+    title: "[TEST] Envelope B",
     recipients: [
       {
         email: `signer-b-${Date.now()}@graffiti.test`,
-        name: 'Signer B',
-        role: 'SIGNER',
+        name: "Signer B",
+        role: "SIGNER",
         signingOrder: 1,
       },
     ],
@@ -79,13 +79,13 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
         fields: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const textField = otherEnvelope.fields.find((f) => f.type === FieldType.TEXT);
 
   if (!textField) {
-    throw new Error('TEXT field not found in envelope B');
+    throw new Error("TEXT field not found in envelope B");
   }
 
   return {
@@ -94,13 +94,13 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
   };
 };
 
-test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
-  test('envelope.field.sign rejects fieldId from another envelope', async ({ request }) => {
+test.describe("[ASSISTANT_SIGNING_AUTH]: cross-envelope field access", () => {
+  test("envelope.field.sign rejects fieldId from another envelope", async ({ request }) => {
     const { assistantToken, otherEnvelopeFieldId } = await seedTwoPendingEnvelopes();
 
-    const res = await postSignRoute(request, assistantToken, 'field', {
+    const res = await postSignRoute(request, assistantToken, "field", {
       fieldId: otherEnvelopeFieldId,
-      fieldValue: { type: FieldType.TEXT, value: 'TEXT' },
+      fieldValue: { type: FieldType.TEXT, value: "TEXT" },
     });
 
     expect(res.ok()).toBeFalsy();
@@ -109,10 +109,10 @@ test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
       await db.query.fields.findFirst({
         where: eq(fields.id, otherEnvelopeFieldId),
       }),
-      'field',
+      "field",
     );
 
     expect(fieldAfter.inserted).toBe(false);
-    expect(fieldAfter.customText).toBe('');
+    expect(fieldAfter.customText).toBe("");
   });
 });

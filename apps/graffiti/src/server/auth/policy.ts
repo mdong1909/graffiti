@@ -19,7 +19,7 @@ export const createAuthPolicy = (readEnv: ReadEnv) => {
     return value !== undefined && value.length > 0 ? value : undefined;
   };
 
-  const isSet = (key: string) => read(key) === 'true';
+  const isSet = (key: string) => read(key) === "true";
 
   const oauthClient = (idKey: string, secretKey: string): OAuthClient | undefined => {
     const clientId = read(idKey);
@@ -32,8 +32,8 @@ export const createAuthPolicy = (readEnv: ReadEnv) => {
     return { clientId, clientSecret };
   };
 
-  const oidcWellKnown = read('OIDC_WELL_KNOWN');
-  const oidcClient = oauthClient('OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET');
+  const oidcWellKnown = read("OIDC_WELL_KNOWN");
+  const oidcClient = oauthClient("OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET");
 
   const oidc =
     oidcWellKnown && oidcClient
@@ -41,17 +41,17 @@ export const createAuthPolicy = (readEnv: ReadEnv) => {
           ...oidcClient,
           wellKnownUrl: oidcWellKnown,
           // An empty OIDC_PROMPT means "send none", an unset one means the provider default.
-          prompt: readEnv('OIDC_PROMPT') === '' ? undefined : toOidcPrompt(read('OIDC_PROMPT')),
-          skipEmailVerification: isSet('OIDC_SKIP_VERIFY'),
+          prompt: readEnv("OIDC_PROMPT") === "" ? undefined : toOidcPrompt(read("OIDC_PROMPT")),
+          skipEmailVerification: isSet("OIDC_SKIP_VERIFY"),
         }
       : undefined;
 
   return {
-    google: oauthClient('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'),
-    microsoft: oauthClient('MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET'),
+    google: oauthClient("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+    microsoft: oauthClient("MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"),
     oidc,
-    turnstileSecretKey: read('TURNSTILE_SECRET_KEY'),
-    trustedProviders: oidc?.skipEmailVerification ? ['oidc'] : [],
+    turnstileSecretKey: read("TURNSTILE_SECRET_KEY"),
+    trustedProviders: oidc?.skipEmailVerification ? ["oidc"] : [],
   };
 };
 
@@ -63,19 +63,20 @@ export const isEmailDomainAllowed = (allowedDomains: Array<string>, email: strin
     return true;
   }
 
-  const domain = email.toLowerCase().split('@').pop();
+  const domain = email.toLowerCase().split("@").pop();
 
   return domain !== undefined && allowedDomains.includes(domain);
 };
 
 const OIDC_PROMPTS = [
-  'consent',
-  'create',
-  'login',
-  'login consent',
-  'none',
-  'select_account',
-  'select_account consent',
+  "consent",
+  "create",
+  "login",
+  "login consent",
+  "none",
+  "select_account",
+  "select_account consent",
 ] as const;
 
-const toOidcPrompt = (value: string | undefined) => OIDC_PROMPTS.find((prompt) => prompt === value) ?? 'select_account';
+const toOidcPrompt = (value: string | undefined) =>
+  OIDC_PROMPTS.find((prompt) => prompt === value) ?? "select_account";

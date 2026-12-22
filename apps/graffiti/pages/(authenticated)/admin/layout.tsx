@@ -1,11 +1,18 @@
-import { getAdminNavGroups, findActiveSettingsNav, getSettingsNavCrumbs } from '@graffiti/lib/utils/settings-nav';
-import { VisuallyHidden } from '@mantine/core';
-import { useRouter } from '@void/react';
-import type { ReactNode } from 'react';
+import {
+  getAdminNavGroups,
+  findActiveSettingsNav,
+  getSettingsNavCrumbs,
+} from "@graffiti/lib/utils/settings-nav";
+import { VisuallyHidden } from "@mantine/core";
+import { useRouter } from "@void/react";
+import type { ReactNode } from "react";
 
-import { SettingsLayout } from '~/components/general/settings-layout';
-import { SettingsScopeBreadcrumb } from '~/components/general/settings-scope-breadcrumb';
-import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from '~/components/general/settings-sidebar-mobile';
+import { SettingsLayout } from "~/components/general/settings-layout";
+import { SettingsScopeBreadcrumb } from "~/components/general/settings-scope-breadcrumb";
+import {
+  SettingsSidebarMobile,
+  SettingsSidebarMobileHeading,
+} from "~/components/general/settings-sidebar-mobile";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { path: pathname } = useRouter();
@@ -44,7 +51,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
       <SettingsScopeBreadcrumb
         scope="admin"
-        scopeName={activeNav?.group.label ? activeNav.group.label : 'Admin'}
+        scopeName={activeNav?.group.label ? activeNav.group.label : "Admin"}
         crumbs={crumbs}
       />
 

@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
-import { readThroughSiteSettings } from './cache';
-import { ZSiteSettingsSchema } from './schema';
+import { readThroughSiteSettings } from "./cache";
+import { ZSiteSettingsSchema } from "./schema";
 
 export const getSiteSettings = async () => {
   return await readThroughSiteSettings(async () => {

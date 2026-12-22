@@ -13,7 +13,7 @@ export const getSafeBrandingUrl = (brandingUrl: string | null | undefined): stri
 
   const parsed = URL.parse(brandingUrl);
 
-  if (parsed?.protocol !== 'http:' && parsed?.protocol !== 'https:') {
+  if (parsed?.protocol !== "http:" && parsed?.protocol !== "https:") {
     return null;
   }
 

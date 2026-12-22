@@ -1,10 +1,10 @@
-import { and, desc, ilike, like, or, sql } from 'drizzle-orm';
+import { and, desc, ilike, like, or, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { users } from "@graffiti/db/schema";
 
-import type { FindResultResponse } from '../../types/search-params';
+import type { FindResultResponse } from "../../types/search-params";
 
 export type FindUsersOptions = {
   query?: string;

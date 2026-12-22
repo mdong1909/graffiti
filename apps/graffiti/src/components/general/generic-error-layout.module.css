@@ -32,7 +32,7 @@
     mask: radial-gradient(rgb(255 255 255 / 100%) 0%, transparent 80%);
   }
 
-  [data-mantine-color-scheme='dark'] .patternImage {
+  [data-mantine-color-scheme="dark"] .patternImage {
     filter: contrast(70%) invert(100%) sepia(100%);
   }
 

@@ -1,7 +1,10 @@
-import { Slider as MantineSlider } from '@mantine/core';
-import * as React from 'react';
+import { Slider as MantineSlider } from "@mantine/core";
+import * as React from "react";
 
-type SliderProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+type SliderProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "dir"
+> & {
   value?: Array<number>;
   defaultValue?: Array<number>;
   onValueChange?: (value: Array<number>) => void;
@@ -29,6 +32,6 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
   ),
 );
 
-Slider.displayName = 'Slider';
+Slider.displayName = "Slider";
 
 export { Slider };

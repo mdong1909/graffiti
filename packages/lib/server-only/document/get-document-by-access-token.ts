@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
 export type GetDocumentByAccessTokenOptions = {
   token: string;
@@ -9,7 +9,7 @@ export type GetDocumentByAccessTokenOptions = {
 
 export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTokenOptions) => {
   if (!token) {
-    throw new Error('Missing token');
+    throw new Error("Missing token");
   }
 
   const result = await db.query.envelopes.findFirst({
@@ -57,7 +57,7 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
   }
 
   if (result.envelopeItems.length === 0) {
-    throw new Error('Completed envelope has no items');
+    throw new Error("Completed envelope has no items");
   }
 
   const recipientCount = await db.$count(recipients, eq(recipients.envelopeId, result.id));
@@ -65,7 +65,7 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
   const firstDocumentData = result.envelopeItems[0].documentData;
 
   if (!firstDocumentData) {
-    throw new Error('Missing document data');
+    throw new Error("Missing document data");
   }
 
   return {

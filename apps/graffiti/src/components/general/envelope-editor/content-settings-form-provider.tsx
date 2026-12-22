@@ -1,5 +1,5 @@
-import type { TLocalContent } from '@graffiti/lib/client-only/hooks/use-editor-contents';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
   CONTENT_LINE_META_DEFAULT_VALUES,
@@ -10,15 +10,15 @@ import {
   ZContentLineMetaSchema,
   ZContentShapeMetaSchema,
   ZContentTextMetaSchema,
-} from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
-import { Form } from '@graffiti/ui/primitives/form/form';
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
-import { useForm, useFormContext } from 'react-hook-form';
-import type { FieldValues } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
+import { Form } from "@graffiti/ui/primitives/form/form";
+import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { useForm, useFormContext } from "react-hook-form";
+import type { FieldValues } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 
 type ContentSettingsFormProviderProps = {
   content: TLocalContent | null;
@@ -35,7 +35,10 @@ type ContentSettingsFormProviderProps = {
  * The provider wraps the whole editor surface, so it must not remount when the
  * selection changes; the one form is reset to the new content's values instead.
  */
-export const ContentSettingsFormProvider = ({ content, children }: ContentSettingsFormProviderProps) => {
+export const ContentSettingsFormProvider = ({
+  content,
+  children,
+}: ContentSettingsFormProviderProps) => {
   const { editorContents } = useCurrentEnvelopeEditor();
 
   const config = getContentSettingsFormConfig(content?.contentMeta ?? null);
@@ -43,7 +46,7 @@ export const ContentSettingsFormProvider = ({ content, children }: ContentSettin
   // The resolver is read on every render, so the schema follows the selected content's type.
   const form = useForm<FieldValues>({
     resolver: zodFormResolver<FieldValues>(config.schema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: config.defaultValues,
   });
 
@@ -93,7 +96,7 @@ export const useContentSettingsForm = <TForm extends FieldValues>() => {
   const context = useContext(ContentSettingsFormContext);
 
   if (!context) {
-    throw new Error('useContentSettingsForm must be used within a ContentSettingsFormProvider');
+    throw new Error("useContentSettingsForm must be used within a ContentSettingsFormProvider");
   }
 
   const form = useFormContext<TForm>();
@@ -158,7 +161,9 @@ export type TContentHighlightFormSchema = z.infer<typeof ZContentHighlightFormSc
 
 const ZEmptyFormSchema = z.object({});
 
-const getContentSettingsFormConfig = (meta: TEnvelopeContentMeta | null): ContentSettingsFormConfig => {
+const getContentSettingsFormConfig = (
+  meta: TEnvelopeContentMeta | null,
+): ContentSettingsFormConfig => {
   if (!meta) {
     return { schema: ZEmptyFormSchema, defaultValues: {} };
   }
@@ -171,12 +176,19 @@ const getContentSettingsFormConfig = (meta: TEnvelopeContentMeta | null): Conten
       createFormConfig(ZContentLineFormSchema, CONTENT_LINE_META_DEFAULT_VALUES, value),
     )
     .with({ type: EnvelopeContentType.SHAPE }, (value) =>
-      createFormConfig(ZContentShapeFormSchema, CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE[value.shape], value),
+      createFormConfig(
+        ZContentShapeFormSchema,
+        CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE[value.shape],
+        value,
+      ),
     )
     .with({ type: EnvelopeContentType.HIGHLIGHT }, (value) =>
       createFormConfig(ZContentHighlightFormSchema, CONTENT_HIGHLIGHT_META_DEFAULT_VALUES, value),
     )
-    .with({ type: EnvelopeContentType.IMAGE }, () => ({ schema: ZEmptyFormSchema, defaultValues: {} }))
+    .with({ type: EnvelopeContentType.IMAGE }, () => ({
+      schema: ZEmptyFormSchema,
+      defaultValues: {},
+    }))
     .exhaustive();
 };
 

@@ -1,17 +1,17 @@
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { Group } from '@mantine/core';
-import { useState } from 'react';
-import type { FatePageMode } from 'void-fate/react';
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { Group } from "@mantine/core";
+import { useState } from "react";
+import type { FatePageMode } from "void-fate/react";
 
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
-import { ReminderPreferencesForm } from '~/components/forms/reminder-preferences-form';
-import type { TReminderPreferencesFormSchema } from '~/components/forms/reminder-preferences-form';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { useCurrentTeam } from '~/providers/team';
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
+import { ReminderPreferencesForm } from "~/components/forms/reminder-preferences-form";
+import type { TReminderPreferencesFormSchema } from "~/components/forms/reminder-preferences-form";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { useCurrentTeam } from "~/providers/team";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function TeamsSettingsRemindersPage({ teamUrl, ...page }: Props) {
   return (
@@ -48,7 +48,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
       saved.flash();
     } catch (error) {
-      setSaveError('We were unable to update your reminder preferences at this time, please try again later');
+      setSaveError(
+        "We were unable to update your reminder preferences at this time, please try again later",
+      );
 
       throw error;
     }
@@ -65,11 +67,14 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         subtitle="Here you can set expiration and signing reminder preferences for your team."
       />
 
-      <ReminderPreferencesForm settings={teamSettings} onFormSubmit={onReminderPreferencesFormSubmit} />
+      <ReminderPreferencesForm
+        settings={teamSettings}
+        onFormSubmit={onReminderPreferencesFormSubmit}
+      />
 
       <Group justify="flex-end" mt="sm">
-        <ControlNote tone={saveError ? 'error' : 'positive'}>
-          {saveError ?? (saved.isOn && 'Your reminder preferences have been updated')}
+        <ControlNote tone={saveError ? "error" : "positive"}>
+          {saveError ?? (saved.isOn && "Your reminder preferences have been updated")}
         </ControlNote>
       </Group>
     </div>

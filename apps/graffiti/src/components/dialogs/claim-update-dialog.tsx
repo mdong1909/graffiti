@@ -1,7 +1,7 @@
-import type { SubscriptionClaim } from '@graffiti/db/types';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import type { SubscriptionClaim } from "@graffiti/db/types";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -10,19 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { SubscriptionClaimView } from '~/client/admin/teams-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SubscriptionClaimView } from "~/client/admin/teams-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
-import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
-import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
-import classes from './dialogs.module.css';
+import { SubscriptionClaimForm } from "../forms/subscription-claim-form";
+import type { SubscriptionClaimFormValues } from "../forms/subscription-claim-form";
+import classes from "./dialogs.module.css";
 
 export type ClaimUpdateDialogProps = {
-  claim: Pick<SubscriptionClaim, 'id'> & Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>;
+  claim: Pick<SubscriptionClaim, "id"> & Omit<SubscriptionClaim, "createdAt" | "updatedAt">;
   trigger: React.ReactNode;
   onSuccess?: () => Promise<void>;
 };
@@ -54,7 +54,7 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
 
       setOpen(false);
     } catch {
-      setError('Failed to update subscription claim.');
+      setError("Failed to update subscription claim.");
     } finally {
       setIsPending(false);
     }
@@ -92,7 +92,12 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
                   </div>
                 )}
 
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                  disabled={isPending}
+                >
                   Cancel
                 </Button>
 

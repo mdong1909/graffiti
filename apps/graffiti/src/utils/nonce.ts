@@ -1,4 +1,4 @@
-import { useNonce } from '@void/react';
+import { useNonce } from "@void/react";
 
 /**
  * The per-request CSP nonce, for components that render a `<style>`, `<script>` or other element

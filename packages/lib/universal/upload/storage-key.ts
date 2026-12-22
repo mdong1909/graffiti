@@ -1,13 +1,13 @@
-import slugify from '@sindresorhus/slugify';
+import slugify from "@sindresorhus/slugify";
 
-import { alphaid } from '../id';
+import { alphaid } from "../id";
 
 /**
  * The server picks every object key. The random prefix keeps names unique and unguessable, and
  * the slug keeps whatever the client called the file out of the key.
  */
 export const buildStorageKey = (fileName: string) => {
-  const extensionStart = fileName.lastIndexOf('.');
+  const extensionStart = fileName.lastIndexOf(".");
   const hasExtension = extensionStart > 0;
 
   const name = hasExtension ? fileName.slice(0, extensionStart) : fileName;
@@ -15,8 +15,8 @@ export const buildStorageKey = (fileName: string) => {
     ? fileName
         .slice(extensionStart)
         .toLowerCase()
-        .replaceAll(/[^.a-z0-9]/g, '')
-    : '';
+        .replaceAll(/[^.a-z0-9]/g, "")
+    : "";
 
   let slug = slugify(name);
 

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const URL_PATTERN = /https?:\/\/|www\./i;
 
@@ -17,7 +17,8 @@ export const URL_PATTERN = /https?:\/\/|www\./i;
  * The `\p{...}` classes are maintained by the Unicode database, so newly
  * assigned characters in these categories are covered automatically.
  */
-const INVALID_CHARACTER_REGEX = /[\p{C}\p{Zl}\p{Zp}\u{115F}\u{1160}\u{2800}\u{3164}\u{FFA0}]|\u{034F}/u;
+const INVALID_CHARACTER_REGEX =
+  /[\p{C}\p{Zl}\p{Zp}\u{115F}\u{1160}\u{2800}\u{3164}\u{FFA0}]|\u{034F}/u;
 
 const hasInvalidCharacter = (value: string) => INVALID_CHARACTER_REGEX.test(value);
 
@@ -46,7 +47,8 @@ const hasInvalidEscapeSequence = (value: string) => {
   return false;
 };
 
-const hasInvalidTextCharacters = (value: string) => hasInvalidCharacter(value) || hasInvalidEscapeSequence(value);
+const hasInvalidTextCharacters = (value: string) =>
+  hasInvalidCharacter(value) || hasInvalidEscapeSequence(value);
 
 /**
  * Shared name schema that disallows URLs to prevent phishing via email rendering,
@@ -55,11 +57,11 @@ const hasInvalidTextCharacters = (value: string) => hasInvalidCharacter(value) |
 export const ZNameSchema = z
   .string()
   .trim()
-  .min(2, { message: 'Please enter a valid name.' })
-  .max(100, { message: 'Name cannot be more than 100 characters.' })
+  .min(2, { message: "Please enter a valid name." })
+  .max(100, { message: "Name cannot be more than 100 characters." })
   .refine((value) => !URL_PATTERN.test(value), {
-    message: 'Name cannot contain URLs.',
+    message: "Name cannot contain URLs.",
   })
   .refine((value) => !hasInvalidTextCharacters(value), {
-    message: 'Name contains invalid characters.',
+    message: "Name contains invalid characters.",
   });

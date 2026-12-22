@@ -11,11 +11,11 @@ Per-team limits — document, email, and API usage, plus feature toggles and mem
 
 There are three distinct kinds of limit:
 
-| Limit                  | Caps                                              | Admin-settable          |
-| ---------------------- | ------------------------------------------------- | ----------------------- |
-| Resource quota         | Documents, emails, and API requests **per month** | Yes — per claim and team |
-| Resource rate limit    | The same resources over a short window (e.g. `1h`) | Yes — per claim and team |
-| Global HTTP rate limit | API requests per IP (1000/min, hardcoded)         | No — see [Limitations](#limitations) |
+| Limit                  | Caps                                               | Admin-settable                       |
+| ---------------------- | -------------------------------------------------- | ------------------------------------ |
+| Resource quota         | Documents, emails, and API requests **per month**  | Yes — per claim and team             |
+| Resource rate limit    | The same resources over a short window (e.g. `1h`) | Yes — per claim and team             |
+| Global HTTP rate limit | API requests per IP (1000/min, hardcoded)          | No — see [Limitations](#limitations) |
 
 ## Prerequisites
 
@@ -42,15 +42,15 @@ A subscription claim is a named bundle of limits and feature flags (for example 
 
 Under **Admin Panel > Claims** (`/admin/claims`), each claim has:
 
-| Field                   | Controls                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| **Name**                | The claim's display name.                                                         |
-| **Member Count**        | Members allowed in the team. `0` = unlimited.                                     |
-| **Envelope Item Count** | Uploaded files allowed per envelope. Minimum `1`.                                |
-| **Recipient Count**     | Recipients allowed per document. `0` = unlimited.                                |
-| **Feature Flags**       | Feature toggles (see [Feature flags](#feature-flags)).                            |
-| **Limits**              | Monthly quota and rate-limit windows for Documents, Emails, and API.              |
-| **Email transport**     | Transport the claim uses. *Default (system mailer)* uses the instance default.    |
+| Field                   | Controls                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| **Name**                | The claim's display name.                                                      |
+| **Member Count**        | Members allowed in the team. `0` = unlimited.                                  |
+| **Envelope Item Count** | Uploaded files allowed per envelope. Minimum `1`.                              |
+| **Recipient Count**     | Recipients allowed per document. `0` = unlimited.                              |
+| **Feature Flags**       | Feature toggles (see [Feature flags](#feature-flags)).                         |
+| **Limits**              | Monthly quota and rate-limit windows for Documents, Emails, and API.           |
+| **Email transport**     | Transport the claim uses. _Default (system mailer)_ uses the instance default. |
 
 ### Quotas and rate limits
 
@@ -94,12 +94,12 @@ The **global HTTP rate limit is not configurable.** Documenso enforces a hardcod
 
 ## Troubleshooting
 
-| Symptom                                          | Cause and fix                                                                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| A team hit its limit unexpectedly                | Usage counts rejected over-quota attempts. Compare usage against the quota under **Team Stats > Show usage with quotas**. |
-| A resource is blocked entirely, not just capped  | The **Monthly quota** is `0`, which blocks the resource. Leave it empty for unlimited.                                           |
-| Emails are not sending for a team                | Check whether the **Disable emails** flag is enabled on the team's claim — it blocks all emails regardless of quota.     |
-| A claim template edit had no effect              | Template edits are not retroactive. Edit the team directly under **Admin Panel > Teams**.                        |
+| Symptom                                         | Cause and fix                                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A team hit its limit unexpectedly               | Usage counts rejected over-quota attempts. Compare usage against the quota under **Team Stats > Show usage with quotas**. |
+| A resource is blocked entirely, not just capped | The **Monthly quota** is `0`, which blocks the resource. Leave it empty for unlimited.                                    |
+| Emails are not sending for a team               | Check whether the **Disable emails** flag is enabled on the team's claim — it blocks all emails regardless of quota.      |
+| A claim template edit had no effect             | Template edits are not retroactive. Edit the team directly under **Admin Panel > Teams**.                                 |
 
 ---
 

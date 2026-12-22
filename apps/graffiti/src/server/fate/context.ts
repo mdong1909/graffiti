@@ -1,11 +1,14 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import type { AuthServerApi } from '@graffiti/lib/server-only/auth/auth-api';
-import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import type { SessionState, SessionUser } from '@graffiti/lib/types/session-user';
-import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { FateRequestError } from '@nkzw/fate/server';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import type { AuthServerApi } from "@graffiti/lib/server-only/auth/auth-api";
+import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import type { SessionState, SessionUser } from "@graffiti/lib/types/session-user";
+import type {
+  ApiRequestMetadata,
+  RequestMetadata,
+} from "@graffiti/lib/universal/extract-request-metadata";
+import { FateRequestError } from "@nkzw/fate/server";
 
-import { toFateError } from './errors';
+import { toFateError } from "./errors";
 
 export type FateContext = {
   /**
@@ -52,8 +55,8 @@ export const createFateContext = ({
     viewer,
     metadata: {
       requestMetadata,
-      source: 'app',
-      auth: viewer ? 'session' : null,
+      source: "app",
+      auth: viewer ? "session" : null,
       auditUser: viewer
         ? {
             id: viewer.id,
@@ -71,7 +74,7 @@ export const createFateContext = ({
  */
 export const requireViewer = (ctx: FateContext | undefined): SessionUser => {
   if (!ctx?.viewer) {
-    throw new FateRequestError('UNAUTHORIZED', 'Invalid session.');
+    throw new FateRequestError("UNAUTHORIZED", "Invalid session.");
   }
 
   return ctx.viewer;

@@ -16,6 +16,7 @@ Configure file storage for uploaded documents and signed PDFs using database sto
 | `azure-blob` | Production on Azure, native Blob access | High        | Required      |
 
 Select the storage backend with the `NEXT_PUBLIC_UPLOAD_TRANSPORT` environment variable:
+
 ```bash
 # Database storage (default)
 NEXT_PUBLIC_UPLOAD_TRANSPORT=database
@@ -85,6 +86,7 @@ S3 storage is recommended for production deployments. Documenso supports AWS S3 
 ### Create an S3 Bucket
 
 Create a bucket in the AWS Console or using the CLI:
+
 ```bash
 aws s3 mb s3://your-documenso-bucket --region us-east-1
 ```
@@ -98,6 +100,7 @@ aws s3 mb s3://your-documenso-bucket --region us-east-1
 Block public access and configure CORS for presigned URL uploads:
 
 **CORS Configuration:**
+
 ```json
 [
   {
@@ -110,6 +113,7 @@ Block public access and configure CORS for presigned URL uploads:
 ```
 
 Apply via AWS Console (Bucket > Permissions > CORS configuration) or CLI:
+
 ```bash
 aws s3api put-bucket-cors --bucket your-documenso-bucket --cors-configuration file://cors.json
 ```
@@ -121,6 +125,7 @@ aws s3api put-bucket-cors --bucket your-documenso-bucket --cors-configuration fi
 ### Create IAM User
 
 Create an IAM user with programmatic access and attach this policy:
+
 ```json
 {
   "Version": "2012-10-17",
@@ -139,6 +144,7 @@ Create an IAM user with programmatic access and attach this policy:
 <div class="step">
 
 ### Configure Environment Variables
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=your-documenso-bucket
@@ -177,6 +183,7 @@ presigned URLs, and CORS before using either provider in production.
 :::
 
 ### Cloudflare R2
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=documenso
@@ -187,6 +194,7 @@ NEXT_PRIVATE_UPLOAD_REGION=auto
 ```
 
 ### DigitalOcean Spaces
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=documenso
@@ -197,6 +205,7 @@ NEXT_PRIVATE_UPLOAD_REGION=nyc3
 ```
 
 ### Backblaze B2
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=documenso
@@ -207,6 +216,7 @@ NEXT_PRIVATE_UPLOAD_REGION=us-west-004
 ```
 
 ### Wasabi
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=documenso
@@ -224,18 +234,18 @@ Azure Blob Storage is supported as a native transport (not S3-compatible). Docum
 
 ### Required Variables
 
-| Variable                                | Description                                       |
-| --------------------------------------- | ------------------------------------------------- |
-| `NEXT_PUBLIC_UPLOAD_TRANSPORT`          | Set to `azure-blob`                               |
-| `NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME` | Azure Storage Account name                        |
-| `NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_KEY`  | Azure Storage Account access key                  |
-| `NEXT_PRIVATE_UPLOAD_AZURE_CONTAINER`    | Container name where uploads are stored          |
+| Variable                                 | Description                             |
+| ---------------------------------------- | --------------------------------------- |
+| `NEXT_PUBLIC_UPLOAD_TRANSPORT`           | Set to `azure-blob`                     |
+| `NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME` | Azure Storage Account name              |
+| `NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_KEY`  | Azure Storage Account access key        |
+| `NEXT_PRIVATE_UPLOAD_AZURE_CONTAINER`    | Container name where uploads are stored |
 
 ### Optional Variables
 
-| Variable                            | Description                                                                                                                  | Default                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `NEXT_PRIVATE_UPLOAD_AZURE_ENDPOINT` | Custom Blob endpoint URL. Useful for local development against Azurite (for example `http://127.0.0.1:10000`).               | `https://<account>.blob.core.windows.net`     |
+| Variable                             | Description                                                                                                    | Default                                   |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `NEXT_PRIVATE_UPLOAD_AZURE_ENDPOINT` | Custom Blob endpoint URL. Useful for local development against Azurite (for example `http://127.0.0.1:10000`). | `https://<account>.blob.core.windows.net` |
 
 ### Azure Setup
 
@@ -246,6 +256,7 @@ Azure Blob Storage is supported as a native transport (not S3-compatible). Docum
 ### Create a Storage Account and Container
 
 Create a Storage Account in the Azure Portal or via the Azure CLI, then create a container inside it:
+
 ```bash
 az storage account create \
   --name yourstorageaccount \
@@ -265,6 +276,7 @@ az storage container create \
 ### Configure CORS on the container
 
 The browser uploads documents directly to Azure Blob using a SAS URL, and downloads them the same way, so the Storage Account needs CORS rules that allow your application origin:
+
 ```bash
 az storage cors add \
   --services b \
@@ -281,6 +293,7 @@ az storage cors add \
 <div class="step">
 
 ### Configure Environment Variables
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=azure-blob
 NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME=yourstorageaccount
@@ -295,6 +308,7 @@ NEXT_PRIVATE_UPLOAD_AZURE_CONTAINER=documenso-documents
 ### Local Development with Azurite
 
 Azurite is the official Azure Storage emulator. It supports the Blob REST API with account-key authentication.
+
 ```bash
 docker run -d --name azurite \
   -p 10000:10000 -p 10001:10001 -p 10002:10002 \
@@ -302,6 +316,7 @@ docker run -d --name azurite \
 ```
 
 Create the container against the well-known development account:
+
 ```bash
 az storage container create \
   --name documenso-documents \
@@ -309,6 +324,7 @@ az storage container create \
 ```
 
 Configure environment variables to point at the emulator:
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=azure-blob
 NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME=devstoreaccount1
@@ -364,6 +380,7 @@ Keep the private key secure - you'll need it for the environment variable.
 <div class="step">
 
 ### Configure Environment Variables
+
 ```bash
 # CloudFront distribution domain (without https://)
 NEXT_PRIVATE_UPLOAD_DISTRIBUTION_DOMAIN=d1234567890.cloudfront.net
@@ -526,6 +543,7 @@ For high-volume deployments, S3 is more cost-effective:
 ## Upload Size Limits
 
 Configure the maximum upload size displayed to users:
+
 ```bash
 NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT=10
 ```
@@ -557,11 +575,13 @@ Default limit is 50MB per request.
 
 ::: details Access Denied when uploading
 Causes:
+
 - Incorrect IAM credentials
 - Bucket policy doesn't allow required operations
 - CORS not configured for presigned URL uploads
 
 Solutions:
+
 - Verify IAM user has `s3:PutObject` permission
 - Check bucket policy allows writes
 - Configure CORS to allow your domain
@@ -569,11 +589,13 @@ Solutions:
 
 ::: details Invalid endpoint (getaddrinfo ENOTFOUND)
 Causes:
+
 - Incorrect region configuration
 - Bucket doesn't exist
 - Network connectivity issues
 
 Solutions:
+
 - Verify the bucket exists in the specified region
 - Check the endpoint URL is correct
 - Verify network access to S3
@@ -581,16 +603,19 @@ Solutions:
 
 ::: details SignatureDoesNotMatch
 Causes:
+
 - Incorrect secret access key
 - Clock skew between server and S3
 
 Solutions:
+
 - Verify credentials are correct and not expired
 - Ensure server time is synchronized (use NTP)
 :::
 
 ::: details Path-style access required
 Set path-style access for S3-compatible services:
+
 ```bash
 NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE=true
 ```
@@ -598,10 +623,12 @@ NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE=true
 
 ::: details CloudFront signed URL errors (Missing required key 'Key')
 Causes:
+
 - Key pair not configured correctly
 - Private key format invalid
 
 Solutions:
+
 - Verify the key pair ID matches the CloudFront configuration
 - Ensure the private key is in PEM format
 - Check for whitespace or encoding issues in the key contents

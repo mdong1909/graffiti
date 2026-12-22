@@ -1,15 +1,15 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
-import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { Group, Stack, Text } from '@mantine/core';
-import { useMemo } from 'react';
+import { RecipientRole } from "@graffiti/db/enums";
+import { isSignatureFieldType } from "@graffiti/db/guards/is-signature-field";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import { RadioGroup, RadioGroupItem } from "@graffiti/ui/primitives/radio-group";
+import { SignaturePadDialog } from "@graffiti/ui/primitives/signature-pad/signature-pad-dialog";
+import { Group, Stack, Text } from "@mantine/core";
+import { useMemo } from "react";
 
-import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
-import classes from './envelope-signer-form.module.css';
+import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
+import classes from "./envelope-signer-form.module.css";
 
 export default function EnvelopeSignerForm() {
   const {
@@ -38,7 +38,7 @@ export default function EnvelopeSignerForm() {
 
   if (recipient.role === RecipientRole.ASSISTANT) {
     return (
-      <fieldset className={cn('embed--DocumentWidgetForm', classes.assistantFieldset)}>
+      <fieldset className={cn("embed--DocumentWidgetForm", classes.assistantFieldset)}>
         <RadioGroup
           className={classes.assistantGroup}
           value={selectedAssistantRecipient?.id?.toString()}
@@ -52,7 +52,11 @@ export default function EnvelopeSignerForm() {
               <div key={r.id} className={classes.assistant}>
                 <Group justify="space-between" wrap="nowrap">
                   <Group gap="sm" wrap="nowrap">
-                    <RadioGroupItem id={r.id.toString()} value={r.id.toString()} className={classes.assistantRadio} />
+                    <RadioGroupItem
+                      id={r.id.toString()}
+                      value={r.id.toString()}
+                      className={classes.assistantRadio}
+                    />
 
                     <Stack gap={4} flex={1}>
                       <Label className={classes.assistantName} htmlFor={r.id.toString()}>
@@ -101,8 +105,8 @@ export default function EnvelopeSignerForm() {
               className={classes.signaturePad}
               disabled={isSubmitting}
               fullName={fullName}
-              value={signature ?? ''}
-              onChange={(v) => setSignature(v ?? '')}
+              value={signature ?? ""}
+              onChange={(v) => setSignature(v ?? "")}
               typedSignatureEnabled={envelope.documentMeta.typedSignatureEnabled}
               uploadSignatureEnabled={envelope.documentMeta.uploadSignatureEnabled}
               drawSignatureEnabled={envelope.documentMeta.drawSignatureEnabled}

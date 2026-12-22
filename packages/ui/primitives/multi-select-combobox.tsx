@@ -1,11 +1,11 @@
-import { CheckIcon, CloseButton, Combobox, InputBase, Loader, Popover } from '@mantine/core';
-import * as React from 'react';
+import { CheckIcon, CloseButton, Combobox, InputBase, Loader, Popover } from "@mantine/core";
+import * as React from "react";
 
-import { matchesSearch } from '../lib/search-match';
-import { cn } from '../lib/utils';
-import { stopEscapeAtDropdown } from './combobox';
-import { SearchEmpty, SearchList, SearchOption } from './search-list';
-import classes from './multi-select-combobox.module.css';
+import { matchesSearch } from "../lib/search-match";
+import { cn } from "../lib/utils";
+import { stopEscapeAtDropdown } from "./combobox";
+import { SearchEmpty, SearchList, SearchOption } from "./search-list";
+import classes from "./multi-select-combobox.module.css";
 
 type OptionValue = string | number | boolean | null;
 
@@ -37,7 +37,7 @@ type MultiSelectComboboxProps<T = OptionValue> = {
  * - Clear all button
  */
 export function MultiSelectCombobox<T = OptionValue>({
-  emptySelectionPlaceholder = 'Select values...',
+  emptySelectionPlaceholder = "Select values...",
   enableClearAllButton,
   enableSearch = true,
   className,
@@ -50,7 +50,7 @@ export function MultiSelectCombobox<T = OptionValue>({
   testId,
 }: MultiSelectComboboxProps<T>) {
   const [open, setOpen] = React.useState(false);
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = React.useState("");
 
   const shownOptions = options.flatMap((option, index) =>
     matchesSearch(query, [option.label]) ? [{ option, value: String(index) }] : [],
@@ -60,7 +60,7 @@ export function MultiSelectCombobox<T = OptionValue>({
     setOpen(isOpen);
 
     if (!isOpen) {
-      setQuery('');
+      setQuery("");
     }
   };
 
@@ -82,9 +82,9 @@ export function MultiSelectCombobox<T = OptionValue>({
         return foundOption;
       }
 
-      let label = '';
+      let label = "";
 
-      if (typeof value === 'string' || typeof value === 'number') {
+      if (typeof value === "string" || typeof value === "number") {
         label = value.toString();
       }
 
@@ -97,14 +97,14 @@ export function MultiSelectCombobox<T = OptionValue>({
 
   const buttonLabel = React.useMemo(() => {
     if (loading) {
-      return '';
+      return "";
     }
 
     if (selectedOptions.length === 0) {
       return emptySelectionPlaceholder;
     }
 
-    return selectedOptions.map((option) => option.label).join(', ');
+    return selectedOptions.map((option) => option.label).join(", ");
   }, [selectedOptions, emptySelectionPlaceholder, loading]);
 
   const showClearButton = enableClearAllButton && selectedValues.length > 0 && !loading;
@@ -147,16 +147,21 @@ export function MultiSelectCombobox<T = OptionValue>({
               <Combobox.Chevron />
             )
           }
-          rightSectionPointerEvents={showClearButton ? 'all' : 'none'}
+          rightSectionPointerEvents={showClearButton ? "all" : "none"}
           onClick={() => onOpenChange(!open)}
         >
-          <span className={cn(classes.value, selectedOptions.length === 0 && classes.placeholder)}>{buttonLabel}</span>
+          <span className={cn(classes.value, selectedOptions.length === 0 && classes.placeholder)}>
+            {buttonLabel}
+          </span>
         </InputBase>
       </Popover.Target>
 
-      <Popover.Dropdown className={cn(classes.dropdown, contentClassName)} onKeyDown={stopEscapeAtDropdown}>
+      <Popover.Dropdown
+        className={cn(classes.dropdown, contentClassName)}
+        onKeyDown={stopEscapeAtDropdown}
+      >
         <SearchList
-          label={inputPlaceholder ?? 'Search options'}
+          label={inputPlaceholder ?? "Search options"}
           placeholder={inputPlaceholder}
           searchable={enableSearch}
           query={query}

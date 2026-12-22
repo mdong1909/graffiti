@@ -1,28 +1,40 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
-import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { createElement } from 'react';
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { buildEnvelopeIdWhere } from '../_envelope-id-where';
+import { db } from "@graffiti/db";
+import {
+  EnvelopeType,
+  ReadStatus,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
+import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
+import { createElement } from "react";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendDocumentCancelledEmailsJobDefinition } from './send-document-cancelled-emails';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendDocumentCancelledEmailsJobDefinition } from "./send-document-cancelled-emails";
 
-export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmailsJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendDocumentCancelledEmailsJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, cancellationReason } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
     where: buildEnvelopeIdWhere(
       unsafeBuildEnvelopeIdQuery(
         {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         EnvelopeType.DOCUMENT,
@@ -52,13 +64,13 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
   });
 
   if (!envelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
   const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -76,7 +88,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
 
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
     io.logger.warn({
-      msg: 'Cancellation email dropped: org recipient limit exceeded',
+      msg: "Cancellation email dropped: org recipient limit exceeded",
       teamId,
       recipientCount: envelope.recipients.length,
       maximumRecipientCount,
@@ -105,7 +117,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
       isRecipientEmailValidForSending(recipient),
   );
 
-  await io.runTask('send-cancellation-emails', async () => {
+  await io.runTask("send-cancellation-emails", async () => {
     await Promise.all(
       recipientsToNotify.map(async (recipient) => {
         // Meter the cancellation email against the team email quota/stats.
@@ -115,12 +127,12 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
           await assertTeamRatesAndLimits({
             teamId,
             teamClaim: claims,
-            type: 'email',
+            type: "email",
             count: 1,
           });
         } catch {
           io.logger.warn({
-            msg: 'Cancellation email dropped: org email limit exceeded',
+            msg: "Cancellation email dropped: org email limit exceeded",
             teamId,
             recipientId: recipient.id,
             envelopeId: envelope.id,
@@ -135,7 +147,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
           inviterName: documentOwner.name || undefined,
           inviterEmail: documentOwner.email,
           assetBaseUrl: getAppUrl(),
-          cancellationReason: cancellationReason || 'The document has been cancelled.',
+          cancellationReason: cancellationReason || "The document has been cancelled.",
         });
 
         await sendMail({

@@ -1,5 +1,5 @@
-import { testConfig } from '@graffiti/testing/config';
-import { defineConfig, mergeConfig } from 'vite-plus';
+import { testConfig } from "@graffiti/testing/config";
+import { defineConfig, mergeConfig } from "vite-plus";
 
 export default defineConfig(
   mergeConfig(testConfig(), {
@@ -7,7 +7,7 @@ export default defineConfig(
       tsconfigPaths: true,
     },
     test: {
-      exclude: ['dist/**', '.void/**'],
+      exclude: ["dist/**", ".void/**"],
     },
   }),
 );

@@ -1,12 +1,19 @@
-import { Text } from '@mantine/core';
-import type { Icon } from '@phosphor-icons/react';
-import { TrashIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { Text } from "@mantine/core";
+import type { Icon } from "@phosphor-icons/react";
+import { TrashIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 
-import { Button } from './button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './dialog';
-import classes from './confirm-dialog.module.css';
+import { Button } from "./button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./dialog";
+import classes from "./confirm-dialog.module.css";
 
 export type ConfirmDialogProps = {
   open?: boolean;
@@ -22,7 +29,7 @@ export type ConfirmDialogProps = {
   action: string;
   /** Does it, and resolves to why it didn't work, or nothing when it did. */
   onConfirm: () => Promise<string | void>;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -38,7 +45,7 @@ export const ConfirmDialog = ({
   children,
   action,
   onConfirm,
-  'data-testid': testId,
+  "data-testid": testId,
 }: ConfirmDialogProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -99,11 +106,21 @@ export const ConfirmDialog = ({
             </Text>
           )}
 
-          <Button type="button" variant="outline" disabled={isPending} onClick={() => setIsOpen(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => setIsOpen(false)}
+          >
             Cancel
           </Button>
 
-          <Button type="button" variant="destructive" loading={isPending} onClick={() => void confirm()}>
+          <Button
+            type="button"
+            variant="destructive"
+            loading={isPending}
+            onClick={() => void confirm()}
+          >
             {action}
           </Button>
         </DialogFooter>

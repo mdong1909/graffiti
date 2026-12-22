@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs } from '@graffiti/db/schema';
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { PDF } from '@libpdf/core';
-import { desc, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentAuditLogs } from "@graffiti/db/schema";
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { PDF } from "@libpdf/core";
+import { desc, eq } from "drizzle-orm";
 
-import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getTeamClaim } from '../team/get-team-claim';
-import type { GenerateCertificatePdfOptions } from './generate-certificate-pdf';
-import { renderAuditLogs } from './render-audit-logs';
+import { parseDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { getTeamClaim } from "../team/get-team-claim";
+import type { GenerateCertificatePdfOptions } from "./generate-certificate-pdf";
+import { renderAuditLogs } from "./render-audit-logs";
 
 type GenerateAuditLogPdfOptions = GenerateCertificatePdfOptions & {
   envelopeItems: Array<string>;

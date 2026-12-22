@@ -1,14 +1,14 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import type { WebhookCallStatus } from '@graffiti/db/enums';
-import { webhookCalls, webhooks } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import type { WebhookCallStatus } from "@graffiti/db/enums";
+import { webhookCalls, webhooks } from "@graffiti/db/schema";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
-import type { TWebhookDocumentEventType } from '../../types/webhook-event';
-import { buildWebhookTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
+import type { TWebhookDocumentEventType } from "../../types/webhook-event";
+import { buildWebhookTeamAccessCondition } from "./team-access";
 
 export type FindWebhookCallsOptions = {
   userId: number;
@@ -30,7 +30,7 @@ export const findWebhookCalls = async ({
   page = 1,
   perPage = 20,
   events,
-  query = '',
+  query = "",
   status,
 }: FindWebhookCallsOptions) => {
   const [webhook] = await db

@@ -13,21 +13,21 @@ A team is the workspace where documents and templates live. Everything you send,
 
 Each team has its own:
 
-| Part            | Description                                                                         |
-| --------------- | ----------------------------------------------------------------------------------- |
-| **Members**     | People you invite, each with an Admin, Manager, or Member role.                     |
-| **Settings**    | Document, branding, and email preferences that apply to the team's documents.       |
-| **Plan**        | The features, limits, and monthly usage that apply to the team.                     |
-| **SSO portal**  | An optional sign-in page that adds people from your identity provider to the team.  |
+| Part           | Description                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- |
+| **Members**    | People you invite, each with an Admin, Manager, or Member role.                    |
+| **Settings**   | Document, branding, and email preferences that apply to the team's documents.      |
+| **Plan**       | The features, limits, and monthly usage that apply to the team.                    |
+| **SSO portal** | An optional sign-in page that adds people from your identity provider to the team. |
 
 ## Personal and Shared Teams
 
 There are two kinds of team:
 
-| Type         | Description                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| **Personal** | Created for you when you sign up. You own it and you are its only member until you invite someone.  |
-| **Team**     | Created by you to work with other people. You own it and start as its Admin.                        |
+| Type         | Description                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| **Personal** | Created for you when you sign up. You own it and you are its only member until you invite someone. |
+| **Team**     | Created by you to work with other people. You own it and start as its Admin.                       |
 
 You can belong to as many teams as you like: your personal team, the teams you create, and the teams you are invited to. Switch between them from the team switcher at the top of the page.
 
@@ -47,12 +47,12 @@ Go to **Settings > Teams** to see every team you belong to. From there you can:
 
 Each team's settings are complete on their own. Changing one team's branding, preferences, or email settings never affects another team.
 
-| Setting                  | Where                                                                     |
-| ------------------------ | ------------------------------------------------------------------------- |
-| **General**              | Team name, URL, avatar, and team email.                                   |
-| **Members**              | [Members and invites](/docs/users/teams/members).                         |
-| **Preferences**          | [Document, branding, and email](/docs/users/teams/preferences/) defaults.  |
-| **Single Sign-On**       | The team's [SSO portal](/docs/users/teams/single-sign-on/).                |
+| Setting            | Where                                                                     |
+| ------------------ | ------------------------------------------------------------------------- |
+| **General**        | Team name, URL, avatar, and team email.                                   |
+| **Members**        | [Members and invites](/docs/users/teams/members).                         |
+| **Preferences**    | [Document, branding, and email](/docs/users/teams/preferences/) defaults. |
+| **Single Sign-On** | The team's [SSO portal](/docs/users/teams/single-sign-on/).               |
 
 ## Best Practices
 

@@ -1,4 +1,4 @@
-import { getAppUrl } from '../constants/app';
+import { getAppUrl } from "../constants/app";
 
 export const formatAvatarUrl = (imageId?: string | null) => {
   if (!imageId) {

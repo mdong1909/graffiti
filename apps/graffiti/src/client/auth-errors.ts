@@ -2,14 +2,14 @@
  * Better Auth error codes that the sign-in and sign-up forms react to.
  */
 export const AuthErrorCode = {
-  InvalidCredentials: 'INVALID_EMAIL_OR_PASSWORD',
-  UnverifiedEmail: 'EMAIL_NOT_VERIFIED',
-  InvalidTwoFactorCode: 'INVALID_CODE',
-  InvalidBackupCode: 'INVALID_BACKUP_CODE',
-  InvalidToken: 'INVALID_TOKEN',
-  UserBanned: 'BANNED_USER',
-  MissingCaptcha: 'MISSING_RESPONSE',
-  CaptchaFailed: 'VERIFICATION_FAILED',
+  InvalidCredentials: "INVALID_EMAIL_OR_PASSWORD",
+  UnverifiedEmail: "EMAIL_NOT_VERIFIED",
+  InvalidTwoFactorCode: "INVALID_CODE",
+  InvalidBackupCode: "INVALID_BACKUP_CODE",
+  InvalidToken: "INVALID_TOKEN",
+  UserBanned: "BANNED_USER",
+  MissingCaptcha: "MISSING_RESPONSE",
+  CaptchaFailed: "VERIFICATION_FAILED",
 } as const;
 
 type AuthErrorLike = {
@@ -22,5 +22,5 @@ type AuthErrorLike = {
  * The code Better Auth sent with a failed call, or `UNKNOWN_ERROR` when it sent none.
  */
 export const getAuthErrorCode = (error: AuthErrorLike | undefined) => {
-  return error?.code ?? 'UNKNOWN_ERROR';
+  return error?.code ?? "UNKNOWN_ERROR";
 };

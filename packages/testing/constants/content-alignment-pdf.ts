@@ -1,14 +1,17 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
+import fs from "node:fs";
+import path from "node:path";
+import {
+  EnvelopeContentShapeType,
+  EnvelopeContentType,
+} from "@graffiti/lib/types/envelope-content-meta";
 import type {
   TContentHighlightMeta,
   TContentImageMeta,
   TContentShapeMeta,
   TContentTextMeta,
   TEnvelopeContentMetaInput,
-} from '@graffiti/lib/types/envelope-content-meta';
-import { FIVE_DECIMAL_PLACES, roundTo } from '@graffiti/lib/utils/geometry';
+} from "@graffiti/lib/types/envelope-content-meta";
+import { FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/lib/utils/geometry";
 
 /**
  * A content to seed for the visual regression test, laid out on the labelled
@@ -26,7 +29,7 @@ export type ContentTestData = {
   /**
    * An image to attach, for image contents.
    */
-  image?: 'logo';
+  image?: "logo";
 };
 
 /**
@@ -36,7 +39,7 @@ export type ContentTestData = {
  * stores it. It stays as it is when the app logo changes, because the visual references are drawn from it. The seed cannot run normalization, which needs the Images binding.
  */
 export const CONTENT_ALIGNMENT_LOGO_PNG = fs.readFileSync(
-  path.join(__dirname, '../../../packages/assets/content-alignment-logo.png'),
+  path.join(__dirname, "../../../packages/assets/content-alignment-logo.png"),
 );
 
 const CONTENT_ALIGNMENT_PAGES = {
@@ -74,7 +77,11 @@ const CONTENT_ALIGNMENT_GRID = {
   rowGap: 2,
 };
 
-const cell = (row: number, column: number, { rows = 1, columns = 1 }: { rows?: number; columns?: number } = {}) => {
+const cell = (
+  row: number,
+  column: number,
+  { rows = 1, columns = 1 }: { rows?: number; columns?: number } = {},
+) => {
   const { startX, startY, columnWidth, columnGap, rowHeight, rowGap } = CONTENT_ALIGNMENT_GRID;
 
   return {
@@ -138,7 +145,9 @@ const rotatedHalfCell = (
   const cellHeight = toPointsY(box.height);
 
   if (reachX * 2 > cellWidth || reachY * 2 > cellHeight) {
-    throw new Error(`A half size box rotated by ${rotation} degrees does not fit in cell ${row}, ${column}`);
+    throw new Error(
+      `A half size box rotated by ${rotation} degrees does not fit in cell ${row}, ${column}`,
+    );
   }
 
   return {
@@ -161,7 +170,7 @@ const square = (row: number, column: number, rows: number): Box => {
 
 // --- Builders ---
 
-type Overrides<T> = Partial<Omit<T, 'type'>>;
+type Overrides<T> = Partial<Omit<T, "type">>;
 
 /**
  * Round a box or line's numbers to the precision the content schema accepts.
@@ -177,7 +186,7 @@ const roundGeometry = <T extends Record<string, number | undefined>>(geometry: T
   for (const key of Object.keys(rounded) as Array<keyof T>) {
     const value = rounded[key];
 
-    if (typeof value === 'number') {
+    if (typeof value === "number") {
       rounded[key] = roundTo(value, FIVE_DECIMAL_PLACES) as T[keyof T];
     }
   }
@@ -187,20 +196,29 @@ const roundGeometry = <T extends Record<string, number | undefined>>(geometry: T
 
 const text = (box: Box, meta: Overrides<TContentTextMeta> & { text: string }): ContentTestData => ({
   page: CONTENT_ALIGNMENT_PAGES.text,
-  contentMeta: { type: EnvelopeContentType.TEXT, page: CONTENT_ALIGNMENT_PAGES.text, ...roundGeometry(box), ...meta },
+  contentMeta: {
+    type: EnvelopeContentType.TEXT,
+    page: CONTENT_ALIGNMENT_PAGES.text,
+    ...roundGeometry(box),
+    ...meta,
+  },
 });
 
 type LinePoints = { x1: number; y1: number; x2: number; y2: number };
 
-type LineMeta = { strokeWidth: number; strokeColor?: string; strokeStyle?: 'solid' | 'dashed' | 'dotted' };
+type LineMeta = {
+  strokeWidth: number;
+  strokeColor?: string;
+  strokeStyle?: "solid" | "dashed" | "dotted";
+};
 
 const line = (points: LinePoints, meta: LineMeta): ContentTestData => ({
   page: CONTENT_ALIGNMENT_PAGES.line,
   contentMeta: {
     type: EnvelopeContentType.LINE,
     page: CONTENT_ALIGNMENT_PAGES.line,
-    strokeColor: '#000000',
-    strokeStyle: 'solid',
+    strokeColor: "#000000",
+    strokeStyle: "solid",
     ...roundGeometry(points),
     ...meta,
   },
@@ -217,10 +235,16 @@ const horizontalLine = (box: Box, meta: LineMeta): ContentTestData => {
   const inset = toPercentX(meta.strokeWidth / 2);
   const y = box.positionY + box.height / 2;
 
-  return line({ x1: box.positionX + inset, y1: y, x2: box.positionX + box.width - inset, y2: y }, meta);
+  return line(
+    { x1: box.positionX + inset, y1: y, x2: box.positionX + box.width - inset, y2: y },
+    meta,
+  );
 };
 
-const rectangle = (box: RotatableBox, meta: Overrides<TContentShapeMeta> = {}): ContentTestData => ({
+const rectangle = (
+  box: RotatableBox,
+  meta: Overrides<TContentShapeMeta> = {},
+): ContentTestData => ({
   page: CONTENT_ALIGNMENT_PAGES.shape,
   contentMeta: {
     type: EnvelopeContentType.SHAPE,
@@ -228,8 +252,8 @@ const rectangle = (box: RotatableBox, meta: Overrides<TContentShapeMeta> = {}): 
     page: CONTENT_ALIGNMENT_PAGES.shape,
     rotation: 0,
     strokeWidth: 1,
-    strokeColor: '#000000',
-    strokeStyle: 'solid',
+    strokeColor: "#000000",
+    strokeStyle: "solid",
     ...roundGeometry(box),
     ...meta,
   },
@@ -240,7 +264,7 @@ const highlight = (box: Box, meta: Overrides<TContentHighlightMeta> = {}): Conte
   contentMeta: {
     type: EnvelopeContentType.HIGHLIGHT,
     page: CONTENT_ALIGNMENT_PAGES.highlight,
-    color: '#ffe600',
+    color: "#ffe600",
     fillOpacity: 0.4,
     ...roundGeometry(box),
     ...meta,
@@ -249,7 +273,7 @@ const highlight = (box: Box, meta: Overrides<TContentHighlightMeta> = {}): Conte
 
 const image = (box: RotatableBox, meta: Overrides<TContentImageMeta> = {}): ContentTestData => ({
   page: CONTENT_ALIGNMENT_PAGES.image,
-  image: 'logo',
+  image: "logo",
   contentMeta: {
     type: EnvelopeContentType.IMAGE,
     page: CONTENT_ALIGNMENT_PAGES.image,
@@ -262,34 +286,37 @@ const image = (box: RotatableBox, meta: Overrides<TContentImageMeta> = {}): Cont
 // --- Page 1: Text ---
 
 const TEXT_CONTENTS: Array<ContentTestData> = [
-  text(cell(0, 0), { text: 'Left aligned', textAlign: 'left' }),
-  text(cell(0, 1), { text: 'Center aligned', textAlign: 'center' }),
-  text(cell(0, 2), { text: 'Right aligned', textAlign: 'right' }),
+  text(cell(0, 0), { text: "Left aligned", textAlign: "left" }),
+  text(cell(0, 1), { text: "Center aligned", textAlign: "center" }),
+  text(cell(0, 2), { text: "Right aligned", textAlign: "right" }),
 
-  text(cell(1, 0, { rows: 2 }), { text: 'Top', verticalAlign: 'top' }),
-  text(cell(1, 1, { rows: 2 }), { text: 'Middle', verticalAlign: 'middle' }),
-  text(cell(1, 2, { rows: 2 }), { text: 'Bottom', verticalAlign: 'bottom' }),
+  text(cell(1, 0, { rows: 2 }), { text: "Top", verticalAlign: "top" }),
+  text(cell(1, 1, { rows: 2 }), { text: "Middle", verticalAlign: "middle" }),
+  text(cell(1, 2, { rows: 2 }), { text: "Bottom", verticalAlign: "bottom" }),
 
-  text(cell(3, 0), { text: 'Size 8', fontSize: 8 }),
-  text(cell(3, 1), { text: 'Size 14', fontSize: 14, color: '#d00000' }),
-  text(cell(3, 2), { text: 'Size 24 cropped to the box', fontSize: 24 }),
+  text(cell(3, 0), { text: "Size 8", fontSize: 8 }),
+  text(cell(3, 1), { text: "Size 14", fontSize: 14, color: "#d00000" }),
+  text(cell(3, 2), { text: "Size 24 cropped to the box", fontSize: 24 }),
 
   // Long enough to wrap, so the line height shows in the gap between the lines.
-  text(cell(4, 0), { text: 'Two lines of text, wrapped and spaced apart by the line height', lineHeight: 1.6 }),
-  text(cell(4, 1), { text: 'Spaced', letterSpacing: 3 }),
+  text(cell(4, 0), {
+    text: "Two lines of text, wrapped and spaced apart by the line height",
+    lineHeight: 1.6,
+  }),
+  text(cell(4, 1), { text: "Spaced", letterSpacing: 3 }),
   text(cell(4, 2, { rows: 2 }), {
-    text: 'A longer paragraph of text which wraps onto several lines within its box, centered both ways.',
-    textAlign: 'center',
-    verticalAlign: 'middle',
+    text: "A longer paragraph of text which wraps onto several lines within its box, centered both ways.",
+    textAlign: "center",
+    verticalAlign: "middle",
   }),
 ];
 
 // --- Page 2: Lines ---
 
 const LINE_CONTENTS: Array<ContentTestData> = [
-  horizontalLine(cell(0, 0), { strokeWidth: 1, strokeStyle: 'solid' }),
-  horizontalLine(cell(0, 1), { strokeWidth: 2, strokeStyle: 'dashed' }),
-  horizontalLine(cell(0, 2), { strokeWidth: 3, strokeStyle: 'dotted' }),
+  horizontalLine(cell(0, 0), { strokeWidth: 1, strokeStyle: "solid" }),
+  horizontalLine(cell(0, 1), { strokeWidth: 2, strokeStyle: "dashed" }),
+  horizontalLine(cell(0, 2), { strokeWidth: 3, strokeStyle: "dotted" }),
 
   horizontalLine(cell(1, 0), { strokeWidth: 0.5 }),
   horizontalLine(cell(1, 1), { strokeWidth: 5 }),
@@ -308,7 +335,7 @@ const LINE_CONTENTS: Array<ContentTestData> = [
           x2: down.positionX + down.width,
           y2: down.positionY + down.height,
         },
-        { strokeWidth: 2, strokeColor: '#0055aa' },
+        { strokeWidth: 2, strokeColor: "#0055aa" },
       ),
       line(
         {
@@ -317,7 +344,7 @@ const LINE_CONTENTS: Array<ContentTestData> = [
           x2: up.positionX + up.width,
           y2: up.positionY,
         },
-        { strokeWidth: 2, strokeColor: '#0055aa', strokeStyle: 'dashed' },
+        { strokeWidth: 2, strokeColor: "#0055aa", strokeStyle: "dashed" },
       ),
     ];
   })(),
@@ -354,7 +381,7 @@ const LINE_CONTENTS: Array<ContentTestData> = [
           x2: red.positionX + red.width / 2,
           y2: red.positionY + red.height,
         },
-        { strokeWidth: 3, strokeColor: '#d00000', strokeStyle: 'dotted' },
+        { strokeWidth: 3, strokeColor: "#d00000", strokeStyle: "dotted" },
       ),
     ];
   })(),
@@ -368,7 +395,13 @@ const LINE_CONTENTS: Array<ContentTestData> = [
 const stackedPair = (
   row: number,
   column: number,
-  { first, second }: { first: { fillColor: string; zIndex: number }; second: { fillColor: string; zIndex: number } },
+  {
+    first,
+    second,
+  }: {
+    first: { fillColor: string; zIndex: number };
+    second: { fillColor: string; zIndex: number };
+  },
 ): Array<ContentTestData> => {
   const box = cell(row, column, { rows: 2 });
   const size = { width: box.width * 0.6, height: box.height * 0.6 };
@@ -379,7 +412,11 @@ const stackedPair = (
       { fillColor: first.fillColor, fillOpacity: 1, strokeWidth: 1, zIndex: first.zIndex },
     ),
     rectangle(
-      { positionX: box.positionX + box.width * 0.4, positionY: box.positionY + box.height * 0.4, ...size },
+      {
+        positionX: box.positionX + box.width * 0.4,
+        positionY: box.positionY + box.height * 0.4,
+        ...size,
+      },
       { fillColor: second.fillColor, fillOpacity: 1, strokeWidth: 1, zIndex: second.zIndex },
     ),
   ];
@@ -388,21 +425,26 @@ const stackedPair = (
 // --- Page 3: Shapes ---
 
 const SHAPE_CONTENTS: Array<ContentTestData> = [
-  rectangle(cell(0, 0), { strokeWidth: 2, strokeColor: '#d00000' }),
-  rectangle(cell(0, 1), { strokeWidth: 1, strokeStyle: 'dashed' }),
-  rectangle(cell(0, 2), { strokeWidth: 4, strokeStyle: 'dotted' }),
+  rectangle(cell(0, 0), { strokeWidth: 2, strokeColor: "#d00000" }),
+  rectangle(cell(0, 1), { strokeWidth: 1, strokeStyle: "dashed" }),
+  rectangle(cell(0, 2), { strokeWidth: 4, strokeStyle: "dotted" }),
 
-  rectangle(cell(1, 0), { fillColor: '#ffcc00', fillOpacity: 1 }),
-  rectangle(cell(1, 1), { fillColor: '#00aa55', fillOpacity: 0.4 }),
-  rectangle(cell(1, 2), { fillColor: '#0055aa', fillOpacity: 1, strokeWidth: 0.5, strokeColor: '#0055aa' }),
+  rectangle(cell(1, 0), { fillColor: "#ffcc00", fillOpacity: 1 }),
+  rectangle(cell(1, 1), { fillColor: "#00aa55", fillOpacity: 0.4 }),
+  rectangle(cell(1, 2), {
+    fillColor: "#0055aa",
+    fillOpacity: 1,
+    strokeWidth: 0.5,
+    strokeColor: "#0055aa",
+  }),
 
   rectangle(square(2, 0, 2), { strokeWidth: 2 }),
-  rectangle(cell(2, 1, { columns: 2 }), { strokeWidth: 1, fillColor: '#e5e7eb', fillOpacity: 1 }),
+  rectangle(cell(2, 1, { columns: 2 }), { strokeWidth: 1, fillColor: "#e5e7eb", fillOpacity: 1 }),
 
   // Each rotated shape is centered in its cell, clear of the stacking row.
-  rectangle(rotatedHalfCell(4, 0, 15, { rows: 2 }), { strokeWidth: 2, strokeColor: '#d00000' }),
-  rectangle(rotatedHalfCell(4, 1, 45, { rows: 2 }), { strokeWidth: 2, strokeColor: '#00aa55' }),
-  rectangle(rotatedHalfCell(4, 2, 90, { rows: 2 }), { strokeWidth: 2, strokeColor: '#0055aa' }),
+  rectangle(rotatedHalfCell(4, 0, 15, { rows: 2 }), { strokeWidth: 2, strokeColor: "#d00000" }),
+  rectangle(rotatedHalfCell(4, 1, 45, { rows: 2 }), { strokeWidth: 2, strokeColor: "#00aa55" }),
+  rectangle(rotatedHalfCell(4, 2, 90, { rows: 2 }), { strokeWidth: 2, strokeColor: "#0055aa" }),
 
   // Stacking. Each cell holds two overlapping filled rectangles: the first
   // (top left) and the second (offset to the bottom right). The rectangles
@@ -410,17 +452,26 @@ const SHAPE_CONTENTS: Array<ContentTestData> = [
   // ids in that same order so equal zIndexes stack the second on top.
   //
   // Expected on top: red, blue, green.
-  ...stackedPair(6, 0, { first: { fillColor: '#d00000', zIndex: 2 }, second: { fillColor: '#ffcc00', zIndex: 1 } }),
-  ...stackedPair(6, 1, { first: { fillColor: '#ffcc00', zIndex: 0 }, second: { fillColor: '#0055aa', zIndex: 5 } }),
-  ...stackedPair(6, 2, { first: { fillColor: '#d00000', zIndex: 3 }, second: { fillColor: '#00aa55', zIndex: 3 } }),
+  ...stackedPair(6, 0, {
+    first: { fillColor: "#d00000", zIndex: 2 },
+    second: { fillColor: "#ffcc00", zIndex: 1 },
+  }),
+  ...stackedPair(6, 1, {
+    first: { fillColor: "#ffcc00", zIndex: 0 },
+    second: { fillColor: "#0055aa", zIndex: 5 },
+  }),
+  ...stackedPair(6, 2, {
+    first: { fillColor: "#d00000", zIndex: 3 },
+    second: { fillColor: "#00aa55", zIndex: 3 },
+  }),
 ];
 
 // --- Page 4: Highlights ---
 
 const HIGHLIGHT_CONTENTS: Array<ContentTestData> = [
-  highlight(cell(0, 0), { color: '#ffe600' }),
-  highlight(cell(0, 1), { color: '#00aa55' }),
-  highlight(cell(0, 2), { color: '#ff66cc' }),
+  highlight(cell(0, 0), { color: "#ffe600" }),
+  highlight(cell(0, 1), { color: "#00aa55" }),
+  highlight(cell(0, 2), { color: "#ff66cc" }),
 
   highlight(cell(1, 0), { fillOpacity: 0.1 }),
   highlight(cell(1, 1), { fillOpacity: 0.6 }),

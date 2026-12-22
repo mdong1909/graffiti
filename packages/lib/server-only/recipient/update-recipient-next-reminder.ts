@@ -1,9 +1,17 @@
-import { db } from '@graffiti/db';
-import { DocumentDistributionMethod, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { documentMetas, envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, gt, isNotNull, isNull, ne, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import {
+  DocumentDistributionMethod,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import { documentMetas, envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq, gt, isNotNull, isNull, ne, or } from "drizzle-orm";
 
-import { resolveNextReminderAt, ZEnvelopeReminderSettings } from '../../constants/envelope-reminder';
+import {
+  resolveNextReminderAt,
+  ZEnvelopeReminderSettings,
+} from "../../constants/envelope-reminder";
 
 /**
  * Compute and store `nextReminderAt` for a single recipient.
@@ -21,14 +29,23 @@ export const updateRecipientNextReminder = async (options: {
   resetReminderCount?: boolean;
   reminderSettings?: ReturnType<typeof ZEnvelopeReminderSettings.parse> | null;
 }) => {
-  const { recipientId, envelopeId, sentAt, lastReminderSentAt, reminderCount = 0, resetReminderCount } = options;
+  const {
+    recipientId,
+    envelopeId,
+    sentAt,
+    lastReminderSentAt,
+    reminderCount = 0,
+    resetReminderCount,
+  } = options;
 
   let settings = options.reminderSettings;
 
   if (settings === undefined) {
     const documentMeta = await findDocumentMeta(envelopeId);
 
-    settings = documentMeta?.reminderSettings ? ZEnvelopeReminderSettings.parse(documentMeta.reminderSettings) : null;
+    settings = documentMeta?.reminderSettings
+      ? ZEnvelopeReminderSettings.parse(documentMeta.reminderSettings)
+      : null;
   }
 
   const nextReminderAt = resolveNextReminderAt({

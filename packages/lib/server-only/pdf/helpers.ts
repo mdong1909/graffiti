@@ -1,7 +1,7 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { match } from 'ts-pattern';
+import { FieldType } from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { match } from "ts-pattern";
 
 type RecipientPlaceholderInfo = {
   email: string;
@@ -18,17 +18,17 @@ export const parseFieldTypeFromPlaceholder = (fieldTypeString: string): FieldTyp
   const normalizedType = fieldTypeString.toUpperCase().trim();
 
   return match(normalizedType)
-    .with('SIGNATURE', () => FieldType.SIGNATURE)
-    .with('FREE_SIGNATURE', () => FieldType.FREE_SIGNATURE)
-    .with('INITIALS', () => FieldType.INITIALS)
-    .with('NAME', () => FieldType.NAME)
-    .with('EMAIL', () => FieldType.EMAIL)
-    .with('DATE', () => FieldType.DATE)
-    .with('TEXT', () => FieldType.TEXT)
-    .with('NUMBER', () => FieldType.NUMBER)
-    .with('RADIO', () => FieldType.RADIO)
-    .with('CHECKBOX', () => FieldType.CHECKBOX)
-    .with('DROPDOWN', () => FieldType.DROPDOWN)
+    .with("SIGNATURE", () => FieldType.SIGNATURE)
+    .with("FREE_SIGNATURE", () => FieldType.FREE_SIGNATURE)
+    .with("INITIALS", () => FieldType.INITIALS)
+    .with("NAME", () => FieldType.NAME)
+    .with("EMAIL", () => FieldType.EMAIL)
+    .with("DATE", () => FieldType.DATE)
+    .with("TEXT", () => FieldType.TEXT)
+    .with("NUMBER", () => FieldType.NUMBER)
+    .with("RADIO", () => FieldType.RADIO)
+    .with("CHECKBOX", () => FieldType.CHECKBOX)
+    .with("DROPDOWN", () => FieldType.DROPDOWN)
     .otherwise(() => {
       throw new AppError(AppErrorCode.INVALID_BODY, {
         message: `Invalid field type: ${fieldTypeString}`,
@@ -68,13 +68,13 @@ export const parseFieldMetaFromPlaceholder = (
   const rawFieldMetaEntries = Object.entries(rawFieldMeta);
 
   for (const [property, value] of rawFieldMetaEntries) {
-    if (property === 'readOnly' || property === 'required') {
-      parsedFieldMeta[property] = value === 'true';
+    if (property === "readOnly" || property === "required") {
+      parsedFieldMeta[property] = value === "true";
     } else if (
-      property === 'fontSize' ||
-      property === 'maxValue' ||
-      property === 'minValue' ||
-      property === 'characterLimit'
+      property === "fontSize" ||
+      property === "maxValue" ||
+      property === "minValue" ||
+      property === "characterLimit"
     ) {
       const numValue = Number(value);
 
@@ -115,9 +115,9 @@ const extractRecipientPlaceholder = (placeholder: string): RecipientPlaceholderI
 export const findRecipientByPlaceholder = (
   recipientPlaceholder: string,
   placeholder: string,
-  recipients: Array<Pick<Recipient, 'id' | 'email'>> | undefined,
-  createdRecipients: Array<Pick<Recipient, 'id' | 'email'>>,
-): Pick<Recipient, 'id' | 'email'> => {
+  recipients: Array<Pick<Recipient, "id" | "email">> | undefined,
+  createdRecipients: Array<Pick<Recipient, "id" | "email">>,
+): Pick<Recipient, "id" | "email"> => {
   if (recipients && recipients.length > 0) {
     /*
       Map placeholder by index: r1 -> recipients[0], r2 -> recipients[1], etc.

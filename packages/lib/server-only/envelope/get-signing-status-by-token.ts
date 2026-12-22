@@ -1,17 +1,21 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
-export type EnvelopeSigningStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'REJECTED';
+export type EnvelopeSigningStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "REJECTED";
 
 /**
  * Where the document of the recipient holding `token` is in signing. `PROCESSING` means every signer is done, or one
  * rejected, and the document is being sealed. Documents only: a template has no signing.
  */
-export const getSigningStatusByToken = async ({ token }: { token: string }): Promise<EnvelopeSigningStatus> => {
+export const getSigningStatusByToken = async ({
+  token,
+}: {
+  token: string;
+}): Promise<EnvelopeSigningStatus> => {
   const envelope = await db.query.envelopes.findFirst({
     where: and(
       eq(envelopes.type, EnvelopeType.DOCUMENT),
@@ -40,23 +44,24 @@ export const getSigningStatusByToken = async ({ token }: { token: string }): Pro
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
   if (envelope.status === DocumentStatus.REJECTED) {
-    return 'REJECTED';
+    return "REJECTED";
   }
 
   if (envelope.status === DocumentStatus.COMPLETED) {
-    return 'COMPLETED';
+    return "COMPLETED";
   }
 
   const isComplete =
     envelope.recipients.some((recipient) => recipient.signingStatus === SigningStatus.REJECTED) ||
     envelope.recipients.every(
-      (recipient) => recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
+      (recipient) =>
+        recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
     );
 
-  return isComplete ? 'PROCESSING' : 'PENDING';
+  return isComplete ? "PROCESSING" : "PENDING";
 };

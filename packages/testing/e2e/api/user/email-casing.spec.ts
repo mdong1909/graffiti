@@ -1,16 +1,16 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { teamMemberInvites, teamMembers, users } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { and, eq, inArray } from 'drizzle-orm';
-import { customAlphabet } from 'nanoid';
-import { newAdminApi, newAnonymousApi } from '../../fixtures/api-contexts';
-import { callFate } from '../../fixtures/fate';
-import { expect, test } from '../../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { teamMemberInvites, teamMembers, users } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { and, eq, inArray } from "drizzle-orm";
+import { customAlphabet } from "nanoid";
+import { newAdminApi, newAnonymousApi } from "../../fixtures/api-contexts";
+import { callFate } from "../../fixtures/fate";
+import { expect, test } from "../../fixtures/test";
 
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 /**
  * Mirrors what SSO left behind before emails were normalised: a mixed-case account sharing
@@ -23,7 +23,7 @@ const seedCaseVariantUsers = async () => {
     .insert(users)
     .values({
       email: mixedCaseEmail,
-      name: 'Jane',
+      name: "Jane",
       emailVerified: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -44,7 +44,7 @@ const seedInvite = async ({ email, teamId }: SeedInviteOptions) => {
   const [invite] = await db
     .insert(teamMemberInvites)
     .values({
-      id: generateDatabaseId('member_invite'),
+      id: generateDatabaseId("member_invite"),
       email,
       teamId,
       role: TeamMemberRole.MEMBER,
@@ -74,7 +74,7 @@ const findMemberUserIds = async (teamId: number) => {
 };
 
 // An invite is accepted by the account its address resolves to, so the member that appears shows which one it was.
-test('[USER][EMAIL_CASING]: provided casing resolves to its own account, other casings to the lowercase account', async () => {
+test("[USER][EMAIL_CASING]: provided casing resolves to its own account, other casings to the lowercase account", async () => {
   const { lowercaseUser, mixedCaseUser, mixedCaseEmail } = await seedCaseVariantUsers();
 
   const resolveInviteTo = async (email: string) => {
@@ -93,7 +93,7 @@ test('[USER][EMAIL_CASING]: provided casing resolves to its own account, other c
   expect(await resolveInviteTo(mixedCaseEmail.toLowerCase())).toEqual([lowercaseUser.id]);
 });
 
-test('[USER][EMAIL_CASING]: team invite is accepted by the lowercase account, not its mixed-case twin', async () => {
+test("[USER][EMAIL_CASING]: team invite is accepted by the lowercase account, not its mixed-case twin", async () => {
   const { lowercaseUser, mixedCaseUser } = await seedCaseVariantUsers();
   const { team } = await seedUser();
 
@@ -102,26 +102,29 @@ test('[USER][EMAIL_CASING]: team invite is accepted by the lowercase account, no
   await acceptInvite(invite.token);
 
   const members = await db.query.teamMembers.findMany({
-    where: and(eq(teamMembers.teamId, team.id), inArray(teamMembers.userId, [lowercaseUser.id, mixedCaseUser.id])),
+    where: and(
+      eq(teamMembers.teamId, team.id),
+      inArray(teamMembers.userId, [lowercaseUser.id, mixedCaseUser.id]),
+    ),
   });
 
   expect(members.map((member) => member.userId)).toEqual([lowercaseUser.id]);
 });
 
-test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lowercase twin', async () => {
+test("[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lowercase twin", async () => {
   const { mixedCaseUser, mixedCaseEmail } = await seedCaseVariantUsers();
 
   const adminApi = await newAdminApi();
 
   const updated = await callFate(adminApi, {
-    kind: 'mutation',
-    name: 'adminUser.update',
+    kind: "mutation",
+    name: "adminUser.update",
     input: {
       id: mixedCaseUser.id,
-      name: 'Renamed User',
+      name: "Renamed User",
       email: mixedCaseEmail,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
   expect(updated.ok).toBe(true);
@@ -130,14 +133,14 @@ test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lower
     await db.query.users.findFirst({
       where: eq(users.id, mixedCaseUser.id),
     }),
-    'user',
+    "user",
   );
 
-  expect(updatedUser.name).toBe('Renamed User');
+  expect(updatedUser.name).toBe("Renamed User");
   expect(updatedUser.email).toBe(mixedCaseEmail);
 });
 
-test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () => {
+test("[USER][EMAIL_CASING]: admin email change is stored lowercase", async () => {
   const { user } = await seedUser();
 
   const newEmail = `New.${nanoid()}@Test.Graffiti.com`;
@@ -145,13 +148,13 @@ test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () =>
   const adminApi = await newAdminApi();
 
   const updated = await callFate(adminApi, {
-    kind: 'mutation',
-    name: 'adminUser.update',
+    kind: "mutation",
+    name: "adminUser.update",
     input: {
       id: user.id,
       email: newEmail,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
   expect(updated.ok).toBe(true);
@@ -160,7 +163,7 @@ test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () =>
     await db.query.users.findFirst({
       where: eq(users.id, user.id),
     }),
-    'user',
+    "user",
   );
 
   expect(updatedUser.email).toBe(newEmail.toLowerCase());

@@ -1,6 +1,6 @@
-import { Zip, ZipPassThrough } from 'fflate';
+import { Zip, ZipPassThrough } from "fflate";
 
-import { toArrayBufferBytes } from '../universal/bytes';
+import { toArrayBufferBytes } from "../universal/bytes";
 
 export type ZipFileEntry = {
   /**
@@ -19,12 +19,12 @@ export type ZipFileEntry = {
  */
 export const sanitizeZipPathSegment = (segment: string): string => {
   const sanitized = segment
-    .replaceAll(/[\\/:*?"<>|\p{Cc}]/gu, '-')
+    .replaceAll(/[\\/:*?"<>|\p{Cc}]/gu, "-")
     .trim()
     // Windows cannot extract folders or files ending with a dot.
-    .replace(/\.+$/, '');
+    .replace(/\.+$/, "");
 
-  return sanitized || 'untitled';
+  return sanitized || "untitled";
 };
 
 export type ZipWriter = {
@@ -111,7 +111,7 @@ export const createZipWriter = (): ZipWriter => {
     const match = filename.match(/^(.*?)(\.[^./]+)?$/);
 
     const baseName = match?.[1] ?? filename;
-    const extension = match?.[2] ?? '';
+    const extension = match?.[2] ?? "";
 
     let candidate = filename;
     let counter = 1;
@@ -160,7 +160,7 @@ export const createZipWriter = (): ZipWriter => {
 
     flushPendingChunks();
 
-    return new Blob(outputParts, { type: 'application/zip' });
+    return new Blob(outputParts, { type: "application/zip" });
   };
 
   const abort = () => {

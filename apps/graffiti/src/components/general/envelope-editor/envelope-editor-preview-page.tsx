@@ -1,26 +1,26 @@
-import type { Faker } from '@faker-js/faker';
-import { FieldType, SigningStatus } from '@graffiti/db/enums';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import type { Faker } from "@faker-js/faker";
+import { FieldType, SigningStatus } from "@graffiti/db/enums";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
-} from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { ZFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
-import { extractFieldInsertionValues } from '@graffiti/lib/utils/envelope-signing';
-import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
-import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { FileTextIcon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { match } from 'ts-pattern';
+} from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import { ZFieldAndMetaSchema } from "@graffiti/lib/types/field-meta";
+import { extractFieldInsertionValues } from "@graffiti/lib/utils/envelope-signing";
+import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";
+import { extractFullInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { FileTextIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { match } from "ts-pattern";
 
-import { EnvelopeGenericPageRenderer } from '~/components/general/envelope-editor/envelope-generic-page-renderer';
-import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
+import { EnvelopeGenericPageRenderer } from "~/components/general/envelope-editor/envelope-generic-page-renderer";
+import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
 
-import { EnvelopeRendererFileSelector } from './envelope-file-selector';
-import classes from './envelope-editor-preview-page.module.css';
+import { EnvelopeRendererFileSelector } from "./envelope-file-selector";
+import classes from "./envelope-editor-preview-page.module.css";
 
 export const EnvelopeEditorPreviewPage = () => {
   const { envelope, editorFields } = useCurrentEnvelopeEditor();
@@ -32,7 +32,7 @@ export const EnvelopeEditorPreviewPage = () => {
   const [fakerInstance, setFakerInstance] = useState<Faker | null>(null);
 
   useEffect(() => {
-    void import('@faker-js/faker/locale/en').then((mod) => {
+    void import("@faker-js/faker/locale/en").then((mod) => {
       setFakerInstance(mod.faker);
     });
   }, []);
@@ -49,7 +49,7 @@ export const EnvelopeEditorPreviewPage = () => {
       const recipient = envelope.recipients.find((recipient) => recipient.id === field.recipientId);
 
       if (!recipient) {
-        throw new Error('Recipient not found');
+        throw new Error("Recipient not found");
       }
 
       faker.seed(recipient.id);
@@ -75,9 +75,9 @@ export const EnvelopeEditorPreviewPage = () => {
             };
           })
           .with({ type: FieldType.NUMBER }, ({ fieldMeta }) => {
-            let number = fieldMeta?.value ?? '';
+            let number = fieldMeta?.value ?? "";
 
-            if (number === '') {
+            if (number === "") {
               number = faker.number
                 .int({
                   min: fieldMeta?.minValue ?? 0,
@@ -123,7 +123,7 @@ export const EnvelopeEditorPreviewPage = () => {
             const values = fieldMeta?.values ?? [];
 
             if (values.length === 0) {
-              return '';
+              return "";
             }
 
             let customText: string;
@@ -165,7 +165,7 @@ export const EnvelopeEditorPreviewPage = () => {
           .with({ type: FieldType.DROPDOWN }, ({ fieldMeta }) => {
             const values = fieldMeta?.values ?? [];
 
-            let customText = fieldMeta?.defaultValue || '';
+            let customText = fieldMeta?.defaultValue || "";
 
             if (!customText && values.length > 0) {
               const randomIndex = faker.number.int({ min: 0, max: values.length - 1 });
@@ -178,16 +178,16 @@ export const EnvelopeEditorPreviewPage = () => {
           })
           .with({ type: FieldType.SIGNATURE }, () => {
             return {
-              customText: '',
+              customText: "",
               signature: {
-                signatureImageAsBase64: '',
+                signatureImageAsBase64: "",
                 typedSignature: recipientName,
               },
             };
           })
           .with({ type: FieldType.FREE_SIGNATURE }, () => {
             return {
-              customText: '',
+              customText: "",
             };
           })
           .exhaustive(),
@@ -216,13 +216,16 @@ export const EnvelopeEditorPreviewPage = () => {
         signingStatus: SigningStatus.SIGNED,
       }))}
       overrideSettings={{
-        mode: 'export',
+        mode: "export",
       }}
     >
       <div className={classes.root}>
         <div className={classes.scroller} ref={scrollableContainerRef}>
           {/* Horizontal envelope item selector */}
-          <EnvelopeRendererFileSelector className={classes.fileSelector} fields={editorFields.localFields} />
+          <EnvelopeRendererFileSelector
+            className={classes.fileSelector}
+            fields={editorFields.localFields}
+          />
 
           <Notice tone="warning" title="Preview Mode" className={classes.alert}>
             Preview what the signed document will look like with placeholder data
@@ -235,7 +238,7 @@ export const EnvelopeEditorPreviewPage = () => {
                 customPageRenderer={EnvelopeGenericPageRenderer}
                 scrollParentRef={scrollableContainerRef}
                 errorMessage={PDF_VIEWER_ERROR_MESSAGES.preview}
-                toolbar={['zoom']}
+                toolbar={["zoom"]}
               />
             ) : (
               <EmptyNote icon={FileTextIcon} bordered className={classes.empty}>

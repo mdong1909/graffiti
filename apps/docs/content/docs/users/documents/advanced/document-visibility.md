@@ -74,36 +74,36 @@ Each example uses the same team: **Alice** (Admin), **Mark** (Manager), and thre
 Sam uploads a document and sets visibility to **Everyone**.
 
 | Person | Role    | <span class="block text-left w-full">Can view it?</span> | Why                                    |
-| ------ | ------- | :-----------------------------------------------------------: | -------------------------------------- |
-| Alice  | Admin   |                         ✓                          | Everyone on the team can see it        |
-| Mark   | Manager |                         ✓                          | Everyone on the team can see it        |
-| Mia    | Member  |                         ✓                          | Everyone on the team can see it        |
-| Sam    | Member  |                         ✓                          | He created it, and everyone can see it |
-| Leo    | Member  |                         ✓                          | Everyone on the team can see it        |
+| ------ | ------- | :------------------------------------------------------: | -------------------------------------- |
+| Alice  | Admin   |                            ✓                             | Everyone on the team can see it        |
+| Mark   | Manager |                            ✓                             | Everyone on the team can see it        |
+| Mia    | Member  |                            ✓                             | Everyone on the team can see it        |
+| Sam    | Member  |                            ✓                             | He created it, and everyone can see it |
+| Leo    | Member  |                            ✓                             | Everyone on the team can see it        |
 
 **Managers and above**
 
 Mark creates a document, sets visibility to **Managers and above**, and adds Mia as a recipient.
 
-| Person | Role    | <span class="block text-left w-full">Can view it?</span> | Why                                          |
-| ------ | ------- | :-----------------------------------------------------------: | -------------------------------------------- |
-| Alice  | Admin   |                         ✓                          | Admins can see "Managers and above" documents |
-| Mark   | Manager |                         ✓                          | He created it                                |
-| Mia    | Member  |                         ✓                          | She is a recipient, so her role doesn't matter |
-| Sam    | Member  |                        –                        | Members can't see it, and he isn't a recipient |
-| Leo    | Member  |                        –                        | Members can't see it, and he isn't a recipient |
+| Person | Role    | <span class="block text-left w-full">Can view it?</span> | Why                                            |
+| ------ | ------- | :------------------------------------------------------: | ---------------------------------------------- |
+| Alice  | Admin   |                            ✓                             | Admins can see "Managers and above" documents  |
+| Mark   | Manager |                            ✓                             | He created it                                  |
+| Mia    | Member  |                            ✓                             | She is a recipient, so her role doesn't matter |
+| Sam    | Member  |                            –                             | Members can't see it, and he isn't a recipient |
+| Leo    | Member  |                            –                             | Members can't see it, and he isn't a recipient |
 
 **Admins only**
 
 Mia creates a document and adds Leo as a recipient. The team's default visibility is **Admins only**.
 
-| Person | Role    | <span class="block text-left w-full">Can view it?</span> | Why                                             |
-| ------ | ------- | :-----------------------------------------------------------: | ----------------------------------------------- |
-| Alice  | Admin   |                         ✓                          | Admins can see every document                   |
-| Mark   | Manager |                        –                        | Managers can't see "Admins only" documents      |
-| Mia    | Member  |                         ✓                          | She created it, so her role doesn't matter      |
-| Sam    | Member  |                        –                        | Members can't see it, and he isn't a recipient  |
-| Leo    | Member  |                         ✓                          | He is a recipient, so his role doesn't matter   |
+| Person | Role    | <span class="block text-left w-full">Can view it?</span> | Why                                            |
+| ------ | ------- | :------------------------------------------------------: | ---------------------------------------------- |
+| Alice  | Admin   |                            ✓                             | Admins can see every document                  |
+| Mark   | Manager |                            –                             | Managers can't see "Admins only" documents     |
+| Mia    | Member  |                            ✓                             | She created it, so her role doesn't matter     |
+| Sam    | Member  |                            –                             | Members can't see it, and he isn't a recipient |
+| Leo    | Member  |                            ✓                             | He is a recipient, so his role doesn't matter  |
 
 ::: tip
 **Need to send a private document?** Set document visibility to **Admins only**. Only you, assigned recipients, and team admins can access it.

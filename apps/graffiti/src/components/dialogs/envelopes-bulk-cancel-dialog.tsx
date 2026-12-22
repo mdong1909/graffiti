@@ -1,6 +1,6 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -8,25 +8,25 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Label } from "@graffiti/ui/primitives/label";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { useFateClient } from "react-fate";
 
-import { useEffect, useState } from 'react';
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { useEffect, useState } from "react";
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type EnvelopesBulkCancelDialogProps = {
   envelopeIds: Array<string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 export const EnvelopesBulkCancelDialog = ({
   envelopeIds,
@@ -39,13 +39,13 @@ export const EnvelopesBulkCancelDialog = ({
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
 
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [partialResult, setPartialResult] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setReason('');
+      setReason("");
       setError(null);
       setPartialResult(null);
     }
@@ -76,7 +76,7 @@ export const EnvelopesBulkCancelDialog = ({
         }),
       );
     } catch {
-      setError('An error occurred while cancelling the documents.');
+      setError("An error occurred while cancelling the documents.");
 
       return;
     }
@@ -103,7 +103,7 @@ export const EnvelopesBulkCancelDialog = ({
 
           <DialogDescription>
             {envelopeIds.length === 1
-              ? 'You are about to cancel the selected document.'
+              ? "You are about to cancel the selected document."
               : `You are about to cancel ${envelopeIds.length} documents.`}
           </DialogDescription>
         </DialogHeader>
@@ -150,7 +150,12 @@ export const EnvelopesBulkCancelDialog = ({
             </>
           ) : (
             <>
-              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)} disabled={isPending}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsOpen(false)}
+                disabled={isPending}
+              >
                 Cancel
               </Button>
 

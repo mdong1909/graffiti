@@ -1,11 +1,11 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { SetAvatarImageOptions } from '@graffiti/lib/server-only/profile/set-avatar-image';
-import { setAvatarImage } from '@graffiti/lib/server-only/profile/set-avatar-image';
-import { base64 } from '@graffiti/lib/universal/base64';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { SetAvatarImageOptions } from "@graffiti/lib/server-only/profile/set-avatar-image";
+import { setAvatarImage } from "@graffiti/lib/server-only/profile/set-avatar-image";
+import { base64 } from "@graffiti/lib/universal/base64";
+import { z } from "zod";
 
-import { defineAccountHandler } from '../../../src/server/account-route';
-import { AVATAR_MAX_BYTES } from '../../../src/shared/avatar';
+import { defineAccountHandler } from "../../../src/server/account-route";
+import { AVATAR_MAX_BYTES } from "../../../src/shared/avatar";
 
 const ZAvatarTargetSchema = z.object({
   teamId: z.coerce.number().int().min(1).optional(),
@@ -20,37 +20,37 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
 
   if (!body) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid avatar upload',
+      message: "Invalid avatar upload",
     });
   }
 
-  const file = body.get('file');
+  const file = body.get("file");
 
   const target = ZAvatarTargetSchema.safeParse({
-    teamId: body.get('teamId') ?? undefined,
+    teamId: body.get("teamId") ?? undefined,
   });
 
   if (!target.success || (file !== null && !(file instanceof File))) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid avatar upload',
+      message: "Invalid avatar upload",
     });
   }
 
   if (file && file.size > AVATAR_MAX_BYTES) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Uploaded file is too large',
+      message: "Uploaded file is too large",
     });
   }
 
   const { teamId } = target.data;
 
-  let avatarTarget: SetAvatarImageOptions['target'] = {
-    type: 'user',
+  let avatarTarget: SetAvatarImageOptions["target"] = {
+    type: "user",
   };
 
   if (teamId) {
     avatarTarget = {
-      type: 'team',
+      type: "team",
       teamId,
     };
   }
@@ -70,11 +70,11 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
 // A removal of the viewer's own avatar sends no fields, which some clients send as an empty body rather than an
 // empty form. Anything else that fails to parse (a truncated upload) must not fall through to that removal.
 const readAvatarForm = async (request: Request): Promise<FormData | null> => {
-  if (request.headers.get('content-type')?.startsWith('multipart/form-data')) {
+  if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
     return await request.formData().catch(() => null);
   }
 
   const text = await request.text().catch(() => null);
 
-  return text === '' ? new FormData() : null;
+  return text === "" ? new FormData() : null;
 };

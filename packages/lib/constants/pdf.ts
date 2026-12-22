@@ -1,7 +1,7 @@
 export const DEFAULT_STANDARD_FONT_SIZE = 12;
 export const DEFAULT_SIGNATURE_TEXT_FONT_SIZE = 18;
 
-const SIGNATURE_FONT_FAMILY_CAVEAT = 'Caveat';
+const SIGNATURE_FONT_FAMILY_CAVEAT = "Caveat";
 
 // CN-before-JP: the JP Noto file's Han glyphs use JP shapes, so pure-CN
 // text would otherwise render with JP forms. Family names sync with

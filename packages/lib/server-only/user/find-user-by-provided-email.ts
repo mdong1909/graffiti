@@ -1,6 +1,6 @@
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
-import { inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
+import { inArray } from "drizzle-orm";
 
 export type FindUserByProvidedEmailOptions = {
   email: string;

@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db';
-import { envelopes } from '@graffiti/db/schema';
-import { DocumentSuperDeleteEmailTemplate } from '@graffiti/email/templates/document-super-delete';
-import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { envelopes } from "@graffiti/db/schema";
+import { DocumentSuperDeleteEmailTemplate } from "@graffiti/email/templates/document-super-delete";
+import { eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../constants/app';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { getEmailContext } from '../email/get-email-context';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../constants/app";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import { getEmailContext } from "../email/get-email-context";
 
 export interface SendDeleteEmailOptions {
   envelopeId: string;
@@ -33,20 +33,22 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
-  const isDocumentDeletedEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentDeleted;
+  const isDocumentDeletedEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).documentDeleted;
 
   if (!isDocumentDeletedEmailEnabled) {
     return;
   }
 
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -54,7 +56,7 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
 
   const { email, name } = envelope.user;
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
   const template = createElement(DocumentSuperDeleteEmailTemplate, {
     documentName: envelope.title,
@@ -65,9 +67,9 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
   await sendMail({
     to: {
       address: email,
-      name: name || '',
+      name: name || "",
     },
-    subject: 'Document Deleted!',
+    subject: "Document Deleted!",
     react: template,
     branding,
   });

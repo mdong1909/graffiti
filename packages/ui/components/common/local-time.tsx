@@ -1,10 +1,10 @@
-import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
-import { DateTime } from 'luxon';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { DateTime } from "luxon";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import { cn } from '../../lib/utils';
-import { Popover, PopoverContent, PopoverTrigger } from '../../primitives/popover';
-import classes from './local-time.module.css';
+import { cn } from "../../lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
+import classes from "./local-time.module.css";
 
 const HOVER_DELAY_MS = 500;
 
@@ -22,9 +22,9 @@ export const LocalTime = ({ date, className }: LocalTimeProps) => {
 
   const dt = useMemo(() => DateTime.fromJSDate(new Date(date)), [date]);
 
-  const relative = dt.toRelative() ?? '';
-  const local = dt.toFormat('yyyy-MM-dd HH:mm:ss ZZZZ');
-  const utc = dt.toUTC().toFormat('yyyy-MM-dd HH:mm:ss') + ' UTC';
+  const relative = dt.toRelative() ?? "";
+  const local = dt.toFormat("yyyy-MM-dd HH:mm:ss ZZZZ");
+  const utc = dt.toUTC().toFormat("yyyy-MM-dd HH:mm:ss") + " UTC";
   const unix = Math.floor(dt.toSeconds()).toString();
 
   const onMouseEnter = useCallback(() => {
@@ -80,15 +80,20 @@ export const LocalTime = ({ date, className }: LocalTimeProps) => {
           <TimeRow
             label="Local"
             value={local}
-            isCopied={copiedField === 'Local'}
-            onCopy={() => void onCopy('Local', local)}
+            isCopied={copiedField === "Local"}
+            onCopy={() => void onCopy("Local", local)}
           />
-          <TimeRow label="UTC" value={utc} isCopied={copiedField === 'UTC'} onCopy={() => void onCopy('UTC', utc)} />
+          <TimeRow
+            label="UTC"
+            value={utc}
+            isCopied={copiedField === "UTC"}
+            onCopy={() => void onCopy("UTC", utc)}
+          />
           <TimeRow
             label="Unix"
             value={unix}
-            isCopied={copiedField === 'Unix'}
-            onCopy={() => void onCopy('Unix', unix)}
+            isCopied={copiedField === "Unix"}
+            onCopy={() => void onCopy("Unix", unix)}
           />
         </div>
       </PopoverContent>

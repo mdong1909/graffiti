@@ -1,7 +1,7 @@
-import { logger } from '../../utils/logger';
+import { logger } from "../../utils/logger";
 
-import type { TSiteSettingsSchema } from './schema';
-import { ZSiteSettingsSchema } from './schema';
+import type { TSiteSettingsSchema } from "./schema";
+import { ZSiteSettingsSchema } from "./schema";
 
 export type SiteSettingsCache = {
   get: () => Promise<TSiteSettingsSchema | null>;
@@ -32,7 +32,7 @@ export const readThroughSiteSettings = async (
       return cached.data;
     }
   } catch (error) {
-    logger.warn({ msg: 'Site settings cache read failed', error });
+    logger.warn({ msg: "Site settings cache read failed", error });
   }
 
   const settings = await load();
@@ -40,14 +40,16 @@ export const readThroughSiteSettings = async (
   try {
     await cache.set(settings);
   } catch (error) {
-    logger.warn({ msg: 'Site settings cache write failed', error });
+    logger.warn({ msg: "Site settings cache write failed", error });
   }
 
   return settings;
 };
 
 // Called after every admin write. Without it the old value would be served until the TTL runs out.
-export const invalidateSiteSettings = async (cache: SiteSettingsCache | null = siteSettingsCache) => {
+export const invalidateSiteSettings = async (
+  cache: SiteSettingsCache | null = siteSettingsCache,
+) => {
   if (!cache) {
     return;
   }
@@ -55,6 +57,9 @@ export const invalidateSiteSettings = async (cache: SiteSettingsCache | null = s
   try {
     await cache.delete();
   } catch (error) {
-    logger.error({ msg: 'Site settings cache invalidation failed, stale until the TTL expires', error });
+    logger.error({
+      msg: "Site settings cache invalidation failed, stale until the TTL expires",
+      error,
+    });
   }
 };

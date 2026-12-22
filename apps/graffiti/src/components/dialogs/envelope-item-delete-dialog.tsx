@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
 import {
   Dialog,
   DialogClose,
@@ -9,15 +9,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Text } from '@mantine/core';
-import { LockIcon } from '@phosphor-icons/react';
-import { useFateClient, view } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Text } from "@mantine/core";
+import { LockIcon } from "@phosphor-icons/react";
+import { useFateClient, view } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
 
-import type { EnvelopeItem } from '../../server/fate/server';
+import type { EnvelopeItem } from "../../server/fate/server";
 
 export type EnvelopeItemDeleteDialogProps = {
   canItemBeDeleted: boolean;
@@ -53,7 +53,7 @@ export const EnvelopeItemDeleteDialog = ({
         }),
       );
     } catch {
-      return 'We encountered an unknown error while attempting to remove this envelope item. Please try again later.';
+      return "We encountered an unknown error while attempting to remove this envelope item. Please try again later.";
     }
 
     onDelete?.(envelopeItemId);
@@ -86,10 +86,15 @@ export const EnvelopeItemDeleteDialog = ({
   }
 
   return (
-    <ConfirmDialog trigger={trigger} title="Delete this document?" action="Delete" onConfirm={deleteEnvelopeItem}>
+    <ConfirmDialog
+      trigger={trigger}
+      title="Delete this document?"
+      action="Delete"
+      onConfirm={deleteEnvelopeItem}
+    >
       <Text span fw={600}>
         {envelopeItemTitle}
-      </Text>{' '}
+      </Text>{" "}
       and all of its fields will be removed.
     </ConfirmDialog>
   );

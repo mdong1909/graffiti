@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { envelopes, teamMembers } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopes, teamMembers } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { buildTeamAccessCondition } from './team-access';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { buildTeamAccessCondition } from "./team-access";
 
 type LeaveTeamOptions = {
   userId: number;
@@ -29,7 +29,7 @@ export const leaveTeam = async ({ userId, teamId }: LeaveTeamOptions) => {
 
   if (team.ownerUserId === userId) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You cannot leave a team you own. Please transfer ownership first.',
+      message: "You cannot leave a team you own. Please transfer ownership first.",
     });
   }
 
@@ -42,11 +42,13 @@ export const leaveTeam = async ({ userId, teamId }: LeaveTeamOptions) => {
       })
       .where(and(eq(envelopes.userId, userId), eq(envelopes.teamId, team.id)));
 
-    await tx.delete(teamMembers).where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, team.id)));
+    await tx
+      .delete(teamMembers)
+      .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, team.id)));
   });
 
   await jobs.triggerJob({
-    name: 'send.team-member-left.email',
+    name: "send.team-member-left.email",
     payload: {
       teamId: team.id,
       memberUserId: userId,

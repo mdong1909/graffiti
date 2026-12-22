@@ -1,8 +1,8 @@
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { ActionIcon, Group, Stack, Text } from '@mantine/core';
-import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { Separator } from "@graffiti/ui/primitives/separator";
+import { ActionIcon, Group, Stack, Text } from "@mantine/core";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
-import classes from './editor-form.module.css';
+import classes from "./editor-form.module.css";
 
 type EditorFormValuesSectionProps = {
   title: React.ReactNode;
@@ -10,7 +10,11 @@ type EditorFormValuesSectionProps = {
   children: React.ReactNode;
 };
 
-export const EditorFormValuesSection = ({ title, onAdd, children }: EditorFormValuesSectionProps) => {
+export const EditorFormValuesSection = ({
+  title,
+  onAdd,
+  children,
+}: EditorFormValuesSectionProps) => {
   return (
     <Stack component="section" gap={8}>
       <div className={classes.separator}>
@@ -49,7 +53,13 @@ export const EditorFormValueList = ({ children }: { children: React.ReactNode })
   );
 };
 
-export const EditorFormRemoveValueButton = ({ index, onClick }: { index: number; onClick: () => void }) => {
+export const EditorFormRemoveValueButton = ({
+  index,
+  onClick,
+}: {
+  index: number;
+  onClick: () => void;
+}) => {
   return (
     <ActionIcon
       variant="subtle"

@@ -1,33 +1,33 @@
-import { db } from '@graffiti/db';
-import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { documentAuditLogs, recipients } from '@graffiti/db/schema';
-import type { Envelope, Recipient } from '@graffiti/db/types';
-import { hmac } from '@noble/hashes/hmac';
-import { sha256 } from '@noble/hashes/sha256';
-import { eq } from 'drizzle-orm';
-import { generateHOTP } from 'oslo/otp';
+import { db } from "@graffiti/db";
+import { DocumentSigningOrder, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { documentAuditLogs, recipients } from "@graffiti/db/schema";
+import type { Envelope, Recipient } from "@graffiti/db/types";
+import { hmac } from "@noble/hashes/hmac";
+import { sha256 } from "@noble/hashes/sha256";
+import { eq } from "drizzle-orm";
+import { generateHOTP } from "oslo/otp";
 
-import { getEncryptionKey } from '../../constants/crypto';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { DocumentAuth } from '../../types/document-auth';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { toArrayBuffer } from '../../universal/bytes';
-import type { RequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { logger } from '../../utils/logger';
-import { assertRecipientCanComplete } from '../document/assert-recipient-can-complete';
-import { assertRateLimit } from '../rate-limit/rate-limit-middleware';
-import { requestExternal2FACodeRateLimit } from '../rate-limit/rate-limits';
-import { getIsRecipientsTurnToSign } from '../recipient/get-is-recipient-turn';
-import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
-import { Webhook } from '../webhooks/webhook';
+import { getEncryptionKey } from "../../constants/crypto";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { DocumentAuth } from "../../types/document-auth";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import { toArrayBuffer } from "../../universal/bytes";
+import type { RequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import { logger } from "../../utils/logger";
+import { assertRecipientCanComplete } from "../document/assert-recipient-can-complete";
+import { assertRateLimit } from "../rate-limit/rate-limit-middleware";
+import { requestExternal2FACodeRateLimit } from "../rate-limit/rate-limits";
+import { getIsRecipientsTurnToSign } from "../recipient/get-is-recipient-turn";
+import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
+import { Webhook } from "../webhooks/webhook";
 
 const CODE_PERIOD_MS = 30_000;
 
 // The recipient is not authenticated, so the message names no team or webhook. The logs carry the IDs.
-const EXTERNAL_2FA_DELIVERY_FAILED_MESSAGE = 'The verification code could not be sent';
+const EXTERNAL_2FA_DELIVERY_FAILED_MESSAGE = "The verification code could not be sent";
 
 /**
  * The number of periods a code stays valid after it is issued, so about 5 minutes. The same as codes sent by email.
@@ -53,8 +53,8 @@ export type FindExternal2FAWebhookOptions = {
 
 export type AssertExternal2FADeliverableOptions = {
   teamId: number;
-  documentAuth: Envelope['authOptions'];
-  recipients: Array<Pick<Recipient, 'role' | 'authOptions'>>;
+  documentAuth: Envelope["authOptions"];
+  recipients: Array<Pick<Recipient, "role" | "authOptions">>;
 };
 
 export type RequestExternal2FACodeOptions = {
@@ -118,7 +118,11 @@ export class External2FA {
    *
    * Without the webhook, that recipient could never complete the document.
    */
-  static async assertDeliverable({ teamId, documentAuth, recipients }: AssertExternal2FADeliverableOptions) {
+  static async assertDeliverable({
+    teamId,
+    documentAuth,
+    recipients,
+  }: AssertExternal2FADeliverableOptions) {
     const isExternal2FARequired = recipients.some((recipient) => {
       if (recipient.role === RecipientRole.CC) {
         return false;
@@ -141,7 +145,7 @@ export class External2FA {
     if (!webhook) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message:
-          'A recipient requires external 2FA, but the team has no endpoint for the codes. Set one up in Team Settings > Webhooks.',
+          "A recipient requires external 2FA, but the team has no endpoint for the codes. Set one up in Team Settings > Webhooks.",
       });
     }
   }
@@ -175,20 +179,21 @@ export class External2FA {
       },
     });
 
-    const recipient = foundRecipient?.envelope.type === EnvelopeType.DOCUMENT ? foundRecipient : null;
+    const recipient =
+      foundRecipient?.envelope.type === EnvelopeType.DOCUMENT ? foundRecipient : null;
 
     // The signing token is a credential, so it must never be a rate limit key. An unknown token has no
     // recipient ID, so it counts against the IP alone, which is held to the lower per-recipient max.
     assertRateLimit(
       await requestExternal2FACodeRateLimit.check({
-        ip: requestMetadata?.ipAddress ?? 'unknown',
+        ip: requestMetadata?.ipAddress ?? "unknown",
         identifier: recipient ? String(recipient.id) : undefined,
       }),
     );
 
     if (!recipient) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
@@ -205,7 +210,7 @@ export class External2FA {
 
       if (!isRecipientsTurn) {
         throw new AppError(AppErrorCode.RECIPIENT_OUT_OF_TURN, {
-          message: 'It is not your turn to sign this document',
+          message: "It is not your turn to sign this document",
           statusCode: 400,
         });
       }
@@ -218,7 +223,7 @@ export class External2FA {
 
     if (!derivedRecipientAccessAuth.includes(DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH)) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'External 2FA is not required for this recipient',
+        message: "External 2FA is not required for this recipient",
       });
     }
 
@@ -226,7 +231,7 @@ export class External2FA {
 
     if (!webhook) {
       logger.warn({
-        msg: 'External 2FA code requested, but the team has no webhook for the codes',
+        msg: "External 2FA code requested, but the team has no webhook for the codes",
         teamId: envelope.teamId,
         envelopeId: envelope.id,
         recipientId: recipient.id,
@@ -256,7 +261,7 @@ export class External2FA {
 
     if (!result.success) {
       logger.warn({
-        msg: 'External 2FA code delivery failed',
+        msg: "External 2FA code delivery failed",
         webhookId: webhook.id,
         eventId: result.eventId,
         envelopeId: envelope.id,
@@ -279,7 +284,7 @@ export class External2FA {
           recipientEmail: recipient.email,
           recipientName: recipient.name,
           recipientId: recipient.id,
-          method: 'external',
+          method: "external",
         },
       }),
     );
@@ -294,8 +299,10 @@ const getCodeSecret = ({ envelopeId, recipientId }: External2FACodeOptions) => {
   const encryptionKey = getEncryptionKey();
 
   if (!encryptionKey) {
-    throw new Error('Missing ENCRYPTION_KEY');
+    throw new Error("Missing ENCRYPTION_KEY");
   }
 
-  return toArrayBuffer(hmac(sha256, encryptionKey, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`));
+  return toArrayBuffer(
+    hmac(sha256, encryptionKey, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`),
+  );
 };

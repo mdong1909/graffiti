@@ -1,23 +1,23 @@
-import type { EnvelopeEditorTransport } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import type { EnvelopeEditorTransport } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
 import {
   parseContentsSave,
   parseFieldsSave,
   parseRecipientsSave,
   toEditorEnvelope,
-} from '@graffiti/lib/utils/editor-envelope-record';
-import { useMemo } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/lib/utils/editor-envelope-record";
+import { useMemo } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '../fate/unwrap-mutation';
+import { unwrapMutation } from "../fate/unwrap-mutation";
 import {
   ContentsSaveView,
   EditorEnvelopeView,
   editorEnvelopeRequest,
   FieldsSaveView,
   RecipientsSaveView,
-} from './editor-views';
-import { useSaveEnvelope } from './use-save-envelope';
-import { EnvelopeIdView } from './views';
+} from "./editor-views";
+import { useSaveEnvelope } from "./use-save-envelope";
+import { EnvelopeIdView } from "./views";
 
 /**
  * The editor's loads and saves through fate, in the team the editor runs in. No save is optimistic: the editor's
@@ -88,7 +88,7 @@ export const useEnvelopeEditorTransport = ({
       },
       loadEnvelope: async (envelopeId) => {
         const { envelope } = await fate.request(editorEnvelopeRequest(teamUrl, envelopeId), {
-          mode: 'network-only',
+          mode: "network-only",
         });
 
         if (!envelope) {

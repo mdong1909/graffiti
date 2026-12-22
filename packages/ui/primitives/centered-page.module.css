@@ -22,7 +22,7 @@
   .page::before,
   .page::after {
     flex-grow: 1;
-    content: '';
+    content: "";
   }
 
   .status {

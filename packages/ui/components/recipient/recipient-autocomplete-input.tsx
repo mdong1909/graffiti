@@ -1,11 +1,11 @@
-import { Combobox, useCombobox } from '@mantine/core';
-import type React from 'react';
-import { useEffect } from 'react';
+import { Combobox, useCombobox } from "@mantine/core";
+import type React from "react";
+import { useEffect } from "react";
 
-import { FLOATING_Z_INDEX } from '../../primitives/floating';
-import { Input } from '../../primitives/input';
-import { SearchEmpty, SearchOption } from '../../primitives/search-list';
-import classes from './recipient-autocomplete-input.module.css';
+import { FLOATING_Z_INDEX } from "../../primitives/floating";
+import { Input } from "../../primitives/input";
+import { SearchEmpty, SearchOption } from "../../primitives/search-list";
+import classes from "./recipient-autocomplete-input.module.css";
 
 export type RecipientAutoCompleteOption = {
   email: string;
@@ -13,7 +13,7 @@ export type RecipientAutoCompleteOption = {
 };
 
 type RecipientAutoCompleteInputProps = {
-  type: 'email' | 'text';
+  type: "email" | "text";
   value: string;
   placeholder?: string;
   disabled?: boolean;
@@ -42,7 +42,7 @@ export const RecipientAutoCompleteInput = ({
 
   const { dropdownOpened, selectFirstOption } = combobox;
 
-  const optionsKey = options.map((option) => option.email).join('\n');
+  const optionsKey = options.map((option) => option.email).join("\n");
 
   // The first suggestion is selected, so Enter takes it.
   useEffect(() => {
@@ -97,7 +97,7 @@ export const RecipientAutoCompleteInput = ({
         <Combobox.Options className={classes.options}>
           {options.length === 0 && (
             <SearchEmpty className={classes.empty}>
-              {loading ? 'Loading suggestions...' : 'No suggestions found'}
+              {loading ? "Loading suggestions..." : "No suggestions found"}
             </SearchEmpty>
           )}
 

@@ -1,44 +1,44 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { getRemainingFields } from '@graffiti/lib/utils/signing-items';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Stack } from '@mantine/core';
+import { RecipientRole } from "@graffiti/db/enums";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import { getRemainingFields } from "@graffiti/lib/utils/signing-items";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Section } from "@graffiti/ui/primitives/section";
+import { Stack } from "@mantine/core";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
   PaperclipIcon,
   ProhibitIcon,
   SidebarSimpleIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useMemo, useRef, useState } from 'react';
-import { match } from 'ts-pattern';
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useMemo, useRef, useState } from "react";
+import { match } from "ts-pattern";
 
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { SignFieldDropdownDialog } from '~/components/dialogs/sign-field-dropdown-dialog';
-import { SignFieldEmailDialog } from '~/components/dialogs/sign-field-email-dialog';
-import { SignFieldInitialsDialog } from '~/components/dialogs/sign-field-initials-dialog';
-import { SignFieldNameDialog } from '~/components/dialogs/sign-field-name-dialog';
-import { SignFieldNumberDialog } from '~/components/dialogs/sign-field-number-dialog';
-import { SignFieldSignatureDialog } from '~/components/dialogs/sign-field-signature-dialog';
-import { SignFieldTextDialog } from '~/components/dialogs/sign-field-text-dialog';
-import { EnvelopeSignerPageRenderer } from '~/components/general/envelope-signing/envelope-signer-page-renderer';
-import { EnvelopeSigningFieldGroupProvider } from '~/components/general/envelope-signing/envelope-signing-field-group-provider';
-import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { SignFieldDropdownDialog } from "~/components/dialogs/sign-field-dropdown-dialog";
+import { SignFieldEmailDialog } from "~/components/dialogs/sign-field-email-dialog";
+import { SignFieldInitialsDialog } from "~/components/dialogs/sign-field-initials-dialog";
+import { SignFieldNameDialog } from "~/components/dialogs/sign-field-name-dialog";
+import { SignFieldNumberDialog } from "~/components/dialogs/sign-field-number-dialog";
+import { SignFieldSignatureDialog } from "~/components/dialogs/sign-field-signature-dialog";
+import { SignFieldTextDialog } from "~/components/dialogs/sign-field-text-dialog";
+import { EnvelopeSignerPageRenderer } from "~/components/general/envelope-signing/envelope-signer-page-renderer";
+import { EnvelopeSigningFieldGroupProvider } from "~/components/general/envelope-signing/envelope-signing-field-group-provider";
+import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
 
-import { DocumentSigningAttachmentsPopover } from '../document-signing/document-signing-attachments-popover';
-import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
-import EnvelopeSignerForm from '../envelope-signing/envelope-signer-form';
-import { EnvelopeSignerHeader } from '../envelope-signing/envelope-signer-header';
-import { EnvelopeSignerRejectDialog } from '../envelope-signing/envelope-signing-reject-dialog';
-import { DocumentSigningMobileWidget } from './document-signing-mobile-widget';
-import { useRequiredEnvelopeSigningContext } from './envelope-signing-provider';
-import { SigningProgress } from './signing-progress';
+import { DocumentSigningAttachmentsPopover } from "../document-signing/document-signing-attachments-popover";
+import { EnvelopeRendererFileSelector } from "../envelope-editor/envelope-file-selector";
+import EnvelopeSignerForm from "../envelope-signing/envelope-signer-form";
+import { EnvelopeSignerHeader } from "../envelope-signing/envelope-signer-header";
+import { EnvelopeSignerRejectDialog } from "../envelope-signing/envelope-signing-reject-dialog";
+import { DocumentSigningMobileWidget } from "./document-signing-mobile-widget";
+import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
+import { SigningProgress } from "./signing-progress";
 
-import classes from './document-signing-page-view.module.css';
+import classes from "./document-signing-page-view.module.css";
 
 export const DocumentSigningPageViewV2 = () => {
   const { envelopeItems, currentEnvelopeItem } = useCurrentEnvelopeRender();
@@ -61,7 +61,10 @@ export const DocumentSigningPageViewV2 = () => {
    * recipient. Includes both optional and required fields.
    */
   const remainingFields = useMemo(() => {
-    const fields = recipient.role === RecipientRole.ASSISTANT ? selectedAssistantRecipientFields : recipientFields;
+    const fields =
+      recipient.role === RecipientRole.ASSISTANT
+        ? selectedAssistantRecipientFields
+        : recipientFields;
 
     return getRemainingFields(fields);
   }, [recipient.role, recipientFields, selectedAssistantRecipientFields]);
@@ -83,7 +86,7 @@ export const DocumentSigningPageViewV2 = () => {
         {/* Left Section - Step Navigation */}
         <div
           className={cn(
-            'embed--DocumentWidgetContainer',
+            "embed--DocumentWidgetContainer",
             classes.sidebar,
             isSidebarCollapsed && classes.sidebarCollapsed,
           )}
@@ -121,14 +124,17 @@ export const DocumentSigningPageViewV2 = () => {
               }
               className={classes.section}
             >
-              <SigningProgress remaining={recipientFieldsRemaining.length} required={requiredRecipientFields.length} />
+              <SigningProgress
+                remaining={recipientFieldsRemaining.length}
+                required={requiredRecipientFields.length}
+              />
 
-              <div className={cn('embed--DocumentWidgetContent', classes.widgetContent)}>
+              <div className={cn("embed--DocumentWidgetContent", classes.widgetContent)}>
                 <EnvelopeSignerForm />
               </div>
             </Section>
 
-            <Section title="Actions" className={cn('embed--Actions', classes.actions)}>
+            <Section title="Actions" className={cn("embed--Actions", classes.actions)}>
               <Stack gap={2}>
                 <DocumentSigningAttachmentsPopover
                   envelopeId={envelope.id}
@@ -165,7 +171,7 @@ export const DocumentSigningPageViewV2 = () => {
               </Stack>
             </Section>
 
-            <div className={cn('embed--DocumentWidgetFooter', classes.sidebarFooter)}>
+            <div className={cn("embed--DocumentWidgetFooter", classes.sidebarFooter)}>
               <Button asChild variant="ghost" size="sm" className={classes.actionButton}>
                 <Link href="/">
                   <ArrowLeftIcon size={16} />
@@ -176,15 +182,21 @@ export const DocumentSigningPageViewV2 = () => {
           </div>
         </div>
 
-        <div className={cn('embed--DocumentContainer', classes.documentContainer)} ref={scrollableContainerRef}>
+        <div
+          className={cn("embed--DocumentContainer", classes.documentContainer)}
+          ref={scrollableContainerRef}
+        >
           <div className={classes.documentColumn}>
             {/* Horizontal envelope item selector */}
             {envelopeItems.length > 1 && (
-              <EnvelopeRendererFileSelector fields={remainingFields} className={classes.fileSelector} />
+              <EnvelopeRendererFileSelector
+                fields={remainingFields}
+                className={classes.fileSelector}
+              />
             )}
 
             {/* Document View */}
-            <div className={cn('embed--DocumentViewer', classes.viewer)}>
+            <div className={cn("embed--DocumentViewer", classes.viewer)}>
               {currentEnvelopeItem ? (
                 <EnvelopeSigningFieldGroupProvider>
                   <EnvelopePdfViewer
@@ -192,7 +204,7 @@ export const DocumentSigningPageViewV2 = () => {
                     customPageRenderer={EnvelopeSignerPageRenderer}
                     scrollParentRef={scrollableContainerRef}
                     errorMessage={PDF_VIEWER_ERROR_MESSAGES.signing}
-                    toolbar={['zoom']}
+                    toolbar={["zoom"]}
                     // Todo: Content - Decide how to manage zooming on mobile.
                     toolbarClassName={classes.toolbar}
                   />

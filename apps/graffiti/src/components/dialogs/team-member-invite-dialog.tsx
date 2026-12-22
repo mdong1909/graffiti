@@ -1,17 +1,17 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { ZCreateTeamMemberInvitesRequestSchema } from '@graffiti/lib/types/team/create-team-member-invites.types';
-import type { TCreateTeamMemberInvitesRequest } from '@graffiti/lib/types/team/create-team-member-invites.types';
-import { logger } from '@graffiti/lib/utils/logger';
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Card, CardContent } from '@graffiti/ui/primitives/card';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/lib/constants/teams";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/lib/types/team/create-team-member-invites.types";
+import type { TCreateTeamMemberInvitesRequest } from "@graffiti/lib/types/team/create-team-member-invites.types";
+import { logger } from "@graffiti/lib/utils/logger";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Card, CardContent } from "@graffiti/ui/primitives/card";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -20,13 +20,26 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
 import {
   DownloadSimpleIcon,
   EnvelopeIcon,
@@ -34,24 +47,24 @@ import {
   TrashIcon,
   UploadSimpleIcon,
   UsersIcon,
-} from '@phosphor-icons/react';
-import Papa from 'papaparse';
-import type { ParseResult } from 'papaparse';
-import { useEffect, useRef, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useFieldArray, useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
-import { TeamIdView } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
+} from "@phosphor-icons/react";
+import Papa from "papaparse";
+import type { ParseResult } from "papaparse";
+import { useEffect, useRef, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { notifyTeamDataChanged } from "~/client/team/team-data-changed";
+import { TeamIdView } from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './dialogs.module.css';
-import styles from './team-member-invite-dialog.module.css';
+import classes from "./dialogs.module.css";
+import styles from "./team-member-invite-dialog.module.css";
 
 export type TeamMemberInviteDialogProps = {
   trigger?: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZInviteTeamMembersFormSchema = z
   .object({
@@ -73,21 +86,21 @@ const ZInviteTeamMembersFormSchema = z
 
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Emails must be unique',
-        path: ['invitations', index, 'email'],
+        message: "Emails must be unique",
+        path: ["invitations", index, "email"],
       });
 
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Emails must be unique',
-        path: ['invitations', firstFoundIndex, 'email'],
+        message: "Emails must be unique",
+        path: ["invitations", firstFoundIndex, "email"],
       });
     }
   });
 
 type TInviteTeamMembersFormSchema = z.infer<typeof ZInviteTeamMembersFormSchema>;
 
-const TAB_TYPES = ['INDIVIDUAL', 'BULK'] as const;
+const TAB_TYPES = ["INDIVIDUAL", "BULK"] as const;
 
 type TabTypes = (typeof TAB_TYPES)[number];
 
@@ -100,19 +113,20 @@ const ZImportTeamMemberSchema = z.array(
 
 const downloadTemplate = () => {
   const data = [
-    { email: 'admin@example.com', role: 'Admin' },
-    { email: 'manager@example.com', role: 'Manager' },
-    { email: 'member@example.com', role: 'Member' },
+    { email: "admin@example.com", role: "Admin" },
+    { email: "manager@example.com", role: "Manager" },
+    { email: "member@example.com", role: "Member" },
   ];
 
-  const csvContent = 'Email address,Role\n' + data.map((row) => `${row.email},${row.role}`).join('\n');
+  const csvContent =
+    "Email address,Role\n" + data.map((row) => `${row.email},${row.role}`).join("\n");
 
   const blob = new Blob([csvContent], {
-    type: 'text/csv',
+    type: "text/csv",
   });
 
   downloadFile({
-    filename: 'graffiti-team-member-invites-template.csv',
+    filename: "graffiti-team-member-invites-template.csv",
     data: blob,
   });
 };
@@ -120,7 +134,7 @@ const downloadTemplate = () => {
 export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDialogProps) => {
   const [open, setOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [invitationType, setInvitationType] = useState<TabTypes>('INDIVIDUAL');
+  const [invitationType, setInvitationType] = useState<TabTypes>("INDIVIDUAL");
   const [csvError, setCsvError] = useState<string | null>(null);
 
   const team = useCurrentTeam();
@@ -130,7 +144,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
     defaultValues: {
       invitations: [
         {
-          email: '',
+          email: "",
           role: TeamMemberRole.MEMBER,
         },
       ],
@@ -143,7 +157,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
     remove: removeTeamMemberInvite,
   } = useFieldArray({
     control: form.control,
-    name: 'invitations',
+    name: "invitations",
   });
 
   const fate = useFateClient();
@@ -161,7 +175,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
   const onAddTeamMemberInvite = () => {
     appendTeamMemberInvite({
-      email: '',
+      email: "",
       role: TeamMemberRole.MEMBER,
     });
   };
@@ -175,8 +189,9 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
       setOpen(false);
     } catch {
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to invite team members. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to invite team members. Please try again later.",
       });
     }
   };
@@ -184,7 +199,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
   useEffect(() => {
     if (!open) {
       form.reset();
-      setInvitationType('INDIVIDUAL');
+      setInvitationType("INDIVIDUAL");
       setCsvError(null);
     }
   }, [open, form]);
@@ -200,7 +215,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
     Papa.parse(csvFile, {
       skipEmptyLines: true,
-      comments: 'Work email,Job title',
+      comments: "Work email,Job title",
       complete: (results: ParseResult<Array<string>>) => {
         const members = results.data.map((row) => {
           const [email, role] = row;
@@ -212,28 +227,32 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
         });
 
         // Remove the first row if it contains the headers.
-        if (members.length > 1 && members[0].role.toUpperCase() === 'ROLE') {
+        if (members.length > 1 && members[0].role.toUpperCase() === "ROLE") {
           members.shift();
         }
 
         try {
           const importedInvitations = ZImportTeamMemberSchema.parse(members);
 
-          form.setValue('invitations', importedInvitations);
-          form.clearErrors('invitations');
+          form.setValue("invitations", importedInvitations);
+          form.clearErrors("invitations");
 
-          setInvitationType('INDIVIDUAL');
+          setInvitationType("INDIVIDUAL");
         } catch (error) {
           logger.error(error);
 
-          setCsvError('Please check the CSV file and make sure it is according to our format');
+          setCsvError("Please check the CSV file and make sure it is according to our format");
         }
       },
     });
   };
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button variant="secondary">Invite member</Button>}
       </DialogTrigger>
@@ -297,11 +316,13 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                                   </SelectTrigger>
 
                                   <SelectContent position="popper">
-                                    {TEAM_MEMBER_ROLE_HIERARCHY[team.currentTeamRole].map((role) => (
-                                      <SelectItem key={role} value={role}>
-                                        {TEAM_MEMBER_ROLE_MAP[role] ?? role}
-                                      </SelectItem>
-                                    ))}
+                                    {TEAM_MEMBER_ROLE_HIERARCHY[team.currentTeamRole].map(
+                                      (role) => (
+                                        <SelectItem key={role} value={role}>
+                                          {TEAM_MEMBER_ROLE_MAP[role] ?? role}
+                                        </SelectItem>
+                                      ),
+                                    )}
                                   </SelectContent>
                                 </Select>
                               </FormControl>
@@ -345,7 +366,9 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      {!form.formState.isSubmitting && <EnvelopeIcon size={16} className={styles.icon} />}
+                      {!form.formState.isSubmitting && (
+                        <EnvelopeIcon size={16} className={styles.icon} />
+                      )}
                       Invite
                     </Button>
                   </DialogFooter>
@@ -357,14 +380,23 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
           <TabsContent value="BULK">
             <div className={cn(classes.spaced, classes.stack)}>
               <Card gradient className={styles.uploadCard}>
-                <CardContent className={styles.upload} onClick={() => fileInputRef.current?.click()}>
+                <CardContent
+                  className={styles.upload}
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   <UploadSimpleIcon size={20} />
 
                   <Text size="sm" mt={4}>
                     Click here to upload
                   </Text>
 
-                  <input onChange={onFileInputChange} type="file" ref={fileInputRef} accept=".csv" hidden />
+                  <input
+                    onChange={onFileInputChange}
+                    type="file"
+                    ref={fileInputRef}
+                    accept=".csv"
+                    hidden
+                  />
                 </CardContent>
               </Card>
 

@@ -1,8 +1,8 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Group } from '@mantine/core';
-import type { Icon } from '@phosphor-icons/react';
+import { cn } from "@graffiti/ui/lib/utils";
+import { Group } from "@mantine/core";
+import type { Icon } from "@phosphor-icons/react";
 
-import classes from './metric-card.module.css';
+import classes from "./metric-card.module.css";
 
 export type CardMetricProps = {
   icon?: Icon;
@@ -13,7 +13,14 @@ export type CardMetricProps = {
   testId?: string;
 };
 
-export const CardMetric = ({ icon: Icon, title, value, className, children, testId }: CardMetricProps) => {
+export const CardMetric = ({
+  icon: Icon,
+  title,
+  value,
+  className,
+  children,
+  testId,
+}: CardMetricProps) => {
   return (
     <div className={cn(classes.root, className)}>
       <div className={classes.inner}>
@@ -25,7 +32,7 @@ export const CardMetric = ({ icon: Icon, title, value, className, children, test
 
         {children || (
           <p className={classes.value} data-testid={testId}>
-            {typeof value === 'number' ? value.toLocaleString('en-US') : value}
+            {typeof value === "number" ? value.toLocaleString("en-US") : value}
           </p>
         )}
       </div>

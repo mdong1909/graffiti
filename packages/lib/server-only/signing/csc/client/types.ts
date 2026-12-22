@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Zod schemas + types for every CSC v1.0.4.0 request/response shape the V1
@@ -67,7 +67,7 @@ export type TCscCredentialsListResponse = z.infer<typeof ZCscCredentialsListResp
 
 const ZCscCredentialsInfoRequestSchema = z.object({
   credentialID: z.string(),
-  certificates: z.enum(['none', 'single', 'chain']).optional(),
+  certificates: z.enum(["none", "single", "chain"]).optional(),
   certInfo: z.boolean().optional(),
   authInfo: z.boolean().optional(),
   lang: z.string().optional(),
@@ -77,7 +77,7 @@ const ZCscCredentialsInfoRequestSchema = z.object({
 export type TCscCredentialsInfoRequest = z.infer<typeof ZCscCredentialsInfoRequestSchema>;
 
 const ZCscCredentialsInfoKeySchema = z.object({
-  status: z.enum(['enabled', 'disabled']),
+  status: z.enum(["enabled", "disabled"]),
   algo: z.array(z.string()),
   // REQUIRED per §11.5 but kept optional here so the algorithm-resolver can
   // surface absence as a typed `CSC_ALGORITHM_REFUSED` (matching the spec's
@@ -88,7 +88,7 @@ const ZCscCredentialsInfoKeySchema = z.object({
 });
 
 const ZCscCredentialsInfoCertSchema = z.object({
-  status: z.enum(['valid', 'expired', 'revoked', 'suspended']).optional(),
+  status: z.enum(["valid", "expired", "revoked", "suspended"]).optional(),
   certificates: z.array(z.string()).optional(),
   issuerDN: z.string().optional(),
   serialNumber: z.string().optional(),
@@ -98,16 +98,16 @@ const ZCscCredentialsInfoCertSchema = z.object({
 });
 
 const ZCscCredentialsInfoPinSchema = z.object({
-  presence: z.enum(['true', 'false', 'optional']),
-  format: z.enum(['A', 'N']).optional(),
+  presence: z.enum(["true", "false", "optional"]),
+  format: z.enum(["A", "N"]).optional(),
   label: z.string().optional(),
   description: z.string().optional(),
 });
 
 const ZCscCredentialsInfoOtpSchema = z.object({
-  presence: z.enum(['true', 'false', 'optional']),
-  type: z.enum(['offline', 'online']).optional(),
-  format: z.enum(['A', 'N']).optional(),
+  presence: z.enum(["true", "false", "optional"]),
+  type: z.enum(["offline", "online"]).optional(),
+  format: z.enum(["A", "N"]).optional(),
   label: z.string().optional(),
   description: z.string().optional(),
   ID: z.string().optional(),
@@ -118,8 +118,8 @@ export const ZCscCredentialsInfoResponseSchema = z.object({
   description: z.string().optional(),
   key: ZCscCredentialsInfoKeySchema,
   cert: ZCscCredentialsInfoCertSchema,
-  authMode: z.enum(['implicit', 'explicit', 'oauth2code']),
-  SCAL: z.enum(['1', '2']).optional(),
+  authMode: z.enum(["implicit", "explicit", "oauth2code"]),
+  SCAL: z.enum(["1", "2"]).optional(),
   PIN: ZCscCredentialsInfoPinSchema.optional(),
   OTP: ZCscCredentialsInfoOtpSchema.optional(),
   multisign: z.number().int().min(1),

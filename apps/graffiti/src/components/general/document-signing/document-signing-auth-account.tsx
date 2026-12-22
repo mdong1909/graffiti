@@ -1,25 +1,25 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { formatPath } from '@graffiti/lib/constants/app';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Box } from '@mantine/core';
-import { useState } from 'react';
-import { match } from 'ts-pattern';
-import { auth } from 'void/client';
+import { RecipientRole } from "@graffiti/db/enums";
+import { formatPath } from "@graffiti/lib/constants/app";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { DialogFooter } from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Box } from "@mantine/core";
+import { useState } from "react";
+import { match } from "ts-pattern";
+import { auth } from "void/client";
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
-import classes from './document-signing.module.css';
+import classes from "./document-signing.module.css";
 
 export type DocumentSigningAuthAccountProps = {
-  actionTarget?: 'FIELD' | 'DOCUMENT';
+  actionTarget?: "FIELD" | "DOCUMENT";
   onOpenChange: (value: boolean) => void;
 };
 
 export const DocumentSigningAuthAccount = ({
-  actionTarget = 'FIELD',
+  actionTarget = "FIELD",
   onOpenChange,
 }: DocumentSigningAuthAccountProps) => {
   const { recipient } = useRequiredDocumentSigningAuthContext();
@@ -38,11 +38,13 @@ export const DocumentSigningAuthAccount = ({
 
       await auth.signOut();
 
-      window.location.assign(formatPath(`/signin?returnTo=${encodeURIComponent(currentPath)}${emailHash}`));
+      window.location.assign(
+        formatPath(`/signin?returnTo=${encodeURIComponent(currentPath)}${emailHash}`),
+      );
     } catch {
       setIsSigningOut(false);
 
-      setSignOutError('We were unable to log you out at this time.');
+      setSignOutError("We were unable to log you out at this time.");
     }
   };
 
@@ -51,54 +53,61 @@ export const DocumentSigningAuthAccount = ({
       <Notice tone="warning">
         <p>
           {match({ role: recipient.role, actionTarget })
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "FIELD" }, () => (
               <>
                 To sign this field, you need to be logged in as <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.SIGNER, actionTarget: "DOCUMENT" }, () => (
               <>
-                To sign this document, you need to be logged in as <strong>{recipient.email}</strong>
+                To sign this document, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.APPROVER, actionTarget: "FIELD" }, () => (
               <>
-                To approve this field, you need to be logged in as <strong>{recipient.email}</strong>
+                To approve this field, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.APPROVER, actionTarget: "DOCUMENT" }, () => (
               <>
-                To approve this document, you need to be logged in as <strong>{recipient.email}</strong>
+                To approve this document, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.VIEWER, actionTarget: "FIELD" }, () => (
               <>
                 To view this field, you need to be logged in as <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.VIEWER, actionTarget: "DOCUMENT" }, () => (
               <>
-                To mark this document as viewed, you need to be logged in as <strong>{recipient.email}</strong>
+                To mark this document as viewed, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "FIELD" }, () => (
               <>
                 To view this field, you need to be logged in as <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.CC, actionTarget: "DOCUMENT" }, () => (
               <>
-                To view this document, you need to be logged in as <strong>{recipient.email}</strong>
+                To view this document, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "FIELD" }, () => (
               <>
-                To assist with this field, you need to be logged in as <strong>{recipient.email}</strong>
+                To assist with this field, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
-            .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+            .with({ role: RecipientRole.ASSISTANT, actionTarget: "DOCUMENT" }, () => (
               <>
-                To assist with this document, you need to be logged in as <strong>{recipient.email}</strong>
+                To assist with this document, you need to be logged in as{" "}
+                <strong>{recipient.email}</strong>
               </>
             ))
             .exhaustive()}

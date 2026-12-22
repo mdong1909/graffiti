@@ -1,11 +1,11 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildWebhookTeamAccessCondition } from './team-access';
-import { isTeamWebhookCondition } from './webhook';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildWebhookTeamAccessCondition } from "./team-access";
+import { isTeamWebhookCondition } from "./webhook";
 
 export type GetWebhookByIdOptions = {
   id: string;
@@ -35,7 +35,7 @@ export const getWebhookById = async ({ id, userId, teamId }: GetWebhookByIdOptio
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Webhook not found',
+      message: "Webhook not found",
     });
   }
 

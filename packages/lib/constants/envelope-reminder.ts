@@ -1,9 +1,9 @@
-import type { DurationLikeObject } from 'luxon';
-import { Duration } from 'luxon';
-import { z } from 'zod';
+import type { DurationLikeObject } from "luxon";
+import { Duration } from "luxon";
+import { z } from "zod";
 
 export const ZEnvelopeReminderDurationPeriod = z.object({
-  unit: z.enum(['day', 'week', 'month']),
+  unit: z.enum(["day", "week", "month"]),
   amount: z.number().int().min(1),
 });
 
@@ -11,7 +11,10 @@ const ZEnvelopeReminderDisabledPeriod = z.object({
   disabled: z.literal(true),
 });
 
-const ZEnvelopeReminderPeriod = z.union([ZEnvelopeReminderDurationPeriod, ZEnvelopeReminderDisabledPeriod]);
+const ZEnvelopeReminderPeriod = z.union([
+  ZEnvelopeReminderDurationPeriod,
+  ZEnvelopeReminderDisabledPeriod,
+]);
 
 export type TEnvelopeReminderPeriod = z.infer<typeof ZEnvelopeReminderPeriod>;
 export type TEnvelopeReminderDurationPeriod = z.infer<typeof ZEnvelopeReminderDurationPeriod>;
@@ -24,8 +27,8 @@ export const ZEnvelopeReminderSettings = z.object({
 export type TEnvelopeReminderSettings = z.infer<typeof ZEnvelopeReminderSettings>;
 
 export const DEFAULT_ENVELOPE_REMINDER_SETTINGS: TEnvelopeReminderSettings = {
-  sendAfter: { unit: 'day', amount: 5 },
-  repeatEvery: { unit: 'day', amount: 2 },
+  sendAfter: { unit: "day", amount: 5 },
+  repeatEvery: { unit: "day", amount: 2 },
 };
 
 /**
@@ -42,11 +45,12 @@ const MAX_REMINDER_WINDOW_DAYS = 30;
  */
 const MAX_REMINDERS_BEFORE_RESEND = 5;
 
-const UNIT_TO_LUXON_KEY: Record<TEnvelopeReminderDurationPeriod['unit'], keyof DurationLikeObject> = {
-  day: 'days',
-  week: 'weeks',
-  month: 'months',
-};
+const UNIT_TO_LUXON_KEY: Record<TEnvelopeReminderDurationPeriod["unit"], keyof DurationLikeObject> =
+  {
+    day: "days",
+    week: "weeks",
+    month: "months",
+  };
 
 const getEnvelopeReminderDuration = (period: TEnvelopeReminderDurationPeriod): Duration => {
   return Duration.fromObject({ [UNIT_TO_LUXON_KEY[period.unit]]: period.amount });
@@ -82,13 +86,15 @@ export const resolveNextReminderAt = (options: {
     return null;
   }
 
-  const maxReminderAt = new Date(sentAt.getTime() + Duration.fromObject({ days: MAX_REMINDER_WINDOW_DAYS }).toMillis());
+  const maxReminderAt = new Date(
+    sentAt.getTime() + Duration.fromObject({ days: MAX_REMINDER_WINDOW_DAYS }).toMillis(),
+  );
 
   let candidate: Date;
 
   // If we haven't sent the first reminder yet, use sendAfter.
   if (!lastReminderSentAt) {
-    if ('disabled' in config.sendAfter) {
+    if ("disabled" in config.sendAfter) {
       return null;
     }
 
@@ -97,7 +103,7 @@ export const resolveNextReminderAt = (options: {
     candidate = new Date(sentAt.getTime() + delay.toMillis());
   } else {
     // For subsequent reminders, use repeatEvery.
-    if ('disabled' in config.repeatEvery) {
+    if ("disabled" in config.repeatEvery) {
       return null;
     }
 

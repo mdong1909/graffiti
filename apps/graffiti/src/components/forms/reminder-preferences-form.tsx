@@ -1,16 +1,16 @@
-import type { TeamGlobalSettings } from '@graffiti/db/types';
+import type { TeamGlobalSettings } from "@graffiti/db/types";
 import {
   DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
   ZEnvelopeExpirationPeriod,
-} from '@graffiti/lib/constants/envelope-expiration';
-import type { TEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+} from "@graffiti/lib/constants/envelope-expiration";
+import type { TEnvelopeExpirationPeriod } from "@graffiti/lib/constants/envelope-expiration";
 import {
   DEFAULT_ENVELOPE_REMINDER_SETTINGS,
   ZEnvelopeReminderSettings,
-} from '@graffiti/lib/constants/envelope-reminder';
-import type { TEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
-import { ExpirationPeriodPicker } from '@graffiti/ui/components/document/expiration-period-picker';
-import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminder-settings-picker';
+} from "@graffiti/lib/constants/envelope-reminder";
+import type { TEnvelopeReminderSettings } from "@graffiti/lib/constants/envelope-reminder";
+import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
+import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
 import {
   Form,
   FormControl,
@@ -19,15 +19,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset } from '@mantine/core';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset } from "@mantine/core";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './form.module.css';
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./form.module.css";
 
 const ZReminderPreferencesFormSchema = z.object({
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriod,
@@ -39,17 +39,21 @@ export type TReminderPreferencesFormSchema = {
   reminderSettings: TEnvelopeReminderSettings;
 };
 
-type SettingsSubset = Pick<TeamGlobalSettings, 'envelopeExpirationPeriod' | 'reminderSettings'>;
+type SettingsSubset = Pick<TeamGlobalSettings, "envelopeExpirationPeriod" | "reminderSettings">;
 
 export type ReminderPreferencesFormProps = {
   settings: SettingsSubset;
   onFormSubmit: (data: TReminderPreferencesFormSchema) => Promise<void>;
 };
 
-export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPreferencesFormProps) => {
+export const ReminderPreferencesForm = ({
+  settings,
+  onFormSubmit,
+}: ReminderPreferencesFormProps) => {
   const form = useForm<TReminderPreferencesFormSchema>({
     defaultValues: {
-      envelopeExpirationPeriod: settings.envelopeExpirationPeriod ?? DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
+      envelopeExpirationPeriod:
+        settings.envelopeExpirationPeriod ?? DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
       reminderSettings: settings.reminderSettings ?? DEFAULT_ENVELOPE_REMINDER_SETTINGS,
     },
     resolver: zodResolver(ZReminderPreferencesFormSchema),
@@ -70,7 +74,11 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={classes.stackLg}
+          disabled={form.formState.isSubmitting}
+        >
           <Sections>
             <Section title="Expiration">
               <FormField
@@ -84,8 +92,8 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
                     </FormControl>
 
                     <FormDescription>
-                      Controls how long recipients have to complete signing before the document expires. After
-                      expiration, recipients can no longer sign the document.
+                      Controls how long recipients have to complete signing before the document
+                      expires. After expiration, recipients can no longer sign the document.
                     </FormDescription>
 
                     <FormMessage />
@@ -106,8 +114,8 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
                     </FormControl>
 
                     <FormDescription>
-                      Controls when and how often reminder emails are sent to recipients who have not yet completed
-                      signing.
+                      Controls when and how often reminder emails are sent to recipients who have
+                      not yet completed signing.
                     </FormDescription>
 
                     <FormMessage />

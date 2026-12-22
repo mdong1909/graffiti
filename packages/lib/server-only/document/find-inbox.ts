@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
-import type { Envelope } from '@graffiti/db/types';
-import { and, asc, desc, eq, ilike, inArray, isNull, ne, notInArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
+import type { Envelope } from "@graffiti/db/types";
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, notInArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
 
-type TInboxStatus = 'PENDING' | 'COMPLETED' | 'REJECTED' | 'CANCELLED';
+type TInboxStatus = "PENDING" | "COMPLETED" | "REJECTED" | "CANCELLED";
 
 type FindInboxOptions = {
   userId: number;
@@ -24,8 +24,8 @@ type FindInboxOptions = {
    */
   status?: TInboxStatus;
   orderBy?: {
-    column: keyof Omit<Envelope, 'envelope'>;
-    direction: 'asc' | 'desc';
+    column: keyof Omit<Envelope, "envelope">;
+    direction: "asc" | "desc";
   };
 };
 
@@ -33,7 +33,14 @@ type FindInboxOptions = {
  * The documents sent to the user's email, excluding CC copies. Recipient tokens other than the user's own are
  * masked.
  */
-export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', status, orderBy }: FindInboxOptions) => {
+export const findInbox = async ({
+  userId,
+  page = 1,
+  perPage = 10,
+  query = "",
+  status,
+  orderBy,
+}: FindInboxOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
@@ -44,12 +51,12 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
-  const orderByColumn = orderBy?.column ?? 'createdAt';
-  const orderByDirection = orderBy?.direction ?? 'desc';
+  const orderByColumn = orderBy?.column ?? "createdAt";
+  const orderByDirection = orderBy?.direction ?? "desc";
   const searchQuery = query.trim();
 
   const whereClause = and(
@@ -76,7 +83,7 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
       where: whereClause,
       offset: Math.max(page - 1, 0) * perPage,
       limit: perPage,
-      orderBy: orderByDirection === 'asc' ? asc(orderColumn) : desc(orderColumn),
+      orderBy: orderByDirection === "asc" ? asc(orderColumn) : desc(orderColumn),
       with: {
         user: {
           columns: {
@@ -111,7 +118,7 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
     ...document,
     recipients: document.recipients.map((recipient) => ({
       ...recipient,
-      token: recipient.email === user.email ? recipient.token : '',
+      token: recipient.email === user.email ? recipient.token : "",
     })),
   }));
 

@@ -1,6 +1,6 @@
-import { CONTENT_GROUP_NODE_NAME } from '@graffiti/lib/universal/content-renderer/content-renderer';
-import type Konva from 'konva';
-import type { RefObject } from 'react';
+import { CONTENT_GROUP_NODE_NAME } from "@graffiti/lib/universal/content-renderer/content-renderer";
+import type Konva from "konva";
+import type { RefObject } from "react";
 
 export type EnvelopeCanvas = {
   stage: RefObject<Konva.Stage | null>;
@@ -15,7 +15,7 @@ export type EnvelopeCanvas = {
   scaledViewport: { width: number; height: number };
 };
 
-export type EnvelopeCanvasSelectionKind = 'field' | 'content';
+export type EnvelopeCanvasSelectionKind = "field" | "content";
 
 /**
  * Fields and contents share one transformer, so only one kind can be selected
@@ -28,7 +28,7 @@ export type EnvelopeCanvasSelection = {
 
 export const ENVELOPE_CANVAS_GROUP_NAMES: Record<EnvelopeCanvasSelectionKind, string> = {
   // Defined by the field renderer in `field-generic-items.ts`.
-  field: 'field-group',
+  field: "field-group",
   content: CONTENT_GROUP_NODE_NAME,
 };
 

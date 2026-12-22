@@ -1,12 +1,12 @@
-import { AnnotationFlags, ops, PDF, PdfArray, PdfDict, PdfName, PdfNumber } from '@libpdf/core';
+import { AnnotationFlags, ops, PDF, PdfArray, PdfDict, PdfName, PdfNumber } from "@libpdf/core";
 
 // `Operator` is declared in `@libpdf/core` but not exported. Derive it from
 // `ops.pushGraphicsState`'s return type instead of importing.
 type LibpdfOperator = ReturnType<typeof ops.pushGraphicsState>;
 
-import type { FieldWithSignature } from '@graffiti/db/types';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { insertFieldInPDFV2 } from '@graffiti/lib/server-only/pdf/insert-field-in-pdf-v2';
+import type { FieldWithSignature } from "@graffiti/db/types";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { insertFieldInPDFV2 } from "@graffiti/lib/server-only/pdf/insert-field-in-pdf-v2";
 
 /**
  * CSC TSP recipient overlay renderer.
@@ -81,7 +81,7 @@ export const renderRecipientOverlay = async ({
   // Bind the embedded page under a local XObject name in the appearance's
   // own /Resources. Appearance streams are scoped — they can't see the
   // parent page's resource dict.
-  const xobjectName = 'X0';
+  const xobjectName = "X0";
 
   // Mirror `PDFPage.drawPage`'s no-rotation, no-scale branch:
   //   translateX = x - embedded.box.x * scaleX   (x = 0, scaleX = 1)
@@ -100,10 +100,15 @@ export const renderRecipientOverlay = async ({
 
   const appearanceRef = pdfDoc.createStream(
     {
-      Type: PdfName.of('XObject'),
-      Subtype: PdfName.of('Form'),
+      Type: PdfName.of("XObject"),
+      Subtype: PdfName.of("Form"),
       FormType: PdfNumber.of(1),
-      BBox: new PdfArray([PdfNumber.of(0), PdfNumber.of(0), PdfNumber.of(page.width), PdfNumber.of(page.height)]),
+      BBox: new PdfArray([
+        PdfNumber.of(0),
+        PdfNumber.of(0),
+        PdfNumber.of(page.width),
+        PdfNumber.of(page.height),
+      ]),
       Resources: PdfDict.of({
         XObject: PdfDict.of({
           [xobjectName]: embedded.ref,
@@ -118,7 +123,7 @@ export const renderRecipientOverlay = async ({
   // absent on the annotation. See `node_modules/@libpdf/core/dist/index.mjs:
   // 4347-4357`. The PDF reader and libpdf's `getAppearance` (index.mjs:4337)
   // both follow refs transparently, so `/AP -> { N: <ref> }` is valid.
-  stamp.dict.set('AP', PdfDict.of({ N: appearanceRef }));
+  stamp.dict.set("AP", PdfDict.of({ N: appearanceRef }));
 
   stamp.setFlag(AnnotationFlags.Print, true);
   stamp.setFlag(AnnotationFlags.ReadOnly, true);

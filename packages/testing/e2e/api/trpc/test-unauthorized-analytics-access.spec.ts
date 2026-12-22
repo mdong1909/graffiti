@@ -1,26 +1,26 @@
-import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentAuditLogs, recipients } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedTeamForOwner, seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { customAlphabet } from 'nanoid';
-import { getAppUrl } from '../../fixtures/app-url';
-import type { APIRequestContext, Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { documentAuditLogs, recipients } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { customAlphabet } from "nanoid";
+import { getAppUrl } from "../../fixtures/app-url";
+import type { APIRequestContext, Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
-import { callFate } from '../../fixtures/fate';
-import type { FateResult } from '../../fixtures/fate';
-import { parseJsonText } from '../../fixtures/json';
+import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "../../fixtures/authentication";
+import { callFate } from "../../fixtures/fate";
+import type { FateResult } from "../../fixtures/fate";
+import { parseJsonText } from "../../fixtures/json";
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 const seedScenario = async () => {
@@ -44,9 +44,15 @@ const seedScenario = async () => {
 
   const targetMember = await seedTeamMember({ teamId: targetTeam.id, role: TeamMemberRole.MEMBER });
 
-  const siblingTeamAdmin = await seedTeamMember({ teamId: siblingTeam.id, role: TeamMemberRole.ADMIN });
+  const siblingTeamAdmin = await seedTeamMember({
+    teamId: siblingTeam.id,
+    role: TeamMemberRole.ADMIN,
+  });
 
-  const siblingTeamMember = await seedTeamMember({ teamId: siblingTeam.id, role: TeamMemberRole.MEMBER });
+  const siblingTeamMember = await seedTeamMember({
+    teamId: siblingTeam.id,
+    role: TeamMemberRole.MEMBER,
+  });
 
   const { user: outsider, team: outsiderTeam } = await seedUser();
   const { user: recipient } = await seedUser();
@@ -68,7 +74,7 @@ const seedScenario = async () => {
   await db.insert(recipients).values({
     envelopeId: document.id,
     email: recipient.email,
-    name: 'Analytics Recipient',
+    name: "Analytics Recipient",
     token: nanoid(),
     signingOrder: 1,
   });
@@ -102,15 +108,15 @@ type DeniedCaller = {
 };
 
 const TEAM_DENIED_CALLERS: Array<DeniedCaller> = [
-  { name: 'a user with only their own team', caller: (s) => s.outsider },
-  { name: 'a recipient of a team document who is not a member', caller: (s) => s.recipient },
-  { name: 'a member of another team the owner owns', caller: (s) => s.siblingTeamMember },
-  { name: 'an admin of another team the owner owns', caller: (s) => s.siblingTeamAdmin },
-  { name: 'a team member below manager', caller: (s) => s.targetMember },
+  { name: "a user with only their own team", caller: (s) => s.outsider },
+  { name: "a recipient of a team document who is not a member", caller: (s) => s.recipient },
+  { name: "a member of another team the owner owns", caller: (s) => s.siblingTeamMember },
+  { name: "an admin of another team the owner owns", caller: (s) => s.siblingTeamAdmin },
+  { name: "a team member below manager", caller: (s) => s.targetMember },
 ];
 
-test.describe('Team Analytics API - Adversarial: Access', () => {
-  test('should reject unauthenticated requests', async ({ request }) => {
+test.describe("Team Analytics API - Adversarial: Access", () => {
+  test("should reject unauthenticated requests", async ({ request }) => {
     const { targetTeam, markers } = await seedScenario();
 
     const result = await queryTeamAnalytics(request, { teamId: targetTeam.id });
@@ -131,7 +137,7 @@ test.describe('Team Analytics API - Adversarial: Access', () => {
     });
   }
 
-  test('should allow team admins and managers (control)', async ({ page }) => {
+  test("should allow team admins and managers (control)", async ({ page }) => {
     const { owner, targetManager, targetTeam, namedMarkers } = await seedScenario();
 
     for (const caller of [owner, targetManager]) {
@@ -149,8 +155,8 @@ test.describe('Team Analytics API - Adversarial: Access', () => {
   });
 });
 
-test.describe('Team Analytics API - Adversarial: Tampering', () => {
-  test('should ignore identity fields injected into the args', async ({ page }) => {
+test.describe("Team Analytics API - Adversarial: Tampering", () => {
+  test("should ignore identity fields injected into the args", async ({ page }) => {
     const { owner, outsider, targetTeam, markers } = await seedScenario();
 
     await apiSignin({ page, email: outsider.email, redirectPath: null });
@@ -164,7 +170,9 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
     expectTeamAnalyticsDenied(result, markers);
   });
 
-  test('should answer nothing for the target team when batched with an allowed read', async ({ page }) => {
+  test("should answer nothing for the target team when batched with an allowed read", async ({
+    page,
+  }) => {
     const { outsider, outsiderTeam, targetTeam, markers } = await seedScenario();
 
     await apiSignin({ page, email: outsider.email, redirectPath: null });
@@ -172,7 +180,7 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
     const response = await page.context().request.post(`${WEBAPP_BASE_URL}/fate`, {
       headers: {
         ...WEBAPP_ORIGIN_HEADERS,
-        'content-type': 'application/json',
+        "content-type": "application/json",
       },
       data: JSON.stringify({
         version: 4,
@@ -201,7 +209,7 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
     expectNoMarkers(body, markers);
   });
 
-  test('should not reveal whether a team exists', async ({ page }) => {
+  test("should not reveal whether a team exists", async ({ page }) => {
     const { outsider, targetTeam } = await seedScenario();
 
     await apiSignin({ page, email: outsider.email, redirectPath: null });
@@ -213,7 +221,7 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
   });
 });
 
-const DEFAULT_ANALYTICS_INPUT = { range: '30d', timezone: 'UTC' };
+const DEFAULT_ANALYTICS_INPUT = { range: "30d", timezone: "UTC" };
 
 const expectNoMarkers = (body: string, markers: Array<string>) => {
   for (const marker of markers) {
@@ -221,11 +229,17 @@ const expectNoMarkers = (body: string, markers: Array<string>) => {
   }
 };
 
-const TEAM_ANALYTICS_SELECT = ['id', 'overview', 'documentsOverTime', 'statusBreakdown', 'memberActivity'];
+const TEAM_ANALYTICS_SELECT = [
+  "id",
+  "overview",
+  "documentsOverTime",
+  "statusBreakdown",
+  "memberActivity",
+];
 
 const teamAnalyticsOperation = (args: Record<string, unknown>) => ({
-  kind: 'query' as const,
-  name: 'teamAnalytics',
+  kind: "query" as const,
+  name: "teamAnalytics",
   args: {
     ...DEFAULT_ANALYTICS_INPUT,
     ...args,

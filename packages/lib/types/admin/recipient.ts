@@ -1,12 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { zEmail } from '../../utils/zod';
+import { zEmail } from "../../utils/zod";
 
 export const ZAdminUpdateRecipientSchema = z.object({
   id: z.number().min(1),
   name: z.string().optional(),
   email: zEmail().optional(),
-  role: z.enum(['CC', 'SIGNER', 'VIEWER', 'APPROVER', 'ASSISTANT']).optional(),
+  role: z.enum(["CC", "SIGNER", "VIEWER", "APPROVER", "ASSISTANT"]).optional(),
 });
 
 export const ZAdminDeleteRecipientSchema = z.object({

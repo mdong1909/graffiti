@@ -1,14 +1,22 @@
-import type { SimpleTriggerJobOptions } from '@graffiti/lib/jobs/client/_internal/job';
-import type { JobProvider } from '@graffiti/lib/jobs/client/base';
-import { buildCronJobInstanceId, buildJobInstanceId, isDuplicateInstanceError } from '@graffiti/lib/jobs/client/ids';
+import type { SimpleTriggerJobOptions } from "@graffiti/lib/jobs/client/_internal/job";
+import type { JobProvider } from "@graffiti/lib/jobs/client/base";
+import {
+  buildCronJobInstanceId,
+  buildJobInstanceId,
+  isDuplicateInstanceError,
+} from "@graffiti/lib/jobs/client/ids";
 
-import RunJob from '../../../workflows/run-job';
+import RunJob from "../../../workflows/run-job";
 
 /**
  * Starts one `run-job` instance. The id is what makes a start safe to repeat: an id that already
  * exists means the same run was started before, which is success.
  */
-export const startJobInstance = async ({ id, name, payload }: SimpleTriggerJobOptions & { id: string }) => {
+export const startJobInstance = async ({
+  id,
+  name,
+  payload,
+}: SimpleTriggerJobOptions & { id: string }) => {
   try {
     await RunJob.create({
       id,
@@ -24,7 +32,13 @@ export const startJobInstance = async ({ id, name, payload }: SimpleTriggerJobOp
   }
 };
 
-export const startScheduledJob = async ({ name, scheduledTime }: { name: string; scheduledTime: number }) => {
+export const startScheduledJob = async ({
+  name,
+  scheduledTime,
+}: {
+  name: string;
+  scheduledTime: number;
+}) => {
   await startJobInstance({
     id: buildCronJobInstanceId(name, scheduledTime),
     name,

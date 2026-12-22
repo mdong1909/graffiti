@@ -1,26 +1,33 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
-import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { DataContentType } from '@graffiti/lib/types/data-content-meta';
-import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
-import { SignatureLevel } from '@graffiti/lib/types/signature-level';
-import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
+import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { DataContentType } from "@graffiti/lib/types/data-content-meta";
+import { ZEnvelopeContentMetaSchema } from "@graffiti/lib/types/envelope-content-meta";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
+import { SignatureLevel } from "@graffiti/lib/types/signature-level";
+import { generateDatabaseId, nanoid, prefixedId } from "@graffiti/lib/universal/id";
 import {
   CONTENT_ALIGNMENT_LOGO_PNG,
   CONTENT_ALIGNMENT_TEST_CONTENTS,
   getContentAlignmentCell,
-} from '@graffiti/testing/constants/content-alignment-pdf';
-import { ALIGNMENT_TEST_FIELDS } from '@graffiti/testing/constants/field-alignment-pdf';
-import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/testing/constants/field-groups-pdf';
-import { FIELD_META_TEST_FIELDS } from '@graffiti/testing/constants/field-meta-pdf';
-import { OVERFLOW_TEST_FIELDS } from '@graffiti/testing/constants/field-overflow-pdf';
-import { eq } from 'drizzle-orm';
-import type * as JsonTypes from '../src/json-types';
+} from "@graffiti/testing/constants/content-alignment-pdf";
+import { ALIGNMENT_TEST_FIELDS } from "@graffiti/testing/constants/field-alignment-pdf";
+import { FIELD_GROUPS_TEST_FIELDS } from "@graffiti/testing/constants/field-groups-pdf";
+import { FIELD_META_TEST_FIELDS } from "@graffiti/testing/constants/field-meta-pdf";
+import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
+import { eq } from "drizzle-orm";
+import type * as JsonTypes from "../src/json-types";
 
-import { db } from '../src/client';
-import { DocumentSource, DocumentStatus, EnvelopeType, ReadStatus, SendStatus, SigningStatus } from '../src/enums';
+import { db } from "../src/client";
+import {
+  DocumentSource,
+  DocumentStatus,
+  EnvelopeType,
+  ReadStatus,
+  SendStatus,
+  SigningStatus,
+} from "../src/enums";
 import {
   dataContents,
   documentDatas,
@@ -32,14 +39,14 @@ import {
   recipients,
   signatures,
   users,
-} from '../src/schema';
-import { seedPendingDocument } from './documents';
-import { SEED_LOGO_KEY, seedStorageKey } from './storage-objects';
-import { seedUser } from './users';
-import { assertFound } from './utils';
+} from "../src/schema";
+import { seedPendingDocument } from "./documents";
+import { SEED_LOGO_KEY, seedStorageKey } from "./storage-objects";
+import { seedUser } from "./users";
+import { assertFound } from "./utils";
 
 type SeedFieldInput = {
-  type: (typeof fields.$inferInsert)['type'];
+  type: (typeof fields.$inferInsert)["type"];
   page: number;
   positionX: number;
   positionY: number;
@@ -69,14 +76,14 @@ const insertSeedLogoDataContent = async () => {
   const [created] = await db
     .insert(dataContents)
     .values({
-      id: generateDatabaseId('data'),
+      id: generateDatabaseId("data"),
       data: SEED_LOGO_KEY,
       metadata: {
         type: DataContentType.IMAGE,
         width: 2048,
         height: 292,
-        mimeType: 'image/png',
-        fileName: 'logo.png',
+        mimeType: "image/png",
+        fileName: "logo.png",
         fileSize: CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
       },
     })
@@ -86,9 +93,9 @@ const insertSeedLogoDataContent = async () => {
 };
 
 const getRecipientStatuses = (status: DocumentStatus) => ({
-  sendStatus: status === 'DRAFT' ? SendStatus.NOT_SENT : SendStatus.SENT,
-  signingStatus: status === 'COMPLETED' ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
-  readStatus: status !== 'DRAFT' ? ReadStatus.OPENED : ReadStatus.NOT_OPENED,
+  sendStatus: status === "DRAFT" ? SendStatus.NOT_SENT : SendStatus.SENT,
+  signingStatus: status === "COMPLETED" ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
+  readStatus: status !== "DRAFT" ? ReadStatus.OPENED : ReadStatus.NOT_OPENED,
 });
 
 const createSeedEnvelope = async ({
@@ -115,7 +122,7 @@ const createSeedEnvelope = async ({
   const [envelope] = await db
     .insert(envelopes)
     .values({
-      id: prefixedId('envelope'),
+      id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
       type,
       documentMetaId: documentMeta.id,
@@ -131,7 +138,7 @@ const createSeedEnvelope = async ({
     .insert(envelopeItems)
     .values(
       items.map((item, index) => ({
-        id: prefixedId('envelope_item'),
+        id: prefixedId("envelope_item"),
         envelopeId: envelope.id,
         title: item.title,
         documentDataId: item.documentDataId,
@@ -171,7 +178,7 @@ const insertSeedField = async ({
   envelopeId: string;
   customText: string;
   inserted: boolean;
-  fieldMeta?: (typeof fields.$inferInsert)['fieldMeta'];
+  fieldMeta?: (typeof fields.$inferInsert)["fieldMeta"];
   insertSignature?: boolean;
 }) => {
   const [created] = await db
@@ -205,7 +212,10 @@ const insertSeedField = async ({
   }
 };
 
-const findEnvelopeWith = async (envelopeId: string, relations: { fields?: true; envelopeItems?: true }) =>
+const findEnvelopeWith = async (
+  envelopeId: string,
+  relations: { fields?: true; envelopeItems?: true },
+) =>
   assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
@@ -214,7 +224,7 @@ const findEnvelopeWith = async (envelopeId: string, relations: { fields?: true; 
         ...relations,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
 const insertExampleEnvelope = async ({
@@ -235,7 +245,7 @@ const insertExampleEnvelope = async ({
   const [envelope] = await db
     .insert(envelopes)
     .values({
-      id: prefixedId('envelope'),
+      id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,
       source: DocumentSource.DOCUMENT,
@@ -247,7 +257,7 @@ const insertExampleEnvelope = async ({
     .returning();
 
   await db.insert(envelopeItems).values({
-    id: prefixedId('envelope_item'),
+    id: prefixedId("envelope_item"),
     envelopeId: envelope.id,
     title,
     documentDataId: documentData.id,
@@ -264,14 +274,16 @@ const insertExampleEnvelope = async ({
 };
 
 export const seedDatabase = async () => {
-  const examplePdf = fs.readFileSync(path.join(__dirname, '../../../assets/example.pdf')).toString('base64');
+  const examplePdf = fs
+    .readFileSync(path.join(__dirname, "../../../assets/example.pdf"))
+    .toString("base64");
 
   const exampleUserExists = await db.query.users.findFirst({
-    where: eq(users.email, 'example@graffiti.test'),
+    where: eq(users.email, "example@graffiti.test"),
   });
 
   const adminUserExists = await db.query.users.findFirst({
-    where: eq(users.email, 'admin@graffiti.test'),
+    where: eq(users.email, "admin@graffiti.test"),
   });
 
   if (exampleUserExists || adminUserExists) {
@@ -279,13 +291,13 @@ export const seedDatabase = async () => {
   }
 
   const exampleUser = await seedUser({
-    name: 'Example User',
-    email: 'example@graffiti.test',
+    name: "Example User",
+    email: "example@graffiti.test",
   });
 
   const adminUser = await seedUser({
-    name: 'Admin User',
-    email: 'admin@graffiti.test',
+    name: "Admin User",
+    email: "admin@graffiti.test",
     isAdmin: true,
   });
 
@@ -308,16 +320,16 @@ export const seedDatabase = async () => {
   }
 
   await seedPendingDocument(exampleUser.user, exampleUser.team.id, [adminUser.user], {
-    key: 'example-pending',
+    key: "example-pending",
     createDocumentOptions: {
-      title: 'Pending Document',
+      title: "Pending Document",
     },
   });
 
   await seedPendingDocument(adminUser.user, adminUser.team.id, [exampleUser.user], {
-    key: 'admin-pending',
+    key: "admin-pending",
     createDocumentOptions: {
-      title: 'Pending Document',
+      title: "Pending Document",
     },
   });
 
@@ -325,7 +337,7 @@ export const seedDatabase = async () => {
     seedOverflowTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
+      recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: false,
       status: DocumentStatus.DRAFT,
@@ -333,7 +345,7 @@ export const seedDatabase = async () => {
     seedOverflowTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
+      recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: false,
       status: DocumentStatus.DRAFT,
@@ -341,7 +353,7 @@ export const seedDatabase = async () => {
     seedAlignmentTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
+      recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: false,
       status: DocumentStatus.DRAFT,
@@ -349,7 +361,7 @@ export const seedDatabase = async () => {
     seedAlignmentTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
+      recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: true,
       status: DocumentStatus.PENDING,
@@ -357,14 +369,14 @@ export const seedDatabase = async () => {
     seedContentAlignmentTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
+      recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       status: DocumentStatus.DRAFT,
     }),
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
+      recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: false,
       status: DocumentStatus.DRAFT,
@@ -372,7 +384,7 @@ export const seedDatabase = async () => {
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
+      recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: true,
       status: DocumentStatus.PENDING,
@@ -380,14 +392,14 @@ export const seedDatabase = async () => {
     seedFieldGroupsTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
+      recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       status: DocumentStatus.DRAFT,
     }),
     seedFieldGroupsTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
+      recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       status: DocumentStatus.DRAFT,
     }),
@@ -413,18 +425,20 @@ export const seedFieldGroupsTestDocument = async ({
   status: DocumentStatus;
   type?: EnvelopeType;
 }) => {
-  const fieldGroupsPdf = fs.readFileSync(path.join(__dirname, '../../../assets/field-groups.pdf')).toString('base64');
+  const fieldGroupsPdf = fs
+    .readFileSync(path.join(__dirname, "../../../assets/field-groups.pdf"))
+    .toString("base64");
 
   const documentData = await createDocumentData({ documentData: fieldGroupsPdf });
 
   const { envelope, items, recipient } = await createSeedEnvelope({
-    title: 'Field Groups Test',
+    title: "Field Groups Test",
     type,
     status,
     userId,
     teamId,
     source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
-    items: [{ title: 'field-groups', documentDataId: documentData.id }],
+    items: [{ title: "field-groups", documentDataId: documentData.id }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 
@@ -441,7 +455,7 @@ export const seedFieldGroupsTestDocument = async ({
         recipientId: recipient.id,
         envelopeItemId: items[0].id,
         envelopeId: envelope.id,
-        customText: '',
+        customText: "",
         inserted: false,
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Seed fixtures bypass validation; the defaults above give each type its full meta.
         fieldMeta: fieldMeta as JsonTypes.FieldMeta,
@@ -455,7 +469,7 @@ export const seedFieldGroupsTestDocument = async ({
 export const seedAlignmentTestDocument = async ({
   userId,
   teamId,
-  title = 'Envelope Full Field Test',
+  title = "Envelope Full Field Test",
   recipientName,
   recipientEmail,
   insertFields,
@@ -472,10 +486,12 @@ export const seedAlignmentTestDocument = async ({
   type?: EnvelopeType;
 }) => {
   const alignmentPdf = fs
-    .readFileSync(path.join(__dirname, '../../../assets/field-font-alignment.pdf'))
-    .toString('base64');
+    .readFileSync(path.join(__dirname, "../../../assets/field-font-alignment.pdf"))
+    .toString("base64");
 
-  const fieldMetaPdf = fs.readFileSync(path.join(__dirname, '../../../assets/field-meta.pdf')).toString('base64');
+  const fieldMetaPdf = fs
+    .readFileSync(path.join(__dirname, "../../../assets/field-meta.pdf"))
+    .toString("base64");
 
   const alignmentDocumentData = await createDocumentData({ documentData: alignmentPdf });
   const fieldMetaDocumentData = await createDocumentData({ documentData: fieldMetaPdf });
@@ -498,7 +514,7 @@ export const seedAlignmentTestDocument = async ({
   const envelopeItemFieldMetaItem = items.find((item) => item.order === 2)?.id;
 
   if (!envelopeItemAlignmentItem || !envelopeItemFieldMetaItem) {
-    throw new Error('Envelope item not found');
+    throw new Error("Envelope item not found");
   }
 
   const insertGroup = async (testFields: ReadonlyArray<SeedFieldInput>, envelopeItemId: string) => {
@@ -509,12 +525,12 @@ export const seedAlignmentTestDocument = async ({
           recipientId: recipient.id,
           envelopeItemId,
           envelopeId: envelope.id,
-          customText: insertFields ? (field.customText ?? '') : '',
+          customText: insertFields ? (field.customText ?? "") : "",
           inserted:
             insertFields &&
-            ((!(field.fieldMeta && 'readOnly' in field.fieldMeta && field.fieldMeta.readOnly) &&
+            ((!(field.fieldMeta && "readOnly" in field.fieldMeta && field.fieldMeta.readOnly) &&
               Boolean(field.customText)) ||
-              field.type === 'SIGNATURE'),
+              field.type === "SIGNATURE"),
           insertSignature: insertFields,
         });
       }),
@@ -531,7 +547,7 @@ export const seedAlignmentTestDocument = async ({
 export const seedContentAlignmentTestDocument = async ({
   userId,
   teamId,
-  title = 'Envelope Content Alignment Test',
+  title = "Envelope Content Alignment Test",
   recipientName,
   recipientEmail,
   status,
@@ -546,8 +562,8 @@ export const seedContentAlignmentTestDocument = async ({
   type?: EnvelopeType;
 }) => {
   const contentAlignmentPdf = fs
-    .readFileSync(path.join(__dirname, '../../../assets/content-alignment.pdf'))
-    .toString('base64');
+    .readFileSync(path.join(__dirname, "../../../assets/content-alignment.pdf"))
+    .toString("base64");
 
   const documentData = await createDocumentData({ documentData: contentAlignmentPdf });
 
@@ -558,7 +574,7 @@ export const seedContentAlignmentTestDocument = async ({
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [{ title: 'content-alignment-pdf', documentDataId: documentData.id }],
+    items: [{ title: "content-alignment-pdf", documentDataId: documentData.id }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 
@@ -567,8 +583,8 @@ export const seedContentAlignmentTestDocument = async ({
   const cell = getContentAlignmentCell(6, 0);
 
   await db.insert(fields).values({
-    type: 'SIGNATURE',
-    fieldMeta: { type: 'signature', overflow: 'auto' },
+    type: "SIGNATURE",
+    fieldMeta: { type: "signature", overflow: "auto" },
     page: 1,
     ...cell,
     positionX: String(cell.positionX),
@@ -578,18 +594,20 @@ export const seedContentAlignmentTestDocument = async ({
     recipientId: recipient.id,
     envelopeItemId,
     envelopeId: envelope.id,
-    customText: '',
+    customText: "",
     inserted: false,
   });
 
   // Contents sharing a zIndex are stacked by id, so sorted ids make the fixture's
   // listed order the stacking order and keep the equal zIndex case deterministic.
-  const contentIds = CONTENT_ALIGNMENT_TEST_CONTENTS.map(() => prefixedId('envelope_content')).sort();
+  const contentIds = CONTENT_ALIGNMENT_TEST_CONTENTS.map(() =>
+    prefixedId("envelope_content"),
+  ).sort();
 
   for (const [index, content] of CONTENT_ALIGNMENT_TEST_CONTENTS.entries()) {
     let dataContentId: string | null = null;
 
-    if (content.image === 'logo') {
+    if (content.image === "logo") {
       dataContentId = await insertSeedLogoDataContent();
     }
 
@@ -620,25 +638,27 @@ export const seedOverflowTestDocument = async ({
   insertFields: boolean;
   status: DocumentStatus;
 }) => {
-  const overflowPdf = fs.readFileSync(path.join(__dirname, '../../../assets/field-overflow.pdf')).toString('base64');
+  const overflowPdf = fs
+    .readFileSync(path.join(__dirname, "../../../assets/field-overflow.pdf"))
+    .toString("base64");
 
   const overflowDocumentData = await createDocumentData({ documentData: overflowPdf });
 
   const { envelope, items, recipient } = await createSeedEnvelope({
-    title: 'Overflow Test',
+    title: "Overflow Test",
     type: EnvelopeType.DOCUMENT,
     status,
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [{ title: 'field-overflow', documentDataId: overflowDocumentData.id }],
+    items: [{ title: "field-overflow", documentDataId: overflowDocumentData.id }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 
   const envelopeItemId = items.find((item) => item.order === 1)?.id;
 
   if (!envelopeItemId) {
-    throw new Error('Envelope item not found');
+    throw new Error("Envelope item not found");
   }
 
   await Promise.all(
@@ -653,9 +673,10 @@ export const seedOverflowTestDocument = async ({
         recipientId: recipient.id,
         envelopeItemId,
         envelopeId: envelope.id,
-        customText: insertFields ? (field.customText ?? '') : '',
+        customText: insertFields ? (field.customText ?? "") : "",
         inserted:
-          insertFields && ((!seedFieldMeta?.readOnly && Boolean(field.customText)) || field.type === 'SIGNATURE'),
+          insertFields &&
+          ((!seedFieldMeta?.readOnly && Boolean(field.customText)) || field.type === "SIGNATURE"),
         insertSignature: insertFields,
       });
     }),

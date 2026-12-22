@@ -1,4 +1,4 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
 
 const ZPageSearchParamsSchema = ZUrlSearchParamsSchema.pick({
   page: true,

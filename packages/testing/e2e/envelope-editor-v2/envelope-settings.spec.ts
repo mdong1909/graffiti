@@ -1,54 +1,57 @@
-import { DocumentDistributionMethod, DocumentVisibility } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { and, desc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { DocumentDistributionMethod, DocumentVisibility } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { and, desc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+import {
+  getEnvelopeEditorSettingsTrigger,
+  openDocumentEnvelopeEditor,
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 type SettingsFlowData = {
   externalId: string;
 };
 
 const TEST_SETTINGS_VALUES = {
-  replyTo: 'e2e-settings@example.com',
-  redirectUrl: 'https://example.com/e2e-settings-complete',
-  subject: 'E2E settings subject',
-  message: 'E2E settings message',
-  allowDocumentRejection: 'No',
-  dateFormat: 'DD/MM/YYYY',
-  timezone: 'Europe/London',
-  distributionMethod: 'None',
-  expirationMode: 'Custom duration',
+  replyTo: "e2e-settings@example.com",
+  redirectUrl: "https://example.com/e2e-settings-complete",
+  subject: "E2E settings subject",
+  message: "E2E settings message",
+  allowDocumentRejection: "No",
+  dateFormat: "DD/MM/YYYY",
+  timezone: "Europe/London",
+  distributionMethod: "None",
+  expirationMode: "Custom duration",
   expirationAmount: 5,
-  expirationUnit: 'Weeks',
-  reminderMode: 'Enabled',
+  expirationUnit: "Weeks",
+  reminderMode: "Enabled",
   reminderSendAfterAmount: 3,
-  reminderSendAfterUnit: 'Days',
-  reminderRepeatMode: 'Custom interval',
+  reminderSendAfterUnit: "Days",
+  reminderRepeatMode: "Custom interval",
   reminderRepeatAmount: 7,
-  reminderRepeatUnit: 'Days',
-  accessAuth: 'Require account',
-  actionAuth: 'Require password',
-  visibility: 'Managers and above',
+  reminderRepeatUnit: "Days",
+  accessAuth: "Require account",
+  actionAuth: "Require password",
+  visibility: "Managers and above",
 };
 
 const DB_EXPECTED_VALUES = {
-  dateFormat: 'dd/MM/yyyy',
-  timezone: 'Europe/London',
+  dateFormat: "dd/MM/yyyy",
+  timezone: "Europe/London",
   distributionMethod: DocumentDistributionMethod.NONE,
-  envelopeExpirationPeriod: { unit: 'week', amount: 5 },
+  envelopeExpirationPeriod: { unit: "week", amount: 5 },
   reminderSettings: {
-    sendAfter: { unit: 'day', amount: 3 },
-    repeatEvery: { unit: 'day', amount: 7 },
+    sendAfter: { unit: "day", amount: 3 },
+    repeatEvery: { unit: "day", amount: 7 },
   },
   visibility: DocumentVisibility.MANAGER_AND_ABOVE,
-  globalAccessAuth: ['ACCOUNT'],
-  globalActionAuth: ['PASSWORD'],
+  globalAccessAuth: ["ACCOUNT"],
+  globalActionAuth: ["PASSWORD"],
   emailSettings: {
     recipientSigned: false,
     recipientSigningRequest: false,
@@ -64,7 +67,7 @@ const DB_EXPECTED_VALUES = {
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const clickSettingsDialogHeader = async (root: Page) => {
@@ -72,81 +75,90 @@ const clickSettingsDialogHeader = async (root: Page) => {
 };
 
 const getComboboxByLabel = (root: Page, label: string) =>
-  root.locator(`label:has-text("${label}")`).locator('xpath=..').locator('[role="combobox"]').first();
+  root
+    .locator(`label:has-text("${label}")`)
+    .locator("xpath=..")
+    .locator('[role="combobox"]')
+    .first();
 
 const selectMultiSelectOption = async (
   root: Page,
-  dataTestId: 'documentAccessSelectValue' | 'documentActionSelectValue',
+  dataTestId: "documentAccessSelectValue" | "documentActionSelectValue",
   optionLabel: string,
 ) => {
   const select = root.locator(`[data-testid="${dataTestId}"]`);
 
   await select.click();
-  await root.getByRole('option', { name: optionLabel }).first().click();
+  await root.getByRole("option", { name: optionLabel }).first().click();
   await clickSettingsDialogHeader(root);
 };
 
-const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }: SettingsFlowData) => {
+const runSettingsFlow = async (
+  { root }: TEnvelopeEditorSurface,
+  { externalId }: SettingsFlowData,
+) => {
   await openSettingsDialog(root);
 
-  const signatureTypesCombobox = getComboboxByLabel(root, 'Allowed Signature Types');
+  const signatureTypesCombobox = getComboboxByLabel(root, "Allowed Signature Types");
 
   await signatureTypesCombobox.click();
-  await root.getByRole('option', { name: 'Upload' }).click();
+  await root.getByRole("option", { name: "Upload" }).click();
   await clickSettingsDialogHeader(root);
 
-  await getComboboxByLabel(root, 'Allow Document Rejection').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.allowDocumentRejection, exact: true }).click();
+  await getComboboxByLabel(root, "Allow Document Rejection").click();
+  await root
+    .getByRole("option", { name: TEST_SETTINGS_VALUES.allowDocumentRejection, exact: true })
+    .click();
   await clickSettingsDialogHeader(root);
 
-  await getComboboxByLabel(root, 'Date Format').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.dateFormat, exact: true }).click();
+  await getComboboxByLabel(root, "Date Format").click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.dateFormat, exact: true }).click();
   await clickSettingsDialogHeader(root);
 
-  await getComboboxByLabel(root, 'Time Zone').click();
-  await root.getByRole('textbox', { name: 'Select an option' }).fill(TEST_SETTINGS_VALUES.timezone);
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.timezone }).click();
+  await getComboboxByLabel(root, "Time Zone").click();
+  await root.getByRole("textbox", { name: "Select an option" }).fill(TEST_SETTINGS_VALUES.timezone);
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.timezone }).click();
   await clickSettingsDialogHeader(root);
 
   await root.locator('input[name="externalId"]').fill(externalId);
   await root.locator('input[name="meta.redirectUrl"]').fill(TEST_SETTINGS_VALUES.redirectUrl);
-  await root.getByRole('button', { name: 'Notifications' }).click();
+  await root.getByRole("button", { name: "Notifications" }).click();
   // Fill email-content fields and toggle recipient-facing notification checkboxes
   // while distributionMethod is still EMAIL. After it flips to NONE below, these
   // controls are disabled because no email is sent to recipients.
   await root.locator('input[name="meta.subject"]').fill(TEST_SETTINGS_VALUES.subject);
   await root.locator('textarea[name="meta.message"]').fill(TEST_SETTINGS_VALUES.message);
   await root.locator('input[name="meta.emailReplyTo"]').fill(TEST_SETTINGS_VALUES.replyTo);
-  await root.locator('#recipientSigned').click();
-  await root.locator('#recipientSigningRequest').click();
-  await root.locator('#recipientRemoved').click();
-  await root.locator('#documentPending').click();
-  await root.locator('#documentCompleted').click();
-  await root.locator('#documentDeleted').click();
+  await root.locator("#recipientSigned").click();
+  await root.locator("#recipientSigningRequest").click();
+  await root.locator("#recipientRemoved").click();
+  await root.locator("#documentPending").click();
+  await root.locator("#documentCompleted").click();
+  await root.locator("#documentDeleted").click();
 
-  await root.getByRole('button', { name: 'General' }).click();
+  await root.getByRole("button", { name: "General" }).click();
 
   await root.locator('[data-testid="documentDistributionMethodSelectValue"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.distributionMethod }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.distributionMethod }).click();
   await clickSettingsDialogHeader(root);
 
-  await getComboboxByLabel(root, 'Expiration').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.expirationMode }).click();
-  await root.getByRole('spinbutton').clear();
-  await root.getByRole('spinbutton').fill(String(TEST_SETTINGS_VALUES.expirationAmount));
+  await getComboboxByLabel(root, "Expiration").click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.expirationMode }).click();
+  await root.getByRole("spinbutton").clear();
+  await root.getByRole("spinbutton").fill(String(TEST_SETTINGS_VALUES.expirationAmount));
   const expirationUnitTrigger = root
     .locator('button[role="combobox"]')
     .filter({ hasText: /Months|Days|Weeks|Years/ })
     .first();
   await expirationUnitTrigger.click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.expirationUnit }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.expirationUnit }).click();
   await clickSettingsDialogHeader(root);
 
   // Configure reminder settings.
-  await root.getByRole('button', { name: 'Reminders' }).click();
+  await root.getByRole("button", { name: "Reminders" }).click();
 
   await root.locator('[data-testid="reminder-mode-select"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderMode }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderMode }).click();
   await clickSettingsDialogHeader(root);
 
   await root.locator('[data-testid="reminder-send-after-amount"]').clear();
@@ -155,21 +167,23 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     .fill(String(TEST_SETTINGS_VALUES.reminderSendAfterAmount));
 
   await root.locator('[data-testid="reminder-send-after-unit"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderSendAfterUnit }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderSendAfterUnit }).click();
   await clickSettingsDialogHeader(root);
 
   await root.locator('[data-testid="reminder-repeat-mode-select"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderRepeatMode }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatMode }).click();
   await clickSettingsDialogHeader(root);
 
   await root.locator('[data-testid="reminder-repeat-amount"]').clear();
-  await root.locator('[data-testid="reminder-repeat-amount"]').fill(String(TEST_SETTINGS_VALUES.reminderRepeatAmount));
+  await root
+    .locator('[data-testid="reminder-repeat-amount"]')
+    .fill(String(TEST_SETTINGS_VALUES.reminderRepeatAmount));
 
   await root.locator('[data-testid="reminder-repeat-unit"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderRepeatUnit }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatUnit }).click();
   await clickSettingsDialogHeader(root);
 
-  const spinbuttons = root.getByRole('spinbutton');
+  const spinbuttons = root.getByRole("spinbutton");
   await spinbuttons.first().clear();
   await spinbuttons.first().fill(String(TEST_SETTINGS_VALUES.reminderSendAfterAmount));
 
@@ -178,7 +192,7 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     .filter({ hasText: /Days|Weeks|Months/ })
     .first();
   await sendAfterUnitTrigger.click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderSendAfterUnit }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderSendAfterUnit }).click();
   await clickSettingsDialogHeader(root);
 
   const repeatModeSelect = root
@@ -186,7 +200,7 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     .filter({ hasText: /Custom interval|Don't repeat/ })
     .first();
   await repeatModeSelect.click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderRepeatMode }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatMode }).click();
   await clickSettingsDialogHeader(root);
 
   await spinbuttons.last().clear();
@@ -197,10 +211,10 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     .filter({ hasText: /Days|Weeks|Months/ })
     .last();
   await repeatUnitTrigger.click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.reminderRepeatUnit }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatUnit }).click();
   await clickSettingsDialogHeader(root);
 
-  await root.getByRole('button', { name: 'Notifications' }).click();
+  await root.getByRole("button", { name: "Notifications" }).click();
 
   // Distribution is NONE: email-content fields stay rendered but disabled,
   // recipient-facing checkboxes are hidden entirely and replaced by an alert,
@@ -208,59 +222,76 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
   await expect(root.locator('input[name="meta.subject"]')).toBeDisabled();
   await expect(root.locator('textarea[name="meta.message"]')).toBeDisabled();
   await expect(root.locator('input[name="meta.emailReplyTo"]')).toBeDisabled();
-  await expect(root.locator('#recipientSigned')).toHaveCount(0);
-  await expect(root.locator('#recipientSigningRequest')).toHaveCount(0);
-  await expect(root.locator('#recipientRemoved')).toHaveCount(0);
-  await expect(root.locator('#documentPending')).toHaveCount(0);
-  await expect(root.locator('#documentCompleted')).toHaveCount(0);
-  await expect(root.locator('#documentDeleted')).toHaveCount(0);
+  await expect(root.locator("#recipientSigned")).toHaveCount(0);
+  await expect(root.locator("#recipientSigningRequest")).toHaveCount(0);
+  await expect(root.locator("#recipientRemoved")).toHaveCount(0);
+  await expect(root.locator("#documentPending")).toHaveCount(0);
+  await expect(root.locator("#documentCompleted")).toHaveCount(0);
+  await expect(root.locator("#documentDeleted")).toHaveCount(0);
   await expect(root.getByText(/Email distribution needs to be enabled/)).toBeVisible();
 
-  await expect(root.locator('#ownerDocumentCompleted')).toBeEnabled();
-  await root.locator('#ownerDocumentCompleted').click();
-  await root.locator('#ownerRecipientExpired').click();
-  await root.locator('#ownerDocumentCreated').click();
+  await expect(root.locator("#ownerDocumentCompleted")).toBeEnabled();
+  await root.locator("#ownerDocumentCompleted").click();
+  await root.locator("#ownerRecipientExpired").click();
+  await root.locator("#ownerDocumentCreated").click();
 
-  await root.getByRole('button', { name: 'Security' }).click();
-  await selectMultiSelectOption(root, 'documentAccessSelectValue', TEST_SETTINGS_VALUES.accessAuth);
+  await root.getByRole("button", { name: "Security" }).click();
+  await selectMultiSelectOption(root, "documentAccessSelectValue", TEST_SETTINGS_VALUES.accessAuth);
 
   const actionAuthSelect = root.locator('[data-testid="documentActionSelectValue"]');
   const hasActionAuthSelect = (await actionAuthSelect.count()) > 0;
 
   if (hasActionAuthSelect) {
-    await selectMultiSelectOption(root, 'documentActionSelectValue', TEST_SETTINGS_VALUES.actionAuth);
+    await selectMultiSelectOption(
+      root,
+      "documentActionSelectValue",
+      TEST_SETTINGS_VALUES.actionAuth,
+    );
   }
 
   await root.locator('[data-testid="documentVisibilitySelectValue"]').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.visibility }).click();
+  await root.getByRole("option", { name: TEST_SETTINGS_VALUES.visibility }).click();
   await clickSettingsDialogHeader(root);
 
-  await root.getByRole('button', { name: 'Update' }).click();
+  await root.getByRole("button", { name: "Update" }).click();
 
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await openSettingsDialog(root);
 
   await expect(root.locator('input[name="externalId"]')).toHaveValue(externalId);
-  await expect(root.locator('input[name="meta.redirectUrl"]')).toHaveValue(TEST_SETTINGS_VALUES.redirectUrl);
-  await expect(getComboboxByLabel(root, 'Allowed Signature Types')).not.toContainText('Upload');
-  await expect(getComboboxByLabel(root, 'Allow Document Rejection')).toContainText(
+  await expect(root.locator('input[name="meta.redirectUrl"]')).toHaveValue(
+    TEST_SETTINGS_VALUES.redirectUrl,
+  );
+  await expect(getComboboxByLabel(root, "Allowed Signature Types")).not.toContainText("Upload");
+  await expect(getComboboxByLabel(root, "Allow Document Rejection")).toContainText(
     TEST_SETTINGS_VALUES.allowDocumentRejection,
   );
-  await expect(getComboboxByLabel(root, 'Date Format')).toContainText(TEST_SETTINGS_VALUES.dateFormat);
-  await expect(getComboboxByLabel(root, 'Time Zone')).toContainText(TEST_SETTINGS_VALUES.timezone);
+  await expect(getComboboxByLabel(root, "Date Format")).toContainText(
+    TEST_SETTINGS_VALUES.dateFormat,
+  );
+  await expect(getComboboxByLabel(root, "Time Zone")).toContainText(TEST_SETTINGS_VALUES.timezone);
   await expect(root.locator('[data-testid="documentDistributionMethodSelectValue"]')).toContainText(
     TEST_SETTINGS_VALUES.distributionMethod,
   );
-  await expect(getComboboxByLabel(root, 'Expiration')).toContainText(TEST_SETTINGS_VALUES.expirationMode);
-  await expect(root.getByRole('spinbutton')).toHaveValue(String(TEST_SETTINGS_VALUES.expirationAmount));
+  await expect(getComboboxByLabel(root, "Expiration")).toContainText(
+    TEST_SETTINGS_VALUES.expirationMode,
+  );
+  await expect(root.getByRole("spinbutton")).toHaveValue(
+    String(TEST_SETTINGS_VALUES.expirationAmount),
+  );
   await expect(
-    root.locator('button[role="combobox"]').filter({ hasText: TEST_SETTINGS_VALUES.expirationUnit }).first(),
+    root
+      .locator('button[role="combobox"]')
+      .filter({ hasText: TEST_SETTINGS_VALUES.expirationUnit })
+      .first(),
   ).toBeVisible();
 
   // Verify reminder settings persisted in UI.
-  await root.getByRole('button', { name: 'Reminders' }).click();
-  await expect(root.locator('[data-testid="reminder-mode-select"]')).toContainText(TEST_SETTINGS_VALUES.reminderMode);
+  await root.getByRole("button", { name: "Reminders" }).click();
+  await expect(root.locator('[data-testid="reminder-mode-select"]')).toContainText(
+    TEST_SETTINGS_VALUES.reminderMode,
+  );
   await expect(root.locator('[data-testid="reminder-send-after-amount"]')).toHaveValue(
     String(TEST_SETTINGS_VALUES.reminderSendAfterAmount),
   );
@@ -277,25 +308,31 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     TEST_SETTINGS_VALUES.reminderRepeatUnit,
   );
 
-  await root.getByRole('button', { name: 'Notifications' }).click();
+  await root.getByRole("button", { name: "Notifications" }).click();
   // Distribution persisted as NONE: recipient-facing checkboxes are hidden, owner-facing
   // checkboxes remain visible and persist their stored values. Email-content fields are
   // still rendered (disabled) and persist their stored values.
-  await expect(root.locator('#recipientSigned')).toHaveCount(0);
-  await expect(root.locator('#recipientSigningRequest')).toHaveCount(0);
-  await expect(root.locator('#recipientRemoved')).toHaveCount(0);
-  await expect(root.locator('#documentPending')).toHaveCount(0);
-  await expect(root.locator('#documentCompleted')).toHaveCount(0);
-  await expect(root.locator('#documentDeleted')).toHaveCount(0);
+  await expect(root.locator("#recipientSigned")).toHaveCount(0);
+  await expect(root.locator("#recipientSigningRequest")).toHaveCount(0);
+  await expect(root.locator("#recipientRemoved")).toHaveCount(0);
+  await expect(root.locator("#documentPending")).toHaveCount(0);
+  await expect(root.locator("#documentCompleted")).toHaveCount(0);
+  await expect(root.locator("#documentDeleted")).toHaveCount(0);
   await expect(root.getByText(/Email distribution needs to be enabled/)).toBeVisible();
-  await expect(root.locator('#ownerDocumentCompleted')).toHaveAttribute('aria-checked', 'false');
-  await expect(root.locator('#ownerRecipientExpired')).toHaveAttribute('aria-checked', 'false');
-  await expect(root.locator('#ownerDocumentCreated')).toHaveAttribute('aria-checked', 'false');
-  await expect(root.locator('input[name="meta.emailReplyTo"]')).toHaveValue(TEST_SETTINGS_VALUES.replyTo);
-  await expect(root.locator('input[name="meta.subject"]')).toHaveValue(TEST_SETTINGS_VALUES.subject);
-  await expect(root.locator('textarea[name="meta.message"]')).toHaveValue(TEST_SETTINGS_VALUES.message);
+  await expect(root.locator("#ownerDocumentCompleted")).toHaveAttribute("aria-checked", "false");
+  await expect(root.locator("#ownerRecipientExpired")).toHaveAttribute("aria-checked", "false");
+  await expect(root.locator("#ownerDocumentCreated")).toHaveAttribute("aria-checked", "false");
+  await expect(root.locator('input[name="meta.emailReplyTo"]')).toHaveValue(
+    TEST_SETTINGS_VALUES.replyTo,
+  );
+  await expect(root.locator('input[name="meta.subject"]')).toHaveValue(
+    TEST_SETTINGS_VALUES.subject,
+  );
+  await expect(root.locator('textarea[name="meta.message"]')).toHaveValue(
+    TEST_SETTINGS_VALUES.message,
+  );
 
-  await root.getByRole('button', { name: 'Security' }).click();
+  await root.getByRole("button", { name: "Security" }).click();
   await expect(root.locator('[data-testid="documentAccessSelectValue"]')).toContainText(
     TEST_SETTINGS_VALUES.accessAuth,
   );
@@ -310,9 +347,9 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
     TEST_SETTINGS_VALUES.visibility,
   );
 
-  await root.getByRole('button', { name: 'Update' }).click();
+  await root.getByRole("button", { name: "Update" }).click();
 
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   return {
     hasActionAuthSelect,
@@ -343,7 +380,7 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
         documentMeta: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.externalId).toBe(externalId);
@@ -353,7 +390,9 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   expect(envelope.documentMeta.dateFormat).toBe(DB_EXPECTED_VALUES.dateFormat);
   expect(envelope.documentMeta.timezone).toBe(DB_EXPECTED_VALUES.timezone);
   expect(envelope.documentMeta.distributionMethod).toBe(DB_EXPECTED_VALUES.distributionMethod);
-  expect(envelope.documentMeta.envelopeExpirationPeriod).toEqual(DB_EXPECTED_VALUES.envelopeExpirationPeriod);
+  expect(envelope.documentMeta.envelopeExpirationPeriod).toEqual(
+    DB_EXPECTED_VALUES.envelopeExpirationPeriod,
+  );
   expect(envelope.documentMeta.reminderSettings).toEqual(DB_EXPECTED_VALUES.reminderSettings);
   expect(envelope.documentMeta.redirectUrl).toBe(TEST_SETTINGS_VALUES.redirectUrl);
   expect(envelope.documentMeta.emailReplyTo).toBe(TEST_SETTINGS_VALUES.replyTo);
@@ -386,18 +425,19 @@ const parseAuthOptions = (
 
   return {
     globalAccessAuth: Array.isArray(authOptions.globalAccessAuth)
-      ? authOptions.globalAccessAuth.filter((entry): entry is string => typeof entry === 'string')
+      ? authOptions.globalAccessAuth.filter((entry): entry is string => typeof entry === "string")
       : [],
     globalActionAuth: Array.isArray(authOptions.globalActionAuth)
-      ? authOptions.globalActionAuth.filter((entry): entry is string => typeof entry === 'string')
+      ? authOptions.globalActionAuth.filter((entry): entry is string => typeof entry === "string")
       : [],
   };
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-test.describe('document editor', () => {
-  test('update and persist settings', async ({ page }) => {
+test.describe("document editor", () => {
+  test("update and persist settings", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const externalId = `e2e-settings-${nanoid()}`;
 

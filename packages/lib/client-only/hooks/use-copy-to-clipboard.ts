@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { logger } from '../../utils/logger';
+import { useState } from "react";
+import { logger } from "../../utils/logger";
 
 export type CopiedValue = string | null;
 export type CopyFn = (_text: CopyValue, _blobType?: string) => Promise<boolean>;
@@ -22,7 +22,7 @@ const handleWriteTextCopy = async (value: CopyValue) => {
  *
  * https://caniuse.com/mdn-api_clipboarditem
  */
-const handleClipboardApiCopy = async (value: CopyValue, blobType = 'text/plain') => {
+const handleClipboardApiCopy = async (value: CopyValue, blobType = "text/plain") => {
   try {
     await navigator.clipboard.write([new ClipboardItem({ [blobType]: value })]);
   } catch {
@@ -34,14 +34,14 @@ const handleClipboardApiCopy = async (value: CopyValue, blobType = 'text/plain')
 export function useCopyToClipboard(): [CopiedValue, CopyFn] {
   const [copiedText, setCopiedText] = useState<CopiedValue>(null);
 
-  const copy: CopyFn = async (text, blobType = 'text/plain') => {
+  const copy: CopyFn = async (text, blobType = "text/plain") => {
     if (!navigator?.clipboard) {
-      logger.warn('Clipboard not supported');
+      logger.warn("Clipboard not supported");
       return false;
     }
 
     const isClipboardApiSupported =
-      typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard.write === 'function';
+      typeof ClipboardItem !== "undefined" && typeof navigator.clipboard.write === "function";
 
     // Try to save to clipboard then save it in the state if worked
     try {
@@ -54,7 +54,7 @@ export function useCopyToClipboard(): [CopiedValue, CopyFn] {
       setCopiedText(await text);
       return true;
     } catch (error) {
-      logger.warn({ err: error }, 'Copy failed');
+      logger.warn({ err: error }, "Copy failed");
       setCopiedText(null);
       return false;
     }

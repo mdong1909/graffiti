@@ -31,17 +31,17 @@ Main has moved since the first draft of this plan:
 
 ### Unit tests (Vitest)
 
-| Where                  | Test files | Tests                 | Source files |
-| ---------------------- | ---------- | --------------------- | ------------ |
-| `packages/lib`         | 56         | 636 passing, 4 skipped | 613          |
-| `apps/graffiti`        | 33         | 119                   | 720          |
-| `packages/email`       | 2          | 7                     | 61           |
-| `packages/signing`     | 1          | 5                     | 6            |
-| `packages/pdf-canvas`  | 1          | 2                     | 9            |
-| `packages/testing`     | 1          | 3 (checks the setup)  | 11           |
-| `packages/ui`          | 0          | 0                     | 90           |
-| `packages/ee`          | 0          | 0                     | 43           |
-| `packages/db`          | 0          | 0                     | 41           |
+| Where                 | Test files | Tests                  | Source files |
+| --------------------- | ---------- | ---------------------- | ------------ |
+| `packages/lib`        | 56         | 636 passing, 4 skipped | 613          |
+| `apps/graffiti`       | 33         | 119                    | 720          |
+| `packages/email`      | 2          | 7                      | 61           |
+| `packages/signing`    | 1          | 5                      | 6            |
+| `packages/pdf-canvas` | 1          | 2                      | 9            |
+| `packages/testing`    | 1          | 3 (checks the setup)   | 11           |
+| `packages/ui`         | 0          | 0                      | 90           |
+| `packages/ee`         | 0          | 0                      | 43           |
+| `packages/db`         | 0          | 0                      | 41           |
 
 - `pnpm test` takes 5.5s. `packages/lib` takes 3.6s of that, most of it `server-only/pdf/insert-page-overlay.test.ts`, whose 4 `it.skip` tests are the 4 skipped ones.
 - Every test is pure logic. Nothing touches the database, because AGENTS.md bans it in unit tests. The fate tests check ids, paging and errors, not who may read what.
@@ -65,14 +65,14 @@ Main has moved since the first draft of this plan:
 
 ### Compared with gravity
 
-|                                                   | graffiti     | gravity                                     |
-| ------------------------------------------------- | ------------ | ------------------------------------------- |
-| TS source files (excluding tests)                 | ~1,610       | ~3,840                                      |
-| Unit test files                                   | 94           | ~1,360                                      |
+|                                                     | graffiti   | gravity                                     |
+| --------------------------------------------------- | ---------- | ------------------------------------------- |
+| TS source files (excluding tests)                   | ~1,610     | ~3,840                                      |
+| Unit test files                                     | 94         | ~1,360                                      |
 | Rough share of source files with a test beside them | ~6%        | ~35%                                        |
-| Unit test cases                                   | ~770         | ~10,700                                     |
-| Server/database code tested without a browser     | none         | 86 test files, using `@gravity/testing/env` |
-| Browser E2E tests                                 | 741, in CI   | none                                        |
+| Unit test cases                                     | ~770       | ~10,700                                     |
+| Server/database code tested without a browser       | none       | 86 test files, using `@gravity/testing/env` |
+| Browser E2E tests                                   | 741, in CI | none                                        |
 
 Gravity follows the same rule, that unit tests stay in one process. It can still test database code because D1 is SQLite, which runs inside the test process. Postgres doesn't, so in graffiti "no database" has meant "no data tests". PGlite closes that gap.
 
@@ -121,6 +121,7 @@ Gravity follows the same rule, that unit tests stay in one process. It can still
    - whether the Drizzle queries in `lib` run unchanged
 
    If the startup cost or behaviour gaps rule PGlite out, stop and fall back to one Postgres container per CI job, with a schema per worker, passed in as `DATABASE_URL`.
+
 2. **Test database helper in `packages/testing`.** Apply the migrations once per Vitest worker, dump the data directory, and load a fresh copy for each test file, so each file starts clean without migrating again. Export `createTestDb()`. Port seed helpers from `packages/testing/e2e/fixtures` and `packages/db/seed`.
 3. **Let tests hand in the database.** Widen `Db` in `client.ts` from `NodePgDatabase` to `PgDatabase`, so code written for `node-postgres` also accepts the PGlite database. Add `setDbForTests()` with a reset that restores the original. AGENTS.md bans `vi.resetModules()`, so module state needs an explicit reset like this.
 4. **Change the rules in AGENTS.md.**

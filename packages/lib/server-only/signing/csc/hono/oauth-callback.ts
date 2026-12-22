@@ -1,30 +1,30 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { extractRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { formatSigningLink } from '@graffiti/lib/utils/recipients';
-import { sValidator } from '@hono/standard-validator';
-import type { Context } from 'hono';
-import { Hono } from 'hono';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import { documentAuditLogs } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { extractRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { formatSigningLink } from "@graffiti/lib/utils/recipients";
+import { sValidator } from "@hono/standard-validator";
+import type { Context } from "hono";
+import { Hono } from "hono";
+import { z } from "zod";
 
-import { resolveCscAlgorithmPolicy } from '../algorithm-resolver';
-import { encodeCscCertChain } from '../cert-chain';
-import { encryptCscToken } from '../ciphers';
-import { cscCredentialsInfo, cscCredentialsList } from '../client/credentials';
-import { exchangeCscAuthorizationCode } from '../client/oauth';
-import { setCscBlockingErrorCookie } from '../cookies/blocking-error-cookie';
-import type { TCscOAuthFlowPayload } from '../cookies/oauth-flow-cookie';
-import { clearCscOAuthFlowCookie, getCscOAuthFlowCookie } from '../cookies/oauth-flow-cookie';
-import { setCscSadSessionCookie } from '../cookies/sad-session-cookie';
-import { setCscServiceSessionCookie } from '../cookies/service-session-cookie';
-import { loadCscCredential, upsertCscCredential } from '../credential';
-import { updateCscSessionWithSad } from '../sign-session';
-import { getCscTransport } from '../transport';
-import type { HonoCscEnv } from './context';
+import { resolveCscAlgorithmPolicy } from "../algorithm-resolver";
+import { encodeCscCertChain } from "../cert-chain";
+import { encryptCscToken } from "../ciphers";
+import { cscCredentialsInfo, cscCredentialsList } from "../client/credentials";
+import { exchangeCscAuthorizationCode } from "../client/oauth";
+import { setCscBlockingErrorCookie } from "../cookies/blocking-error-cookie";
+import type { TCscOAuthFlowPayload } from "../cookies/oauth-flow-cookie";
+import { clearCscOAuthFlowCookie, getCscOAuthFlowCookie } from "../cookies/oauth-flow-cookie";
+import { setCscSadSessionCookie } from "../cookies/sad-session-cookie";
+import { setCscServiceSessionCookie } from "../cookies/service-session-cookie";
+import { loadCscCredential, upsertCscCredential } from "../credential";
+import { updateCscSessionWithSad } from "../sign-session";
+import { getCscTransport } from "../transport";
+import type { HonoCscEnv } from "./context";
 
 /**
  * `GET /api/csc/oauth/callback` — landing point for the recipient's return
@@ -63,22 +63,22 @@ const BLOCKING_SERVICE_ERROR_CODES = new Set<string>([
 const isBlockingServiceError = (code: string): boolean => BLOCKING_SERVICE_ERROR_CODES.has(code);
 
 export const cscOAuthCallbackRoute = new Hono<HonoCscEnv>().get(
-  '/',
-  sValidator('query', ZCallbackQuerySchema),
+  "/",
+  sValidator("query", ZCallbackQuerySchema),
   async (c) => {
-    const query = c.req.valid('query');
+    const query = c.req.valid("query");
 
     const cookie = await getCscOAuthFlowCookie(c);
 
     if (!cookie) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC OAuth flow cookie missing or expired.',
+        message: "CSC OAuth flow cookie missing or expired.",
       });
     }
 
     if (query.state !== cookie.state) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'CSC OAuth callback state mismatch — possible CSRF.',
+        message: "CSC OAuth callback state mismatch — possible CSRF.",
       });
     }
 
@@ -97,19 +97,19 @@ type CompleteCscCallbackOptions = {
 };
 
 const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOptions) => {
-  const logger = c.get('logger');
+  const logger = c.get("logger");
 
   const signingLink = formatSigningLink(cookie.recipientToken);
 
   if (query.error) {
     throw new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
-      message: `CSC TSP returned OAuth error: ${query.error}${query.error_description ? ' — ' + query.error_description : ''}`,
+      message: `CSC TSP returned OAuth error: ${query.error}${query.error_description ? " — " + query.error_description : ""}`,
     });
   }
 
   if (!query.code) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC OAuth callback missing code parameter.',
+      message: "CSC OAuth callback missing code parameter.",
     });
   }
 
@@ -119,11 +119,11 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found for CSC OAuth flow cookie.',
+      message: "Recipient not found for CSC OAuth flow cookie.",
     });
   }
 
-  if (cookie.scope === 'service') {
+  if (cookie.scope === "service") {
     const tokens = await exchangeCscAuthorizationCode({
       client: transport.oauthClient,
       oauthBaseUrl: transport.oauthBaseUrl,
@@ -145,7 +145,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
         baseUrl: transport.serviceBaseUrl,
         accessToken: tokens.accessToken(),
         credentialID: credentialId,
-        certificates: 'chain',
+        certificates: "chain",
         certInfo: true,
       });
 
@@ -153,7 +153,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
 
       if (!infoResp.cert.certificates || infoResp.cert.certificates.length === 0) {
         throw new AppError(AppErrorCode.CSC_CERT_INVALID, {
-          message: 'CSC credential info response omitted required certificate chain.',
+          message: "CSC credential info response omitted required certificate chain.",
         });
       }
 
@@ -200,7 +200,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
       );
 
       logger.info({
-        event: 'csc.oauth.callback.service.complete',
+        event: "csc.oauth.callback.service.complete",
         recipientId: recipient.id,
       });
 
@@ -230,7 +230,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
         );
 
         logger.warn({
-          event: 'csc.oauth.callback.service.blocking',
+          event: "csc.oauth.callback.service.blocking",
           recipientId: recipient.id,
           code: error.code,
         });
@@ -244,7 +244,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
 
   if (!cookie.sessionId) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC credential-scope OAuth callback missing sessionId in cookie.',
+      message: "CSC credential-scope OAuth callback missing sessionId in cookie.",
     });
   }
 
@@ -259,9 +259,9 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
   // don't hard-fail on a divergent label — the binding is by scope + hash,
   // not by `token_type` — but we log so operator metrics can spot loose
   // TSPs.
-  if (tokens.tokenType() !== 'SAD') {
+  if (tokens.tokenType() !== "SAD") {
     logger.warn({
-      event: 'csc.oauth.callback.credential.unexpected_token_type',
+      event: "csc.oauth.callback.credential.unexpected_token_type",
       actual: tokens.tokenType(),
     });
   }
@@ -285,7 +285,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
 
   if (!credential) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'CSC credential missing at credential-scope callback.',
+      message: "CSC credential missing at credential-scope callback.",
     });
   }
 
@@ -309,7 +309,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
   );
 
   logger.info({
-    event: 'csc.oauth.callback.credential.complete',
+    event: "csc.oauth.callback.credential.complete",
     recipientId: recipient.id,
     sessionId: cookie.sessionId,
   });

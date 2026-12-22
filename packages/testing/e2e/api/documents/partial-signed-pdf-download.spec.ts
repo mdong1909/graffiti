@@ -1,22 +1,22 @@
-import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { PDF } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
-import type { APIRequestContext } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { PDF } from "@libpdf/core";
+import { eq } from "drizzle-orm";
+import type { APIRequestContext } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSeedDraftDocument, apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { completeDocumentWithTokenViaApi, postSignRoute } from '../../fixtures/signing';
+import { apiSeedDraftDocument, apiSeedPendingDocument } from "../../fixtures/api-seeds";
+import { completeDocumentWithTokenViaApi, postSignRoute } from "../../fixtures/signing";
 
 const downloadUrl = (envelopeId: string, envelopeItemId: string, version: string) =>
   `/api/files/envelope/${envelopeId}/envelopeItem/${envelopeItemId}/download/${version}`;
 
-const getPdfBytes = async (response: Awaited<ReturnType<APIRequestContext['get']>>) => {
+const getPdfBytes = async (response: Awaited<ReturnType<APIRequestContext["get"]>>) => {
   const body = await response.body();
 
-  expect(body.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(body.subarray(0, 5).toString()).toBe("%PDF-");
 
   return new Uint8Array(body);
 };
@@ -32,11 +32,11 @@ const signAndCompleteRecipient = async ({
   envelopeId: string;
   fieldId: string;
 }) => {
-  const signResponse = await postSignRoute(api, token, 'field', {
+  const signResponse = await postSignRoute(api, token, "field", {
     fieldId,
     fieldValue: {
       type: FieldType.SIGNATURE,
-      value: 'Signature',
+      value: "Signature",
     },
   });
 
@@ -48,12 +48,12 @@ const signAndCompleteRecipient = async ({
   });
 };
 
-test.describe('partial signed PDF downloads', () => {
-  test('returns a PDF with inserted fields, supports ETag, and rejects after completion', async () => {
+test.describe("partial signed PDF downloads", () => {
+  test("returns a PDF with inserted fields, supports ETag, and rejects after completion", async () => {
     const { envelope, api, distributeResult } = await apiSeedPendingDocument({
       recipients: [
-        { email: 'partial-signer-1@test.graffiti.test', name: 'Partial Signer 1' },
-        { email: 'partial-signer-2@test.graffiti.test', name: 'Partial Signer 2' },
+        { email: "partial-signer-1@test.graffiti.test", name: "Partial Signer 1" },
+        { email: "partial-signer-2@test.graffiti.test", name: "Partial Signer 2" },
       ],
       fieldsPerRecipient: [
         [{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 15, height: 5 }],
@@ -80,7 +80,7 @@ test.describe('partial signed PDF downloads', () => {
     );
 
     if (!recipientOneField || !recipientTwoField) {
-      throw new Error('Expected signature fields not found');
+      throw new Error("Expected signature fields not found");
     }
 
     await signAndCompleteRecipient({
@@ -98,22 +98,22 @@ test.describe('partial signed PDF downloads', () => {
             recipients: true,
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.PENDING);
-      expect(dbEnvelope.recipients.find((recipient) => recipient.id === recipientOne.id)?.signingStatus).toBe(
-        SigningStatus.SIGNED,
-      );
+      expect(
+        dbEnvelope.recipients.find((recipient) => recipient.id === recipientOne.id)?.signingStatus,
+      ).toBe(SigningStatus.SIGNED);
     }).toPass();
 
-    const pendingUrl = downloadUrl(envelope.id, envelopeItem.id, 'pending');
+    const pendingUrl = downloadUrl(envelope.id, envelopeItem.id, "pending");
     const pendingResponse = await api.get(pendingUrl);
 
     expect(pendingResponse.status()).toBe(200);
-    expect(pendingResponse.headers()['content-type']).toContain('application/pdf');
-    expect(pendingResponse.headers()['cache-control']).toBe('no-store, private');
-    expect(pendingResponse.headers()['content-disposition']).toContain('_pending.pdf');
+    expect(pendingResponse.headers()["content-type"]).toContain("application/pdf");
+    expect(pendingResponse.headers()["cache-control"]).toBe("no-store, private");
+    expect(pendingResponse.headers()["content-disposition"]).toContain("_pending.pdf");
 
     const etag = pendingResponse.headers().etag;
     expect(etag).toBeTruthy();
@@ -121,7 +121,7 @@ test.describe('partial signed PDF downloads', () => {
     const pendingPdfBytes = await getPdfBytes(pendingResponse);
     const pendingPdf = await PDF.load(pendingPdfBytes);
 
-    const originalResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, 'original'));
+    const originalResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, "original"));
 
     expect(originalResponse.status()).toBe(200);
 
@@ -132,7 +132,7 @@ test.describe('partial signed PDF downloads', () => {
     expect(pendingPdf.getPageCount()).toBe(originalPdf.getPageCount());
 
     const cachedResponse = await api.get(pendingUrl, {
-      headers: { 'If-None-Match': etag },
+      headers: { "If-None-Match": etag },
     });
 
     expect(cachedResponse.status()).toBe(304);
@@ -149,7 +149,7 @@ test.describe('partial signed PDF downloads', () => {
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, envelope.id),
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
@@ -159,24 +159,24 @@ test.describe('partial signed PDF downloads', () => {
     const completedError = await completedResponse.json();
 
     expect(completedResponse.status()).toBe(400);
-    expect(completedError.code).toBe('ENVELOPE_COMPLETED');
+    expect(completedError.code).toBe("ENVELOPE_COMPLETED");
 
-    const signedResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, 'signed'));
+    const signedResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, "signed"));
 
     expect(signedResponse.status()).toBe(200);
     await getPdfBytes(signedResponse);
   });
 
-  test('rejects draft envelopes', async () => {
+  test("rejects draft envelopes", async () => {
     const draft = await apiSeedDraftDocument({
-      recipients: [{ email: 'partial-draft@test.graffiti.test', name: 'Draft Signer' }],
+      recipients: [{ email: "partial-draft@test.graffiti.test", name: "Draft Signer" }],
     });
     const draftResponse = await draft.api.get(
-      downloadUrl(draft.envelope.id, draft.envelope.envelopeItems[0].id, 'pending'),
+      downloadUrl(draft.envelope.id, draft.envelope.envelopeItems[0].id, "pending"),
     );
     const draftError = await draftResponse.json();
 
     expect(draftResponse.status()).toBe(400);
-    expect(draftError.code).toBe('ENVELOPE_DRAFT');
+    expect(draftError.code).toBe("ENVELOPE_DRAFT");
   });
 });

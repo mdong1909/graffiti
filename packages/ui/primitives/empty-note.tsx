@@ -1,10 +1,10 @@
-import { Group, Paper, Text } from '@mantine/core';
-import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { Group, Paper, Text } from "@mantine/core";
+import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
-import { Mark } from './mark';
-import type { MarkColor } from './mark';
-import classes from './empty-note.module.css';
+import { Mark } from "./mark";
+import type { MarkColor } from "./mark";
+import classes from "./empty-note.module.css";
 
 type EmptyNoteProps = {
   /** What's empty, drawn in a 28px `Mark`. */
@@ -18,7 +18,7 @@ type EmptyNoteProps = {
   /** The next step, a link or small button at the row's end. */
   action?: ReactNode;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
   children: ReactNode;
 };
 
@@ -29,19 +29,19 @@ type EmptyNoteProps = {
  */
 export const EmptyNote = ({
   icon,
-  color = 'gray',
+  color = "gray",
   bordered = false,
   flush = false,
   action,
   className,
-  'data-testid': testId = 'empty-note',
+  "data-testid": testId = "empty-note",
   children,
 }: EmptyNoteProps) => {
   const note = (
     <Group
       gap="sm"
       wrap="nowrap"
-      className={bordered ? classes.note : `${classes.note} ${className ?? ''}`.trim()}
+      className={bordered ? classes.note : `${classes.note} ${className ?? ""}`.trim()}
       data-flush={flush || undefined}
       data-testid={testId}
     >

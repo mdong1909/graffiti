@@ -1,17 +1,17 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Text } from '@mantine/core';
-import { Link } from '@void/react';
-import { useState } from 'react';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Text } from "@mantine/core";
+import { Link } from "@void/react";
+import { useState } from "react";
 
-import { postAppRoute } from '~/client/post-app-route';
-import { AuthMessage } from '~/components/pages/unauthenticated/auth-message';
+import { postAppRoute } from "~/client/post-app-route";
+import { AuthMessage } from "~/components/pages/unauthenticated/auth-message";
 
-import type { Props } from './[token].server';
+import type { Props } from "./[token].server";
 
 export default function VerifyTeamEmailPage(data: Props) {
-  if (data.state === 'InvalidLink') {
+  if (data.state === "InvalidLink") {
     return (
       <AuthMessage
         title="Invalid link"
@@ -28,7 +28,7 @@ export default function VerifyTeamEmailPage(data: Props) {
     );
   }
 
-  if (data.state === 'AlreadyCompleted') {
+  if (data.state === "AlreadyCompleted") {
     return (
       <AuthMessage
         title="Team email already verified!"
@@ -45,7 +45,9 @@ export default function VerifyTeamEmailPage(data: Props) {
     );
   }
 
-  return <PendingTeamEmailVerification token={data.token} email={data.email} teamName={data.teamName} />;
+  return (
+    <PendingTeamEmailVerification token={data.token} email={data.email} teamName={data.teamName} />
+  );
 }
 
 type PendingTeamEmailVerificationProps = {
@@ -54,7 +56,11 @@ type PendingTeamEmailVerificationProps = {
   teamName: string;
 };
 
-const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEmailVerificationProps) => {
+const PendingTeamEmailVerification = ({
+  token,
+  email,
+  teamName,
+}: PendingTeamEmailVerificationProps) => {
   const [isVerified, setIsVerified] = useState(false);
 
   const [isPending, setIsPending] = useState(false);
@@ -66,7 +72,7 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
     setVerifyError(null);
 
     try {
-      await postAppRoute('/api/team-email/verify', {
+      await postAppRoute("/api/team-email/verify", {
         token,
       });
 
@@ -75,12 +81,14 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
-        setVerifyError('This email is already being used as a team email. Please contact your team for assistance.');
+        setVerifyError(
+          "This email is already being used as a team email. Please contact your team for assistance.",
+        );
 
         return;
       }
 
-      setVerifyError('We were unable to verify this email at this time. Please try again later.');
+      setVerifyError("We were unable to verify this email at this time. Please try again later.");
     } finally {
       setIsPending(false);
     }

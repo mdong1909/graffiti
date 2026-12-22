@@ -2,7 +2,7 @@
  * Note: This is purely presentational. Interactivity (event handlers, editability)
  * remains owned by the individual page renderers.
  */
-export type EnvelopePageItemsVisibility = 'visible' | 'muted' | 'hidden';
+export type EnvelopePageItemsVisibility = "visible" | "muted" | "hidden";
 
 const VISIBILITY_SEVERITY: Record<EnvelopePageItemsVisibility, number> = {
   visible: 0,
@@ -13,7 +13,7 @@ const VISIBILITY_SEVERITY: Record<EnvelopePageItemsVisibility, number> = {
 export const resolvePageItemsVisibility = (
   ...visibilities: Array<EnvelopePageItemsVisibility>
 ): EnvelopePageItemsVisibility => {
-  let resolved: EnvelopePageItemsVisibility = 'visible';
+  let resolved: EnvelopePageItemsVisibility = "visible";
 
   for (const visibility of visibilities) {
     if (VISIBILITY_SEVERITY[visibility] > VISIBILITY_SEVERITY[resolved]) {

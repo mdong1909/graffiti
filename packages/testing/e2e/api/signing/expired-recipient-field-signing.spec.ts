@@ -1,14 +1,14 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { fields, recipients } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { fields, recipients } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { postSignRoute } from '../../fixtures/signing';
+import { postSignRoute } from "../../fixtures/signing";
 
 /**
  * Field insertion must respect the recipient's signing window: an expired
@@ -20,11 +20,14 @@ const findField = async (fieldId: string) =>
     await db.query.fields.findFirst({
       where: eq(fields.id, fieldId),
     }),
-    'field',
+    "field",
   );
 
-const callSignEnvelopeField = async (page: Page, input: { token: string; fieldId: string; value: string }) => {
-  return await postSignRoute(page.context().request, input.token, 'field', {
+const callSignEnvelopeField = async (
+  page: Page,
+  input: { token: string; fieldId: string; value: string },
+) => {
+  return await postSignRoute(page.context().request, input.token, "field", {
     fieldId: input.fieldId,
     fieldValue: {
       type: FieldType.TEXT,
@@ -48,13 +51,15 @@ const seedV2PendingDocumentWithTextField = async () => {
   const textField = recipient.fields.find((field) => field.type === FieldType.TEXT);
 
   if (!textField) {
-    throw new Error('Seeded text field not found');
+    throw new Error("Seeded text field not found");
   }
 
   return { recipient, textField };
 };
 
-test('[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient', async ({ page }) => {
+test("[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient", async ({
+  page,
+}) => {
   const { recipient, textField } = await seedV2PendingDocumentWithTextField();
 
   await db
@@ -71,7 +76,7 @@ test('[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient', 
   const response = await callSignEnvelopeField(page, {
     token: recipient.token,
     fieldId: textField.id,
-    value: 'TEXT',
+    value: "TEXT",
   });
 
   expect(response.ok()).toBeFalsy();
@@ -82,7 +87,9 @@ test('[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient', 
   expect(fieldAfter.customText).toBe(fieldBefore.customText);
 });
 
-test('[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within their signing window', async ({ page }) => {
+test("[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within their signing window", async ({
+  page,
+}) => {
   // Positive control: proves the request format reaches the route, so the
   // expired-recipient rejection above cannot pass vacuously.
   const { recipient, textField } = await seedV2PendingDocumentWithTextField();
@@ -98,7 +105,7 @@ test('[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within thei
   const response = await callSignEnvelopeField(page, {
     token: recipient.token,
     fieldId: textField.id,
-    value: 'TEXT',
+    value: "TEXT",
   });
 
   expect(response.ok()).toBeTruthy();
@@ -106,5 +113,5 @@ test('[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within thei
   const fieldAfter = await findField(textField.id);
 
   expect(fieldAfter.inserted).toBe(true);
-  expect(fieldAfter.customText).toBe('TEXT');
+  expect(fieldAfter.customText).toBe("TEXT");
 });

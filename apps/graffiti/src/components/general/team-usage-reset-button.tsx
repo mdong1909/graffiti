@@ -1,18 +1,18 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Group } from '@mantine/core';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Group } from "@mantine/core";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { AdminTeamView } from '~/client/admin/teams-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { AdminTeamView } from "~/client/admin/teams-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
-import classes from './team-usage-reset-button.module.css';
+import classes from "./team-usage-reset-button.module.css";
 
 type TeamUsageResetButtonProps = {
   teamId: number;
-  counter: 'document' | 'email' | 'api';
+  counter: "document" | "email" | "api";
 };
 
 export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonProps) => {
@@ -36,7 +36,7 @@ export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonPr
         }),
       );
     } catch {
-      setResetError('Failed to reset counter.');
+      setResetError("Failed to reset counter.");
     } finally {
       setIsPending(false);
     }

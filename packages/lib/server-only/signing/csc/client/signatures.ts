@@ -1,7 +1,12 @@
-import type { JsonObject } from '@graffiti/lib/types/json';
-import { cscJsonPost, joinCscUrl } from './http';
-import { ZCscSignHashResponseSchema, ZCscTimestampResponseSchema } from './types';
-import type { TCscSignHashRequest, TCscSignHashResponse, TCscTimestampRequest, TCscTimestampResponse } from './types';
+import type { JsonObject } from "@graffiti/lib/types/json";
+import { cscJsonPost, joinCscUrl } from "./http";
+import { ZCscSignHashResponseSchema, ZCscTimestampResponseSchema } from "./types";
+import type {
+  TCscSignHashRequest,
+  TCscSignHashResponse,
+  TCscTimestampRequest,
+  TCscTimestampResponse,
+} from "./types";
 
 type CscSignHashOptions = TCscSignHashRequest & {
   baseUrl: string;
@@ -25,8 +30,18 @@ type CscSignHashOptions = TCscSignHashRequest & {
  * slots (the fifoSigner relies on this).
  */
 export const cscSignHash = async (opts: CscSignHashOptions): Promise<TCscSignHashResponse> => {
-  const { baseUrl, accessToken, signal, credentialID, SAD, hash, hashAlgo, signAlgo, signAlgoParams, clientData } =
-    opts;
+  const {
+    baseUrl,
+    accessToken,
+    signal,
+    credentialID,
+    SAD,
+    hash,
+    hashAlgo,
+    signAlgo,
+    signAlgoParams,
+    clientData,
+  } = opts;
 
   const body: JsonObject = {
     credentialID,
@@ -49,7 +64,7 @@ export const cscSignHash = async (opts: CscSignHashOptions): Promise<TCscSignHas
 
   return await cscJsonPost(
     {
-      url: joinCscUrl({ baseUrl, path: 'signatures/signHash' }),
+      url: joinCscUrl({ baseUrl, path: "signatures/signHash" }),
       body,
       accessToken,
       signal,
@@ -96,7 +111,7 @@ export const cscTimestamp = async (opts: CscTimestampOptions): Promise<TCscTimes
 
   return await cscJsonPost(
     {
-      url: joinCscUrl({ baseUrl, path: 'signatures/timestamp' }),
+      url: joinCscUrl({ baseUrl, path: "signatures/timestamp" }),
       body,
       accessToken,
       signal,

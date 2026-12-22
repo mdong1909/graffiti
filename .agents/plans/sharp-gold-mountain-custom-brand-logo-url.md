@@ -17,15 +17,15 @@ surface.
 `brandingUrl` is an **email-only** linking concept. It is intentionally **not** used on
 in-app signing surfaces.
 
-| Surface | Custom branding logo configured | `brandingUrl` behavior |
-| --- | --- | --- |
-| Transactional emails (logo) | Logo shown | Logo links to `brandingUrl` when it is a safe http(s) URL; otherwise plain image |
-| Transactional emails (footer) | n/a | `brandingUrl` rendered as a link in the footer when it is a safe http(s) URL |
-| Signing pages (V1 + V2, normal + direct-template) | Logo shown | Ignored — logo is a plain image with no link |
-| Signing pages (no custom logo) | Documenso fallback shown | Fallback keeps its internal `/` link |
-| Embedded signing | Logo shown | Ignored (logo not linked) |
-| Embedded authoring/editor | Logo shown | Ignored |
-| Settings / admin branding previews | n/a | Unchanged (display only) |
+| Surface                                           | Custom branding logo configured | `brandingUrl` behavior                                                           |
+| ------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
+| Transactional emails (logo)                       | Logo shown                      | Logo links to `brandingUrl` when it is a safe http(s) URL; otherwise plain image |
+| Transactional emails (footer)                     | n/a                             | `brandingUrl` rendered as a link in the footer when it is a safe http(s) URL     |
+| Signing pages (V1 + V2, normal + direct-template) | Logo shown                      | Ignored — logo is a plain image with no link                                     |
+| Signing pages (no custom logo)                    | Documenso fallback shown        | Fallback keeps its internal `/` link                                             |
+| Embedded signing                                  | Logo shown                      | Ignored (logo not linked)                                                        |
+| Embedded authoring/editor                         | Logo shown                      | Ignored                                                                          |
+| Settings / admin branding previews                | n/a                             | Unchanged (display only)                                                         |
 
 Rationale:
 

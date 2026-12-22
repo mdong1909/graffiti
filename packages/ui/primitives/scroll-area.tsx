@@ -1,5 +1,5 @@
-import { ScrollArea as MantineScrollArea } from '@mantine/core';
-import * as React from 'react';
+import { ScrollArea as MantineScrollArea } from "@mantine/core";
+import * as React from "react";
 
 const ScrollArea = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ children, ...props }, ref) => (
@@ -9,6 +9,6 @@ const ScrollArea = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ),
 );
 
-ScrollArea.displayName = 'ScrollArea';
+ScrollArea.displayName = "ScrollArea";
 
 export { ScrollArea };

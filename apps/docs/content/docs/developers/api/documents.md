@@ -31,41 +31,42 @@ Each document contains one or more PDF files, a list of recipients, and the fiel
 
 A document object contains the following properties:
 
-| Property            | Type           | Description                                                                                  |
-| ------------------- | -------------- | -------------------------------------------------------------------------------------------- |
-| `id`                | string         | Unique identifier (e.g., `envelope_abc123`)                                                  |
+| Property            | Type           | Description                                                                                     |
+| ------------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| `id`                | string         | Unique identifier (e.g., `envelope_abc123`)                                                     |
 | `secondaryId`       | string         | Legacy identifier in prefixed form (`document_123` for documents, `template_123` for templates) |
-| `internalVersion`   | number         | Internal envelope schema version                                                             |
-| `type`              | string         | `DOCUMENT` or `TEMPLATE`                                                                     |
-| `status`            | string         | Current status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, or `CANCELLED`                  |
-| `title`             | string         | Document title                                                                               |
-| `source`            | string         | How the document was created: `DOCUMENT`, `TEMPLATE`, `TEMPLATE_DIRECT_LINK`                 |
-| `visibility`        | string         | Who can view: `EVERYONE`, `ADMIN`, `MANAGER_AND_ABOVE`                                       |
-| `templateType`      | string         | Template visibility: `PUBLIC` or `PRIVATE` (only meaningful for templates)                   |
-| `externalId`        | string \| null | Your custom identifier for the document                                                      |
-| `userId`            | number         | ID of the user who owns the document                                                         |
-| `teamId`            | number         | ID of the team the document belongs to                                                       |
-| `folderId`          | string \| null | ID of the folder containing the document                                                     |
-| `templateId`        | number \| null | Legacy ID of the template this document was created from                                     |
-| `authOptions`       | object \| null | Access and action authentication requirements                                                |
-| `formValues`        | object \| null | Pre-filled form values                                                                       |
-| `publicTitle`       | string         | Public title shown on profile and direct-link pages                                          |
-| `publicDescription` | string         | Public description shown on profile and direct-link pages                                    |
-| `createdAt`         | string         | ISO 8601 timestamp                                                                           |
-| `updatedAt`         | string         | ISO 8601 timestamp                                                                           |
-| `completedAt`       | string \| null | Timestamp when all recipients completed signing                                              |
-| `deletedAt`         | string \| null | Timestamp if soft-deleted                                                                    |
-| `recipients`        | array          | List of recipients and their signing status                                                  |
-| `fields`            | array          | Signature and form fields on the document                                                    |
-| `envelopeItems`     | array          | PDF files attached to the document                                                           |
-| `directLink`        | object \| null | Direct-link signing configuration (`id`, `token`, `enabled`, `directTemplateRecipientId`)    |
-| `team`              | object         | Owning team (`id`, `url`)                                                                    |
-| `user`              | object         | Document owner (`id`, `name`, `email`)                                                       |
-| `documentMeta`      | object         | Email settings, redirect URL, signing options                                                |
+| `internalVersion`   | number         | Internal envelope schema version                                                                |
+| `type`              | string         | `DOCUMENT` or `TEMPLATE`                                                                        |
+| `status`            | string         | Current status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, or `CANCELLED`                     |
+| `title`             | string         | Document title                                                                                  |
+| `source`            | string         | How the document was created: `DOCUMENT`, `TEMPLATE`, `TEMPLATE_DIRECT_LINK`                    |
+| `visibility`        | string         | Who can view: `EVERYONE`, `ADMIN`, `MANAGER_AND_ABOVE`                                          |
+| `templateType`      | string         | Template visibility: `PUBLIC` or `PRIVATE` (only meaningful for templates)                      |
+| `externalId`        | string \| null | Your custom identifier for the document                                                         |
+| `userId`            | number         | ID of the user who owns the document                                                            |
+| `teamId`            | number         | ID of the team the document belongs to                                                          |
+| `folderId`          | string \| null | ID of the folder containing the document                                                        |
+| `templateId`        | number \| null | Legacy ID of the template this document was created from                                        |
+| `authOptions`       | object \| null | Access and action authentication requirements                                                   |
+| `formValues`        | object \| null | Pre-filled form values                                                                          |
+| `publicTitle`       | string         | Public title shown on profile and direct-link pages                                             |
+| `publicDescription` | string         | Public description shown on profile and direct-link pages                                       |
+| `createdAt`         | string         | ISO 8601 timestamp                                                                              |
+| `updatedAt`         | string         | ISO 8601 timestamp                                                                              |
+| `completedAt`       | string \| null | Timestamp when all recipients completed signing                                                 |
+| `deletedAt`         | string \| null | Timestamp if soft-deleted                                                                       |
+| `recipients`        | array          | List of recipients and their signing status                                                     |
+| `fields`            | array          | Signature and form fields on the document                                                       |
+| `envelopeItems`     | array          | PDF files attached to the document                                                              |
+| `directLink`        | object \| null | Direct-link signing configuration (`id`, `token`, `enabled`, `directTemplateRecipientId`)       |
+| `team`              | object         | Owning team (`id`, `url`)                                                                       |
+| `user`              | object         | Document owner (`id`, `name`, `email`)                                                          |
+| `documentMeta`      | object         | Email settings, redirect URL, signing options                                                   |
 
 Documents created through the API have `source: "DOCUMENT"` — there is no separate `API` source value. To tag documents created by your integration, set `externalId` when creating them.
 
 ### Example Document Object
+
 ```json
 {
   "id": "envelope_abc123xyz",
@@ -150,22 +151,23 @@ Field position and size values are stored as decimals and serialized as strings 
 ## List Documents
 
 Retrieve a paginated list of documents.
+
 ```
 GET /envelope
 ```
 
 ### Query Parameters
 
-| Parameter          | Type    | Description                                                   |
-| ------------------ | ------- | ------------------------------------------------------------- |
-| `page`             | integer | Page number (default: 1)                                      |
-| `perPage`          | integer | Results per page (default: 10, max: 100)                      |
-| `type`             | string  | Filter by `DOCUMENT` or `TEMPLATE`                            |
+| Parameter          | Type    | Description                                                                |
+| ------------------ | ------- | -------------------------------------------------------------------------- |
+| `page`             | integer | Page number (default: 1)                                                   |
+| `perPage`          | integer | Results per page (default: 10, max: 100)                                   |
+| `type`             | string  | Filter by `DOCUMENT` or `TEMPLATE`                                         |
 | `status`           | string  | Filter by status: `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` |
-| `source`           | string  | Filter by creation source                                     |
-| `folderId`         | string  | Filter by folder ID (when omitted, returns root-level envelopes only) |
-| `orderByColumn`    | string  | Sort field (only `createdAt` supported)                       |
-| `orderByDirection` | string  | Sort direction: `asc` or `desc` (default: `desc`)             |
+| `source`           | string  | Filter by creation source                                                  |
+| `folderId`         | string  | Filter by folder ID (when omitted, returns root-level envelopes only)      |
+| `orderByColumn`    | string  | Sort field (only `createdAt` supported)                                    |
+| `orderByDirection` | string  | Sort direction: `asc` or `desc` (default: `desc`)                          |
 
 ### Code Examples
 
@@ -186,17 +188,17 @@ curl -X GET "https://app.documenso.com/api/v2/envelope?status=PENDING&page=1&per
 curl -X GET "https://app.documenso.com/api/v2/envelope?type=DOCUMENT" \
  -H "Authorization: api_xxxxxxxxxxxxxxxx"
 
-````
+```
 
 **TypeScript**
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 // List all documents
 const response = await fetch(`${BASE_URL}/envelope`, {
-  method: 'GET',
+  method: "GET",
   headers: {
     Authorization: API_TOKEN,
   },
@@ -206,20 +208,18 @@ const { data, count } = await response.json();
 console.log(`Found ${count} documents`);
 
 // Filter by status
-const pendingResponse = await fetch(
-  `${BASE_URL}/envelope?status=PENDING&page=1&perPage=20`,
-  {
-    method: 'GET',
-    headers: {
-      Authorization: API_TOKEN,
-    },
-  }
-);
+const pendingResponse = await fetch(`${BASE_URL}/envelope?status=PENDING&page=1&perPage=20`, {
+  method: "GET",
+  headers: {
+    Authorization: API_TOKEN,
+  },
+});
 
 const pendingDocs = await pendingResponse.json();
-````
+```
 
 ### Response
+
 ```json
 {
   "data": [
@@ -253,6 +253,7 @@ const pendingDocs = await pendingResponse.json();
 ## Get Document
 
 Retrieve a single document by ID.
+
 ```
 GET /envelope/{envelopeId}
 ```
@@ -275,22 +276,23 @@ curl -X GET "https://app.documenso.com/api/v2/envelope/envelope_abc123" \
 **TypeScript**
 
 ```typescript
-const envelopeId = 'envelope_abc123';
+const envelopeId = "envelope_abc123";
 
 const response = await fetch(`https://app.documenso.com/api/v2/envelope/${envelopeId}`, {
-  method: 'GET',
+  method: "GET",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
 });
 
 const document = await response.json();
 console.log(document.title, document.status);
-````
+```
 
 ### Response
 
 Returns the full document object including recipients, fields, and envelope items.
+
 ```json
 {
   "id": "envelope_abc123",
@@ -302,7 +304,7 @@ Returns the full document object including recipients, fields, and envelope item
   "envelopeItems": [...],
   "documentMeta": {...}
 }
-````
+```
 
 ---
 
@@ -391,24 +393,24 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/create" \
 **TypeScript**
 
 ```typescript
-import fs from 'fs';
-import FormData from 'form-data';
+import fs from "fs";
+import FormData from "form-data";
 
 const form = new FormData();
 
 const payload = {
-  type: 'DOCUMENT',
-  title: 'Service Agreement',
-  externalId: 'contract-2025-001',
+  type: "DOCUMENT",
+  title: "Service Agreement",
+  externalId: "contract-2025-001",
   recipients: [
     {
-      email: 'signer@example.com',
-      name: 'John Smith',
-      role: 'SIGNER',
+      email: "signer@example.com",
+      name: "John Smith",
+      role: "SIGNER",
       fields: [
         {
           identifier: 0,
-          type: 'SIGNATURE',
+          type: "SIGNATURE",
           page: 1,
           positionX: 10,
           positionY: 80,
@@ -417,7 +419,7 @@ const payload = {
         },
         {
           identifier: 0,
-          type: 'DATE',
+          type: "DATE",
           page: 1,
           positionX: 50,
           positionY: 80,
@@ -428,35 +430,36 @@ const payload = {
     },
   ],
   meta: {
-    subject: 'Please sign this agreement',
-    message: 'Hi John, please review and sign the attached agreement.',
-    redirectUrl: 'https://example.com/thank-you',
+    subject: "Please sign this agreement",
+    message: "Hi John, please review and sign the attached agreement.",
+    redirectUrl: "https://example.com/thank-you",
   },
 };
 
-form.append('payload', JSON.stringify(payload));
-form.append('files', fs.createReadStream('./contract.pdf'), {
-  contentType: 'application/pdf',
+form.append("payload", JSON.stringify(payload));
+form.append("files", fs.createReadStream("./contract.pdf"), {
+  contentType: "application/pdf",
 });
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/create', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/create", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
   body: form,
 });
 
 const { id } = await response.json();
-console.log('Created document:', id);
-````
+console.log("Created document:", id);
+```
 
 ### Response
+
 ```json
 {
   "id": "envelope_abc123xyz"
 }
-````
+```
 
 ### Field Positioning
 
@@ -500,6 +503,7 @@ Field positions use percentage values (0-100) relative to the PDF page:
 ## Update Document
 
 Update a document's properties. Only works on documents in `DRAFT` status.
+
 ```
 POST /envelope/update
 ```
@@ -534,27 +538,26 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/update" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch('https://app.documenso.com/api/v2/envelope/update', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/update", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abc123',
+    envelopeId: "envelope_abc123",
     data: {
-      title: 'Updated Service Agreement',
-      externalId: 'contract-2025-001-v2',
+      title: "Updated Service Agreement",
+      externalId: "contract-2025-001-v2",
     },
     meta: {
-      subject: 'Updated: Please sign this agreement',
-      redirectUrl: 'https://example.com/signed',
+      subject: "Updated: Please sign this agreement",
+      redirectUrl: "https://example.com/signed",
     },
   }),
 });
 
 const document = await response.json();
-
 ```
 
 :::
@@ -564,18 +567,19 @@ const document = await response.json();
 ## Send Document
 
 Send a document to recipients for signing. This changes the status from `DRAFT` to `PENDING`.
+
 ```
 
 POST /envelope/distribute
 
-````
+```
 
 ### Request Body
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `envelopeId` | string | Yes | Document ID |
-| `meta` | object | No | Override email settings for this send |
+| Field        | Type   | Required | Description                           |
+| ------------ | ------ | -------- | ------------------------------------- |
+| `envelopeId` | string | Yes      | Document ID                           |
+| `meta`       | object | No       | Override email settings for this send |
 
 ### Code Examples
 
@@ -602,22 +606,22 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/distribute" \
       "timezone": "America/New_York"
     }
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope/distribute', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/distribute", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abc123',
+    envelopeId: "envelope_abc123",
     meta: {
-      subject: 'Action Required: Sign Agreement',
-      message: 'Please sign this document by end of day.',
+      subject: "Action Required: Sign Agreement",
+      message: "Please sign this document by end of day.",
     },
   }),
 });
@@ -628,12 +632,12 @@ const { id, recipients } = await response.json();
 recipients.forEach((r) => {
   console.log(`${r.email}: ${r.signingUrl}`);
 });
-
-````
+```
 
 ### Response
 
 The response includes signing URLs for each recipient:
+
 ```json
 {
   "success": true,
@@ -650,7 +654,7 @@ The response includes signing URLs for each recipient:
     }
   ]
 }
-````
+```
 
 ::: info
 Use the `signingUrl` to redirect recipients directly to the signing page, or let them use the
@@ -662,15 +666,16 @@ email link.
 ## Cancel Document
 
 Cancel a pending document. This changes its status from `PENDING` to `CANCELLED`.
+
 ```
 POST /envelope/cancel
 ```
 
 ### Request Body
 
-| Field        | Type   | Required | Description                         |
-| ------------ | ------ | -------- | ----------------------------------- |
-| `envelopeId` | string | Yes      | Document ID                         |
+| Field        | Type   | Required | Description                        |
+| ------------ | ------ | -------- | ---------------------------------- |
+| `envelopeId` | string | Yes      | Document ID                        |
 | `reason`     | string | No       | Reason for cancelling the document |
 
 ### Code Examples
@@ -688,15 +693,15 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/cancel" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch('https://app.documenso.com/api/v2/envelope/cancel', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/cancel", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abc123',
-    reason: 'The agreement is no longer needed.',
+    envelopeId: "envelope_abc123",
+    reason: "The agreement is no longer needed.",
   }),
 });
 
@@ -706,6 +711,7 @@ const { success } = await response.json();
 :::
 
 ### Response
+
 ```json
 {
   "success": true
@@ -725,6 +731,7 @@ const { success } = await response.json();
 ## Delete Document
 
 Delete a document. Completed documents cannot be deleted.
+
 ```
 POST /envelope/delete
 ```
@@ -749,24 +756,24 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/delete" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch('https://app.documenso.com/api/v2/envelope/delete', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/delete", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abc123',
+    envelopeId: "envelope_abc123",
   }),
 });
 
 const { success } = await response.json();
-
 ```
 
 :::
 
 ### Response
+
 ```json
 {
   "success": true
@@ -778,6 +785,7 @@ const { success } = await response.json();
 ## Get Multiple Documents
 
 Retrieve multiple documents by their IDs in a single request.
+
 ```
 POST /envelope/get-many
 ```
@@ -807,29 +815,29 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/get-many" \
 ```
 
 ```typescript [TypeScript]
-const requestedIds = ['envelope_abc123', 'envelope_def456', 'envelope_ghi789'];
+const requestedIds = ["envelope_abc123", "envelope_def456", "envelope_ghi789"];
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/get-many', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/get-many", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     ids: {
-      type: 'envelopeId',
+      type: "envelopeId",
       ids: requestedIds,
     },
   }),
 });
 
 const { data } = await response.json();
-
 ```
 
 :::
 
 ### Response
+
 ```json
 {
   "data": [
@@ -849,15 +857,16 @@ The endpoint silently omits envelopes you cannot access instead of returning `40
 
 ## Document Statuses
 
-| Status | Description |
-| --- | --- |
-| `DRAFT` | Document is being prepared. Recipients have not been notified. |
-| `PENDING` | Document has been sent. Waiting for recipients to sign. |
-| `COMPLETED` | All recipients have signed. Document is sealed. |
-| `REJECTED` | A recipient rejected the document. |
+| Status      | Description                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `DRAFT`     | Document is being prepared. Recipients have not been notified.                                 |
+| `PENDING`   | Document has been sent. Waiting for recipients to sign.                                        |
+| `COMPLETED` | All recipients have signed. Document is sealed.                                                |
+| `REJECTED`  | A recipient rejected the document.                                                             |
 | `CANCELLED` | The document was cancelled by its owner or a team member with `MANAGER` or higher permissions. |
 
 ### Status Transitions
+
 ```mermaid
 flowchart LR
   DRAFT --> PENDING --> COMPLETED
@@ -887,12 +896,12 @@ You cannot modify recipients or fields after a document moves to `PENDING` statu
 
 ### Filter Parameters
 
-| Parameter  | Values                                      | Description               |
-| ---------- | ------------------------------------------- | ------------------------- |
-| `type`     | `DOCUMENT`, `TEMPLATE`                      | Filter by envelope type   |
-| `status`   | `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` | Filter by status          |
-| `source`   | `DOCUMENT`, `TEMPLATE`, `TEMPLATE_DIRECT_LINK`          | Filter by creation source |
-| `folderId` | string                                      | Filter by folder (when omitted, returns root-level envelopes only) |
+| Parameter  | Values                                                   | Description                                                        |
+| ---------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| `type`     | `DOCUMENT`, `TEMPLATE`                                   | Filter by envelope type                                            |
+| `status`   | `DRAFT`, `PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` | Filter by status                                                   |
+| `source`   | `DOCUMENT`, `TEMPLATE`, `TEMPLATE_DIRECT_LINK`           | Filter by creation source                                          |
+| `folderId` | string                                                   | Filter by folder (when omitted, returns root-level envelopes only) |
 
 ### Sorting
 
@@ -902,6 +911,7 @@ You cannot modify recipients or fields after a document moves to `PENDING` statu
 | `orderByDirection` | `asc`, `desc` | Sort direction (default: `desc`) |
 
 ### Example: Fetch All Pending Documents
+
 ```typescript
 async function getAllPendingDocuments() {
   const documents = [];
@@ -912,7 +922,7 @@ async function getAllPendingDocuments() {
     const response = await fetch(
       `https://app.documenso.com/api/v2/envelope?status=PENDING&page=${page}&perPage=100`,
       {
-        headers: { Authorization: 'api_xxxxxxxxxxxxxxxx' },
+        headers: { Authorization: "api_xxxxxxxxxxxxxxxx" },
       },
     );
 

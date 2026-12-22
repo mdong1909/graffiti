@@ -1,13 +1,13 @@
-import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
-import { seedDocuments, seedTeamDocuments } from '@graffiti/db/seed/documents';
-import { seedTeam, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '../fixtures/test';
+import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
+import { seedDocuments, seedTeamDocuments } from "@graffiti/db/seed/documents";
+import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { checkDocumentTabCount } from '../fixtures/documents';
+import { apiSignin, apiSignout } from "../fixtures/authentication";
+import { checkDocumentTabCount } from "../fixtures/documents";
 
-test('[TEAMS]: search respects team document visibility', async ({ page }) => {
+test("[TEAMS]: search respects team document visibility", async ({ page }) => {
   const { user: owner, team } = await seedUser();
 
   const [adminUser, managerUser, memberUser] = await seedTeamMembers({
@@ -32,8 +32,8 @@ test('[TEAMS]: search respects team document visibility', async ({ page }) => {
       recipients: [],
       type: DocumentStatus.COMPLETED,
       documentOptions: {
-        visibility: 'EVERYONE',
-        title: 'Searchable Document for Everyone',
+        visibility: "EVERYONE",
+        title: "Searchable Document for Everyone",
       },
     },
     {
@@ -42,8 +42,8 @@ test('[TEAMS]: search respects team document visibility', async ({ page }) => {
       recipients: [],
       type: DocumentStatus.COMPLETED,
       documentOptions: {
-        visibility: 'MANAGER_AND_ABOVE',
-        title: 'Searchable Document for Managers',
+        visibility: "MANAGER_AND_ABOVE",
+        title: "Searchable Document for Managers",
       },
     },
     {
@@ -52,8 +52,8 @@ test('[TEAMS]: search respects team document visibility', async ({ page }) => {
       recipients: [],
       type: DocumentStatus.COMPLETED,
       documentOptions: {
-        visibility: 'ADMIN',
-        title: 'Searchable Document for Admins',
+        visibility: "ADMIN",
+        title: "Searchable Document for Admins",
       },
     },
   ]);
@@ -71,17 +71,21 @@ test('[TEAMS]: search respects team document visibility', async ({ page }) => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await page.getByPlaceholder('Search documents...').fill('Searchable');
+    await page.getByPlaceholder("Search documents...").fill("Searchable");
     await page.waitForURL(/query=Searchable/);
 
-    await checkDocumentTabCount(page, 'All', visibleDocs);
+    await checkDocumentTabCount(page, "All", visibleDocs);
 
     await apiSignout({ page });
   }
 });
 
-test('[TEAMS]: search does not reveal documents from other teams', async ({ page }) => {
-  const { team: teamA, teamOwner: teamAOwner, teamMember2: teamAMember } = await seedTeamDocuments();
+test("[TEAMS]: search does not reveal documents from other teams", async ({ page }) => {
+  const {
+    team: teamA,
+    teamOwner: teamAOwner,
+    teamMember2: teamAMember,
+  } = await seedTeamDocuments();
   const { team: teamB, teamOwner: teamBOwner } = await seedTeamDocuments();
 
   await seedDocuments([
@@ -91,8 +95,8 @@ test('[TEAMS]: search does not reveal documents from other teams', async ({ page
       type: DocumentStatus.COMPLETED,
       teamId: teamA.id,
       documentOptions: {
-        visibility: 'EVERYONE',
-        title: 'Unique Team A Document',
+        visibility: "EVERYONE",
+        title: "Unique Team A Document",
       },
     },
     {
@@ -101,8 +105,8 @@ test('[TEAMS]: search does not reveal documents from other teams', async ({ page
       type: DocumentStatus.COMPLETED,
       teamId: teamB.id,
       documentOptions: {
-        visibility: 'EVERYONE',
-        title: 'Unique Team B Document',
+        visibility: "EVERYONE",
+        title: "Unique Team B Document",
       },
     },
   ]);
@@ -114,17 +118,19 @@ test('[TEAMS]: search does not reveal documents from other teams', async ({ page
   });
 
   await page.waitForTimeout(100);
-  await page.getByPlaceholder('Search documents...').fill('Unique');
+  await page.getByPlaceholder("Search documents...").fill("Unique");
   await page.waitForURL(/query=Unique/);
 
-  await checkDocumentTabCount(page, 'All', 1);
-  await expect(page.getByRole('link', { name: 'Unique Team A Document' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Unique Team B Document' })).not.toBeVisible();
+  await checkDocumentTabCount(page, "All", 1);
+  await expect(page.getByRole("link", { name: "Unique Team A Document" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Unique Team B Document" })).not.toBeVisible();
 
   await apiSignout({ page });
 });
 
-test('[TEAMS]: search respects recipient visibility regardless of team visibility', async ({ page }) => {
+test("[TEAMS]: search respects recipient visibility regardless of team visibility", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
   const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
 
@@ -135,8 +141,8 @@ test('[TEAMS]: search respects recipient visibility regardless of team visibilit
       recipients: [memberUser],
       type: DocumentStatus.COMPLETED,
       documentOptions: {
-        visibility: 'ADMIN',
-        title: 'Admin Document with Member Recipient',
+        visibility: "ADMIN",
+        title: "Admin Document with Member Recipient",
       },
     },
   ]);
@@ -147,22 +153,24 @@ test('[TEAMS]: search respects recipient visibility regardless of team visibilit
     redirectPath: `/t/${team.url}/documents`,
   });
 
-  await page.getByPlaceholder('Search documents...').fill('Admin Document');
+  await page.getByPlaceholder("Search documents...").fill("Admin Document");
   await page.waitForURL(/query=Admin(%20|\+|\s)Document/);
 
-  await checkDocumentTabCount(page, 'All', 1);
-  await expect(page.getByRole('link', { name: 'Admin Document with Member Recipient' })).toBeVisible();
+  await checkDocumentTabCount(page, "All", 1);
+  await expect(
+    page.getByRole("link", { name: "Admin Document with Member Recipient" }),
+  ).toBeVisible();
 
   await apiSignout({ page });
 });
 
-test('[TEAMS]: search by recipient name respects visibility', async ({ page }) => {
+test("[TEAMS]: search by recipient name respects visibility", async ({ page }) => {
   const { team, owner } = await seedTeam();
   const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
   const memberUser = await seedTeamMember({
     teamId: team.id,
     role: TeamMemberRole.MEMBER,
-    name: 'Team Member',
+    name: "Team Member",
   });
 
   const { user: uniqueRecipient } = await seedUser();
@@ -174,8 +182,8 @@ test('[TEAMS]: search by recipient name respects visibility', async ({ page }) =
       type: DocumentStatus.COMPLETED,
       teamId: team.id,
       documentOptions: {
-        visibility: 'ADMIN',
-        title: 'Admin Document for Unique Recipient',
+        visibility: "ADMIN",
+        title: "Admin Document for Unique Recipient",
       },
     },
   ]);
@@ -187,11 +195,13 @@ test('[TEAMS]: search by recipient name respects visibility', async ({ page }) =
     redirectPath: `/t/${team.url}/documents`,
   });
 
-  await page.getByPlaceholder('Search documents...').fill('Unique Recipient');
+  await page.getByPlaceholder("Search documents...").fill("Unique Recipient");
   await page.waitForURL(/query=Unique(%20|\+|\s)Recipient/);
 
-  await checkDocumentTabCount(page, 'All', 1);
-  await expect(page.getByRole('link', { name: 'Admin Document for Unique Recipient' })).toBeVisible();
+  await checkDocumentTabCount(page, "All", 1);
+  await expect(
+    page.getByRole("link", { name: "Admin Document for Unique Recipient" }),
+  ).toBeVisible();
 
   await apiSignout({ page });
 
@@ -202,11 +212,13 @@ test('[TEAMS]: search by recipient name respects visibility', async ({ page }) =
     redirectPath: `/t/${team.url}/documents`,
   });
 
-  await page.getByPlaceholder('Search documents...').fill('Unique Recipient');
+  await page.getByPlaceholder("Search documents...").fill("Unique Recipient");
   await page.waitForURL(/query=Unique(%20|\+|\s)Recipient/);
 
-  await checkDocumentTabCount(page, 'All', 0);
-  await expect(page.getByRole('link', { name: 'Admin Document for Unique Recipient' })).not.toBeVisible();
+  await checkDocumentTabCount(page, "All", 0);
+  await expect(
+    page.getByRole("link", { name: "Admin Document for Unique Recipient" }),
+  ).not.toBeVisible();
 
   await apiSignout({ page });
 });

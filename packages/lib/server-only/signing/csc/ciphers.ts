@@ -1,6 +1,6 @@
-import { symmetricDecrypt, symmetricEncrypt } from '@graffiti/lib/universal/crypto';
-import { requireConfig } from '@graffiti/lib/utils/config';
-import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
+import { symmetricDecrypt, symmetricEncrypt } from "@graffiti/lib/universal/crypto";
+import { requireConfig } from "@graffiti/lib/utils/config";
+import { bytesToHex, hexToBytes } from "@noble/ciphers/utils";
 
 /**
  * Bytes-based wrappers around {@link symmetricEncrypt} / {@link symmetricDecrypt}
@@ -22,7 +22,7 @@ import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
  * otherwise fail.
  */
 export const encryptCscToken = (plaintext: string): Uint8Array => {
-  const key = requireConfig('ENCRYPTION_KEY');
+  const key = requireConfig("ENCRYPTION_KEY");
 
   const hex = symmetricEncrypt({ key, data: plaintext });
 
@@ -39,12 +39,12 @@ export const encryptCscToken = (plaintext: string): Uint8Array => {
  * folded into the null return.
  */
 export const decryptCscToken = (ciphertext: Uint8Array): string | null => {
-  const key = requireConfig('ENCRYPTION_KEY');
+  const key = requireConfig("ENCRYPTION_KEY");
 
   try {
     const buf = symmetricDecrypt({ key, data: bytesToHex(ciphertext) });
 
-    return Buffer.from(buf).toString('utf8');
+    return Buffer.from(buf).toString("utf8");
   } catch {
     return null;
   }

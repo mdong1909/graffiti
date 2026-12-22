@@ -1,45 +1,50 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, folders } from '@graffiti/db/schema';
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '@graffiti/lib/constants/teams';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { updateDocumentMeta } from '@graffiti/lib/server-only/document-meta/upsert-document-meta';
-import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
-import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
-import { sendDocument } from '@graffiti/lib/server-only/document/send-document';
-import { createAttachment } from '@graffiti/lib/server-only/envelope-attachment/create-attachment';
-import { deleteAttachment } from '@graffiti/lib/server-only/envelope-attachment/delete-attachment';
-import { duplicateEnvelope } from '@graffiti/lib/server-only/envelope/duplicate-envelope';
-import { getMultipleEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
-import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelope';
-import { createOrGetShareLink } from '@graffiti/lib/server-only/share/create-or-get-share-link';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, folders } from "@graffiti/db/schema";
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "@graffiti/lib/constants/teams";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { updateDocumentMeta } from "@graffiti/lib/server-only/document-meta/upsert-document-meta";
+import { cancelDocument } from "@graffiti/lib/server-only/document/cancel-document";
+import { deleteDocument } from "@graffiti/lib/server-only/document/delete-document";
+import { sendDocument } from "@graffiti/lib/server-only/document/send-document";
+import { createAttachment } from "@graffiti/lib/server-only/envelope-attachment/create-attachment";
+import { deleteAttachment } from "@graffiti/lib/server-only/envelope-attachment/delete-attachment";
+import { duplicateEnvelope } from "@graffiti/lib/server-only/envelope/duplicate-envelope";
+import { getMultipleEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelopes-by-ids";
+import { updateEnvelope } from "@graffiti/lib/server-only/envelope/update-envelope";
+import { createOrGetShareLink } from "@graffiti/lib/server-only/share/create-or-get-share-link";
 import {
   ZDistributeEnvelopeMetaSchema,
   ZUpdateEnvelopeRequestSchema,
-} from '@graffiti/lib/types/envelope/update-envelope';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
-import { logger } from '@graffiti/lib/utils/logger';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { and, eq, inArray } from 'drizzle-orm';
-import pMap from 'p-map';
-import { z } from 'zod';
+} from "@graffiti/lib/types/envelope/update-envelope";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
+import { logger } from "@graffiti/lib/utils/logger";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { and, eq, inArray } from "drizzle-orm";
+import pMap from "p-map";
+import { z } from "zod";
 
-import type { FateContext } from '../context';
-import { readRecord, viewerMutation } from '../define';
-import type { FateSelection } from '../define';
-import { envelopeRecordId, parseEnvelopeRecordId } from './record-ids';
-import { envelopeAttachmentDataView, envelopeDataView, loadEnvelopeRecord, toEnvelopeAttachmentRecord } from './types';
+import type { FateContext } from "../context";
+import { readRecord, viewerMutation } from "../define";
+import type { FateSelection } from "../define";
+import { envelopeRecordId, parseEnvelopeRecordId } from "./record-ids";
+import {
+  envelopeAttachmentDataView,
+  envelopeDataView,
+  loadEnvelopeRecord,
+  toEnvelopeAttachmentRecord,
+} from "./types";
 
 /**
  * What answers a delete: only the id, which is all the browser needs to drop the record from its lists.
  */
-const deletedEnvelopeDataView = dataView<{ id: string }>('Envelope')({
+const deletedEnvelopeDataView = dataView<{ id: string }>("Envelope")({
   id: true,
 });
 
-const deletedEnvelopeAttachmentDataView = dataView<{ id: string }>('EnvelopeAttachment')({
+const deletedEnvelopeAttachmentDataView = dataView<{ id: string }>("EnvelopeAttachment")({
   id: true,
 });
 
@@ -58,13 +63,13 @@ export type EnvelopeBulkResultRecord = {
 /**
  * What a bulk action answers. Not a stored record: never readable by id.
  */
-export const envelopeBulkResultDataView = dataView<EnvelopeBulkResultRecord>('EnvelopeBulkResult')({
+export const envelopeBulkResultDataView = dataView<EnvelopeBulkResultRecord>("EnvelopeBulkResult")({
   id: true,
   count: true,
   failedIds: true,
 });
 
-export type EnvelopeBulkResult = Entity<typeof envelopeBulkResultDataView, 'EnvelopeBulkResult'>;
+export type EnvelopeBulkResult = Entity<typeof envelopeBulkResultDataView, "EnvelopeBulkResult">;
 
 type EnvelopeShareLinkRecord = {
   /**
@@ -78,13 +83,13 @@ type EnvelopeShareLinkRecord = {
 /**
  * The signed-in user's share link for a document. Not a stored record: never readable by id.
  */
-export const envelopeShareLinkDataView = dataView<EnvelopeShareLinkRecord>('EnvelopeShareLink')({
+export const envelopeShareLinkDataView = dataView<EnvelopeShareLinkRecord>("EnvelopeShareLink")({
   id: true,
   slug: true,
   email: true,
 });
 
-export type EnvelopeShareLink = Entity<typeof envelopeShareLinkDataView, 'EnvelopeShareLink'>;
+export type EnvelopeShareLink = Entity<typeof envelopeShareLinkDataView, "EnvelopeShareLink">;
 
 const ZTeamEnvelopeSchema = z.object({
   teamId: z.number().int(),
@@ -134,8 +139,11 @@ export const ZBulkCancelEnvelopesInputSchema = ZBulkDeleteEnvelopesInputSchema.e
 
 export const ZCreateEnvelopeAttachmentInputSchema = ZTeamEnvelopeSchema.extend({
   data: z.object({
-    label: z.string().min(1, 'Label is required'),
-    data: z.string().url('Must be a valid URL').refine(isHttpUrl, 'URL must use the http or https protocol'),
+    label: z.string().min(1, "Label is required"),
+    data: z
+      .string()
+      .url("Must be a valid URL")
+      .refine(isHttpUrl, "URL must use the http or https protocol"),
   }),
 });
 
@@ -154,8 +162,8 @@ export const ZDeleteEnvelopeAttachmentInputSchema = z.object({
 });
 
 export const envelopeMutations = {
-  'envelope.update': viewerMutation({
-    type: 'Envelope',
+  "envelope.update": viewerMutation({
+    type: "Envelope",
     input: ZUpdateEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, data, meta = {} } = input;
@@ -164,7 +172,7 @@ export const envelopeMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         data,
@@ -176,8 +184,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.delete': viewerMutation({
-    type: 'Envelope',
+  "envelope.delete": viewerMutation({
+    type: "Envelope",
     input: ZDeleteEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, id } = input;
@@ -185,7 +193,7 @@ export const envelopeMutations = {
 
       if (!recordId || recordId.teamId !== teamId) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'id must be an envelope record id in the given team',
+          message: "id must be an envelope record id in the given team",
         });
       }
 
@@ -200,13 +208,13 @@ export const envelopeMutations = {
 
       if (!unsafeEnvelope) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Envelope not found',
+          message: "Envelope not found",
         });
       }
 
       if (unsafeEnvelope.type !== EnvelopeType.DOCUMENT) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Templates are not supported',
+          message: "Templates are not supported",
         });
       }
 
@@ -214,7 +222,7 @@ export const envelopeMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         requestMetadata: ctx.metadata,
@@ -231,15 +239,15 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.cancel': viewerMutation({
-    type: 'Envelope',
+  "envelope.cancel": viewerMutation({
+    type: "Envelope",
     input: ZCancelEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, reason } = input;
 
       await cancelDocument({
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         userId: viewer.id,
@@ -252,8 +260,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.duplicate': viewerMutation({
-    type: 'Envelope',
+  "envelope.duplicate": viewerMutation({
+    type: "Envelope",
     input: ZDuplicateEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, includeRecipients, includeFields, includeContents } = input;
@@ -262,7 +270,7 @@ export const envelopeMutations = {
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         requestMetadata: ctx.metadata,
@@ -273,12 +281,17 @@ export const envelopeMutations = {
         },
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, duplicatedEnvelope.id), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(teamId, duplicatedEnvelope.id),
+        selection,
+      );
     },
   }),
 
-  'envelope.distribute': viewerMutation({
-    type: 'Envelope',
+  "envelope.distribute": viewerMutation({
+    type: "Envelope",
     input: ZDistributeEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, meta = {} } = input;
@@ -288,7 +301,7 @@ export const envelopeMutations = {
           userId: viewer.id,
           teamId,
           id: {
-            type: 'envelopeId',
+            type: "envelopeId",
             id: envelopeId,
           },
           subject: meta.subject,
@@ -307,7 +320,7 @@ export const envelopeMutations = {
       await sendDocument({
         userId: viewer.id,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         teamId,
@@ -318,21 +331,21 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.redistribute': viewerMutation({
-    type: 'Envelope',
+  "envelope.redistribute": viewerMutation({
+    type: "Envelope",
     input: ZRedistributeEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, recipients } = input;
 
       // fate's client generator evaluates this module in Node, which cannot load the email templates
       // `resend-document` renders at import time, so it is loaded when the mutation runs.
-      const { resendDocument } = await import('@graffiti/lib/server-only/document/resend-document');
+      const { resendDocument } = await import("@graffiti/lib/server-only/document/resend-document");
 
       await resendDocument({
         userId: viewer.id,
         teamId,
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         recipients,
@@ -343,15 +356,15 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.bulkMove': viewerMutation({
-    type: 'EnvelopeBulkResult',
+  "envelope.bulkMove": viewerMutation({
+    type: "EnvelopeBulkResult",
     input: ZBulkMoveEnvelopesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeIds, envelopeType, folderId } = input;
 
       const { envelopeWhere, team } = await getMultipleEnvelopeWhere({
         ids: {
-          type: 'envelopeId',
+          type: "envelopeId",
           ids: envelopeIds,
         },
         userId: viewer.id,
@@ -372,7 +385,7 @@ export const envelopeMutations = {
 
         if (!folder) {
           throw new AppError(AppErrorCode.NOT_FOUND, {
-            message: 'Folder not found or access denied',
+            message: "Folder not found or access denied",
           });
         }
       }
@@ -400,8 +413,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.bulkDelete': viewerMutation({
-    type: 'EnvelopeBulkResult',
+  "envelope.bulkDelete": viewerMutation({
+    type: "EnvelopeBulkResult",
     input: ZBulkDeleteEnvelopesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeIds } = input;
@@ -410,11 +423,11 @@ export const envelopeMutations = {
         viewer,
         teamId,
         envelopeIds,
-        action: 'delete',
+        action: "delete",
         run: async (envelopeId) => {
           await deleteDocument({
             id: {
-              type: 'envelopeId',
+              type: "envelopeId",
               id: envelopeId,
             },
             userId: viewer.id,
@@ -428,8 +441,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.bulkCancel': viewerMutation({
-    type: 'EnvelopeBulkResult',
+  "envelope.bulkCancel": viewerMutation({
+    type: "EnvelopeBulkResult",
     input: ZBulkCancelEnvelopesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeIds, reason } = input;
@@ -438,11 +451,11 @@ export const envelopeMutations = {
         viewer,
         teamId,
         envelopeIds,
-        action: 'cancel',
+        action: "cancel",
         run: async (envelopeId) => {
           await cancelDocument({
             id: {
-              type: 'envelopeId',
+              type: "envelopeId",
               id: envelopeId,
             },
             userId: viewer.id,
@@ -457,8 +470,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelope.createShareLink': viewerMutation({
-    type: 'EnvelopeShareLink',
+  "envelope.createShareLink": viewerMutation({
+    type: "EnvelopeShareLink",
     input: z.object({
       envelopeId: z.string(),
     }),
@@ -481,8 +494,8 @@ export const envelopeMutations = {
     },
   }),
 
-  'envelopeAttachment.create': viewerMutation({
-    type: 'EnvelopeAttachment',
+  "envelopeAttachment.create": viewerMutation({
+    type: "EnvelopeAttachment",
     input: ZCreateEnvelopeAttachmentInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, envelopeId, data } = input;
@@ -494,12 +507,17 @@ export const envelopeMutations = {
         data,
       });
 
-      return await readRecord(ctx, envelopeAttachmentDataView, toEnvelopeAttachmentRecord(attachment), selection);
+      return await readRecord(
+        ctx,
+        envelopeAttachmentDataView,
+        toEnvelopeAttachmentRecord(attachment),
+        selection,
+      );
     },
   }),
 
-  'envelopeAttachment.delete': viewerMutation({
-    type: 'EnvelopeAttachment',
+  "envelopeAttachment.delete": viewerMutation({
+    type: "EnvelopeAttachment",
     input: ZDeleteEnvelopeAttachmentInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, id } = input;
@@ -531,13 +549,13 @@ export const answerWithEnvelope = async (
   const envelope = await loadEnvelopeRecord({
     viewer,
     id,
-    withAttachments: isSelected(selection, 'attachments'),
-    withFieldSignatures: isSelected(selection, 'fieldSignatures'),
+    withAttachments: isSelected(selection, "attachments"),
+    withFieldSignatures: isSelected(selection, "fieldSignatures"),
   });
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope could not be found',
+      message: "Envelope could not be found",
     });
   }
 
@@ -561,12 +579,12 @@ const runOnDocuments = async ({
   viewer: SessionUser;
   teamId: number;
   envelopeIds: Array<string>;
-  action: 'delete' | 'cancel';
+  action: "delete" | "cancel";
   run: (envelopeId: string) => Promise<void>;
 }): Promise<EnvelopeBulkResultRecord> => {
   const { envelopeWhere } = await getMultipleEnvelopeWhere({
     ids: {
-      type: 'envelopeId',
+      type: "envelopeId",
       ids: envelopeIds,
     },
     userId: viewer.id,

@@ -1,18 +1,18 @@
-import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Group, Text } from '@mantine/core';
-import { Link } from '@void/react';
-import { useState } from 'react';
+import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Group, Text } from "@mantine/core";
+import { Link } from "@void/react";
+import { useState } from "react";
 
-import { useAsyncAction } from '~/client/fate/use-async-action';
-import { postTeamInviteAction } from '~/client/team/team-invite-action';
-import { AuthMessage } from '~/components/pages/unauthenticated/auth-message';
+import { useAsyncAction } from "~/client/fate/use-async-action";
+import { postTeamInviteAction } from "~/client/team/team-invite-action";
+import { AuthMessage } from "~/components/pages/unauthenticated/auth-message";
 
-import type { Props } from './[token].server';
+import type { Props } from "./[token].server";
 
 export default function AcceptInvitationPage(data: Props) {
-  if (data.state === 'InvalidLink') {
+  if (data.state === "InvalidLink") {
     return (
       <AuthMessage
         title="Invalid token"
@@ -29,7 +29,7 @@ export default function AcceptInvitationPage(data: Props) {
     );
   }
 
-  if (data.state === 'AlreadyAccepted') {
+  if (data.state === "AlreadyAccepted") {
     return (
       <AuthMessage
         title="Invitation already accepted"
@@ -46,7 +46,7 @@ export default function AcceptInvitationPage(data: Props) {
     );
   }
 
-  if (data.state === 'AlreadyDeclined') {
+  if (data.state === "AlreadyDeclined") {
     return <InvitationDeclined teamName={data.teamName} />;
   }
 
@@ -71,7 +71,7 @@ type PendingInvitationProps = {
   actionIsDecline: boolean;
 };
 
-type InvitationResult = 'idle' | 'accepted' | 'declined';
+type InvitationResult = "idle" | "accepted" | "declined";
 
 const PendingInvitation = ({
   token,
@@ -83,17 +83,17 @@ const PendingInvitation = ({
 }: PendingInvitationProps) => {
   const { refreshSession } = useOptionalSession();
 
-  const [result, setResult] = useState<InvitationResult>('idle');
+  const [result, setResult] = useState<InvitationResult>("idle");
   const [hasAcceptFailed, setHasAcceptFailed] = useState(false);
   const [hasDeclineFailed, setHasDeclineFailed] = useState(false);
 
   const acceptInvitation = useAsyncAction(
-    async (input: { token: string }) => await postTeamInviteAction(input, 'accept'),
+    async (input: { token: string }) => await postTeamInviteAction(input, "accept"),
     {
       onSuccess: async () => {
         await refreshSession();
 
-        setResult('accepted');
+        setResult("accepted");
       },
       onError: () => {
         setHasAcceptFailed(true);
@@ -102,12 +102,12 @@ const PendingInvitation = ({
   );
 
   const declineInvitation = useAsyncAction(
-    async (input: { token: string }) => await postTeamInviteAction(input, 'decline'),
+    async (input: { token: string }) => await postTeamInviteAction(input, "decline"),
     {
       onSuccess: async () => {
         await refreshSession();
 
-        setResult('declined');
+        setResult("declined");
       },
       onError: () => {
         setHasDeclineFailed(true);
@@ -115,7 +115,7 @@ const PendingInvitation = ({
     },
   );
 
-  if (result === 'accepted') {
+  if (result === "accepted") {
     return (
       <AuthMessage
         title="Invitation accepted!"
@@ -138,7 +138,7 @@ const PendingInvitation = ({
     );
   }
 
-  if (result === 'declined') {
+  if (result === "declined") {
     return <InvitationDeclined teamName={teamName} />;
   }
 
@@ -202,12 +202,14 @@ const PendingInvitation = ({
 
       {hasAcceptFailed && (
         <Text c="red" size="sm">
-          We were unable to add you to <strong>{teamName}</strong> at this time. Please try again later, or contact the
-          team administrator.
+          We were unable to add you to <strong>{teamName}</strong> at this time. Please try again
+          later, or contact the team administrator.
         </Text>
       )}
 
-      <ControlNote>{hasDeclineFailed && 'Unable to decline this invitation at this time.'}</ControlNote>
+      <ControlNote>
+        {hasDeclineFailed && "Unable to decline this invitation at this time."}
+      </ControlNote>
     </AuthMessage>
   );
 };

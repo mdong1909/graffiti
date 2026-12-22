@@ -1,27 +1,34 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, users } from '@graffiti/db/schema';
-import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import type { Field, User } from '@graffiti/db/types';
-import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients as recipientsTable, users } from "@graffiti/db/schema";
+import {
+  seedPendingDocument,
+  seedPendingDocumentWithFullFields,
+} from "@graffiti/db/seed/documents";
+import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
+import type { Field, User } from "@graffiti/db/types";
+import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
-import { signSignaturePad } from '../fixtures/signature';
-import { generateEmailTwoFactorCode } from '../fixtures/two-factor';
+import { apiSignin } from "../fixtures/authentication";
+import {
+  getCompleteButton,
+  insertSigningFields,
+  waitForSigningCanvas,
+} from "../fixtures/envelope-signing";
+import { signSignaturePad } from "../fixtures/signature";
+import { generateEmailTwoFactorCode } from "../fixtures/two-factor";
 
-test('[DOCUMENT_AUTH]: should grant access when not required', async ({ page }) => {
+test("[DOCUMENT_AUTH]: should grant access when not required", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { user: recipientWithAccount } = await seedUser();
 
   const document = await seedPendingDocument(user, team.id, [
     recipientWithAccount,
-    'recipientwithoutaccount@graffiti.test',
+    "recipientwithoutaccount@graffiti.test",
   ]);
 
   const recipients = await db.query.recipients.findMany({
@@ -32,11 +39,11 @@ test('[DOCUMENT_AUTH]: should grant access when not required', async ({ page }) 
 
   for (const token of tokens) {
     await page.goto(`/sign/${token}`);
-    await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
   }
 });
 
-test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page }) => {
+test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { user: recipientWithAccount } = await seedUser();
@@ -44,11 +51,11 @@ test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page
   const document = await seedPendingDocument(
     user,
     team.id,
-    [recipientWithAccount, 'recipientwithoutaccount@graffiti.test'],
+    [recipientWithAccount, "recipientwithoutaccount@graffiti.test"],
     {
       createDocumentOptions: {
         authOptions: createDocumentAuthOptions({
-          globalAccessAuth: ['ACCOUNT'],
+          globalAccessAuth: ["ACCOUNT"],
           globalActionAuth: [],
         }),
       },
@@ -64,8 +71,8 @@ test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page
     const { email, token } = recipient;
 
     await page.goto(`/sign/${token}`);
-    await expect(page.getByRole('heading', { name: 'Authentication required' })).toBeVisible();
-    await expect(page.getByRole('paragraph')).toContainText(email);
+    await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
+    await expect(page.getByRole("paragraph")).toContainText(email);
   }
 
   await apiSignin({
@@ -81,26 +88,28 @@ test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page
 
     // Recipient should be granted access.
     if (recipient.email === recipientWithAccount.email) {
-      await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
     }
 
     // Recipient should still be denied.
     if (recipient.email !== recipientWithAccount.email) {
-      await expect(page.getByRole('heading', { name: 'Authentication required' })).toBeVisible();
-      await expect(page.getByRole('paragraph')).toContainText(email);
+      await expect(page.getByRole("heading", { name: "Authentication required" })).toBeVisible();
+      await expect(page.getByRole("paragraph")).toContainText(email);
     }
   }
 });
 
-test('[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has no authenticator', async ({ page }) => {
+test("[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has no authenticator", async ({
+  page,
+}) => {
   const recipient = await seedTwoFactorAccessDocument(seedTestEmail());
 
   await page.goto(`/sign/${recipient.token}`);
   await openTwoFactorStep(page, recipient.fields[0]);
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
-  await expect(dialog.getByRole('heading', { name: 'Enter verification code' })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Enter verification code" })).toBeVisible();
 
   // The timer only shows after the email request succeeds.
   await expect(dialog.getByText(/Expires in/)).toBeVisible();
@@ -110,13 +119,15 @@ test('[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has 
     email: recipient.email,
   });
 
-  await dialog.getByLabel('2FA code').fill(code);
-  await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
+  await dialog.getByLabel("2FA code").fill(code);
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
 
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 });
 
-test('[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2FA method', async ({ page }) => {
+test("[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2FA method", async ({
+  page,
+}) => {
   const { user: recipientUser } = await seedUser();
 
   const recipient = await seedTwoFactorAccessDocument(recipientUser);
@@ -133,10 +144,10 @@ test('[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2
   await page.goto(`/sign/${recipient.token}`);
   await openTwoFactorStep(page, recipient.fields[0]);
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
-  await expect(dialog.getByRole('heading', { name: 'Choose verification method' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /Authenticator app/ })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Choose verification method" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Authenticator app/ })).toBeVisible();
 });
 
 const seedTwoFactorAccessDocument = async (recipient: User | string) => {
@@ -149,7 +160,7 @@ const seedTwoFactorAccessDocument = async (recipient: User | string) => {
     fields: [FieldType.SIGNATURE],
     updateDocumentOptions: {
       authOptions: createDocumentAuthOptions({
-        globalAccessAuth: ['TWO_FACTOR_AUTH'],
+        globalAccessAuth: ["TWO_FACTOR_AUTH"],
         globalActionAuth: [],
       }),
     },
@@ -159,12 +170,12 @@ const seedTwoFactorAccessDocument = async (recipient: User | string) => {
 };
 
 const openTwoFactorStep = async (page: Page, signatureField: Field) => {
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await insertSigningFields(page, await waitForSigningCanvas(page), [signatureField]);
 
   await getCompleteButton(page).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
 };

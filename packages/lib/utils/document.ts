@@ -1,15 +1,17 @@
-import { DocumentDistributionMethod, DocumentStatus } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope, TeamGlobalSettings } from '@graffiti/db/types';
+import { DocumentDistributionMethod, DocumentStatus } from "@graffiti/db/enums";
+import type { DocumentMeta, Envelope, TeamGlobalSettings } from "@graffiti/db/types";
 
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '../constants/time-zones';
-import { resolveSigningOrder } from '../server-only/signature-level/resolve-signing-order';
-import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "../constants/time-zones";
+import { resolveSigningOrder } from "../server-only/signature-level/resolve-signing-order";
+import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "../types/document-email";
 
-export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | DocumentStatus) => {
-  const status = typeof document === 'string' ? document : document.status;
+export const isDocumentCompleted = (document: Pick<Envelope, "status"> | DocumentStatus) => {
+  const status = typeof document === "string" ? document : document.status;
 
   return (
-    status === DocumentStatus.COMPLETED || status === DocumentStatus.REJECTED || status === DocumentStatus.CANCELLED
+    status === DocumentStatus.COMPLETED ||
+    status === DocumentStatus.REJECTED ||
+    status === DocumentStatus.CANCELLED
   );
 };
 
@@ -28,7 +30,7 @@ export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | Documen
  * @returns The derived document meta.
  */
 export const extractDerivedDocumentMeta = (
-  settings: Omit<TeamGlobalSettings, 'id'>,
+  settings: Omit<TeamGlobalSettings, "id">,
   overrideMeta: Partial<DocumentMeta> | undefined | null,
   signatureLevel: string,
 ) => {
@@ -55,15 +57,17 @@ export const extractDerivedDocumentMeta = (
 
     // Email settings.
     emailReplyTo: meta.emailReplyTo ?? settings.emailReplyTo,
-    emailSettings: meta.emailSettings || settings.emailDocumentSettings || DEFAULT_DOCUMENT_EMAIL_SETTINGS,
+    emailSettings:
+      meta.emailSettings || settings.emailDocumentSettings || DEFAULT_DOCUMENT_EMAIL_SETTINGS,
 
     // Envelope expiration.
-    envelopeExpirationPeriod: meta.envelopeExpirationPeriod ?? settings.envelopeExpirationPeriod ?? null,
+    envelopeExpirationPeriod:
+      meta.envelopeExpirationPeriod ?? settings.envelopeExpirationPeriod ?? null,
 
     // Reminder settings.
     reminderSettings: meta.reminderSettings ?? settings.reminderSettings ?? null,
 
     // Rejection settings.
     allowDocumentRejection: meta.allowDocumentRejection ?? settings.allowDocumentRejection,
-  } satisfies Omit<DocumentMeta, 'id'>;
+  } satisfies Omit<DocumentMeta, "id">;
 };

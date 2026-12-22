@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import classes from './settings-row.module.css';
+import classes from "./settings-row.module.css";
 
 type SettingsRowProps = {
   label: ReactNode;
@@ -15,9 +15,9 @@ type SettingsRowProps = {
   /** Opens under the row, for its editor or a list of what it holds. */
   detail?: ReactNode;
   /** `danger` for a row whose action can't be undone, like deleting the account. */
-  tone?: 'danger';
+  tone?: "danger";
   id?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -33,7 +33,7 @@ export const SettingsRow = ({
   detail,
   tone,
   id,
-  'data-testid': testId,
+  "data-testid": testId,
 }: SettingsRowProps) => (
   <div id={id} className={classes.row} data-tone={tone} data-testid={testId}>
     <div className={classes.main}>

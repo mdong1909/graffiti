@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db/node';
-import { documentMetas, envelopes } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import type { Locator, Page } from '@playwright/test';
-import { expect } from '@playwright/test';
-import { eq } from 'drizzle-orm';
-import type Konva from 'konva';
+import { db } from "@graffiti/db/node";
+import { documentMetas, envelopes } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import type { Locator, Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import type Konva from "konva";
 
-import { apiSignin } from './authentication';
+import { apiSignin } from "./authentication";
 
 export type TEnvelopeEditorSurface = {
   root: Page;
@@ -20,7 +20,7 @@ export type TEnvelopeEditorSurface = {
   teamId: number;
 };
 
-type TEnvelopeEditorType = 'DOCUMENT';
+type TEnvelopeEditorType = "DOCUMENT";
 
 export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
   const { user, team } = await seedUser();
@@ -36,10 +36,10 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   return {
     root: page,
     envelopeId: document.id,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     userId: user.id,
     userEmail: user.email,
-    userName: user.name ?? '',
+    userName: user.name ?? "",
     teamId: team.id,
   };
 };
@@ -52,17 +52,20 @@ export const updateEnvelopeDocumentMeta = async (
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
     }),
-    'envelope',
+    "envelope",
   );
 
   await db.update(documentMetas).set(values).where(eq(documentMetas.id, envelope.documentMetaId));
 };
 
-export const getEnvelopeEditorSettingsTrigger = (root: Page) => root.locator('button[title="Settings"]');
+export const getEnvelopeEditorSettingsTrigger = (root: Page) =>
+  root.locator('button[title="Settings"]');
 
-export const getEnvelopeItemTitleInputs = (root: Page) => root.locator('[data-testid^="envelope-item-title-input-"]');
+export const getEnvelopeItemTitleInputs = (root: Page) =>
+  root.locator('[data-testid^="envelope-item-title-input-"]');
 
-export const getEnvelopeItemDragHandles = (root: Page) => root.locator('[data-testid^="envelope-item-drag-handle-"]');
+export const getEnvelopeItemDragHandles = (root: Page) =>
+  root.locator('[data-testid^="envelope-item-drag-handle-"]');
 
 export const getEnvelopeItemRemoveButtons = (root: Page) =>
   root.locator('[data-testid^="envelope-item-remove-button-"]');
@@ -73,26 +76,32 @@ export const getEnvelopeItemReplaceButtons = (root: Page) =>
 export const getEnvelopeItemDropzoneInput = (root: Page) =>
   root.locator('[data-testid="envelope-item-dropzone"] input[type="file"]');
 
-export const getRecipientEmailInputs = (root: Page) => root.locator('[data-testid="signer-email-input"]');
+export const getRecipientEmailInputs = (root: Page) =>
+  root.locator('[data-testid="signer-email-input"]');
 
-export const getRecipientNameInputs = (root: Page) => root.locator('input[placeholder^="Recipient "]');
+export const getRecipientNameInputs = (root: Page) =>
+  root.locator('input[placeholder^="Recipient "]');
 
 export const getRecipientRows = (root: Page) =>
-  root.locator('[data-testid="signer-email-input"]').locator('xpath=ancestor::fieldset[1]');
+  root.locator('[data-testid="signer-email-input"]').locator("xpath=ancestor::fieldset[1]");
 
-export const getRecipientRemoveButtons = (root: Page) => root.locator('[data-testid="remove-signer-button"]');
+export const getRecipientRemoveButtons = (root: Page) =>
+  root.locator('[data-testid="remove-signer-button"]');
 
-export const clickEnvelopeEditorStep = async (root: Page, stepId: 'upload' | 'addFields' | 'preview') => {
+export const clickEnvelopeEditorStep = async (
+  root: Page,
+  stepId: "upload" | "addFields" | "preview",
+) => {
   await root.waitForTimeout(200);
   await root.locator(`[data-testid="envelope-editor-step-${stepId}"]`).first().click();
 };
 
 export const clickAddMyselfButton = async (root: Page) => {
-  await root.getByRole('button', { name: 'Add Myself' }).click();
+  await root.getByRole("button", { name: "Add Myself" }).click();
 };
 
 export const clickAddSignerButton = async (root: Page) => {
-  await root.getByRole('button', { name: 'Add Signer' }).click();
+  await root.getByRole("button", { name: "Add Signer" }).click();
 };
 
 export const setRecipientEmail = async (root: Page, index: number, email: string) => {
@@ -106,35 +115,48 @@ export const setRecipientName = async (root: Page, index: number, name: string) 
 export const setRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel: 'Needs to sign' | 'Needs to approve' | 'Needs to view' | 'Receives copy' | 'Can prepare',
+  roleLabel:
+    | "Needs to sign"
+    | "Needs to approve"
+    | "Needs to view"
+    | "Receives copy"
+    | "Can prepare",
 ) => {
   const row = getRecipientRows(root).nth(index);
 
   await row.locator('button[role="combobox"]').first().click();
-  await root.getByRole('option', { name: roleLabel }).click();
+  await root.getByRole("option", { name: roleLabel }).click();
 };
 
 export const assertRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel: 'Needs to sign' | 'Needs to approve' | 'Needs to view' | 'Receives copy' | 'Can prepare',
+  roleLabel:
+    | "Needs to sign"
+    | "Needs to approve"
+    | "Needs to view"
+    | "Receives copy"
+    | "Can prepare",
 ) => {
   const row = getRecipientRows(root).nth(index);
   const roleValueByLabel: Record<typeof roleLabel, string> = {
-    'Needs to sign': 'SIGNER',
-    'Needs to approve': 'APPROVER',
-    'Needs to view': 'VIEWER',
-    'Receives copy': 'CC',
-    'Can prepare': 'ASSISTANT',
+    "Needs to sign": "SIGNER",
+    "Needs to approve": "APPROVER",
+    "Needs to view": "VIEWER",
+    "Receives copy": "CC",
+    "Can prepare": "ASSISTANT",
   };
 
-  await expect(row.locator('button[role="combobox"]').first()).toHaveAttribute('title', roleValueByLabel[roleLabel]);
+  await expect(row.locator('button[role="combobox"]').first()).toHaveAttribute(
+    "title",
+    roleValueByLabel[roleLabel],
+  );
 };
 
 export const toggleSigningOrder = async (root: Page, enabled: boolean) => {
-  const checkbox = root.locator('#signingOrder');
-  const currentState = await checkbox.getAttribute('aria-checked');
-  const isEnabled = currentState === 'true';
+  const checkbox = root.locator("#signingOrder");
+  const currentState = await checkbox.getAttribute("aria-checked");
+  const isEnabled = currentState === "true";
 
   if (isEnabled !== enabled) {
     await checkbox.click();
@@ -142,9 +164,9 @@ export const toggleSigningOrder = async (root: Page, enabled: boolean) => {
 };
 
 export const toggleAllowDictateSigners = async (root: Page, enabled: boolean) => {
-  const checkbox = root.locator('#allowDictateNextSigner');
-  const currentState = await checkbox.getAttribute('aria-checked');
-  const isEnabled = currentState === 'true';
+  const checkbox = root.locator("#allowDictateNextSigner");
+  const currentState = await checkbox.getAttribute("aria-checked");
+  const isEnabled = currentState === "true";
 
   if (isEnabled !== enabled) {
     await checkbox.click();
@@ -173,7 +195,7 @@ const dragHandleToTarget = async (
   const handleBox = await handle.boundingBox();
 
   if (!handleBox) {
-    throw new Error('Unable to resolve drag handle position');
+    throw new Error("Unable to resolve drag handle position");
   }
 
   const startX = handleBox.x + handleBox.width / 2;
@@ -194,14 +216,14 @@ const dragHandleToTarget = async (
   // is fixed-positioned and follows the cursor at a constant offset. Drop
   // targeting uses the dragged element's CENTRE, not the cursor, so the
   // cursor destination is compensated by that offset.
-  const draggedElement = handle.locator('xpath=ancestor-or-self::*[@data-rfd-draggable-id][1]');
+  const draggedElement = handle.locator("xpath=ancestor-or-self::*[@data-rfd-draggable-id][1]");
   const draggedBox = await draggedElement.boundingBox();
   const targetBox = await target.boundingBox();
 
   if (!draggedBox || !targetBox) {
     await root.mouse.up();
 
-    throw new Error('Unable to resolve drag positions');
+    throw new Error("Unable to resolve drag positions");
   }
 
   const itemOffsetX = draggedBox.x + draggedBox.width / 2 - cursorX;
@@ -269,13 +291,15 @@ const dragHandleToTarget = async (
   await root.waitForTimeout(400);
 };
 
-export const getRecipientStepCards = (root: Page) => root.locator('[data-testid="recipient-step-card"]');
+export const getRecipientStepCards = (root: Page) =>
+  root.locator('[data-testid="recipient-step-card"]');
 
 const getRecipientStepGaps = (root: Page) => root.locator('[data-testid="recipient-step-gap"]');
 
 const getStepDragHandles = (root: Page) => root.locator('[data-testid="step-drag-handle"]');
 
-const getRecipientRowDragHandles = (root: Page) => root.locator('[data-testid="recipient-row-drag-handle"]');
+const getRecipientRowDragHandles = (root: Page) =>
+  root.locator('[data-testid="recipient-row-drag-handle"]');
 
 /**
  * Drags a whole group card onto another card, merging the two groups.
@@ -285,7 +309,11 @@ const getRecipientRowDragHandles = (root: Page) => root.locator('[data-testid="r
  * displaces the target away from the cursor. Keyboard drags step through
  * positions (including combine states) deterministically.
  */
-export const dragGroupCardOntoCard = async (root: Page, sourceCardIndex: number, targetCardIndex: number) => {
+export const dragGroupCardOntoCard = async (
+  root: Page,
+  sourceCardIndex: number,
+  targetCardIndex: number,
+) => {
   const handle = getStepDragHandles(root).nth(sourceCardIndex);
   const target = getRecipientStepCards(root).nth(targetCardIndex);
 
@@ -293,27 +321,27 @@ export const dragGroupCardOntoCard = async (root: Page, sourceCardIndex: number,
   await handle.focus();
 
   // Lift.
-  await root.keyboard.press('Space');
+  await root.keyboard.press("Space");
   await root.waitForTimeout(250);
 
-  const direction = targetCardIndex < sourceCardIndex ? 'ArrowUp' : 'ArrowDown';
+  const direction = targetCardIndex < sourceCardIndex ? "ArrowUp" : "ArrowDown";
 
   for (let press = 0; press < 4; press += 1) {
     await root.keyboard.press(direction);
     await root.waitForTimeout(250);
 
-    if ((await target.getAttribute('data-highlighted')) !== null) {
+    if ((await target.getAttribute("data-highlighted")) !== null) {
       // Drop while the target reports the combine state.
-      await root.keyboard.press('Space');
+      await root.keyboard.press("Space");
       await root.waitForTimeout(400);
 
       return;
     }
   }
 
-  await root.keyboard.press('Escape');
+  await root.keyboard.press("Escape");
 
-  throw new Error('Combine drag did not reach the target card');
+  throw new Error("Combine drag did not reach the target card");
 };
 
 /**
@@ -327,13 +355,13 @@ export const moveGroupCardUp = async (root: Page, cardIndex: number) => {
   await handle.scrollIntoViewIfNeeded();
   await handle.focus();
 
-  await root.keyboard.press('Space');
+  await root.keyboard.press("Space");
   await root.waitForTimeout(250);
-  await root.keyboard.press('ArrowUp');
+  await root.keyboard.press("ArrowUp");
   await root.waitForTimeout(250);
-  await root.keyboard.press('ArrowUp');
+  await root.keyboard.press("ArrowUp");
   await root.waitForTimeout(250);
-  await root.keyboard.press('Space');
+  await root.keyboard.press("Space");
   await root.waitForTimeout(400);
 };
 
@@ -347,7 +375,7 @@ export const dragRecipientRowToGap = async (root: Page, rowIndex: number, gapInd
     getRecipientRowDragHandles(root).nth(rowIndex),
     getRecipientStepGaps(root).nth(gapIndex),
     // The marker class applied to a gap drop-zone while dragged over.
-    { activeAttribute: 'data-active' },
+    { activeAttribute: "data-active" },
   );
 };
 
@@ -397,7 +425,7 @@ export const sweepRecipientRowOverCard = async (
   const handleBox = await handle.boundingBox();
 
   if (!handleBox) {
-    throw new Error('Unable to resolve drag handle position');
+    throw new Error("Unable to resolve drag handle position");
   }
 
   const startX = handleBox.x + handleBox.width / 2;
@@ -417,14 +445,14 @@ export const sweepRecipientRowOverCard = async (
   // Drop targeting uses the dragged element's CENTRE, not the cursor, so
   // cursor destinations are compensated by the constant cursor-to-centre
   // offset captured at lift time.
-  const draggedElement = handle.locator('xpath=ancestor-or-self::*[@data-rfd-draggable-id][1]');
+  const draggedElement = handle.locator("xpath=ancestor-or-self::*[@data-rfd-draggable-id][1]");
   const draggedBox = await draggedElement.boundingBox();
   const cardBox = await card.boundingBox();
 
   if (!draggedBox || !cardBox) {
     await root.mouse.up();
 
-    throw new Error('Unable to resolve drag positions');
+    throw new Error("Unable to resolve drag positions");
   }
 
   const itemOffsetX = draggedBox.x + draggedBox.width / 2 - cursorX;
@@ -442,7 +470,7 @@ export const sweepRecipientRowOverCard = async (
     // Poll for activation: drag state is rendered on animation frames, so
     // under load the attributes can trail the cursor by hundreds of ms.
     for (let tick = 0; tick < 6; tick += 1) {
-      if ((await card.getAttribute('data-highlighted')) !== null) {
+      if ((await card.getAttribute("data-highlighted")) !== null) {
         result.sawCardActive = true;
 
         await root.mouse.up();
@@ -453,7 +481,9 @@ export const sweepRecipientRowOverCard = async (
       }
 
       if (!result.sawGapActive) {
-        const activeGapCount = await root.locator('[data-testid="recipient-step-gap"][data-active]').count();
+        const activeGapCount = await root
+          .locator('[data-testid="recipient-step-gap"][data-active]')
+          .count();
 
         result.sawGapActive = activeGapCount > 0;
       }
@@ -465,7 +495,7 @@ export const sweepRecipientRowOverCard = async (
   if (!result.dropped) {
     // Cancel rather than release: releasing over an active gap would extract
     // the row into a new step, silently mutating the signing order.
-    await root.keyboard.press('Escape');
+    await root.keyboard.press("Escape");
     await root.waitForTimeout(100);
     await root.mouse.up();
   }
@@ -480,20 +510,20 @@ export const sweepRecipientRowOverCard = async (
 // ---------------------------------------------------------------------------
 
 export type TEnvelopeEditorFieldButtonName =
-  | 'Signature'
-  | 'Email'
-  | 'Name'
-  | 'Initials'
-  | 'Date'
-  | 'Text'
-  | 'Number'
-  | 'Radio'
-  | 'Checkbox'
-  | 'Dropdown';
+  | "Signature"
+  | "Email"
+  | "Name"
+  | "Initials"
+  | "Date"
+  | "Text"
+  | "Number"
+  | "Radio"
+  | "Checkbox"
+  | "Dropdown";
 
 export type TCanvasPosition = { x: number; y: number };
 
-export const getFieldsCanvas = (root: Page) => root.locator('.konva-container canvas').first();
+export const getFieldsCanvas = (root: Page) => root.locator(".konva-container canvas").first();
 
 /**
  * Place a field on the first page of the PDF by selecting it from the palette and
@@ -504,7 +534,7 @@ export const placeFieldOnCanvas = async (
   fieldName: TEnvelopeEditorFieldButtonName,
   position: TCanvasPosition,
 ) => {
-  await root.getByRole('button', { name: fieldName, exact: true }).click();
+  await root.getByRole("button", { name: fieldName, exact: true }).click();
 
   const canvas = getFieldsCanvas(root);
   await expect(canvas).toBeVisible();
@@ -533,7 +563,7 @@ const isFieldSelectedAt = async (canvas: Locator, position: TCanvasPosition) =>
   await canvas.evaluate((canvasElement, { x, y }) => {
     const konva = (window as unknown as { Konva: typeof Konva }).Konva;
     const stage = konva.stages.find((stage) => stage.container().contains(canvasElement));
-    const transformer = stage?.findOne('Transformer') as Konva.Transformer | undefined;
+    const transformer = stage?.findOne("Transformer") as Konva.Transformer | undefined;
 
     return (transformer?.nodes() ?? []).some((node) => {
       const rect = node.getClientRect({ skipStroke: true });
@@ -544,30 +574,41 @@ const isFieldSelectedAt = async (canvas: Locator, position: TCanvasPosition) =>
 
 export const getFieldActionToolbarButton = (
   root: Page,
-  action: 'Change Recipient' | 'Change Field Type' | 'Duplicate' | 'Duplicate on all pages' | 'Remove',
+  action:
+    | "Change Recipient"
+    | "Change Field Type"
+    | "Duplicate"
+    | "Duplicate on all pages"
+    | "Remove",
 ) => root.locator(`button[title="${action}"]`);
 
-export const changeSelectedFieldType = async (root: Page, newTypeLabel: TEnvelopeEditorFieldButtonName) => {
-  await getFieldActionToolbarButton(root, 'Change Field Type').click();
+export const changeSelectedFieldType = async (
+  root: Page,
+  newTypeLabel: TEnvelopeEditorFieldButtonName,
+) => {
+  await getFieldActionToolbarButton(root, "Change Field Type").click();
 
-  const option = root.getByRole('option', { name: newTypeLabel, exact: true });
+  const option = root.getByRole("option", { name: newTypeLabel, exact: true });
   await expect(option).toBeVisible();
   await option.click();
 
-  await expect(root.getByRole('dialog')).toHaveCount(0);
+  await expect(root.getByRole("dialog")).toHaveCount(0);
 };
 
 // ---------------------------------------------------------------------------
 // Field settings sidebar helpers
 // ---------------------------------------------------------------------------
 
-const getFieldSettingsAdvancedTrigger = (root: Page) => root.getByTestId('field-form-advanced-trigger');
+const getFieldSettingsAdvancedTrigger = (root: Page) =>
+  root.getByTestId("field-form-advanced-trigger");
 
-export const getFieldSettingsGroupIdInput = (root: Page) => root.getByTestId('field-form-groupId');
+export const getFieldSettingsGroupIdInput = (root: Page) => root.getByTestId("field-form-groupId");
 
-export const getFieldSettingsExternalIdInput = (root: Page) => root.getByTestId('field-form-externalId');
+export const getFieldSettingsExternalIdInput = (root: Page) =>
+  root.getByTestId("field-form-externalId");
 
-export const getFieldSettingsHideLabelCheckbox = (root: Page) => root.getByTestId('field-form-hideLabel');
+export const getFieldSettingsHideLabelCheckbox = (root: Page) =>
+  root.getByTestId("field-form-hideLabel");
 
 /**
  * Expands the advanced section of the selected field's settings if it is collapsed.
@@ -576,7 +617,7 @@ export const openFieldSettingsAdvancedSection = async (root: Page) => {
   const trigger = getFieldSettingsAdvancedTrigger(root);
   await expect(trigger).toBeVisible();
 
-  const isOpen = (await trigger.getAttribute('data-state')) === 'open';
+  const isOpen = (await trigger.getAttribute("data-state")) === "open";
 
   if (!isOpen) {
     await trigger.click();
@@ -599,7 +640,7 @@ export const setFieldSettingsGroupId = async (root: Page, groupId: string) => {
 
   const input = getFieldSettingsGroupIdInput(root);
   await input.fill(groupId);
-  await input.press('Enter');
+  await input.press("Enter");
 };
 
 /**
@@ -612,7 +653,7 @@ export const createFieldSettingsGroup = async (root: Page): Promise<string> => {
   const input = getFieldSettingsGroupIdInput(root);
   await input.click();
 
-  await root.getByRole('option', { name: 'Create Group' }).click();
+  await root.getByRole("option", { name: "Create Group" }).click();
 
   await expect(input).toHaveValue(/^grp_[a-z]{6}$/);
 
@@ -630,9 +671,9 @@ export const selectFieldSettingsGroupSuggestion = async (root: Page, groupId: st
   await input.click();
   await input.fill(groupId);
 
-  await root.getByRole('option', { name: groupId }).click();
+  await root.getByRole("option", { name: groupId }).click();
 
   await expect(input).toHaveValue(groupId);
 };
 
-export const getFieldSettingsGroupSuggestions = (root: Page) => root.getByRole('option');
+export const getFieldSettingsGroupSuggestions = (root: Page) => root.getByRole("option");

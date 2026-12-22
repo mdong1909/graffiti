@@ -1,65 +1,65 @@
-import { seedUser } from '@graffiti/db/seed/users';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { seedUser } from "@graffiti/db/seed/users";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin, apiSignout, checkSessionValid } from '../fixtures/authentication';
-import { getDevInboxLink, waitForDevInboxMessage } from '../fixtures/dev-inbox';
+import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";
+import { getDevInboxLink, waitForDevInboxMessage } from "../fixtures/dev-inbox";
 
 const WEBAPP_BASE_URL = getAppUrl();
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('[USER] can reset password via forgot password', async ({ page }: { page: Page }) => {
-  const oldPassword = 'Test123!';
-  const newPassword = 'Test124!';
+test("[USER] can reset password via forgot password", async ({ page }: { page: Page }) => {
+  const oldPassword = "Test123!";
+  const newPassword = "Test124!";
 
   const { user } = await seedUser({
     password: oldPassword,
   });
 
   await page.goto(`${WEBAPP_BASE_URL}/signin`);
-  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/forgot-password`);
 
-  await page.getByRole('textbox', { name: 'Email' }).click();
-  await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
+  await page.getByRole("textbox", { name: "Email" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(user.email);
 
-  await expect(page.getByRole('button', { name: 'Reset Password' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Reset Password' }).click();
+  await expect(page.getByRole("button", { name: "Reset Password" })).toBeEnabled();
+  await page.getByRole("button", { name: "Reset Password" }).click();
 
-  await expect(page.locator('body')).toContainText('Email sent!', {
+  await expect(page.locator("body")).toContainText("Email sent!", {
     timeout: 10_000,
   });
 
   // Better Auth's link verifies the token, then redirects to the reset page with it.
   await page.goto(await getResetLink(user.email));
 
-  await page.getByLabel('Password', { exact: true }).fill(newPassword);
-  await page.getByLabel('Repeat Password').fill(newPassword);
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await page.getByLabel("Repeat Password").fill(newPassword);
 
   // Ensure both fields are filled before clicking
-  await expect(page.getByLabel('Password', { exact: true })).toHaveValue(newPassword);
-  await expect(page.getByLabel('Repeat Password')).toHaveValue(newPassword);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue(newPassword);
+  await expect(page.getByLabel("Repeat Password")).toHaveValue(newPassword);
 
-  await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Your password has been updated successfully.');
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
 
   // Assert sign in works.
   await apiSignin({
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
-  await page.waitForURL('/settings/profile');
-  await expect(page).toHaveURL('/settings/profile');
+  await page.waitForURL("/settings/profile");
+  await expect(page).toHaveURL("/settings/profile");
 });
 
-test('[USER] can reset password via user settings', async ({ page }: { page: Page }) => {
-  const oldPassword = 'Test123!';
-  const newPassword = 'Test124!';
+test("[USER] can reset password via user settings", async ({ page }: { page: Page }) => {
+  const oldPassword = "Test123!";
+  const newPassword = "Test124!";
 
   const { user } = await seedUser({
     password: oldPassword,
@@ -69,18 +69,18 @@ test('[USER] can reset password via user settings', async ({ page }: { page: Pag
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: '/settings/security',
+    redirectPath: "/settings/security",
   });
 
-  await page.getByLabel('Current password').fill(oldPassword);
-  await page.getByLabel('New password').fill(newPassword);
-  await page.getByLabel('Repeat password').fill(newPassword);
-  await page.getByRole('button', { name: 'Update password' }).click();
-  await expect(page.locator('body')).toContainText('Password updated');
+  await page.getByLabel("Current password").fill(oldPassword);
+  await page.getByLabel("New password").fill(newPassword);
+  await page.getByLabel("Repeat password").fill(newPassword);
+  await page.getByRole("button", { name: "Update password" }).click();
+  await expect(page.locator("body")).toContainText("Password updated");
 
   await waitForDevInboxMessage({
     to: user.email,
-    subject: 'Your password was changed',
+    subject: "Your password was changed",
   });
 
   await apiSignout({
@@ -92,16 +92,16 @@ test('[USER] can reset password via user settings', async ({ page }: { page: Pag
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
-  await page.waitForURL('/settings/profile');
-  await expect(page).toHaveURL('/settings/profile');
+  await page.waitForURL("/settings/profile");
+  await expect(page).toHaveURL("/settings/profile");
 });
 
-test('[USER] password reset invalidates all sessions', async ({ page }: { page: Page }) => {
-  const oldPassword = 'Test123!';
-  const newPassword = 'Test124!';
+test("[USER] password reset invalidates all sessions", async ({ page }: { page: Page }) => {
+  const oldPassword = "Test123!";
+  const newPassword = "Test124!";
 
   const { user } = await seedUser({
     password: oldPassword,
@@ -111,7 +111,7 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -121,19 +121,19 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
   await page.context().clearCookies();
 
   await page.goto(`${WEBAPP_BASE_URL}/signin`);
-  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/forgot-password`);
-  await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
-  await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Email sent!', {
+  await page.getByRole("textbox", { name: "Email" }).fill(user.email);
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  await expect(page.locator("body")).toContainText("Email sent!", {
     timeout: 10_000,
   });
 
   await page.goto(await getResetLink(user.email));
-  await page.getByLabel('Password', { exact: true }).fill(newPassword);
-  await page.getByLabel('Repeat Password').fill(newPassword);
-  await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Your password has been updated successfully.');
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await page.getByLabel("Repeat Password").fill(newPassword);
+  await page.getByRole("button", { name: "Reset Password" }).click();
+  await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
 
   await page.context().addCookies(initialCookies);
 
@@ -146,16 +146,20 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
-  await page.waitForURL('/settings/profile');
+  await page.waitForURL("/settings/profile");
   expect(await checkSessionValid(page)).toBe(true);
 });
 
-test('[USER] password update invalidates other sessions but keeps current', async ({ page }: { page: Page }) => {
-  const oldPassword = 'Test123!';
-  const newPassword = 'Test124!';
+test("[USER] password update invalidates other sessions but keeps current", async ({
+  page,
+}: {
+  page: Page;
+}) => {
+  const oldPassword = "Test123!";
+  const newPassword = "Test124!";
 
   const { user } = await seedUser({
     password: oldPassword,
@@ -165,7 +169,7 @@ test('[USER] password update invalidates other sessions but keeps current', asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -177,17 +181,17 @@ test('[USER] password update invalidates other sessions but keeps current', asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: '/settings/profile',
+    redirectPath: "/settings/profile",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
 
   await page.goto(`${WEBAPP_BASE_URL}/settings/security`);
-  await page.getByLabel('Current password').fill(oldPassword);
-  await page.getByLabel('New password').fill(newPassword);
-  await page.getByLabel('Repeat password').fill(newPassword);
-  await page.getByRole('button', { name: 'Update password' }).click();
-  await expect(page.locator('body')).toContainText('Password updated');
+  await page.getByLabel("Current password").fill(oldPassword);
+  await page.getByLabel("New password").fill(newPassword);
+  await page.getByLabel("Repeat password").fill(newPassword);
+  await page.getByRole("button", { name: "Update password" }).click();
+  await expect(page.locator("body")).toContainText("Password updated");
 
   const finalCookies = await page.context().cookies();
 
@@ -207,6 +211,6 @@ test('[USER] password update invalidates other sessions but keeps current', asyn
 const getResetLink = async (email: string) =>
   await getDevInboxLink({
     to: email,
-    subject: 'Forgot Password?',
-    pathIncludes: '/reset-password/',
+    subject: "Forgot Password?",
+    pathIncludes: "/reset-password/",
   });

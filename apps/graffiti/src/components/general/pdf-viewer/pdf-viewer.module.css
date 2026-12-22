@@ -30,7 +30,7 @@
     background-color: rgb(255 255 255 / 50%);
   }
 
-  [data-mantine-color-scheme='dark'] .errorState {
+  [data-mantine-color-scheme="dark"] .errorState {
     background-color: var(--mantine-color-body);
   }
 

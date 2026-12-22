@@ -1,13 +1,13 @@
 {
   "name": "@graffiti/lib",
   "version": "0.0.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "files": [
     "client-only/",
     "server-only/",
     "universal/"
   ],
+  "main": "./index.ts",
+  "types": "./index.ts",
   "scripts": {
     "typecheck": "tsrs --noEmit",
     "test": "vp test run",

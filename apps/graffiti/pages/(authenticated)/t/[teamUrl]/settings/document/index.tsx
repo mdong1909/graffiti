@@ -1,18 +1,18 @@
-import { DocumentSignatureType } from '@graffiti/lib/constants/document';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { Group } from '@mantine/core';
-import { useState } from 'react';
-import type { FatePageMode } from 'void-fate/react';
+import { DocumentSignatureType } from "@graffiti/lib/constants/document";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { Group } from "@mantine/core";
+import { useState } from "react";
+import type { FatePageMode } from "void-fate/react";
 
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
-import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
-import type { TDocumentPreferencesFormSchema } from '~/components/forms/document-preferences-form';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { useCurrentTeam } from '~/providers/team';
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
+import { DocumentPreferencesForm } from "~/components/forms/document-preferences-form";
+import type { TDocumentPreferencesFormSchema } from "~/components/forms/document-preferences-form";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { useCurrentTeam } from "~/providers/team";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
   return (
@@ -66,7 +66,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
       saved.flash();
     } catch (error) {
-      setSaveError('We were unable to update your document preferences at this time, please try again later');
+      setSaveError(
+        "We were unable to update your document preferences at this time, please try again later",
+      );
 
       throw error;
     }
@@ -86,8 +88,8 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       <DocumentPreferencesForm settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
 
       <Group justify="flex-end" mt="sm">
-        <ControlNote tone={saveError ? 'error' : 'positive'}>
-          {saveError ?? (saved.isOn && 'Your document preferences have been updated')}
+        <ControlNote tone={saveError ? "error" : "positive"}>
+          {saveError ?? (saved.isOn && "Your document preferences have been updated")}
         </ControlNote>
       </Group>
     </div>

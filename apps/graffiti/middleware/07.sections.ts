@@ -1,8 +1,8 @@
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
-import { defineMiddleware } from 'void';
-import { requireAuth } from 'void/auth';
+import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { defineMiddleware } from "void";
+import { requireAuth } from "void/auth";
 
-import { getPageRedirect, getSection } from '../src/server/sections';
+import { getPageRedirect, getSection } from "../src/server/sections";
 
 // Guards whole page sections by path, so a page that forgets its own check is still closed. Void
 // has no per-directory middleware under `pages/`, and the guard must also hold when a client
@@ -11,13 +11,13 @@ import { getPageRedirect, getSection } from '../src/server/sections';
 export default defineMiddleware(async (c, next) => {
   const { path } = c.req;
 
-  if (path.startsWith('/api/')) {
+  if (path.startsWith("/api/")) {
     await next();
 
     return;
   }
 
-  const redirectPath = c.req.method === 'GET' ? getPageRedirect(path) : null;
+  const redirectPath = c.req.method === "GET" ? getPageRedirect(path) : null;
 
   if (redirectPath) {
     return Response.redirect(new URL(redirectPath, c.req.url), 302);
@@ -25,16 +25,16 @@ export default defineMiddleware(async (c, next) => {
 
   const section = getSection(path);
 
-  if (section === 'public') {
+  if (section === "public") {
     await next();
 
     return;
   }
 
-  const user = requireAuth(c, { throwRedirect: '/signin' });
+  const user = requireAuth(c, { throwRedirect: "/signin" });
 
-  if (section === 'admin' && !isAdmin({ role: user.role ?? null })) {
-    return c.redirect('/');
+  if (section === "admin" && !isAdmin({ role: user.role ?? null })) {
+    return c.redirect("/");
   }
 
   await next();

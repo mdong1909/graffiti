@@ -1,15 +1,15 @@
-import type { NodePgClient, NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import type { NodePgClient, NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
-import * as relations from './relations';
-import * as schema from './schema';
+import * as relations from "./relations";
+import * as schema from "./schema";
 
 const fullSchema = { ...schema, ...relations };
 
 export type Db = NodePgDatabase<typeof fullSchema>;
 
-export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 let getConnection: (() => NodePgClient) | null = null;
 
@@ -70,7 +70,7 @@ export const db = new Proxy({} as Db, {
     const target = resolveDb();
     const value: unknown = target[property];
 
-    if (typeof value !== 'function') {
+    if (typeof value !== "function") {
       return value;
     }
 

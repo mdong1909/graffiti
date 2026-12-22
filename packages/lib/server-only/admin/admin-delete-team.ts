@@ -1,10 +1,10 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { teams } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teams } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
 
 type AdminDeleteTeamOptions = {
   teamId: number;
@@ -32,19 +32,19 @@ export const adminDeleteTeam = async ({
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
   if (team.name !== teamName) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Team name does not match',
+      message: "Team name does not match",
     });
   }
 
   // A background job, because orphaning a large number of envelopes can take a while.
   await jobs.triggerJob({
-    name: 'internal.admin-delete-team',
+    name: "internal.admin-delete-team",
     payload: {
       teamId: team.id,
       sendEmailToOwner,

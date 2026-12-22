@@ -1,12 +1,12 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { fields as fieldsTable } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { fields as fieldsTable } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { postSignRoute } from '../../fixtures/signing';
+import { apiSeedPendingDocument } from "../../fixtures/api-seeds";
+import { postSignRoute } from "../../fixtures/signing";
 
 type SeededGroupEnvelope = {
   assistantToken: string;
@@ -34,27 +34,27 @@ const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
   const laterEmail = `later-signer-${timestamp}@graffiti.test`;
 
   const { envelope, distributeResult } = await apiSeedPendingDocument({
-    title: '[TEST] Grouped assistant envelope',
+    title: "[TEST] Grouped assistant envelope",
     meta: {
-      signingOrder: 'SEQUENTIAL',
+      signingOrder: "SEQUENTIAL",
     },
     recipients: [
       {
         email: `assistant-${timestamp}@graffiti.test`,
-        name: 'Assistant',
-        role: 'ASSISTANT',
+        name: "Assistant",
+        role: "ASSISTANT",
         signingOrder: 1,
       },
       {
         email: peerEmail,
-        name: 'Peer Signer',
-        role: 'SIGNER',
+        name: "Peer Signer",
+        role: "SIGNER",
         signingOrder: 1,
       },
       {
         email: laterEmail,
-        name: 'Later Signer',
-        role: 'SIGNER',
+        name: "Later Signer",
+        role: "SIGNER",
         signingOrder: 2,
       },
     ],
@@ -71,12 +71,12 @@ const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
     ],
   });
 
-  const assistant = distributeResult.recipients.find((r) => r.role === 'ASSISTANT');
+  const assistant = distributeResult.recipients.find((r) => r.role === "ASSISTANT");
   const peer = distributeResult.recipients.find((r) => r.email === peerEmail);
   const later = distributeResult.recipients.find((r) => r.email === laterEmail);
 
   if (!assistant || !peer || !later) {
-    throw new Error('Seeded recipients not found');
+    throw new Error("Seeded recipients not found");
   }
 
   const fields = await db.query.fields.findMany({
@@ -102,13 +102,13 @@ const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
   };
 };
 
-test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access', () => {
-  test('envelope.field.sign rejects a group peer field', async ({ request }) => {
+test.describe("[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access", () => {
+  test("envelope.field.sign rejects a group peer field", async ({ request }) => {
     const { assistantToken, peerTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await postSignRoute(request, assistantToken, 'field', {
+    const res = await postSignRoute(request, assistantToken, "field", {
       fieldId: peerTextFieldId,
-      fieldValue: { type: FieldType.TEXT, value: 'TEXT' },
+      fieldValue: { type: FieldType.TEXT, value: "TEXT" },
     });
 
     expect(res.ok()).toBeFalsy();
@@ -117,20 +117,22 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
       await db.query.fields.findFirst({
         where: eq(fieldsTable.id, peerTextFieldId),
       }),
-      'field',
+      "field",
     );
 
     expect(fieldAfter.inserted).toBe(false);
   });
 });
 
-test.describe('[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients', () => {
-  test('envelope.field.sign rejects inserting a later recipient signature field', async ({ request }) => {
+test.describe("[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients", () => {
+  test("envelope.field.sign rejects inserting a later recipient signature field", async ({
+    request,
+  }) => {
     const { assistantToken, laterSignatureFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await postSignRoute(request, assistantToken, 'field', {
+    const res = await postSignRoute(request, assistantToken, "field", {
       fieldId: laterSignatureFieldId,
-      fieldValue: { type: FieldType.SIGNATURE, value: 'John Doe' },
+      fieldValue: { type: FieldType.SIGNATURE, value: "John Doe" },
     });
 
     expect(res.ok()).toBeFalsy();
@@ -142,7 +144,7 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients'
           signature: true,
         },
       }),
-      'field',
+      "field",
     );
 
     expect(fieldAfter.inserted).toBe(false);
@@ -150,13 +152,13 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients'
   });
 });
 
-test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () => {
-  test('envelope.field.sign still allows filling the assistant own field', async ({ request }) => {
+test.describe("[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities", () => {
+  test("envelope.field.sign still allows filling the assistant own field", async ({ request }) => {
     const { assistantToken, assistantOwnTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await postSignRoute(request, assistantToken, 'field', {
+    const res = await postSignRoute(request, assistantToken, "field", {
       fieldId: assistantOwnTextFieldId,
-      fieldValue: { type: FieldType.TEXT, value: 'MY OWN TEXT' },
+      fieldValue: { type: FieldType.TEXT, value: "MY OWN TEXT" },
     });
 
     expect(res.ok(), await res.text()).toBeTruthy();
@@ -165,19 +167,21 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
       await db.query.fields.findFirst({
         where: eq(fieldsTable.id, assistantOwnTextFieldId),
       }),
-      'field',
+      "field",
     );
 
     expect(fieldAfter.inserted).toBe(true);
-    expect(fieldAfter.customText).toBe('MY OWN TEXT');
+    expect(fieldAfter.customText).toBe("MY OWN TEXT");
   });
 
-  test('envelope.field.sign still allows prefilling a later recipient text field', async ({ request }) => {
+  test("envelope.field.sign still allows prefilling a later recipient text field", async ({
+    request,
+  }) => {
     const { assistantToken, laterTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await postSignRoute(request, assistantToken, 'field', {
+    const res = await postSignRoute(request, assistantToken, "field", {
       fieldId: laterTextFieldId,
-      fieldValue: { type: FieldType.TEXT, value: 'PREFILLED FOR LATER SIGNER' },
+      fieldValue: { type: FieldType.TEXT, value: "PREFILLED FOR LATER SIGNER" },
     });
 
     expect(res.ok(), await res.text()).toBeTruthy();
@@ -186,10 +190,10 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
       await db.query.fields.findFirst({
         where: eq(fieldsTable.id, laterTextFieldId),
       }),
-      'field',
+      "field",
     );
 
     expect(fieldAfter.inserted).toBe(true);
-    expect(fieldAfter.customText).toBe('PREFILLED FOR LATER SIGNER');
+    expect(fieldAfter.customText).toBe("PREFILLED FOR LATER SIGNER");
   });
 });

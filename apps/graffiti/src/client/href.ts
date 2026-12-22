@@ -1,4 +1,4 @@
-import type { Href } from 'void/routes';
+import type { Href } from "void/routes";
 
 // Path helpers in `@graffiti/lib` return plain strings, so the route checker cannot see which page a
 // computed path points at. Static paths and ones with params should use `routeUrl()` instead.

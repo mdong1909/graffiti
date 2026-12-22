@@ -1,17 +1,17 @@
 // sort-imports-ignore
-import '../konva/pdf-backend';
+import "../konva/pdf-backend";
 
-import type { EnvelopeContent, FieldWithSignature } from '@graffiti/db/types';
-import { domCanvasToPdfCanvas, toPdfBytes } from '@graffiti/pdf-canvas';
-import Konva from 'konva';
+import type { EnvelopeContent, FieldWithSignature } from "@graffiti/db/types";
+import { domCanvasToPdfCanvas, toPdfBytes } from "@graffiti/pdf-canvas";
+import Konva from "konva";
 
-import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
-import { renderContent } from '../../universal/content-renderer/render-content';
-import { renderField } from '../../universal/field-renderer/render-field';
-import { sortContentsForRender } from '../../utils/envelope-content';
-import { withPdfFonts } from './fonts';
+import type { ContentImageMap } from "../../universal/content-renderer/content-renderer";
+import { renderContent } from "../../universal/content-renderer/render-content";
+import { renderField } from "../../universal/field-renderer/render-field";
+import { sortContentsForRender } from "../../utils/envelope-content";
+import { withPdfFonts } from "./fonts";
 
-export type OverlayContent = Pick<EnvelopeContent, 'id' | 'contentMeta' | 'dataContentId'>;
+export type OverlayContent = Pick<EnvelopeContent, "id" | "contentMeta" | "dataContentId">;
 
 type InsertFieldInPDFV2Options = {
   pageWidth: number;
@@ -25,14 +25,23 @@ export const insertFieldInPDFV2 = async (options: InsertFieldInPDFV2Options) => 
   return await withPdfFonts(() => drawOverlay(options));
 };
 
-const drawOverlay = async ({ pageWidth, pageHeight, fields, contents = [], images }: InsertFieldInPDFV2Options) => {
+const drawOverlay = async ({
+  pageWidth,
+  pageHeight,
+  fields,
+  contents = [],
+  images,
+}: InsertFieldInPDFV2Options) => {
   const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
   try {
     const layer = new Konva.Layer({ listening: false });
 
     // Contents go first so they sit beneath the fields.
-    for (const content of sortContentsForRender(contents, (content) => content.contentMeta.zIndex)) {
+    for (const content of sortContentsForRender(
+      contents,
+      (content) => content.contentMeta.zIndex,
+    )) {
       renderContent(
         {
           renderId: content.id,
@@ -44,7 +53,7 @@ const drawOverlay = async ({ pageWidth, pageHeight, fields, contents = [], image
           pageLayer: layer,
           pageWidth,
           pageHeight,
-          mode: 'export',
+          mode: "export",
           images,
         },
       );
@@ -66,7 +75,7 @@ const drawOverlay = async ({ pageWidth, pageHeight, fields, contents = [], image
         pageLayer: layer,
         pageWidth,
         pageHeight,
-        mode: 'export',
+        mode: "export",
       });
     }
 

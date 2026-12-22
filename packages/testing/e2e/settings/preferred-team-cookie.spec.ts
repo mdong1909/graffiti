@@ -1,12 +1,12 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { seedTeam, seedTeamMembers } from '@graffiti/db/seed/teams';
-import type { Page } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { seedTeam, seedTeamMembers } from "@graffiti/db/seed/teams";
+import type { Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
-test.describe('Preferred team cookie', () => {
-  test('switching team in the settings switcher records that team', async ({ page }) => {
+test.describe("Preferred team cookie", () => {
+  test("switching team in the settings switcher records that team", async ({ page }) => {
     const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
@@ -21,7 +21,7 @@ test.describe('Preferred team cookie', () => {
     await expect.poll(() => readPreferredTeamUrl(page)).toBe(teamB.url);
   });
 
-  test('app root redirects into the team last selected in settings', async ({ page }) => {
+  test("app root redirects into the team last selected in settings", async ({ page }) => {
     const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
@@ -31,11 +31,11 @@ test.describe('Preferred team cookie', () => {
 
     await expect.poll(() => readPreferredTeamUrl(page)).toBe(teamB.url);
 
-    await page.goto('/');
+    await page.goto("/");
     await expect(page).toHaveURL(`/t/${teamB.url}/documents`);
   });
 
-  test('opening another team settings page records the newly selected team', async ({ page }) => {
+  test("opening another team settings page records the newly selected team", async ({ page }) => {
     const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
@@ -46,7 +46,7 @@ test.describe('Preferred team cookie', () => {
     await page.goto(`/t/${teamA.url}/settings/general`);
     expect(await readPreferredTeamUrl(page)).toBe(teamA.url);
 
-    await page.goto('/');
+    await page.goto("/");
     await expect(page).toHaveURL(`/t/${teamA.url}/documents`);
   });
 });
@@ -54,7 +54,7 @@ test.describe('Preferred team cookie', () => {
 const readPreferredTeamUrl = async (page: Page) => {
   const cookies = await page.context().cookies();
 
-  return cookies.find((cookie) => cookie.name === 'preferred-team-url')?.value ?? null;
+  return cookies.find((cookie) => cookie.name === "preferred-team-url")?.value ?? null;
 };
 
 /**
@@ -78,9 +78,9 @@ const seedTwoTeams = async () => {
 };
 
 const switchTeamInSettings = async (page: Page, teamUrl: string) => {
-  const sidebar = page.getByTestId('unified-settings-sidebar');
+  const sidebar = page.getByTestId("unified-settings-sidebar");
 
-  await sidebar.getByTestId('settings-team-switcher-trigger').click();
+  await sidebar.getByTestId("settings-team-switcher-trigger").click();
   await page.getByTestId(`settings-team-switcher-item-${teamUrl}`).click();
   await page.waitForURL(`/t/${teamUrl}/settings/general`);
 };

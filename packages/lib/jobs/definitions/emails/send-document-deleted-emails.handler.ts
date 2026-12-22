@@ -1,14 +1,20 @@
-import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
-import { createElement } from 'react';
+import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendDocumentDeletedEmailsJobDefinition } from './send-document-deleted-emails';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { isRecipientEmailValidForSending } from "../../../utils/recipients";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendDocumentDeletedEmailsJobDefinition } from "./send-document-deleted-emails";
 
-export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmailsJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendDocumentDeletedEmailsJobDefinition;
+  io: JobRunIO;
+}) => {
   const { teamId, documentName, inviterName, inviterEmail, meta, recipients } = payload;
 
   if (recipients.length === 0) {
@@ -16,9 +22,9 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
   }
 
   const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId,
     },
     meta,
@@ -31,7 +37,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
     return;
   }
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   for (const recipient of recipients) {
     await io.runTask(`send-document-deleted-emails-${recipient.email}`, async () => {
       if (!isRecipientEmailValidForSending(recipient)) {
@@ -51,7 +57,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
           name: recipient.name,
         },
         replyTo: replyToEmail,
-        subject: 'Document Cancelled',
+        subject: "Document Cancelled",
         react: template,
         branding,
       });

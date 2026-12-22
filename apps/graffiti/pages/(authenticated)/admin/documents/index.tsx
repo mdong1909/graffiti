@@ -1,35 +1,35 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { Box, Stack } from '@mantine/core';
-import { Link } from '@void/react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { Box, Stack } from "@mantine/core";
+import { Link } from "@void/react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
 
 import {
   AdminDocumentListView,
   AdminDocumentsPageView,
   AdminDocumentView,
   adminDocumentsRequest,
-} from '~/client/admin/documents-views';
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { useSearchParams } from '~/client/use-search-params';
-import { useUpdateSearchParams } from '~/client/use-update-search-params';
-import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
+} from "~/client/admin/documents-views";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { useSearchParams } from "~/client/use-search-params";
+import { useUpdateSearchParams } from "~/client/use-update-search-params";
+import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
 
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { DocumentStatus } from '~/components/general/document/document-status';
-import { SettingsHeader } from '~/components/general/settings-header';
-import classes from '~/components/pages/admin/admin-pages.module.css';
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { DocumentStatus } from "~/components/general/document/document-status";
+import { SettingsHeader } from "~/components/general/settings-header";
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function AdminDocumentsPage(page: Props) {
   return (
@@ -44,10 +44,10 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   const updateSearchParams = useUpdateSearchParams();
 
-  const [term, setTerm] = useState(() => searchParams.get('term') ?? '');
+  const [term, setTerm] = useState(() => searchParams.get("term") ?? "");
   const debouncedTerm = useDebouncedValue(term, 500);
 
-  const urlTerm = searchParams.get('term') ?? '';
+  const urlTerm = searchParams.get("term") ?? "";
 
   useEffect(() => {
     setTerm(urlTerm);
@@ -81,13 +81,13 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const columns = useMemo(() => {
     return [
       {
-        header: 'Created',
-        accessorKey: 'createdAt',
+        header: "Created",
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: 'Title',
-        accessorKey: 'title',
+        header: "Title",
+        accessorKey: "title",
         cell: ({ row }) => {
           return (
             <Link href={`/admin/documents/${row.original.id}`} className={classes.titleLink}>
@@ -97,13 +97,13 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         },
       },
       {
-        header: 'Status',
-        accessorKey: 'status',
+        header: "Status",
+        accessorKey: "status",
         cell: ({ row }) => <DocumentStatus status={row.original.status} />,
       },
       {
-        header: 'Owner',
-        accessorKey: 'owner',
+        header: "Owner",
+        accessorKey: "owner",
         cell: ({ row }) => {
           const avatarFallbackText = row.original.ownerName
             ? extractInitials(row.original.ownerName)
@@ -114,14 +114,18 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
               <TooltipTrigger>
                 <Link href={`/admin/users/${row.original.ownerId}`}>
                   <Avatar className={classes.ownerAvatar}>
-                    <AvatarFallback className={classes.ownerAvatarFallback}>{avatarFallbackText}</AvatarFallback>
+                    <AvatarFallback className={classes.ownerAvatarFallback}>
+                      {avatarFallbackText}
+                    </AvatarFallback>
                   </Avatar>
                 </Link>
               </TooltipTrigger>
 
               <TooltipContent className={classes.ownerTooltip}>
                 <Avatar className={classes.ownerAvatar}>
-                  <AvatarFallback className={classes.ownerAvatarFallback}>{avatarFallbackText}</AvatarFallback>
+                  <AvatarFallback className={classes.ownerAvatarFallback}>
+                    {avatarFallbackText}
+                  </AvatarFallback>
                 </Avatar>
 
                 <Stack gap={0} c="dimmed" fz="sm">
@@ -134,11 +138,11 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         },
       },
       {
-        header: 'Last updated',
-        accessorKey: 'updatedAt',
+        header: "Last updated",
+        accessorKey: "updatedAt",
         cell: ({ row }) => formatDate(row.original.updatedAt),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, []);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {
@@ -150,7 +154,11 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   return (
     <div>
-      <SettingsHeader hideDivider title="Manage documents" subtitle="Search and manage all documents" />
+      <SettingsHeader
+        hideDivider
+        title="Manage documents"
+        subtitle="Search and manage all documents"
+      />
 
       <Box mt="md">
         <div>
@@ -170,7 +178,9 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
               totalPages={results.totalPages}
               onPaginationChange={onPaginationChange}
             >
-              {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+              {(table) => (
+                <DataTablePagination additionalInformation="VisibleCount" table={table} />
+              )}
             </DataTable>
           </Box>
         </div>

@@ -44,13 +44,14 @@ export type TFieldGroupsPdfCell = {
 export const calculateFieldGroupsPdfCell = (
   row: number,
   column: number,
-  width: 'full' | 'column' = 'column',
+  width: "full" | "column" = "column",
 ): TFieldGroupsPdfCell => {
-  const { columnWidth, fullColumnWidth, rowHeight, rowPadding, startX, startY, labelHeight } = FIELD_GROUPS_PDF_GRID;
+  const { columnWidth, fullColumnWidth, rowHeight, rowPadding, startX, startY, labelHeight } =
+    FIELD_GROUPS_PDF_GRID;
 
   return {
     height: rowHeight,
-    width: width === 'full' ? fullColumnWidth : columnWidth,
+    width: width === "full" ? fullColumnWidth : columnWidth,
     positionX: startX + column * (columnWidth + 0.5),
     positionY: startY + labelHeight + row * (rowHeight + rowPadding + labelHeight),
   };
@@ -61,7 +62,7 @@ export type TFieldGroupsPdfPageSpec = {
   description: string;
   rows: Array<{
     label: string;
-    cells: Array<'full' | 'column'>;
+    cells: Array<"full" | "column">;
   }>;
 };
 
@@ -71,53 +72,57 @@ export type TFieldGroupsPdfPageSpec = {
  */
 export const FIELD_GROUPS_PDF_PAGES: Array<TFieldGroupsPdfPageSpec> = [
   {
-    title: 'Grouped Fields Tests',
-    description: 'Each following page covers one group type. Page 1 holds the signature.',
-    rows: [{ label: 'Signature', cells: ['column'] }],
+    title: "Grouped Fields Tests",
+    description: "Each following page covers one group type. Page 1 holds the signature.",
+    rows: [{ label: "Signature", cells: ["column"] }],
   },
   {
-    title: 'Text Group',
-    description: 'Three required text fields in one group. Filling any one fills all of them.',
+    title: "Text Group",
+    description: "Three required text fields in one group. Filling any one fills all of them.",
     rows: [
-      { label: 'Text group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'Text group (field C, full width)', cells: ['full'] },
-      { label: 'Ungrouped optional text', cells: ['column'] },
+      { label: "Text group (fields A, B)", cells: ["column", "column"] },
+      { label: "Text group (field C, full width)", cells: ["full"] },
+      { label: "Ungrouped optional text", cells: ["column"] },
     ],
   },
   {
-    title: 'Number Group',
-    description: 'Two number fields sharing a min/max rule. Filling one fills both.',
-    rows: [{ label: 'Number group (fields A, B)', cells: ['column', 'column'] }],
+    title: "Number Group",
+    description: "Two number fields sharing a min/max rule. Filling one fills both.",
+    rows: [{ label: "Number group (fields A, B)", cells: ["column", "column"] }],
   },
   {
-    title: 'Dropdown, Name and Email Groups',
-    description: 'Shared value groups for the remaining field types.',
+    title: "Dropdown, Name and Email Groups",
+    description: "Shared value groups for the remaining field types.",
     rows: [
-      { label: 'Dropdown group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'Name group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'Email group (fields A, B)', cells: ['column', 'column'] },
+      { label: "Dropdown group (fields A, B)", cells: ["column", "column"] },
+      { label: "Name group (fields A, B)", cells: ["column", "column"] },
+      { label: "Email group (fields A, B)", cells: ["column", "column"] },
     ],
   },
   {
-    title: 'Radio Group',
-    description: 'One group across three fields, each with its own options. Only one can be selected.',
+    title: "Radio Group",
+    description:
+      "One group across three fields, each with its own options. Only one can be selected.",
     rows: [
-      { label: 'Radio group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'Radio group (field C, pre-checked)', cells: ['column'] },
+      { label: "Radio group (fields A, B)", cells: ["column", "column"] },
+      { label: "Radio group (field C, pre-checked)", cells: ["column"] },
     ],
   },
   {
-    title: 'Checkbox Groups',
-    description: 'Each field has its own options. Validation rules apply to the whole group.',
+    title: "Checkbox Groups",
+    description: "Each field has its own options. Validation rules apply to the whole group.",
     rows: [
-      { label: 'At least 2 across the group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'Exactly 1 across the group (fields A, B)', cells: ['column', 'column'] },
-      { label: 'At most 2, optional, pre-checked (fields A, B with hidden labels)', cells: ['column', 'column'] },
+      { label: "At least 2 across the group (fields A, B)", cells: ["column", "column"] },
+      { label: "Exactly 1 across the group (fields A, B)", cells: ["column", "column"] },
+      {
+        label: "At most 2, optional, pre-checked (fields A, B with hidden labels)",
+        cells: ["column", "column"],
+      },
     ],
   },
   {
-    title: 'Cross Page Group',
-    description: 'Field of the text group from page 2, to verify groups span pages.',
-    rows: [{ label: 'Text group (field D)', cells: ['column'] }],
+    title: "Cross Page Group",
+    description: "Field of the text group from page 2, to verify groups span pages.",
+    rows: [{ label: "Text group (field D)", cells: ["column"] }],
   },
 ];

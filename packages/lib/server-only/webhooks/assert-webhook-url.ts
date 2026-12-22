@@ -1,10 +1,10 @@
-import { lookup } from 'node:dns/promises';
-import { z } from 'zod';
+import { lookup } from "node:dns/promises";
+import { z } from "zod";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { getConfig } from '../../utils/config';
-import { withTimeout } from '../../utils/timeout';
-import { isPrivateUrl } from './is-private-url';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { getConfig } from "../../utils/config";
+import { withTimeout } from "../../utils/timeout";
+import { isPrivateUrl } from "./is-private-url";
 
 const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
@@ -23,9 +23,10 @@ type TLookupFn = (
   },
 ) => Promise<Array<TLookupAddress> | TLookupAddress>;
 
-const normalizeHostname = (hostname: string) => hostname.toLowerCase().replace(/\.+$/, '');
+const normalizeHostname = (hostname: string) => hostname.toLowerCase().replace(/\.+$/, "");
 
-const toAddressUrl = (address: string) => (address.includes(':') ? `http://[${address}]` : `http://${address}`);
+const toAddressUrl = (address: string) =>
+  address.includes(":") ? `http://[${address}]` : `http://${address}`;
 
 /**
  * Hosts from WEBHOOK_SSRF_BYPASS_HOSTS (a comma-separated list) that may resolve to private
@@ -35,11 +36,11 @@ const toAddressUrl = (address: string) => (address.includes(':') ? `http://[${ad
  * Empty or unset = no bypasses (safe default).
  */
 const webhookSSRFBypassHosts = (): Set<string> => {
-  const raw = getConfig().WEBHOOK_SSRF_BYPASS_HOSTS ?? '';
+  const raw = getConfig().WEBHOOK_SSRF_BYPASS_HOSTS ?? "";
 
   const hosts = new Set<string>();
 
-  for (const entry of raw.split(',')) {
+  for (const entry of raw.split(",")) {
     const trimmed = entry.trim().toLowerCase();
 
     if (trimmed.length > 0) {
@@ -96,7 +97,7 @@ export const assertNotPrivateUrl = async (
 
   if (isPrivateUrl(url)) {
     throw new AppError(AppErrorCode.WEBHOOK_INVALID_REQUEST, {
-      message: 'Webhook URL resolves to a private or loopback address',
+      message: "Webhook URL resolves to a private or loopback address",
     });
   }
 
@@ -125,7 +126,7 @@ export const assertNotPrivateUrl = async (
 
     if (addresses.some(({ address }) => isPrivateUrl(toAddressUrl(address)))) {
       throw new AppError(AppErrorCode.WEBHOOK_INVALID_REQUEST, {
-        message: 'Webhook URL resolves to a private or loopback address',
+        message: "Webhook URL resolves to a private or loopback address",
       });
     }
   } catch (error) {

@@ -8,7 +8,7 @@
     background-color: var(--mantine-color-gray-0);
   }
 
-  [data-mantine-color-scheme='dark'] .root {
+  [data-mantine-color-scheme="dark"] .root {
     background-color: var(--mantine-color-body);
   }
 

@@ -1,9 +1,9 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import type { EnvelopeItem } from '@graffiti/db/types';
-import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { DocumentStatus } from "@graffiti/db/enums";
+import type { EnvelopeItem } from "@graffiti/db/types";
+import { downloadPDF } from "@graffiti/lib/client-only/download-pdf";
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -11,20 +11,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { SkeletonAvatar, SkeletonLine, SkeletonLines } from '@graffiti/ui/primitives/skeletons';
-import { Text } from '@mantine/core';
-import { DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { SkeletonAvatar, SkeletonLine, SkeletonLines } from "@graffiti/ui/primitives/skeletons";
+import { Text } from "@mantine/core";
+import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
-import { fetchEnvelopeItemsByToken } from '~/client/signing/sign-routes';
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { loadEnvelopeItems } from "~/client/envelope/envelope-items";
+import { fetchEnvelopeItemsByToken } from "~/client/signing/sign-routes";
+import { useOptionalCurrentTeam } from "~/providers/team";
 
-import classes from './envelope-download-dialog.module.css';
+import classes from "./envelope-download-dialog.module.css";
 
-type EnvelopeItemToDownload = Pick<EnvelopeItem, 'id' | 'envelopeId' | 'title' | 'order'>;
+type EnvelopeItemToDownload = Pick<EnvelopeItem, "id" | "envelopeId" | "title" | "order">;
 
 type EnvelopeDownloadDialogProps = {
   envelopeId: string;
@@ -40,7 +40,7 @@ type EnvelopeDownloadDialogProps = {
   trigger: React.ReactNode;
 };
 
-const generateDownloadKey = (envelopeItemId: string, version: 'original' | 'signed' | 'pending') =>
+const generateDownloadKey = (envelopeItemId: string, version: "original" | "signed" | "pending") =>
   `${envelopeItemId}-${version}`;
 
 export const EnvelopeDownloadDialog = ({
@@ -63,18 +63,18 @@ export const EnvelopeDownloadDialog = ({
   //     recipients are intentionally not offered this since the partial PDF carries
   //     no PKI signature and would create a leak vector for half-executed contracts)
   //   - nothing (DRAFT, REJECTED, or PENDING with recipient token)
-  const secondaryDownload = useMemo<{ version: 'signed' | 'pending'; label: string } | null>(() => {
+  const secondaryDownload = useMemo<{ version: "signed" | "pending"; label: string } | null>(() => {
     if (envelopeStatus === DocumentStatus.COMPLETED) {
       return {
-        version: 'signed',
-        label: 'Signed',
+        version: "signed",
+        label: "Signed",
       };
     }
 
     if (envelopeStatus === DocumentStatus.PENDING && !token) {
       return {
-        version: 'pending',
-        label: 'Partial',
+        version: "pending",
+        label: "Partial",
       };
     }
 
@@ -88,7 +88,10 @@ export const EnvelopeDownloadDialog = ({
     isOpen: open,
   });
 
-  const onDownload = async (envelopeItem: EnvelopeItemToDownload, version: 'original' | 'signed' | 'pending') => {
+  const onDownload = async (
+    envelopeItem: EnvelopeItemToDownload,
+    version: "original" | "signed" | "pending",
+  ) => {
     const { id: envelopeItemId } = envelopeItem;
 
     if (isDownloadingState[generateDownloadKey(envelopeItemId, version)]) {
@@ -121,7 +124,7 @@ export const EnvelopeDownloadDialog = ({
 
       logger.error(error);
 
-      setError('This document could not be downloaded at this time. Please try again.');
+      setError("This document could not be downloaded at this time. Please try again.");
     }
   };
 
@@ -174,10 +177,10 @@ export const EnvelopeDownloadDialog = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={async () => onDownload(item, 'original')}
-                      loading={isDownloadingState[generateDownloadKey(item.id, 'original')]}
+                      onClick={async () => onDownload(item, "original")}
+                      loading={isDownloadingState[generateDownloadKey(item.id, "original")]}
                     >
-                      {!isDownloadingState[generateDownloadKey(item.id, 'original')] && (
+                      {!isDownloadingState[generateDownloadKey(item.id, "original")] && (
                         <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                       )}
                       Original
@@ -188,11 +191,15 @@ export const EnvelopeDownloadDialog = ({
                         variant="default"
                         size="sm"
                         onClick={async () => onDownload(item, secondaryDownload.version)}
-                        loading={isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)]}
+                        loading={
+                          isDownloadingState[
+                            generateDownloadKey(item.id, secondaryDownload.version)
+                          ]
+                        }
                       >
-                        {!isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)] && (
-                          <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
-                        )}
+                        {!isDownloadingState[
+                          generateDownloadKey(item.id, secondaryDownload.version)
+                        ] && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
                         {secondaryDownload.label}
                       </Button>
                     )}
@@ -227,7 +234,9 @@ const useEnvelopeItemsToDownload = ({
   const fate = useFateClient();
   const teamUrl = useOptionalCurrentTeam()?.url;
 
-  const [envelopeItems, setEnvelopeItems] = useState<Array<EnvelopeItemToDownload> | undefined>(initialEnvelopeItems);
+  const [envelopeItems, setEnvelopeItems] = useState<Array<EnvelopeItemToDownload> | undefined>(
+    initialEnvelopeItems,
+  );
   const [isLoadingEnvelopeItems, setIsLoadingEnvelopeItems] = useState(false);
 
   useEffect(() => {
@@ -243,7 +252,7 @@ const useEnvelopeItemsToDownload = ({
       }
 
       if (!teamUrl) {
-        throw new Error('Downloading without a token needs the team the envelope is in');
+        throw new Error("Downloading without a token needs the team the envelope is in");
       }
 
       return await loadEnvelopeItems(fate, teamUrl, envelopeId);

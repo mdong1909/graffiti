@@ -1,23 +1,23 @@
-import type { Team, TeamEmail, TeamEmailVerification } from '@graffiti/db/types';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { Paper, Text } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useFateClient } from 'react-fate';
+import type { Team, TeamEmail, TeamEmailVerification } from "@graffiti/db/types";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { Paper, Text } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamEmailIdView, TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamEmailIdView, TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamEmailDeleteDialogProps = {
   trigger?: React.ReactNode;
   teamName: string;
-  team: Pick<Team, 'id' | 'avatarImageId' | 'name'>;
-  teamEmail: Pick<TeamEmail, 'email' | 'name'> | null;
-  emailVerification: Pick<TeamEmailVerification, 'email' | 'name' | 'expiresAt'> | null;
+  team: Pick<Team, "id" | "avatarImageId" | "name">;
+  teamEmail: Pick<TeamEmail, "email" | "name"> | null;
+  emailVerification: Pick<TeamEmailVerification, "email" | "name" | "expiresAt"> | null;
 };
 
 export const TeamEmailDeleteDialog = ({
@@ -42,7 +42,7 @@ export const TeamEmailDeleteDialog = ({
         }),
       );
     } catch {
-      return 'Unable to remove team email at this time. Please try again.';
+      return "Unable to remove team email at this time. Please try again.";
     }
   };
 
@@ -57,7 +57,7 @@ export const TeamEmailDeleteDialog = ({
         }),
       );
     } catch {
-      return 'Unable to remove email verification at this time. Please try again.';
+      return "Unable to remove email verification at this time. Please try again.";
     }
   };
 
@@ -89,7 +89,7 @@ export const TeamEmailDeleteDialog = ({
       onConfirm={onRemove}
     >
       <p>
-        This email will be removed from{' '}
+        This email will be removed from{" "}
         <Text span fw={600}>
           {teamName}
         </Text>
@@ -100,7 +100,7 @@ export const TeamEmailDeleteDialog = ({
         <AvatarWithText
           avatarClass={classes.avatarLarge}
           avatarSrc={formatAvatarUrl(team.avatarImageId)}
-          avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
+          avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? "")}
           primaryText={
             <Text span fw={600} size="sm">
               {teamEmail?.name || emailVerification?.name}

@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 import {
   ArcticFetchError,
   CodeChallengeMethod,
@@ -8,10 +8,10 @@ import {
   OAuth2RequestError,
   UnexpectedErrorResponseBodyError,
   UnexpectedResponseError,
-} from 'arctic';
-import type { OAuth2Tokens } from 'arctic';
+} from "arctic";
+import type { OAuth2Tokens } from "arctic";
 
-import { joinCscUrl } from './http';
+import { joinCscUrl } from "./http";
 
 /**
  * OAuth 2.0 surface for the CSC v1.0.4.0 protocol (§8.3.2 authorize,
@@ -84,11 +84,11 @@ type AuthorizeUrlBaseOptions = {
 
 const applyCscAuthorizeExtras = (url: URL, opts: { lang?: string; clientData?: string }): URL => {
   if (opts.lang) {
-    url.searchParams.set('lang', opts.lang);
+    url.searchParams.set("lang", opts.lang);
   }
 
   if (opts.clientData) {
-    url.searchParams.set('clientData', opts.clientData);
+    url.searchParams.set("clientData", opts.clientData);
   }
 
   return url;
@@ -103,11 +103,11 @@ export const buildCscServiceScopeAuthorizeUrl = (opts: AuthorizeUrlBaseOptions):
   const { client, oauthBaseUrl, state, codeVerifier, lang, clientData } = opts;
 
   const url = client.createAuthorizationURLWithPKCE(
-    joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/authorize' }),
+    joinCscUrl({ baseUrl: oauthBaseUrl, path: "oauth2/authorize" }),
     state,
     CodeChallengeMethod.S256,
     codeVerifier,
-    ['service'],
+    ["service"],
   );
 
   return applyCscAuthorizeExtras(url, { lang, clientData });
@@ -141,7 +141,7 @@ type CredentialScopeAuthorizeOptions = AuthorizeUrlBaseOptions & {
  * base64.
  */
 const toBase64Url = (standardBase64: string): string =>
-  standardBase64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  standardBase64.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 
 /**
  * Build the `oauth2/authorize` URL for the **credential** scope. The TSP
@@ -167,23 +167,23 @@ export const buildCscCredentialScopeAuthorizeUrl = (opts: CredentialScopeAuthori
   } = opts;
 
   const url = client.createAuthorizationURLWithPKCE(
-    joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/authorize' }),
+    joinCscUrl({ baseUrl: oauthBaseUrl, path: "oauth2/authorize" }),
     state,
     CodeChallengeMethod.S256,
     codeVerifier,
-    ['credential'],
+    ["credential"],
   );
 
-  url.searchParams.set('credentialID', credentialId);
-  url.searchParams.set('numSignatures', String(numSignatures));
-  url.searchParams.set('hash', hashes.map(toBase64Url).join(','));
+  url.searchParams.set("credentialID", credentialId);
+  url.searchParams.set("numSignatures", String(numSignatures));
+  url.searchParams.set("hash", hashes.map(toBase64Url).join(","));
 
   if (description) {
-    url.searchParams.set('description', description);
+    url.searchParams.set("description", description);
   }
 
   if (accountToken) {
-    url.searchParams.set('account_token', accountToken);
+    url.searchParams.set("account_token", accountToken);
   }
 
   return applyCscAuthorizeExtras(url, { lang, clientData });
@@ -212,17 +212,19 @@ type ExchangeCodeOptions = {
  * Inspect `tokens.tokenType()` (or `tokens.data` for raw access) to
  * discriminate.
  */
-export const exchangeCscAuthorizationCode = async (opts: ExchangeCodeOptions): Promise<OAuth2Tokens> => {
+export const exchangeCscAuthorizationCode = async (
+  opts: ExchangeCodeOptions,
+): Promise<OAuth2Tokens> => {
   const { client, oauthBaseUrl, code, codeVerifier } = opts;
 
   try {
     return await client.validateAuthorizationCode(
-      joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/token' }),
+      joinCscUrl({ baseUrl: oauthBaseUrl, path: "oauth2/token" }),
       code,
       codeVerifier,
     );
   } catch (error) {
-    throw mapArcticError(error, 'oauth2/token');
+    throw mapArcticError(error, "oauth2/token");
   }
 };
 
@@ -238,7 +240,7 @@ export const exchangeCscAuthorizationCode = async (opts: ExchangeCodeOptions): P
 const mapArcticError = (err: unknown, endpoint: string): AppError => {
   if (err instanceof OAuth2RequestError) {
     return new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
-      message: `CSC ${endpoint} rejected: ${err.code}${err.description ? ` — ${err.description}` : ''}`,
+      message: `CSC ${endpoint} rejected: ${err.code}${err.description ? ` — ${err.description}` : ""}`,
     });
   }
 

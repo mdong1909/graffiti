@@ -1,19 +1,19 @@
-import type { DocumentStatus } from '@graffiti/db/enums';
-import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { logger } from '@graffiti/lib/utils/logger';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Stack } from '@mantine/core';
-import { DownloadSimpleIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import type { DocumentStatus } from "@graffiti/db/enums";
+import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { logger } from "@graffiti/lib/utils/logger";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Stack } from "@mantine/core";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
-import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { useCurrentTeam } from '~/providers/team';
+import { fetchEnvelopePdf } from "~/client/envelope/envelope-files";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './download-button.module.css';
+import classes from "./download-button.module.css";
 
 export type DocumentCertificateDownloadButtonProps = {
   className?: string;
@@ -37,7 +37,7 @@ export const DocumentCertificateDownloadButton = ({
       const { blob, filename } = await fetchEnvelopePdf({
         teamId: team.id,
         envelopeId,
-        kind: 'certificate',
+        kind: "certificate",
       });
 
       downloadFile({
@@ -47,7 +47,9 @@ export const DocumentCertificateDownloadButton = ({
     } catch (error) {
       logger.error(error);
 
-      setDownloadError('Sorry, we were unable to download the certificate. Please try again later.');
+      setDownloadError(
+        "Sorry, we were unable to download the certificate. Please try again later.",
+      );
     }
   });
 

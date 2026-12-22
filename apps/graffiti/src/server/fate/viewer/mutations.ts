@@ -1,10 +1,10 @@
-import { deleteUser } from '@graffiti/lib/server-only/user/delete-user';
-import { updateProfile } from '@graffiti/lib/server-only/user/update-profile';
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { z } from 'zod';
+import { deleteUser } from "@graffiti/lib/server-only/user/delete-user";
+import { updateProfile } from "@graffiti/lib/server-only/user/update-profile";
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { z } from "zod";
 
-import { readRecord, viewerMutation } from '../define';
-import { viewerDataView } from './types';
+import { readRecord, viewerMutation } from "../define";
+import { viewerDataView } from "./types";
 
 export const ZUpdateProfileInputSchema = z.object({
   name: ZNameSchema,
@@ -12,8 +12,8 @@ export const ZUpdateProfileInputSchema = z.object({
 });
 
 export const viewerMutations = {
-  'viewer.updateProfile': viewerMutation({
-    type: 'Viewer',
+  "viewer.updateProfile": viewerMutation({
+    type: "Viewer",
     input: ZUpdateProfileInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { name, signature } = input;
@@ -33,15 +33,15 @@ export const viewerMutations = {
           name,
           email: viewer.email,
           authMethods: [],
-          teamsSession: '[]',
+          teamsSession: "[]",
         },
         selection,
       );
     },
   }),
 
-  'viewer.delete': viewerMutation({
-    type: 'Viewer',
+  "viewer.delete": viewerMutation({
+    type: "Viewer",
     input: z.object({}),
     resolve: async ({ ctx, viewer, selection }) => {
       await deleteUser({
@@ -56,7 +56,7 @@ export const viewerMutations = {
           name: viewer.name,
           email: viewer.email,
           authMethods: [],
-          teamsSession: '[]',
+          teamsSession: "[]",
         },
         selection,
       );

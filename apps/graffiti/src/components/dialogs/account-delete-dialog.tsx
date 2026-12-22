@@ -1,6 +1,6 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,21 +9,21 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Text } from '@mantine/core';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { auth } from 'void/client';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Text } from "@mantine/core";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { auth } from "void/client";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { ViewerProfileView } from '~/client/viewer/views';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { ViewerProfileView } from "~/client/viewer/views";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import classes from './account-delete-dialog.module.css';
-import shared from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import classes from "./account-delete-dialog.module.css";
+import shared from "./dialogs.module.css";
 
 export type AccountDeleteDialogProps = {
   className?: string;
@@ -34,7 +34,7 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
   const hasTwoFactorAuthentication = user.twoFactorEnabled;
 
-  const [enteredEmail, setEnteredEmail] = useState<string>('');
+  const [enteredEmail, setEnteredEmail] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -55,9 +55,11 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
       await auth.signOut();
 
-      window.location.assign('/signin');
+      window.location.assign("/signin");
     } catch {
-      setError('We encountered an unknown error while attempting to delete your account. Please try again later.');
+      setError(
+        "We encountered an unknown error while attempting to delete your account. Please try again later.",
+      );
     }
 
     setIsDeletingAccount(false);
@@ -71,7 +73,7 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
         actions={
           <Dialog
             onOpenChange={() => {
-              setEnteredEmail('');
+              setEnteredEmail("");
               setError(null);
             }}
           >
@@ -90,21 +92,21 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                   </Notice>
                 )}
                 <DialogDescription>
-                  Graffiti will delete{' '}
+                  Graffiti will delete{" "}
                   <Text span fw={600}>
                     all of your documents
                   </Text>
-                  , along with all of your completed documents, signatures, and all other resources belonging to your
-                  Account.
+                  , along with all of your completed documents, signatures, and all other resources
+                  belonging to your Account.
                 </DialogDescription>
               </DialogHeader>
               {!hasTwoFactorAuthentication && (
                 <div>
                   <Label>
-                    Please type{' '}
+                    Please type{" "}
                     <Text span fw={600} c="dimmed">
                       {user.email}
-                    </Text>{' '}
+                    </Text>{" "}
                     to confirm.
                   </Label>
                   <Input
@@ -127,7 +129,7 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
                   loading={isDeletingAccount}
                   disabled={hasTwoFactorAuthentication || enteredEmail !== user.email}
                 >
-                  {isDeletingAccount ? 'Deleting account...' : 'Confirm Deletion'}
+                  {isDeletingAccount ? "Deleting account..." : "Confirm Deletion"}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -135,8 +137,8 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
         }
         description={
           <>
-            Delete your account and all its contents, including completed documents. This action is irreversible and
-            will cancel your subscription, so proceed with caution.
+            Delete your account and all its contents, including completed documents. This action is
+            irreversible and will cancel your subscription, so proceed with caution.
           </>
         }
       />

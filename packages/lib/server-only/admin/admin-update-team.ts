@@ -1,13 +1,13 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { teamClaims, teams } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teamClaims, teams } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import type { TAdminTeamData } from '../../types/admin/team';
-import { hasTeamLimitsChanged } from '../../universal/team-limit-changes';
-import { logger } from '../../utils/logger';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import type { TAdminTeamData } from "../../types/admin/team";
+import { hasTeamLimitsChanged } from "../../universal/team-limit-changes";
+import { logger } from "../../utils/logger";
 
 type AdminUpdateTeamOptions = {
   teamId: number;
@@ -62,7 +62,7 @@ export const adminUpdateTeam = async ({ teamId, data, notifyTeam }: AdminUpdateT
 
   if (!isLimitsChanged) {
     logger.info({
-      msg: 'Skipping team limits updated email, no limits changed',
+      msg: "Skipping team limits updated email, no limits changed",
       teamId,
     });
 
@@ -72,7 +72,7 @@ export const adminUpdateTeam = async ({ teamId, data, notifyTeam }: AdminUpdateT
   }
 
   await jobs.triggerJob({
-    name: 'send.team-limits-updated.email',
+    name: "send.team-limits-updated.email",
     payload: {
       teamId,
     },

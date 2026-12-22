@@ -1,8 +1,11 @@
-import { Accordion as MantineAccordion } from '@mantine/core';
-import * as React from 'react';
+import { Accordion as MantineAccordion } from "@mantine/core";
+import * as React from "react";
 
-type AccordionProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
-  type: 'single';
+type AccordionProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "dir"
+> & {
+  type: "single";
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -11,18 +14,21 @@ type AccordionProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' 
 };
 
 const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
-  ({ type: _type, collapsible: _collapsible, value, defaultValue, onValueChange, ...props }, ref) => (
+  (
+    { type: _type, collapsible: _collapsible, value, defaultValue, onValueChange, ...props },
+    ref,
+  ) => (
     <MantineAccordion
       ref={ref}
       value={value}
       defaultValue={defaultValue}
-      onChange={(next) => onValueChange?.(next ?? '')}
+      onChange={(next) => onValueChange?.(next ?? "")}
       {...props}
     />
   ),
 );
 
-Accordion.displayName = 'Accordion';
+Accordion.displayName = "Accordion";
 
 type AccordionItemProps = React.HTMLAttributes<HTMLDivElement> & {
   value: string;
@@ -32,21 +38,25 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>((prop
   <MantineAccordion.Item ref={ref} {...props} />
 ));
 
-AccordionItem.displayName = 'AccordionItem';
+AccordionItem.displayName = "AccordionItem";
 
-const AccordionTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  (props, ref) => <MantineAccordion.Control ref={ref} {...props} />,
-);
+const AccordionTrigger = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>((props, ref) => <MantineAccordion.Control ref={ref} {...props} />);
 
-AccordionTrigger.displayName = 'AccordionTrigger';
+AccordionTrigger.displayName = "AccordionTrigger";
 
 const AccordionContent = React.forwardRef<HTMLDivElement, ContentProps>((props, ref) => (
   <MantineAccordion.Panel ref={ref} {...props} />
 ));
 
-AccordionContent.displayName = 'AccordionContent';
+AccordionContent.displayName = "AccordionContent";
 
 // Mantine's collapse calls its transition handlers with no event.
-type ContentProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onTransitionEnd' | 'onTransitionStart'>;
+type ContentProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onTransitionEnd" | "onTransitionStart"
+>;
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

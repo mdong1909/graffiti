@@ -1,22 +1,23 @@
-import type { TPasswordChangeSource } from '@graffiti/lib/server-only/auth/send-password-changed-email';
+import type { TPasswordChangeSource } from "@graffiti/lib/server-only/auth/send-password-changed-email";
 
-import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import type { TemplateResetPasswordProps } from '../template-components/template-reset-password';
-import { TemplateResetPassword } from '../template-components/template-reset-password';
+import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import type { TemplateResetPasswordProps } from "../template-components/template-reset-password";
+import { TemplateResetPassword } from "../template-components/template-reset-password";
 
 export type ResetPasswordTemplateProps = Partial<TemplateResetPasswordProps> & {
   source?: TPasswordChangeSource;
 };
 
 export const ResetPasswordTemplate = ({
-  userName = 'Lucas Smith',
-  userEmail = 'lucas@example.com',
-  assetBaseUrl = 'http://localhost:3002',
-  source = 'RESET',
+  userName = "Lucas Smith",
+  userEmail = "lucas@example.com",
+  assetBaseUrl = "http://localhost:3002",
+  source = "RESET",
 }: ResetPasswordTemplateProps) => {
-  const previewText = source === 'RESET' ? 'Password Reset Successful' : 'Your password was changed';
+  const previewText =
+    source === "RESET" ? "Password Reset Successful" : "Your password was changed";
 
   return (
     <Html>
@@ -30,26 +31,32 @@ export const ResetPasswordTemplate = ({
             <Section>
               <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
 
-              <TemplateResetPassword userName={userName} userEmail={userEmail} assetBaseUrl={assetBaseUrl} />
+              <TemplateResetPassword
+                userName={userName}
+                userEmail={userEmail}
+                assetBaseUrl={assetBaseUrl}
+              />
             </Section>
           </Container>
 
           <Container className="mx-auto mt-12 max-w-xl">
             <Section>
               <Text className="my-4 font-semibold text-base">
-                Hi, {userName}{' '}
+                Hi, {userName}{" "}
                 <Link className="font-normal text-muted-foreground" href={`mailto:${userEmail}`}>
                   ({userEmail})
                 </Link>
               </Text>
 
-              {source === 'RESET' ? (
+              {source === "RESET" ? (
                 <>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    We've changed your password as you asked. You can now sign in with your new password.
+                    We've changed your password as you asked. You can now sign in with your new
+                    password.
                   </Text>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    Didn't request a password change? Reset your password from the sign-in page right away.
+                    Didn't request a password change? Reset your password from the sign-in page
+                    right away.
                   </Text>
                 </>
               ) : (
@@ -58,7 +65,8 @@ export const ResetPasswordTemplate = ({
                     Your password was just changed from your account security settings.
                   </Text>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    If this was you, no action is needed. If it wasn't, reset your password immediately.
+                    If this was you, no action is needed. If it wasn't, reset your password
+                    immediately.
                   </Text>
                 </>
               )}

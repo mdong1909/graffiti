@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db';
-import { TeamType } from '@graffiti/db/enums';
-import { teamGlobalSettings } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { TeamType } from "@graffiti/db/enums";
+import { teamGlobalSettings } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TUpdateTeamSettingsRequest } from '../../types/team/update-team-settings.types';
-import { normalizeBrandingColors } from '../../utils/normalize-branding-colors';
-import { sanitizeBrandingCss } from '../../utils/sanitize-branding-css';
-import type { SanitizeBrandingCssWarning } from '../../utils/sanitize-branding-css';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TUpdateTeamSettingsRequest } from "../../types/team/update-team-settings.types";
+import { normalizeBrandingColors } from "../../utils/normalize-branding-colors";
+import { sanitizeBrandingCss } from "../../utils/sanitize-branding-css";
+import type { SanitizeBrandingCssWarning } from "../../utils/sanitize-branding-css";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
   userId: number;
@@ -55,7 +55,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
 
   if (Object.values(data).length === 0) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'No settings to update',
+      message: "No settings to update",
     });
   }
 
@@ -64,7 +64,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       teamGlobalSettings: true,
@@ -73,7 +73,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
 
   if (!team) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You do not have permission to update this team.',
+      message: "You do not have permission to update this team.",
     });
   }
 
@@ -85,16 +85,19 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     (drawSignatureEnabled ?? currentSettings.drawSignatureEnabled) === false
   ) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'At least one signature type must be enabled',
+      message: "At least one signature type must be enabled",
     });
   }
 
   const isChangingIncludeSenderDetails =
-    includeSenderDetails !== undefined && includeSenderDetails !== currentSettings.includeSenderDetails;
+    includeSenderDetails !== undefined &&
+    includeSenderDetails !== currentSettings.includeSenderDetails;
 
   // A personal team cannot change the sender details: drop the field instead of rejecting the whole update.
   const derivedIncludeSenderDetails =
-    team.type === TeamType.PERSONAL && isChangingIncludeSenderDetails ? undefined : includeSenderDetails;
+    team.type === TeamType.PERSONAL && isChangingIncludeSenderDetails
+      ? undefined
+      : includeSenderDetails;
 
   // Sanitised at write time so renders can use the stored CSS as it is. The warnings tell the user what was dropped.
   let cssWarnings: Array<SanitizeBrandingCssWarning> | undefined;

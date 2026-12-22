@@ -1,16 +1,23 @@
-import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
-import { ZRecipientActionAuthTypesSchema, ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import { ZRecipientEmailSchema } from '@graffiti/lib/types/recipient';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useId } from 'react';
-import type { Resolver, UseFormReturn } from 'react-hook-form';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { DocumentSigningOrder, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { IS_INSTANCE_CSC_MODE } from "@graffiti/lib/constants/app";
+import {
+  ZRecipientActionAuthTypesSchema,
+  ZRecipientAuthOptionsSchema,
+} from "@graffiti/lib/types/document-auth";
+import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import { ZRecipientEmailSchema } from "@graffiti/lib/types/recipient";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useId } from "react";
+import type { Resolver, UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { normalizeGroupedSigningOrders } from '../../utils/recipient-groups';
-import { canRecipientBeModified, isCcRecipient, sortRecipientsForSigningOrder } from '../../utils/recipients';
+import { normalizeGroupedSigningOrders } from "../../utils/recipient-groups";
+import {
+  canRecipientBeModified,
+  isCcRecipient,
+  sortRecipientsForSigningOrder,
+} from "../../utils/recipients";
 
 const LocalRecipientSchema = z.object({
   formId: z.string().min(1),
@@ -44,16 +51,16 @@ export const ZEditorRecipientsFormSchema = z
     if (data.signingOrder !== DocumentSigningOrder.SEQUENTIAL) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'CSC envelopes must use SEQUENTIAL signing order.',
-        path: ['signingOrder'],
+        message: "CSC envelopes must use SEQUENTIAL signing order.",
+        path: ["signingOrder"],
       });
     }
 
     if (data.allowDictateNextSigner) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'CSC envelopes do not support next-signer dictation.',
-        path: ['allowDictateNextSigner'],
+        message: "CSC envelopes do not support next-signer dictation.",
+        path: ["allowDictateNextSigner"],
       });
     }
 
@@ -61,8 +68,8 @@ export const ZEditorRecipientsFormSchema = z
       if (signer.role === RecipientRole.ASSISTANT) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'CSC envelopes do not support the assistant role.',
-          path: ['signers', index, 'role'],
+          message: "CSC envelopes do not support the assistant role.",
+          path: ["signers", index, "role"],
         });
       }
     });
@@ -70,15 +77,15 @@ export const ZEditorRecipientsFormSchema = z
     const seenSigningOrders = new Set<number>();
 
     data.signers.forEach((signer, index) => {
-      if (signer.role === RecipientRole.CC || typeof signer.signingOrder !== 'number') {
+      if (signer.role === RecipientRole.CC || typeof signer.signingOrder !== "number") {
         return;
       }
 
       if (seenSigningOrders.has(signer.signingOrder)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'CSC envelopes do not support recipient signing groups.',
-          path: ['signers', index, 'signingOrder'],
+          message: "CSC envelopes do not support recipient signing groups.",
+          path: ["signers", index, "signingOrder"],
         });
       }
 
@@ -99,9 +106,9 @@ export type TEditorRecipientsFormSchema = z.infer<typeof ZEditorRecipientsFormSc
  */
 export const updateEditorSigners = (
   form: UseFormReturn<TEditorRecipientsFormSchema>,
-  updatedSigners: TEditorRecipientsFormSchema['signers'],
+  updatedSigners: TEditorRecipientsFormSchema["signers"],
 ) => {
-  const previousSigners = form.getValues('signers');
+  const previousSigners = form.getValues("signers");
 
   updatedSigners.forEach((signer, index) => {
     const previousSigner = previousSigners[index];
@@ -126,7 +133,7 @@ export const updateEditorSigners = (
   });
 
   // Fully set signers array to populate the rest of the values.
-  form.setValue('signers', updatedSigners, {
+  form.setValue("signers", updatedSigners, {
     shouldValidate: true,
     shouldDirty: true,
   });
@@ -137,8 +144,8 @@ type EditorRecipientsProps = {
 };
 
 type ResetFormOptions = {
-  recipients?: TEditorEnvelope['recipients'];
-  documentMeta?: TEditorEnvelope['documentMeta'];
+  recipients?: TEditorEnvelope["recipients"];
+  documentMeta?: TEditorEnvelope["documentMeta"];
 };
 
 type UseEditorRecipientsResponse = {
@@ -146,7 +153,9 @@ type UseEditorRecipientsResponse = {
   resetForm: (options?: ResetFormOptions) => void;
 };
 
-export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEditorRecipientsResponse => {
+export const useEditorRecipients = ({
+  envelope,
+}: EditorRecipientsProps): UseEditorRecipientsResponse => {
   const initialId = useId();
 
   const generateDefaultValues = (options?: ResetFormOptions) => {
@@ -184,12 +193,15 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
 
     const signers: Array<TLocalRecipient> =
       formRecipients.length > 0
-        ? normalizeGroupedSigningOrders(formRecipients, (formRecipient) => !isRecipientLocked(formRecipient.id))
+        ? normalizeGroupedSigningOrders(
+            formRecipients,
+            (formRecipient) => !isRecipientLocked(formRecipient.id),
+          )
         : [
             {
               formId: initialId,
-              name: '',
-              email: '',
+              name: "",
+              email: "",
               role: RecipientRole.SIGNER,
               signingOrder: 1,
               actionAuth: [],
@@ -199,7 +211,8 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
     return {
       signers,
       signingOrder: documentMeta?.signingOrder ?? envelope.documentMeta.signingOrder,
-      allowDictateNextSigner: documentMeta?.allowDictateNextSigner ?? envelope.documentMeta.allowDictateNextSigner,
+      allowDictateNextSigner:
+        documentMeta?.allowDictateNextSigner ?? envelope.documentMeta.allowDictateNextSigner,
     };
   };
 
@@ -207,7 +220,7 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
     defaultValues: generateDefaultValues(),
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- With defaults, zod 4's input and output types differ; the form holds the output shape.
     resolver: zodResolver(ZEditorRecipientsFormSchema) as Resolver<TEditorRecipientsFormSchema>,
-    mode: 'onChange', // Used for autosave purposes, maybe can try onBlur instead?
+    mode: "onChange", // Used for autosave purposes, maybe can try onBlur instead?
   });
 
   const resetForm = (options?: ResetFormOptions) => {

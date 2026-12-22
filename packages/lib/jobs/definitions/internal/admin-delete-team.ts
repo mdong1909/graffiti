@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import type { JobDefinition } from '../../client/_internal/job';
+import type { JobDefinition } from "../../client/_internal/job";
 
-const ADMIN_DELETE_TEAM_JOB_DEFINITION_ID = 'internal.admin-delete-team';
+const ADMIN_DELETE_TEAM_JOB_DEFINITION_ID = "internal.admin-delete-team";
 
 const ADMIN_DELETE_TEAM_JOB_DEFINITION_SCHEMA = z.object({
   teamId: z.number(),
@@ -20,15 +20,18 @@ export type TAdminDeleteTeamJobDefinition = z.infer<typeof ADMIN_DELETE_TEAM_JOB
 
 export const ADMIN_DELETE_TEAM_JOB_DEFINITION = {
   id: ADMIN_DELETE_TEAM_JOB_DEFINITION_ID,
-  name: 'Admin Delete Team',
-  version: '1.0.0',
+  name: "Admin Delete Team",
+  version: "1.0.0",
   trigger: {
     name: ADMIN_DELETE_TEAM_JOB_DEFINITION_ID,
     schema: ADMIN_DELETE_TEAM_JOB_DEFINITION_SCHEMA,
   },
   handler: async ({ payload, io }) => {
-    const handler = await import('./admin-delete-team.handler');
+    const handler = await import("./admin-delete-team.handler");
 
     await handler.run({ payload, io });
   },
-} as const satisfies JobDefinition<typeof ADMIN_DELETE_TEAM_JOB_DEFINITION_ID, TAdminDeleteTeamJobDefinition>;
+} as const satisfies JobDefinition<
+  typeof ADMIN_DELETE_TEAM_JOB_DEFINITION_ID,
+  TAdminDeleteTeamJobDefinition
+>;

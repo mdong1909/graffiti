@@ -1,17 +1,17 @@
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
-import { formatDocumentsPath, isMemberManagerOrAbove } from '@graffiti/lib/utils/teams';
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { findRecipientByEmail, isRecipientExpired } from "@graffiti/lib/utils/recipients";
+import { formatDocumentsPath, isMemberManagerOrAbove } from "@graffiti/lib/utils/teams";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { Group } from '@mantine/core';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { Group } from "@mantine/core";
 import {
   CheckCircleIcon,
   CircleNotchIcon,
@@ -24,24 +24,24 @@ import {
   ShareIcon,
   TrashIcon,
   XCircleIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useState } from 'react';
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import type { TDocumentRow } from '~/client/envelope/records';
-import { toHref } from '~/client/href';
-import { DocumentShareButton } from '~/components/general/document/document-share-button';
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useState } from "react";
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import type { TDocumentRow } from "~/client/envelope/records";
+import { toHref } from "~/client/href";
+import { DocumentShareButton } from "~/components/general/document/document-share-button";
 
-import { EnvelopeCancelDialog } from '~/components/dialogs/envelope-cancel-dialog';
-import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
-import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
-import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
-import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/document-recipient-link-copy-dialog';
-import { useCurrentTeam } from '~/providers/team';
+import { EnvelopeCancelDialog } from "~/components/dialogs/envelope-cancel-dialog";
+import { EnvelopeDeleteDialog } from "~/components/dialogs/envelope-delete-dialog";
+import { EnvelopeDuplicateDialog } from "~/components/dialogs/envelope-duplicate-dialog";
+import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
+import { DocumentRecipientLinkCopyDialog } from "~/components/general/document/document-recipient-link-copy-dialog";
+import { useCurrentTeam } from "~/providers/team";
 
-import { EnvelopeDownloadDialog } from '../dialogs/envelope-download-dialog';
-import { EnvelopeRenameDialog } from '../dialogs/envelope-rename-dialog';
-import classes from './tables.module.css';
+import { EnvelopeDownloadDialog } from "../dialogs/envelope-download-dialog";
+import { EnvelopeRenameDialog } from "../dialogs/envelope-rename-dialog";
+import classes from "./tables.module.css";
 
 export type DocumentsTableActionDropdownProps = {
   row: TDocumentRow;
@@ -67,7 +67,8 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const isDraft = row.status === DocumentStatus.DRAFT;
   const isPending = row.status === DocumentStatus.PENDING;
   const isComplete = isDocumentCompleted(row.status);
-  const isExpired = recipient?.signingStatus === SigningStatus.NOT_SIGNED && isRecipientExpired(recipient);
+  const isExpired =
+    recipient?.signingStatus === SigningStatus.NOT_SIGNED && isRecipientExpired(recipient);
   // const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isCurrentTeamDocument = team && row.team?.url === team.url;
   const canManageDocument = Boolean(isOwner || isCurrentTeamDocument);
@@ -201,7 +202,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <TrashIcon size={16} className={classes.itemIcon} />
-                {canManageDocument ? 'Delete' : 'Hide'}
+                {canManageDocument ? "Delete" : "Hide"}
               </div>
             </DropdownMenuItem>
           }

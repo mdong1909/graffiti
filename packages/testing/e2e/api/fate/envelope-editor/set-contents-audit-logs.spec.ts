@@ -1,20 +1,26 @@
-import { db } from '@graffiti/db/node';
-import { documentAuditLogs, documentDatas, envelopeContents, envelopeItems, envelopes } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { prefixedId } from '@graffiti/lib/universal/id';
-import { and, asc, eq, like } from 'drizzle-orm';
-import type { Page } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import {
+  documentAuditLogs,
+  documentDatas,
+  envelopeContents,
+  envelopeItems,
+  envelopes,
+} from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
+import { prefixedId } from "@graffiti/lib/universal/id";
+import { and, asc, eq, like } from "drizzle-orm";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { apiSignin } from '../../../fixtures/authentication';
-import { fateSetContents } from '../../../fixtures/fate-editor';
+import { apiSignin } from "../../../fixtures/authentication";
+import { fateSetContents } from "../../../fixtures/fate-editor";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 /**
@@ -24,14 +30,16 @@ test.describe.configure({
 
 type TextMetaInput = Extract<TEnvelopeContentMetaInput, { type: EnvelopeContentType.TEXT }>;
 
-const textMeta = (overrides: Partial<Omit<TextMetaInput, 'type'>> = {}): TEnvelopeContentMetaInput => ({
+const textMeta = (
+  overrides: Partial<Omit<TextMetaInput, "type">> = {},
+): TEnvelopeContentMetaInput => ({
   type: EnvelopeContentType.TEXT,
   page: 1,
   positionX: 10,
   positionY: 10,
   width: 20,
   height: 6,
-  text: 'Approved',
+  text: "Approved",
   ...overrides,
 });
 
@@ -54,7 +62,10 @@ const setContents = async (
 
 const getContentAuditLogs = async (envelopeId: string) =>
   await db.query.documentAuditLogs.findMany({
-    where: and(eq(documentAuditLogs.envelopeId, envelopeId), like(documentAuditLogs.type, 'CONTENT_%')),
+    where: and(
+      eq(documentAuditLogs.envelopeId, envelopeId),
+      like(documentAuditLogs.type, "CONTENT_%"),
+    ),
     orderBy: asc(documentAuditLogs.createdAt),
   });
 
@@ -72,16 +83,18 @@ const setupEnvelope = async (page: Page) => {
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   return { envelope, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
 
-test('logs a created content', async ({ page }) => {
+test("logs a created content", async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
-  const res = await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
+  const res = await setContents(page, teamId, envelope.id, [
+    { envelopeItemId, contentMeta: textMeta() },
+  ]);
 
   expect(res.ok, JSON.stringify(res)).toBeTruthy();
 
@@ -89,13 +102,13 @@ test('logs a created content', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelope.id),
     }),
-    'content',
+    "content",
   );
 
   const logs = await getContentAuditLogs(envelope.id);
 
   expect(logs).toHaveLength(1);
-  expect(logs[0].type).toBe('CONTENT_CREATED');
+  expect(logs[0].type).toBe("CONTENT_CREATED");
   expect(logs[0].data).toMatchObject({
     contentId: content.id,
     contentType: EnvelopeContentType.TEXT,
@@ -105,7 +118,7 @@ test('logs a created content', async ({ page }) => {
   });
 });
 
-test('logs a moved content as updated, recording the position', async ({ page }) => {
+test("logs a moved content as updated, recording the position", async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
@@ -114,7 +127,7 @@ test('logs a moved content as updated, recording the position', async ({ page })
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelope.id),
     }),
-    'content',
+    "content",
   );
 
   const res = await setContents(page, teamId, envelope.id, [
@@ -125,10 +138,10 @@ test('logs a moved content as updated, recording the position', async ({ page })
 
   const logs = await getContentAuditLogs(envelope.id);
 
-  expect(logs.map((log) => log.type)).toEqual(['CONTENT_CREATED', 'CONTENT_UPDATED']);
+  expect(logs.map((log) => log.type)).toEqual(["CONTENT_CREATED", "CONTENT_UPDATED"]);
   expect(logs[1].data).toMatchObject({
     contentId: content.id,
-    changes: [{ type: 'PROPERTY', key: 'positionX', from: 10, to: 55 }],
+    changes: [{ type: "PROPERTY", key: "positionX", from: 10, to: 55 }],
   });
 });
 
@@ -137,7 +150,7 @@ test('logs a moved content as updated, recording the position', async ({ page })
  * audit log does not cover the item, so a move is refused outright rather
  * than applied without a record.
  */
-test('rejects moving a content to another envelope item', async ({ page }) => {
+test("rejects moving a content to another envelope item", async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
   const firstItem = assertFound(
@@ -147,7 +160,7 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
         documentData: true,
       },
     }),
-    'envelope item',
+    "envelope item",
   );
 
   const [secondDocumentData] = await db
@@ -161,7 +174,7 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
   const [secondItem] = await db
     .insert(envelopeItems)
     .values({
-      id: prefixedId('envelope_item'),
+      id: prefixedId("envelope_item"),
       title: `${firstItem.title} - 2`,
       documentDataId: secondDocumentData.id,
       order: 2,
@@ -175,7 +188,7 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelope.id),
     }),
-    'content',
+    "content",
   );
 
   const res = await setContents(page, teamId, envelope.id, [
@@ -188,17 +201,17 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.id, content.id),
     }),
-    'content',
+    "content",
   );
 
   expect(reloaded.envelopeItemId).toBe(envelopeItemId);
 
   const logs = await getContentAuditLogs(envelope.id);
 
-  expect(logs.map((log) => log.type)).toEqual(['CONTENT_CREATED']);
+  expect(logs.map((log) => log.type)).toEqual(["CONTENT_CREATED"]);
 });
 
-test('does not log a save which changed nothing', async ({ page }) => {
+test("does not log a save which changed nothing", async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
@@ -207,17 +220,19 @@ test('does not log a save which changed nothing', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelope.id),
     }),
-    'content',
+    "content",
   );
 
-  await setContents(page, teamId, envelope.id, [{ id: content.id, envelopeItemId, contentMeta: textMeta() }]);
+  await setContents(page, teamId, envelope.id, [
+    { id: content.id, envelopeItemId, contentMeta: textMeta() },
+  ]);
 
   const logs = await getContentAuditLogs(envelope.id);
 
-  expect(logs.map((log) => log.type)).toEqual(['CONTENT_CREATED']);
+  expect(logs.map((log) => log.type)).toEqual(["CONTENT_CREATED"]);
 });
 
-test('logs a removed content as deleted', async ({ page }) => {
+test("logs a removed content as deleted", async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
@@ -226,7 +241,7 @@ test('logs a removed content as deleted', async ({ page }) => {
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeId, envelope.id),
     }),
-    'content',
+    "content",
   );
 
   const res = await setContents(page, teamId, envelope.id, []);
@@ -235,7 +250,7 @@ test('logs a removed content as deleted', async ({ page }) => {
 
   const logs = await getContentAuditLogs(envelope.id);
 
-  expect(logs.map((log) => log.type)).toEqual(['CONTENT_CREATED', 'CONTENT_DELETED']);
+  expect(logs.map((log) => log.type)).toEqual(["CONTENT_CREATED", "CONTENT_DELETED"]);
   expect(logs[1].data).toMatchObject({
     contentId: content.id,
     contentType: EnvelopeContentType.TEXT,

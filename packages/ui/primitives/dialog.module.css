@@ -7,15 +7,15 @@
  * the body scrolls.
  */
 @layer ui {
-  .inner[data-position='start'] {
+  .inner[data-position="start"] {
     align-items: flex-start;
   }
 
-  .inner[data-position='center'] {
+  .inner[data-position="center"] {
     align-items: center;
   }
 
-  .inner[data-position='end'] {
+  .inner[data-position="end"] {
     align-items: flex-end;
   }
 

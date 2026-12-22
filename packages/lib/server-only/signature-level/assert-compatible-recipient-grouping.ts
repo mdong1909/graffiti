@@ -1,10 +1,10 @@
-import type { Recipient } from '@graffiti/db/types';
+import type { Recipient } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTspEnvelope } from '../../types/signature-level';
-import { hasSigningOrder, isCcRecipient } from '../../utils/recipients';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTspEnvelope } from "../../types/signature-level";
+import { hasSigningOrder, isCcRecipient } from "../../utils/recipients";
 
-type GroupableRecipient = Pick<Recipient, 'role'> & { signingOrder?: number | null };
+type GroupableRecipient = Pick<Recipient, "role"> & { signingOrder?: number | null };
 
 type AssertCompatibleRecipientGroupingOptions = {
   signatureLevel: string;

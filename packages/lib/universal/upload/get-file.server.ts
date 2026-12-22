@@ -1,4 +1,4 @@
-import { getStorageProvider } from './providers';
+import { getStorageProvider } from "./providers";
 
 export type GetFileOptions = {
   data: string;

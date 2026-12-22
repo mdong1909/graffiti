@@ -1,20 +1,20 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamIdView } from '~/client/team/views';
-import type { TPublicProfileFormSchema } from '~/components/forms/public-profile-form';
-import { PublicProfileForm } from '~/components/forms/public-profile-form';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { useCurrentTeam } from '~/providers/team';
-import classes from '~/components/pages/team/team-settings.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamIdView } from "~/client/team/views";
+import type { TPublicProfileFormSchema } from "~/components/forms/public-profile-form";
+import { PublicProfileForm } from "~/components/forms/public-profile-form";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "~/components/pages/team/team-settings.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function PublicProfilePage({ profile }: Props) {
   const team = useCurrentTeam();
@@ -28,7 +28,10 @@ export default function PublicProfilePage({ profile }: Props) {
   const fate = useFateClient();
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const updateTeam = async (input: { teamId: number; data: { profileBio?: string; profileEnabled?: boolean } }) => {
+  const updateTeam = async (input: {
+    teamId: number;
+    data: { profileBio?: string; profileEnabled?: boolean };
+  }) => {
     setIsUpdating(true);
 
     try {
@@ -77,7 +80,7 @@ export default function PublicProfilePage({ profile }: Props) {
         },
       });
     } catch {
-      setVisibilityError('We were unable to set your public profile to public. Please try again.');
+      setVisibilityError("We were unable to set your public profile to public. Please try again.");
 
       setIsPublicProfileVisible(!isVisible);
     }

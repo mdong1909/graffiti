@@ -2,17 +2,17 @@ import {
   BRANDING_LOGO_ALLOWED_TYPES,
   BRANDING_LOGO_MAX_SIZE_BYTES,
   BRANDING_LOGO_MAX_SIZE_MB,
-} from '@graffiti/lib/constants/branding';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { apiTeamRouteRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import { updateTeamBrandingLogo } from '@graffiti/lib/server-only/team/update-team-branding-logo';
-import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import { defineHandler } from 'void';
-import { z } from 'zod';
+} from "@graffiti/lib/constants/branding";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { apiTeamRouteRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import { updateTeamBrandingLogo } from "@graffiti/lib/server-only/team/update-team-branding-logo";
+import { assertUserNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import { defineHandler } from "void";
+import { z } from "zod";
 
-import { appErrorResponse } from '../../../../../src/server/app-error-response';
-import { rateLimitMiddleware } from '../../../../../src/server/rate-limit';
-import { getOptionalSessionState } from '../../../../../src/server/require-session';
+import { appErrorResponse } from "../../../../../src/server/app-error-response";
+import { rateLimitMiddleware } from "../../../../../src/server/rate-limit";
+import { getOptionalSessionState } from "../../../../../src/server/require-session";
 
 const ZUploadTeamBrandingLogoSchema = z.object({
   teamId: z.coerce.number().int(),
@@ -22,7 +22,7 @@ const ZUploadTeamBrandingLogoSchema = z.object({
       message: `File cannot be larger than ${BRANDING_LOGO_MAX_SIZE_MB}MB`,
     })
     .refine((file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type), {
-      message: 'File must be a JPG, PNG, or WebP image',
+      message: "File must be a JPG, PNG, or WebP image",
     })
     .optional(),
 });
@@ -37,7 +37,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiTeamRouteRateLimit), as
 
     if (!session) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Invalid session.',
+        message: "Invalid session.",
       });
     }
 
@@ -51,7 +51,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiTeamRouteRateLimit), as
 
     if (!parsed.success) {
       throw new AppError(AppErrorCode.INVALID_BODY, {
-        message: parsed.error.issues[0]?.message ?? 'Invalid upload.',
+        message: parsed.error.issues[0]?.message ?? "Invalid upload.",
       });
     }
 

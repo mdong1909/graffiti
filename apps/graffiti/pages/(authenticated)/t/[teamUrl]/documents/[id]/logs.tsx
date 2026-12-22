@@ -1,24 +1,24 @@
-import type { Recipient } from '@graffiti/db/types';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Card } from '@graffiti/ui/primitives/card';
-import { Anchor, Box, Group, Text, Title } from '@mantine/core';
-import { CaretLeftIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { DateTime } from 'luxon';
-import { toHref } from '~/client/href';
-import classes from '~/components/pages/team/team-documents.module.css';
+import type { Recipient } from "@graffiti/db/types";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Card } from "@graffiti/ui/primitives/card";
+import { Anchor, Box, Group, Text, Title } from "@mantine/core";
+import { CaretLeftIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { DateTime } from "luxon";
+import { toHref } from "~/client/href";
+import classes from "~/components/pages/team/team-documents.module.css";
 
-import { DocumentAuditLogDownloadButton } from '../../../../../../src/components/general/document/document-audit-log-download-button';
-import { DocumentCertificateDownloadButton } from '../../../../../../src/components/general/document/document-certificate-download-button';
+import { DocumentAuditLogDownloadButton } from "../../../../../../src/components/general/document/document-audit-log-download-button";
+import { DocumentCertificateDownloadButton } from "../../../../../../src/components/general/document/document-certificate-download-button";
 import {
   DocumentStatus as DocumentStatusComponent,
   FRIENDLY_STATUS_MAP,
-} from '../../../../../../src/components/general/document/document-status';
-import { DocumentLogsTable } from '../../../../../../src/components/tables/document-logs-table';
+} from "../../../../../../src/components/general/document/document-status";
+import { DocumentLogsTable } from "../../../../../../src/components/tables/document-logs-table";
 
-import type { Props } from './logs.server';
+import type { Props } from "./logs.server";
 
-const formatRecipientText = (recipient: Pick<Recipient, 'email' | 'name' | 'role'>) => {
+const formatRecipientText = (recipient: Pick<Recipient, "email" | "name" | "role">) => {
   let text = recipient.email;
 
   if (recipient.name) {
@@ -28,39 +28,46 @@ const formatRecipientText = (recipient: Pick<Recipient, 'email' | 'name' | 'role
   return `[${recipient.role}] ${text}`;
 };
 
-export default function DocumentsLogsPage({ document, recipients, documentRootPath, userId }: Props) {
+export default function DocumentsLogsPage({
+  document,
+  recipients,
+  documentRootPath,
+  userId,
+}: Props) {
   const documentInformation: Array<{ description: string; value: string }> = [
     {
-      description: 'Document title',
+      description: "Document title",
       value: document.title,
     },
     {
-      description: 'Document ID',
+      description: "Document ID",
       value: document.envelopeId,
     },
     {
-      description: 'Document status',
+      description: "Document status",
       value: FRIENDLY_STATUS_MAP[document.status].label,
     },
     {
-      description: 'Created by',
-      value: document.user.name ? `${document.user.name} (${document.user.email})` : document.user.email,
+      description: "Created by",
+      value: document.user.name
+        ? `${document.user.name} (${document.user.email})`
+        : document.user.email,
     },
     {
-      description: 'Date created',
+      description: "Date created",
       value: DateTime.fromJSDate(document.createdAt)
-        .setLocale('en-US')
+        .setLocale("en-US")
         .toLocaleString(DateTime.DATETIME_MED_WITH_SECONDS),
     },
     {
-      description: 'Last updated',
+      description: "Last updated",
       value: DateTime.fromJSDate(document.updatedAt)
-        .setLocale('en-US')
+        .setLocale("en-US")
         .toLocaleString(DateTime.DATETIME_MED_WITH_SECONDS),
     },
     {
-      description: 'Time zone',
-      value: document.documentMeta?.timezone ?? 'N/A',
+      description: "Time zone",
+      value: document.documentMeta?.timezone ?? "N/A",
     },
   ];
 
@@ -69,7 +76,9 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
       <Anchor
         c="accent"
         className={classes.backLink}
-        renderRoot={(props) => <Link href={toHref(`${documentRootPath}/${document.envelopeId}`)} {...props} />}
+        renderRoot={(props) => (
+          <Link href={toHref(`${documentRootPath}/${document.envelopeId}`)} {...props} />
+        )}
       >
         <CaretLeftIcon size={24} className={classes.backIcon} />
         Document
@@ -83,10 +92,17 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
         </div>
         <div className={classes.statusRow}>
           <Group mt={10} gap="lg">
-            <DocumentStatusComponent inheritColor status={document.status} className={classes.dimmed} />
+            <DocumentStatusComponent
+              inheritColor
+              status={document.status}
+              className={classes.dimmed}
+            />
           </Group>
           <div className={classes.downloads}>
-            <DocumentCertificateDownloadButton envelopeId={document.envelopeId} documentStatus={document.status} />
+            <DocumentCertificateDownloadButton
+              envelopeId={document.envelopeId}
+              documentStatus={document.status}
+            />
 
             <DocumentAuditLogDownloadButton envelopeId={document.envelopeId} />
           </div>

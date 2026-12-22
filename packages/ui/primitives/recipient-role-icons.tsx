@@ -1,6 +1,6 @@
-import type { RecipientRole } from '@graffiti/db/enums';
-import { CopyIcon, EyeIcon, PencilLineIcon, SealCheckIcon, UserIcon } from '@phosphor-icons/react';
-import type { JSX } from 'react';
+import type { RecipientRole } from "@graffiti/db/enums";
+import { CopyIcon, EyeIcon, PencilLineIcon, SealCheckIcon, UserIcon } from "@phosphor-icons/react";
+import type { JSX } from "react";
 
 export const ROLE_ICONS: Record<RecipientRole, JSX.Element> = {
   SIGNER: <PencilLineIcon size={16} />,

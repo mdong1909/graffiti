@@ -1,5 +1,5 @@
-import { hideOthers } from 'aria-hidden';
-import * as React from 'react';
+import { hideOthers } from "aria-hidden";
+import * as React from "react";
 
 /**
  * While a modal layer is open, hides the rest of the page from assistive tech, as Radix's modals did. Mantine
@@ -16,7 +16,9 @@ export const useHideOthers = (node: HTMLElement | null, isOpen: boolean) => {
       return;
     }
 
-    const keep = node ? [node] : Array.from(document.querySelectorAll<HTMLElement>('[data-portal]'));
+    const keep = node
+      ? [node]
+      : Array.from(document.querySelectorAll<HTMLElement>("[data-portal]"));
 
     if (keep.length === 0) {
       return;

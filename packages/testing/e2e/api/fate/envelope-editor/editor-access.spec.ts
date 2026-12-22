@@ -1,15 +1,15 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { FieldType, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
-import { seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedTestEmail } from '@graffiti/db/seed/users';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { request as playwrightRequest } from '@playwright/test';
-import { eq } from 'drizzle-orm';
-import type { APIRequestContext } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { FieldType, TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields as fieldsTable } from "@graffiti/db/schema";
+import { seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedTestEmail } from "@graffiti/db/seed/users";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { request as playwrightRequest } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import type { APIRequestContext } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
 import {
   apiCreateTestContext,
@@ -17,22 +17,28 @@ import {
   apiSignInAs,
   apiTeamId,
   apiTeamUrl,
-} from '../../../fixtures/api-seeds';
-import { getAppUrl } from '../../../fixtures/app-url';
-import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
-import { fateDeleteEnvelopeItem, fateGetEditorEnvelope, fateSetFields } from '../../../fixtures/fate-editor';
-import { fateErrorCode } from '../../../fixtures/fate-envelope';
+} from "../../../fixtures/api-seeds";
+import { getAppUrl } from "../../../fixtures/app-url";
+import { WEBAPP_ORIGIN_HEADERS } from "../../../fixtures/authentication";
+import {
+  fateDeleteEnvelopeItem,
+  fateGetEditorEnvelope,
+  fateSetFields,
+} from "../../../fixtures/fate-editor";
+import { fateErrorCode } from "../../../fixtures/fate-envelope";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
-const examplePdf = fs.readFileSync(path.join(__dirname, '../../../../../../assets/example.pdf'));
+const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../../../assets/example.pdf"));
 
 const seedDocumentWithField = async () =>
   await apiSeedDraftDocument({
-    recipients: [{ email: seedTestEmail(), name: 'Signer' }],
-    fieldsPerRecipient: [[{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 20, height: 5 }]],
+    recipients: [{ email: seedTestEmail(), name: "Signer" }],
+    fieldsPerRecipient: [
+      [{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 20, height: 5 }],
+    ],
   });
 
 type SeededDocument = Awaited<ReturnType<typeof seedDocumentWithField>>;
@@ -61,19 +67,29 @@ const newSignatureField = ({ envelope }: SeededDocument, id?: string) => ({
 
 const replacePdf = async (
   api: APIRequestContext,
-  { envelopeId, envelopeItemId, teamId }: { envelopeId: string; envelopeItemId: string; teamId: number },
+  {
+    envelopeId,
+    envelopeItemId,
+    teamId,
+  }: { envelopeId: string; envelopeItemId: string; teamId: number },
 ) => {
   const form = new FormData();
 
-  form.append('teamId', String(teamId));
-  form.append('file', new File([new Uint8Array(examplePdf)], 'replacement.pdf', { type: 'application/pdf' }));
+  form.append("teamId", String(teamId));
+  form.append(
+    "file",
+    new File([new Uint8Array(examplePdf)], "replacement.pdf", { type: "application/pdf" }),
+  );
 
-  return await api.post(`/api/files/envelope/${envelopeId}/envelopeItem/${envelopeItemId}/replace-pdf`, {
-    multipart: form,
-  });
+  return await api.post(
+    `/api/files/envelope/${envelopeId}/envelopeItem/${envelopeItemId}/replace-pdf`,
+    {
+      multipart: form,
+    },
+  );
 };
 
-test('a user outside the team cannot read the editor envelope or save to it', async () => {
+test("a user outside the team cannot read the editor envelope or save to it", async () => {
   const seeded = await seedDocumentWithField();
   const { envelope, api } = seeded;
   const outsider = await apiCreateTestContext();
@@ -95,7 +111,7 @@ test('a user outside the team cannot read the editor envelope or save to it', as
     const saved = await fateSetFields(outsider.api, {
       teamId,
       envelopeId: envelope.id,
-      envelopeType: 'DOCUMENT',
+      envelopeType: "DOCUMENT",
       fields: [],
     });
 
@@ -132,14 +148,14 @@ test('a user outside the team cannot read the editor envelope or save to it', as
   );
 });
 
-test('a team member below the document visibility cannot read or save it', async () => {
+test("a team member below the document visibility cannot read or save it", async () => {
   const seeded = await seedDocumentWithField();
   const { envelope, team } = seeded;
 
   await db
     .update(envelopes)
     .set({
-      visibility: 'ADMIN',
+      visibility: "ADMIN",
     })
     .where(eq(envelopes.id, envelope.id));
 
@@ -159,7 +175,7 @@ test('a team member below the document visibility cannot read or save it', async
   const saved = await fateSetFields(memberApi, {
     teamId: team.id,
     envelopeId: envelope.id,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     fields: [],
   });
 
@@ -167,7 +183,7 @@ test('a team member below the document visibility cannot read or save it', async
   expect(await storedFieldIds(envelope.id)).toHaveLength(1);
 });
 
-test('signed-out requests are refused', async () => {
+test("signed-out requests are refused", async () => {
   const { envelope, team } = await seedDocumentWithField();
 
   const anonymous = await playwrightRequest.newContext({
@@ -185,7 +201,7 @@ test('signed-out requests are refused', async () => {
   const saved = await fateSetFields(anonymous, {
     teamId: team.id,
     envelopeId: envelope.id,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     fields: [],
   });
 
@@ -201,7 +217,7 @@ test('signed-out requests are refused', async () => {
   expect(await storedFieldIds(envelope.id)).toHaveLength(1);
 });
 
-test('a new field may only bring an unused id in the generated format', async () => {
+test("a new field may only bring an unused id in the generated format", async () => {
   const seeded = await seedDocumentWithField();
   const other = await seedDocumentWithField();
   const [otherFieldId] = await storedFieldIds(other.envelope.id);
@@ -211,18 +227,18 @@ test('a new field may only bring an unused id in the generated format', async ()
     await fateSetFields(seeded.api, {
       teamId: apiTeamId(seeded.api),
       envelopeId: seeded.envelope.id,
-      envelopeType: 'DOCUMENT',
+      envelopeType: "DOCUMENT",
       fields: [
         ...fieldsBefore.map((existingId) => ({ id: existingId, ...newSignatureField(seeded) })),
         newSignatureField(seeded, id),
       ],
     });
 
-  expect(fateErrorCode(await save(otherFieldId))).toBe('INVALID_REQUEST');
-  expect(fateErrorCode(await save('field_not-generated'))).toBe('INVALID_BODY');
+  expect(fateErrorCode(await save(otherFieldId))).toBe("INVALID_REQUEST");
+  expect(fateErrorCode(await save("field_not-generated"))).toBe("INVALID_BODY");
   expect(await storedFieldIds(seeded.envelope.id)).toEqual(fieldsBefore);
 
-  const generatedId = generateDatabaseId('field');
+  const generatedId = generateDatabaseId("field");
   const adopted = await save(generatedId);
 
   expect(adopted.ok, JSON.stringify(adopted)).toBe(true);
@@ -230,7 +246,7 @@ test('a new field may only bring an unused id in the generated format', async ()
   expect(await storedFieldIds(other.envelope.id)).toEqual([otherFieldId]);
 });
 
-test('replacing a PDF answers with the rate limit and refuses a body that is not multipart', async () => {
+test("replacing a PDF answers with the rate limit and refuses a body that is not multipart", async () => {
   const { envelope, api } = await seedDocumentWithField();
   const envelopeItemId = envelope.envelopeItems[0].id;
 
@@ -241,14 +257,17 @@ test('replacing a PDF answers with the rate limit and refuses a body that is not
   });
 
   expect(replaced.ok(), await replaced.text()).toBe(true);
-  expect(replaced.headers()['x-ratelimit-limit']).toBe('100');
+  expect(replaced.headers()["x-ratelimit-limit"]).toBe("100");
 
-  const notMultipart = await api.post(`/api/files/envelope/${envelope.id}/envelopeItem/${envelopeItemId}/replace-pdf`, {
-    data: {
-      teamId: apiTeamId(api),
+  const notMultipart = await api.post(
+    `/api/files/envelope/${envelope.id}/envelopeItem/${envelopeItemId}/replace-pdf`,
+    {
+      data: {
+        teamId: apiTeamId(api),
+      },
     },
-  });
+  );
 
   expect(notMultipart.status()).toBe(400);
-  expect(JSON.stringify(await notMultipart.json())).toContain('INVALID_BODY');
+  expect(JSON.stringify(await notMultipart.json())).toContain("INVALID_BODY");
 });

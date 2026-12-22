@@ -1,14 +1,14 @@
-import type { envelopeContents } from '@graffiti/db/schema';
-import type { EnvelopeContent, TeamClaim } from '@graffiti/db/types';
-import { firstBy, isDeepEqual, isNonNullish, sortBy, unique } from 'remeda';
+import type { envelopeContents } from "@graffiti/db/schema";
+import type { EnvelopeContent, TeamClaim } from "@graffiti/db/types";
+import { firstBy, isDeepEqual, isNonNullish, sortBy, unique } from "remeda";
 
-import { AppError, AppErrorCode } from '../errors/app-error';
+import { AppError, AppErrorCode } from "../errors/app-error";
 import {
   CONTENT_MAX_Z_INDEX,
   CONTENT_TYPE_DATA_CONTENT_TYPE,
   EnvelopeContentType,
-} from '../types/envelope-content-meta';
-import { generateDatabaseId } from '../universal/id';
+} from "../types/envelope-content-meta";
+import { generateDatabaseId } from "../universal/id";
 
 type EnvelopeContentWithData = {
   dataContentId: string | null;
@@ -18,17 +18,25 @@ type EnvelopeContentWithData = {
 };
 
 // These render nothing once exported, so an envelope must not be sent while any exist.
-export const getContentsMissingImages = <T extends EnvelopeContentWithData>(contents: Array<T>): Array<T> => {
+export const getContentsMissingImages = <T extends EnvelopeContentWithData>(
+  contents: Array<T>,
+): Array<T> => {
   return contents.filter(
-    (content) => CONTENT_TYPE_DATA_CONTENT_TYPE[content.contentMeta.type] !== undefined && !content.dataContentId,
+    (content) =>
+      CONTENT_TYPE_DATA_CONTENT_TYPE[content.contentMeta.type] !== undefined &&
+      !content.dataContentId,
   );
 };
 
 export const getDataContentIds = (contents: Array<{ dataContentId?: string | null }>) => {
-  return unique(contents.flatMap((content) => (isNonNullish(content.dataContentId) ? [content.dataContentId] : [])));
+  return unique(
+    contents.flatMap((content) =>
+      isNonNullish(content.dataContentId) ? [content.dataContentId] : [],
+    ),
+  );
 };
 
-type EnvelopeContentClaim = Pick<TeamClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
+type EnvelopeContentClaim = Pick<TeamClaim, "envelopeContentCount" | "envelopeContentImageCount">;
 
 /**
  * "Reached" means no more can be added, which is what the editor gates on.
@@ -37,7 +45,10 @@ type EnvelopeContentClaim = Pick<TeamClaim, 'envelopeContentCount' | 'envelopeCo
  * without being edited, e.g. after the team's plan is lowered, and
  * such an envelope must still be editable so it can be brought back down.
  */
-export const resolveEnvelopeContentLimits = (contentTypes: Array<EnvelopeContentType>, claim: EnvelopeContentClaim) => {
+export const resolveEnvelopeContentLimits = (
+  contentTypes: Array<EnvelopeContentType>,
+  claim: EnvelopeContentClaim,
+) => {
   const contentLimit = claim.envelopeContentCount;
   const imageLimit = claim.envelopeContentImageCount;
 
@@ -56,18 +67,21 @@ export const resolveEnvelopeContentLimits = (contentTypes: Array<EnvelopeContent
   };
 };
 
-export const assertEnvelopeContentLimits = (contentTypes: Array<EnvelopeContentType>, claim: EnvelopeContentClaim) => {
+export const assertEnvelopeContentLimits = (
+  contentTypes: Array<EnvelopeContentType>,
+  claim: EnvelopeContentClaim,
+) => {
   const limits = resolveEnvelopeContentLimits(contentTypes, claim);
 
   if (limits.isContentLimitExceeded) {
-    throw new AppError('ENVELOPE_CONTENT_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_CONTENT_LIMIT_EXCEEDED", {
       message: `You cannot send a document with more than ${limits.contentLimit} contents`,
       statusCode: 400,
     });
   }
 
   if (limits.isImageLimitExceeded) {
-    throw new AppError('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", {
       message: `You cannot send a document with more than ${limits.imageLimit} image contents`,
       statusCode: 400,
     });
@@ -87,14 +101,14 @@ export const assertEnvelopeContentSaveWithinLimits = ({
   const existing = resolveEnvelopeContentLimits(existingTypes, claim);
 
   if (incoming.isContentLimitExceeded && incoming.contentCount > existing.contentCount) {
-    throw new AppError('ENVELOPE_CONTENT_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_CONTENT_LIMIT_EXCEEDED", {
       message: `This envelope cannot have more than ${incoming.contentLimit} contents`,
       statusCode: 400,
     });
   }
 
   if (incoming.isImageLimitExceeded && incoming.imageCount > existing.imageCount) {
-    throw new AppError('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", {
       message: `This envelope cannot have more than ${incoming.imageLimit} image contents`,
       statusCode: 400,
     });
@@ -105,9 +119,15 @@ export const assertEnvelopeContentSaveWithinLimits = ({
  * Used to detect whether an envelope's contents have changed between being
  * rendered into its PDF and that render being committed.
  */
-export type EnvelopeContentSnapshot = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
+export type EnvelopeContentSnapshot = Pick<
+  EnvelopeContent,
+  "id" | "envelopeItemId" | "contentMeta" | "dataContentId"
+>;
 
-export const areEnvelopeContentsEqual = (a: Array<EnvelopeContentSnapshot>, b: Array<EnvelopeContentSnapshot>) => {
+export const areEnvelopeContentsEqual = (
+  a: Array<EnvelopeContentSnapshot>,
+  b: Array<EnvelopeContentSnapshot>,
+) => {
   if (a.length !== b.length) {
     return false;
   }
@@ -149,7 +169,8 @@ export const sortContentsForRender = <T extends { id: string }>(
  * An unsaved content has none, but it is also placed above everything else on
  * its page, so it never ties.
  */
-export const getLocalContentOrderId = (content: { id?: string | null; formId: string }) => content.id ?? content.formId;
+export const getLocalContentOrderId = (content: { id?: string | null; formId: string }) =>
+  content.id ?? content.formId;
 
 /**
  * Clamped to the ceiling so a page already at it keeps accepting contents,
@@ -164,13 +185,17 @@ export const getNextContentZIndex = (zIndexes: Array<number>) => {
 
 export const isContentOnTop = (contents: Array<OrderedContent>, contentId: string) => {
   // The reverse of the render order, so the same tiebreak applies.
-  const topContent = firstBy(contents, [(content) => content.zIndex, 'desc'], [(content) => content.id, 'desc']);
+  const topContent = firstBy(
+    contents,
+    [(content) => content.zIndex, "desc"],
+    [(content) => content.id, "desc"],
+  );
 
   return topContent?.id === contentId;
 };
 
 export type BuildEnvelopeContentCopyDataOptions = {
-  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'contentMeta' | 'dataContentId'>>;
+  contents: Array<Pick<EnvelopeContent, "envelopeItemId" | "contentMeta" | "dataContentId">>;
 
   envelopeId: string;
 
@@ -205,7 +230,7 @@ export const buildEnvelopeContentCopyData = ({
     }
 
     return {
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId,
       envelopeItemId,
       contentMeta: content.contentMeta,

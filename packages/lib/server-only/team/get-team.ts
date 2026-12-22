@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { teamMembers } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMembers } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamByIdOptions = {
   userId: number;
@@ -37,13 +37,19 @@ export const getTeamByUrl = async ({ userId, teamUrl }: GetTeamByUrlOptions) => 
 /**
  * Get a team the user belongs to by its ID or URL.
  */
-export const getTeam = async ({ teamReference, userId }: { teamReference: number | string; userId: number }) => {
+export const getTeam = async ({
+  teamReference,
+  userId,
+}: {
+  teamReference: number | string;
+  userId: number;
+}) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       and(
         buildTeamAccessCondition(team, { teamId: undefined, userId }),
-        typeof teamReference === 'number' ? eq(team.id, teamReference) : undefined,
-        typeof teamReference === 'string' ? eq(team.url, teamReference) : undefined,
+        typeof teamReference === "number" ? eq(team.id, teamReference) : undefined,
+        typeof teamReference === "string" ? eq(team.url, teamReference) : undefined,
       ),
     with: {
       teamEmail: true,
@@ -60,7 +66,7 @@ export const getTeam = async ({ teamReference, userId }: { teamReference: number
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

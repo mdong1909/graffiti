@@ -1,13 +1,13 @@
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { defineHandler } from 'void';
-import { toHref } from '~/client/href';
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { defineHandler } from "void";
+import { toHref } from "~/client/href";
 
-import { requireSession } from '../../../../src/server/require-session';
+import { requireSession } from "../../../../src/server/require-session";
 
 export const loader = defineHandler((c) => {
   requireSession(c);
 
-  const teamUrl = c.req.param('teamUrl');
+  const teamUrl = c.req.param("teamUrl");
 
   if (!teamUrl) {
     return c.notFound();

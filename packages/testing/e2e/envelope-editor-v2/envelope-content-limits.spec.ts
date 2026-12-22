@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db/node';
-import { teamClaims, teams } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { teamClaims, teams } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   getContentActionButton,
@@ -15,14 +15,14 @@ import {
   placeContentOnPdf,
   selectContentOnCanvas,
   selectEditorTab,
-} from '../fixtures/contents';
+} from "../fixtures/contents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 /**
  * The team's plan caps how many contents (and how many image
@@ -38,7 +38,7 @@ const setTeamContentLimits = async (
     await db.query.teams.findFirst({
       where: eq(teams.id, teamId),
     }),
-    'team',
+    "team",
   );
 
   await db.update(teamClaims).set(limits).where(eq(teamClaims.id, team.teamClaimId));
@@ -67,54 +67,55 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
   await root.locator('input[name="externalId"]').fill(`e2e-content-limit-${nanoid()}`);
-  await root.getByRole('button', { name: 'Update' }).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await root.getByRole("button", { name: "Update" }).click();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await clickAddMyselfButton(root);
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
 
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
 };
 
-const getLimitAlert = (root: Page) => root.getByTestId('content-limit-reached-alert');
+const getLimitAlert = (root: Page) => root.getByTestId("content-limit-reached-alert");
 
-const getPaletteButton = (root: Page, name: string) => root.getByRole('button', { name, exact: true });
+const getPaletteButton = (root: Page, name: string) =>
+  root.getByRole("button", { name, exact: true });
 
-test('content palette is hidden once the content limit is reached', async ({ page }) => {
+test("content palette is hidden once the content limit is reached", async ({ page }) => {
   const surface = await openEditorWithContentLimits(page, { envelopeContentCount: 2 });
   const root = surface.root;
 
   await openContentsTab(surface);
 
   // Under the limit the palette is available.
-  await expect(getPaletteButton(root, 'Text')).toBeVisible();
+  await expect(getPaletteButton(root, "Text")).toBeVisible();
   await expect(getLimitAlert(root)).toHaveCount(0);
 
-  await placeContentOnPdf(root, 'Text', { x: 120, y: 120 });
+  await placeContentOnPdf(root, "Text", { x: 120, y: 120 });
   await expect.poll(() => getContentCountForPage(root)).toBe(1);
-  await expect(getPaletteButton(root, 'Text')).toBeVisible();
+  await expect(getPaletteButton(root, "Text")).toBeVisible();
 
   // Reaching the limit replaces the whole palette with the message.
-  await placeContentOnPdf(root, 'Text', { x: 120, y: 220 });
+  await placeContentOnPdf(root, "Text", { x: 120, y: 220 });
   await expect.poll(() => getContentCountForPage(root)).toBe(2);
 
   await expect(getLimitAlert(root)).toBeVisible();
-  await expect(getLimitAlert(root)).toContainText('cannot have more than 2 contents');
-  await expect(getPaletteButton(root, 'Text')).toHaveCount(0);
-  await expect(getPaletteButton(root, 'Rectangle')).toHaveCount(0);
+  await expect(getLimitAlert(root)).toContainText("cannot have more than 2 contents");
+  await expect(getPaletteButton(root, "Text")).toHaveCount(0);
+  await expect(getPaletteButton(root, "Rectangle")).toHaveCount(0);
 });
 
-test('duplicate is hidden at the limit and existing contents stay removable', async ({ page }) => {
+test("duplicate is hidden at the limit and existing contents stay removable", async ({ page }) => {
   const surface = await openEditorWithContentLimits(page, { envelopeContentCount: 1 });
   const root = surface.root;
 
   await openContentsTab(surface);
 
-  await placeContentOnPdf(root, 'Text', { x: 120, y: 120 });
+  await placeContentOnPdf(root, "Text", { x: 120, y: 120 });
   await expect.poll(() => getContentCountForPage(root)).toBe(1);
 
   await expect(getLimitAlert(root)).toBeVisible();
@@ -130,18 +131,18 @@ test('duplicate is hidden at the limit and existing contents stay removable', as
   });
 
   // Duplicating would add a content, so it is gone; removing is still offered.
-  await expect(getContentActionButton(root, 'Duplicate')).toHaveCount(0);
-  await expect(getContentActionButton(root, 'Remove')).toBeVisible();
+  await expect(getContentActionButton(root, "Duplicate")).toHaveCount(0);
+  await expect(getContentActionButton(root, "Remove")).toBeVisible();
 
-  await getContentActionButton(root, 'Remove').click();
+  await getContentActionButton(root, "Remove").click();
   await expect.poll(() => getContentCountForPage(root)).toBe(0);
 
   // Back under the limit, the palette returns.
   await expect(getLimitAlert(root)).toHaveCount(0);
-  await expect(getPaletteButton(root, 'Text')).toBeVisible();
+  await expect(getPaletteButton(root, "Text")).toBeVisible();
 });
 
-test('image contents are limited separately from other contents', async ({ page }) => {
+test("image contents are limited separately from other contents", async ({ page }) => {
   const surface = await openEditorWithContentLimits(page, {
     envelopeContentCount: 0,
     envelopeContentImageCount: 1,
@@ -150,13 +151,13 @@ test('image contents are limited separately from other contents', async ({ page 
 
   await openContentsTab(surface);
 
-  await placeContentOnPdf(root, 'Text', { x: 120, y: 120 });
+  await placeContentOnPdf(root, "Text", { x: 120, y: 120 });
   await expect(getLimitAlert(root)).toHaveCount(0);
 
-  await placeContentOnPdf(root, 'Image', { x: 120, y: 260 });
+  await placeContentOnPdf(root, "Image", { x: 120, y: 260 });
   await expect.poll(() => getContentCountForPage(root)).toBe(2);
 
   // The image allowance is used up even though contents are unlimited.
   await expect(getLimitAlert(root)).toBeVisible();
-  await expect(getLimitAlert(root)).toContainText('cannot have more than 1 image content');
+  await expect(getLimitAlert(root)).toContainText("cannot have more than 1 image content");
 });

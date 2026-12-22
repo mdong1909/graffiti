@@ -1,8 +1,8 @@
-import type { FieldType } from '@graffiti/db/enums';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import type { FieldType } from "@graffiti/db/enums";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { fateType } from '../define';
+import { fateType } from "../define";
 
 /**
  * A field of an envelope, as the editor and the document page read it. The position and size are the stored
@@ -26,7 +26,7 @@ export type FieldRecord = {
   externalId: string | null;
 };
 
-export const fieldDataView = dataView<FieldRecord>('Field')({
+export const fieldDataView = dataView<FieldRecord>("Field")({
   id: true,
   envelopeId: true,
   envelopeItemId: true,
@@ -44,7 +44,7 @@ export const fieldDataView = dataView<FieldRecord>('Field')({
   externalId: true,
 });
 
-export type Field = Entity<typeof fieldDataView, 'Field'>;
+export type Field = Entity<typeof fieldDataView, "Field">;
 
 /**
  * A text or image placed on an envelope's page. `contentMeta` is JSON text.
@@ -57,7 +57,7 @@ export type EnvelopeContentRecord = {
   dataContentId: string | null;
 };
 
-export const envelopeContentDataView = dataView<EnvelopeContentRecord>('EnvelopeContent')({
+export const envelopeContentDataView = dataView<EnvelopeContentRecord>("EnvelopeContent")({
   id: true,
   envelopeId: true,
   envelopeItemId: true,
@@ -65,7 +65,7 @@ export const envelopeContentDataView = dataView<EnvelopeContentRecord>('Envelope
   dataContentId: true,
 });
 
-export type EnvelopeContent = Entity<typeof envelopeContentDataView, 'EnvelopeContent'>;
+export type EnvelopeContent = Entity<typeof envelopeContentDataView, "EnvelopeContent">;
 
 /**
  * The signature inserted into a signature field, keyed by the field's id.
@@ -76,13 +76,13 @@ export type FieldSignatureRecord = {
   typedSignature: string | null;
 };
 
-export const fieldSignatureDataView = dataView<FieldSignatureRecord>('FieldSignature')({
+export const fieldSignatureDataView = dataView<FieldSignatureRecord>("FieldSignature")({
   id: true,
   signatureImageAsBase64: true,
   typedSignature: true,
 });
 
-export type FieldSignature = Entity<typeof fieldSignatureDataView, 'FieldSignature'>;
+export type FieldSignature = Entity<typeof fieldSignatureDataView, "FieldSignature">;
 
 /**
  * Fields, contents and signatures are only reached through their envelope, which checks access.

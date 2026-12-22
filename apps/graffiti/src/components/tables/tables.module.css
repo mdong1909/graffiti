@@ -299,7 +299,7 @@
     object-fit: contain;
   }
 
-  [data-mantine-color-scheme='dark'] .signatureImage {
+  [data-mantine-color-scheme="dark"] .signatureImage {
     filter: invert(1);
   }
 

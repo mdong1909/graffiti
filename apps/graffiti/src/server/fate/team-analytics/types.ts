@@ -1,15 +1,15 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getTeamAnalyticsDocumentsOverTime } from '@graffiti/lib/server-only/team/get-team-analytics-documents-over-time';
-import { getTeamAnalyticsMemberActivity } from '@graffiti/lib/server-only/team/get-team-analytics-member-activity';
-import { getTeamAnalyticsOverview } from '@graffiti/lib/server-only/team/get-team-analytics-overview';
-import { getTeamAnalyticsStatusBreakdown } from '@graffiti/lib/server-only/team/get-team-analytics-status-breakdown';
-import { ZGetTeamAnalyticsOverviewRequestSchema } from '@graffiti/lib/types/team/get-team-analytics.types';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { getTeamAnalyticsDocumentsOverTime } from "@graffiti/lib/server-only/team/get-team-analytics-documents-over-time";
+import { getTeamAnalyticsMemberActivity } from "@graffiti/lib/server-only/team/get-team-analytics-member-activity";
+import { getTeamAnalyticsOverview } from "@graffiti/lib/server-only/team/get-team-analytics-overview";
+import { getTeamAnalyticsStatusBreakdown } from "@graffiti/lib/server-only/team/get-team-analytics-status-breakdown";
+import { ZGetTeamAnalyticsOverviewRequestSchema } from "@graffiti/lib/types/team/get-team-analytics.types";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { argsRecordId, parseArgsRecordId } from '../team/args-record-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { argsRecordId, parseArgsRecordId } from "../team/args-record-id";
 
 /**
  * A team's analytics for one date range, keyed by the range. Each report is JSON text, computed only when
@@ -23,7 +23,7 @@ export type TeamAnalyticsRecord = {
   memberActivity: string | null;
 };
 
-export const teamAnalyticsDataView = dataView<TeamAnalyticsRecord>('TeamAnalytics')({
+export const teamAnalyticsDataView = dataView<TeamAnalyticsRecord>("TeamAnalytics")({
   id: true,
   overview: true,
   documentsOverTime: true,
@@ -31,7 +31,7 @@ export const teamAnalyticsDataView = dataView<TeamAnalyticsRecord>('TeamAnalytic
   memberActivity: true,
 });
 
-export type TeamAnalytics = Entity<typeof teamAnalyticsDataView, 'TeamAnalytics'>;
+export type TeamAnalytics = Entity<typeof teamAnalyticsDataView, "TeamAnalytics">;
 
 const REPORTS = {
   overview: getTeamAnalyticsOverview,
@@ -71,10 +71,10 @@ export const teamAnalyticsType = fateType<TeamAnalyticsRecord>({
         try {
           return {
             id,
-            overview: await report('overview'),
-            documentsOverTime: await report('documentsOverTime'),
-            statusBreakdown: await report('statusBreakdown'),
-            memberActivity: await report('memberActivity'),
+            overview: await report("overview"),
+            documentsOverTime: await report("documentsOverTime"),
+            statusBreakdown: await report("statusBreakdown"),
+            memberActivity: await report("memberActivity"),
           };
         } catch (error) {
           if (error instanceof AppError && error.code === AppErrorCode.UNAUTHORIZED) {
@@ -89,7 +89,7 @@ export const teamAnalyticsType = fateType<TeamAnalyticsRecord>({
     return records.filter((record) => record !== null);
   },
   root: {
-    name: 'teamAnalytics',
+    name: "teamAnalytics",
     id: (_ctx, args) => argsRecordId(ZGetTeamAnalyticsOverviewRequestSchema, args),
   },
 });

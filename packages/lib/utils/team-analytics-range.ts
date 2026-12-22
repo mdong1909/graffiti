@@ -1,22 +1,22 @@
 import type {
   TTeamAnalyticsRange,
   TTeamAnalyticsResolvedRange,
-} from '@graffiti/lib/types/team/get-team-analytics.types';
-import { ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK } from '@graffiti/lib/types/team/get-team-analytics.types';
-import { DateTime, IANAZone } from 'luxon';
+} from "@graffiti/lib/types/team/get-team-analytics.types";
+import { ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK } from "@graffiti/lib/types/team/get-team-analytics.types";
+import { DateTime, IANAZone } from "luxon";
 
-import { AppError, AppErrorCode } from '../errors/app-error';
+import { AppError, AppErrorCode } from "../errors/app-error";
 
-const DAY_RANGE_LENGTHS: Record<Exclude<TTeamAnalyticsRange, '12m' | 'custom'>, number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
+const DAY_RANGE_LENGTHS: Record<Exclude<TTeamAnalyticsRange, "12m" | "custom">, number> = {
+  "7d": 7,
+  "30d": 30,
+  "90d": 90,
 };
 
 /** Custom ranges longer than this many days are bucketed by month instead of by day. */
 const CUSTOM_RANGE_MONTH_BUCKET_THRESHOLD_DAYS = 92;
 
-const DATE_FORMAT = 'yyyy-MM-dd';
+const DATE_FORMAT = "yyyy-MM-dd";
 
 export type ResolveTeamAnalyticsRangeOptions = {
   range: TTeamAnalyticsRange;
@@ -44,7 +44,7 @@ export const resolveTeamAnalyticsRange = ({
 }: ResolveTeamAnalyticsRangeOptions): TTeamAnalyticsResolvedRange => {
   if (!IANAZone.isValidZone(timezone)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid analytics timezone',
+      message: "Invalid analytics timezone",
     });
   }
 
@@ -52,20 +52,20 @@ export const resolveTeamAnalyticsRange = ({
 
   if (!currentTime.isValid) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Invalid analytics reference time',
+      message: "Invalid analytics reference time",
     });
   }
 
-  const today = currentTime.startOf('day');
+  const today = currentTime.startOf("day");
 
-  if (range === 'custom') {
+  if (range === "custom") {
     return resolveCustomRange({ from, to, timezone, today });
   }
 
   const end = today.plus({ days: 1 });
 
-  if (range === '12m') {
-    const start = today.startOf('month').minus({ months: 11 });
+  if (range === "12m") {
+    const start = today.startOf("month").minus({ months: 11 });
 
     return {
       range,
@@ -76,7 +76,7 @@ export const resolveTeamAnalyticsRange = ({
       end: end.toJSDate(),
       previousStart: start.minus({ months: 12 }).toJSDate(),
       previousEnd: start.toJSDate(),
-      bucket: 'month',
+      bucket: "month",
     };
   }
 
@@ -93,7 +93,7 @@ export const resolveTeamAnalyticsRange = ({
     end: end.toJSDate(),
     previousStart: previousStart.toJSDate(),
     previousEnd: start.toJSDate(),
-    bucket: 'day',
+    bucket: "day",
   };
 };
 
@@ -114,8 +114,8 @@ const resolveCustomRange = ({
     });
   }
 
-  const fromDate = parseCalendarDate(from, timezone, 'from');
-  const toDate = parseCalendarDate(to, timezone, 'to');
+  const fromDate = parseCalendarDate(from, timezone, "from");
+  const toDate = parseCalendarDate(to, timezone, "to");
 
   if (fromDate > toDate) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -133,7 +133,7 @@ const resolveCustomRange = ({
 
   if (fromDate < earliestFrom) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Custom analytics range must start within the last year',
+      message: "Custom analytics range must start within the last year",
     });
   }
 
@@ -141,12 +141,12 @@ const resolveCustomRange = ({
   const end = toDate.plus({ days: 1 });
 
   // Count calendar days rather than elapsed time so DST transitions do not skew the span.
-  const spanDays = Math.round(end.diff(start, 'days').days);
+  const spanDays = Math.round(end.diff(start, "days").days);
 
   const previousStart = start.minus({ days: spanDays });
 
   return {
-    range: 'custom',
+    range: "custom",
     from: start.toFormat(DATE_FORMAT),
     to: toDate.toFormat(DATE_FORMAT),
     timezone,
@@ -154,12 +154,12 @@ const resolveCustomRange = ({
     end: end.toJSDate(),
     previousStart: previousStart.toJSDate(),
     previousEnd: start.toJSDate(),
-    bucket: spanDays > CUSTOM_RANGE_MONTH_BUCKET_THRESHOLD_DAYS ? 'month' : 'day',
+    bucket: spanDays > CUSTOM_RANGE_MONTH_BUCKET_THRESHOLD_DAYS ? "month" : "day",
   };
 };
 
 /** Parse a strict yyyy-MM-dd calendar date at local midnight in `timezone`. */
-const parseCalendarDate = (value: string, timezone: string, field: 'from' | 'to'): DateTime => {
+const parseCalendarDate = (value: string, timezone: string, field: "from" | "to"): DateTime => {
   const parsed = DateTime.fromISO(value, { zone: timezone });
 
   // Round-trip guard: rejects non-date ISO strings (e.g. datetimes) and overflowing
@@ -170,5 +170,5 @@ const parseCalendarDate = (value: string, timezone: string, field: 'from' | 'to'
     });
   }
 
-  return parsed.startOf('day');
+  return parsed.startOf("day");
 };

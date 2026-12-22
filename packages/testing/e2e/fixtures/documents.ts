@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 type DocumentStatusCounts = {
   inbox?: number;
@@ -13,14 +13,14 @@ type DocumentStatusCounts = {
 };
 
 const STATUS_KEYS = {
-  inbox: 'INBOX',
-  pending: 'PENDING',
-  completed: 'COMPLETED',
-  draft: 'DRAFT',
-  cancelled: 'CANCELLED',
-  rejected: 'REJECTED',
-  expired: 'EXPIRED',
-  all: 'ALL',
+  inbox: "INBOX",
+  pending: "PENDING",
+  completed: "COMPLETED",
+  draft: "DRAFT",
+  cancelled: "CANCELLED",
+  rejected: "REJECTED",
+  expired: "EXPIRED",
+  all: "ALL",
 } as const;
 
 /**
@@ -45,11 +45,11 @@ export const checkDocumentCounts = async (page: Page, counts: DocumentStatusCoun
     await clearDocumentStatusFilter(page);
 
     if (counts.all === 0) {
-      await expect(page.getByTestId('empty-document-state')).toBeVisible();
+      await expect(page.getByTestId("empty-document-state")).toBeVisible();
       return;
     }
 
-    await expect(page.getByTestId('data-table-count')).toContainText(`Showing ${counts.all}`);
+    await expect(page.getByTestId("data-table-count")).toContainText(`Showing ${counts.all}`);
   }
 };
 
@@ -60,14 +60,14 @@ export const checkDocumentCounts = async (page: Page, counts: DocumentStatusCoun
  * option again would clear the filter.
  */
 export const selectDocumentStatusFilter = async (page: Page, statusName: string) => {
-  const currentStatus = new URL(page.url()).searchParams.get('status');
+  const currentStatus = new URL(page.url()).searchParams.get("status");
 
   if (currentStatus === statusName.toUpperCase()) {
     return;
   }
 
-  await page.getByTestId('documents-table-status-filter').click();
-  await page.getByRole('option', { name: statusName }).click();
+  await page.getByTestId("documents-table-status-filter").click();
+  await page.getByRole("option", { name: statusName }).click();
 };
 
 /**
@@ -77,24 +77,24 @@ export const selectDocumentStatusFilter = async (page: Page, statusName: string)
  * picking and is closed with Escape.
  */
 export const toggleDocumentSenderFilter = async (page: Page, senderName: string) => {
-  await page.getByTestId('documents-table-sender-filter').click();
-  await page.getByRole('option', { name: senderName }).click();
+  await page.getByTestId("documents-table-sender-filter").click();
+  await page.getByRole("option", { name: senderName }).click();
   await page.waitForURL(/senderIds/);
-  await page.keyboard.press('Escape');
+  await page.keyboard.press("Escape");
 };
 
 /**
  * Clear the documents status filter pill, returning to the "All" view.
  */
 const clearDocumentStatusFilter = async (page: Page) => {
-  const currentStatus = new URL(page.url()).searchParams.get('status');
+  const currentStatus = new URL(page.url()).searchParams.get("status");
 
   if (!currentStatus) {
     return;
   }
 
-  await page.getByTestId('documents-table-status-filter').click();
-  await page.getByRole('option', { name: 'Clear' }).click();
+  await page.getByTestId("documents-table-status-filter").click();
+  await page.getByRole("option", { name: "Clear" }).click();
 };
 
 /**
@@ -105,18 +105,20 @@ const clearDocumentStatusFilter = async (page: Page) => {
  * with search queries applied which only the table respects.
  */
 export const checkDocumentTabCount = async (page: Page, tabName: string, count: number) => {
-  if (tabName === 'All') {
+  if (tabName === "All") {
     await clearDocumentStatusFilter(page);
   } else {
-    await expect(page.getByTestId(`documents-status-count-${tabName.toUpperCase()}`)).toHaveText(count.toString());
+    await expect(page.getByTestId(`documents-status-count-${tabName.toUpperCase()}`)).toHaveText(
+      count.toString(),
+    );
 
     await selectDocumentStatusFilter(page, tabName);
   }
 
   if (count === 0) {
-    await expect(page.getByTestId('empty-document-state')).toBeVisible();
+    await expect(page.getByTestId("empty-document-state")).toBeVisible();
     return;
   }
 
-  await expect(page.getByTestId('data-table-count')).toContainText(`Showing ${count}`);
+  await expect(page.getByTestId("data-table-count")).toContainText(`Showing ${count}`);
 };

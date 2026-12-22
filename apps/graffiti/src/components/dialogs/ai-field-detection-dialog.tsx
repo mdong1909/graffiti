@@ -1,22 +1,28 @@
-import type { NormalizedFieldWithContext } from '@graffiti/lib/server-only/ai/envelope/detect-fields/types';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Box, Stack, Text } from '@mantine/core';
-import { CheckIcon, ShieldCheckIcon, TextboxIcon } from '@phosphor-icons/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { NormalizedFieldWithContext } from "@graffiti/lib/server-only/ai/envelope/detect-fields/types";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Label } from "@graffiti/ui/primitives/label";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Box, Stack, Text } from "@mantine/core";
+import { CheckIcon, ShieldCheckIcon, TextboxIcon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { renderEnvelopePageImages } from '~/utils/render-envelope-page-images';
-import { AiApiError, detectFields } from '../../../src/client/ai/detect-fields.client';
-import type { DetectFieldsProgressEvent } from '../../../src/client/ai/detect-fields.client';
-import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
-import classes from './ai-detection-dialog.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { renderEnvelopePageImages } from "~/utils/render-envelope-page-images";
+import { AiApiError, detectFields } from "../../../src/client/ai/detect-fields.client";
+import type { DetectFieldsProgressEvent } from "../../../src/client/ai/detect-fields.client";
+import { AnimatedDocumentScanner } from "../general/animated-document-scanner";
+import classes from "./ai-detection-dialog.module.css";
 
-type DialogState = 'PROMPT' | 'PROCESSING' | 'REVIEW' | 'ERROR' | 'RATE_LIMITED';
+type DialogState = "PROMPT" | "PROCESSING" | "REVIEW" | "ERROR" | "RATE_LIMITED";
 
 type AiFieldDetectionDialogProps = {
   open: boolean;
@@ -28,25 +34,25 @@ type AiFieldDetectionDialogProps = {
 };
 
 const PROCESSING_MESSAGES = [
-  'Reading your document',
-  'Analyzing page layout',
-  'Looking for form fields',
-  'Detecting signature areas',
-  'Identifying input fields',
-  'Mapping fields to recipients',
-  'Almost done',
+  "Reading your document",
+  "Analyzing page layout",
+  "Looking for form fields",
+  "Detecting signature areas",
+  "Identifying input fields",
+  "Mapping fields to recipients",
+  "Almost done",
 ] as const;
 
 const FIELD_TYPE_LABELS: Record<string, string> = {
-  SIGNATURE: 'Signature',
-  INITIALS: 'Initials',
-  NAME: 'Name',
-  EMAIL: 'Email',
-  DATE: 'Date',
-  TEXT: 'Text',
-  NUMBER: 'Number',
-  CHECKBOX: 'Checkbox',
-  RADIO: 'Radio',
+  SIGNATURE: "Signature",
+  INITIALS: "Initials",
+  NAME: "Name",
+  EMAIL: "Email",
+  DATE: "Date",
+  TEXT: "Text",
+  NUMBER: "Number",
+  CHECKBOX: "Checkbox",
+  RADIO: "Radio",
 };
 
 export const AiFieldDetectionDialog = ({
@@ -57,15 +63,15 @@ export const AiFieldDetectionDialog = ({
   envelopeItems,
   teamId,
 }: AiFieldDetectionDialogProps) => {
-  const [state, setState] = useState<DialogState>('PROMPT');
+  const [state, setState] = useState<DialogState>("PROMPT");
   const [messageIndex, setMessageIndex] = useState(0);
   const [detectedFields, setDetectedFields] = useState<Array<NormalizedFieldWithContext>>([]);
   const [error, setError] = useState<string | null>(null);
-  const [context, setContext] = useState('');
+  const [context, setContext] = useState("");
   const [progress, setProgress] = useState<DetectFieldsProgressEvent | null>(null);
 
   const onDetectClick = useCallback(async () => {
-    setState('PROCESSING');
+    setState("PROCESSING");
     setMessageIndex(0);
     setError(null);
     setProgress(null);
@@ -85,47 +91,47 @@ export const AiFieldDetectionDialog = ({
         },
         onComplete: (event) => {
           setDetectedFields(event.fields);
-          setState('REVIEW');
+          setState("REVIEW");
         },
         onError: (err) => {
-          logger.error({ err }, 'Detection failed');
+          logger.error({ err }, "Detection failed");
 
           if (err.status === 429) {
-            setState('RATE_LIMITED');
+            setState("RATE_LIMITED");
             return;
           }
 
           setError(err.message);
-          setState('ERROR');
+          setState("ERROR");
         },
       });
     } catch (error_) {
-      logger.error({ err: error_ }, 'Detection failed');
+      logger.error({ err: error_ }, "Detection failed");
 
       if (error_ instanceof AiApiError && error_.status === 429) {
-        setState('RATE_LIMITED');
+        setState("RATE_LIMITED");
         return;
       }
 
-      setError(error_ instanceof Error ? error_.message : 'Failed to detect fields');
-      setState('ERROR');
+      setError(error_ instanceof Error ? error_.message : "Failed to detect fields");
+      setState("ERROR");
     }
   }, [envelopeId, envelopeItems, teamId, context]);
 
   const onAddFields = () => {
     onComplete(detectedFields);
     onOpenChange(false);
-    setState('PROMPT');
+    setState("PROMPT");
     setDetectedFields([]);
-    setContext('');
+    setContext("");
   };
 
   const onClose = () => {
     onOpenChange(false);
-    setState('PROMPT');
+    setState("PROMPT");
     setDetectedFields([]);
     setError(null);
-    setContext('');
+    setContext("");
     setProgress(null);
   };
 
@@ -141,7 +147,7 @@ export const AiFieldDetectionDialog = ({
   }, [detectedFields]);
 
   useEffect(() => {
-    if (state !== 'PROCESSING') {
+    if (state !== "PROCESSING") {
       return;
     }
 
@@ -155,7 +161,7 @@ export const AiFieldDetectionDialog = ({
   return (
     <Dialog open={open}>
       <DialogContent hideClose={true}>
-        {state === 'PROMPT' && (
+        {state === "PROMPT" && (
           <>
             <DialogHeader>
               <DialogTitle>Detect fields</DialogTitle>
@@ -163,8 +169,8 @@ export const AiFieldDetectionDialog = ({
 
             <Stack gap="md">
               <Text c="dimmed" size="sm">
-                We'll scan your document to find form fields like signature lines, text inputs, checkboxes, and more.
-                Detected fields will be suggested for you to review.
+                We'll scan your document to find form fields like signature lines, text inputs,
+                checkboxes, and more. Detected fields will be suggested for you to review.
               </Text>
 
               <Notice tone="neutral" icon={ShieldCheckIcon}>
@@ -198,7 +204,7 @@ export const AiFieldDetectionDialog = ({
           </>
         )}
 
-        {state === 'PROCESSING' && (
+        {state === "PROCESSING" && (
           <>
             <DialogHeader>
               <DialogTitle>Detecting fields</DialogTitle>
@@ -213,8 +219,9 @@ export const AiFieldDetectionDialog = ({
 
               {progress && (
                 <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
-                  Page {progress.pagesProcessed} of {progress.totalPages} - {progress.fieldsDetected}{' '}
-                  {progress.fieldsDetected === 1 ? 'field' : 'fields'} found
+                  Page {progress.pagesProcessed} of {progress.totalPages} -{" "}
+                  {progress.fieldsDetected} {progress.fieldsDetected === 1 ? "field" : "fields"}{" "}
+                  found
                 </Text>
               )}
 
@@ -224,14 +231,18 @@ export const AiFieldDetectionDialog = ({
 
               <div className={classes.dots}>
                 {PROCESSING_MESSAGES.map((_, index) => (
-                  <div key={index} className={classes.dot} data-active={index === messageIndex || undefined} />
+                  <div
+                    key={index}
+                    className={classes.dot}
+                    data-active={index === messageIndex || undefined}
+                  />
                 ))}
               </div>
             </div>
           </>
         )}
 
-        {state === 'REVIEW' && (
+        {state === "REVIEW" && (
           <>
             <DialogHeader>
               <DialogTitle>Detected fields</DialogTitle>
@@ -240,7 +251,8 @@ export const AiFieldDetectionDialog = ({
             <div className={classes.results}>
               {detectedFields.length === 0 ? (
                 <EmptyNote icon={TextboxIcon} bordered>
-                  No fields were detected in your document. You can add fields manually in the editor.
+                  No fields were detected in your document. You can add fields manually in the
+                  editor.
                 </EmptyNote>
               ) : (
                 <>
@@ -281,7 +293,7 @@ export const AiFieldDetectionDialog = ({
           </>
         )}
 
-        {state === 'ERROR' && (
+        {state === "ERROR" && (
           <>
             <DialogHeader>
               <DialogTitle>Detection failed</DialogTitle>
@@ -310,7 +322,7 @@ export const AiFieldDetectionDialog = ({
           </>
         )}
 
-        {state === 'RATE_LIMITED' && (
+        {state === "RATE_LIMITED" && (
           <>
             <DialogHeader>
               <DialogTitle>Too many requests</DialogTitle>

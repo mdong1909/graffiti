@@ -1,16 +1,16 @@
-import type { DocumentStatus } from '@graffiti/db/enums';
-import { adminFindDocumentAuditLogs } from '@graffiti/lib/server-only/admin/admin-find-document-audit-logs';
-import { adminFindDocuments } from '@graffiti/lib/server-only/admin/admin-find-documents';
-import { adminFindUnsealedDocuments } from '@graffiti/lib/server-only/admin/admin-find-unsealed-documents';
-import type { AdminUnsealedDocument as AdminUnsealedDocumentRow } from '@graffiti/lib/server-only/admin/admin-find-unsealed-documents';
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import type { DocumentStatus } from "@graffiti/db/enums";
+import { adminFindDocumentAuditLogs } from "@graffiti/lib/server-only/admin/admin-find-document-audit-logs";
+import { adminFindDocuments } from "@graffiti/lib/server-only/admin/admin-find-documents";
+import { adminFindUnsealedDocuments } from "@graffiti/lib/server-only/admin/admin-find-unsealed-documents";
+import type { AdminUnsealedDocument as AdminUnsealedDocumentRow } from "@graffiti/lib/server-only/admin/admin-find-unsealed-documents";
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { nullWhenNotFound } from '../../errors';
-import { adminType } from '../guard';
-import { createPageId } from '../page-id';
+import { nullWhenNotFound } from "../../errors";
+import { adminType } from "../guard";
+import { createPageId } from "../page-id";
 
 const documentsPageId = createPageId(
   z.object({
@@ -54,7 +54,7 @@ export type AdminDocumentRecord = {
   updatedAt: string;
 };
 
-export const adminDocumentDataView = dataView<AdminDocumentRecord>('AdminDocument')({
+export const adminDocumentDataView = dataView<AdminDocumentRecord>("AdminDocument")({
   id: true,
   title: true,
   status: true,
@@ -65,7 +65,7 @@ export const adminDocumentDataView = dataView<AdminDocumentRecord>('AdminDocumen
   updatedAt: true,
 });
 
-export type AdminDocument = Entity<typeof adminDocumentDataView, 'AdminDocument'>;
+export type AdminDocument = Entity<typeof adminDocumentDataView, "AdminDocument">;
 
 type PageFields = {
   id: string;
@@ -79,7 +79,7 @@ export type AdminDocumentsPageRecord = PageFields & {
   documents: Array<AdminDocumentRecord>;
 };
 
-export const adminDocumentsPageDataView = dataView<AdminDocumentsPageRecord>('AdminDocumentsPage')({
+export const adminDocumentsPageDataView = dataView<AdminDocumentsPageRecord>("AdminDocumentsPage")({
   id: true,
   documents: list(adminDocumentDataView),
   count: true,
@@ -90,7 +90,7 @@ export const adminDocumentsPageDataView = dataView<AdminDocumentsPageRecord>('Ad
 
 export type AdminDocumentsPage = Entity<
   typeof adminDocumentsPageDataView,
-  'AdminDocumentsPage',
+  "AdminDocumentsPage",
   { documents: Array<AdminDocument> }
 >;
 
@@ -110,7 +110,9 @@ export type AdminUnsealedDocumentRecord = {
   lastSignedAt: string | null;
 };
 
-export const adminUnsealedDocumentDataView = dataView<AdminUnsealedDocumentRecord>('AdminUnsealedDocument')({
+export const adminUnsealedDocumentDataView = dataView<AdminUnsealedDocumentRecord>(
+  "AdminUnsealedDocument",
+)({
   id: true,
   title: true,
   status: true,
@@ -123,14 +125,17 @@ export const adminUnsealedDocumentDataView = dataView<AdminUnsealedDocumentRecor
   lastSignedAt: true,
 });
 
-export type AdminUnsealedDocument = Entity<typeof adminUnsealedDocumentDataView, 'AdminUnsealedDocument'>;
+export type AdminUnsealedDocument = Entity<
+  typeof adminUnsealedDocumentDataView,
+  "AdminUnsealedDocument"
+>;
 
 export type AdminUnsealedDocumentsPageRecord = PageFields & {
   documents: Array<AdminUnsealedDocumentRecord>;
 };
 
 export const adminUnsealedDocumentsPageDataView = dataView<AdminUnsealedDocumentsPageRecord>(
-  'AdminUnsealedDocumentsPage',
+  "AdminUnsealedDocumentsPage",
 )({
   id: true,
   documents: list(adminUnsealedDocumentDataView),
@@ -142,7 +147,7 @@ export const adminUnsealedDocumentsPageDataView = dataView<AdminUnsealedDocument
 
 export type AdminUnsealedDocumentsPage = Entity<
   typeof adminUnsealedDocumentsPageDataView,
-  'AdminUnsealedDocumentsPage',
+  "AdminUnsealedDocumentsPage",
   { documents: Array<AdminUnsealedDocument> }
 >;
 
@@ -155,19 +160,24 @@ export type AdminDocumentAuditLogRecord = {
   auditLog: string;
 };
 
-export const adminDocumentAuditLogDataView = dataView<AdminDocumentAuditLogRecord>('AdminDocumentAuditLog')({
+export const adminDocumentAuditLogDataView = dataView<AdminDocumentAuditLogRecord>(
+  "AdminDocumentAuditLog",
+)({
   id: true,
   auditLog: true,
 });
 
-export type AdminDocumentAuditLog = Entity<typeof adminDocumentAuditLogDataView, 'AdminDocumentAuditLog'>;
+export type AdminDocumentAuditLog = Entity<
+  typeof adminDocumentAuditLogDataView,
+  "AdminDocumentAuditLog"
+>;
 
 export type AdminDocumentAuditLogsPageRecord = PageFields & {
   auditLogs: Array<AdminDocumentAuditLogRecord>;
 };
 
 export const adminDocumentAuditLogsPageDataView = dataView<AdminDocumentAuditLogsPageRecord>(
-  'AdminDocumentAuditLogsPage',
+  "AdminDocumentAuditLogsPage",
 )({
   id: true,
   auditLogs: list(adminDocumentAuditLogDataView),
@@ -179,7 +189,7 @@ export const adminDocumentAuditLogsPageDataView = dataView<AdminDocumentAuditLog
 
 export type AdminDocumentAuditLogsPage = Entity<
   typeof adminDocumentAuditLogsPageDataView,
-  'AdminDocumentAuditLogsPage',
+  "AdminDocumentAuditLogsPage",
   { auditLogs: Array<AdminDocumentAuditLog> }
 >;
 
@@ -218,7 +228,7 @@ export const adminDocumentsPageType = adminType<AdminDocumentsPageRecord>({
       }),
     ),
   root: {
-    name: 'adminDocuments',
+    name: "adminDocuments",
     id: (_ctx, args) => documentsPageId.fromArgs(args),
   },
 });
@@ -249,7 +259,7 @@ export const adminUnsealedDocumentsPageType = adminType<AdminUnsealedDocumentsPa
       }),
     ),
   root: {
-    name: 'adminUnsealedDocuments',
+    name: "adminUnsealedDocuments",
     id: (_ctx, args) => unsealedDocumentsPageId.fromArgs(args),
   },
 });
@@ -285,17 +295,21 @@ export const adminDocumentAuditLogsPageType = adminType<AdminDocumentAuditLogsPa
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'adminDocumentAuditLogs',
+    name: "adminDocumentAuditLogs",
     id: (_ctx, args) => auditLogsPageId.fromArgs(args),
   },
 });
 
-export const toAdminDocumentAuditLogRecord = (auditLog: TDocumentAuditLog): AdminDocumentAuditLogRecord => ({
+export const toAdminDocumentAuditLogRecord = (
+  auditLog: TDocumentAuditLog,
+): AdminDocumentAuditLogRecord => ({
   id: auditLog.id,
   auditLog: JSON.stringify(auditLog),
 });
 
-const toAdminUnsealedDocumentRecord = (document: AdminUnsealedDocumentRow): AdminUnsealedDocumentRecord => ({
+const toAdminUnsealedDocumentRecord = (
+  document: AdminUnsealedDocumentRow,
+): AdminUnsealedDocumentRecord => ({
   id: document.id,
   title: document.title,
   status: document.status,
@@ -308,7 +322,12 @@ const toAdminUnsealedDocumentRecord = (document: AdminUnsealedDocumentRow): Admi
   lastSignedAt: document.lastSignedAt?.toISOString() ?? null,
 });
 
-const pageFields = (result: { count: number; currentPage: number; perPage: number; totalPages: number }) => ({
+const pageFields = (result: {
+  count: number;
+  currentPage: number;
+  perPage: number;
+  totalPages: number;
+}) => ({
   count: result.count,
   currentPage: result.currentPage,
   perPage: result.perPage,

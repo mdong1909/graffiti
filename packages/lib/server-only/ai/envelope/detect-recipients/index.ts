@@ -1,21 +1,21 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { chunk, sortBy } from 'remeda';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { chunk, sortBy } from "remeda";
 
-import { AppError, AppErrorCode } from '../../../../errors/app-error';
-import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
-import { generateStructured } from '../../model';
-import type { ModelMessage, ModelPart, RunModel } from '../../model';
-import type { PageImage } from '../../page-images';
-import { PAGE_IMAGE_MIME_TYPE } from '../../page-images';
-import { SYSTEM_PROMPT } from './prompt';
-import type { TDetectedRecipientSchema } from './schema';
-import { ZDetectedRecipientsSchema } from './schema';
+import { AppError, AppErrorCode } from "../../../../errors/app-error";
+import { getEnvelopeById } from "../../../envelope/get-envelope-by-id";
+import { generateStructured } from "../../model";
+import type { ModelMessage, ModelPart, RunModel } from "../../model";
+import type { PageImage } from "../../page-images";
+import { PAGE_IMAGE_MIME_TYPE } from "../../page-images";
+import { SYSTEM_PROMPT } from "./prompt";
+import type { TDetectedRecipientSchema } from "./schema";
+import { ZDetectedRecipientsSchema } from "./schema";
 
 const MAX_PAGES_PER_CHUNK = 10;
 
 const createImageContentParts = (images: Array<Uint8Array>) => {
   return images.map<ModelPart>((image) => ({
-    type: 'image',
+    type: "image",
     mimeType: PAGE_IMAGE_MIME_TYPE,
     data: image,
   }));
@@ -46,7 +46,7 @@ export const detectRecipientsFromEnvelope = async ({
 }: DetectRecipientsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     userId,
@@ -56,7 +56,7 @@ export const detectRecipientsFromEnvelope = async ({
 
   if (envelope.status === DocumentStatus.COMPLETED) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Cannot detect recipients for a completed envelope',
+      message: "Cannot detect recipients for a completed envelope",
     });
   }
 
@@ -67,11 +67,15 @@ export const detectRecipientsFromEnvelope = async ({
 
     if (itemPageImages.length === 0) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Page images are missing for an envelope item',
+        message: "Page images are missing for an envelope item",
       });
     }
 
-    const recipients = await detectRecipientsFromPageImages({ pageImages: itemPageImages, runModel, onProgress });
+    const recipients = await detectRecipientsFromPageImages({
+      pageImages: itemPageImages,
+      runModel,
+      onProgress,
+    });
 
     allRecipients = mergeRecipients(allRecipients, recipients);
   }
@@ -107,17 +111,20 @@ type DetectRecipientsFromImagesOptions = {
 
 const formatDetectedRecipients = (recipients: Array<TDetectedRecipientSchema>) => {
   if (recipients.length === 0) {
-    return '';
+    return "";
   }
 
   const formatted = recipients
-    .map((r, i) => `${i + 1}. ${r.name || '(no name)'} - ${r.email || '(no email)'} - ${r.role}`)
-    .join('\n');
+    .map((r, i) => `${i + 1}. ${r.name || "(no name)"} - ${r.email || "(no email)"} - ${r.role}`)
+    .join("\n");
 
   return `\n\nRecipients detected so far:\n${formatted}`;
 };
 
-const isDuplicateRecipient = (recipient: TDetectedRecipientSchema, existing: TDetectedRecipientSchema) => {
+const isDuplicateRecipient = (
+  recipient: TDetectedRecipientSchema,
+  existing: TDetectedRecipientSchema,
+) => {
   if (recipient.email && existing.email) {
     return recipient.email.toLowerCase() === existing.email.toLowerCase();
   }
@@ -178,7 +185,11 @@ Please analyze these pages and submit any recipients you find using the tool. I 
 Please analyze these pages and submit any NEW recipients you find (not already listed above) using the tool.`;
 };
 
-const detectRecipientsFromImages = async ({ images, runModel, onProgress }: DetectRecipientsFromImagesOptions) => {
+const detectRecipientsFromImages = async ({
+  images,
+  runModel,
+  onProgress,
+}: DetectRecipientsFromImagesOptions) => {
   const imageChunks = chunk(images, MAX_PAGES_PER_CHUNK);
 
   const totalChunks = imageChunks.length;
@@ -202,10 +213,10 @@ const detectRecipientsFromImages = async ({ images, runModel, onProgress }: Dete
 
     // Add user message with images for this chunk
     messages.push({
-      role: 'user',
+      role: "user",
       parts: [
         {
-          type: 'text',
+          type: "text",
           text: promptText,
         },
         ...createImageContentParts(currentChunk),
@@ -234,8 +245,8 @@ const detectRecipientsFromImages = async ({ images, runModel, onProgress }: Dete
 
     // Add assistant response as context for next iteration
     messages.push({
-      role: 'model',
-      parts: [{ type: 'text', text: `Detected recipients: ${JSON.stringify(allRecipients)}` }],
+      role: "model",
+      parts: [{ type: "text", text: `Detected recipients: ${JSON.stringify(allRecipients)}` }],
     });
   }
 

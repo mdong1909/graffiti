@@ -1,40 +1,56 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { ZUpdateTeamAuthenticationPortalRequestSchema } from '@graffiti/lib/types/team/update-team-authentication-portal.types';
-import { domainRegex } from '@graffiti/lib/utils/domain-regex';
-import { logger } from '@graffiti/lib/utils/logger';
-import { formatTeamCallbackUrl, formatTeamLoginUrl } from '@graffiti/lib/utils/team-authentication-portal';
-import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useFateClient, useView } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { usePageRequest } from 'void-fate/react';
-import { z } from 'zod';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/lib/constants/teams";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { ZUpdateTeamAuthenticationPortalRequestSchema } from "@graffiti/lib/types/team/update-team-authentication-portal.types";
+import { domainRegex } from "@graffiti/lib/utils/domain-regex";
+import { logger } from "@graffiti/lib/utils/logger";
+import {
+  formatTeamCallbackUrl,
+  formatTeamLoginUrl,
+} from "@graffiti/lib/utils/team-authentication-portal";
+import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group, SimpleGrid, Stack, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useFateClient, useView } from "react-fate";
+import { useForm } from "react-hook-form";
+import { usePageRequest } from "void-fate/react";
+import { z } from "zod";
 
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamAuthenticationPortalView, teamAuthenticationPortalRequest } from '~/client/team/views';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { useCurrentTeam } from '~/providers/team';
-import classes from '~/components/pages/settings/settings-pages.module.css';
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamAuthenticationPortalView, teamAuthenticationPortalRequest } from "~/client/team/views";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "~/components/pages/settings/settings-pages.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 const ZProviderFormSchema = ZUpdateTeamAuthenticationPortalRequestSchema.shape.data
   .pick({
@@ -49,12 +65,12 @@ const ZProviderFormSchema = ZUpdateTeamAuthenticationPortalRequestSchema.shape.d
     clientSecret: z.string().nullable(),
     allowedDomains: z.string().refine(
       (value) => {
-        const domains = value.split(' ').filter(Boolean);
+        const domains = value.split(" ").filter(Boolean);
 
         return domains.every((domain) => domainRegex.test(domain));
       },
       {
-        message: 'Invalid domains',
+        message: "Invalid domains",
       },
     ),
   });
@@ -75,7 +91,11 @@ function TeamSettingsSsoPageContent({ teamUrl }: { teamUrl: string }) {
 
   return (
     <div>
-      <SettingsHeader hideDivider title="Team SSO Portal" subtitle="Manage a custom SSO login portal for your team." />
+      <SettingsHeader
+        hideDivider
+        title="Team SSO Portal"
+        subtitle="Manage a custom SSO login portal for your team."
+      />
 
       {authenticationPortal ? (
         <SSOProviderForm authenticationPortal={authenticationPortal} />
@@ -129,11 +149,11 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
     defaultValues: {
       enabled: authenticationPortal.enabled,
       clientId: authenticationPortal.clientId,
-      clientSecret: authenticationPortal.clientSecretProvided ? null : '',
+      clientSecret: authenticationPortal.clientSecretProvided ? null : "",
       wellKnownUrl: authenticationPortal.wellKnownUrl,
       autoProvisionUsers: authenticationPortal.autoProvisionUsers,
       defaultTeamRole: authenticationPortal.defaultTeamRole,
-      allowedDomains: authenticationPortal.allowedDomains.join(' '),
+      allowedDomains: authenticationPortal.allowedDomains.join(" "),
       allowPersonalTeams: authenticationPortal.allowPersonalTeams,
     },
   });
@@ -142,24 +162,24 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
     const { enabled, clientId, clientSecret, wellKnownUrl } = values;
 
     if (enabled && !clientId) {
-      form.setError('clientId', {
-        message: 'Client ID is required',
+      form.setError("clientId", {
+        message: "Client ID is required",
       });
 
       return;
     }
 
-    if (enabled && clientSecret === '') {
-      form.setError('clientSecret', {
-        message: 'Client secret is required',
+    if (enabled && clientSecret === "") {
+      form.setError("clientSecret", {
+        message: "Client secret is required",
       });
 
       return;
     }
 
     if (enabled && !wellKnownUrl) {
-      form.setError('wellKnownUrl', {
-        message: 'Well-known URL is required',
+      form.setError("wellKnownUrl", {
+        message: "Well-known URL is required",
       });
 
       return;
@@ -175,7 +195,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
           wellKnownUrl,
           autoProvisionUsers: values.autoProvisionUsers,
           defaultTeamRole: values.defaultTeamRole,
-          allowedDomains: values.allowedDomains.split(' ').filter(Boolean),
+          allowedDomains: values.allowedDomains.split(" ").filter(Boolean),
           allowPersonalTeams: values.allowPersonalTeams,
         },
       });
@@ -184,13 +204,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
     } catch (error) {
       logger.error(error);
 
-      form.setError('root', {
+      form.setError("root", {
         message: `We couldn't update the provider. Please try again.`,
       });
     }
   };
 
-  const isSsoEnabled = form.watch('enabled');
+  const isSsoEnabled = form.watch("enabled");
 
   return (
     <Form {...form}>
@@ -203,7 +223,11 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                   <Label>Team authentication portal URL</Label>
 
                   <div className={classes.copyField}>
-                    <Input className={classes.copyInput} disabled value={formatTeamLoginUrl(team.url)} />
+                    <Input
+                      className={classes.copyInput}
+                      disabled
+                      value={formatTeamLoginUrl(team.url)}
+                    />
                     <div className={classes.copyButton}>
                       <CopyTextButton value={formatTeamLoginUrl(team.url)} />
                     </div>
@@ -218,7 +242,11 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                   <Label>Redirect URI</Label>
 
                   <div className={classes.copyField}>
-                    <Input className={classes.copyInput} disabled value={formatTeamCallbackUrl(team.id)} />
+                    <Input
+                      className={classes.copyInput}
+                      disabled
+                      value={formatTeamCallbackUrl(team.id)}
+                    />
                     <div className={classes.copyButton}>
                       <CopyTextButton value={formatTeamCallbackUrl(team.id)} />
                     </div>
@@ -250,7 +278,10 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                     <FormItem>
                       <FormLabel required={isSsoEnabled}>Issuer URL</FormLabel>
                       <FormControl>
-                        <Input placeholder="https://your-provider.com/.well-known/openid-configuration" {...field} />
+                        <Input
+                          placeholder="https://your-provider.com/.well-known/openid-configuration"
+                          {...field}
+                        />
                       </FormControl>
 
                       {!form.formState.errors.wellKnownUrl && (
@@ -289,7 +320,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                             id="client-secret"
                             type="password"
                             {...field}
-                            value={field.value ?? ''}
+                            value={field.value ?? ""}
                             placeholder="**********************"
                           />
                         </FormControl>
@@ -331,12 +362,18 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                 control={form.control}
                 name="defaultTeamRole"
                 render={({ field, fieldState }) => (
-                  <FormRow label="Default team role for new users" error={fieldState.error?.message}>
+                  <FormRow
+                    label="Default team role for new users"
+                    error={fieldState.error?.message}
+                  >
                     {({ labelId, descriptionId }) => (
                       <FormItem>
                         <FormControl>
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger aria-labelledby={labelId} aria-describedby={descriptionId}>
+                            <SelectTrigger
+                              aria-labelledby={labelId}
+                              aria-describedby={descriptionId}
+                            >
                               <SelectValue placeholder="Select default role" />
                             </SelectTrigger>
                             <SelectContent>
@@ -406,7 +443,8 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             </Section>
 
             <Notice tone="warning">
-              Please note that anyone who signs in through your portal will be added to your team as a member.
+              Please note that anyone who signs in through your portal will be added to your team as
+              a member.
             </Notice>
 
             <Group justify="flex-end" gap="sm" wrap="nowrap">
@@ -419,7 +457,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                     Saved
                   </Group>
                 ) : (
-                  'Update'
+                  "Update"
                 )}
               </Button>
             </Group>

@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { teamMemberInvites } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamMemberInvites } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTeamRoleWithinUserHierarchy } from '../../utils/teams';
-import { sendTeamMemberInviteEmail } from './create-team-member-invites';
-import { getMemberRoles } from './get-member-roles';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTeamRoleWithinUserHierarchy } from "../../utils/teams";
+import { sendTeamMemberInviteEmail } from "./create-team-member-invites";
+import { getMemberRoles } from "./get-member-roles";
+import { buildTeamAccessCondition } from "./team-access";
 
 type ResendTeamMemberInviteOptions = {
   /**
@@ -39,7 +39,7 @@ export const resendTeamMemberInvite = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       invites: {
@@ -50,7 +50,7 @@ export const resendTeamMemberInvite = async ({
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User is not a valid member of the team.',
+      message: "User is not a valid member of the team.",
     });
   }
 
@@ -58,21 +58,21 @@ export const resendTeamMemberInvite = async ({
 
   if (!invitation) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Invitation does not exist',
+      message: "Invitation does not exist",
     });
   }
 
   const { teamRole: currentTeamRole } = await getMemberRoles({
     teamId: team.id,
     reference: {
-      type: 'User',
+      type: "User",
       id: userId,
     },
   });
 
   if (!isTeamRoleWithinUserHierarchy(currentTeamRole, invitation.role)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You cannot resend an invite for a member with a higher role',
+      message: "You cannot resend an invite for a member with a higher role",
     });
   }
 

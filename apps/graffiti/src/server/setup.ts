@@ -1,24 +1,24 @@
-import { setDbConnectionProvider } from '@graffiti/db';
-import { setEmailSender } from '@graffiti/email/mailer';
-import { jobs } from '@graffiti/lib/jobs/client';
-import { setRateLimitBypass } from '@graffiti/lib/server-only/rate-limit/rate-limit';
-import { setSiteSettingsCache } from '@graffiti/lib/server-only/site-settings/cache';
-import { setStorageProvider } from '@graffiti/lib/universal/upload/providers';
-import { setDevAuthSecret } from '@graffiti/lib/utils/auth-secret';
-import { setConfigSource } from '@graffiti/lib/utils/config';
-import { setLogSink } from '@graffiti/lib/utils/logger';
-import { setHarfbuzzWasm } from '@graffiti/pdf-canvas';
-import { setDevCertificateLoader } from '@graffiti/signing/transports/local';
-import type { NodePgClient } from 'drizzle-orm/node-postgres';
-import harfbuzzWasm from 'harfbuzzjs/dist/harfbuzz.wasm?module';
-import { db } from 'void/db';
-import { sendEmail } from 'void/email';
-import { env } from 'void/env';
-import { logger } from 'void/log';
+import { setDbConnectionProvider } from "@graffiti/db";
+import { setEmailSender } from "@graffiti/email/mailer";
+import { jobs } from "@graffiti/lib/jobs/client";
+import { setRateLimitBypass } from "@graffiti/lib/server-only/rate-limit/rate-limit";
+import { setSiteSettingsCache } from "@graffiti/lib/server-only/site-settings/cache";
+import { setStorageProvider } from "@graffiti/lib/universal/upload/providers";
+import { setDevAuthSecret } from "@graffiti/lib/utils/auth-secret";
+import { setConfigSource } from "@graffiti/lib/utils/config";
+import { setLogSink } from "@graffiti/lib/utils/logger";
+import { setHarfbuzzWasm } from "@graffiti/pdf-canvas";
+import { setDevCertificateLoader } from "@graffiti/signing/transports/local";
+import type { NodePgClient } from "drizzle-orm/node-postgres";
+import harfbuzzWasm from "harfbuzzjs/dist/harfbuzz.wasm?module";
+import { db } from "void/db";
+import { sendEmail } from "void/email";
+import { env } from "void/env";
+import { logger } from "void/log";
 
-import { voidJobProvider } from './jobs/void-job-provider';
-import { r2StorageProvider } from './r2-storage-provider';
-import { kvSiteSettingsCache } from './site-settings-cache';
+import { voidJobProvider } from "./jobs/void-job-provider";
+import { r2StorageProvider } from "./r2-storage-provider";
+import { kvSiteSettingsCache } from "./site-settings-cache";
 
 // Packages never import `void/*` (its types pull Worker globals into every package program), so the
 // app hands them the real implementations here, once per isolate. Request middleware imports this,
@@ -30,7 +30,7 @@ setConfigSource(() => env);
 
 // void/log has no debug level, so debug lines are dropped, as the old logger did at level `info`.
 setLogSink((level, message, fields) => {
-  if (level === 'debug') {
+  if (level === "debug") {
     return;
   }
 
@@ -46,7 +46,9 @@ const voidDb = db as typeof db & { $client: NodePgClient };
 
 setDbConnectionProvider(() => voidDb.$client);
 
-setEmailSender(async (message) => await sendEmail({ ...message, from: message.from ?? env.EMAIL_FROM }));
+setEmailSender(
+  async (message) => await sendEmail({ ...message, from: message.from ?? env.EMAIL_FROM }),
+);
 
 setStorageProvider(r2StorageProvider);
 
@@ -59,16 +61,18 @@ setSiteSettingsCache(kvSiteSettingsCache);
 // Read per check: Worker env is only available inside a request. A build drops the flag, so
 // production can never skip the limiter whatever its env says.
 setRateLimitBypass(() => {
-  return (import.meta.env.DEV || import.meta.env.MODE === 'test') && env.DANGEROUS_BYPASS_RATE_LIMITS;
+  return (
+    (import.meta.env.DEV || import.meta.env.MODE === "test") && env.DANGEROUS_BYPASS_RATE_LIMITS
+  );
 });
 
 // Vite turns `import.meta.env.DEV` into `false` in a build and drops the example certificate.
 if (import.meta.env.DEV) {
   // Void signs Better Auth with this secret in `void dev` when BETTER_AUTH_SECRET is unset.
-  setDevAuthSecret('void-dev-better-auth-secret-1234567890');
+  setDevAuthSecret("void-dev-better-auth-secret-1234567890");
 
   setDevCertificateLoader(async () => {
-    const { loadDevCertificate } = await import('@graffiti/signing/transports/dev-certificate');
+    const { loadDevCertificate } = await import("@graffiti/signing/transports/dev-certificate");
 
     return await loadDevCertificate();
   });

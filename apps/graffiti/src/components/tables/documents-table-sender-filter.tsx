@@ -1,11 +1,16 @@
-import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { UserIcon } from '@phosphor-icons/react';
-import { Suspense } from 'react';
-import { useListView, useRequest, useView, useViews } from 'react-fate';
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { UserIcon } from "@phosphor-icons/react";
+import { Suspense } from "react";
+import { useListView, useRequest, useView, useViews } from "react-fate";
 
-import { TeamMemberListView, TeamMemberView, TeamWithMembersView, teamWithMembersRequest } from '~/client/team/views';
-import { FilterPill } from '~/components/general/filter-pill';
-import { useDocumentsSearchParams } from '~/utils/documents-search-params';
+import {
+  TeamMemberListView,
+  TeamMemberView,
+  TeamWithMembersView,
+  teamWithMembersRequest,
+} from "~/client/team/views";
+import { FilterPill } from "~/components/general/filter-pill";
+import { useDocumentsSearchParams } from "~/utils/documents-search-params";
 
 type DocumentsTableSenderFilterProps = {
   teamUrl: string;

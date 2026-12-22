@@ -1,10 +1,10 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { WarningIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { Button } from "@graffiti/ui/primitives/button";
+import { WarningIcon } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import classes from './form-sticky-save-bar.module.css';
+import classes from "./form-sticky-save-bar.module.css";
 
 const getScrollParent = (node: HTMLElement): HTMLElement | null => {
   let current = node.parentElement;
@@ -12,7 +12,7 @@ const getScrollParent = (node: HTMLElement): HTMLElement | null => {
   while (current) {
     const { overflowY } = getComputedStyle(current);
 
-    if (overflowY === 'auto' || overflowY === 'scroll') {
+    if (overflowY === "auto" || overflowY === "scroll") {
       return current;
     }
 
@@ -46,7 +46,12 @@ export type FormStickySaveBarProps = {
  * shared-layout morph). A 1px sentinel below it detects the stuck state so we can toggle
  * the pill chrome.
  */
-export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefaults }: FormStickySaveBarProps) => {
+export const FormStickySaveBar = ({
+  isDirty,
+  isSubmitting,
+  onReset,
+  resetToDefaults,
+}: FormStickySaveBarProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
 
@@ -70,7 +75,7 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
       },
       {
         root: getScrollParent(sentinel),
-        rootMargin: '0px 0px -24px 0px',
+        rootMargin: "0px 0px -24px 0px",
         threshold: 0,
       },
     );
@@ -88,7 +93,12 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
 
   return (
     <>
-      <div data-testid="form-sticky-save-bar" data-dirty={isDirty} data-floating={isFloating} className={classes.bar}>
+      <div
+        data-testid="form-sticky-save-bar"
+        data-dirty={isDirty}
+        data-floating={isFloating}
+        className={classes.bar}
+      >
         <AnimatePresence initial={false}>
           {isFloating && (
             <motion.div
@@ -111,7 +121,13 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
           {!isFloating && resetToDefaults}
 
           {isDirty && (
-            <Button type="button" variant="secondary" size="sm" onClick={onReset} disabled={isSubmitting}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onReset}
+              disabled={isSubmitting}
+            >
               Undo
             </Button>
           )}

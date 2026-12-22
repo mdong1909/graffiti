@@ -1,15 +1,21 @@
-import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
-import { Form, FormControl, FormField, FormItem } from '@graffiti/ui/primitives/form/form';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset } from '@mantine/core';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
+import { Form, FormControl, FormField, FormItem } from "@graffiti/ui/primitives/form/form";
+import { Section } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset } from "@mantine/core";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './form.module.css';
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./form.module.css";
 
 const ZCertificatePreferencesFormSchema = z.object({
   includeSigningCertificate: z.boolean(),
@@ -18,14 +24,17 @@ const ZCertificatePreferencesFormSchema = z.object({
 
 export type TCertificatePreferencesFormSchema = z.infer<typeof ZCertificatePreferencesFormSchema>;
 
-type SettingsSubset = Pick<TeamGlobalSettings, 'includeSigningCertificate' | 'includeAuditLog'>;
+type SettingsSubset = Pick<TeamGlobalSettings, "includeSigningCertificate" | "includeAuditLog">;
 
 export type CertificatePreferencesFormProps = {
   settings: SettingsSubset;
   onFormSubmit: (data: TCertificatePreferencesFormSchema) => Promise<void>;
 };
 
-export const CertificatePreferencesForm = ({ settings, onFormSubmit }: CertificatePreferencesFormProps) => {
+export const CertificatePreferencesForm = ({
+  settings,
+  onFormSubmit,
+}: CertificatePreferencesFormProps) => {
   const form = useForm<TCertificatePreferencesFormSchema>({
     defaultValues: {
       includeSigningCertificate: settings.includeSigningCertificate,
@@ -49,7 +58,11 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={classes.stackLg}
+          disabled={form.formState.isSubmitting}
+        >
           <Section title="Downloads" card>
             <FormField
               control={form.control}
@@ -65,7 +78,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
                         <Select
                           {...field}
                           value={field.value.toString()}
-                          onValueChange={(value) => field.onChange(value === 'true')}
+                          onValueChange={(value) => field.onChange(value === "true")}
                         >
                           <SelectTrigger
                             data-testid="include-signing-certificate-trigger"
@@ -102,7 +115,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
                         <Select
                           {...field}
                           value={field.value.toString()}
-                          onValueChange={(value) => field.onChange(value === 'true')}
+                          onValueChange={(value) => field.onChange(value === "true")}
                         >
                           <SelectTrigger
                             data-testid="include-audit-log-trigger"

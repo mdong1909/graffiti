@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db/node';
-import { envelopes, fields } from '@graffiti/db/schema';
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopes, fields } from "@graffiti/db/schema";
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { getPageCanvas } from '../fixtures/contents';
+import { apiSignin } from "../fixtures/authentication";
+import { getPageCanvas } from "../fixtures/contents";
 
 /**
  * The viewer toolbar is positioned against the visible area of the scroll
@@ -27,10 +27,10 @@ const getToolbarAndContainerCentres = async (page: Page) =>
   await page.evaluate(() => {
     const zoomOut = document.querySelector('button[title="Zoom out"]');
     const toolbar = zoomOut?.parentElement;
-    const scroller = document.querySelector('.embed--DocumentContainer');
+    const scroller = document.querySelector(".embed--DocumentContainer");
 
     if (!toolbar || !scroller) {
-      throw new Error('Toolbar or scroll container not found');
+      throw new Error("Toolbar or scroll container not found");
     }
 
     const toolbarRect = toolbar.getBoundingClientRect();
@@ -43,7 +43,9 @@ const getToolbarAndContainerCentres = async (page: Page) =>
     };
   });
 
-test('the viewer toolbar follows the scroll container when the sidebar collapses', async ({ page }) => {
+test("the viewer toolbar follows the scroll container when the sidebar collapses", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   const document = await seedPendingDocument(user, team.id, [user]);
@@ -59,15 +61,15 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
         recipients: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // The scroll container is observed from within the observer's own callback,
   // so a mistake there surfaces as a resize loop.
   const consoleErrors: Array<string> = [];
 
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
+  page.on("console", (message) => {
+    if (message.type() === "error") {
       consoleErrors.push(message.text());
     }
   });
@@ -75,11 +77,15 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
   // The toolbar is only shown from the `lg` breakpoint on the signing view.
   await page.setViewportSize({ width: 1400, height: 900 });
 
-  await apiSignin({ page, email: user.email, redirectPath: `/sign/${envelope.recipients[0].token}` });
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/sign/${envelope.recipients[0].token}`,
+  });
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
   await expect(getPageCanvas(page)).toBeVisible();
 
-  const collapseButton = page.getByRole('button', { name: 'Collapse sidebar' });
+  const collapseButton = page.getByRole("button", { name: "Collapse sidebar" });
   await expect(collapseButton).toBeVisible();
 
   const expanded = await getToolbarAndContainerCentres(page);
@@ -92,7 +98,9 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
   // shifts left by half of that.
   await expect
     .poll(async () => (await getToolbarAndContainerCentres(page)).containerWidth)
-    .toBeGreaterThan(expanded.containerWidth + (SIDEBAR_EXPANDED_WIDTH - SIDEBAR_COLLAPSED_WIDTH) / 2);
+    .toBeGreaterThan(
+      expanded.containerWidth + (SIDEBAR_EXPANDED_WIDTH - SIDEBAR_COLLAPSED_WIDTH) / 2,
+    );
 
   await expect
     .poll(async () => {
@@ -103,7 +111,7 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
     .toBeLessThan(1);
 
   // And it tracks the container back the other way.
-  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
 
   await expect
     .poll(async () => (await getToolbarAndContainerCentres(page)).containerWidth)
@@ -117,5 +125,5 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
     })
     .toBeLessThan(1);
 
-  expect(consoleErrors.filter((error) => error.includes('ResizeObserver'))).toEqual([]);
+  expect(consoleErrors.filter((error) => error.includes("ResizeObserver"))).toEqual([]);
 });

@@ -1,6 +1,6 @@
-import { getQuotaWarningCount } from '../../universal/quota-usage';
+import { getQuotaWarningCount } from "../../universal/quota-usage";
 
-export type QuotaAlertKind = 'quota' | 'quotaNearing';
+export type QuotaAlertKind = "quota" | "quotaNearing";
 
 type GetQuotaAlertKindOptions = {
   previousCount: number;
@@ -26,7 +26,7 @@ export const getQuotaAlertKind = (opts: GetQuotaAlertKindOptions): QuotaAlertKin
     // Only the single request that reached the quota boundary should alert. If the
     // same request also skipped past the warning threshold, the quota alert
     // supersedes the warning.
-    return previousCount < quota ? 'quota' : null;
+    return previousCount < quota ? "quota" : null;
   }
 
   // From here newCount < quota, so for tiny quotas (1-4) where the rounded-up
@@ -36,5 +36,5 @@ export const getQuotaAlertKind = (opts: GetQuotaAlertKindOptions): QuotaAlertKin
 
   const didCrossWarning = newCount >= warningCount && previousCount < warningCount;
 
-  return didCrossWarning ? 'quotaNearing' : null;
+  return didCrossWarning ? "quotaNearing" : null;
 };

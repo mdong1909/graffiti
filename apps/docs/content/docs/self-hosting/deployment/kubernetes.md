@@ -19,6 +19,7 @@ Before starting, ensure you have:
 - An Ingress controller installed (nginx-ingress, traefik, etc.)
 
 Verify your cluster connection:
+
 ```bash
 kubectl cluster-info
 kubectl get nodes
@@ -27,6 +28,7 @@ kubectl get nodes
 ## Architecture Overview
 
 A typical Documenso Kubernetes deployment consists of:
+
 ```mermaid
 flowchart TD
   A["Ingress (TLS termination)"] --> B["Service (ClusterIP)"]
@@ -41,6 +43,7 @@ flowchart TD
 ## Namespace Setup
 
 Create a dedicated namespace for Documenso:
+
 ```yaml
 # namespace.yaml
 apiVersion: v1
@@ -52,6 +55,7 @@ metadata:
 ```
 
 Apply the namespace:
+
 ```bash
 kubectl apply -f namespace.yaml
 ```
@@ -63,6 +67,7 @@ Store sensitive configuration in Kubernetes Secrets.
 ### Generate Secrets
 
 First, generate the required secret values:
+
 ```bash
 # Generate NEXTAUTH_SECRET
 openssl rand -base64 32
@@ -73,6 +78,7 @@ openssl rand -base64 32
 ```
 
 ### Create the Secret
+
 ```yaml
 # secret.yaml
 apiVersion: v1
@@ -84,14 +90,14 @@ metadata:
     app.kubernetes.io/name: documenso
 type: Opaque
 stringData:
-  NEXTAUTH_SECRET: 'your-generated-secret-here'
-  NEXT_PRIVATE_ENCRYPTION_KEY: 'your-encryption-key-min-32-chars'
-  NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: 'your-secondary-key-min-32-chars'
-  NEXT_PRIVATE_DATABASE_URL: 'postgresql://user:password@postgres-host:5432/documenso'
-  NEXT_PRIVATE_DIRECT_DATABASE_URL: 'postgresql://user:password@postgres-host:5432/documenso'
-  NEXT_PRIVATE_SMTP_USERNAME: 'your-smtp-username'
-  NEXT_PRIVATE_SMTP_PASSWORD: 'your-smtp-password'
-  NEXT_PRIVATE_SIGNING_PASSPHRASE: 'your-certificate-passphrase'
+  NEXTAUTH_SECRET: "your-generated-secret-here"
+  NEXT_PRIVATE_ENCRYPTION_KEY: "your-encryption-key-min-32-chars"
+  NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: "your-secondary-key-min-32-chars"
+  NEXT_PRIVATE_DATABASE_URL: "postgresql://user:password@postgres-host:5432/documenso"
+  NEXT_PRIVATE_DIRECT_DATABASE_URL: "postgresql://user:password@postgres-host:5432/documenso"
+  NEXT_PRIVATE_SMTP_USERNAME: "your-smtp-username"
+  NEXT_PRIVATE_SMTP_PASSWORD: "your-smtp-password"
+  NEXT_PRIVATE_SIGNING_PASSPHRASE: "your-certificate-passphrase"
 ```
 
 ::: warning
@@ -100,6 +106,7 @@ like Sealed Secrets, External Secrets Operator, or your cloud provider's secret 
 :::
 
 Apply the secret:
+
 ```bash
 kubectl apply -f secret.yaml
 ```
@@ -107,6 +114,7 @@ kubectl apply -f secret.yaml
 ## ConfigMap
 
 Store non-sensitive configuration in a ConfigMap:
+
 ```yaml
 # configmap.yaml
 apiVersion: v1
@@ -117,18 +125,19 @@ metadata:
   labels:
     app.kubernetes.io/name: documenso
 data:
-  NEXT_PUBLIC_WEBAPP_URL: 'https://sign.example.com'
-  NEXT_PRIVATE_SMTP_TRANSPORT: 'smtp-auth'
-  NEXT_PRIVATE_SMTP_HOST: 'smtp.example.com'
-  NEXT_PRIVATE_SMTP_PORT: '587'
-  NEXT_PRIVATE_SMTP_FROM_NAME: 'Documenso'
-  NEXT_PRIVATE_SMTP_FROM_ADDRESS: 'noreply@example.com'
-  NEXT_PRIVATE_INTERNAL_WEBAPP_URL: 'http://localhost:3000'
-  NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: '/opt/documenso/cert.p12'
-  NEXT_PUBLIC_UPLOAD_TRANSPORT: 'database'
+  NEXT_PUBLIC_WEBAPP_URL: "https://sign.example.com"
+  NEXT_PRIVATE_SMTP_TRANSPORT: "smtp-auth"
+  NEXT_PRIVATE_SMTP_HOST: "smtp.example.com"
+  NEXT_PRIVATE_SMTP_PORT: "587"
+  NEXT_PRIVATE_SMTP_FROM_NAME: "Documenso"
+  NEXT_PRIVATE_SMTP_FROM_ADDRESS: "noreply@example.com"
+  NEXT_PRIVATE_INTERNAL_WEBAPP_URL: "http://localhost:3000"
+  NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: "/opt/documenso/cert.p12"
+  NEXT_PUBLIC_UPLOAD_TRANSPORT: "database"
 ```
 
 Apply the ConfigMap:
+
 ```bash
 kubectl apply -f configmap.yaml
 ```
@@ -136,6 +145,7 @@ kubectl apply -f configmap.yaml
 ## Deployment
 
 Create the Documenso Deployment:
+
 ```yaml
 # deployment.yaml
 apiVersion: apps/v1
@@ -233,6 +243,7 @@ to ensure predictable deployments.
 ### Signing Certificate Secret
 
 Create a secret for the signing certificate:
+
 ```bash
 kubectl create secret generic documenso-signing-cert \
   --namespace documenso \
@@ -240,6 +251,7 @@ kubectl create secret generic documenso-signing-cert \
 ```
 
 Apply the deployment:
+
 ```bash
 kubectl apply -f deployment.yaml
 ```
@@ -247,6 +259,7 @@ kubectl apply -f deployment.yaml
 ## Service
 
 Expose the Deployment with a Service:
+
 ```yaml
 # service.yaml
 apiVersion: v1
@@ -270,6 +283,7 @@ spec:
 ```
 
 Apply the service:
+
 ```bash
 kubectl apply -f service.yaml
 ```
@@ -277,6 +291,7 @@ kubectl apply -f service.yaml
 ## Ingress Configuration
 
 ### nginx-ingress
+
 ```yaml
 # ingress-nginx.yaml
 apiVersion: networking.k8s.io/v1
@@ -287,10 +302,10 @@ metadata:
   labels:
     app.kubernetes.io/name: documenso
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: '50m'
-    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
-    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
-    cert-manager.io/cluster-issuer: 'letsencrypt-prod'
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
   tls:
@@ -311,6 +326,7 @@ spec:
 ```
 
 ### Traefik
+
 ```yaml
 # ingress-traefik.yaml
 apiVersion: networking.k8s.io/v1
@@ -322,8 +338,8 @@ metadata:
     app.kubernetes.io/name: documenso
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/router.tls: 'true'
-    cert-manager.io/cluster-issuer: 'letsencrypt-prod'
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: traefik
   tls:
@@ -344,6 +360,7 @@ spec:
 ```
 
 Apply your chosen ingress:
+
 ```bash
 kubectl apply -f ingress-nginx.yaml
 # or
@@ -366,6 +383,7 @@ Update `NEXT_PRIVATE_DATABASE_URL` in your Secret with the connection string fro
 ### In-Cluster PostgreSQL
 
 For testing or development, deploy PostgreSQL in the cluster:
+
 ```yaml
 # postgres.yaml
 apiVersion: v1
@@ -449,9 +467,10 @@ backups, and point-in-time recovery that managed services provide.
 :::
 
 Update your Documenso secret to use the in-cluster database:
+
 ```yaml
-NEXT_PRIVATE_DATABASE_URL: 'postgresql://documenso:your-secure-password@postgres.documenso.svc.cluster.local:5432/documenso'
-NEXT_PRIVATE_DIRECT_DATABASE_URL: 'postgresql://documenso:your-secure-password@postgres.documenso.svc.cluster.local:5432/documenso'
+NEXT_PRIVATE_DATABASE_URL: "postgresql://documenso:your-secure-password@postgres.documenso.svc.cluster.local:5432/documenso"
+NEXT_PRIVATE_DIRECT_DATABASE_URL: "postgresql://documenso:your-secure-password@postgres.documenso.svc.cluster.local:5432/documenso"
 ```
 
 ## Persistent Storage
@@ -461,18 +480,19 @@ Documenso stores documents in the database by default. For high-volume deploymen
 ### S3 Configuration
 
 Add these to your ConfigMap and Secret:
+
 ```yaml
 # In configmap.yaml, add:
 data:
-  NEXT_PUBLIC_UPLOAD_TRANSPORT: 's3'
+  NEXT_PUBLIC_UPLOAD_TRANSPORT: "s3"
 
 # In secret.yaml, add:
 stringData:
-  NEXT_PRIVATE_UPLOAD_ENDPOINT: 'https://s3.amazonaws.com'
-  NEXT_PRIVATE_UPLOAD_REGION: 'us-east-1'
-  NEXT_PRIVATE_UPLOAD_BUCKET: 'your-documenso-bucket'
-  NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID: 'your-access-key'
-  NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY: 'your-secret-key'
+  NEXT_PRIVATE_UPLOAD_ENDPOINT: "https://s3.amazonaws.com"
+  NEXT_PRIVATE_UPLOAD_REGION: "us-east-1"
+  NEXT_PRIVATE_UPLOAD_BUCKET: "your-documenso-bucket"
+  NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID: "your-access-key"
+  NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY: "your-secret-key"
 ```
 
 See [Storage Configuration](/docs/self-hosting/configuration/storage) for detailed S3 setup instructions.
@@ -482,6 +502,7 @@ See [Storage Configuration](/docs/self-hosting/configuration/storage) for detail
 ### Horizontal Pod Autoscaler (HPA)
 
 Scale Documenso based on CPU and memory utilization:
+
 ```yaml
 # hpa.yaml
 apiVersion: autoscaling/v2
@@ -531,6 +552,7 @@ spec:
 ```
 
 Apply the HPA:
+
 ```bash
 kubectl apply -f hpa.yaml
 ```
@@ -538,6 +560,7 @@ kubectl apply -f hpa.yaml
 ### Pod Disruption Budget
 
 Ensure availability during cluster maintenance:
+
 ```yaml
 # pdb.yaml
 apiVersion: policy/v1
@@ -556,6 +579,7 @@ spec:
 ```
 
 Apply the PDB:
+
 ```bash
 kubectl apply -f pdb.yaml
 ```
@@ -574,6 +598,7 @@ kubectl describe pod <pod-name> -n documenso
 ```
 
 Common causes:
+
 - ImagePullBackOff (check image name and registry access)
 - CrashLoopBackOff (check logs for application errors)
 - Pending (check resource requests and node capacity)
@@ -639,6 +664,7 @@ curl http://localhost:3000/api/health
 
 ::: details Rolling back a deployment
 If a deployment fails, rollback:
+
 ```bash
 # View history
 kubectl rollout history deployment/documenso -n documenso
@@ -654,6 +680,7 @@ kubectl rollout undo deployment/documenso -n documenso --to-revision=2
 ## Complete Example
 
 Here's a combined manifest for reference:
+
 ```yaml
 # documenso-complete.yaml
 ---
@@ -670,15 +697,15 @@ metadata:
   name: documenso-config
   namespace: documenso
 data:
-  NEXT_PUBLIC_WEBAPP_URL: 'https://sign.example.com'
-  NEXT_PRIVATE_SMTP_TRANSPORT: 'smtp-auth'
-  NEXT_PRIVATE_SMTP_HOST: 'smtp.example.com'
-  NEXT_PRIVATE_SMTP_PORT: '587'
-  NEXT_PRIVATE_SMTP_FROM_NAME: 'Documenso'
-  NEXT_PRIVATE_SMTP_FROM_ADDRESS: 'noreply@example.com'
-  NEXT_PRIVATE_INTERNAL_WEBAPP_URL: 'http://localhost:3000'
-  NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: '/opt/documenso/cert.p12'
-  NEXT_PUBLIC_UPLOAD_TRANSPORT: 'database'
+  NEXT_PUBLIC_WEBAPP_URL: "https://sign.example.com"
+  NEXT_PRIVATE_SMTP_TRANSPORT: "smtp-auth"
+  NEXT_PRIVATE_SMTP_HOST: "smtp.example.com"
+  NEXT_PRIVATE_SMTP_PORT: "587"
+  NEXT_PRIVATE_SMTP_FROM_NAME: "Documenso"
+  NEXT_PRIVATE_SMTP_FROM_ADDRESS: "noreply@example.com"
+  NEXT_PRIVATE_INTERNAL_WEBAPP_URL: "http://localhost:3000"
+  NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH: "/opt/documenso/cert.p12"
+  NEXT_PUBLIC_UPLOAD_TRANSPORT: "database"
 ---
 apiVersion: v1
 kind: Secret
@@ -687,14 +714,14 @@ metadata:
   namespace: documenso
 type: Opaque
 stringData:
-  NEXTAUTH_SECRET: 'REPLACE_WITH_GENERATED_SECRET'
-  NEXT_PRIVATE_ENCRYPTION_KEY: 'REPLACE_WITH_32_CHAR_KEY'
-  NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: 'REPLACE_WITH_32_CHAR_KEY'
-  NEXT_PRIVATE_DATABASE_URL: 'postgresql://user:password@host:5432/documenso'
-  NEXT_PRIVATE_DIRECT_DATABASE_URL: 'postgresql://user:password@host:5432/documenso'
-  NEXT_PRIVATE_SMTP_USERNAME: 'smtp-user'
-  NEXT_PRIVATE_SMTP_PASSWORD: 'smtp-password'
-  NEXT_PRIVATE_SIGNING_PASSPHRASE: 'cert-passphrase'
+  NEXTAUTH_SECRET: "REPLACE_WITH_GENERATED_SECRET"
+  NEXT_PRIVATE_ENCRYPTION_KEY: "REPLACE_WITH_32_CHAR_KEY"
+  NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY: "REPLACE_WITH_32_CHAR_KEY"
+  NEXT_PRIVATE_DATABASE_URL: "postgresql://user:password@host:5432/documenso"
+  NEXT_PRIVATE_DIRECT_DATABASE_URL: "postgresql://user:password@host:5432/documenso"
+  NEXT_PRIVATE_SMTP_USERNAME: "smtp-user"
+  NEXT_PRIVATE_SMTP_PASSWORD: "smtp-password"
+  NEXT_PRIVATE_SIGNING_PASSPHRASE: "cert-passphrase"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -782,8 +809,8 @@ metadata:
   name: documenso
   namespace: documenso
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: '50m'
-    cert-manager.io/cluster-issuer: 'letsencrypt-prod'
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
   tls:

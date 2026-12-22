@@ -34,6 +34,7 @@ Establish a relationship with a CSC-compatible Trust Service Provider. The TSP i
 ### OAuth client credentials
 
 Register Documenso as an OAuth client with the TSP. You will receive a client ID and client secret, and must supply Documenso's callback URL when registering:
+
 ```
 ${NEXT_PUBLIC_WEBAPP_URL}/api/csc/oauth/callback
 ```
@@ -54,13 +55,13 @@ CSC produces multiple `DocumentData` rows per envelope item (one per recipient s
 
 ## Environment Variables
 
-| Variable                                       | Description                                                                                                                       | Default |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `NEXT_PRIVATE_SIGNING_TRANSPORT`               | Set to `csc`                                                                                                                      |         |
-| `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL`   | Base URL of the CSC provider's API                                                                                                |         |
-| `NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_ID`     | OAuth client ID registered with the CSC provider                                                                                  |         |
-| `NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_SECRET` | OAuth client secret registered with the CSC provider                                                                              |         |
-| `NEXT_PRIVATE_SIGNING_CSC_SIGNATURE_LEVEL`     | Default legal tier for new envelopes when the caller does not specify one. `AES` or `QES`. Explicit requests always pass through. | `AES`   |
+| Variable                                       | Description                                                                                                                                                                                                                                                                                                                              | Default |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `NEXT_PRIVATE_SIGNING_TRANSPORT`               | Set to `csc`                                                                                                                                                                                                                                                                                                                             |         |
+| `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL`   | Base URL of the CSC provider's API                                                                                                                                                                                                                                                                                                       |         |
+| `NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_ID`     | OAuth client ID registered with the CSC provider                                                                                                                                                                                                                                                                                         |         |
+| `NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_SECRET` | OAuth client secret registered with the CSC provider                                                                                                                                                                                                                                                                                     |         |
+| `NEXT_PRIVATE_SIGNING_CSC_SIGNATURE_LEVEL`     | Default legal tier for new envelopes when the caller does not specify one. `AES` or `QES`. Explicit requests always pass through.                                                                                                                                                                                                        | `AES`   |
 | `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY`     | **Required.** Comma-separated RFC 3161 TSA URLs. Always used for B-LTA archival timestamps at seal time, and also serves as the B-T sign-time fallback when the TSP does not expose `signatures/timestamp`. The instance refuses to start in CSC mode without it. See [Timestamp Authority Resolution](#timestamp-authority-resolution). |         |
 
 ::: info
@@ -70,6 +71,7 @@ CSC produces multiple `DocumentData` rows per envelope item (one per recipient s
 :::
 
 ## Configuration Example
+
 ```bash
 NEXT_PRIVATE_SIGNING_TRANSPORT=csc
 NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL=https://api.example-tsp.com/csc/v1
@@ -167,30 +169,30 @@ If the TSP returns no eligible credentials for the recipient (e.g. they have not
 
 CSC-specific error codes surfaced through the standard error channels:
 
-| Code                       | Meaning                                          | Recovery                                                                |
-| -------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `CSC_PROVIDER_INFO_FAILED` | `info` discovery failed at startup               | Operator: check TSP availability and `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL` |
-| `CSC_PROVIDER_NO_TSA`      | `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` is unset | Operator: configure `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY`        |
-| `CSC_CREDENTIAL_LIST_EMPTY`| TSP returned no credentials for the user         | Recipient: enrol with the TSP                                           |
-| `CSC_CERT_INVALID`         | Certificate refused at credential validation     | Recipient: contact the TSP                                              |
-| `CSC_ALGORITHM_REFUSED`    | Signature algorithm fails policy                 | Operator/recipient: TSP does not meet policy (see below)                |
-| `CSC_SAD_EXPIRED_PRE_SIGN` | Signature Activation Data expired before signing | Recipient: retry from Sign                                              |
-| `CSC_TSP_TIMEOUT`          | 15-second synchronous timeout reached            | Recipient: retry (idempotent — the TSP enforces single-use SAD binding) |
-| `CSC_EMBED_FAILED`         | Sign-time digest diverged from prep capture      | Recipient: retry from Sign                                              |
-| `CSC_BASE_DOCUMENT_MUTATED`| Document data changed between prep and sign      | Operator: investigate (structural guard violation)                      |
-| `CSC_INSTANCE_MODE_MISMATCH`| Envelope created with wrong level for transport | Caller: use a level matching the instance transport                     |
-| `CSC_REQUEST_FAILED`       | TSP HTTP transport failure — network error, non-2xx, or malformed response | Operator: check TSP availability; carries the TSP HTTP status and error in the message |
+| Code                         | Meaning                                                                    | Recovery                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `CSC_PROVIDER_INFO_FAILED`   | `info` discovery failed at startup                                         | Operator: check TSP availability and `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL`      |
+| `CSC_PROVIDER_NO_TSA`        | `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` is unset                        | Operator: configure `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY`                         |
+| `CSC_CREDENTIAL_LIST_EMPTY`  | TSP returned no credentials for the user                                   | Recipient: enrol with the TSP                                                          |
+| `CSC_CERT_INVALID`           | Certificate refused at credential validation                               | Recipient: contact the TSP                                                             |
+| `CSC_ALGORITHM_REFUSED`      | Signature algorithm fails policy                                           | Operator/recipient: TSP does not meet policy (see below)                               |
+| `CSC_SAD_EXPIRED_PRE_SIGN`   | Signature Activation Data expired before signing                           | Recipient: retry from Sign                                                             |
+| `CSC_TSP_TIMEOUT`            | 15-second synchronous timeout reached                                      | Recipient: retry (idempotent — the TSP enforces single-use SAD binding)                |
+| `CSC_EMBED_FAILED`           | Sign-time digest diverged from prep capture                                | Recipient: retry from Sign                                                             |
+| `CSC_BASE_DOCUMENT_MUTATED`  | Document data changed between prep and sign                                | Operator: investigate (structural guard violation)                                     |
+| `CSC_INSTANCE_MODE_MISMATCH` | Envelope created with wrong level for transport                            | Caller: use a level matching the instance transport                                    |
+| `CSC_REQUEST_FAILED`         | TSP HTTP transport failure — network error, non-2xx, or malformed response | Operator: check TSP availability; carries the TSP HTTP status and error in the message |
 
 ## Algorithm Policy
 
 Documenso refuses TSP credentials that do not meet the following minimums, at the OAuth callback boundary and again at sign time:
 
-| Class | Allowed                            | Refused                                                |
-| ----- | ---------------------------------- | ------------------------------------------------------ |
-| RSA   | `key.len >= 2048`                  | Missing `key.len`, `key.len < 2048`                    |
-| ECDSA | P-256, P-384, P-521                | Missing `key.curve`, P-192, P-224, other curves        |
-| Hash  | SHA-256, SHA-384, SHA-512          | SHA-1, MD5                                             |
-| Other | —                                  | DSA                                                    |
+| Class | Allowed                   | Refused                                         |
+| ----- | ------------------------- | ----------------------------------------------- |
+| RSA   | `key.len >= 2048`         | Missing `key.len`, `key.len < 2048`             |
+| ECDSA | P-256, P-384, P-521       | Missing `key.curve`, P-192, P-224, other curves |
+| Hash  | SHA-256, SHA-384, SHA-512 | SHA-1, MD5                                      |
+| Other | —                         | DSA                                             |
 
 This is the union of CSC v1.0.4.0 §11.5 requirements and current cryptographic guidance.
 

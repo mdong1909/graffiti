@@ -1,7 +1,7 @@
-import type { SiteSettingsCache } from '@graffiti/lib/server-only/site-settings/cache';
-import { kv } from 'void/kv';
+import type { SiteSettingsCache } from "@graffiti/lib/server-only/site-settings/cache";
+import { kv } from "void/kv";
 
-const SITE_SETTINGS_KEY = 'site-settings:all';
+const SITE_SETTINGS_KEY = "site-settings:all";
 
 // The banner is shown on every authenticated page and changes a few times a year, so a minute of
 // staleness is harmless. Admin writes delete the key, so they show up at once.

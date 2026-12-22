@@ -1,17 +1,17 @@
-import { db } from '@graffiti/db/node';
-import { documentAuditLogs, recipients } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { and, eq, inArray } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { documentAuditLogs, recipients } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { and, eq, inArray } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
   openDocumentEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 /**
  * A newly added recipient is created by the first autosave, and the editor
@@ -26,24 +26,35 @@ const getRecipientByEmail = async (surface: TEnvelopeEditorSurface, email: strin
   const { envelopeId } = surface;
 
   if (!envelopeId) {
-    throw new Error('Expected surface to have an envelope ID');
+    throw new Error("Expected surface to have an envelope ID");
   }
 
   await expect
-    .poll(async () => db.$count(recipients, and(eq(recipients.envelopeId, envelopeId), eq(recipients.email, email))), {
-      timeout: 15_000,
-    })
+    .poll(
+      async () =>
+        db.$count(
+          recipients,
+          and(eq(recipients.envelopeId, envelopeId), eq(recipients.email, email)),
+        ),
+      {
+        timeout: 15_000,
+      },
+    )
     .toBe(1);
 
   return assertFound(
     await db.query.recipients.findFirst({
       where: and(eq(recipients.envelopeId, envelopeId), eq(recipients.email, email)),
     }),
-    'recipient',
+    "recipient",
   );
 };
 
-const waitForRecipientName = async (surface: TEnvelopeEditorSurface, email: string, name: string) => {
+const waitForRecipientName = async (
+  surface: TEnvelopeEditorSurface,
+  email: string,
+  name: string,
+) => {
   await expect
     .poll(
       async () => {
@@ -58,22 +69,22 @@ const waitForRecipientName = async (surface: TEnvelopeEditorSurface, email: stri
     .toBe(name);
 };
 
-test.describe('document editor', () => {
-  test('documents: recipient id and token remain stable across autosaves', async ({ page }) => {
+test.describe("document editor", () => {
+  test("documents: recipient id and token remain stable across autosaves", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root, envelopeId } = surface;
 
-    await setRecipientEmail(root, 0, 'alice@example.com');
-    await setRecipientName(root, 0, 'Alice');
+    await setRecipientEmail(root, 0, "alice@example.com");
+    await setRecipientName(root, 0, "Alice");
 
-    const aliceInitial = await getRecipientByEmail(surface, 'alice@example.com');
+    const aliceInitial = await getRecipientByEmail(surface, "alice@example.com");
 
     // Edit while staying on the recipients step: the same row must be
     // updated, not deleted and recreated.
-    await setRecipientName(root, 0, 'Alice Two');
-    await waitForRecipientName(surface, 'alice@example.com', 'Alice Two');
+    await setRecipientName(root, 0, "Alice Two");
+    await waitForRecipientName(surface, "alice@example.com", "Alice Two");
 
-    const aliceAfterEdit = await getRecipientByEmail(surface, 'alice@example.com');
+    const aliceAfterEdit = await getRecipientByEmail(surface, "alice@example.com");
 
     expect(aliceAfterEdit.id).toBe(aliceInitial.id);
     expect(aliceAfterEdit.token).toBe(aliceInitial.token);
@@ -81,15 +92,15 @@ test.describe('document editor', () => {
     // Adding another signer resends the whole set — alice must survive it,
     // and bob must then survive an edit to alice.
     await clickAddSignerButton(root);
-    await setRecipientEmail(root, 1, 'bob@example.com');
+    await setRecipientEmail(root, 1, "bob@example.com");
 
-    const bobInitial = await getRecipientByEmail(surface, 'bob@example.com');
+    const bobInitial = await getRecipientByEmail(surface, "bob@example.com");
 
-    await setRecipientName(root, 0, 'Alice Three');
-    await waitForRecipientName(surface, 'alice@example.com', 'Alice Three');
+    await setRecipientName(root, 0, "Alice Three");
+    await waitForRecipientName(surface, "alice@example.com", "Alice Three");
 
-    const aliceFinal = await getRecipientByEmail(surface, 'alice@example.com');
-    const bobFinal = await getRecipientByEmail(surface, 'bob@example.com');
+    const aliceFinal = await getRecipientByEmail(surface, "alice@example.com");
+    const bobFinal = await getRecipientByEmail(surface, "bob@example.com");
 
     expect(aliceFinal.id).toBe(aliceInitial.id);
     expect(aliceFinal.token).toBe(aliceInitial.token);
@@ -107,8 +118,12 @@ test.describe('document editor', () => {
       ),
     });
 
-    const createdCount = auditLogs.filter((log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED).length;
-    const deletedCount = auditLogs.filter((log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED).length;
+    const createdCount = auditLogs.filter(
+      (log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+    ).length;
+    const deletedCount = auditLogs.filter(
+      (log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
+    ).length;
 
     expect(deletedCount).toBe(0);
     expect(createdCount).toBe(2);

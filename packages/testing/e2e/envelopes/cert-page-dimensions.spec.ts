@@ -1,22 +1,27 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, signatures } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { and, eq } from 'drizzle-orm';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { expect, test } from '../fixtures/test';
-import type { APIRequestContext, Page } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, signatures } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { and, eq } from "drizzle-orm";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import { expect, test } from "../fixtures/test";
+import type { APIRequestContext, Page } from "../fixtures/test";
 
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
-import { getAppUrl } from '../fixtures/app-url';
-import { apiSignin } from '../fixtures/authentication';
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import {
+  apiDistributeEnvelopeRaw,
+  apiReadUpload,
+  apiSignInAs,
+  apiTeamId,
+} from "../fixtures/api-seeds";
+import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 
-test.describe.configure({ mode: 'parallel', timeout: 60_000 });
+test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
 const signAndVerifyPageDimensions = async ({
   page,
@@ -43,7 +48,7 @@ const signAndVerifyPageDimensions = async ({
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
+  formData.append("teamId", String(apiTeamId(api)));
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
@@ -51,13 +56,13 @@ const signAndVerifyPageDimensions = async ({
     recipients: [
       {
         email: user.email,
-        name: user.name || '',
+        name: user.name || "",
         role: RecipientRole.SIGNER,
         fields: [
           {
             identifier,
             type: FieldType.SIGNATURE,
-            fieldMeta: { type: 'signature' },
+            fieldMeta: { type: "signature" },
             page: 1,
             positionX: 10,
             positionY: 10,
@@ -69,16 +74,16 @@ const signAndVerifyPageDimensions = async ({
     ],
   };
 
-  formData.append('payload', JSON.stringify(createEnvelopePayload));
-  formData.append('files', new File([pdfBuffer], identifier, { type: 'application/pdf' }));
+  formData.append("payload", JSON.stringify(createEnvelopePayload));
+  formData.append("files", new File([pdfBuffer], identifier, { type: "application/pdf" }));
 
-  const createResponse = await api.post('/api/files/envelope/create', {
+  const createResponse = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createResponse.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createResponse, 'envelope create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createResponse, "envelope create");
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -87,7 +92,7 @@ const signAndVerifyPageDimensions = async ({
         recipients: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const distributeResponse = await apiDistributeEnvelopeRaw(api, envelope.id);
@@ -110,7 +115,7 @@ const signAndVerifyPageDimensions = async ({
     await db.insert(signatures).values({
       fieldId: field.id,
       recipientId: envelope.recipients[0].id,
-      typedSignature: 'Test Signature',
+      typedSignature: "Test Signature",
     });
   }
 
@@ -123,10 +128,10 @@ const signAndVerifyPageDimensions = async ({
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -134,7 +139,7 @@ const signAndVerifyPageDimensions = async ({
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -152,18 +157,20 @@ const signAndVerifyPageDimensions = async ({
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   for (const item of completedEnvelope.envelopeItems) {
     const documentUrl = getEnvelopeItemPdfUrl({
-      type: 'download',
+      type: "download",
       envelopeItem: item,
       token: recipientToken,
-      version: 'signed',
+      version: "signed",
     });
 
-    const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+    const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+      async (res) => await res.arrayBuffer(),
+    );
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfData) });
     const pdf = await loadingTask.promise;
 
@@ -179,37 +186,40 @@ const signAndVerifyPageDimensions = async ({
   }
 };
 
-test('cert and audit log pages match letter page dimensions', async ({ page, request }) => {
+test("cert and audit log pages match letter page dimensions", async ({ page, request }) => {
   await signAndVerifyPageDimensions({
     page,
     request,
-    pdfFile: 'letter-size.pdf',
-    identifier: 'letter-doc',
-    title: 'Letter Size Dimension Test',
+    pdfFile: "letter-size.pdf",
+    identifier: "letter-doc",
+    title: "Letter Size Dimension Test",
     expectedWidth: 612,
     expectedHeight: 792,
   });
 });
 
-test('cert and audit log pages match A4 page dimensions', async ({ page, request }) => {
+test("cert and audit log pages match A4 page dimensions", async ({ page, request }) => {
   await signAndVerifyPageDimensions({
     page,
     request,
-    pdfFile: 'a4-size.pdf',
-    identifier: 'a4-doc',
-    title: 'A4 Size Dimension Test',
+    pdfFile: "a4-size.pdf",
+    identifier: "a4-doc",
+    title: "A4 Size Dimension Test",
     expectedWidth: 595,
     expectedHeight: 842,
   });
 });
 
-test('cert and audit log pages match tabloid landscape page dimensions', async ({ page, request }) => {
+test("cert and audit log pages match tabloid landscape page dimensions", async ({
+  page,
+  request,
+}) => {
   await signAndVerifyPageDimensions({
     page,
     request,
-    pdfFile: 'tabloid-landscape.pdf',
-    identifier: 'tabloid-doc',
-    title: 'Tabloid Landscape Dimension Test',
+    pdfFile: "tabloid-landscape.pdf",
+    identifier: "tabloid-doc",
+    title: "Tabloid Landscape Dimension Test",
     expectedWidth: 1224,
     expectedHeight: 792,
   });

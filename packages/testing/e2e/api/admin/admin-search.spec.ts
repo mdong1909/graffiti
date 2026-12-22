@@ -1,17 +1,17 @@
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { customAlphabet } from 'nanoid';
-import { getAppUrl } from '../../fixtures/app-url';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { customAlphabet } from "nanoid";
+import { getAppUrl } from "../../fixtures/app-url";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignin } from '../../fixtures/authentication';
+import { apiSignin } from "../../fixtures/authentication";
 
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 type AdminSearchGroup = {
   type: string;
@@ -34,19 +34,19 @@ const findGroup = (groups: Array<AdminSearchGroup> | null, type: string) =>
 
 // ─── Access control ──────────────────────────────────────────────────────────
 
-test('[ADMIN][SEARCH]: unauthenticated request is rejected with 401', async ({ page }) => {
-  const { res } = await callAdminSearch(page, 'anything');
+test("[ADMIN][SEARCH]: unauthenticated request is rejected with 401", async ({ page }) => {
+  const { res } = await callAdminSearch(page, "anything");
 
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
 });
 
-test('[ADMIN][SEARCH]: non-admin authenticated user is rejected with 401', async ({ page }) => {
+test("[ADMIN][SEARCH]: non-admin authenticated user is rejected with 401", async ({ page }) => {
   const { user: nonAdminUser } = await seedUser({ isAdmin: false });
 
   await apiSignin({ page, email: nonAdminUser.email, redirectPath: null });
 
-  const { res } = await callAdminSearch(page, 'anything');
+  const { res } = await callAdminSearch(page, "anything");
 
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
@@ -54,7 +54,7 @@ test('[ADMIN][SEARCH]: non-admin authenticated user is rejected with 401', async
 
 // ─── Numeric queries: verified ID lookups ────────────────────────────────────
 
-test('[ADMIN][SEARCH]: numeric query returns verified user and team rows', async ({ page }) => {
+test("[ADMIN][SEARCH]: numeric query returns verified user and team rows", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: targetUser, team: targetTeam } = await seedUser();
 
@@ -65,7 +65,7 @@ test('[ADMIN][SEARCH]: numeric query returns verified user and team rows', async
 
   expect(userSearch.res.ok()).toBeTruthy();
 
-  const userGroup = findGroup(userSearch.groups, 'user');
+  const userGroup = findGroup(userSearch.groups, "user");
   expect(userGroup).toBeDefined();
   expect(userGroup?.results).toHaveLength(1);
   expect(userGroup?.results[0].path).toBe(`/admin/users/${targetUser.id}`);
@@ -79,14 +79,14 @@ test('[ADMIN][SEARCH]: numeric query returns verified user and team rows', async
 
   expect(teamSearch.res.ok()).toBeTruthy();
 
-  const teamGroup = findGroup(teamSearch.groups, 'team');
+  const teamGroup = findGroup(teamSearch.groups, "team");
   expect(teamGroup).toBeDefined();
   expect(teamGroup?.results).toHaveLength(1);
   expect(teamGroup?.results[0].path).toBe(`/admin/teams/${targetTeam.id}`);
   expect(teamGroup?.results[0].label).toBe(targetTeam.name);
 });
 
-test('[ADMIN][SEARCH]: numeric query returns verified recipient rows', async ({ page }) => {
+test("[ADMIN][SEARCH]: numeric query returns verified recipient rows", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
   const { user: recipientUser } = await seedUser();
@@ -101,35 +101,39 @@ test('[ADMIN][SEARCH]: numeric query returns verified recipient rows', async ({ 
 
   expect(recipientSearch.res.ok()).toBeTruthy();
 
-  const recipientGroup = findGroup(recipientSearch.groups, 'recipient');
+  const recipientGroup = findGroup(recipientSearch.groups, "recipient");
   expect(recipientGroup).toBeDefined();
   expect(recipientGroup?.results).toHaveLength(1);
   expect(recipientGroup?.results[0].path).toBe(`/admin/documents/${document.id}`);
   expect(recipientGroup?.results[0].label).toBe(recipient.email);
-  expect(recipientGroup?.results[0].sublabel).toBe(`#${recipient.id} · ${recipient.name} · ${document.title}`);
+  expect(recipientGroup?.results[0].sublabel).toBe(
+    `#${recipient.id} · ${recipient.name} · ${document.title}`,
+  );
 
   // Documents have no numeric ID, so a number never matches one.
-  expect(findGroup(recipientSearch.groups, 'document')).toBeUndefined();
+  expect(findGroup(recipientSearch.groups, "document")).toBeUndefined();
 });
 
-test('[ADMIN][SEARCH]: numeric query with no matches returns no groups', async ({ page }) => {
+test("[ADMIN][SEARCH]: numeric query with no matches returns no groups", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
-  const { res, groups } = await callAdminSearch(page, '999999999');
+  const { res, groups } = await callAdminSearch(page, "999999999");
 
   expect(res.ok()).toBeTruthy();
   expect(groups).toEqual([]);
 });
 
-test('[ADMIN][SEARCH]: oversized number does not error and falls back to text search', async ({ page }) => {
+test("[ADMIN][SEARCH]: oversized number does not error and falls back to text search", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
 
   // 99999999999999 exceeds Int4, so it cannot be an ID lookup: it must be
   // treated as text (and must not 500).
-  const oversizedNumber = '99999999999999';
+  const oversizedNumber = "99999999999999";
 
   const document = await seedPendingDocument(sender, team.id, [], {
     createDocumentOptions: { title: `${oversizedNumber}-${nanoid()}` },
@@ -141,14 +145,16 @@ test('[ADMIN][SEARCH]: oversized number does not error and falls back to text se
 
   expect(res.ok()).toBeTruthy();
 
-  const documentGroup = findGroup(groups, 'document');
+  const documentGroup = findGroup(groups, "document");
   expect(documentGroup).toBeDefined();
-  expect(documentGroup?.results.map((result) => result.path)).toContain(`/admin/documents/${document.id}`);
+  expect(documentGroup?.results.map((result) => result.path)).toContain(
+    `/admin/documents/${document.id}`,
+  );
 });
 
 // ─── Prefixed ID queries: exact lookups ──────────────────────────────────────
 
-test('[ADMIN][SEARCH]: the envelope_ prefix resolves an exact match', async ({ page }) => {
+test("[ADMIN][SEARCH]: the envelope_ prefix resolves an exact match", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
 
@@ -161,7 +167,7 @@ test('[ADMIN][SEARCH]: the envelope_ prefix resolves an exact match', async ({ p
 
   expect(envelopeSearch.res.ok()).toBeTruthy();
 
-  const documentGroup = findGroup(envelopeSearch.groups, 'document');
+  const documentGroup = findGroup(envelopeSearch.groups, "document");
   expect(documentGroup).toBeDefined();
   expect(documentGroup?.results[0].path).toBe(`/admin/documents/${document.id}`);
 
@@ -171,7 +177,9 @@ test('[ADMIN][SEARCH]: the envelope_ prefix resolves an exact match', async ({ p
 
 // ─── Free text queries ───────────────────────────────────────────────────────
 
-test('[ADMIN][SEARCH]: text query matches documents by title and users by email', async ({ page }) => {
+test("[ADMIN][SEARCH]: text query matches documents by title and users by email", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
 
@@ -188,26 +196,28 @@ test('[ADMIN][SEARCH]: text query matches documents by title and users by email'
 
   expect(titleSearch.res.ok()).toBeTruthy();
 
-  const documentGroup = findGroup(titleSearch.groups, 'document');
+  const documentGroup = findGroup(titleSearch.groups, "document");
   expect(documentGroup).toBeDefined();
-  expect(documentGroup?.results.map((result) => result.path)).toContain(`/admin/documents/${document.id}`);
+  expect(documentGroup?.results.map((result) => result.path)).toContain(
+    `/admin/documents/${document.id}`,
+  );
 
   // Search by user email (emails are unique nanoid-based, so this is specific).
   const emailSearch = await callAdminSearch(page, sender.email);
 
   expect(emailSearch.res.ok()).toBeTruthy();
 
-  const userGroup = findGroup(emailSearch.groups, 'user');
+  const userGroup = findGroup(emailSearch.groups, "user");
   expect(userGroup).toBeDefined();
   expect(userGroup?.results[0].path).toBe(`/admin/users/${sender.id}`);
 });
 
-test('[ADMIN][SEARCH]: gibberish query returns no groups', async ({ page }) => {
+test("[ADMIN][SEARCH]: gibberish query returns no groups", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
-  const { res, groups } = await callAdminSearch(page, 'zzzz-no-such-thing-9x7q');
+  const { res, groups } = await callAdminSearch(page, "zzzz-no-such-thing-9x7q");
 
   expect(res.ok()).toBeTruthy();
   expect(groups).toEqual([]);

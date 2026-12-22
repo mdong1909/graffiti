@@ -1,7 +1,7 @@
-import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/team-claims';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { generateDefaultSubscriptionClaim } from "@graffiti/lib/utils/team-claims";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -10,17 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { useState } from 'react';
-import { useFateClient, useRefetch } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { useState } from "react";
+import { useFateClient, useRefetch } from "react-fate";
 
-import { SubscriptionClaimView } from '~/client/admin/teams-views';
-import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { SubscriptionClaimView } from "~/client/admin/teams-views";
+import { useSubscriptionClaimsRequest } from "~/client/admin/use-subscription-claims-request";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
-import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
-import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
-import classes from './dialogs.module.css';
+import { SubscriptionClaimForm } from "../forms/subscription-claim-form";
+import type { SubscriptionClaimFormValues } from "../forms/subscription-claim-form";
+import classes from "./dialogs.module.css";
 
 export const ClaimCreateDialog = () => {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export const ClaimCreateDialog = () => {
 
       setOpen(false);
     } catch {
-      setError('Failed to create subscription claim.');
+      setError("Failed to create subscription claim.");
     } finally {
       setIsPending(false);
     }
@@ -72,7 +72,9 @@ export const ClaimCreateDialog = () => {
       <DialogContent className={cn(classes.narrow, classes.scrollable)}>
         <DialogHeader>
           <DialogTitle>Create Subscription Claim</DialogTitle>
-          <DialogDescription>Fill in the details to create a new subscription claim.</DialogDescription>
+          <DialogDescription>
+            Fill in the details to create a new subscription claim.
+          </DialogDescription>
         </DialogHeader>
 
         <SubscriptionClaimForm
@@ -88,7 +90,12 @@ export const ClaimCreateDialog = () => {
                 </div>
               )}
 
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isPending}
+              >
                 Cancel
               </Button>
 

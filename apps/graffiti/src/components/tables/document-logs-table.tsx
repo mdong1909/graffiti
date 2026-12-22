@@ -1,29 +1,29 @@
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Skeleton, Stack } from '@mantine/core';
-import type { DateTimeFormatOptions } from 'luxon';
-import { DateTime } from 'luxon';
-import { useEffect, useMemo, useState } from 'react';
-import { useFateClient, useListView, useView, useViews } from 'react-fate';
-import type { ViewRef } from 'react-fate';
-import { UAParser } from 'ua-parser-js';
-import { toDocumentAuditLog } from '~/client/envelope/records';
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Skeleton, Stack } from "@mantine/core";
+import type { DateTimeFormatOptions } from "luxon";
+import { DateTime } from "luxon";
+import { useEffect, useMemo, useState } from "react";
+import { useFateClient, useListView, useView, useViews } from "react-fate";
+import type { ViewRef } from "react-fate";
+import { UAParser } from "ua-parser-js";
+import { toDocumentAuditLog } from "~/client/envelope/records";
 import {
   DocumentAuditLogListView,
   DocumentAuditLogsPageView,
   DocumentAuditLogView,
   documentAuditLogsRequest,
-} from '~/client/envelope/views';
-import { useCurrentTeam } from '~/providers/team';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './tables.module.css';
+} from "~/client/envelope/views";
+import { useCurrentTeam } from "~/providers/team";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import classes from "./tables.module.css";
 
 export type DocumentLogsTableProps = {
   envelopeId: string;
@@ -32,7 +32,7 @@ export type DocumentLogsTableProps = {
 
 const dateFormat: DateTimeFormatOptions = {
   ...DateTime.DATETIME_SHORT,
-  hourCycle: 'h12',
+  hourCycle: "h12",
 };
 
 export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps) => {
@@ -61,7 +61,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
           page,
           perPage,
         }),
-        { mode: 'network-only' },
+        { mode: "network-only" },
       )
       .then(({ documentAuditLogs }) => {
         if (isCurrent) {
@@ -118,13 +118,13 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
 
     return [
       {
-        header: 'Time',
-        accessorKey: 'createdAt',
+        header: "Time",
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
       },
       {
-        header: 'User',
-        accessorKey: 'name',
+        header: "User",
+        accessorKey: "name",
         cell: ({ row }) =>
           row.original.name || row.original.email ? (
             <div>
@@ -145,26 +145,28 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
           ),
       },
       {
-        header: 'Action',
-        accessorKey: 'type',
-        cell: ({ row }) => <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>,
+        header: "Action",
+        accessorKey: "type",
+        cell: ({ row }) => (
+          <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>
+        ),
       },
       {
-        header: 'IP Address',
-        accessorKey: 'ipAddress',
+        header: "IP Address",
+        accessorKey: "ipAddress",
       },
       {
-        header: 'Browser',
+        header: "Browser",
         cell: ({ row }) => {
           if (!row.original.userAgent) {
-            return 'N/A';
+            return "N/A";
           }
 
           parser.setUA(row.original.userAgent);
 
           const result = parser.getResult();
 
-          return result.browser.name ?? 'N/A';
+          return result.browser.name ?? "N/A";
         },
       },
     ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
@@ -213,4 +215,4 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
   );
 };
 
-type AuditLogsPageRef = ViewRef<'DocumentAuditLogsPage'> | null;
+type AuditLogsPageRef = ViewRef<"DocumentAuditLogsPage"> | null;

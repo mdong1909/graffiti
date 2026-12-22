@@ -1,14 +1,14 @@
-import { db } from '@graffiti/db';
-import { envelopes } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { envelopes } from "@graffiti/db/schema";
 import type {
   TGetTeamAnalyticsDocumentsOverTimeRequest,
   TGetTeamAnalyticsDocumentsOverTimeResponse,
-} from '@graffiti/lib/types/team/get-team-analytics.types';
-import { and, gte, lt, sql } from 'drizzle-orm';
-import { DateTime } from 'luxon';
+} from "@graffiti/lib/types/team/get-team-analytics.types";
+import { and, gte, lt, sql } from "drizzle-orm";
+import { DateTime } from "luxon";
 
-import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
-import { getTeamAnalyticsScope, toTeamAnalyticsCount } from './get-team-analytics-scope';
+import { resolveTeamAnalyticsRange } from "../../utils/team-analytics-range";
+import { getTeamAnalyticsScope, toTeamAnalyticsCount } from "./get-team-analytics-scope";
 
 export type GetTeamAnalyticsDocumentsOverTimeOptions = TGetTeamAnalyticsDocumentsOverTimeRequest & {
   userId: number;
@@ -43,7 +43,7 @@ export const getTeamAnalyticsDocumentsOverTime = async ({
 
   const rows = await db
     .select({
-      date: bucketDate.as('date'),
+      date: bucketDate.as("date"),
       count: sql<string>`count(*)`,
     })
     .from(envelopes)
@@ -53,7 +53,7 @@ export const getTeamAnalyticsDocumentsOverTime = async ({
 
   const countsByDate = new Map(rows.map((row) => [row.date, toTeamAnalyticsCount(row.count)]));
 
-  const points: TGetTeamAnalyticsDocumentsOverTimeResponse['points'] = [];
+  const points: TGetTeamAnalyticsDocumentsOverTimeResponse["points"] = [];
 
   const endTime = DateTime.fromJSDate(end, { zone: timezone });
 
@@ -63,14 +63,14 @@ export const getTeamAnalyticsDocumentsOverTime = async ({
   let cursor = DateTime.fromJSDate(start, { zone: timezone }).startOf(bucket);
 
   while (cursor < endTime) {
-    const date = cursor.toFormat('yyyy-MM-dd');
+    const date = cursor.toFormat("yyyy-MM-dd");
 
     points.push({
       date,
       count: countsByDate.get(date) ?? 0,
     });
 
-    cursor = cursor.plus(bucket === 'month' ? { months: 1 } : { days: 1 });
+    cursor = cursor.plus(bucket === "month" ? { months: 1 } : { days: 1 });
   }
 
   const total = points.reduce((sum, point) => sum + point.count, 0);

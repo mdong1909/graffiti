@@ -1,5 +1,5 @@
-import { SIGNATURE_MIN_COVERAGE_THRESHOLD } from '@graffiti/lib/constants/signatures';
-import type { RefObject } from 'react';
+import { SIGNATURE_MIN_COVERAGE_THRESHOLD } from "@graffiti/lib/constants/signatures";
+import type { RefObject } from "react";
 
 /**
  * Checks whether the signature covers enough of the canvas to be considered
@@ -11,7 +11,7 @@ export const checkSignatureValidity = (element: RefObject<HTMLCanvasElement | nu
     return false;
   }
 
-  const ctx = element.current.getContext('2d');
+  const ctx = element.current.getContext("2d");
 
   if (!ctx) {
     return false;
@@ -58,7 +58,7 @@ export const getSvgPathFromStroke = (points: Array<Array<number>>, closed = true
   }
 
   if (closed) {
-    result += 'Z';
+    result += "Z";
   }
 
   return result;

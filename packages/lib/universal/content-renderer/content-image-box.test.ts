@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
-import { resolveAttachedImageBox } from './content-image-box';
+import { resolveAttachedImageBox } from "./content-image-box";
 
 /**
  * US Letter in points.
@@ -10,8 +10,8 @@ const PAGE = { width: 612, height: 792 };
 const toPercentHeight = (points: number) => (points / PAGE.height) * 100;
 const toPercentWidth = (points: number) => (points / PAGE.width) * 100;
 
-describe('resolveAttachedImageBox', () => {
-  it('keeps the box width and sets the height from the image ratio', () => {
+describe("resolveAttachedImageBox", () => {
+  it("keeps the box width and sets the height from the image ratio", () => {
     const box = { positionX: 10, positionY: 20, width: 50, height: 25 };
 
     const result = resolveAttachedImageBox({ image: { width: 200, height: 100 }, page: PAGE, box });
@@ -23,7 +23,7 @@ describe('resolveAttachedImageBox', () => {
     expect(result.height).toBeCloseTo(toPercentHeight(153));
   });
 
-  it('grows a tall image past the box height rather than shrinking its width', () => {
+  it("grows a tall image past the box height rather than shrinking its width", () => {
     const box = { positionX: 10, positionY: 20, width: 50, height: 25 };
 
     const result = resolveAttachedImageBox({ image: { width: 100, height: 200 }, page: PAGE, box });
@@ -35,7 +35,7 @@ describe('resolveAttachedImageBox', () => {
     expect(result.positionY + result.height).toBeLessThanOrEqual(100);
   });
 
-  it('shrinks the box, ratio intact, when the height would run off the page', () => {
+  it("shrinks the box, ratio intact, when the height would run off the page", () => {
     const box = { positionX: 10, positionY: 80, width: 50, height: 10 };
 
     const result = resolveAttachedImageBox({ image: { width: 100, height: 200 }, page: PAGE, box });
@@ -49,7 +49,7 @@ describe('resolveAttachedImageBox', () => {
     expect(result.width).toBeLessThan(box.width);
   });
 
-  it('caps the width to the page when the box already runs past the right edge', () => {
+  it("caps the width to the page when the box already runs past the right edge", () => {
     const box = { positionX: 90, positionY: 10, width: 30, height: 10 };
 
     const result = resolveAttachedImageBox({ image: { width: 200, height: 100 }, page: PAGE, box });
@@ -59,12 +59,18 @@ describe('resolveAttachedImageBox', () => {
     expect(result.height).toBeCloseTo(toPercentHeight(0.1 * PAGE.width * 0.5));
   });
 
-  it('leaves the box untouched for a degenerate image or box', () => {
+  it("leaves the box untouched for a degenerate image or box", () => {
     const box = { positionX: 10, positionY: 20, width: 50, height: 25 };
 
-    expect(resolveAttachedImageBox({ image: { width: 0, height: 0 }, page: PAGE, box })).toEqual(box);
+    expect(resolveAttachedImageBox({ image: { width: 0, height: 0 }, page: PAGE, box })).toEqual(
+      box,
+    );
     expect(
-      resolveAttachedImageBox({ image: { width: 100, height: 100 }, page: PAGE, box: { ...box, width: 0 } }),
+      resolveAttachedImageBox({
+        image: { width: 100, height: 100 },
+        page: PAGE,
+        box: { ...box, width: 0 },
+      }),
     ).toEqual({ ...box, width: 0 });
   });
 });

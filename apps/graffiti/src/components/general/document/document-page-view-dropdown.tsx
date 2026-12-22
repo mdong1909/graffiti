@@ -1,16 +1,16 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { ActionIcon } from '@mantine/core';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { ActionIcon } from "@mantine/core";
 import {
   CircleNotchIcon,
   ClockCounterClockwiseIcon,
@@ -21,23 +21,23 @@ import {
   ScrollIcon,
   ShareIcon,
   TrashIcon,
-} from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { useState } from 'react';
-import { toHref } from '~/client/href';
-import { DocumentShareButton } from '~/components/general/document/document-share-button';
+} from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { useState } from "react";
+import { toHref } from "~/client/href";
+import { DocumentShareButton } from "~/components/general/document/document-share-button";
 
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import type { TDocumentPageEnvelope } from '~/client/envelope/records';
-import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
-import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
-import { EnvelopeRenameDialog } from '~/components/dialogs/envelope-rename-dialog';
-import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/document-recipient-link-copy-dialog';
-import { useCurrentTeam } from '~/providers/team';
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import type { TDocumentPageEnvelope } from "~/client/envelope/records";
+import { EnvelopeDeleteDialog } from "~/components/dialogs/envelope-delete-dialog";
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { EnvelopeDuplicateDialog } from "~/components/dialogs/envelope-duplicate-dialog";
+import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
+import { EnvelopeRenameDialog } from "~/components/dialogs/envelope-rename-dialog";
+import { DocumentRecipientLinkCopyDialog } from "~/components/general/document/document-recipient-link-copy-dialog";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './document-page-view-dropdown.module.css';
+import classes from "./document-page-view-dropdown.module.css";
 
 export type DocumentPageViewDropdownProps = {
   envelope: TDocumentPageEnvelope;
@@ -159,7 +159,10 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           <DocumentRecipientLinkCopyDialog
             recipients={envelope.recipients}
             trigger={
-              <DropdownMenuItem disabled={!isPending || isDeleted} onSelect={(e) => e.preventDefault()}>
+              <DropdownMenuItem
+                disabled={!isPending || isDeleted}
+                onSelect={(e) => e.preventDefault()}
+              >
                 <CopyIcon size={16} className={classes.itemIcon} />
                 Signing Links
               </DropdownMenuItem>

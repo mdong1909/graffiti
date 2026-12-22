@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db/node';
-import { users } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { eq } from 'drizzle-orm';
-import { apiSignInAs } from './api-seeds';
-import { callFate } from './fate';
-import type { FateResult } from './fate';
+import { db } from "@graffiti/db/node";
+import { users } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+import { apiSignInAs } from "./api-seeds";
+import { callFate } from "./fate";
+import type { FateResult } from "./fate";
 
 type CreateTeamOptions = {
   userId: number;
@@ -22,19 +22,19 @@ export const createTeam = async ({ userId, teamName, teamUrl }: CreateTeamOption
         email: true,
       },
     }),
-    'user',
+    "user",
   );
 
   const api = await apiSignInAs(user);
 
   const result = await callFate(api, {
-    kind: 'mutation',
-    name: 'team.create',
+    kind: "mutation",
+    name: "team.create",
     input: {
       teamName,
       teamUrl,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
   await api.dispose();

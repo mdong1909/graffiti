@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
-import { subscriptionClaims } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { subscriptionClaims } from "@graffiti/db/schema";
 
-import type { TSubscriptionClaimData } from '../../types/admin/subscription-claim';
+import type { TSubscriptionClaimData } from "../../types/admin/subscription-claim";
 
 export const createSubscriptionClaim = async ({
   name,

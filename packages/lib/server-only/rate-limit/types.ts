@@ -1,1 +1,1 @@
-export type LimitCounter = 'api' | 'document' | 'email';
+export type LimitCounter = "api" | "document" | "email";

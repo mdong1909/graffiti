@@ -1,26 +1,26 @@
-import { TeamType } from '@graffiti/db/enums';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { Stack } from '@mantine/core';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+import { TeamType } from "@graffiti/db/enums";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
+import { Stack } from "@mantine/core";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   AdminUserTeamListView,
   AdminUserTeamView,
   AdminUserTeamsPageView,
   adminUserTeamsRequest,
-} from '~/client/admin/users-views';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+} from "~/client/admin/users-views";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
 type AdminUserTeamsTableProps = {
   userId: number;
@@ -80,7 +80,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
                 </Avatar>
               }
               title={team.name}
-              summary={`${team.type === TeamType.PERSONAL ? 'Personal team' : 'Team'} · ${team.url} · id ${team.teamId}`}
+              summary={`${team.type === TeamType.PERSONAL ? "Personal team" : "Team"} · ${team.url} · id ${team.teamId}`}
               time={formatDate(team.createdAt)}
               status={
                 <Badge variant="neutral" size="small">

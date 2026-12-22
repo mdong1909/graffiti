@@ -1,18 +1,18 @@
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { customAlphabet } from 'nanoid';
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { customAlphabet } from "nanoid";
 
-import { db } from '../src/client';
-import { TeamMemberRole, TeamType } from '../src/enums';
-import { teamEmails, teamEmailVerifications, teamMembers, teams, users } from '../src/schema';
-import type { User } from '../src/types';
-import { insertSeedTeam } from './insert-team';
-import { insertSeedUser } from './insert-user';
-import { seedTestEmail, seedUser } from './users';
-import { assertFound } from './utils';
+import { db } from "../src/client";
+import { TeamMemberRole, TeamType } from "../src/enums";
+import { teamEmails, teamEmailVerifications, teamMembers, teams, users } from "../src/schema";
+import type { User } from "../src/types";
+import { insertSeedTeam } from "./insert-team";
+import { insertSeedUser } from "./insert-user";
+import { seedTestEmail, seedUser } from "./users";
+import { assertFound } from "./utils";
 
 const EMAIL_DOMAIN = `test.graffiti.test`;
-const nanoid = customAlphabet('1234567890abcdef', 10);
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 type SeedTeamOptions = {
   createTeamMembers?: number;
@@ -24,9 +24,13 @@ type SeedTeamOptions = {
  * A team owned by a new user named "Owner", with `createTeamMembers` extra users as MEMBERs.
  * `members` lists those extra users in the order they were made; the owner is not in it.
  */
-export const seedTeam = async ({ createTeamMembers = 0, createTeamEmail, isPersonalTeam }: SeedTeamOptions = {}) => {
+export const seedTeam = async ({
+  createTeamMembers = 0,
+  createTeamEmail,
+  isPersonalTeam,
+}: SeedTeamOptions = {}) => {
   const { user: owner, team: seededTeam } = await seedUser({
-    name: 'Owner',
+    name: "Owner",
     teamEmail: createTeamEmail === true ? `${nanoid()}@${EMAIL_DOMAIN}` : createTeamEmail,
     isPersonalTeam,
   });
@@ -56,7 +60,7 @@ export const seedTeam = async ({ createTeamMembers = 0, createTeamEmail, isPerso
         },
       },
     }),
-    'team',
+    "team",
   );
 
   return {
@@ -76,7 +80,12 @@ type SeedTeamForOwnerOptions = {
 /**
  * Another team for a user who already has one, as when a signed-up user creates a team.
  */
-export const seedTeamForOwner = async ({ ownerUserId, name, url, type = TeamType.TEAM }: SeedTeamForOwnerOptions) => {
+export const seedTeamForOwner = async ({
+  ownerUserId,
+  name,
+  url,
+  type = TeamType.TEAM,
+}: SeedTeamForOwnerOptions) => {
   const teamUrl = url ?? `team-${nanoid()}`;
 
   return await insertSeedTeam({
@@ -117,15 +126,15 @@ export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOption
     const user =
       existingUser ??
       (await insertSeedUser({
-        name: member.name ?? 'Test user',
+        name: member.name ?? "Test user",
         email,
-        password: 'password',
+        password: "password",
       }));
 
     await db
       .insert(teamMembers)
       .values({
-        id: generateDatabaseId('member'),
+        id: generateDatabaseId("member"),
         role: member.role,
         userId: user.id,
         teamId,
@@ -147,7 +156,11 @@ type SeedTeamMemberOptions = {
 /**
  * A new user, with a team of their own, who is also a member of `teamId`.
  */
-export const seedTeamMember = async ({ teamId, name, role = TeamMemberRole.ADMIN }: SeedTeamMemberOptions) => {
+export const seedTeamMember = async ({
+  teamId,
+  name,
+  role = TeamMemberRole.ADMIN,
+}: SeedTeamMemberOptions) => {
   const { user } = await seedUser({ name });
 
   await seedTeamMembers({
@@ -179,10 +192,16 @@ export const seedTeamEmail = async ({ email, teamId }: { email: string; teamId: 
 export const unseedTeamEmail = async ({ teamId }: { teamId: number }) => {
   const [teamEmail] = await db.delete(teamEmails).where(eq(teamEmails.teamId, teamId)).returning();
 
-  return assertFound(teamEmail, 'team email');
+  return assertFound(teamEmail, "team email");
 };
 
-export const seedTeamEmailVerification = async ({ email, teamId }: { email: string; teamId: number }) => {
+export const seedTeamEmailVerification = async ({
+  email,
+  teamId,
+}: {
+  email: string;
+  teamId: number;
+}) => {
   const [verification] = await db
     .insert(teamEmailVerifications)
     .values({
@@ -203,5 +222,5 @@ export const unseedTeamEmailVerification = async ({ teamId }: { teamId: number }
     .where(eq(teamEmailVerifications.teamId, teamId))
     .returning();
 
-  return assertFound(verification, 'team email verification');
+  return assertFound(verification, "team email verification");
 };

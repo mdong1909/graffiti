@@ -1,18 +1,18 @@
-import type { Tx } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import type { Envelope } from '@graffiti/db/types';
-import { match } from 'ts-pattern';
+import type { Tx } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import type { Envelope } from "@graffiti/db/types";
+import { match } from "ts-pattern";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTspEnvelope } from '../../types/signature-level';
-import { lockEnvelope } from './lock-envelope';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTspEnvelope } from "../../types/signature-level";
+import { lockEnvelope } from "./lock-envelope";
 
 type EnvelopeMutableSnapshot = {
   signatureLevel: string;
   status: DocumentStatus;
 };
 
-type EnvelopeIdRef = Pick<Envelope, 'id'>;
+type EnvelopeIdRef = Pick<Envelope, "id">;
 
 /**
  * Reject authoring mutations on an AES/QES envelope past DRAFT.
@@ -44,8 +44,11 @@ type EnvelopeIdRef = Pick<Envelope, 'id'>;
 export function assertEnvelopeMutable(envelope: EnvelopeMutableSnapshot): Promise<void>;
 export function assertEnvelopeMutable(envelope: EnvelopeIdRef, tx: Tx): Promise<void>;
 
-export async function assertEnvelopeMutable(envelope: EnvelopeMutableSnapshot | EnvelopeIdRef, tx?: Tx): Promise<void> {
-  if (tx && 'id' in envelope) {
+export async function assertEnvelopeMutable(
+  envelope: EnvelopeMutableSnapshot | EnvelopeIdRef,
+  tx?: Tx,
+): Promise<void> {
+  if (tx && "id" in envelope) {
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     assertSnapshotMutable(lockedEnvelope);
@@ -53,8 +56,8 @@ export async function assertEnvelopeMutable(envelope: EnvelopeMutableSnapshot | 
     return;
   }
 
-  if (!('status' in envelope)) {
-    throw new Error('assertEnvelopeMutable needs a transaction to check an envelope by id');
+  if (!("status" in envelope)) {
+    throw new Error("assertEnvelopeMutable needs a transaction to check an envelope by id");
   }
 
   assertSnapshotMutable(envelope);

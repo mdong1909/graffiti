@@ -1,6 +1,6 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
+import fs from "node:fs";
+import path from "node:path";
+import { createEnvelope } from "@graffiti/lib/server-only/envelope/create-envelope";
 import {
   FIELD_CHECKBOX_META_DEFAULT_VALUES,
   FIELD_DATE_META_DEFAULT_VALUES,
@@ -12,14 +12,14 @@ import {
   FIELD_RADIO_META_DEFAULT_VALUES,
   FIELD_SIGNATURE_META_DEFAULT_VALUES,
   FIELD_TEXT_META_DEFAULT_VALUES,
-} from '@graffiti/lib/types/field-meta';
-import { SignatureLevel } from '@graffiti/lib/types/signature-level';
-import { prefixedId } from '@graffiti/lib/universal/id';
-import { asc, eq } from 'drizzle-orm';
-import { nanoid } from 'nanoid';
-import { match } from 'ts-pattern';
+} from "@graffiti/lib/types/field-meta";
+import { SignatureLevel } from "@graffiti/lib/types/signature-level";
+import { prefixedId } from "@graffiti/lib/universal/id";
+import { asc, eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { match } from "ts-pattern";
 
-import { db } from '../src/client';
+import { db } from "../src/client";
 import {
   DocumentSource,
   DocumentStatus,
@@ -28,7 +28,7 @@ import {
   ReadStatus,
   SendStatus,
   SigningStatus,
-} from '../src/enums';
+} from "../src/enums";
 import {
   documentDatas,
   documentMetas,
@@ -37,14 +37,16 @@ import {
   fields,
   recipients as recipientsTable,
   teams,
-} from '../src/schema';
-import type { Team, User } from '../src/types';
-import { seedStorageKey } from './storage-objects';
-import { seedTeam } from './teams';
-import { seedUser } from './users';
-import { assertFound } from './utils';
+} from "../src/schema";
+import type { Team, User } from "../src/types";
+import { seedStorageKey } from "./storage-objects";
+import { seedTeam } from "./teams";
+import { seedUser } from "./users";
+import { assertFound } from "./utils";
 
-const examplePdf = fs.readFileSync(path.join(__dirname, '../../../assets/example.pdf')).toString('base64');
+const examplePdf = fs
+  .readFileSync(path.join(__dirname, "../../../assets/example.pdf"))
+  .toString("base64");
 
 type DocumentToSeed = {
   sender: User;
@@ -77,8 +79,8 @@ const NOT_SENT_STATE = {
 } satisfies SeedRecipientState;
 
 const getRecipientIdentity = (recipient: User | string) => ({
-  email: typeof recipient === 'string' ? recipient : recipient.email,
-  name: typeof recipient === 'string' ? recipient : (recipient.name ?? ''),
+  email: typeof recipient === "string" ? recipient : recipient.email,
+  name: typeof recipient === "string" ? recipient : (recipient.name ?? ""),
 });
 
 const insertDocumentData = async () => {
@@ -115,7 +117,7 @@ const insertEnvelopeWithItem = async ({
   const [envelope] = await db
     .insert(envelopes)
     .values({
-      id: prefixedId('envelope'),
+      id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,
       documentMetaId: documentMeta.id,
@@ -132,7 +134,7 @@ const insertEnvelopeWithItem = async ({
   const [envelopeItem] = await db
     .insert(envelopeItems)
     .values({
-      id: prefixedId('envelope_item'),
+      id: prefixedId("envelope_item"),
       envelopeId: envelope.id,
       title,
       documentDataId: documentData.id,
@@ -149,14 +151,14 @@ const insertSeedRecipient = async ({
   recipient,
   signingOrder,
   state,
-  fieldSize = '1',
+  fieldSize = "1",
   overrides = {},
 }: {
   envelopeId: string;
   envelopeItemId: string | null;
   recipient: User | string;
   signingOrder: number;
-  state: Omit<SeedRecipientState, 'fieldWidth'> | null;
+  state: Omit<SeedRecipientState, "fieldWidth"> | null;
   fieldSize?: string;
   overrides?: Partial<typeof recipientsTable.$inferInsert>;
 }) => {
@@ -185,8 +187,8 @@ const insertSeedRecipient = async ({
       type: FieldType.NAME,
       inserted: state.fieldInserted,
       customText: name,
-      positionX: '1',
-      positionY: '1',
+      positionX: "1",
+      positionY: "1",
       width: fieldSize,
       height: fieldSize,
       envelopeId,
@@ -211,7 +213,7 @@ const insertOwnerSignatureRecipient = async ({
     .insert(recipientsTable)
     .values({
       email: owner.email,
-      name: owner.name ?? '',
+      name: owner.name ?? "",
       token: nanoid(),
       readStatus: ReadStatus.OPENED,
       sendStatus: SendStatus.SENT,
@@ -227,11 +229,11 @@ const insertOwnerSignatureRecipient = async ({
     page: 1,
     type: FieldType.SIGNATURE,
     inserted: false,
-    customText: '',
-    positionX: '1',
-    positionY: '1',
-    width: '5',
-    height: '5',
+    customText: "",
+    positionX: "1",
+    positionY: "1",
+    width: "5",
+    height: "5",
     envelopeId,
     envelopeItemId,
     fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
@@ -246,7 +248,7 @@ const findEnvelopeWithRecipients = async (envelopeId: string) =>
         recipients: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
 export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
@@ -281,7 +283,11 @@ export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
   );
 };
 
-export const seedBlankDocument = async (owner: User, teamId: number, options: CreateDocumentOptions = {}) => {
+export const seedBlankDocument = async (
+  owner: User,
+  teamId: number,
+  options: CreateDocumentOptions = {},
+) => {
   const { key, createDocumentOptions = {} } = options;
 
   const { envelope } = await insertEnvelopeWithItem({
@@ -308,7 +314,7 @@ const seedTeamEnvelopeWithMeta = async (
         owner: true,
       },
     }),
-    'team',
+    "team",
   );
 
   const ownerUser = teamWithOwner.owner;
@@ -316,7 +322,7 @@ const seedTeamEnvelopeWithMeta = async (
   const requestMetadata = {
     auth: null,
     requestMetadata: {},
-    source: 'app',
+    source: "app",
   } as const;
 
   const envelope =
@@ -369,9 +375,11 @@ const seedTeamEnvelopeWithMeta = async (
   return await findEnvelopeWithRecipients(envelope.id);
 };
 
-export const seedTeamDocumentWithMeta = async (team: Team) => seedTeamEnvelopeWithMeta(team, EnvelopeType.DOCUMENT);
+export const seedTeamDocumentWithMeta = async (team: Team) =>
+  seedTeamEnvelopeWithMeta(team, EnvelopeType.DOCUMENT);
 
-export const seedTeamTemplateWithMeta = async (team: Team) => seedTeamEnvelopeWithMeta(team, EnvelopeType.TEMPLATE);
+export const seedTeamTemplateWithMeta = async (team: Team) =>
+  seedTeamEnvelopeWithMeta(team, EnvelopeType.TEMPLATE);
 
 export const seedDraftDocument = async (
   sender: User,
@@ -382,7 +390,9 @@ export const seedDraftDocument = async (
   const { key, createDocumentOptions = {} } = options;
 
   const envelopeTitle =
-    typeof createDocumentOptions.title === 'string' ? createDocumentOptions.title : `[TEST] Document ${key} - Draft`;
+    typeof createDocumentOptions.title === "string"
+      ? createDocumentOptions.title
+      : `[TEST] Document ${key} - Draft`;
 
   const { envelope, envelopeItem, documentData } = await insertEnvelopeWithItem({
     ownerId: sender.id,
@@ -452,7 +462,7 @@ export const seedPendingDocument = async (
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 };
 
@@ -509,7 +519,13 @@ export const seedPendingDocumentWithFullFields = async ({
   recipients,
   recipientsCreateOptions,
   updateDocumentOptions,
-  fields: fieldTypes = [FieldType.DATE, FieldType.EMAIL, FieldType.NAME, FieldType.SIGNATURE, FieldType.TEXT],
+  fields: fieldTypes = [
+    FieldType.DATE,
+    FieldType.EMAIL,
+    FieldType.NAME,
+    FieldType.SIGNATURE,
+    FieldType.TEXT,
+  ],
   teamId,
 }: {
   owner: User;
@@ -525,7 +541,7 @@ export const seedPendingDocumentWithFullFields = async ({
     await db.query.envelopeItems.findFirst({
       where: eq(envelopeItems.envelopeId, document.id),
     }),
-    'envelope item',
+    "envelope item",
   );
 
   for (const [recipientIndex, recipient] of recipients.entries()) {
@@ -557,8 +573,8 @@ export const seedPendingDocumentWithFullFields = async ({
         customText: name,
         positionX: String((recipientIndex + 1) * 5),
         positionY: String((fieldIndex + 1) * 5),
-        width: '5',
-        height: '5',
+        width: "5",
+        height: "5",
         envelopeId: document.id,
         envelopeItemId: firstItem.id,
         fieldMeta: match(fieldType)
@@ -601,7 +617,7 @@ export const seedPendingDocumentWithFullFields = async ({
         documentMeta: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   return {
@@ -677,7 +693,7 @@ export const seedCompletedDocument = async (
     teamId,
     recipients,
     options,
-    label: 'Completed',
+    label: "Completed",
     status: DocumentStatus.COMPLETED,
     signingStatus: SigningStatus.SIGNED,
     fieldInserted: true,
@@ -695,7 +711,7 @@ export const seedCancelledDocument = async (
     teamId,
     recipients,
     options,
-    label: 'Cancelled',
+    label: "Cancelled",
     status: DocumentStatus.CANCELLED,
     completedAt: new Date(),
     signingStatus: SigningStatus.NOT_SIGNED,

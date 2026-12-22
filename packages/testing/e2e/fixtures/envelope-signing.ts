@@ -1,16 +1,16 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { fields } from '@graffiti/db/schema';
-import type { Field } from '@graffiti/db/types';
-import { expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
-import { inArray } from 'drizzle-orm';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { fields } from "@graffiti/db/schema";
+import type { Field } from "@graffiti/db/types";
+import { expect } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { inArray } from "drizzle-orm";
 
-export const SIGNING_PDF_PAGE_SELECTOR = 'img[data-page-number]';
+export const SIGNING_PDF_PAGE_SELECTOR = "img[data-page-number]";
 
-type TSigningFieldPosition = Pick<Field, 'positionX' | 'positionY' | 'width' | 'height'>;
+type TSigningFieldPosition = Pick<Field, "positionX" | "positionY" | "width" | "height">;
 
-type TSigningField = TSigningFieldPosition & Pick<Field, 'id' | 'type'>;
+type TSigningField = TSigningFieldPosition & Pick<Field, "id" | "type">;
 
 /**
  * Opens a V2 signing page and waits for the PDF and canvas to be ready.
@@ -27,7 +27,7 @@ export const openSigningPage = async (page: Page, path: string) => {
 export const waitForSigningCanvas = async (page: Page) => {
   await expect(page.locator(SIGNING_PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-  const canvas = page.locator('.konva-container canvas').first();
+  const canvas = page.locator(".konva-container canvas").first();
   await expect(canvas).toBeVisible({ timeout: 30_000 });
 
   return canvas;
@@ -56,7 +56,7 @@ export const hoverSigningField = async (canvas: Locator, field: TSigningFieldPos
   const canvasBox = await canvas.boundingBox();
 
   if (!canvasBox) {
-    throw new Error('Canvas bounding box not found');
+    throw new Error("Canvas bounding box not found");
   }
 
   const { x, y } = await getSigningFieldCentre(canvas, field);
@@ -68,12 +68,16 @@ const getSigningFieldCentre = async (canvas: Locator, field: TSigningFieldPositi
   const canvasBox = await canvas.boundingBox();
 
   if (!canvasBox) {
-    throw new Error('Canvas bounding box not found');
+    throw new Error("Canvas bounding box not found");
   }
 
   return {
-    x: (Number(field.positionX) / 100) * canvasBox.width + ((Number(field.width) / 100) * canvasBox.width) / 2,
-    y: (Number(field.positionY) / 100) * canvasBox.height + ((Number(field.height) / 100) * canvasBox.height) / 2,
+    x:
+      (Number(field.positionX) / 100) * canvasBox.width +
+      ((Number(field.width) / 100) * canvasBox.width) / 2,
+    y:
+      (Number(field.positionY) / 100) * canvasBox.height +
+      ((Number(field.height) / 100) * canvasBox.height) / 2,
   };
 };
 
@@ -81,11 +85,11 @@ const getSigningFieldCentre = async (canvas: Locator, field: TSigningFieldPositi
  * Sets up a typed signature via the sidebar signature pad so signature fields can be
  * inserted with a single click.
  */
-export const setupTypedSignature = async (page: Page, signature = 'Signature') => {
-  await page.getByTestId('signature-pad-dialog-button').click();
-  await page.getByRole('tab', { name: 'Type' }).click();
-  await page.getByTestId('signature-pad-type-input').fill(signature);
-  await page.getByRole('button', { name: 'Next' }).click();
+export const setupTypedSignature = async (page: Page, signature = "Signature") => {
+  await page.getByTestId("signature-pad-dialog-button").click();
+  await page.getByRole("tab", { name: "Type" }).click();
+  await page.getByTestId("signature-pad-type-input").fill(signature);
+  await page.getByRole("button", { name: "Next" }).click();
 };
 
 /**
@@ -95,7 +99,11 @@ export const setupTypedSignature = async (page: Page, signature = 'Signature') =
  * Date fields are skipped: the signing page shows them prefilled and read-only, and stores
  * them when the recipient completes.
  */
-export const insertSigningFields = async (page: Page, canvas: Locator, fieldsToInsert: Array<TSigningField>) => {
+export const insertSigningFields = async (
+  page: Page,
+  canvas: Locator,
+  fieldsToInsert: Array<TSigningField>,
+) => {
   for (const field of fieldsToInsert) {
     if (field.type === FieldType.DATE) {
       continue;
@@ -104,10 +112,10 @@ export const insertSigningFields = async (page: Page, canvas: Locator, fieldsToI
     await clickSigningField(canvas, field);
 
     if (field.type === FieldType.TEXT) {
-      const dialog = page.getByRole('dialog');
+      const dialog = page.getByRole("dialog");
 
-      await dialog.locator('#custom-text').fill('TEXT');
-      await dialog.getByRole('button', { name: 'Enter' }).click();
+      await dialog.locator("#custom-text").fill("TEXT");
+      await dialog.getByRole("button", { name: "Enter" }).click();
     }
 
     await expectFieldsInDatabase([
@@ -120,7 +128,7 @@ export const insertSigningFields = async (page: Page, canvas: Locator, fieldsToI
 };
 
 export const expectFieldsRemaining = async (page: Page, count: number) => {
-  const text = count === 1 ? '1 Field Remaining' : `${count} Fields Remaining`;
+  const text = count === 1 ? "1 Field Remaining" : `${count} Fields Remaining`;
 
   await expect(page.getByText(text).first()).toBeVisible({ timeout: 10_000 });
 };
@@ -152,9 +160,11 @@ export const expectFieldsInDatabase = async (
   }).toPass({ timeout: 10_000 });
 };
 
-export const getCompleteButton = (page: Page) => page.getByRole('button', { name: 'Complete', exact: true }).first();
+export const getCompleteButton = (page: Page) =>
+  page.getByRole("button", { name: "Complete", exact: true }).first();
 
-export const getNextFieldButton = (page: Page) => page.getByRole('button', { name: 'Next Field', exact: true }).first();
+export const getNextFieldButton = (page: Page) =>
+  page.getByRole("button", { name: "Next Field", exact: true }).first();
 
 /**
  * Opens the completion dialog and confirms signing.
@@ -162,14 +172,17 @@ export const getNextFieldButton = (page: Page) => page.getByRole('button', { nam
  * Direct templates ask for the signer's details before completing, which can be provided
  * via `recipientDetails`.
  */
-export const completeSigning = async (page: Page, recipientDetails?: { name: string; email: string }) => {
+export const completeSigning = async (
+  page: Page,
+  recipientDetails?: { name: string; email: string },
+) => {
   await getCompleteButton(page).click();
-  await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
 
   if (recipientDetails) {
-    await page.getByRole('textbox', { name: 'Your Name' }).fill(recipientDetails.name);
-    await page.getByRole('textbox', { name: 'Your Email' }).fill(recipientDetails.email);
+    await page.getByRole("textbox", { name: "Your Name" }).fill(recipientDetails.name);
+    await page.getByRole("textbox", { name: "Your Email" }).fill(recipientDetails.email);
   }
 
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
 };

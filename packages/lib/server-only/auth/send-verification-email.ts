@@ -1,8 +1,8 @@
-import { sendMail } from '@graffiti/email/mailer';
-import { ConfirmEmailTemplate } from '@graffiti/email/templates/confirm-email';
-import { createElement } from 'react';
+import { sendMail } from "@graffiti/email/mailer";
+import { ConfirmEmailTemplate } from "@graffiti/email/templates/confirm-email";
+import { createElement } from "react";
 
-import { getAppUrl } from '../../constants/app';
+import { getAppUrl } from "../../constants/app";
 
 type SendVerificationEmailOptions = {
   user: {
@@ -14,7 +14,7 @@ type SendVerificationEmailOptions = {
 
 export const sendVerificationEmail = async ({ user, url }: SendVerificationEmailOptions) => {
   const template = createElement(ConfirmEmailTemplate, {
-    assetBaseUrl: getAppUrl() || 'http://localhost:3000',
+    assetBaseUrl: getAppUrl() || "http://localhost:3000",
     confirmationLink: url,
   });
 
@@ -23,7 +23,7 @@ export const sendVerificationEmail = async ({ user, url }: SendVerificationEmail
       address: user.email,
       name: user.name,
     },
-    subject: 'Please confirm your email',
+    subject: "Please confirm your email",
     react: template,
   });
 };

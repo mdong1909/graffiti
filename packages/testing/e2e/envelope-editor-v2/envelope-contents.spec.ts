@@ -1,16 +1,19 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopeItems, envelopes } from '@graffiti/db/schema';
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { and, desc, eq } from 'drizzle-orm';
-import type Konva from 'konva';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopeItems, envelopes } from "@graffiti/db/schema";
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import {
+  EnvelopeContentType,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
+import { and, desc, eq } from "drizzle-orm";
+import type Konva from "konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 import {
   getContentActionButton,
   getContentCountForPage,
@@ -25,26 +28,26 @@ import {
   selectEditorTab,
   waitForContentSelection,
   waitForContentsAutosave,
-} from '../fixtures/contents';
+} from "../fixtures/contents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
-import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
-  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await surface.root.getByRole("button", { name: "Update" }).click();
+  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 /**
@@ -54,11 +57,11 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: stri
   await updateExternalId(surface, externalId);
   await clickAddMyselfButton(surface.root);
 
-  await clickEnvelopeEditorStep(surface.root, 'addFields');
+  await clickEnvelopeEditorStep(surface.root, "addFields");
   await expect(getPageCanvas(surface.root)).toBeVisible();
 
-  await selectEditorTab(surface.root, 'Contents');
-  await expect(surface.root.getByRole('heading', { name: 'Add Content' })).toBeVisible();
+  await selectEditorTab(surface.root, "Contents");
+  await expect(surface.root.getByRole("heading", { name: "Add Content" })).toBeVisible();
 };
 
 const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externalId: string) =>
@@ -79,14 +82,15 @@ const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externa
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
 const getMeta = (metadata: unknown): Record<string, unknown> => {
   if (!isRecord(metadata)) {
-    throw new Error('Content meta is not an object');
+    throw new Error("Content meta is not an object");
   }
 
   return metadata;
@@ -100,30 +104,33 @@ const runPlaceAllContentTypesFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await openContentsTab(surface, externalId);
 
-  await placeContentOnPdf(root, 'Text', { x: 120, y: 120 });
-  await placeContentOnPdf(root, 'Line', { x: 320, y: 120 });
-  await placeContentOnPdf(root, 'Rectangle', { x: 120, y: 260 });
-  await placeContentOnPdf(root, 'Highlight', { x: 320, y: 260 });
-  await placeContentOnPdf(root, 'Image', { x: 120, y: 420 });
+  await placeContentOnPdf(root, "Text", { x: 120, y: 120 });
+  await placeContentOnPdf(root, "Line", { x: 320, y: 120 });
+  await placeContentOnPdf(root, "Rectangle", { x: 120, y: 260 });
+  await placeContentOnPdf(root, "Highlight", { x: 320, y: 260 });
+  await placeContentOnPdf(root, "Image", { x: 120, y: 420 });
 
   expect(await getContentCountForPage(root)).toBe(5);
 
   await waitForContentsAutosave(surface);
 
   // Navigate away and back to verify the contents are reloaded.
-  await clickEnvelopeEditorStep(root, 'upload');
-  await expect(root.getByRole('heading', { name: 'Recipients' })).toBeVisible();
+  await clickEnvelopeEditorStep(root, "upload");
+  await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
 
   expect(await getContentCountForPage(root)).toBe(5);
 
   return { externalId };
 };
 
-const assertAllContentTypesPersisted = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertAllContentTypesPersisted = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const envelope = await findEnvelopeWithContents(surface, externalId);
 
   expect(envelope.contents).toHaveLength(5);
@@ -132,19 +139,19 @@ const assertAllContentTypesPersisted = async (surface: TEnvelopeEditorSurface, e
     .map((content) => String(getMeta(content.contentMeta).type))
     .sort((a, b) => a.localeCompare(b));
 
-  expect(types).toEqual(['highlight', 'image', 'line', 'shape', 'text']);
+  expect(types).toEqual(["highlight", "image", "line", "shape", "text"]);
 
-  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'shape');
+  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === "shape");
 
-  expect(getMeta(shape?.contentMeta).shape).toBe('rectangle');
+  expect(getMeta(shape?.contentMeta).shape).toBe("rectangle");
 
   for (const content of envelope.contents) {
     const meta = getMeta(content.contentMeta);
 
     expect(meta.page).toBe(1);
 
-    if (meta.type === 'line') {
-      for (const key of ['x1', 'x2', 'y1', 'y2']) {
+    if (meta.type === "line") {
+      for (const key of ["x1", "x2", "y1", "y2"]) {
         expect(meta[key]).toBeGreaterThanOrEqual(0);
         expect(meta[key]).toBeLessThanOrEqual(100);
       }
@@ -158,9 +165,9 @@ const assertAllContentTypesPersisted = async (surface: TEnvelopeEditorSurface, e
 // --- Edit settings via the sidebar ---
 
 const SIDEBAR_VALUES = {
-  text: 'Edited from the sidebar',
-  fontSize: '18',
-  strokeWidth: '3',
+  text: "Edited from the sidebar",
+  fontSize: "18",
+  strokeWidth: "3",
 };
 
 const runSidebarSettingsFlow = async (surface: TEnvelopeEditorSurface) => {
@@ -170,61 +177,64 @@ const runSidebarSettingsFlow = async (surface: TEnvelopeEditorSurface) => {
   await openContentsTab(surface, externalId);
 
   // Text: the content stays selected after being placed.
-  await placeContentOnPdf(root, 'Text', { x: 150, y: 150 });
-  await expect(root.getByRole('heading', { name: 'Text Settings' })).toBeVisible();
+  await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
+  await expect(root.getByRole("heading", { name: "Text Settings" })).toBeVisible();
 
-  await root.getByTestId('content-form-text').fill(SIDEBAR_VALUES.text);
-  await root.getByTestId('field-form-fontSize').fill(SIDEBAR_VALUES.fontSize);
+  await root.getByTestId("content-form-text").fill(SIDEBAR_VALUES.text);
+  await root.getByTestId("field-form-fontSize").fill(SIDEBAR_VALUES.fontSize);
 
-  await root.getByTestId('field-form-textAlign').click();
-  await root.getByRole('option', { name: 'Center' }).click();
+  await root.getByTestId("field-form-textAlign").click();
+  await root.getByRole("option", { name: "Center" }).click();
 
   // Line.
-  await placeContentOnPdf(root, 'Line', { x: 300, y: 300 });
-  await expect(root.getByRole('heading', { name: 'Line Settings' })).toBeVisible();
+  await placeContentOnPdf(root, "Line", { x: 300, y: 300 });
+  await expect(root.getByRole("heading", { name: "Line Settings" })).toBeVisible();
 
-  await root.getByTestId('content-form-strokeWidth').fill(SIDEBAR_VALUES.strokeWidth);
-  await root.getByTestId('content-form-strokeStyle').click();
-  await root.getByRole('option', { name: 'Dashed' }).click();
+  await root.getByTestId("content-form-strokeWidth").fill(SIDEBAR_VALUES.strokeWidth);
+  await root.getByTestId("content-form-strokeStyle").click();
+  await root.getByRole("option", { name: "Dashed" }).click();
 
   // Rectangle: enable the fill.
-  await placeContentOnPdf(root, 'Rectangle', { x: 150, y: 450 });
-  await expect(root.getByRole('heading', { name: 'Shape Settings' })).toBeVisible();
+  await placeContentOnPdf(root, "Rectangle", { x: 150, y: 450 });
+  await expect(root.getByRole("heading", { name: "Shape Settings" })).toBeVisible();
 
-  await root.getByTestId('content-form-fill').click();
-  await expect(root.getByText('Fill Color')).toBeVisible();
+  await root.getByTestId("content-form-fill").click();
+  await expect(root.getByText("Fill Color")).toBeVisible();
 
   await waitForContentsAutosave(surface);
 
   return { externalId };
 };
 
-const assertSidebarSettingsPersisted = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertSidebarSettingsPersisted = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const envelope = await findEnvelopeWithContents(surface, externalId);
 
-  const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'text');
-  const line = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'line');
-  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'shape');
+  const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === "text");
+  const line = envelope.contents.find((content) => getMeta(content.contentMeta).type === "line");
+  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === "shape");
 
   expect(getMeta(text?.contentMeta)).toMatchObject({
     text: SIDEBAR_VALUES.text,
     fontSize: Number(SIDEBAR_VALUES.fontSize),
-    textAlign: 'center',
+    textAlign: "center",
   });
 
   expect(getMeta(line?.contentMeta)).toMatchObject({
     strokeWidth: Number(SIDEBAR_VALUES.strokeWidth),
-    strokeStyle: 'dashed',
+    strokeStyle: "dashed",
   });
 
-  expect(typeof getMeta(shape?.contentMeta).fillColor).toBe('string');
+  expect(typeof getMeta(shape?.contentMeta).fillColor).toBe("string");
 };
 
 // --- Edit styles via the floating action bar ---
 
 const ACTION_BAR_VALUES = {
-  textColor: '#ff0000',
-  borderColor: '#0000ff',
+  textColor: "#ff0000",
+  borderColor: "#0000ff",
 };
 
 /**
@@ -233,13 +243,15 @@ const ACTION_BAR_VALUES = {
 const setActionBarColor = async (root: Page, title: string, hex: string) => {
   await getContentActionButton(root, title).click();
 
-  const hexInput = root.locator('[role="dialog"] input, [data-radix-popper-content-wrapper] input').last();
+  const hexInput = root
+    .locator('[role="dialog"] input, [data-radix-popper-content-wrapper] input')
+    .last();
 
   await expect(hexInput).toBeVisible();
-  await hexInput.fill(hex.replace('#', ''));
-  await hexInput.press('Enter');
+  await hexInput.fill(hex.replace("#", ""));
+  await hexInput.press("Enter");
 
-  await root.keyboard.press('Escape');
+  await root.keyboard.press("Escape");
 };
 
 const runActionBarStylesFlow = async (surface: TEnvelopeEditorSurface) => {
@@ -248,50 +260,53 @@ const runActionBarStylesFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await openContentsTab(surface, externalId);
 
-  await placeContentOnPdf(root, 'Text', { x: 150, y: 150 });
-  await expect(getContentActionButton(root, 'Text color')).toBeVisible();
+  await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
+  await expect(getContentActionButton(root, "Text color")).toBeVisible();
 
-  await setActionBarColor(root, 'Text color', ACTION_BAR_VALUES.textColor);
+  await setActionBarColor(root, "Text color", ACTION_BAR_VALUES.textColor);
 
-  await getContentActionButton(root, 'Text align').click();
-  await root.getByRole('button', { name: 'Right', exact: true }).click();
-  await root.keyboard.press('Escape');
+  await getContentActionButton(root, "Text align").click();
+  await root.getByRole("button", { name: "Right", exact: true }).click();
+  await root.keyboard.press("Escape");
 
-  await getContentActionButton(root, 'Vertical align').click();
-  await root.getByRole('button', { name: 'Bottom', exact: true }).click();
-  await root.keyboard.press('Escape');
+  await getContentActionButton(root, "Vertical align").click();
+  await root.getByRole("button", { name: "Bottom", exact: true }).click();
+  await root.keyboard.press("Escape");
 
   // The sidebar reflects the bar's changes.
   await expect(root.getByText(ACTION_BAR_VALUES.textColor.toUpperCase())).toBeVisible();
-  await expect(root.getByTestId('field-form-textAlign')).toContainText('Right');
+  await expect(root.getByTestId("field-form-textAlign")).toContainText("Right");
 
-  await placeContentOnPdf(root, 'Rectangle', { x: 150, y: 400 });
-  await expect(getContentActionButton(root, 'Border color')).toBeVisible();
+  await placeContentOnPdf(root, "Rectangle", { x: 150, y: 400 });
+  await expect(getContentActionButton(root, "Border color")).toBeVisible();
 
-  await setActionBarColor(root, 'Border color', ACTION_BAR_VALUES.borderColor);
+  await setActionBarColor(root, "Border color", ACTION_BAR_VALUES.borderColor);
 
   // Only single selections get style actions.
   await selectContentOnCanvas(root, { x: 150, y: 150 }, { shift: true });
   expect(await getKonvaTransformerNodeCountForPage(root, 1)).toBe(2);
-  await expect(getContentActionButton(root, 'Text color')).toHaveCount(0);
-  await expect(getContentActionButton(root, 'Border color')).toHaveCount(0);
-  await expect(getContentActionButton(root, 'Duplicate')).toBeVisible();
+  await expect(getContentActionButton(root, "Text color")).toHaveCount(0);
+  await expect(getContentActionButton(root, "Border color")).toHaveCount(0);
+  await expect(getContentActionButton(root, "Duplicate")).toBeVisible();
 
   await waitForContentsAutosave(surface);
 
   return { externalId };
 };
 
-const assertActionBarStylesPersisted = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertActionBarStylesPersisted = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const envelope = await findEnvelopeWithContents(surface, externalId);
 
-  const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'text');
-  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === 'shape');
+  const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === "text");
+  const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === "shape");
 
   expect(getMeta(text?.contentMeta)).toMatchObject({
     color: ACTION_BAR_VALUES.textColor,
-    textAlign: 'right',
-    verticalAlign: 'bottom',
+    textAlign: "right",
+    verticalAlign: "bottom",
   });
 
   expect(getMeta(shape?.contentMeta)).toMatchObject({
@@ -307,12 +322,12 @@ const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await openContentsTab(surface, externalId);
 
-  await placeContentOnPdf(root, 'Rectangle', { x: 150, y: 150 });
+  await placeContentOnPdf(root, "Rectangle", { x: 150, y: 150 });
   expect(await getContentCountForPage(root)).toBe(1);
 
   const [original] = await getContentGroupsForPage(root);
 
-  await getContentActionButton(root, 'Duplicate').click();
+  await getContentActionButton(root, "Duplicate").click();
   expect(await getContentCountForPage(root)).toBe(2);
 
   // The duplicate is offset from the original so it does not fully overlap.
@@ -337,7 +352,7 @@ const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
   const { scale } = await getPageSize(root);
 
   if (!duplicate) {
-    throw new Error('Duplicate not found');
+    throw new Error("Duplicate not found");
   }
 
   const duplicateOnly = {
@@ -354,7 +369,7 @@ const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
   await selectContentOnCanvas(root, originalOnly, { shift: true });
   expect(await getKonvaTransformerNodeCountForPage(root, 1)).toBe(2);
 
-  await getContentActionButton(root, 'Remove').click();
+  await getContentActionButton(root, "Remove").click();
   expect(await getContentCountForPage(root)).toBe(0);
 
   await waitForContentsAutosave(surface);
@@ -377,23 +392,23 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
   await updateExternalId(surface, externalId);
   await clickAddMyselfButton(root);
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
 
-  await root.getByRole('button', { name: 'Signature', exact: true }).click();
+  await root.getByRole("button", { name: "Signature", exact: true }).click();
   await getPageCanvas(root).click({ position: { x: 150, y: 150 } });
   expect(await getFieldCountForPage(root)).toBe(1);
 
   /**
    * Whether every field group on the page satisfies the given Konva check.
    */
-  const everyFieldGroup = async (check: 'isVisible' | 'isListening') => {
+  const everyFieldGroup = async (check: "isVisible" | "isListening") => {
     const results = await root.evaluate(
       ({ check }) => {
         const konva = (window as unknown as { Konva: typeof Konva }).Konva;
-        const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
+        const stage = konva.stages.find((currentStage) => currentStage.attrs.id === "page-1");
 
-        return stage?.find('.field-group').map((node): boolean => Boolean(node[check]())) ?? [];
+        return stage?.find(".field-group").map((node): boolean => Boolean(node[check]())) ?? [];
       },
       { check },
     );
@@ -401,54 +416,54 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
     return results.length > 0 && results.every(Boolean);
   };
 
-  expect(await everyFieldGroup('isVisible')).toBe(true);
+  expect(await everyFieldGroup("isVisible")).toBe(true);
 
-  await selectEditorTab(root, 'Contents');
-  expect(await everyFieldGroup('isVisible')).toBe(false);
+  await selectEditorTab(root, "Contents");
+  expect(await everyFieldGroup("isVisible")).toBe(false);
   await expect(root.locator('button[title="Show fields"]')).toBeVisible();
 
-  await selectEditorTab(root, 'Fields');
-  expect(await everyFieldGroup('isVisible')).toBe(true);
+  await selectEditorTab(root, "Fields");
+  expect(await everyFieldGroup("isVisible")).toBe(true);
   await expect(root.locator('button[title="Hide fields"]')).toBeVisible();
 
   // Showing the fields from the toolbar while on the contents tab mutes them
   // (visible but not interactive). Hiding them again and returning to the
   // fields tab must hand the interactivity back.
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
   await root.locator('button[title="Show fields"]').click();
   await expect(root.locator('button[title="Hide fields"]')).toBeVisible();
-  expect(await everyFieldGroup('isListening')).toBe(false);
+  expect(await everyFieldGroup("isListening")).toBe(false);
 
   await root.locator('button[title="Hide fields"]').click();
   await expect(root.locator('button[title="Show fields"]')).toBeVisible();
 
-  await selectEditorTab(root, 'Fields');
-  expect(await everyFieldGroup('isVisible')).toBe(true);
-  expect(await everyFieldGroup('isListening')).toBe(true);
+  await selectEditorTab(root, "Fields");
+  expect(await everyFieldGroup("isVisible")).toBe(true);
+  expect(await everyFieldGroup("isListening")).toBe(true);
 
   // Hiding the contents from the toolbar is an override for the current tab
   // only. Switching tabs in either direction resets contents to visible.
   await root.locator('button[title="Hide contents"]').click();
   await expect(root.locator('button[title="Show contents"]')).toBeVisible();
 
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
   await expect(root.locator('button[title="Hide contents"]')).toBeVisible();
 
   await root.locator('button[title="Hide contents"]').click();
   await expect(root.locator('button[title="Show contents"]')).toBeVisible();
 
-  await selectEditorTab(root, 'Fields');
+  await selectEditorTab(root, "Fields");
   await expect(root.locator('button[title="Hide contents"]')).toBeVisible();
   await expect(root.locator('button[title="Hide fields"]')).toBeVisible();
 
   // And the field can actually be selected by clicking it.
   const fieldRect = await root.evaluate(() => {
     const konva = (window as unknown as { Konva: typeof Konva }).Konva;
-    const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
-    const group = stage?.findOne('.field-group');
+    const stage = konva.stages.find((currentStage) => currentStage.attrs.id === "page-1");
+    const group = stage?.findOne(".field-group");
 
     if (!stage || !group) {
-      throw new Error('Field group not found');
+      throw new Error("Field group not found");
     }
 
     const rect = group.getClientRect();
@@ -468,13 +483,13 @@ const runResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await openContentsTab(surface, externalId);
 
-  await placeContentOnPdf(root, 'Rectangle', { x: 200, y: 200 });
+  await placeContentOnPdf(root, "Rectangle", { x: 200, y: 200 });
 
   const canvas = getPageCanvas(root);
   const box = await canvas.boundingBox();
 
   if (!box) {
-    throw new Error('Canvas bounding box not available');
+    throw new Error("Canvas bounding box not available");
   }
 
   const [group] = await getContentGroupsForPage(root);
@@ -522,7 +537,7 @@ const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface)
   await openContentsTab(surface, externalId);
 
   // Near the bottom right so the rotated box has little room to grow into.
-  await placeContentOnPdf(root, 'Rectangle', { x: 400, y: 500 });
+  await placeContentOnPdf(root, "Rectangle", { x: 400, y: 500 });
 
   const [group] = await getContentGroupsForPage(root);
 
@@ -530,8 +545,8 @@ const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface)
 
   // Rotate by dragging the rotater anchor a quarter turn clockwise around
   // the box, so the corners no longer line up with the page edges.
-  const rotater = await getTransformerAnchorPosition(root, 'rotater');
-  const bottomRight = await getTransformerAnchorPosition(root, 'bottom-right');
+  const rotater = await getTransformerAnchorPosition(root, "rotater");
+  const bottomRight = await getTransformerAnchorPosition(root, "bottom-right");
 
   await interactWithCanvasPastActionBar(root, async () => {
     await root.mouse.move(rotater.x, rotater.y);
@@ -544,15 +559,17 @@ const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface)
   const canvas = await getPageCanvas(root).boundingBox();
 
   if (!canvas) {
-    throw new Error('Canvas bounding box not available');
+    throw new Error("Canvas bounding box not available");
   }
 
-  const corner = await getTransformerAnchorPosition(root, 'bottom-right');
+  const corner = await getTransformerAnchorPosition(root, "bottom-right");
 
   await interactWithCanvasPastActionBar(root, async () => {
     await root.mouse.move(corner.x, corner.y);
     await root.mouse.down();
-    await root.mouse.move(canvas.x + canvas.width + 300, canvas.y + canvas.height + 300, { steps: 10 });
+    await root.mouse.move(canvas.x + canvas.width + 300, canvas.y + canvas.height + 300, {
+      steps: 10,
+    });
     await root.mouse.up();
   });
 
@@ -561,7 +578,10 @@ const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface)
   return { externalId };
 };
 
-const assertRotatedResizePinnedToPage = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertRotatedResizePinnedToPage = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const envelope = await findEnvelopeWithContents(surface, externalId);
 
   expect(envelope.contents).toHaveLength(1);
@@ -623,8 +643,8 @@ const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
   await openContentsTab(surface, externalId);
 
   // Two overlapping rectangles. The second is created on top.
-  await placeContentOnPdf(root, 'Rectangle', { x: 200, y: 200 });
-  await placeContentOnPdf(root, 'Rectangle', { x: 230, y: 220 });
+  await placeContentOnPdf(root, "Rectangle", { x: 200, y: 200 });
+  await placeContentOnPdf(root, "Rectangle", { x: 230, y: 220 });
 
   const [first, second] = await getContentGroupsForPage(root);
 
@@ -636,11 +656,16 @@ const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
   // Select the first where the second does not cover it: it comes to the front.
   const { scale } = await getPageSize(root);
 
-  await selectContentOnCanvas(root, { x: (first.rect.x + 4) * scale, y: (first.rect.y + 4) * scale });
+  await selectContentOnCanvas(root, {
+    x: (first.rect.x + 4) * scale,
+    y: (first.rect.y + 4) * scale,
+  });
 
   const orderAfterSelecting = await getContentGroupOrder(root);
 
-  expect(orderAfterSelecting.indexOf(first.id)).toBeGreaterThan(orderAfterSelecting.indexOf(second.id));
+  expect(orderAfterSelecting.indexOf(first.id)).toBeGreaterThan(
+    orderAfterSelecting.indexOf(second.id),
+  );
 
   await waitForContentsAutosave(surface);
 
@@ -650,9 +675,13 @@ const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
 /**
  * The content group ids of a page in their current Konva child order.
  */
-const getContentGroupOrder = async (root: Page) => (await getContentGroupsForPage(root)).map((group) => group.id);
+const getContentGroupOrder = async (root: Page) =>
+  (await getContentGroupsForPage(root)).map((group) => group.id);
 
-const assertSelectedContentPersistedOnTop = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const assertSelectedContentPersistedOnTop = async (
+  surface: TEnvelopeEditorSurface,
+  externalId: string,
+) => {
   const envelope = await findEnvelopeWithContents(surface, externalId);
 
   expect(envelope.contents).toHaveLength(2);
@@ -668,63 +697,63 @@ const assertSelectedContentPersistedOnTop = async (surface: TEnvelopeEditorSurfa
 
 // --- Tests ---
 
-test.describe('document editor', () => {
-  test('place and persist one of each content type', async ({ page }) => {
+test.describe("document editor", () => {
+  test("place and persist one of each content type", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runPlaceAllContentTypesFlow(surface);
 
     await assertAllContentTypesPersisted(surface, externalId);
   });
 
-  test('edit content settings via the sidebar', async ({ page }) => {
+  test("edit content settings via the sidebar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runSidebarSettingsFlow(surface);
 
     await assertSidebarSettingsPersisted(surface, externalId);
   });
 
-  test('edit content styles via the canvas action bar', async ({ page }) => {
+  test("edit content styles via the canvas action bar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runActionBarStylesFlow(surface);
 
     await assertActionBarStylesPersisted(surface, externalId);
   });
 
-  test('duplicate and remove contents via the canvas action bar', async ({ page }) => {
+  test("duplicate and remove contents via the canvas action bar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runDuplicateAndRemoveFlow(surface);
 
     await assertContentsRemoved(surface, externalId);
   });
 
-  test('fields are hidden while the contents tab is active', async ({ page }) => {
+  test("fields are hidden while the contents tab is active", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     await runFieldsAutoHideFlow(surface);
   });
 
-  test('resizing a content is pinned to the page bounds', async ({ page }) => {
+  test("resizing a content is pinned to the page bounds", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runResizePinnedToPageFlow(surface);
 
     await assertResizePinnedToPage(surface, externalId);
   });
 
-  test('resizing a rotated content is pinned to the page bounds', async ({ page }) => {
+  test("resizing a rotated content is pinned to the page bounds", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runRotatedResizePinnedToPageFlow(surface);
 
     await assertRotatedResizePinnedToPage(surface, externalId);
   });
 
-  test('selecting a content brings it to the front', async ({ page }) => {
+  test("selecting a content brings it to the front", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { externalId } = await runSelectBringsToFrontFlow(surface);
 
     await assertSelectedContentPersistedOnTop(surface, externalId);
   });
 
-  test('contents cannot be added once the document has been sent', async ({ page }) => {
+  test("contents cannot be added once the document has been sent", async ({ page }) => {
     const { user, team } = await seedUser();
 
     const document = await seedPendingDocument(user, team.id, [user]);
@@ -736,10 +765,12 @@ test.describe('document editor', () => {
     });
 
     await expect(getPageCanvas(page)).toBeVisible();
-    await selectEditorTab(page, 'Contents');
+    await selectEditorTab(page, "Contents");
 
-    await expect(page.getByRole('alert').filter({ hasText: 'Content cannot be changed' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Rectangle', exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Content cannot be changed" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Rectangle", exact: true })).toHaveCount(0);
   });
 
   /**
@@ -747,7 +778,7 @@ test.describe('document editor', () => {
    * not draw the content rows on top of the page image again. The signing and
    * view pages already skip them; this guards the editor doing the same.
    */
-  test('contents are not drawn on the canvas once the document has been sent', async ({ page }) => {
+  test("contents are not drawn on the canvas once the document has been sent", async ({ page }) => {
     const { user, team } = await seedUser();
 
     const document = await seedPendingDocument(user, team.id, [user]);
@@ -756,11 +787,11 @@ test.describe('document editor', () => {
       await db.query.envelopeItems.findFirst({
         where: eq(envelopeItems.envelopeId, document.id),
       }),
-      'envelopeItem',
+      "envelopeItem",
     );
 
     await db.insert(envelopeContents).values({
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId: document.id,
       envelopeItemId: envelopeItem.id,
       contentMeta: ZEnvelopeContentMetaSchema.parse({
@@ -788,8 +819,10 @@ test.describe('document editor', () => {
     expect(await getContentCountForPage(page, 1)).toBe(0);
 
     // Opening the contents tab must not draw them either.
-    await selectEditorTab(page, 'Contents');
-    await expect(page.getByRole('alert').filter({ hasText: 'Content cannot be changed' })).toBeVisible();
+    await selectEditorTab(page, "Contents");
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Content cannot be changed" }),
+    ).toBeVisible();
 
     expect(await getContentCountForPage(page, 1)).toBe(0);
   });

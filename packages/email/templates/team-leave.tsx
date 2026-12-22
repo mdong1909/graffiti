@@ -1,7 +1,7 @@
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import { TemplateImage } from '../template-components/template-image';
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import { TemplateImage } from "../template-components/template-image";
 
 type TeamLeaveEmailProps = {
   assetBaseUrl: string;
@@ -13,14 +13,14 @@ type TeamLeaveEmailProps = {
 };
 
 export const TeamLeaveEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://example.com',
-  memberName = 'John Doe',
-  memberEmail = 'johndoe@example.com',
-  teamName = 'Team Name',
-  teamUrl = 'demo',
+  assetBaseUrl = "http://localhost:3002",
+  baseUrl = "https://example.com",
+  memberName = "John Doe",
+  memberEmail = "johndoe@example.com",
+  teamName = "Team Name",
+  teamUrl = "demo",
 }: TeamLeaveEmailProps) => {
-  const previewText = 'A member has left your team on Graffiti';
+  const previewText = "A member has left your team on Graffiti";
 
   return (
     <Html>
@@ -33,7 +33,11 @@ export const TeamLeaveEmailTemplate = ({
             <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
 
             <Section>
-              <TemplateImage className="mx-auto" assetBaseUrl={assetBaseUrl} staticAsset="delete-user.png" />
+              <TemplateImage
+                className="mx-auto"
+                assetBaseUrl={assetBaseUrl}
+                staticAsset="delete-user.png"
+              />
             </Section>
 
             <Section className="p-2 text-muted-foreground">

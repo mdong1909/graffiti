@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { z } from "zod";
 
-import type { JsonObject } from '@graffiti/lib/types/json';
-import { ZCscErrorResponseSchema } from './types';
+import type { JsonObject } from "@graffiti/lib/types/json";
+import { ZCscErrorResponseSchema } from "./types";
 
 const LEADING_SLASHES_REGEX = /^\/+/;
 const TRAILING_SLASHES_REGEX = /\/+$/;
@@ -32,8 +32,8 @@ type JoinUrlInput = {
  * yields `https://x/csc/v1/credentials/list`.
  */
 export const joinCscUrl = ({ baseUrl, path }: JoinUrlInput): string => {
-  const cleanBaseUrl = baseUrl.replace(TRAILING_SLASHES_REGEX, ''); // Strip trailing slashes from base URL.
-  const cleanPath = path.replace(LEADING_SLASHES_REGEX, ''); // Strip leading slashes from path.
+  const cleanBaseUrl = baseUrl.replace(TRAILING_SLASHES_REGEX, ""); // Strip trailing slashes from base URL.
+  const cleanPath = path.replace(LEADING_SLASHES_REGEX, ""); // Strip leading slashes from path.
 
   const url = new URL(cleanPath, `${cleanBaseUrl}/`);
 
@@ -60,7 +60,11 @@ const buildCscRequestError = ({
   const parts: Array<string> = [`CSC request to ${url} failed (HTTP ${status})`];
 
   if (cscError) {
-    parts.push(cscError.error_description ? `${cscError.error}: ${cscError.error_description}` : cscError.error);
+    parts.push(
+      cscError.error_description
+        ? `${cscError.error}: ${cscError.error_description}`
+        : cscError.error,
+    );
   }
 
   if (causeMessage) {
@@ -68,7 +72,7 @@ const buildCscRequestError = ({
   }
 
   return new AppError(errorCode, {
-    message: parts.join(' — '),
+    message: parts.join(" — "),
     statusCode: status,
   });
 };
@@ -117,17 +121,20 @@ type CscJsonPostOptions = {
  * - malformed JSON response
  * - schema validation failure
  */
-export const cscJsonPost = async <T>(opts: CscJsonPostOptions, responseSchema: z.ZodSchema<T>): Promise<T> => {
+export const cscJsonPost = async <T>(
+  opts: CscJsonPostOptions,
+  responseSchema: z.ZodSchema<T>,
+): Promise<T> => {
   const { url, body, accessToken, errorCode, signal } = opts;
 
   let response: Response;
 
   try {
     response = await fetch(url, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        "Content-Type": "application/json",
+        Accept: "application/json",
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : null),
       },
       body: JSON.stringify(body),

@@ -1,6 +1,6 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
-import type { Context } from 'hono';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from "@graffiti/lib/errors/app-error";
+import type { Context } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 /**
  * A route's answer for an `AppError` the library threw: its JSON form, which the browser reads back with

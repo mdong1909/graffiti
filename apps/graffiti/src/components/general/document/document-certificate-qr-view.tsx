@@ -1,12 +1,12 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import type { DocumentData, EnvelopeItem } from '@graffiti/db/types';
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import type { DocumentData, EnvelopeItem } from "@graffiti/db/types";
 import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
-} from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
+} from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogContent,
@@ -14,20 +14,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { DownloadSimpleIcon } from '@phosphor-icons/react';
-import { DateTime } from 'luxon';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { DateTime } from "luxon";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { EnvelopeIdView } from '~/client/envelope/views';
+import { EnvelopeIdView } from "~/client/envelope/views";
 
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
-import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
+import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
 
-import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
-import { EnvelopeGenericPageRenderer } from '../envelope-editor/envelope-generic-page-renderer';
-import classes from './document-certificate-qr-view.module.css';
+import { EnvelopeRendererFileSelector } from "../envelope-editor/envelope-file-selector";
+import { EnvelopeGenericPageRenderer } from "../envelope-editor/envelope-generic-page-renderer";
+import classes from "./document-certificate-qr-view.module.css";
 
 export type DocumentCertificateQRViewProps = {
   envelopeId: string;
@@ -53,7 +53,9 @@ export const DocumentCertificateQRView = ({
   const [isDocumentInAccount, setIsDocumentInAccount] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const formattedDate = completedDate ? DateTime.fromJSDate(completedDate).toLocaleString(DateTime.DATETIME_MED) : '';
+  const formattedDate = completedDate
+    ? DateTime.fromJSDate(completedDate).toLocaleString(DateTime.DATETIME_MED)
+    : "";
 
   useEffect(() => {
     let isCurrent = true;
@@ -71,7 +73,7 @@ export const DocumentCertificateQRView = ({
     // A visitor who is signed out, or not in the document's team, is refused or reads null: there is nothing to
     // link to, so the dialog stays closed.
     fate
-      .request(request, { mode: 'network-only' })
+      .request(request, { mode: "network-only" })
       .then(({ envelope }) => {
         if (isCurrent && envelope) {
           setIsDocumentInAccount(true);
@@ -94,8 +96,8 @@ export const DocumentCertificateQRView = ({
               <DialogTitle>Document found in your account</DialogTitle>
 
               <DialogDescription>
-                This document is available in your Graffiti account. You can view more details, recipients, and audit
-                logs there.
+                This document is available in your Graffiti account. You can view more details,
+                recipients, and audit logs there.
               </DialogDescription>
             </DialogHeader>
 
@@ -177,7 +179,11 @@ const DocumentCertificateQrContent = ({
       </div>
 
       <div className={classes.viewer}>
-        <EnvelopeRendererFileSelector className={classes.fileSelector} fields={[]} secondaryOverride={''} />
+        <EnvelopeRendererFileSelector
+          className={classes.fileSelector}
+          fields={[]}
+          secondaryOverride={""}
+        />
 
         <EnvelopePdfViewer
           scrollParentRef="window"

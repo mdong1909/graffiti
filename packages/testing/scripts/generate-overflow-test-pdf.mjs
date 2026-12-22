@@ -1,6 +1,6 @@
 // packages/testing/scripts/generate-overflow-test-pdf.mjs
-import path from 'node:path';
-import { chromium } from '@playwright/test';
+import path from "node:path";
+import { chromium } from "@playwright/test";
 
 const __dirname = import.meta.dirname;
 
@@ -32,9 +32,9 @@ function makeFieldOverflowPageWithGrid(title) {
   const slStartY = 15;
   const slRowSpacing = 8;
   const sectionARows = [
-    { y: slStartY, label: 'M_AUTO TA_LEFT VA_MIDDLE' },
-    { y: slStartY + slRowSpacing, label: 'M_AUTO TA_LEFT VA_MIDDLE' },
-    { y: slStartY + 2 * slRowSpacing, label: 'M_AUTO TA_LEFT VA_MIDDLE' },
+    { y: slStartY, label: "M_AUTO TA_LEFT VA_MIDDLE" },
+    { y: slStartY + slRowSpacing, label: "M_AUTO TA_LEFT VA_MIDDLE" },
+    { y: slStartY + 2 * slRowSpacing, label: "M_AUTO TA_LEFT VA_MIDDLE" },
   ];
 
   // Section B: Multi-line height — 3×3 grid
@@ -44,7 +44,7 @@ function makeFieldOverflowPageWithGrid(title) {
   const mlBoxWidth = 30;
   const mlColumnX = [2.5, 35, 67.5];
   const mlRowY = [45, 63, 83];
-  const mlTextAligns = ['LEFT', 'CENTER', 'RIGHT'];
+  const mlTextAligns = ["LEFT", "CENTER", "RIGHT"];
 
   let content = `
     <div class="title" style="top:3%;left:10%;">${title}</div>`;
@@ -74,9 +74,9 @@ function makeSignatureOverflowPage(title) {
   const slStartY = 15;
   const slRowSpacing = 8;
   const sectionARows = [
-    { y: slStartY, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
-    { y: slStartY + slRowSpacing, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
-    { y: slStartY + 2 * slRowSpacing, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
+    { y: slStartY, label: "M_AUTO TA_CENTER VA_MIDDLE" },
+    { y: slStartY + slRowSpacing, label: "M_AUTO TA_CENTER VA_MIDDLE" },
+    { y: slStartY + 2 * slRowSpacing, label: "M_AUTO TA_CENTER VA_MIDDLE" },
   ];
 
   // Section B: Multi-line height — stacked single column
@@ -84,9 +84,9 @@ function makeSignatureOverflowPage(title) {
   const mlStartY = 45;
   const mlRowSpacing = 18;
   const sectionBRows = [
-    { y: mlStartY, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
-    { y: mlStartY + mlRowSpacing, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
-    { y: mlStartY + 2 * mlRowSpacing, label: 'M_AUTO TA_CENTER VA_MIDDLE' },
+    { y: mlStartY, label: "M_AUTO TA_CENTER VA_MIDDLE" },
+    { y: mlStartY + mlRowSpacing, label: "M_AUTO TA_CENTER VA_MIDDLE" },
+    { y: mlStartY + 2 * mlRowSpacing, label: "M_AUTO TA_CENTER VA_MIDDLE" },
   ];
 
   let content = `
@@ -109,12 +109,12 @@ function makeTextAutoPage(title, boxHeight, isSingleLine) {
   const boxWidth = 28;
 
   const columns = [
-    { col: 0, x: 5, textAlign: 'left' },
-    { col: 1, x: 35.5, textAlign: 'center' },
-    { col: 2, x: 66, textAlign: 'right' },
+    { col: 0, x: 5, textAlign: "left" },
+    { col: 1, x: 35.5, textAlign: "center" },
+    { col: 2, x: 66, textAlign: "right" },
   ];
 
-  const verticalAligns = ['top', 'middle', 'bottom'];
+  const verticalAligns = ["top", "middle", "bottom"];
 
   let content = `
     <div class="title" style="top:3%;left:5%;">${title}</div>`;
@@ -146,7 +146,7 @@ function makeTextAutoPage(title, boxHeight, isSingleLine) {
     const rowYPositions = [startY, midY, lastRowY];
 
     for (let ri = 0; ri < 3; ri++) {
-      const labelBelow = verticalAligns[ri] === 'bottom';
+      const labelBelow = verticalAligns[ri] === "bottom";
 
       for (const col of columns) {
         const label = `M_AUTO TA_${col.textAlign.toUpperCase()} VA_${verticalAligns[ri].toUpperCase()}`;
@@ -170,9 +170,9 @@ function makePage6() {
   // Section A: Horizontal mode — centered on page, staggered vertically
   const centeredX = (100 - boxWidth) / 2; // 37.5%
   const horizontalRows = [
-    { x: centeredX, y: 15, label: 'M_HORIZONTAL TA_LEFT VA_TOP' },
-    { x: centeredX, y: 21, label: 'M_HORIZONTAL TA_CENTER VA_TOP' },
-    { x: centeredX, y: 27, label: 'M_HORIZONTAL TA_RIGHT VA_TOP' },
+    { x: centeredX, y: 15, label: "M_HORIZONTAL TA_LEFT VA_TOP" },
+    { x: centeredX, y: 21, label: "M_HORIZONTAL TA_CENTER VA_TOP" },
+    { x: centeredX, y: 27, label: "M_HORIZONTAL TA_RIGHT VA_TOP" },
   ];
 
   for (const r of horizontalRows) {
@@ -180,12 +180,12 @@ function makePage6() {
   }
 
   // Section B: Vertical mode — place side by side so vertical overflow has room below
-  content += '';
+  content += "";
 
   const verticalCols = [
-    { x: 5, y: 43, label: 'M_VERTICAL TA_LEFT VA_TOP', labelBelow: false },
-    { x: 37.5, y: 43, label: 'M_VERTICAL TA_LEFT VA_MIDDLE', labelBelow: false },
-    { x: 70, y: 43, label: 'M_VERTICAL TA_LEFT VA_BOTTOM', labelBelow: true },
+    { x: 5, y: 43, label: "M_VERTICAL TA_LEFT VA_TOP", labelBelow: false },
+    { x: 37.5, y: 43, label: "M_VERTICAL TA_LEFT VA_MIDDLE", labelBelow: false },
+    { x: 70, y: 43, label: "M_VERTICAL TA_LEFT VA_BOTTOM", labelBelow: true },
   ];
 
   for (const c of verticalCols) {
@@ -200,14 +200,14 @@ function makePage6() {
 function makePage7() {
   return `
     <div class="title" style="top:3%;left:10%;">Crop Mode (no overflow)</div>
-    ${makeBox(10, 15, 25, 1.75, 'M_CROP TA_LEFT VA_TOP')}
-    ${makeBox(10, 30, 25, 12, 'M_CROP TA_LEFT VA_TOP')}`;
+    ${makeBox(10, 15, 25, 1.75, "M_CROP TA_LEFT VA_TOP")}
+    ${makeBox(10, 30, 25, 12, "M_CROP TA_LEFT VA_TOP")}`;
 }
 
 // --- Assemble all pages ---
 
 function buildPage(contentFn) {
-  return `<div class="page">${typeof contentFn === 'string' ? contentFn : contentFn}</div>`;
+  return `<div class="page">${typeof contentFn === "string" ? contentFn : contentFn}</div>`;
 }
 
 const html = `<!DOCTYPE html>
@@ -226,12 +226,12 @@ const html = `<!DOCTYPE html>
 </style>
 </head>
 <body>
-  ${buildPage(makeFieldOverflowPageWithGrid('Date Field Overflow Tests'))}
-  ${buildPage(makeFieldOverflowPageWithGrid('Email Field Overflow Tests'))}
-  ${buildPage(makeSignatureOverflowPage('Signature Field Overflow Tests'))}
-  ${buildPage(makeTextAutoPage('Text Field Auto - Single-line Height', 1.75, true))}
-  ${buildPage(makeTextAutoPage('Text Field Auto - Multi-line Height', 12, false))}
-  ${buildPage(makeTextAutoPage('Text Field Auto - Multi-line Height Overflow', 12, false))}
+  ${buildPage(makeFieldOverflowPageWithGrid("Date Field Overflow Tests"))}
+  ${buildPage(makeFieldOverflowPageWithGrid("Email Field Overflow Tests"))}
+  ${buildPage(makeSignatureOverflowPage("Signature Field Overflow Tests"))}
+  ${buildPage(makeTextAutoPage("Text Field Auto - Single-line Height", 1.75, true))}
+  ${buildPage(makeTextAutoPage("Text Field Auto - Multi-line Height", 12, false))}
+  ${buildPage(makeTextAutoPage("Text Field Auto - Multi-line Height Overflow", 12, false))}
   ${buildPage(makePage6())}
   ${buildPage(makePage7())}
 </body>
@@ -241,15 +241,15 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
 
-  await page.setContent(html, { waitUntil: 'networkidle' });
+  await page.setContent(html, { waitUntil: "networkidle" });
 
-  const outputPath = path.join(__dirname, '../../../assets/field-overflow.pdf');
+  const outputPath = path.join(__dirname, "../../../assets/field-overflow.pdf");
 
   await page.pdf({
     path: outputPath,
-    format: 'A4',
+    format: "A4",
     printBackground: true,
-    margin: { top: '0', right: '0', bottom: '0', left: '0' },
+    margin: { top: "0", right: "0", bottom: "0", left: "0" },
   });
 
   await browser.close();

@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { envelopeItems } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { UNSAFE_createEnvelopeItems } from '@graffiti/lib/server-only/envelope-item/create-envelope-items';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { asc } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopeItems } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { UNSAFE_createEnvelopeItems } from "@graffiti/lib/server-only/envelope-item/create-envelope-items";
+import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { asc } from "drizzle-orm";
 
 type CreateEnvelopeItemsFromUploadOptions = {
   user: SessionUser;
@@ -29,7 +29,7 @@ export const createEnvelopeItemsFromUpload = async ({
 }: CreateEnvelopeItemsFromUploadOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     type: null,
@@ -55,7 +55,7 @@ export const createEnvelopeItemsFromUpload = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
@@ -63,16 +63,17 @@ export const createEnvelopeItemsFromUpload = async ({
 
   if (!canFileBeChanged) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Envelope item is not editable',
+      message: "Envelope item is not editable",
     });
   }
 
   const { teamClaim } = envelope.team;
 
-  const remainingEnvelopeItems = teamClaim.envelopeItemCount - envelope.envelopeItems.length - files.length;
+  const remainingEnvelopeItems =
+    teamClaim.envelopeItemCount - envelope.envelopeItems.length - files.length;
 
   if (remainingEnvelopeItems < 0) {
-    throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {
+    throw new AppError("ENVELOPE_ITEM_LIMIT_EXCEEDED", {
       message: `You cannot upload more than ${teamClaim.envelopeItemCount} envelope items`,
       statusCode: 400,
     });

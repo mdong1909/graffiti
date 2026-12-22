@@ -1,24 +1,24 @@
-import { db } from '@graffiti/db';
-import { recipients } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { sValidator } from '@hono/standard-validator';
-import { eq } from 'drizzle-orm';
-import type { Context } from 'hono';
-import { Hono } from 'hono';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import { recipients } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { sValidator } from "@hono/standard-validator";
+import { eq } from "drizzle-orm";
+import type { Context } from "hono";
+import { Hono } from "hono";
+import { z } from "zod";
 
 import {
   buildCscCredentialScopeAuthorizeUrl,
   buildCscServiceScopeAuthorizeUrl,
   generateCodeVerifier,
   generateState,
-} from '../client/oauth';
-import { setCscOAuthFlowCookie } from '../cookies/oauth-flow-cookie';
-import { loadCscCredential } from '../credential';
-import { loadCscSession } from '../sign-session';
-import { getCscTransport } from '../transport';
-import type { HonoCscEnv } from './context';
+} from "../client/oauth";
+import { setCscOAuthFlowCookie } from "../cookies/oauth-flow-cookie";
+import { loadCscCredential } from "../credential";
+import { loadCscSession } from "../sign-session";
+import { getCscTransport } from "../transport";
+import type { HonoCscEnv } from "./context";
 
 /**
  * `GET /api/csc/oauth/authorize` — initiates the CSC OAuth round-trip and
@@ -36,19 +36,19 @@ import type { HonoCscEnv } from './context';
 
 const ZAuthorizeQuerySchema = z.union([
   z.object({
-    scope: z.literal('service'),
+    scope: z.literal("service"),
     token: z.string().min(1),
   }),
   z.object({
-    scope: z.literal('credential'),
+    scope: z.literal("credential"),
     session: z.string().min(1),
   }),
 ]);
 
 export const cscOAuthAuthorizeRoute = new Hono<HonoCscEnv>().get(
-  '/',
-  sValidator('query', ZAuthorizeQuerySchema),
-  async (c) => startCscAuthorize({ c, query: c.req.valid('query') }),
+  "/",
+  sValidator("query", ZAuthorizeQuerySchema),
+  async (c) => startCscAuthorize({ c, query: c.req.valid("query") }),
 );
 
 type StartCscAuthorizeOptions = {
@@ -57,22 +57,22 @@ type StartCscAuthorizeOptions = {
 };
 
 const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
-  const logger = c.get('logger');
+  const logger = c.get("logger");
 
   const transport = await getCscTransport();
 
-  if (query.scope === 'service') {
+  if (query.scope === "service") {
     const recipient = await getRecipientByToken({ token: query.token }).catch(() => null);
 
     if (!recipient) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Recipient not found for the provided token.',
+        message: "Recipient not found for the provided token.",
       });
     }
 
     logger.info({
-      event: 'csc.oauth.authorize.start',
-      scope: 'service',
+      event: "csc.oauth.authorize.start",
+      scope: "service",
       recipientId: recipient.id,
     });
 
@@ -89,7 +89,7 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
     await setCscOAuthFlowCookie({
       c,
       payload: {
-        scope: 'service',
+        scope: "service",
         state,
         codeVerifier,
         recipientToken: query.token,
@@ -103,7 +103,7 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
 
   if (!session) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'CSC session not found or already consumed.',
+      message: "CSC session not found or already consumed.",
     });
   }
 
@@ -111,7 +111,7 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
 
   if (!credential) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'CSC credential missing — service-scope OAuth must complete first.',
+      message: "CSC credential missing — service-scope OAuth must complete first.",
     });
   }
 
@@ -122,13 +122,13 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found for the CSC session.',
+      message: "Recipient not found for the CSC session.",
     });
   }
 
   logger.info({
-    event: 'csc.oauth.authorize.start',
-    scope: 'credential',
+    event: "csc.oauth.authorize.start",
+    scope: "credential",
     recipientId: session.recipientId,
     sessionId: session.id,
     numSignatures: session.items.length,
@@ -150,7 +150,7 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
   await setCscOAuthFlowCookie({
     c,
     payload: {
-      scope: 'credential',
+      scope: "credential",
       state,
       codeVerifier,
       recipientToken: recipient.token,

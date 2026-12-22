@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { teamEmails, teamEmailVerifications } from '@graffiti/db/schema';
-import { and, eq, lt, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamEmails, teamEmailVerifications } from "@graffiti/db/schema";
+import { and, eq, lt, or } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTokenExpired } from '../../utils/token-verification';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTokenExpired } from "../../utils/token-verification";
 
 /**
  * Completes a team email verification from the link in its email. The token is the only credential: the person
@@ -24,7 +24,7 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
 
   if (!teamEmailVerification || isTokenExpired(teamEmailVerification.expiresAt)) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Verification token is invalid or has expired.',
+      message: "Verification token is invalid or has expired.",
     });
   }
 
@@ -32,7 +32,7 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
 
   if (teamEmailVerification.completed) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Team email verification has already been completed.',
+      message: "Team email verification has already been completed.",
     });
   }
 
@@ -43,7 +43,7 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
 
     if (existingTeamEmail) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-        message: 'Email already taken by another team, or this team already has an email.',
+        message: "Email already taken by another team, or this team already has an email.",
       });
     }
 
@@ -52,11 +52,18 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
       .set({
         completed: true,
       })
-      .where(and(eq(teamEmailVerifications.teamId, team.id), eq(teamEmailVerifications.email, email)));
+      .where(
+        and(eq(teamEmailVerifications.teamId, team.id), eq(teamEmailVerifications.email, email)),
+      );
 
     await tx
       .delete(teamEmailVerifications)
-      .where(and(eq(teamEmailVerifications.teamId, team.id), lt(teamEmailVerifications.expiresAt, new Date())));
+      .where(
+        and(
+          eq(teamEmailVerifications.teamId, team.id),
+          lt(teamEmailVerifications.expiresAt, new Date()),
+        ),
+      );
 
     await tx.insert(teamEmails).values({
       teamId: team.id,

@@ -1,6 +1,9 @@
-import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import {
+  isWebhookDocumentEventType,
+  WEBHOOK_DOCUMENT_EVENT_TYPES,
+} from "@graffiti/lib/types/webhook-event";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,19 +12,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type WebhookTestDialogProps = {
   webhook: {
@@ -71,7 +87,7 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
 
       setIsQueued(true);
     } catch {
-      form.setError('root', {
+      form.setError("root", {
         message: `We couldn't send the test webhook. Please try again.`,
       });
     }
@@ -82,7 +98,7 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
       return;
     }
 
-    form.clearErrors('root');
+    form.clearErrors("root");
     setIsQueued(false);
     setOpen(value);
   };
@@ -141,8 +157,8 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
                 {isQueued && (
                   <div className={classes.grow}>
                     <ControlNote tone="positive">
-                      Test webhook queued. We'll send it to your endpoint shortly. Refresh the page to see the response
-                      in the logs.
+                      Test webhook queued. We'll send it to your endpoint shortly. Refresh the page
+                      to see the response in the logs.
                     </ControlNote>
                   </div>
                 )}

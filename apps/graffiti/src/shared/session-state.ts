@@ -1,4 +1,4 @@
-import type { SessionState } from '@graffiti/lib/types/session-user';
+import type { SessionState } from "@graffiti/lib/types/session-user";
 
 /**
  * What both `void/auth`'s `getSession()` (server) and Better Auth's client `getSession()` return;
@@ -44,7 +44,7 @@ export const toSessionState = (state: AuthStateLike | null): SessionState | null
       emailVerified: user.emailVerified,
       avatarImageId: user.avatarImageId ?? null,
       twoFactorEnabled: user.twoFactorEnabled ?? false,
-      role: user.role ?? '',
+      role: user.role ?? "",
       signature: user.signature ?? null,
       banned: user.banned ?? false,
     },

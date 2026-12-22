@@ -62,33 +62,33 @@ After creating a team, you can configure additional settings from **Team Setting
 
 **General**
 
-| Setting | Description |
-| ------- | ----------- |
-| **Team Name** | Update the display name. |
-| **Team URL** | Change the URL identifier (this changes all team links). |
-| **Team Avatar** | Upload an image to identify your team. |
-| **Team Email** | Add an email address for your team (see [Team Email](#team-email) below). |
+| Setting         | Description                                                               |
+| --------------- | ------------------------------------------------------------------------- |
+| **Team Name**   | Update the display name.                                                  |
+| **Team URL**    | Change the URL identifier (this changes all team links).                  |
+| **Team Avatar** | Upload an image to identify your team.                                    |
+| **Team Email**  | Add an email address for your team (see [Team Email](#team-email) below). |
 
 **Branding**
 
 Customize how your team's documents appear to recipients:
 
-| Setting | Description |
-| ------- | ----------- |
-| **Enable Custom Branding** | Turn branding on or off. |
-| **Branding Logo** | Upload your logo (max 5MB, JPG, PNG, or WebP) to display on signing pages. |
-| **Brand Website** | Link your logo to your website. |
-| **Brand Details** | Additional information shown at the bottom of emails. |
+| Setting                    | Description                                                                |
+| -------------------------- | -------------------------------------------------------------------------- |
+| **Enable Custom Branding** | Turn branding on or off.                                                   |
+| **Branding Logo**          | Upload your logo (max 5MB, JPG, PNG, or WebP) to display on signing pages. |
+| **Brand Website**          | Link your logo to your website.                                            |
+| **Brand Details**          | Additional information shown at the bottom of emails.                      |
 
 **Other**
 
-| Setting | Description |
-| ------- | ----------- |
-| **Document Preferences** | Default settings for new documents. |
-| **Email Preferences** | Customize email notifications. |
-| **Public Profile** | Configure your team's public presence. |
-| **API Tokens** | Generate tokens for API access. |
-| **Webhooks** | Set up integrations with external services. |
+| Setting                  | Description                                 |
+| ------------------------ | ------------------------------------------- |
+| **Document Preferences** | Default settings for new documents.         |
+| **Email Preferences**    | Customize email notifications.              |
+| **Public Profile**       | Configure your team's public presence.      |
+| **API Tokens**           | Generate tokens for API access.             |
+| **Webhooks**             | Set up integrations with external services. |
 
 ![Document visibility settings in team preferences](/teams/document-visibility-settings.webp)
 

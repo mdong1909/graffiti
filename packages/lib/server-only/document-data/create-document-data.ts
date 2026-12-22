@@ -1,5 +1,5 @@
-import { db } from '@graffiti/db';
-import { documentDatas } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { documentDatas } from "@graffiti/db/schema";
 
 export type CreateDocumentDataOptions = {
   /** The R2 object key. */

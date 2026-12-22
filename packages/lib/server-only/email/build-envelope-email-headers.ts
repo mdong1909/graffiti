@@ -19,8 +19,8 @@ export const buildEnvelopeEmailHeaders = ({
   teamId,
 }: BuildEnvelopeEmailHeadersOptions): Record<string, string> => {
   return {
-    'X-Graffiti-Sender-User-Id': String(userId),
-    'X-Graffiti-Envelope-Id': envelopeId,
-    'X-Graffiti-Team-Id': String(teamId),
+    "X-Graffiti-Sender-User-Id": String(userId),
+    "X-Graffiti-Envelope-Id": envelopeId,
+    "X-Graffiti-Team-Id": String(teamId),
   };
 };

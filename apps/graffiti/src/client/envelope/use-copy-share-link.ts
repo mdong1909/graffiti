@@ -1,9 +1,9 @@
-import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '../fate/unwrap-mutation';
-import { createShareLinkByToken } from '../signing/sign-routes';
+import { unwrapMutation } from "../fate/unwrap-mutation";
+import { createShareLinkByToken } from "../signing/sign-routes";
 
 export type ShareLinkTarget = {
   envelopeId: string;
@@ -70,7 +70,7 @@ export const useCopyShareLink = ({ onSuccess, onError }: UseCopyShareLinkOptions
     try {
       const isCopySuccess = await copyToClipboard(shareLink);
       if (!isCopySuccess) {
-        throw new Error('Copy to clipboard failed');
+        throw new Error("Copy to clipboard failed");
       }
 
       onSuccess?.();

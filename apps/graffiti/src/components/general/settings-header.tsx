@@ -1,8 +1,8 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { Divider, Text, Title } from '@mantine/core';
-import type React from 'react';
+import { cn } from "@graffiti/ui/lib/utils";
+import { Divider, Text, Title } from "@mantine/core";
+import type React from "react";
 
-import classes from './settings-header.module.css';
+import classes from "./settings-header.module.css";
 
 export type SettingsHeaderProps = {
   title: string | React.ReactNode;
@@ -18,7 +18,14 @@ export type SettingsHeaderProps = {
   className?: string;
 };
 
-export const SettingsHeader = ({ children, title, badge, subtitle, className, hideDivider }: SettingsHeaderProps) => {
+export const SettingsHeader = ({
+  children,
+  title,
+  badge,
+  subtitle,
+  className,
+  hideDivider,
+}: SettingsHeaderProps) => {
   const heading = (
     <Title order={2} className={classes.title}>
       {title}

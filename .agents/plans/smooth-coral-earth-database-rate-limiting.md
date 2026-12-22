@@ -164,105 +164,105 @@ Create `packages/lib/server-only/rate-limit/rate-limits.ts` with all rate limit 
 ```typescript
 // ---- Auth (Tier 1 - Critical, sends emails) ----
 export const signupRateLimit = rateLimit({
-  action: 'auth.signup',
+  action: "auth.signup",
   max: 5,
   globalMax: 10,
-  window: '1h',
+  window: "1h",
 });
 
 export const forgotPasswordRateLimit = rateLimit({
-  action: 'auth.forgot-password',
+  action: "auth.forgot-password",
   max: 3,
   globalMax: 20,
-  window: '1h',
+  window: "1h",
 });
 
 export const resendVerifyEmailRateLimit = rateLimit({
-  action: 'auth.resend-verify-email',
+  action: "auth.resend-verify-email",
   max: 3,
   globalMax: 20,
-  window: '1h',
+  window: "1h",
 });
 
 export const request2FAEmailRateLimit = rateLimit({
-  action: 'auth.request-2fa-email',
+  action: "auth.request-2fa-email",
   max: 5,
   globalMax: 20,
-  window: '15m',
+  window: "15m",
 });
 
 // ---- Auth (Tier 2 - Unauthenticated) ----
 export const loginRateLimit = rateLimit({
-  action: 'auth.login',
+  action: "auth.login",
   max: 10,
   globalMax: 50,
-  window: '15m',
+  window: "15m",
 });
 
 export const resetPasswordRateLimit = rateLimit({
-  action: 'auth.reset-password',
+  action: "auth.reset-password",
   max: 5,
   globalMax: 20,
-  window: '1h',
+  window: "1h",
 });
 
 export const verifyEmailRateLimit = rateLimit({
-  action: 'auth.verify-email',
+  action: "auth.verify-email",
   max: 5,
   globalMax: 20,
-  window: '15m',
+  window: "15m",
 });
 
 export const passkeyRateLimit = rateLimit({
-  action: 'auth.passkey',
+  action: "auth.passkey",
   max: 10,
   globalMax: 50,
-  window: '15m',
+  window: "15m",
 });
 
 export const oauthRateLimit = rateLimit({
-  action: 'auth.oauth',
+  action: "auth.oauth",
   max: 10,
   globalMax: 50,
-  window: '15m',
+  window: "15m",
 });
 
 export const linkOrgAccountRateLimit = rateLimit({
-  action: 'auth.link-org-account',
+  action: "auth.link-org-account",
   max: 5,
   globalMax: 20,
-  window: '1h',
+  window: "1h",
 });
 
 // ---- API (Tier 4 - Standard) ----
 export const apiV1RateLimit = rateLimit({
-  action: 'api.v1',
+  action: "api.v1",
   max: 100,
-  window: '1m',
+  window: "1m",
 });
 
 export const apiV2RateLimit = rateLimit({
-  action: 'api.v2',
+  action: "api.v2",
   max: 100,
-  window: '1m',
+  window: "1m",
 });
 
 export const apiTrpcRateLimit = rateLimit({
-  action: 'api.trpc',
+  action: "api.trpc",
   max: 100,
-  window: '1m',
+  window: "1m",
 });
 
 export const aiRateLimit = rateLimit({
-  action: 'api.ai',
+  action: "api.ai",
   max: 3,
-  window: '1m',
+  window: "1m",
 });
 
 export const fileUploadRateLimit = rateLimit({
-  action: 'api.file-upload',
+  action: "api.file-upload",
   max: 20,
-  window: '1m',
+  window: "1m",
 });
 ```
 
@@ -277,9 +277,9 @@ Exact limits are initial values — tune based on observed traffic patterns. The
 Create a reusable Hono middleware factory in `packages/lib/server-only/rate-limit/rate-limit-middleware.ts` that wraps the `rateLimit` checker into Hono middleware:
 
 ```typescript
-import { type MiddlewareHandler } from 'hono';
+import { type MiddlewareHandler } from "hono";
 
-import { getIpAddress } from '@graffiti/lib/universal/get-ip-address';
+import { getIpAddress } from "@graffiti/lib/universal/get-ip-address";
 
 export const createRateLimitMiddleware = (
   limiter: ReturnType<typeof rateLimit>,
@@ -290,20 +290,20 @@ export const createRateLimitMiddleware = (
     try {
       ip = getIpAddress(c.req.raw);
     } catch {
-      ip = 'unknown';
+      ip = "unknown";
     }
 
     const identifier = options?.identifierFn?.(c);
 
     const result = await limiter.check({ ip, identifier });
 
-    c.header('X-RateLimit-Limit', String(result.limit));
-    c.header('X-RateLimit-Remaining', String(result.remaining));
-    c.header('X-RateLimit-Reset', String(Math.ceil(result.reset.getTime() / 1000)));
+    c.header("X-RateLimit-Limit", String(result.limit));
+    c.header("X-RateLimit-Remaining", String(result.remaining));
+    c.header("X-RateLimit-Reset", String(Math.ceil(result.reset.getTime() / 1000)));
 
     if (result.isLimited) {
-      c.header('Retry-After', String(Math.ceil((result.reset.getTime() - Date.now()) / 1000)));
-      return c.json({ error: 'Too many requests, please try again later.' }, 429);
+      c.header("Retry-After", String(Math.ceil((result.reset.getTime() - Date.now()) / 1000)));
+      return c.json({ error: "Too many requests, please try again later." }, 429);
     }
 
     await next();
@@ -342,13 +342,13 @@ For auth routes (Hono handlers) and tRPC routes where rate limiting is applied i
 
 ```typescript
 export const rateLimitResponse = (c: Context, result: RateLimitCheckResult): Response | null => {
-  c.header('X-RateLimit-Limit', String(result.limit));
-  c.header('X-RateLimit-Remaining', String(result.remaining));
-  c.header('X-RateLimit-Reset', String(Math.ceil(result.reset.getTime() / 1000)));
+  c.header("X-RateLimit-Limit", String(result.limit));
+  c.header("X-RateLimit-Remaining", String(result.remaining));
+  c.header("X-RateLimit-Reset", String(Math.ceil(result.reset.getTime() / 1000)));
 
   if (result.isLimited) {
-    c.header('Retry-After', String(Math.ceil((result.reset.getTime() - Date.now()) / 1000)));
-    return c.json({ error: 'Too many requests, please try again later.' }, 429);
+    c.header("Retry-After", String(Math.ceil((result.reset.getTime() - Date.now()) / 1000)));
+    return c.json({ error: "Too many requests, please try again later." }, 429);
   }
 
   return null;
@@ -359,7 +359,7 @@ Usage in auth routes:
 
 ```typescript
 const result = await loginRateLimit.check({
-  ip: requestMetadata.ipAddress ?? 'unknown',
+  ip: requestMetadata.ipAddress ?? "unknown",
   identifier: input.email,
 });
 
@@ -373,7 +373,7 @@ if (limited) return limited;
 export const assertRateLimit = (result: RateLimitCheckResult): void => {
   if (result.isLimited) {
     throw new TRPCError({
-      code: 'TOO_MANY_REQUESTS',
+      code: "TOO_MANY_REQUESTS",
     });
   }
 };
@@ -383,7 +383,7 @@ Usage in tRPC routes:
 
 ```typescript
 const result = await request2FAEmailRateLimit.check({
-  ip: ctx.requestMetadata.ipAddress ?? 'unknown',
+  ip: ctx.requestMetadata.ipAddress ?? "unknown",
   identifier: input.recipientId,
 });
 
@@ -513,8 +513,8 @@ After the migration is complete:
 | File                                                                    | Change                                                                                                      |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `packages/prisma/schema.prisma`                                         | Add `RateLimit` model                                                                                       |
-| `apps/graffiti/server/router.ts`                                           | Replace `hono-rate-limiter` with DB-backed middleware, add rate limits for `/api/trpc/*` and `/api/files/*` |
-| `apps/graffiti/package.json`                                               | Remove `hono-rate-limiter` dependency                                                                       |
+| `apps/graffiti/server/router.ts`                                        | Replace `hono-rate-limiter` with DB-backed middleware, add rate limits for `/api/trpc/*` and `/api/files/*` |
+| `apps/graffiti/package.json`                                            | Remove `hono-rate-limiter` dependency                                                                       |
 | `packages/auth/server/routes/email-password.ts`                         | Add rate limit checks to signup, login, forgot-password, resend-verify-email, verify-email, reset-password  |
 | `packages/auth/server/routes/passkey.ts`                                | Add rate limit check to passkey authorize                                                                   |
 | `packages/auth/server/routes/oauth.ts`                                  | Add rate limit check to OAuth authorize endpoints                                                           |

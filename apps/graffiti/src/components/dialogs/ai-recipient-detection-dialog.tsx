@@ -1,23 +1,29 @@
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import type { TDetectedRecipientSchema } from '@graffiti/lib/server-only/ai/envelope/detect-recipients/schema';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Box, Text, VisuallyHidden } from '@mantine/core';
-import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from '@phosphor-icons/react';
-import { useCallback, useEffect, useState } from 'react';
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import type { TDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Box, Text, VisuallyHidden } from "@mantine/core";
+import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useState } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { renderEnvelopePageImages } from '~/utils/render-envelope-page-images';
-import { AiApiError, detectRecipients } from '../../../src/client/ai/detect-recipients.client';
-import type { DetectRecipientsProgressEvent } from '../../../src/client/ai/detect-recipients.client';
-import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
-import classes from './ai-detection-dialog.module.css';
-import dialogs from './dialogs.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { renderEnvelopePageImages } from "~/utils/render-envelope-page-images";
+import { AiApiError, detectRecipients } from "../../../src/client/ai/detect-recipients.client";
+import type { DetectRecipientsProgressEvent } from "../../../src/client/ai/detect-recipients.client";
+import { AnimatedDocumentScanner } from "../general/animated-document-scanner";
+import classes from "./ai-detection-dialog.module.css";
+import dialogs from "./dialogs.module.css";
 
-type DialogState = 'PROMPT' | 'PROCESSING' | 'REVIEW' | 'ERROR' | 'RATE_LIMITED';
+type DialogState = "PROMPT" | "PROCESSING" | "REVIEW" | "ERROR" | "RATE_LIMITED";
 
 type AiRecipientDetectionDialogProps = {
   open: boolean;
@@ -29,12 +35,12 @@ type AiRecipientDetectionDialogProps = {
 };
 
 const PROCESSING_MESSAGES = [
-  'Reading your document',
-  'Analyzing pages',
-  'Looking for signature fields',
-  'Identifying recipients',
-  'Extracting contact details',
-  'Almost done',
+  "Reading your document",
+  "Analyzing pages",
+  "Looking for signature fields",
+  "Identifying recipients",
+  "Extracting contact details",
+  "Almost done",
 ] as const;
 
 export const AiRecipientDetectionDialog = ({
@@ -45,14 +51,14 @@ export const AiRecipientDetectionDialog = ({
   envelopeItems,
   teamId,
 }: AiRecipientDetectionDialogProps) => {
-  const [state, setState] = useState<DialogState>('PROMPT');
+  const [state, setState] = useState<DialogState>("PROMPT");
   const [messageIndex, setMessageIndex] = useState(0);
   const [detectedRecipients, setDetectedRecipients] = useState<Array<TDetectedRecipientSchema>>([]);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DetectRecipientsProgressEvent | null>(null);
 
   const onDetectClick = useCallback(async () => {
-    setState('PROCESSING');
+    setState("PROCESSING");
     setMessageIndex(0);
     setError(null);
     setProgress(null);
@@ -71,30 +77,30 @@ export const AiRecipientDetectionDialog = ({
         },
         onComplete: (event) => {
           setDetectedRecipients(event.recipients);
-          setState('REVIEW');
+          setState("REVIEW");
         },
         onError: (err) => {
-          logger.error({ err }, 'Detection failed');
+          logger.error({ err }, "Detection failed");
 
           if (err.status === 429) {
-            setState('RATE_LIMITED');
+            setState("RATE_LIMITED");
             return;
           }
 
           setError(err.message);
-          setState('ERROR');
+          setState("ERROR");
         },
       });
     } catch (error_) {
-      logger.error({ err: error_ }, 'Detection failed');
+      logger.error({ err: error_ }, "Detection failed");
 
       if (error_ instanceof AiApiError && error_.status === 429) {
-        setState('RATE_LIMITED');
+        setState("RATE_LIMITED");
         return;
       }
 
-      setError(error_ instanceof Error ? error_.message : 'Failed to detect recipients');
-      setState('ERROR');
+      setError(error_ instanceof Error ? error_.message : "Failed to detect recipients");
+      setState("ERROR");
     }
   }, [envelopeId, envelopeItems, teamId]);
 
@@ -105,20 +111,20 @@ export const AiRecipientDetectionDialog = ({
   const onAddRecipients = () => {
     onComplete(detectedRecipients);
     onOpenChange(false);
-    setState('PROMPT');
+    setState("PROMPT");
     setDetectedRecipients([]);
   };
 
   const onClose = () => {
     onOpenChange(false);
-    setState('PROMPT');
+    setState("PROMPT");
     setDetectedRecipients([]);
     setError(null);
     setProgress(null);
   };
 
   useEffect(() => {
-    if (state !== 'PROCESSING') {
+    if (state !== "PROCESSING") {
       return;
     }
 
@@ -132,7 +138,7 @@ export const AiRecipientDetectionDialog = ({
   return (
     <Dialog open={open}>
       <DialogContent hideClose={true}>
-        {state === 'PROMPT' && (
+        {state === "PROMPT" && (
           <>
             <DialogHeader>
               <DialogTitle>Detect recipients</DialogTitle>
@@ -140,8 +146,8 @@ export const AiRecipientDetectionDialog = ({
 
             <div>
               <Text c="dimmed" size="sm">
-                We'll scan your document to find signature fields and identify who needs to sign. Detected recipients
-                will be suggested for you to review.
+                We'll scan your document to find signature fields and identify who needs to sign.
+                Detected recipients will be suggested for you to review.
               </Text>
 
               <Notice tone="neutral" icon={ShieldCheckIcon} className={dialogs.spaced}>
@@ -160,7 +166,7 @@ export const AiRecipientDetectionDialog = ({
           </>
         )}
 
-        {state === 'PROCESSING' && (
+        {state === "PROCESSING" && (
           <>
             <DialogHeader>
               <DialogTitle>Detecting recipients</DialogTitle>
@@ -175,8 +181,9 @@ export const AiRecipientDetectionDialog = ({
 
               {progress && (
                 <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
-                  Page {progress.pagesProcessed} of {progress.totalPages} - {progress.recipientsDetected}{' '}
-                  {progress.recipientsDetected === 1 ? 'recipient' : 'recipients'} found
+                  Page {progress.pagesProcessed} of {progress.totalPages} -{" "}
+                  {progress.recipientsDetected}{" "}
+                  {progress.recipientsDetected === 1 ? "recipient" : "recipients"} found
                 </Text>
               )}
 
@@ -186,14 +193,18 @@ export const AiRecipientDetectionDialog = ({
 
               <div className={classes.dots}>
                 {PROCESSING_MESSAGES.map((_, index) => (
-                  <div key={index} className={classes.dot} data-active={index === messageIndex || undefined} />
+                  <div
+                    key={index}
+                    className={classes.dot}
+                    data-active={index === messageIndex || undefined}
+                  />
                 ))}
               </div>
             </div>
           </>
         )}
 
-        {state === 'REVIEW' && (
+        {state === "REVIEW" && (
           <>
             <DialogHeader>
               <DialogTitle>Detected recipients</DialogTitle>
@@ -202,7 +213,8 @@ export const AiRecipientDetectionDialog = ({
             <div className={classes.results}>
               {detectedRecipients.length === 0 ? (
                 <EmptyNote icon={UserIcon} bordered>
-                  No recipients were detected in your document. You can add recipients manually in the editor.
+                  No recipients were detected in your document. You can add recipients manually in
+                  the editor.
                 </EmptyNote>
               ) : (
                 <>
@@ -221,24 +233,30 @@ export const AiRecipientDetectionDialog = ({
                               ? recipient.name.slice(0, 1).toUpperCase()
                               : recipient.email
                                 ? recipient.email.slice(0, 1).toUpperCase()
-                                : '?'
+                                : "?"
                           }
                           primaryText={
                             <Text size="sm" fw={500}>
-                              {recipient.name || 'Unknown name'}
+                              {recipient.name || "Unknown name"}
                             </Text>
                           }
                           secondaryText={
                             <Text component="div" c="dimmed" size="xs">
                               <Text size="xs" fs="italic" opacity={0.7}>
-                                {recipient.email || 'No email detected'}
+                                {recipient.email || "No email detected"}
                               </Text>
-                              <Text size="xs">{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</Text>
+                              <Text size="xs">
+                                {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
+                              </Text>
                             </Text>
                           }
                         />
 
-                        <button type="button" className={classes.remove} onClick={() => handleRemoveRecipient(index)}>
+                        <button
+                          type="button"
+                          className={classes.remove}
+                          onClick={() => handleRemoveRecipient(index)}
+                        >
                           <VisuallyHidden component="span">Remove recipient</VisuallyHidden>
 
                           <XIcon size={16} aria-hidden="true" />
@@ -265,7 +283,7 @@ export const AiRecipientDetectionDialog = ({
           </>
         )}
 
-        {state === 'ERROR' && (
+        {state === "ERROR" && (
           <>
             <DialogHeader>
               <DialogTitle>Detection failed</DialogTitle>
@@ -295,7 +313,7 @@ export const AiRecipientDetectionDialog = ({
           </>
         )}
 
-        {state === 'RATE_LIMITED' && (
+        {state === "RATE_LIMITED" && (
           <>
             <DialogHeader>
               <DialogTitle>Too many requests</DialogTitle>

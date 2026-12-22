@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZWebhookDataSchema } from "@graffiti/lib/types/webhook-request";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -20,21 +20,21 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
 
-import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
-import { WebhookSigningSecret } from '../general/webhook-signing-secret';
-import classes from './dialogs.module.css';
+import { WebhookMultiSelectCombobox } from "../general/webhook-multiselect-combobox";
+import { WebhookSigningSecret } from "../general/webhook-signing-secret";
+import classes from "./dialogs.module.css";
 
 type TCreateWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
@@ -44,7 +44,7 @@ export type WebhookCreateDialogProps = {
    * Runs once the webhook exists, to reload the list it belongs in.
    */
   onCreated?: () => void;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCreateDialogProps) => {
   const fate = useFateClient();
@@ -56,7 +56,7 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
   const form = useForm<TCreateWebhookFormSchema>({
     resolver: zodResolver(ZWebhookDataSchema),
     values: {
-      webhookUrl: '',
+      webhookUrl: "",
       events: [],
       enabled: true,
     },
@@ -95,13 +95,13 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
+        form.setError("webhookUrl", { message: "The URL must use HTTPS." });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'An error occurred while creating the webhook. Please try again.',
+      form.setError("root", {
+        message: "An error occurred while creating the webhook. Please try again.",
       });
     }
   };
@@ -144,7 +144,8 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
             <DialogHeader>
               <DialogTitle>Create webhook</DialogTitle>
               <DialogDescription>
-                We sign each request the Standard Webhooks way, so you can verify it came from Graffiti.
+                We sign each request the Standard Webhooks way, so you can verify it came from
+                Graffiti.
               </DialogDescription>
             </DialogHeader>
 
@@ -162,7 +163,9 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
                             <Input placeholder="https://" {...field} />
                           </FormControl>
 
-                          <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
+                          <FormDescription>
+                            The HTTPS URL for Graffiti to send webhook events to.
+                          </FormDescription>
 
                           <FormMessage />
                         </FormItem>

@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
-import { sessions, users, webhooks } from '@graffiti/db/schema';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { eq } from 'drizzle-orm';
-import { logger } from '../../utils/logger';
+import { db } from "@graffiti/db";
+import { sessions, users, webhooks } from "@graffiti/db/schema";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+import { logger } from "../../utils/logger";
 
 export type DisableUserOptions = {
   id: number;
@@ -17,7 +17,7 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
   });
 
   if (!user) {
-    throw new AppError('There was an error disabling the user');
+    throw new AppError("There was an error disabling the user");
   }
 
   try {
@@ -29,7 +29,7 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
       await tx.delete(sessions).where(eq(sessions.userId, id));
     });
   } catch (error) {
-    logger.error({ err: error }, 'Error disabling user');
+    logger.error({ err: error }, "Error disabling user");
     throw error;
   }
 };

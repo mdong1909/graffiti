@@ -1,7 +1,7 @@
-import { DocumentStatus, ReadStatus } from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { z } from 'zod';
+import { DocumentStatus, ReadStatus } from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { z } from "zod";
 
 /**
  * An envelope is read in the team the viewer has open, as tRPC read it with the `x-team-id` header: the library's
@@ -9,8 +9,10 @@ import { z } from 'zod';
  */
 export const envelopeRecordId = (teamId: number, envelopeId: string) => `${teamId}:${envelopeId}`;
 
-export const parseEnvelopeRecordId = (id: string): { teamId: number; envelopeId: string } | null => {
-  const separator = id.indexOf(':');
+export const parseEnvelopeRecordId = (
+  id: string,
+): { teamId: number; envelopeId: string } | null => {
+  const separator = id.indexOf(":");
 
   if (separator < 1) {
     return null;
@@ -38,7 +40,7 @@ export const ZDocumentsPageFiltersSchema = z.object({
   page: ZPageSchema,
   perPage: ZPerPageSchema,
   status: z.nativeEnum(ExtendedDocumentStatus).optional(),
-  period: z.enum(['7d', '14d', '30d']).optional(),
+  period: z.enum(["7d", "14d", "30d"]).optional(),
   senderIds: z.array(z.number().int()).optional(),
   folderId: z.string().optional(),
 });
@@ -71,8 +73,8 @@ export const ZDocumentAuditLogsPageFiltersSchema = z.object({
   perPage: ZPerPageSchema,
   cursor: z.string().optional(),
   filterForRecentActivity: z.boolean().optional(),
-  orderByColumn: z.enum(['createdAt', 'type']).optional(),
-  orderByDirection: z.enum(['asc', 'desc']).optional(),
+  orderByColumn: z.enum(["createdAt", "type"]).optional(),
+  orderByDirection: z.enum(["asc", "desc"]).optional(),
 });
 
 /**
@@ -96,7 +98,10 @@ export const pageRecordId = <Schema extends z.ZodObject>(schema: Schema, args: u
   return JSON.stringify(Object.fromEntries(entries));
 };
 
-export const parsePageRecordId = <Schema extends z.ZodObject>(schema: Schema, id: string): z.infer<Schema> | null => {
+export const parsePageRecordId = <Schema extends z.ZodObject>(
+  schema: Schema,
+  id: string,
+): z.infer<Schema> | null => {
   try {
     const parsed = schema.safeParse(JSON.parse(id));
 

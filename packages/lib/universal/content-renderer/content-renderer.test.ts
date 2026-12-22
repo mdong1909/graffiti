@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   calculateContainFit,
@@ -6,13 +6,13 @@ import {
   calculateContentLineGeometry,
   hexToRgba,
   resolveContentStrokeDash,
-} from './content-renderer';
+} from "./content-renderer";
 
 const PAGE_WIDTH = 800;
 const PAGE_HEIGHT = 1000;
 
-describe('calculateContentBoxGeometry', () => {
-  it('converts percentage based geometry to pixels', () => {
+describe("calculateContentBoxGeometry", () => {
+  it("converts percentage based geometry to pixels", () => {
     const geometry = calculateContentBoxGeometry(
       {
         positionX: 10,
@@ -33,8 +33,8 @@ describe('calculateContentBoxGeometry', () => {
   });
 });
 
-describe('calculateContentLineGeometry', () => {
-  it('positions the group at the top left of the line bounds', () => {
+describe("calculateContentLineGeometry", () => {
+  it("positions the group at the top left of the line bounds", () => {
     const geometry = calculateContentLineGeometry(
       {
         x1: 10,
@@ -51,7 +51,7 @@ describe('calculateContentLineGeometry', () => {
     expect(geometry.points).toEqual([0, 0, 320, 0]);
   });
 
-  it('normalizes lines drawn from right to left', () => {
+  it("normalizes lines drawn from right to left", () => {
     const geometry = calculateContentLineGeometry(
       {
         x1: 50,
@@ -72,43 +72,47 @@ describe('calculateContentLineGeometry', () => {
   });
 });
 
-describe('calculateContainFit', () => {
-  it('fits a wide image to the box width and centers it vertically', () => {
+describe("calculateContainFit", () => {
+  it("fits a wide image to the box width and centers it vertically", () => {
     const fit = calculateContainFit({ width: 200, height: 100 }, { width: 100, height: 100 });
 
     expect(fit).toEqual({ x: 0, y: 25, width: 100, height: 50 });
   });
 
-  it('fits a tall image to the box height and centers it horizontally', () => {
+  it("fits a tall image to the box height and centers it horizontally", () => {
     const fit = calculateContainFit({ width: 100, height: 200 }, { width: 100, height: 100 });
 
     expect(fit).toEqual({ x: 25, y: 0, width: 50, height: 100 });
   });
 
-  it('enlarges small images to fill the box', () => {
+  it("enlarges small images to fill the box", () => {
     const fit = calculateContainFit({ width: 10, height: 10 }, { width: 100, height: 60 });
 
     expect(fit).toEqual({ x: 20, y: 0, width: 60, height: 60 });
   });
 
-  it('returns an empty fit for a degenerate image or box', () => {
+  it("returns an empty fit for a degenerate image or box", () => {
     const empty = { x: 0, y: 0, width: 0, height: 0 };
 
-    expect(calculateContainFit({ width: 0, height: 0 }, { width: 100, height: 100 })).toEqual(empty);
-    expect(calculateContainFit({ width: 100, height: 100 }, { width: 0, height: 50 })).toEqual(empty);
+    expect(calculateContainFit({ width: 0, height: 0 }, { width: 100, height: 100 })).toEqual(
+      empty,
+    );
+    expect(calculateContainFit({ width: 100, height: 100 }, { width: 0, height: 50 })).toEqual(
+      empty,
+    );
   });
 });
 
-describe('hexToRgba', () => {
-  it('clamps alpha to the valid range', () => {
-    expect(hexToRgba('#000000', 2)).toBe('rgb(0, 0, 0)');
-    expect(hexToRgba('#000000', -1)).toBe('rgba(0, 0, 0, 0)');
+describe("hexToRgba", () => {
+  it("clamps alpha to the valid range", () => {
+    expect(hexToRgba("#000000", 2)).toBe("rgb(0, 0, 0)");
+    expect(hexToRgba("#000000", -1)).toBe("rgba(0, 0, 0, 0)");
   });
 });
 
-describe('resolveContentStrokeDash', () => {
-  it('scales dash patterns by the stroke width', () => {
-    expect(resolveContentStrokeDash('dashed', 2)).toEqual([8, 6]);
-    expect(resolveContentStrokeDash('dotted', 2)).toEqual([2, 4]);
+describe("resolveContentStrokeDash", () => {
+  it("scales dash patterns by the stroke width", () => {
+    expect(resolveContentStrokeDash("dashed", 2)).toEqual([8, 6]);
+    expect(resolveContentStrokeDash("dotted", 2)).toEqual([2, 4]);
   });
 });

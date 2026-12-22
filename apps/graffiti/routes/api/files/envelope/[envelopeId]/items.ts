@@ -1,11 +1,11 @@
-import { apiFateRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import { defineHandler } from 'void';
+import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import { defineHandler } from "void";
 
-import { appErrorResponse } from '~/server/envelope/app-error-response';
-import { createEnvelopeItemsFromUpload } from '~/server/envelope/create-envelope-items-from-upload';
-import { requireRouteSession } from '~/server/envelope/route-session';
-import { parseEnvelopeUploadForm } from '~/server/envelope/upload-form';
-import { rateLimitMiddleware } from '~/server/rate-limit';
+import { appErrorResponse } from "~/server/envelope/app-error-response";
+import { createEnvelopeItemsFromUpload } from "~/server/envelope/create-envelope-items-from-upload";
+import { requireRouteSession } from "~/server/envelope/route-session";
+import { parseEnvelopeUploadForm } from "~/server/envelope/upload-form";
+import { rateLimitMiddleware } from "~/server/rate-limit";
 
 /**
  * Adds PDFs to an envelope from a multipart upload: `teamId` and the PDFs as `files`. Answers `{ data }` with the new items, or `{ appError }`.
@@ -18,7 +18,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
     const items = await createEnvelopeItemsFromUpload({
       user,
       teamId,
-      envelopeId: c.req.param('envelopeId') ?? '',
+      envelopeId: c.req.param("envelopeId") ?? "",
       files,
       metadata,
     });

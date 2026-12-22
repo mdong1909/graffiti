@@ -1,35 +1,37 @@
-import { db } from '@graffiti/db/node';
-import { seedTeamEmailVerification } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { seedTeamEmailVerification } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
 
-import { teamEmails } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import { apiSignin } from '../fixtures/authentication';
-import { clickDropdownMenuItem } from '../fixtures/generic';
+import { teamEmails } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import { apiSignin } from "../fixtures/authentication";
+import { clickDropdownMenuItem } from "../fixtures/generic";
 
-test('[TEAMS]: send team email request', async ({ page }) => {
+test("[TEAMS]: send team email request", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    password: 'password',
+    password: "password",
     redirectPath: `/t/${team.url}/settings`,
   });
 
-  await page.getByRole('button', { name: 'Add email' }).click();
-  await page.getByPlaceholder('eg. Legal').click();
-  await page.getByPlaceholder('eg. Legal').fill('test@test.graffiti.test');
-  await page.getByPlaceholder('example@example.com').click();
-  await page.getByPlaceholder('example@example.com').fill('test@test.graffiti.test');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole("button", { name: "Add email" }).click();
+  await page.getByPlaceholder("eg. Legal").click();
+  await page.getByPlaceholder("eg. Legal").fill("test@test.graffiti.test");
+  await page.getByPlaceholder("example@example.com").click();
+  await page.getByPlaceholder("example@example.com").fill("test@test.graffiti.test");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  await expect(page.getByRole('region', { name: 'Team email' }).getByText('Awaiting email confirmation')).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Team email" }).getByText("Awaiting email confirmation"),
+  ).toBeVisible();
 });
 
-test('[TEAMS]: accept team email request', async ({ page }) => {
+test("[TEAMS]: accept team email request", async ({ page }) => {
   const { team } = await seedUser();
 
   const teamEmailVerification = await seedTeamEmailVerification({
@@ -48,17 +50,17 @@ test('[TEAMS]: accept team email request', async ({ page }) => {
 
   // Visiting the page (GET) must not verify the team email. An automated email link
   // scanner or prefetcher must not be able to complete the verification.
-  await expect(page.getByRole('heading', { name: 'Verify team email' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Verify team email" })).toBeVisible();
   expect(await getTeamEmail()).toBeUndefined();
 
-  await page.getByRole('button', { name: 'Verify email' }).click();
+  await page.getByRole("button", { name: "Verify email" }).click();
 
-  await expect(page.getByRole('heading', { name: 'Team email verified!' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Team email verified!" })).toBeVisible();
 
   expect(await getTeamEmail()).toBeDefined();
 });
 
-test('[TEAMS]: team email verification link is invalid once completed', async ({ page }) => {
+test("[TEAMS]: team email verification link is invalid once completed", async ({ page }) => {
   const { team } = await seedUser();
 
   const teamEmailVerification = await seedTeamEmailVerification({
@@ -67,14 +69,14 @@ test('[TEAMS]: team email verification link is invalid once completed', async ({
   });
 
   await page.goto(`${getAppUrl()}/team/verify/email/${teamEmailVerification.token}`);
-  await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByRole('heading', { name: 'Team email verified!' })).toBeVisible();
+  await page.getByRole("button", { name: "Verify email" }).click();
+  await expect(page.getByRole("heading", { name: "Team email verified!" })).toBeVisible();
 
   await page.goto(`${getAppUrl()}/team/verify/email/${teamEmailVerification.token}`);
-  await expect(page.getByRole('heading', { name: 'Team email already verified!' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Team email already verified!" })).toBeVisible();
 });
 
-test('[TEAMS]: delete team email', async ({ page }) => {
+test("[TEAMS]: delete team email", async ({ page }) => {
   const { user, team } = await seedUser({
     setTeamEmailAsOwner: true,
   });
@@ -85,15 +87,17 @@ test('[TEAMS]: delete team email', async ({ page }) => {
     redirectPath: `/t/${team.url}/settings`,
   });
 
-  const settingsBtn = page.getByRole('region', { name: 'Team email' }).getByRole('button');
-  await clickDropdownMenuItem(page, settingsBtn, 'Remove');
+  const settingsBtn = page.getByRole("region", { name: "Team email" }).getByRole("button");
+  await clickDropdownMenuItem(page, settingsBtn, "Remove");
 
-  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
 
-  await expect(page.getByRole('region', { name: 'Team email' }).getByText('No team email')).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Team email" }).getByText("No team email"),
+  ).toBeVisible();
 });
 
-test('[TEAMS]: team email owner removes access', async ({ page }) => {
+test("[TEAMS]: team email owner removes access", async ({ page }) => {
   const teamEmailOwner = await seedUser();
 
   await seedUser({
@@ -106,8 +110,8 @@ test('[TEAMS]: team email owner removes access', async ({ page }) => {
     redirectPath: `/settings/profile`,
   });
 
-  await page.getByRole('button', { name: 'Revoke access' }).click();
-  await page.getByRole('button', { name: 'Revoke' }).click();
+  await page.getByRole("button", { name: "Revoke access" }).click();
+  await page.getByRole("button", { name: "Revoke" }).click();
 
-  await expect(page.getByRole('button', { name: 'Revoke access' })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Revoke access" })).toBeHidden();
 });

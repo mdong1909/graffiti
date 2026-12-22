@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -8,16 +8,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Box, Text } from '@mantine/core';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Box, Text } from "@mantine/core";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamEmailIdView } from '~/client/team/views';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamEmailIdView } from "~/client/team/views";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import classes from './teams.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import classes from "./teams.module.css";
 
 export type TeamEmailUsageProps = {
   teamEmail: {
@@ -52,7 +52,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
       onRevoked();
     } catch {
       setRevokeError(
-        'We encountered an unknown error while attempting to revoke access. Please try again or contact support.',
+        "We encountered an unknown error while attempting to revoke access. Please try again or contact support.",
       );
     } finally {
       setIsDeletingTeamEmail(false);
@@ -72,10 +72,10 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
             <DialogHeader>
               <DialogTitle>Are you sure?</DialogTitle>
               <DialogDescription className={classes.dialogDescription}>
-                You are about to revoke access for team{' '}
+                You are about to revoke access for team{" "}
                 <Text component="span" inherit fw={600}>
                   {teamEmail.teamName}
-                </Text>{' '}
+                </Text>{" "}
                 ({teamEmail.teamUrl}) to use your email.
               </DialogDescription>
             </DialogHeader>
@@ -90,7 +90,12 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="destructive" loading={isDeletingTeamEmail} onClick={deleteTeamEmail}>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  loading={isDeletingTeamEmail}
+                  onClick={deleteTeamEmail}
+                >
                   Revoke
                 </Button>
               </DialogFooter>
@@ -101,10 +106,10 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
       description={
         <>
           <p>
-            Your email is currently being used by team{' '}
+            Your email is currently being used by team{" "}
             <Text component="span" inherit fw={600}>
               {teamEmail.teamName}
-            </Text>{' '}
+            </Text>{" "}
             ({teamEmail.teamUrl}
             ).
           </p>

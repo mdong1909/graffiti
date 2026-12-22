@@ -11,13 +11,14 @@ Configure how Documenso processes background tasks like email delivery, document
 
 Documenso processes background jobs for email delivery, document sealing, webhook dispatch, and scheduled maintenance tasks. Three providers are available:
 
-| Provider | Backend    | Best For                                        | Infrastructure |
-| -------- | ---------- | ----------------------------------------------- | -------------- |
-| Inngest  | Managed    | Production with zero ops overhead               | None           |
-| BullMQ   | Redis      | Self-hosted production with full control         | Redis          |
-| Local    | PostgreSQL | Development and small self-hosted deployments   | None           |
+| Provider | Backend    | Best For                                      | Infrastructure |
+| -------- | ---------- | --------------------------------------------- | -------------- |
+| Inngest  | Managed    | Production with zero ops overhead             | None           |
+| BullMQ   | Redis      | Self-hosted production with full control      | Redis          |
+| Local    | PostgreSQL | Development and small self-hosted deployments | None           |
 
 Select a provider with the `NEXT_PRIVATE_JOBS_PROVIDER` environment variable:
+
 ```bash
 NEXT_PRIVATE_JOBS_PROVIDER=inngest  # or bullmq, local
 ```
@@ -37,6 +38,7 @@ The default provider is `local`. It requires no additional infrastructure and wo
 1. Create an account at [inngest.com](https://www.inngest.com/)
 2. Create an app and obtain your event key and signing key
 3. Configure the environment variables:
+
 ```bash
 NEXT_PRIVATE_JOBS_PROVIDER=inngest
 NEXT_PRIVATE_INNGEST_EVENT_KEY=your-event-key
@@ -71,6 +73,7 @@ INNGEST_SIGNING_KEY=your-signing-key
 - **Redis 6.2+** - any Redis-compatible service works (Redis, KeyDB, Dragonfly, AWS ElastiCache, Upstash, etc.)
 
 ### Setup
+
 ```bash
 NEXT_PRIVATE_JOBS_PROVIDER=bullmq
 NEXT_PRIVATE_REDIS_URL=redis://localhost:6379
@@ -78,11 +81,11 @@ NEXT_PRIVATE_REDIS_URL=redis://localhost:6379
 
 ### Environment Variables
 
-| Variable                           | Description                                                                | Default     |
-| ---------------------------------- | -------------------------------------------------------------------------- | ----------- |
-| `NEXT_PRIVATE_REDIS_URL`           | Redis connection URL                                                       | _(required)_ |
-| `NEXT_PRIVATE_REDIS_PREFIX`        | Key prefix for Redis queues (useful when sharing an instance)              | `documenso` |
-| `NEXT_PRIVATE_BULLMQ_CONCURRENCY` | Number of concurrent jobs to process                                       | `10`        |
+| Variable                          | Description                                                   | Default      |
+| --------------------------------- | ------------------------------------------------------------- | ------------ |
+| `NEXT_PRIVATE_REDIS_URL`          | Redis connection URL                                          | _(required)_ |
+| `NEXT_PRIVATE_REDIS_PREFIX`       | Key prefix for Redis queues (useful when sharing an instance) | `documenso`  |
+| `NEXT_PRIVATE_BULLMQ_CONCURRENCY` | Number of concurrent jobs to process                          | `10`         |
 
 ### Dashboard
 
@@ -93,12 +96,13 @@ The dashboard provides visibility into queued, active, completed, and failed job
 ### Docker Compose with Redis
 
 If you're using Docker Compose, add a Redis service:
+
 ```yaml
 services:
   redis:
     image: redis:8-alpine
     ports:
-      - '6379:6379'
+      - "6379:6379"
     volumes:
       - redis_data:/data
 
@@ -125,6 +129,7 @@ The local provider uses your PostgreSQL database as a job queue. Jobs are stored
 ### Setup
 
 No configuration required. The local provider is the default when `NEXT_PRIVATE_JOBS_PROVIDER` is unset or set to `local`.
+
 ```bash
 # Optional - this is the default
 NEXT_PRIVATE_JOBS_PROVIDER=local
@@ -133,6 +138,7 @@ NEXT_PRIVATE_JOBS_PROVIDER=local
 ### Internal URL
 
 Background jobs in the local provider work by Documenso sending HTTP requests to itself. If your reverse proxy or network setup causes issues with the app reaching its own public URL, set the internal URL:
+
 ```bash
 NEXT_PRIVATE_INTERNAL_WEBAPP_URL=http://localhost:3000
 ```

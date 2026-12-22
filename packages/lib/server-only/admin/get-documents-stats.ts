@@ -1,9 +1,9 @@
-import { count, eq } from 'drizzle-orm';
+import { count, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { envelopes } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { envelopes } from "@graffiti/db/schema";
 
 export const getDocumentStats = async () => {
   const counts = await db
@@ -15,7 +15,7 @@ export const getDocumentStats = async () => {
     .where(eq(envelopes.type, EnvelopeType.DOCUMENT))
     .groupBy(envelopes.status);
 
-  const stats: Record<Exclude<ExtendedDocumentStatus, 'INBOX' | 'EXPIRED'>, number> = {
+  const stats: Record<Exclude<ExtendedDocumentStatus, "INBOX" | "EXPIRED">, number> = {
     [ExtendedDocumentStatus.DRAFT]: 0,
     [ExtendedDocumentStatus.PENDING]: 0,
     [ExtendedDocumentStatus.COMPLETED]: 0,

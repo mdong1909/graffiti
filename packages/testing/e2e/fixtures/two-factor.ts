@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac } from "node:crypto";
 
 const CODE_PERIOD_MS = 30_000;
 
@@ -8,7 +8,7 @@ const getEncryptionKey = () => {
   const key = process.env.ENCRYPTION_KEY;
 
   if (!key) {
-    throw new Error('ENCRYPTION_KEY must be set in apps/graffiti/.env');
+    throw new Error("ENCRYPTION_KEY must be set in apps/graffiti/.env");
   }
 
   return key;
@@ -19,21 +19,25 @@ const generateHotp = (secret: Buffer, counter: number) => {
 
   counterBytes.writeBigUInt64BE(BigInt(counter));
 
-  const digest = createHmac('sha1', secret).update(counterBytes).digest();
+  const digest = createHmac("sha1", secret).update(counterBytes).digest();
   const offset = (digest.at(-1) ?? 0) & 0xf;
   const binary = digest.readUInt32BE(offset) & 0x7f_ff_ff_ff;
 
-  return String(binary % 1_000_000).padStart(6, '0');
+  return String(binary % 1_000_000).padStart(6, "0");
 };
 
-const deriveSecret = (identity: string) => createHmac('sha256', getEncryptionKey()).update(identity).digest();
+const deriveSecret = (identity: string) =>
+  createHmac("sha256", getEncryptionKey()).update(identity).digest();
 
 type EmailTwoFactorOptions = {
   envelopeId: string;
   email: string;
 };
 
-export const generateEmailTwoFactorCode = ({ envelopeId, email }: EmailTwoFactorOptions, now = Date.now()) => {
+export const generateEmailTwoFactorCode = (
+  { envelopeId, email }: EmailTwoFactorOptions,
+  now = Date.now(),
+) => {
   const secret = deriveSecret(`email-2fa|v1|email:${email}|id:${envelopeId}`);
 
   return generateHotp(secret, Math.floor(now / CODE_PERIOD_MS));

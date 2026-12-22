@@ -1,22 +1,29 @@
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZUpdateTeamRequestSchema } from '@graffiti/lib/types/team/update-team.types';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group, Text } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZUpdateTeamRequestSchema } from "@graffiti/lib/types/team/update-team.types";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group, Text } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamIdView } from '~/client/team/views';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamIdView } from "~/client/team/views";
 
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './form.module.css';
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./form.module.css";
 
 export type UpdateTeamDialogProps = {
   teamId: number;
@@ -74,16 +81,17 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
-        form.setError('url', {
-          type: 'manual',
-          message: 'This URL is already in use.',
+        form.setError("url", {
+          type: "manual",
+          message: "This URL is already in use.",
         });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to update your team. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to update your team. Please try again later.",
       });
     }
   };
@@ -91,7 +99,11 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
-        <Fieldset variant="unstyled" className={classes.stack} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={classes.stack}
+          disabled={form.formState.isSubmitting}
+        >
           <FormField
             control={form.control}
             name="name"
@@ -117,7 +129,11 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
                 </FormControl>
                 {!form.formState.errors.url && (
                   <Text span size="xs" c="dimmed">
-                    {field.value ? `${getAppUrl()}/t/${field.value}` : <>A unique URL to identify your team</>}
+                    {field.value ? (
+                      `${getAppUrl()}/t/${field.value}`
+                    ) : (
+                      <>A unique URL to identify your team</>
+                    )}
                   </Text>
                 )}
 
@@ -136,7 +152,9 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             {form.formState.errors.root ? (
               <ControlNote>{form.formState.errors.root.message}</ControlNote>
             ) : (
-              <ControlNote tone="positive">{saved.isOn && 'Your team has been successfully updated.'}</ControlNote>
+              <ControlNote tone="positive">
+                {saved.isOn && "Your team has been successfully updated."}
+              </ControlNote>
             )}
           </Group>
         </Fieldset>

@@ -1,14 +1,17 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { createZipWriter, sanitizeZipPathSegment } from '@graffiti/lib/client-only/create-zip-writer';
-import type { ZipFileEntry } from '@graffiti/lib/client-only/create-zip-writer';
-import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { fetchPDF } from '@graffiti/lib/client-only/download-pdf';
-import { logger } from '@graffiti/lib/utils/logger';
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { ControlNoteTone } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { DocumentStatus } from "@graffiti/db/enums";
+import {
+  createZipWriter,
+  sanitizeZipPathSegment,
+} from "@graffiti/lib/client-only/create-zip-writer";
+import type { ZipFileEntry } from "@graffiti/lib/client-only/create-zip-writer";
+import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { fetchPDF } from "@graffiti/lib/client-only/download-pdf";
+import { logger } from "@graffiti/lib/utils/logger";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { ControlNoteTone } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -16,19 +19,19 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
-import { Text } from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { RadioGroupSegmented, RadioGroupSegmentedItem } from "@graffiti/ui/primitives/radio-group";
+import { Text } from "@mantine/core";
+import { useEffect, useRef, useState } from "react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
-import { useCurrentTeam } from '~/providers/team';
+import { loadEnvelopeItems } from "~/client/envelope/envelope-items";
+import { useCurrentTeam } from "~/providers/team";
 
-import shared from './dialogs.module.css';
-import classes from './envelopes-bulk-download-dialog.module.css';
+import shared from "./dialogs.module.css";
+import classes from "./envelopes-bulk-download-dialog.module.css";
 
 /**
  * The maximum number of documents that can be downloaded in a single bulk
@@ -38,7 +41,7 @@ import classes from './envelopes-bulk-download-dialog.module.css';
  */
 const MAX_BULK_DOWNLOAD_ENVELOPES = 50;
 
-const BULK_DOWNLOAD_VERSIONS = ['signed', 'original', 'pending'] as const;
+const BULK_DOWNLOAD_VERSIONS = ["signed", "original", "pending"] as const;
 
 type BulkDownloadVersion = (typeof BULK_DOWNLOAD_VERSIONS)[number];
 
@@ -49,14 +52,14 @@ export type EnvelopeBulkDownloadItem = {
 };
 
 const getDefaultVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
-  envelope.status === DocumentStatus.COMPLETED ? 'signed' : 'original';
+  envelope.status === DocumentStatus.COMPLETED ? "signed" : "original";
 
 export type EnvelopesBulkDownloadDialogProps = {
   envelopes: Array<EnvelopeBulkDownloadItem>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (successfulEnvelopeIds: Array<string>) => void;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 /**
  * The version options selectable for an envelope, mirroring the gating used
@@ -70,15 +73,15 @@ const getVersionOptions = (
 ): Array<{ value: BulkDownloadVersion; label: string }> | null => {
   if (envelope.status === DocumentStatus.COMPLETED) {
     return [
-      { value: 'signed', label: 'Signed' },
-      { value: 'original', label: 'Original' },
+      { value: "signed", label: "Signed" },
+      { value: "original", label: "Original" },
     ];
   }
 
   if (envelope.status === DocumentStatus.PENDING) {
     return [
-      { value: 'pending', label: 'Partial' },
-      { value: 'original', label: 'Original' },
+      { value: "pending", label: "Partial" },
+      { value: "original", label: "Original" },
     ];
   }
 
@@ -87,11 +90,11 @@ const getVersionOptions = (
 
 const getStatusLabel = (status: DocumentStatus) =>
   match(status)
-    .with(DocumentStatus.COMPLETED, () => 'Completed')
-    .with(DocumentStatus.PENDING, () => 'Pending')
-    .with(DocumentStatus.DRAFT, () => 'Draft')
-    .with(DocumentStatus.REJECTED, () => 'Rejected')
-    .with(DocumentStatus.CANCELLED, () => 'Cancelled')
+    .with(DocumentStatus.COMPLETED, () => "Completed")
+    .with(DocumentStatus.PENDING, () => "Pending")
+    .with(DocumentStatus.DRAFT, () => "Draft")
+    .with(DocumentStatus.REJECTED, () => "Rejected")
+    .with(DocumentStatus.CANCELLED, () => "Cancelled")
     .exhaustive();
 
 export const EnvelopesBulkDownloadDialog = ({
@@ -118,7 +121,9 @@ export const EnvelopesBulkDownloadDialog = ({
       return;
     }
 
-    setVersionMap(Object.fromEntries(envelopes.map((envelope) => [envelope.id, getDefaultVersion(envelope)])));
+    setVersionMap(
+      Object.fromEntries(envelopes.map((envelope) => [envelope.id, getDefaultVersion(envelope)])),
+    );
     setProgress(0);
     setNote(null);
   }, [open]);
@@ -155,7 +160,9 @@ export const EnvelopesBulkDownloadDialog = ({
           // Each envelope's items are grouped in their own folder. The id
           // prefix guarantees uniqueness, the truncated title keeps it
           // readable without risking overly long extraction paths.
-          const folderName = sanitizeZipPathSegment(`${envelope.id}_${envelope.title}`.slice(0, 96));
+          const folderName = sanitizeZipPathSegment(
+            `${envelope.id}_${envelope.title}`.slice(0, 96),
+          );
 
           // Buffer this envelope's files before writing so a failed envelope
           // is either fully in the zip or not at all. Files from previous
@@ -200,8 +207,8 @@ export const EnvelopesBulkDownloadDialog = ({
         zipWriter.abort();
 
         setNote({
-          tone: 'error',
-          message: 'An error occurred while downloading the documents.',
+          tone: "error",
+          message: "An error occurred while downloading the documents.",
         });
         return;
       }
@@ -217,8 +224,8 @@ export const EnvelopesBulkDownloadDialog = ({
         zipWriter.abort();
 
         setNote({
-          tone: 'error',
-          message: 'An error occurred while downloading the documents.',
+          tone: "error",
+          message: "An error occurred while downloading the documents.",
         });
 
         return;
@@ -226,7 +233,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
       if (failedDownloads > 0) {
         setNote({
-          tone: 'warning',
+          tone: "warning",
           message: `${successfulEnvelopeIds.length === 1 ? `${successfulEnvelopeIds.length} document downloaded.` : `${successfulEnvelopeIds.length} documents downloaded.`} ${failedDownloads === 1 ? `${failedDownloads} document could not be downloaded.` : `${failedDownloads} documents could not be downloaded.`}`,
         });
         onSuccess?.(successfulEnvelopeIds);
@@ -256,7 +263,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
           <DialogDescription>
             {envelopes.length === 1
-              ? 'Select the version to download for the selected document.'
+              ? "Select the version to download for the selected document."
               : `Select the version to download for each of the ${envelopes.length} selected documents.`}
           </DialogDescription>
         </DialogHeader>
@@ -264,8 +271,8 @@ export const EnvelopesBulkDownloadDialog = ({
         {isOverDownloadLimit && (
           <Notice tone="warning">
             <p>
-              You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect some documents to
-              continue.
+              You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect
+              some documents to continue.
             </p>
           </Notice>
         )}

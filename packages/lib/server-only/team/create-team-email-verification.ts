@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db';
-import { isUniqueViolation } from '@graffiti/db/errors';
-import { teamEmails, teamEmailVerifications } from '@graffiti/db/schema';
-import type { Team } from '@graffiti/db/types';
-import { ConfirmTeamEmailTemplate } from '@graffiti/email/templates/confirm-team-email';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { createTokenVerification } from '@graffiti/lib/utils/token-verification';
-import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { isUniqueViolation } from "@graffiti/db/errors";
+import { teamEmails, teamEmailVerifications } from "@graffiti/db/schema";
+import type { Team } from "@graffiti/db/types";
+import { ConfirmTeamEmailTemplate } from "@graffiti/email/templates/confirm-team-email";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { createTokenVerification } from "@graffiti/lib/utils/token-verification";
+import { eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { logger } from '../../utils/logger';
-import { getEmailContext } from '../email/get-email-context';
-import { buildTeamAccessCondition } from './team-access';
+import { sendMail } from "@graffiti/email/mailer";
+import { logger } from "../../utils/logger";
+import { getEmailContext } from "../email/get-email-context";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type CreateTeamEmailVerificationOptions = {
   userId: number;
@@ -35,7 +35,7 @@ export const createTeamEmailVerification = async ({
         buildTeamAccessCondition(team, {
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
         }),
       with: {
         teamEmail: true,
@@ -45,13 +45,13 @@ export const createTeamEmailVerification = async ({
 
     if (!team) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Team not found',
+        message: "Team not found",
       });
     }
 
     if (team.teamEmail || team.emailVerification) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Team already has an email or existing email verification.',
+        message: "Team already has an email or existing email verification.",
       });
     }
 
@@ -64,7 +64,7 @@ export const createTeamEmailVerification = async ({
 
       if (existingTeamEmail) {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-          message: 'Email already taken by another team.',
+          message: "Email already taken by another team.",
         });
       }
 
@@ -85,7 +85,7 @@ export const createTeamEmailVerification = async ({
 
     if (isUniqueViolation(error)) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-        message: 'Email already taken by another team.',
+        message: "Email already taken by another team.",
       });
     }
 
@@ -113,9 +113,9 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
   });
 
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: team.id,
     },
   });

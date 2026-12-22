@@ -1,18 +1,18 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { EnvelopeItem, Field } from '@graffiti/db/types';
-import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { sortBy, unique } from 'remeda';
+import { FieldType } from "@graffiti/db/enums";
+import type { EnvelopeItem, Field } from "@graffiti/db/types";
+import { checkboxValidationSigns } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+import { sortBy, unique } from "remeda";
 
-import { validateCheckboxLength } from '../advanced-fields-validation/validate-checkbox';
-import { AppError, AppErrorCode } from '../errors/app-error';
-import { ZCheckboxFieldMeta } from '../types/field-meta';
-import { isRequiredField } from './advanced-fields-helpers';
-import { groupFieldsByGroupId } from './field-groups';
-import { parseCheckboxCustomText } from './fields';
+import { validateCheckboxLength } from "../advanced-fields-validation/validate-checkbox";
+import { AppError, AppErrorCode } from "../errors/app-error";
+import { ZCheckboxFieldMeta } from "../types/field-meta";
+import { isRequiredField } from "./advanced-fields-helpers";
+import { groupFieldsByGroupId } from "./field-groups";
+import { parseCheckboxCustomText } from "./fields";
 
-type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]['value'];
+type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]["value"];
 
-type EnvelopeItemOrder = Pick<EnvelopeItem, 'id' | 'order'>;
+type EnvelopeItemOrder = Pick<EnvelopeItem, "id" | "order">;
 
 /**
  * Why an inserted signing item is not valid.
@@ -20,7 +20,7 @@ type EnvelopeItemOrder = Pick<EnvelopeItem, 'id' | 'order'>;
  * Can extend this as a union in the future to cover other validation errors.
  */
 type SigningItemValidationError = {
-  type: 'CHECKBOX_LENGTH';
+  type: "CHECKBOX_LENGTH";
   validationRule: CheckboxValidationRule;
   validationLength: number;
   selectedCount: number;
@@ -139,7 +139,9 @@ const createSigningItem = (fields: Array<Field>, groupId: string | null): Signin
  * Validates an inserted item. Only checkbox items currently carry a rule which can be
  * violated after insertion, since selections are counted across all of the item's fields.
  */
-const resolveSigningItemValidationError = (fields: Array<Field>): SigningItemValidationError | null => {
+const resolveSigningItemValidationError = (
+  fields: Array<Field>,
+): SigningItemValidationError | null => {
   const [firstField] = fields;
 
   if (firstField.type !== FieldType.CHECKBOX) {
@@ -158,14 +160,17 @@ const resolveSigningItemValidationError = (fields: Array<Field>): SigningItemVal
     return null;
   }
 
-  const checkboxValidationRule = checkboxValidationSigns.find((sign) => sign.label === validationRule);
+  const checkboxValidationRule = checkboxValidationSigns.find(
+    (sign) => sign.label === validationRule,
+  );
 
   if (!checkboxValidationRule) {
     return null;
   }
 
   const selectedCount = fields.reduce(
-    (total, field) => total + (field.customText ? unique(parseCheckboxCustomText(field.customText)).length : 0),
+    (total, field) =>
+      total + (field.customText ? unique(parseCheckboxCustomText(field.customText)).length : 0),
     0,
   );
 
@@ -174,17 +179,21 @@ const resolveSigningItemValidationError = (fields: Array<Field>): SigningItemVal
   }
 
   return {
-    type: 'CHECKBOX_LENGTH',
+    type: "CHECKBOX_LENGTH",
     validationRule: checkboxValidationRule.value,
     validationLength,
     selectedCount,
   };
 };
 
-const sortFieldsByAttributes = (fields: Array<Field>, envelopeItems: Array<EnvelopeItemOrder>): Array<Field> => {
+const sortFieldsByAttributes = (
+  fields: Array<Field>,
+  envelopeItems: Array<EnvelopeItemOrder>,
+): Array<Field> => {
   return sortBy(
     fields,
-    (field) => envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId)?.order ?? 0,
+    (field) =>
+      envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId)?.order ?? 0,
     (field) => field.page,
     (field) => Number(field.positionY),
     (field) => Number(field.positionX),
@@ -195,7 +204,8 @@ const sortFieldsByAttributes = (fields: Array<Field>, envelopeItems: Array<Envel
  * Whether the fields stop their recipients completing the document: a group counts as one
  * field, and checkbox rules apply to inserted fields.
  */
-export const hasIncompleteFields = (fields: Array<Field>): boolean => getPendingSigningItems(fields).length > 0;
+export const hasIncompleteFields = (fields: Array<Field>): boolean =>
+  getPendingSigningItems(fields).length > 0;
 
 type AssertRecipientFieldsCompleteOptions = {
   recipientId: number;
@@ -205,7 +215,10 @@ type AssertRecipientFieldsCompleteOptions = {
 /**
  * Throws if the recipient's fields stop them completing the document.
  */
-export const assertRecipientFieldsComplete = ({ recipientId, fields }: AssertRecipientFieldsCompleteOptions): void => {
+export const assertRecipientFieldsComplete = ({
+  recipientId,
+  fields,
+}: AssertRecipientFieldsCompleteOptions): void => {
   if (hasIncompleteFields(fields)) {
     throw new AppError(AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS, {
       message: `Recipient ${recipientId} has unsigned fields`,

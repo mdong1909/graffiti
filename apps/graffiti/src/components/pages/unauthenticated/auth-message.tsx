@@ -1,5 +1,5 @@
-import { Box, Stack, Title } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { Box, Stack, Title } from "@mantine/core";
+import type { ReactNode } from "react";
 
 export type AuthMessageProps = {
   title: ReactNode;

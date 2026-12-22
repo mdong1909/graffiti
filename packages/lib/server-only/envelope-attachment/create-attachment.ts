@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { envelopeAttachments } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { envelopeAttachments } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 
 export type CreateAttachmentOptions = {
   envelopeId: string;
@@ -15,9 +15,14 @@ export type CreateAttachmentOptions = {
   };
 };
 
-export const createAttachment = async ({ envelopeId, teamId, userId, data }: CreateAttachmentOptions) => {
+export const createAttachment = async ({
+  envelopeId,
+  teamId,
+  userId,
+  data,
+}: CreateAttachmentOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
-    id: { type: 'envelopeId', id: envelopeId },
+    id: { type: "envelopeId", id: envelopeId },
     userId,
     teamId,
     type: null,
@@ -29,13 +34,13 @@ export const createAttachment = async ({ envelopeId, teamId, userId, data }: Cre
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
   if (envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.REJECTED) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Attachments can not be modified after the document has been completed or rejected',
+      message: "Attachments can not be modified after the document has been completed or rejected",
     });
   }
 
@@ -43,7 +48,7 @@ export const createAttachment = async ({ envelopeId, teamId, userId, data }: Cre
     .insert(envelopeAttachments)
     .values({
       envelopeId,
-      type: 'link',
+      type: "link",
       ...data,
     })
     .returning();

@@ -243,14 +243,14 @@ Brief description of the resource and what you can do with it.
 ## Create a Resource
 
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/document', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/document", {
+  method: "POST",
   headers: {
-    Authorization: 'Bearer YOUR_API_TOKEN',
-    'Content-Type': 'application/json',
+    Authorization: "Bearer YOUR_API_TOKEN",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    title: 'Service Agreement',
+    title: "Service Agreement",
   }),
 });
 ```

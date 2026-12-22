@@ -1,9 +1,9 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZWebhookDocumentEventSchema } from '../../../types/webhook-payload';
-import type { JobDefinition } from '../../client/_internal/job';
+import { ZWebhookDocumentEventSchema } from "../../../types/webhook-payload";
+import type { JobDefinition } from "../../client/_internal/job";
 
-const EXECUTE_WEBHOOK_JOB_DEFINITION_ID = 'internal.execute-webhook';
+const EXECUTE_WEBHOOK_JOB_DEFINITION_ID = "internal.execute-webhook";
 
 const EXECUTE_WEBHOOK_JOB_DEFINITION_SCHEMA = z.object({
   webhookId: z.string(),
@@ -14,15 +14,18 @@ export type TExecuteWebhookJobDefinition = z.infer<typeof EXECUTE_WEBHOOK_JOB_DE
 
 export const EXECUTE_WEBHOOK_JOB_DEFINITION = {
   id: EXECUTE_WEBHOOK_JOB_DEFINITION_ID,
-  name: 'Execute Webhook',
-  version: '1.0.0',
+  name: "Execute Webhook",
+  version: "1.0.0",
   trigger: {
     name: EXECUTE_WEBHOOK_JOB_DEFINITION_ID,
     schema: EXECUTE_WEBHOOK_JOB_DEFINITION_SCHEMA,
   },
   handler: async ({ payload, io }) => {
-    const handler = await import('./execute-webhook.handler');
+    const handler = await import("./execute-webhook.handler");
 
     await handler.run({ payload, io });
   },
-} as const satisfies JobDefinition<typeof EXECUTE_WEBHOOK_JOB_DEFINITION_ID, TExecuteWebhookJobDefinition>;
+} as const satisfies JobDefinition<
+  typeof EXECUTE_WEBHOOK_JOB_DEFINITION_ID,
+  TExecuteWebhookJobDefinition
+>;

@@ -1,13 +1,13 @@
-import { toSafeHref } from '@graffiti/lib/utils/is-http-url';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { Box, Group, Stack, Text } from '@mantine/core';
-import { ArrowSquareOutIcon, PaperclipIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { toSafeHref } from "@graffiti/lib/utils/is-http-url";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import { Box, Group, Stack, Text } from "@mantine/core";
+import { ArrowSquareOutIcon, PaperclipIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 
-import { fetchAttachmentsByToken } from '~/client/signing/sign-routes';
+import { fetchAttachmentsByToken } from "~/client/signing/sign-routes";
 
-import classes from './document-signing.module.css';
+import classes from "./document-signing.module.css";
 
 export type DocumentSigningAttachmentsPopoverProps = {
   envelopeId: string;
@@ -79,7 +79,9 @@ export const DocumentSigningAttachmentsPopover = ({
 };
 
 const useAttachmentsByToken = (envelopeId: string, token: string) => {
-  const [attachments, setAttachments] = useState<Awaited<ReturnType<typeof fetchAttachmentsByToken>>>([]);
+  const [attachments, setAttachments] = useState<
+    Awaited<ReturnType<typeof fetchAttachmentsByToken>>
+  >([]);
 
   useEffect(() => {
     let isCurrent = true;

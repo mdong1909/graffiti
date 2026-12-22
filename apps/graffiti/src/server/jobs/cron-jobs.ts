@@ -3,8 +3,8 @@
  * that every name is a job the registry knows.
  */
 export const CRON_JOB_NAMES = {
-  expireRecipientsSweep: 'internal.expire-recipients-sweep',
-  sealDocumentSweep: 'internal.seal-document-sweep',
-  sendSigningRemindersSweep: 'internal.send-signing-reminders-sweep',
-  cleanupRateLimits: 'internal.cleanup-rate-limits',
+  expireRecipientsSweep: "internal.expire-recipients-sweep",
+  sealDocumentSweep: "internal.seal-document-sweep",
+  sendSigningRemindersSweep: "internal.send-signing-reminders-sweep",
+  cleanupRateLimits: "internal.cleanup-rate-limits",
 } as const;

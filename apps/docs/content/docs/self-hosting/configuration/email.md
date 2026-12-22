@@ -28,6 +28,7 @@ All transports require sender configuration:
 | -------------------------------- | --------------------------------- | -------- |
 | `NEXT_PRIVATE_SMTP_FROM_ADDRESS` | Email address shown as the sender | Yes      |
 | `NEXT_PRIVATE_SMTP_FROM_NAME`    | Display name shown as the sender  | Yes      |
+
 ```bash
 NEXT_PRIVATE_SMTP_FROM_ADDRESS="noreply@example.com"
 NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
@@ -60,6 +61,7 @@ Use this for standard SMTP servers that authenticate with username and password.
 | `NEXT_PRIVATE_SMTP_SERVICE`           | Nodemailer service preset (e.g., `gmail`) |             |
 
 **Example Configuration:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="smtp.example.com"
@@ -73,6 +75,7 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 ### Common SMTP Provider Examples
 
 **Gmail / Google Workspace:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="smtp.gmail.com"
@@ -89,6 +92,7 @@ Security](https://myaccount.google.com/apppasswords).
 :::
 
 **Microsoft 365 / Outlook:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="smtp.office365.com"
@@ -100,6 +104,7 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 ```
 
 **Amazon SES:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="email-smtp.us-east-1.amazonaws.com"
@@ -111,6 +116,7 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 ```
 
 **Postmark:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="smtp.postmarkapp.com"
@@ -137,6 +143,7 @@ Some providers use API key authentication instead of username/password. Use this
 | `NEXT_PRIVATE_SMTP_SECURE`      | Use TLS on connection | `false`  |
 
 **SendGrid Example:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-api"
 NEXT_PRIVATE_SMTP_HOST="smtp.sendgrid.net"
@@ -159,6 +166,7 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 | `NEXT_PRIVATE_RESEND_API_KEY` | Your Resend API key |
 
 **Example Configuration:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="resend"
 NEXT_PRIVATE_RESEND_API_KEY="re_xxxxxxxxxxxxxxxxxxxx"
@@ -220,6 +228,7 @@ Set the variables in the table above, including `NEXT_PRIVATE_RESEND_API_KEY` an
 | `NEXT_PRIVATE_MAILCHANNELS_DKIM_PRIVATE_KEY` | DKIM private key for signing           |                                           |
 
 **Example Configuration:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="mailchannels"
 NEXT_PRIVATE_MAILCHANNELS_API_KEY="your-api-key"
@@ -228,6 +237,7 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 ```
 
 **With DKIM Signing:**
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="mailchannels"
 NEXT_PRIVATE_MAILCHANNELS_API_KEY="your-api-key"
@@ -242,17 +252,17 @@ NEXT_PRIVATE_SMTP_FROM_NAME="Documenso"
 
 Documenso uses React Email templates for all outgoing emails. The templates are located in `packages/email/templates/` and include:
 
-| Template                  | Purpose                                   |
-| ------------------------- | ----------------------------------------- |
-| `document-invite.tsx`     | Signing invitation sent to recipients     |
-| `document-completed.tsx`  | Notification when all parties have signed |
-| `document-pending.tsx`    | Reminder for pending signatures           |
-| `document-cancel.tsx`     | Notification when a document is cancelled |
-| `document-rejected.tsx`   | Notification when a recipient rejects     |
-| `confirm-email.tsx`       | Email verification for new accounts       |
-| `forgot-password.tsx`     | Password reset request                    |
-| `reset-password.tsx`      | Password reset confirmation               |
-| `team-invite.tsx`         | Team invitation                           |
+| Template                 | Purpose                                   |
+| ------------------------ | ----------------------------------------- |
+| `document-invite.tsx`    | Signing invitation sent to recipients     |
+| `document-completed.tsx` | Notification when all parties have signed |
+| `document-pending.tsx`   | Reminder for pending signatures           |
+| `document-cancel.tsx`    | Notification when a document is cancelled |
+| `document-rejected.tsx`  | Notification when a recipient rejects     |
+| `confirm-email.tsx`      | Email verification for new accounts       |
+| `forgot-password.tsx`    | Password reset request                    |
+| `reset-password.tsx`     | Password reset confirmation               |
+| `team-invite.tsx`        | Team invitation                           |
 
 ### Branding Customization
 
@@ -279,12 +289,14 @@ Test your email configuration by creating an account or resetting a password. Th
 For development or testing, use a local SMTP server like [Inbucket](https://www.inbucket.org/), [Mailpit](https://github.com/axllent/mailpit), or [Mailhog](https://github.com/mailhog/MailHog). The default development setup (`docker/development/compose.yml`) already runs Inbucket, with its web UI on port 9000 and SMTP on port 2500.
 
 To run one standalone instead:
+
 ```bash
 # Using Docker
 docker run -d -p 1025:1025 -p 8025:8025 mailhog/mailhog
 ```
 
 Configure Documenso to use the test server:
+
 ```bash
 NEXT_PRIVATE_SMTP_TRANSPORT="smtp-auth"
 NEXT_PRIVATE_SMTP_HOST="localhost"
@@ -298,6 +310,7 @@ View sent emails at `http://localhost:8025`.
 ### Checking Logs
 
 Email sending errors appear in the application logs. Check container or server logs for messages containing `mailer` or `email`:
+
 ```bash
 # Docker
 docker logs documenso 2>&1 | grep -i email
@@ -311,6 +324,7 @@ docker compose logs app 2>&1 | grep -i email
 ### SPF Configuration
 
 SPF (Sender Policy Framework) authorizes servers to send email for your domain. Add a TXT record to your DNS:
+
 ```
 v=spf1 include:_spf.example.com ~all
 ```
@@ -363,6 +377,7 @@ For MailChannels, configure DKIM directly in Documenso using the environment var
 ### DMARC Configuration
 
 DMARC (Domain-based Message Authentication, Reporting, and Conformance) tells receiving servers how to handle emails that fail SPF or DKIM checks. Add a TXT record:
+
 ```
 _dmarc.yourdomain.com  TXT  "v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com"
 ```

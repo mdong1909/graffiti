@@ -1,5 +1,5 @@
-import { Column, Img, Row, Section } from '../components';
-import { getEmailAssetUrl } from '../utils/asset-url';
+import { Column, Img, Row, Section } from "../components";
+import { getEmailAssetUrl } from "../utils/asset-url";
 
 export interface TemplateDocumentImageProps {
   assetBaseUrl: string;
@@ -13,7 +13,11 @@ export const TemplateDocumentImage = ({ assetBaseUrl, className }: TemplateDocum
         <Column />
 
         <Column>
-          <Img className="mx-auto h-42" src={getEmailAssetUrl(assetBaseUrl, 'static/document.png')} alt="Graffiti" />
+          <Img
+            className="mx-auto h-42"
+            src={getEmailAssetUrl(assetBaseUrl, "static/document.png")}
+            alt="Graffiti"
+          />
         </Column>
 
         <Column />

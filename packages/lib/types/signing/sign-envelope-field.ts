@@ -1,17 +1,17 @@
-import { FieldType } from '@graffiti/db/enums';
-import { SignatureSchema } from '@graffiti/db/zod';
-import { ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
-import { ZFieldSchema } from '@graffiti/lib/types/field';
-import { z } from 'zod';
+import { FieldType } from "@graffiti/db/enums";
+import { SignatureSchema } from "@graffiti/db/zod";
+import { ZRecipientActionAuthSchema } from "@graffiti/lib/types/document-auth";
+import { ZFieldSchema } from "@graffiti/lib/types/field";
+import { z } from "zod";
 
-const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
+const ZSignEnvelopeFieldValue = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(FieldType.CHECKBOX),
-    value: z.array(z.number()).describe('The indices of the selected options'),
+    value: z.array(z.number()).describe("The indices of the selected options"),
   }),
   z.object({
     type: z.literal(FieldType.RADIO),
-    value: z.number().nullable().describe('The index of the selected option'),
+    value: z.number().nullable().describe("The index of the selected option"),
   }),
   z.object({
     type: z.literal(FieldType.NUMBER),
@@ -65,7 +65,7 @@ export const ZSignEnvelopeFieldResponseSchema = z.object({
   })
     .array()
     .describe(
-      'Every field affected by the request. Contains the signed field plus any fields in the same group which were inserted or uninserted alongside it.',
+      "Every field affected by the request. Contains the signed field plus any fields in the same group which were inserted or uninserted alongside it.",
     ),
 });
 

@@ -1,10 +1,10 @@
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -12,20 +12,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Group } from '@mantine/core';
-import { BellIcon } from '@phosphor-icons/react';
-import { AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
-import { useRefetch, useView } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
-import { RefreshProvider, useRefresh } from '~/client/fate/refresh-context';
-import { useAsyncAction } from '~/client/fate/use-async-action';
-import { postTeamInviteAction } from '~/client/team/team-invite-action';
-import { TeamInvitationsView, teamInvitationsRequest } from '~/client/team/views';
+} from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Group } from "@mantine/core";
+import { BellIcon } from "@phosphor-icons/react";
+import { AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { useRefetch, useView } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+import { RefreshProvider, useRefresh } from "~/client/fate/refresh-context";
+import { useAsyncAction } from "~/client/fate/use-async-action";
+import { postTeamInviteAction } from "~/client/team/team-invite-action";
+import { TeamInvitationsView, teamInvitationsRequest } from "~/client/team/views";
 
-import classes from './team-invitations.module.css';
+import classes from "./team-invitations.module.css";
 
 export const TeamInvitations = ({ className }: { className?: string }) => {
   const request = teamInvitationsRequest(TeamMemberInviteStatus.PENDING);
@@ -59,8 +59,8 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
 
                       <DialogDescription className={classes.dialogDescription}>
                         <span>
-                          You have <strong>{data.length}</strong> pending{' '}
-                          {data.length === 1 ? 'invitation' : 'invitations'}
+                          You have <strong>{data.length}</strong> pending{" "}
+                          {data.length === 1 ? "invitation" : "invitations"}
                         </span>
                       </DialogDescription>
                     </DialogHeader>
@@ -75,7 +75,8 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
               }
             >
               <span>
-                You have <strong>{data.length}</strong> pending {data.length === 1 ? 'invitation' : 'invitations'}
+                You have <strong>{data.length}</strong> pending{" "}
+                {data.length === 1 ? "invitation" : "invitations"}
               </span>
             </Notice>
           </AnimateGenericFadeInOut>
@@ -139,13 +140,16 @@ const AcceptTeamInvitationButton = ({ token, onError }: InvitationActionButtonPr
     mutateAsync: acceptTeamInvitation,
     isPending,
     isSuccess,
-  } = useAsyncAction(async (input: { token: string }) => await postTeamInviteAction(input, 'accept'), {
-    onSuccess: async () => {
-      await refreshSession();
-      await refresh();
+  } = useAsyncAction(
+    async (input: { token: string }) => await postTeamInviteAction(input, "accept"),
+    {
+      onSuccess: async () => {
+        await refreshSession();
+        await refresh();
+      },
+      onError: () => onError("Unable to join this team at this time."),
     },
-    onError: () => onError('Unable to join this team at this time.'),
-  });
+  );
 
   return (
     <Button
@@ -169,13 +173,16 @@ const DeclineTeamInvitationButton = ({ token, onError }: InvitationActionButtonP
     mutateAsync: declineTeamInvitation,
     isPending,
     isSuccess,
-  } = useAsyncAction(async (input: { token: string }) => await postTeamInviteAction(input, 'decline'), {
-    onSuccess: async () => {
-      await refreshSession();
-      await refresh();
+  } = useAsyncAction(
+    async (input: { token: string }) => await postTeamInviteAction(input, "decline"),
+    {
+      onSuccess: async () => {
+        await refreshSession();
+        await refresh();
+      },
+      onError: () => onError("Unable to decline this invitation at this time."),
     },
-    onError: () => onError('Unable to decline this invitation at this time.'),
-  });
+  );
 
   return (
     <Button

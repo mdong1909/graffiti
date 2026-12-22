@@ -1,14 +1,14 @@
-import { findFoldersInternal } from '@graffiti/lib/server-only/folder/find-folders-internal';
-import { getFolderBreadcrumbs } from '@graffiti/lib/server-only/folder/get-folder-breadcrumbs';
-import { ZFolderTypeSchema } from '@graffiti/lib/types/folder-type';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { findFoldersInternal } from "@graffiti/lib/server-only/folder/find-folders-internal";
+import { getFolderBreadcrumbs } from "@graffiti/lib/server-only/folder/get-folder-breadcrumbs";
+import { ZFolderTypeSchema } from "@graffiti/lib/types/folder-type";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { nullWhenNotFound } from '../errors';
-import { argsRecordId, parseArgsRecordId } from '../team/args-record-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { nullWhenNotFound } from "../errors";
+import { argsRecordId, parseArgsRecordId } from "../team/args-record-id";
 
 export type FolderRecord = {
   id: string;
@@ -30,7 +30,7 @@ export type FolderRecord = {
   subfolders: string | null;
 };
 
-export const folderDataView = dataView<FolderRecord>('Folder')({
+export const folderDataView = dataView<FolderRecord>("Folder")({
   id: true,
   name: true,
   userId: true,
@@ -47,7 +47,7 @@ export const folderDataView = dataView<FolderRecord>('Folder')({
   subfolders: true,
 });
 
-export type Folder = Entity<typeof folderDataView, 'Folder'>;
+export type Folder = Entity<typeof folderDataView, "Folder">;
 
 const ZTeamFoldersArgsSchema = z.object({
   teamId: z.number().int(),
@@ -66,7 +66,7 @@ export type TeamFoldersRecord = {
   breadcrumbs: Array<FolderRecord>;
 };
 
-export const teamFoldersDataView = dataView<TeamFoldersRecord>('TeamFolders')({
+export const teamFoldersDataView = dataView<TeamFoldersRecord>("TeamFolders")({
   id: true,
   type: true,
   folders: list(folderDataView),
@@ -75,7 +75,7 @@ export const teamFoldersDataView = dataView<TeamFoldersRecord>('TeamFolders')({
 
 export type TeamFolders = Entity<
   typeof teamFoldersDataView,
-  'TeamFolders',
+  "TeamFolders",
   {
     folders: Array<Folder>;
     breadcrumbs: Array<Folder>;
@@ -143,7 +143,7 @@ export const teamFoldersType = fateType<TeamFoldersRecord>({
     return records.filter((record) => record !== null);
   },
   root: {
-    name: 'teamFolders',
+    name: "teamFolders",
     id: (_ctx, args) => argsRecordId(ZTeamFoldersArgsSchema, args),
   },
 });

@@ -1,17 +1,17 @@
-import { getConfig } from '@graffiti/lib/utils/config';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Stack, TextInput } from '@mantine/core';
-import type { TurnstileInstance } from '@marsidev/react-turnstile';
-import { Turnstile } from '@marsidev/react-turnstile';
-import { useRouter } from '@void/react';
-import { useRef } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { getConfig } from "@graffiti/lib/utils/config";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Stack, TextInput } from "@mantine/core";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import { Turnstile } from "@marsidev/react-turnstile";
+import { useRouter } from "@void/react";
+import { useRef } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { authClient } from '../../client/auth-client';
+import { authClient } from "../../client/auth-client";
 
 const ZForgotPasswordFormSchema = z.object({
   email: zEmail().min(1),
@@ -27,7 +27,7 @@ export const ForgotPasswordForm = () => {
 
   const form = useForm<TForgotPasswordFormSchema>({
     values: {
-      email: '',
+      email: "",
     },
     resolver: zodResolver(ZForgotPasswordFormSchema),
   });
@@ -38,11 +38,13 @@ export const ForgotPasswordForm = () => {
     let token: string | undefined;
 
     if (turnstileSiteKey) {
-      token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
+      token = await turnstileRef.current
+        ?.getResponsePromise(3000)
+        .catch((error: unknown) => undefined);
 
       if (!token) {
-        form.setError('root', {
-          message: 'Please complete the CAPTCHA challenge before requesting a reset email.',
+        form.setError("root", {
+          message: "Please complete the CAPTCHA challenge before requesting a reset email.",
         });
 
         return;
@@ -52,17 +54,17 @@ export const ForgotPasswordForm = () => {
     // The result is ignored on purpose: the page says the same thing whether or not the email has an account.
     await authClient.requestPasswordReset({
       email,
-      redirectTo: '/reset-password',
+      redirectTo: "/reset-password",
       fetchOptions: token
         ? {
             headers: {
-              'x-captcha-response': token,
+              "x-captcha-response": token,
             },
           }
         : undefined,
     });
 
-    await router.visit('/check-email');
+    await router.visit("/check-email");
 
     form.reset();
   };
@@ -80,7 +82,7 @@ export const ForgotPasswordForm = () => {
           type="email"
           label="Email"
           error={form.formState.errors.email?.message}
-          {...form.register('email')}
+          {...form.register("email")}
         />
       </Fieldset>
 
@@ -89,8 +91,8 @@ export const ForgotPasswordForm = () => {
           ref={turnstileRef}
           siteKey={turnstileSiteKey}
           options={{
-            size: 'flexible',
-            appearance: 'always',
+            size: "flexible",
+            appearance: "always",
           }}
         />
       )}

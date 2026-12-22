@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { Context } from 'hono';
-import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { Context } from "hono";
+import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { z } from "zod";
 
-import { getCscOAuthFlowCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
+import { getCscOAuthFlowCookieName, getCscCookieBaseOptions, getCscCookieSecret } from "./shared";
 
 /**
  * `csc_oauth_flow` — single-round-trip carrier across `/api/csc/oauth/authorize`
@@ -19,7 +19,7 @@ const CSC_OAUTH_FLOW_MAX_AGE_SECONDS = 60 * 10; // 10 minutes — matches /api/a
 
 const ZCscOAuthFlowPayloadSchema = z.object({
   /** `'service'` for the first round-trip, `'credential'` for the SAD round-trip. */
-  scope: z.enum(['service', 'credential']),
+  scope: z.enum(["service", "credential"]),
   /** Arctic-generated CSRF token; re-validated against `?state` at callback. */
   state: z.string().min(1),
   /** Arctic-generated PKCE verifier (RFC 7636); paired with the URL's `code_challenge`. */
@@ -37,13 +37,21 @@ type SetCscOAuthFlowCookieOptions = {
   payload: TCscOAuthFlowPayload;
 };
 
-export const setCscOAuthFlowCookie = async (options: SetCscOAuthFlowCookieOptions): Promise<void> => {
+export const setCscOAuthFlowCookie = async (
+  options: SetCscOAuthFlowCookieOptions,
+): Promise<void> => {
   const { c, payload } = options;
 
-  await setSignedCookie(c, getCscOAuthFlowCookieName(), JSON.stringify(payload), getCscCookieSecret(), {
-    ...getCscCookieBaseOptions(),
-    maxAge: CSC_OAUTH_FLOW_MAX_AGE_SECONDS,
-  });
+  await setSignedCookie(
+    c,
+    getCscOAuthFlowCookieName(),
+    JSON.stringify(payload),
+    getCscCookieSecret(),
+    {
+      ...getCscCookieBaseOptions(),
+      maxAge: CSC_OAUTH_FLOW_MAX_AGE_SECONDS,
+    },
+  );
 };
 
 /**
@@ -65,7 +73,7 @@ export const getCscOAuthFlowCookie = async (c: Context): Promise<TCscOAuthFlowPa
     parsedJson = JSON.parse(raw);
   } catch {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC OAuth flow cookie payload is not valid JSON.',
+      message: "CSC OAuth flow cookie payload is not valid JSON.",
     });
   }
 
@@ -73,7 +81,7 @@ export const getCscOAuthFlowCookie = async (c: Context): Promise<TCscOAuthFlowPa
 
   if (!result.success) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC OAuth flow cookie payload failed schema validation.',
+      message: "CSC OAuth flow cookie payload failed schema validation.",
     });
   }
 

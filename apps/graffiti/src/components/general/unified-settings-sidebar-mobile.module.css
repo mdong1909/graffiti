@@ -20,17 +20,17 @@
     cursor: pointer;
   }
 
-  .tab[data-active='true'] {
+  .tab[data-active="true"] {
     border-bottom-color: var(--mantine-color-text);
     color: var(--mantine-color-text);
   }
 
-  .tab[data-active='true'][data-scope='team'] {
+  .tab[data-active="true"][data-scope="team"] {
     border-bottom-color: #3b82f6;
     color: #1d4ed8;
   }
 
-  [data-mantine-color-scheme='dark'] .tab[data-active='true'][data-scope='team'] {
+  [data-mantine-color-scheme="dark"] .tab[data-active="true"][data-scope="team"] {
     color: #93c5fd;
   }
 }

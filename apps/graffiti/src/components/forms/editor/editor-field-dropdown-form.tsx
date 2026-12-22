@@ -1,33 +1,50 @@
-import { DEFAULT_FIELD_FONT_SIZE } from '@graffiti/lib/types/field-meta';
-import type { TDropdownFieldMeta as DropdownFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Group } from '@mantine/core';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+import { DEFAULT_FIELD_FONT_SIZE } from "@graffiti/lib/types/field-meta";
+import type { TDropdownFieldMeta as DropdownFieldMeta } from "@graffiti/lib/types/field-meta";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Group } from "@mantine/core";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
 import {
   EditorGenericFontSizeField,
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
-} from './editor-field-generic-field-forms';
-import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import {
+  EditorFormRemoveValueButton,
+  EditorFormValueList,
+  EditorFormValuesSection,
+} from "./editor-form-parts";
+import classes from "./editor-form.module.css";
 
 const ZDropdownFieldFormSchema = z.object({
   defaultValue: z.string().optional(),
   values: z
     .object({
       value: z.string().min(1, {
-        message: 'Option value cannot be empty',
+        message: "Option value cannot be empty",
       }),
     })
     .array()
     .min(1, {
-      message: 'Dropdown must have at least one option',
+      message: "Dropdown must have at least one option",
     })
     .superRefine((values, ctx) => {
       const seen = new Map<string, Array<number>>(); // value → indices
@@ -40,12 +57,12 @@ const ZDropdownFieldFormSchema = z.object({
       });
 
       for (const [key, indices] of seen) {
-        if (indices.length > 1 && key.trim() !== '') {
+        if (indices.length > 1 && key.trim() !== "") {
           for (const i of indices) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: 'Duplicate values are not allowed',
-              path: [i, 'value'],
+              message: "Duplicate values are not allowed",
+              path: [i, "value"],
             });
           }
         }
@@ -65,16 +82,16 @@ type EditorFieldDropdownFormProps = {
 
 export const EditorFieldDropdownForm = ({
   value = {
-    type: 'dropdown',
+    type: "dropdown",
   },
   onValueChange,
 }: EditorFieldDropdownFormProps) => {
   const form = useForm<TDropdownFieldFormSchema>({
     resolver: zodResolver(ZDropdownFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       defaultValue: value.defaultValue,
-      values: value.values || [{ value: 'Option 1' }],
+      values: value.values || [{ value: "Option 1" }],
       required: value.required || false,
       readOnly: value.readOnly || false,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
@@ -86,9 +103,9 @@ export const EditorFieldDropdownForm = ({
   });
 
   const addValue = () => {
-    const currentValues = form.getValues('values') || [];
+    const currentValues = form.getValues("values") || [];
 
-    let newValue = 'New option';
+    let newValue = "New option";
 
     // Iterate to create a unique value
     for (let i = 0; i < currentValues.length; i++) {
@@ -102,11 +119,11 @@ export const EditorFieldDropdownForm = ({
 
     const newValues = [...currentValues, { value: newValue }];
 
-    form.setValue('values', newValues);
+    form.setValue("values", newValues);
   };
 
   const removeValue = (index: number) => {
-    const currentValues = form.getValues('values') || [];
+    const currentValues = form.getValues("values") || [];
 
     if (currentValues.length === 1) {
       return;
@@ -116,10 +133,10 @@ export const EditorFieldDropdownForm = ({
     const removedValue = currentValues[index].value;
     newValues.splice(index, 1);
 
-    form.setValue('values', newValues);
+    form.setValue("values", newValues);
 
-    if (form.getValues('defaultValue') === removedValue) {
-      form.setValue('defaultValue', undefined);
+    if (form.getValues("defaultValue") === removedValue) {
+      form.setValue("defaultValue", undefined);
     }
   };
 
@@ -128,7 +145,7 @@ export const EditorFieldDropdownForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'dropdown',
+        type: "dropdown",
         ...validatedFormValues.data,
       });
     }
@@ -150,8 +167,8 @@ export const EditorFieldDropdownForm = ({
                 <FormControl>
                   <Select
                     {...field}
-                    value={field.value ?? '-1'}
-                    onValueChange={(value) => field.onChange(value === '-1' ? undefined : value)}
+                    value={field.value ?? "-1"}
+                    onValueChange={(value) => field.onChange(value === "-1" ? undefined : value)}
                   >
                     <SelectTrigger data-testid="field-form-defaultValue">
                       <SelectValue placeholder="Default Value" />
@@ -160,7 +177,7 @@ export const EditorFieldDropdownForm = ({
                       {(formValues.values || [])
                         .filter((item) => item.value)
                         .map((item, index) => (
-                          <SelectItem key={index} value={item.value || ''}>
+                          <SelectItem key={index} value={item.value || ""}>
                             {item.value}
                           </SelectItem>
                         ))}
@@ -183,7 +200,13 @@ export const EditorFieldDropdownForm = ({
           <EditorFormValuesSection title="Dropdown values" onAdd={addValue}>
             <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
-                <Group component="li" key={`dropdown-value-${index}`} gap={8} wrap="nowrap" align="flex-start">
+                <Group
+                  component="li"
+                  key={`dropdown-value-${index}`}
+                  gap={8}
+                  wrap="nowrap"
+                  align="flex-start"
+                >
                   <FormField
                     control={form.control}
                     name={`values.${index}.value`}

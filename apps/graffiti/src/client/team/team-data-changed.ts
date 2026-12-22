@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useRefetch } from 'react-fate';
+import { useEffect } from "react";
+import { useRefetch } from "react-fate";
 
 const listeners = new Set<() => void>();
 

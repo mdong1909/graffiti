@@ -9,7 +9,7 @@
   }
 
   .gradient::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: -1px;
     padding: 1px;

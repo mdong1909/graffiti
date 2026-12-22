@@ -1,7 +1,7 @@
-import { setTimeout as sleep } from 'node:timers/promises';
+import { setTimeout as sleep } from "node:timers/promises";
 
-import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
+import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
 import {
   recipients,
   envelopes,
@@ -9,44 +9,58 @@ import {
   webhookCalls as webhookCallsTable,
   webhooks,
   documentMetas,
-} from '@graffiti/db/schema';
-import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import type { Field, Recipient } from '@graffiti/db/types';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
-import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
-import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { and, eq, like, asc } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
-import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
-import type { APIRequestContext, Page } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+} from "@graffiti/db/schema";
+import { seedBlankDocument, seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import type { Field, Recipient } from "@graffiti/db/types";
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type {
+  TRecipientAccessAuth,
+  TRecipientAccessAuthTypes,
+} from "@graffiti/lib/types/document-auth";
+import { ZDocumentAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import {
+  createDocumentAuthOptions,
+  createRecipientAuthOptions,
+} from "@graffiti/lib/utils/document-auth";
+import { and, eq, like, asc } from "drizzle-orm";
+import { getAppUrl } from "../fixtures/app-url";
+import {
+  getCompleteButton,
+  insertSigningFields,
+  waitForSigningCanvas,
+} from "../fixtures/envelope-signing";
+import type { APIRequestContext, Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { apiCreateEnvelope, apiCreateTestContext, apiDistributeEnvelopeRaw } from '../fixtures/api-seeds';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
-import { parseJsonText, readJson } from '../fixtures/json';
-import { signSignaturePad } from '../fixtures/signature';
-import { generateEmailTwoFactorCode, generateExternalTwoFactorCode } from '../fixtures/two-factor';
+import {
+  apiCreateEnvelope,
+  apiCreateTestContext,
+  apiDistributeEnvelopeRaw,
+} from "../fixtures/api-seeds";
+import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "../fixtures/authentication";
+import { getEnvelopeEditorSettingsTrigger } from "../fixtures/envelope-editor";
+import { parseJsonText, readJson } from "../fixtures/json";
+import { signSignaturePad } from "../fixtures/signature";
+import { generateEmailTwoFactorCode, generateExternalTwoFactorCode } from "../fixtures/two-factor";
 import {
   canDeliverToWebhookReceiver,
   expectValidWebhookSignature,
   seedWebhook,
   startWebhookReceiver,
-} from '../fixtures/webhook-receiver';
+} from "../fixtures/webhook-receiver";
 
-test.describe.configure({ mode: 'parallel', timeout: 60_000 });
+test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-const EXTERNAL: Array<TRecipientAccessAuthTypes> = ['EXTERNAL_TWO_FACTOR_AUTH'];
+const EXTERNAL: Array<TRecipientAccessAuthTypes> = ["EXTERNAL_TWO_FACTOR_AUTH"];
 
 const EVENT_TYPE = WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
-const NO_RECEIVER_REASON = 'The server does not allow webhooks to 127.0.0.1';
+const NO_RECEIVER_REASON = "The server does not allow webhooks to 127.0.0.1";
 
 type WebhookReceiver = Awaited<ReturnType<typeof startWebhookReceiver>>;
 
@@ -61,7 +75,10 @@ test.afterEach(async () => {
  *
  * Without fields, a recipient can complete through the API alone.
  */
-const seedDocument = async (accessAuths: Array<Array<TRecipientAccessAuthTypes>>, fields: Array<FieldType> = []) => {
+const seedDocument = async (
+  accessAuths: Array<Array<TRecipientAccessAuthTypes>>,
+  fields: Array<FieldType> = [],
+) => {
   const { user: owner, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
@@ -85,12 +102,26 @@ const seedDocument = async (accessAuths: Array<Array<TRecipientAccessAuthTypes>>
 /**
  * Starts the endpoint of the sender and subscribes it to external 2FA requests of the team.
  */
-const seedReceiver = async ({ userId, teamId, enabled }: { userId: number; teamId: number; enabled?: boolean }) => {
+const seedReceiver = async ({
+  userId,
+  teamId,
+  enabled,
+}: {
+  userId: number;
+  teamId: number;
+  enabled?: boolean;
+}) => {
   const receiver = await startWebhookReceiver();
 
   receivers.push(receiver);
 
-  const webhook = await seedWebhook({ webhookUrl: receiver.url, events: [EVENT_TYPE], userId, teamId, enabled });
+  const webhook = await seedWebhook({
+    webhookUrl: receiver.url,
+    events: [EVENT_TYPE],
+    userId,
+    teamId,
+    enabled,
+  });
 
   return { receiver, webhook };
 };
@@ -116,15 +147,15 @@ const callRecipientRoute = async (
     recipient,
     input,
   }: {
-    route: 'access-auth-external-code' | 'complete';
-    recipient: Pick<Recipient, 'id' | 'token'>;
+    route: "access-auth-external-code" | "complete";
+    recipient: Pick<Recipient, "id" | "token">;
     input: Record<string, unknown>;
   },
 ) => {
   const res = await request.post(`${WEBAPP_BASE_URL}/api/sign/${recipient.token}/${route}`, {
     headers: {
       ...WEBAPP_ORIGIN_HEADERS,
-      'x-forwarded-for': recipientIp(recipient.id),
+      "x-forwarded-for": recipientIp(recipient.id),
     },
     data: input,
   });
@@ -139,14 +170,17 @@ const callRecipientRoute = async (
  *
  * Returns `SENT`, or the error code when the server refuses.
  */
-const requestCode = async (request: APIRequestContext, recipient: Pick<Recipient, 'id' | 'token'>) => {
+const requestCode = async (
+  request: APIRequestContext,
+  recipient: Pick<Recipient, "id" | "token">,
+) => {
   const { errorCode } = await callRecipientRoute(request, {
-    route: 'access-auth-external-code',
+    route: "access-auth-external-code",
     recipient,
     input: {},
   });
 
-  return errorCode ?? 'SENT';
+  return errorCode ?? "SENT";
 };
 
 /**
@@ -160,22 +194,26 @@ const completeDocument = async (
     envelopeId,
     recipient,
     accessAuthOptions,
-  }: { envelopeId: string; recipient: Pick<Recipient, 'id' | 'token'>; accessAuthOptions?: TRecipientAccessAuth },
+  }: {
+    envelopeId: string;
+    recipient: Pick<Recipient, "id" | "token">;
+    accessAuthOptions?: TRecipientAccessAuth;
+  },
 ): Promise<string> => {
   const { data, errorCode } = await callRecipientRoute(request, {
-    route: 'complete',
+    route: "complete",
     recipient,
     input: { envelopeId, accessAuthOptions },
   });
 
-  return errorCode ?? data?.status ?? 'missing-status';
+  return errorCode ?? data?.status ?? "missing-status";
 };
 
 const find2FAAuditLogs = async (envelopeId: string) => {
   const auditLogs = await db.query.documentAuditLogs.findMany({
     where: and(
       eq(documentAuditLogs.envelopeId, envelopeId),
-      like(documentAuditLogs.type, 'DOCUMENT_ACCESS_AUTH_2FA_%'),
+      like(documentAuditLogs.type, "DOCUMENT_ACCESS_AUTH_2FA_%"),
     ),
     orderBy: [asc(documentAuditLogs.createdAt)],
   });
@@ -187,21 +225,24 @@ const find2FAAuditLogs = async (envelopeId: string) => {
   });
 };
 
-const openTwoFactorStep = async (page: Page, recipient: Pick<Recipient, 'token'> & { fields: Array<Field> }) => {
+const openTwoFactorStep = async (
+  page: Page,
+  recipient: Pick<Recipient, "token"> & { fields: Array<Field> },
+) => {
   await page.goto(`/sign/${recipient.token}`);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
   await getCompleteButton(page).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
 
-  return page.getByRole('dialog');
+  return page.getByRole("dialog");
 };
 
-test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA code sent to the webhook of the sender', async ({
+test("[DOCUMENT_AUTH]: recipient completes the document with the external 2FA code sent to the webhook of the sender", async ({
   page,
 }) => {
   test.skip(!canDeliverToWebhookReceiver, NO_RECEIVER_REASON);
@@ -218,16 +259,18 @@ test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA co
   const dialog = await openTwoFactorStep(page, recipient);
 
   // External-only recipients go straight to the code input; no email is offered or sent.
-  await expect(dialog.getByText('The sender of this document has sent you a 6-digit verification code.')).toBeVisible();
-  await expect(dialog.getByText('Email verification')).not.toBeVisible();
+  await expect(
+    dialog.getByText("The sender of this document has sent you a 6-digit verification code."),
+  ).toBeVisible();
+  await expect(dialog.getByText("Email verification")).not.toBeVisible();
 
   await expect.poll(() => receiver.requests.length).toBe(1);
 
   const [request] = receiver.requests;
   const event = JSON.parse(request.body);
 
-  expectValidWebhookSignature(request, webhook.secret ?? '');
-  expect(request.headers['webhook-id']).toBe(event.id);
+  expectValidWebhookSignature(request, webhook.secret ?? "");
+  expect(request.headers["webhook-id"]).toBe(event.id);
 
   // The exact shape: a new field such as the signing token of the recipient must not appear unnoticed.
   expect(event).toEqual({
@@ -249,26 +292,26 @@ test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA co
 
   const { code } = event.data;
 
-  await dialog.getByLabel('2FA code').fill(code === '000000' ? '111111' : '000000');
-  await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
-  await expect(dialog.getByText('Invalid verification code. Please try again.')).toBeVisible();
+  await dialog.getByLabel("2FA code").fill(code === "000000" ? "111111" : "000000");
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
+  await expect(dialog.getByText("Invalid verification code. Please try again.")).toBeVisible();
 
-  await dialog.getByLabel('2FA code').fill(code);
-  await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
+  await dialog.getByLabel("2FA code").fill(code);
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 
   const updatedRecipient = assertFound(
     await db.query.recipients.findFirst({
       where: eq(recipients.id, recipient.id),
     }),
-    'recipient',
+    "recipient",
   );
   expect(updatedRecipient.signingStatus).toBe(SigningStatus.SIGNED);
 
   expect(await find2FAAuditLogs(envelopeId)).toEqual([
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_REQUESTED', recipientId: recipient.id, method: 'external' },
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_FAILED', recipientId: recipient.id, method: 'external' },
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_VALIDATED', recipientId: recipient.id, method: 'external' },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED", recipientId: recipient.id, method: "external" },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_FAILED", recipientId: recipient.id, method: "external" },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED", recipientId: recipient.id, method: "external" },
   ]);
 
   // The code is a credential, so the webhook logs keep each delivery without it.
@@ -279,11 +322,13 @@ test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA co
   expect(JSON.stringify(webhookCalls)).not.toContain(code);
 
   for (const webhookCall of webhookCalls) {
-    expect(webhookCall.requestBody).toMatchObject({ data: { recipientId: recipient.id, code: '[redacted]' } });
+    expect(webhookCall.requestBody).toMatchObject({
+      data: { recipientId: recipient.id, code: "[redacted]" },
+    });
   }
 });
 
-test('[DOCUMENT_AUTH]: recipient with email and external 2FA gets a code from the sender only after they choose it', async ({
+test("[DOCUMENT_AUTH]: recipient with email and external 2FA gets a code from the sender only after they choose it", async ({
   page,
 }) => {
   test.skip(!canDeliverToWebhookReceiver, NO_RECEIVER_REASON);
@@ -293,30 +338,30 @@ test('[DOCUMENT_AUTH]: recipient with email and external 2FA gets a code from th
     team,
     envelopeId,
     recipients: [recipient],
-  } = await seedDocument([['TWO_FACTOR_AUTH', 'EXTERNAL_TWO_FACTOR_AUTH']], [FieldType.SIGNATURE]);
+  } = await seedDocument([["TWO_FACTOR_AUTH", "EXTERNAL_TWO_FACTOR_AUTH"]], [FieldType.SIGNATURE]);
 
   const { receiver } = await seedReceiver({ userId: owner.id, teamId: team.id });
 
   const dialog = await openTwoFactorStep(page, recipient);
 
-  await expect(dialog.getByRole('heading', { name: 'Choose verification method' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /Email verification/ })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Choose verification method" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Email verification/ })).toBeVisible();
   expect(receiver.requests).toHaveLength(0);
 
-  await dialog.getByRole('button', { name: /Code from the sender/ }).click();
+  await dialog.getByRole("button", { name: /Code from the sender/ }).click();
   await expect.poll(() => receiver.requests.length).toBe(1);
 
-  await dialog.getByLabel('2FA code').fill(readCode(receiver, 0));
-  await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
+  await dialog.getByLabel("2FA code").fill(readCode(receiver, 0));
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 
   expect(await find2FAAuditLogs(envelopeId)).toEqual([
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_REQUESTED', recipientId: recipient.id, method: 'external' },
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_VALIDATED', recipientId: recipient.id, method: 'external' },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED", recipientId: recipient.id, method: "external" },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED", recipientId: recipient.id, method: "external" },
   ]);
 });
 
-test('[DOCUMENT_AUTH]: recipient sees an error when the webhook fails and can ask for the code again', async ({
+test("[DOCUMENT_AUTH]: recipient sees an error when the webhook fails and can ask for the code again", async ({
   page,
 }) => {
   test.skip(!canDeliverToWebhookReceiver, NO_RECEIVER_REASON);
@@ -334,22 +379,22 @@ test('[DOCUMENT_AUTH]: recipient sees an error when the webhook fails and can as
 
   const dialog = await openTwoFactorStep(page, recipient);
 
-  await expect(dialog.getByText('We could not send your code.')).toBeVisible();
+  await expect(dialog.getByText("We could not send your code.")).toBeVisible();
   expect(receiver.requests).toHaveLength(1);
   expect(await find2FAAuditLogs(envelopeId)).toEqual([]);
 
   receiver.respondWith({ status: 200 });
 
-  await dialog.getByRole('button', { name: 'Resend code' }).click();
+  await dialog.getByRole("button", { name: "Resend code" }).click();
   await expect.poll(() => receiver.requests.length).toBe(2);
-  await expect(dialog.getByText('We could not send your code.')).not.toBeVisible();
+  await expect(dialog.getByText("We could not send your code.")).not.toBeVisible();
 
-  await dialog.getByLabel('2FA code').fill(readCode(receiver, 1));
-  await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
+  await dialog.getByLabel("2FA code").fill(readCode(receiver, 1));
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 });
 
-test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient, to an enabled webhook of their team', async ({
+test("[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient, to an enabled webhook of their team", async ({
   request,
 }) => {
   test.skip(!canDeliverToWebhookReceiver, NO_RECEIVER_REASON);
@@ -359,7 +404,7 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
     team,
     envelopeId,
     recipients: [recipient, emailOnly],
-  } = await seedDocument([EXTERNAL, ['TWO_FACTOR_AUTH']]);
+  } = await seedDocument([EXTERNAL, ["TWO_FACTOR_AUTH"]]);
 
   const otherTeam = await seedDocument([EXTERNAL]);
 
@@ -371,9 +416,15 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
 
   expect(await requestCode(request, recipient)).toBe(AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED);
 
-  const { receiver, webhook } = await seedReceiver({ userId: owner.id, teamId: team.id, enabled: false });
+  const { receiver, webhook } = await seedReceiver({
+    userId: owner.id,
+    teamId: team.id,
+    enabled: false,
+  });
 
-  expect(await requestCode(request, recipient), 'disabled webhook').toBe(AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED);
+  expect(await requestCode(request, recipient), "disabled webhook").toBe(
+    AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED,
+  );
   expect(receiver.requests).toHaveLength(0);
 
   await db
@@ -386,37 +437,45 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
   // A redirect is a failure and is not followed, so the code cannot be led to another address.
   receiver.respondWith({ status: 302, headers: { location: `${receiver.origin}/moved` } });
 
-  expect(await requestCode(request, recipient), 'redirect').toBe(AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED);
-  expect(receiver.requests.map((received) => received.path)).toEqual(['/hook']);
+  expect(await requestCode(request, recipient), "redirect").toBe(
+    AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED,
+  );
+  expect(receiver.requests.map((received) => received.path)).toEqual(["/hook"]);
 
   receiver.respondWith({ status: 200 });
 
-  expect(await requestCode(request, recipient)).toBe('SENT');
+  expect(await requestCode(request, recipient)).toBe("SENT");
   expect(receiver.requests).toHaveLength(2);
 
-  expect(await requestCode(request, emailOnly), 'recipient without external 2FA').toBe(AppErrorCode.INVALID_REQUEST);
-  expect(await requestCode(request, { id: emailOnly.id, token: 'unknown-token' })).toBe(AppErrorCode.NOT_FOUND);
+  expect(await requestCode(request, emailOnly), "recipient without external 2FA").toBe(
+    AppErrorCode.INVALID_REQUEST,
+  );
+  expect(await requestCode(request, { id: emailOnly.id, token: "unknown-token" })).toBe(
+    AppErrorCode.NOT_FOUND,
+  );
 
   expect(
     await completeDocument(request, {
       envelopeId,
       recipient,
-      accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: readCode(receiver, 1) },
+      accessAuthOptions: { type: "EXTERNAL_TWO_FACTOR_AUTH", token: readCode(receiver, 1) },
     }),
-  ).toBe('SIGNED');
+  ).toBe("SIGNED");
 
-  expect(await requestCode(request, recipient), 'signed recipient').toBe(AppErrorCode.RECIPIENT_ALREADY_SIGNED);
+  expect(await requestCode(request, recipient), "signed recipient").toBe(
+    AppErrorCode.RECIPIENT_ALREADY_SIGNED,
+  );
 
   expect(receiver.requests).toHaveLength(2);
   expect(otherTeamReceiver.requests).toHaveLength(0);
 
   expect(await find2FAAuditLogs(envelopeId)).toEqual([
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_REQUESTED', recipientId: recipient.id, method: 'external' },
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_VALIDATED', recipientId: recipient.id, method: 'external' },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED", recipientId: recipient.id, method: "external" },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED", recipientId: recipient.id, method: "external" },
   ]);
 });
 
-test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent only once it is the turn of the recipient', async ({
+test("[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent only once it is the turn of the recipient", async ({
   request,
 }) => {
   test.skip(!canDeliverToWebhookReceiver, NO_RECEIVER_REASON);
@@ -432,7 +491,7 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
     }),
-    'envelope',
+    "envelope",
   );
 
   await db
@@ -467,102 +526,119 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
     await completeDocument(request, {
       envelopeId,
       recipient: first,
-      accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code },
+      accessAuthOptions: { type: "EXTERNAL_TWO_FACTOR_AUTH", token: code },
     }),
-  ).toBe('SIGNED');
+  ).toBe("SIGNED");
 
-  expect(await requestCode(request, second)).toBe('SENT');
+  expect(await requestCode(request, second)).toBe("SENT");
   expect(JSON.parse(receiver.requests[0].body).data.recipientId).toBe(second.id);
 });
 
-test('[DOCUMENT_AUTH]: completion refuses each code that is not the current external 2FA code of the recipient', async ({
+test("[DOCUMENT_AUTH]: completion refuses each code that is not the current external 2FA code of the recipient", async ({
   request,
 }) => {
   const {
     envelopeId,
     recipients: [target, peer, emailOnly],
-  } = await seedDocument([EXTERNAL, EXTERNAL, ['TWO_FACTOR_AUTH']]);
+  } = await seedDocument([EXTERNAL, EXTERNAL, ["TWO_FACTOR_AUTH"]]);
 
   const otherDocument = await seedDocument([EXTERNAL]);
 
-  const external = async (recipientId: number, id = envelopeId, now?: number): Promise<TRecipientAccessAuth> => {
+  const external = async (
+    recipientId: number,
+    id = envelopeId,
+    now?: number,
+  ): Promise<TRecipientAccessAuth> => {
     const code = generateExternalTwoFactorCode({ envelopeId: id, recipientId }, now);
 
-    return { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code };
+    return { type: "EXTERNAL_TWO_FACTOR_AUTH", token: code };
   };
 
   const peerCode = await external(peer.id);
 
-  expect(await completeDocument(request, { envelopeId, recipient: peer, accessAuthOptions: peerCode })).toBe('SIGNED');
+  expect(
+    await completeDocument(request, { envelopeId, recipient: peer, accessAuthOptions: peerCode }),
+  ).toBe("SIGNED");
 
-  expect(await completeDocument(request, { envelopeId, recipient: target })).toBe(AppErrorCode.UNAUTHORIZED);
+  expect(await completeDocument(request, { envelopeId, recipient: target })).toBe(
+    AppErrorCode.UNAUTHORIZED,
+  );
 
   const invalidCodes = [
     {
-      name: 'code of another recipient of the envelope',
+      name: "code of another recipient of the envelope",
       recipient: target,
       accessAuthOptions: peerCode,
-      method: 'external',
+      method: "external",
     },
     {
-      name: 'code of a recipient of another envelope',
+      name: "code of a recipient of another envelope",
       recipient: target,
       accessAuthOptions: await external(otherDocument.recipients[0].id, otherDocument.envelopeId),
-      method: 'external',
+      method: "external",
     },
     {
-      name: 'code that expired',
+      name: "code that expired",
       recipient: target,
       accessAuthOptions: await external(target.id, envelopeId, Date.now() - 5 * 60_000),
-      method: 'external',
+      method: "external",
     },
     {
-      name: 'email code for a recipient with only external 2FA',
+      name: "email code for a recipient with only external 2FA",
       recipient: target,
       accessAuthOptions: {
-        type: 'TWO_FACTOR_AUTH',
-        method: 'email',
+        type: "TWO_FACTOR_AUTH",
+        method: "email",
         token: generateEmailTwoFactorCode({ envelopeId, email: target.email }),
       },
-      method: 'email',
+      method: "email",
     },
     {
-      name: 'external code for a recipient with only internal 2FA',
+      name: "external code for a recipient with only internal 2FA",
       recipient: emailOnly,
       accessAuthOptions: await external(emailOnly.id),
-      method: 'external',
+      method: "external",
     },
-  ] satisfies Array<{ name: string; recipient: Recipient; accessAuthOptions: TRecipientAccessAuth; method: string }>;
+  ] satisfies Array<{
+    name: string;
+    recipient: Recipient;
+    accessAuthOptions: TRecipientAccessAuth;
+    method: string;
+  }>;
 
   for (const { name, recipient, accessAuthOptions } of invalidCodes) {
-    expect(await completeDocument(request, { envelopeId, recipient, accessAuthOptions }), name).toBe(
-      AppErrorCode.TWO_FACTOR_AUTH_FAILED,
-    );
+    expect(
+      await completeDocument(request, { envelopeId, recipient, accessAuthOptions }),
+      name,
+    ).toBe(AppErrorCode.TWO_FACTOR_AUTH_FAILED);
   }
 
   const signedRecipients = await db.query.recipients.findMany({
-    where: and(eq(recipients.envelopeId, envelopeId), eq(recipients.signingStatus, SigningStatus.SIGNED)),
+    where: and(
+      eq(recipients.envelopeId, envelopeId),
+      eq(recipients.signingStatus, SigningStatus.SIGNED),
+    ),
   });
 
   expect(signedRecipients.map((recipient) => recipient.id)).toEqual([peer.id]);
 
   expect(await find2FAAuditLogs(envelopeId)).toEqual([
-    { type: 'DOCUMENT_ACCESS_AUTH_2FA_VALIDATED', recipientId: peer.id, method: 'external' },
+    { type: "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED", recipientId: peer.id, method: "external" },
     ...invalidCodes.map(({ recipient, method }) => ({
-      type: 'DOCUMENT_ACCESS_AUTH_2FA_FAILED',
+      type: "DOCUMENT_ACCESS_AUTH_2FA_FAILED",
       recipientId: recipient.id,
       method,
     })),
   ]);
 });
 
-test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of the external 2FA code', async ({
+test("[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of the external 2FA code", async ({
   page,
 }) => {
   const {
     envelopeId,
     recipients: [recipient],
-  } = await seedDocument([['ACCOUNT', 'EXTERNAL_TWO_FACTOR_AUTH']]);
+  } = await seedDocument([["ACCOUNT", "EXTERNAL_TWO_FACTOR_AUTH"]]);
 
   const { user: recipientUser } = await seedUser();
 
@@ -576,9 +652,13 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
 
   const { request } = page.context();
 
-  expect(await completeDocument(request, { envelopeId, recipient, accessAuthOptions: { type: 'ACCOUNT' } })).toBe(
-    AppErrorCode.TWO_FACTOR_AUTH_FAILED,
-  );
+  expect(
+    await completeDocument(request, {
+      envelopeId,
+      recipient,
+      accessAuthOptions: { type: "ACCOUNT" },
+    }),
+  ).toBe(AppErrorCode.TWO_FACTOR_AUTH_FAILED);
 
   const code = generateExternalTwoFactorCode({ envelopeId, recipientId: recipient.id });
 
@@ -586,20 +666,20 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
     await completeDocument(request, {
       envelopeId,
       recipient,
-      accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code },
+      accessAuthOptions: { type: "EXTERNAL_TWO_FACTOR_AUTH", token: code },
     }),
-  ).toBe('SIGNED');
+  ).toBe("SIGNED");
 });
 
-test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoint for the codes', async () => {
+test("[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoint for the codes", async () => {
   const { user: owner, team, api } = await apiCreateTestContext();
 
   const { id: envelopeId } = await apiCreateEnvelope(api, {
-    title: 'External 2FA',
+    title: "External 2FA",
     recipients: [
       {
         email: seedTestEmail(),
-        name: 'Signer',
+        name: "Signer",
         role: RecipientRole.SIGNER,
         accessAuth: EXTERNAL,
         actionAuth: [],
@@ -620,19 +700,19 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
   const withoutEndpointRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
   expect(withoutEndpointRes.ok).toBe(false);
-  expect(JSON.stringify(withoutEndpointRes)).toContain('no endpoint for the codes');
+  expect(JSON.stringify(withoutEndpointRes)).toContain("no endpoint for the codes");
 
   const draftEnvelope = assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
     }),
-    'envelope',
+    "envelope",
   );
-  expect(draftEnvelope.status).toBe('DRAFT');
+  expect(draftEnvelope.status).toBe("DRAFT");
 
   // The URL is never called here; sending only needs the subscription to exist.
   await seedWebhook({
-    webhookUrl: 'https://example.invalid/hook',
+    webhookUrl: "https://example.invalid/hook",
     events: [EVENT_TYPE],
     userId: owner.id,
     teamId: team.id,
@@ -643,7 +723,7 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
   expect(withEndpointRes.ok, JSON.stringify(withEndpointRes)).toBe(true);
 });
 
-test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through the API but do not offer it', async ({
+test("[DOCUMENT_AUTH]: document settings keep external 2FA that was set through the API but do not offer it", async ({
   page,
 }) => {
   const { user: owner, team } = await seedUser();
@@ -663,38 +743,42 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
   });
 
   await openSecuritySettings(page);
-  await page.getByTestId('documentAccessSelectValue').click();
-  await expect(page.getByRole('option', { name: 'Require account' })).toBeVisible();
-  await expect(page.getByRole('option', { name: 'Require external 2FA' })).not.toBeVisible();
+  await page.getByTestId("documentAccessSelectValue").click();
+  await expect(page.getByRole("option", { name: "Require account" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Require external 2FA" })).not.toBeVisible();
 
   await page.goto(`/t/${team.url}/documents/${externalDocument.id}/edit`);
   await openSecuritySettings(page);
-  await expect(page.getByTestId('documentAccessSelectValue')).toContainText('Require external 2FA');
+  await expect(page.getByTestId("documentAccessSelectValue")).toContainText("Require external 2FA");
 
-  await page.getByRole('button', { name: 'General' }).click();
-  await page.locator('input[name="externalId"]').fill('saved-from-the-settings-dialog');
-  await page.getByRole('button', { name: 'Update' }).click();
-  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await page.getByRole("button", { name: "General" }).click();
+  await page.locator('input[name="externalId"]').fill("saved-from-the-settings-dialog");
+  await page.getByRole("button", { name: "Update" }).click();
+  await expect(page.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   const savedDocument = assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, externalDocument.id),
     }),
-    'envelope',
+    "envelope",
   );
 
-  expect(savedDocument.externalId).toBe('saved-from-the-settings-dialog');
-  expect(ZDocumentAuthOptionsSchema.parse(savedDocument.authOptions).globalAccessAuth).toEqual(EXTERNAL);
+  expect(savedDocument.externalId).toBe("saved-from-the-settings-dialog");
+  expect(ZDocumentAuthOptionsSchema.parse(savedDocument.authOptions).globalAccessAuth).toEqual(
+    EXTERNAL,
+  );
 });
 
 const openSecuritySettings = async (page: Page) => {
   await getEnvelopeEditorSettingsTrigger(page).click();
-  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
-  await page.getByRole('button', { name: 'Security' }).click();
+  await expect(page.getByRole("heading", { name: "Document Settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Security" }).click();
 };
 
-test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes', async ({ request }) => {
-  test.skip(process.env.DANGEROUS_BYPASS_RATE_LIMITS === 'true', 'Rate limits are bypassed');
+test("[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes", async ({
+  request,
+}) => {
+  test.skip(process.env.DANGEROUS_BYPASS_RATE_LIMITS === "true", "Rate limits are bypassed");
   test.setTimeout(120_000);
 
   const {
@@ -703,7 +787,7 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
   } = await seedDocument([EXTERNAL]);
 
   const code = generateExternalTwoFactorCode({ envelopeId, recipientId: recipient.id });
-  const wrongCode = code === '000000' ? '111111' : '000000';
+  const wrongCode = code === "000000" ? "111111" : "000000";
 
   // The limit counts in fixed 15-minute buckets. When a reset is close, wait for it so that all attempts share one bucket.
   const windowMs = 15 * 60_000;
@@ -717,7 +801,7 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
     await completeDocument(request, {
       envelopeId,
       recipient,
-      accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token },
+      accessAuthOptions: { type: "EXTERNAL_TWO_FACTOR_AUTH", token },
     });
 
   for (let attempt = 1; attempt <= 5; attempt++) {
@@ -730,7 +814,7 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
     await db.query.recipients.findFirst({
       where: eq(recipients.id, recipient.id),
     }),
-    'recipient',
+    "recipient",
   );
   expect(updatedRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
 });

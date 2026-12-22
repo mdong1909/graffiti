@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes } from "@graffiti/db/schema";
 import type {
   TGetTeamAnalyticsMemberActivityRequest,
   TGetTeamAnalyticsMemberActivityResponse,
-} from '@graffiti/lib/types/team/get-team-analytics.types';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+} from "@graffiti/lib/types/team/get-team-analytics.types";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
-import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
+import { resolveTeamAnalyticsRange } from "../../utils/team-analytics-range";
 import {
   buildFirstSentCtes,
   calculateTeamAnalyticsCompletionRate,
@@ -15,7 +15,7 @@ import {
   getTeamAnalyticsMembers,
   getTeamAnalyticsScope,
   toTeamAnalyticsCount,
-} from './get-team-analytics-scope';
+} from "./get-team-analytics-scope";
 
 export type GetTeamAnalyticsMemberActivityOptions = TGetTeamAnalyticsMemberActivityRequest & {
   userId: number;
@@ -102,7 +102,7 @@ export const getTeamAnalyticsMemberActivity = async ({
       return b.sent - a.sent;
     }
 
-    return (a.name || a.email).localeCompare(b.name || b.email, undefined, { sensitivity: 'base' });
+    return (a.name || a.email).localeCompare(b.name || b.email, undefined, { sensitivity: "base" });
   });
 
   return {

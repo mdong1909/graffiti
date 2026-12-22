@@ -1,35 +1,45 @@
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
-import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
+import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { ListRow, ListRowMenuButton, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { Stack } from '@mantine/core';
-import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
-import { Suspense } from 'react';
-import { useListView, useRequest, useView, useViews } from 'react-fate';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import {
+  ListRow,
+  ListRowMenuButton,
+  PlaceholderRows,
+  RowList,
+} from "@graffiti/ui/primitives/row-list";
+import { Stack } from "@mantine/core";
+import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { Suspense } from "react";
+import { useListView, useRequest, useView, useViews } from "react-fate";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import { useRefetchOnTeamDataChange } from '~/client/team/team-data-changed';
-import { TeamMemberListView, TeamMemberView, TeamMembersPageView, teamMembersRequest } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
+import { useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
+import {
+  TeamMemberListView,
+  TeamMemberView,
+  TeamMembersPageView,
+  teamMembersRequest,
+} from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
 
-import { TeamMemberDeleteDialog } from '../dialogs/team-member-delete-dialog';
-import type { TeamMemberDeleteDisableReason } from '../dialogs/team-member-delete-dialog';
-import { TeamMemberUpdateDialog } from '../dialogs/team-member-update-dialog';
-import classes from './tables.module.css';
+import { TeamMemberDeleteDialog } from "../dialogs/team-member-delete-dialog";
+import type { TeamMemberDeleteDisableReason } from "../dialogs/team-member-delete-dialog";
+import { TeamMemberUpdateDialog } from "../dialogs/team-member-update-dialog";
+import classes from "./tables.module.css";
 
 export const TeamMembersTable = () => {
   return (
@@ -82,11 +92,11 @@ const TeamMembersTableContent = () => {
   // The owner cannot be removed, and nobody can act on a role above their own.
   const getDeleteDisableReason = (member: TeamMemberRow): TeamMemberDeleteDisableReason | null => {
     if (team.ownerUserId === member.userId) {
-      return 'TEAM_OWNER';
+      return "TEAM_OWNER";
     }
 
     if (!isTeamRoleWithinUserHierarchy(team.currentTeamRole, member.teamRole)) {
-      return 'HIGHER_ROLE';
+      return "HIGHER_ROLE";
     }
 
     return null;
@@ -105,9 +115,13 @@ const TeamMembersTableContent = () => {
               key={member.id}
               mark={
                 <Avatar size={28}>
-                  {member.avatarImageId && <AvatarImage src={formatAvatarUrl(member.avatarImageId)} />}
+                  {member.avatarImageId && (
+                    <AvatarImage src={formatAvatarUrl(member.avatarImageId)} />
+                  )}
                   <AvatarFallback>
-                    {member.name ? extractInitials(member.name) : member.email.slice(0, 1).toUpperCase()}
+                    {member.name
+                      ? extractInitials(member.name)
+                      : member.email.slice(0, 1).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               }
@@ -146,7 +160,11 @@ type TeamMemberActionsProps = {
   isUpdateDisabled: boolean;
 };
 
-const TeamMemberActions = ({ member, deleteDisableReason, isUpdateDisabled }: TeamMemberActionsProps) => {
+const TeamMemberActions = ({
+  member,
+  deleteDisableReason,
+  isUpdateDisabled,
+}: TeamMemberActionsProps) => {
   const team = useCurrentTeam();
 
   return (
@@ -162,7 +180,7 @@ const TeamMemberActions = ({ member, deleteDisableReason, isUpdateDisabled }: Te
           currentUserTeamRole={team.currentTeamRole}
           teamId={team.id}
           memberId={member.id}
-          memberName={member.name ?? ''}
+          memberName={member.name ?? ""}
           memberTeamRole={member.teamRole}
           trigger={
             <DropdownMenuItem
@@ -180,7 +198,7 @@ const TeamMemberActions = ({ member, deleteDisableReason, isUpdateDisabled }: Te
           teamId={team.id}
           teamName={team.name}
           memberId={member.id}
-          memberName={member.name ?? ''}
+          memberName={member.name ?? ""}
           memberEmail={member.email}
           disableReason={deleteDisableReason}
           trigger={

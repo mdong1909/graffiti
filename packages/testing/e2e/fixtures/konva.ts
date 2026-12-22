@@ -1,8 +1,12 @@
-import type { Page } from '@playwright/test';
-import type Konva from 'konva';
+import type { Page } from "@playwright/test";
+import type Konva from "konva";
 
-export const getKonvaElementCountForPage = async (page: Page, pageNumber: number, elementSelector: string) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+export const getKonvaElementCountForPage = async (
+  page: Page,
+  pageNumber: number,
+  elementSelector: string,
+) => {
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   return await page.evaluate(
     ({ pageNumber, elementSelector }) => {
@@ -22,7 +26,7 @@ export const getKonvaElementCountForPage = async (page: Page, pageNumber: number
  * multi-select behaviour (marquee drag and Shift+click).
  */
 export const getKonvaTransformerNodeCountForPage = async (page: Page, pageNumber: number) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   return await page.evaluate(
     ({ pageNumber }) => {
@@ -34,7 +38,7 @@ export const getKonvaTransformerNodeCountForPage = async (page: Page, pageNumber
         return 0;
       }
 
-      const transformer = stage.find('Transformer')[0];
+      const transformer = stage.find("Transformer")[0];
 
       if (!transformer) {
         return 0;
@@ -50,8 +54,12 @@ export const getKonvaTransformerNodeCountForPage = async (page: Page, pageNumber
  * Returns a Konva node's bounding box in canvas pixels, so it can be clicked
  * through Playwright's mouse.
  */
-export const getKonvaNodeClientRectForPage = async (page: Page, pageNumber: number, selector: string) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+export const getKonvaNodeClientRectForPage = async (
+  page: Page,
+  pageNumber: number,
+  selector: string,
+) => {
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   return await page.evaluate(
     ({ pageNumber, selector }) => {
@@ -70,8 +78,12 @@ export const getKonvaNodeClientRectForPage = async (page: Page, pageNumber: numb
   );
 };
 
-export const isKonvaNodeVisibleForPage = async (page: Page, pageNumber: number, selector: string) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+export const isKonvaNodeVisibleForPage = async (
+  page: Page,
+  pageNumber: number,
+  selector: string,
+) => {
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   return await page.evaluate(
     ({ pageNumber, selector }) => {
@@ -95,9 +107,9 @@ export const clickKonvaFieldOption = async (
   page: Page,
   pageNumber: number,
   fieldId: string,
-  option: { type: 'checkbox' | 'radio'; index: number },
+  option: { type: "checkbox" | "radio"; index: number },
 ) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   const didFire = await page.evaluate(
     ({ pageNumber, fieldId, option }) => {
@@ -110,15 +122,18 @@ export const clickKonvaFieldOption = async (
         return false;
       }
 
-      const attributeName = option.type === 'checkbox' ? 'internalCheckboxIndex' : 'internalRadioIndex';
+      const attributeName =
+        option.type === "checkbox" ? "internalCheckboxIndex" : "internalRadioIndex";
 
-      const optionNode = fieldGroup.find((node: Konva.Node) => node.getAttr(attributeName) === option.index)[0];
+      const optionNode = fieldGroup.find(
+        (node: Konva.Node) => node.getAttr(attributeName) === option.index,
+      )[0];
 
       if (!optionNode) {
         return false;
       }
 
-      optionNode.fire('pointerclick', {}, true);
+      optionNode.fire("pointerclick", {}, true);
 
       return true;
     },
@@ -126,7 +141,9 @@ export const clickKonvaFieldOption = async (
   );
 
   if (!didFire) {
-    throw new Error(`Unable to find ${option.type} option ${option.index} for field ${fieldId} on page ${pageNumber}`);
+    throw new Error(
+      `Unable to find ${option.type} option ${option.index} for field ${fieldId} on page ${pageNumber}`,
+    );
   }
 };
 
@@ -135,7 +152,7 @@ export const clickKonvaFieldOption = async (
  * signed, otherwise its label or field type name.
  */
 export const getKonvaFieldTextForPage = async (page: Page, pageNumber: number, fieldId: string) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
@@ -169,7 +186,7 @@ export const getKonvaFieldGroupHighlight = async (
         return null;
       }
 
-      const highlight = fieldGroup.findOne('.group-highlight');
+      const highlight = fieldGroup.findOne(".group-highlight");
 
       return highlight ? highlight.opacity() : null;
     },
@@ -192,7 +209,7 @@ export const getKonvaFieldGroupHighlightAt = async (
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
 
-      const fieldGroup = stage?.find('.field-group').find((node) => {
+      const fieldGroup = stage?.find(".field-group").find((node) => {
         const rect = node.getClientRect();
 
         return (
@@ -207,7 +224,7 @@ export const getKonvaFieldGroupHighlightAt = async (
         return null;
       }
 
-      const highlight = fieldGroup.findOne('.group-highlight');
+      const highlight = fieldGroup.findOne(".group-highlight");
 
       return highlight ? highlight.opacity() : null;
     },
@@ -231,7 +248,7 @@ export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fi
         return null;
       }
 
-      const fieldRect = fieldGroup.findOne<Konva.Rect>('.field-rect');
+      const fieldRect = fieldGroup.findOne<Konva.Rect>(".field-rect");
 
       if (!fieldRect) {
         return null;
@@ -251,7 +268,11 @@ export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fi
 /**
  * Whether a field on the signing page canvas currently shows its loading spinner.
  */
-export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, fieldId: string): Promise<boolean> => {
+export const hasKonvaFieldSpinner = async (
+  page: Page,
+  pageNumber: number,
+  fieldId: string,
+): Promise<boolean> => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
@@ -263,7 +284,7 @@ export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, field
         return false;
       }
 
-      return fieldGroup.findOne('.loading-spinner-group') !== undefined;
+      return fieldGroup.findOne(".loading-spinner-group") !== undefined;
     },
     { pageNumber, fieldId },
   );
@@ -276,7 +297,7 @@ export const getKonvaFieldOptionInputRect = async (
   page: Page,
   pageNumber: number,
   fieldId: string,
-  option: { type: 'checkbox' | 'radio'; index: number },
+  option: { type: "checkbox" | "radio"; index: number },
 ) => {
   const rect = await page.evaluate(
     ({ pageNumber, fieldId, option }) => {
@@ -289,7 +310,7 @@ export const getKonvaFieldOptionInputRect = async (
         return null;
       }
 
-      const inputName = option.type === 'checkbox' ? 'checkbox-square' : 'radio-circle';
+      const inputName = option.type === "checkbox" ? "checkbox-square" : "radio-circle";
       const input = fieldGroup.findOne(`#${inputName}-${option.index}`);
 
       return input ? input.getClientRect() : null;
@@ -311,7 +332,7 @@ export const getKonvaOptionTexts = async (
   page: Page,
   pageNumber: number,
   fieldId: string,
-  type: 'checkbox' | 'radio',
+  type: "checkbox" | "radio",
 ): Promise<Array<string>> => {
   return await page.evaluate(
     ({ pageNumber, fieldId, type }) => {

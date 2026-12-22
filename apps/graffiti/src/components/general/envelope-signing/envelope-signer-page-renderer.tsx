@@ -1,69 +1,70 @@
-import { FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import type { Field, Recipient, Signature } from '@graffiti/db/types';
-import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-renderer';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
-import { ZFullFieldSchema } from '@graffiti/lib/types/field';
-import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
-import { renderStaticContents } from '@graffiti/lib/universal/content-renderer/render-static-contents';
-import { createFieldCanvasStyleCache } from '@graffiti/lib/universal/field-renderer/field-canvas-style';
-import type { FieldCanvasStyleCache } from '@graffiti/lib/universal/field-renderer/field-canvas-style';
+import { FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import type { Field, Recipient, Signature } from "@graffiti/db/types";
+import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import type { TEnvelope } from "@graffiti/lib/types/envelope";
+import { ZFullFieldSchema } from "@graffiti/lib/types/field";
+import { ZFieldMetaSchema } from "@graffiti/lib/types/field-meta";
+import type { TSignEnvelopeFieldValue } from "@graffiti/lib/types/signing/sign-envelope-field";
+import { renderStaticContents } from "@graffiti/lib/universal/content-renderer/render-static-contents";
+import { createFieldCanvasStyleCache } from "@graffiti/lib/universal/field-renderer/field-canvas-style";
+import type { FieldCanvasStyleCache } from "@graffiti/lib/universal/field-renderer/field-canvas-style";
 import {
   FIELD_SPINNER_NAME,
   syncFieldGroupHighlight,
   syncFieldSpinner,
-} from '@graffiti/lib/universal/field-renderer/field-generic-items';
-import type { FieldGroupHighlightLevel } from '@graffiti/lib/universal/field-renderer/field-generic-items';
-import { renderField } from '@graffiti/lib/universal/field-renderer/render-field';
-import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
-import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
-import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
-import type { SigningItem } from '@graffiti/lib/utils/signing-items';
-import { EnvelopeRecipientFieldTooltip } from '@graffiti/ui/components/document/envelope-recipient-field-tooltip';
-import { EnvelopeFieldGroupBar } from '@graffiti/ui/components/field/envelope-field-group-bar';
-import { EnvelopeFieldToolTip } from '@graffiti/ui/components/field/envelope-field-tooltip';
-import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import { cn } from '@graffiti/ui/lib/utils';
-import { AnimatePresence } from 'framer-motion';
-import Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { match } from 'ts-pattern';
+} from "@graffiti/lib/universal/field-renderer/field-generic-items";
+import type { FieldGroupHighlightLevel } from "@graffiti/lib/universal/field-renderer/field-generic-items";
+import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
+import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
+import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
+import { extractFullInitials } from "@graffiti/lib/utils/recipient-formatter";
+import type { SigningItem } from "@graffiti/lib/utils/signing-items";
+import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
+import { EnvelopeFieldGroupBar } from "@graffiti/ui/components/field/envelope-field-group-bar";
+import { EnvelopeFieldToolTip } from "@graffiti/ui/components/field/envelope-field-tooltip";
+import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import { cn } from "@graffiti/ui/lib/utils";
+import { AnimatePresence } from "framer-motion";
+import Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { match } from "ts-pattern";
 
-import { handleCheckboxFieldClick } from '~/utils/field-signing/checkbox-field';
-import { handleDropdownFieldClick } from '~/utils/field-signing/dropdown-field';
-import { handleEmailFieldClick } from '~/utils/field-signing/email-field';
-import { handleInitialsFieldClick } from '~/utils/field-signing/initial-field';
-import { handleNameFieldClick } from '~/utils/field-signing/name-field';
-import { handleNumberFieldClick } from '~/utils/field-signing/number-field';
-import { handleSignatureFieldClick } from '~/utils/field-signing/signature-field';
-import { handleTextFieldClick } from '~/utils/field-signing/text-field';
-import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
+import { handleCheckboxFieldClick } from "~/utils/field-signing/checkbox-field";
+import { handleDropdownFieldClick } from "~/utils/field-signing/dropdown-field";
+import { handleEmailFieldClick } from "~/utils/field-signing/email-field";
+import { handleInitialsFieldClick } from "~/utils/field-signing/initial-field";
+import { handleNameFieldClick } from "~/utils/field-signing/name-field";
+import { handleNumberFieldClick } from "~/utils/field-signing/number-field";
+import { handleSignatureFieldClick } from "~/utils/field-signing/signature-field";
+import { handleTextFieldClick } from "~/utils/field-signing/text-field";
+import { scrollToSigningField } from "~/utils/scroll-to-signing-field";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { useRequiredDocumentSigningAuthContext } from '../document-signing/document-signing-auth-provider';
-import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
-import { useEnvelopeSigningFieldGroups } from './envelope-signing-field-group-provider';
-import classes from './envelope-signer-page-renderer.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { useRequiredDocumentSigningAuthContext } from "../document-signing/document-signing-auth-provider";
+import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
+import { useEnvelopeSigningFieldGroups } from "./envelope-signing-field-group-provider";
+import classes from "./envelope-signer-page-renderer.module.css";
 
-type GenericLocalField = TEnvelope['fields'][number] & {
-  recipient: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>;
+type GenericLocalField = TEnvelope["fields"][number] & {
+  recipient: Pick<Recipient, "id" | "name" | "email" | "signingStatus">;
 };
 
 /**
  * What a field was last drawn from. The field is only redrawn when one of these changes.
  */
-type CachedRenderField = Pick<Field, 'inserted' | 'customText'> & {
+type CachedRenderField = Pick<Field, "inserted" | "customText"> & {
   isHighlightedAsPending: boolean;
 };
 
-const IS_GROUP_NAVIGABLE_ATTR = 'isGroupNavigable';
+const IS_GROUP_NAVIGABLE_ATTR = "isGroupNavigable";
 
 export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } =
+    useCurrentEnvelopeRender();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
   const {
@@ -138,7 +139,8 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
    * group is highlighted rather than just the first.
    */
   const pendingFieldIds = useMemo(
-    () => new Set(pendingRecipientSigningItems.flatMap((item) => item.fields.map((field) => field.id))),
+    () =>
+      new Set(pendingRecipientSigningItems.flatMap((item) => item.fields.map((field) => field.id))),
     [pendingRecipientSigningItems],
   );
 
@@ -146,19 +148,22 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const [failedFieldId, setFailedFieldId] = useState<string | null>(null);
 
-  const failedField = failedFieldId ? localPageFields.find((field) => field.id === failedFieldId) : undefined;
+  const failedField = failedFieldId
+    ? localPageFields.find((field) => field.id === failedFieldId)
+    : undefined;
 
-  const isFieldHighlightedAsPending = (fieldId: string) => showPendingFieldTooltip && pendingFieldIds.has(fieldId);
+  const isFieldHighlightedAsPending = (fieldId: string) =>
+    showPendingFieldTooltip && pendingFieldIds.has(fieldId);
 
   /**
    * Fields on the signing page are green, orange while highlighted as pending.
    */
-  const getSigningFieldColor = (field: Pick<Field, 'id' | 'fieldMeta'>): TRecipientColor => {
+  const getSigningFieldColor = (field: Pick<Field, "id" | "fieldMeta">): TRecipientColor => {
     if (ZFieldMetaSchema.safeParse(field.fieldMeta).data?.readOnly) {
-      return 'readOnly';
+      return "readOnly";
     }
 
-    return isFieldHighlightedAsPending(field.id) ? 'orange' : 'green';
+    return isFieldHighlightedAsPending(field.id) ? "orange" : "green";
   };
 
   /**
@@ -205,7 +210,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     [groupBarField, getFieldGroupNavigation],
   );
 
-  const onGroupBarNavigate = (direction: 'previous' | 'next') => {
+  const onGroupBarNavigate = (direction: "previous" | "next") => {
     if (!groupBarField) {
       return;
     }
@@ -240,13 +245,14 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
     for (const field of navigation?.fields ?? []) {
       const isFocused = field.id === groupHighlightFieldId;
-      const isUnderPointer = groupPointerTarget?.source === 'field' && groupPointerTarget.fieldId === field.id;
+      const isUnderPointer =
+        groupPointerTarget?.source === "field" && groupPointerTarget.fieldId === field.id;
 
       if (isFocused && isUnderPointer) {
         continue;
       }
 
-      levels.set(field.id, isFocused ? 'primary' : 'secondary');
+      levels.set(field.id, isFocused ? "primary" : "secondary");
     }
 
     return levels;
@@ -262,7 +268,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     fieldCanvasStyleCache: FieldCanvasStyleCache,
   ) => {
     if (!pageLayer.current) {
-      logger.error('Layer not loaded yet');
+      logger.error("Layer not loaded yet");
       return;
     }
 
@@ -289,14 +295,18 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
       color,
-      mode: 'sign',
+      mode: "sign",
       fieldCanvasStyleCache,
     });
 
     syncFieldSpinner(fieldGroup, signingFieldIds.has(fieldToRender.id));
-    syncFieldGroupHighlight(fieldGroup, groupHighlightLevelsRef.current.get(fieldToRender.id) ?? null, {
-      isAnimated: false,
-    });
+    syncFieldGroupHighlight(
+      fieldGroup,
+      groupHighlightLevelsRef.current.get(fieldToRender.id) ?? null,
+      {
+        isAnimated: false,
+      },
+    );
 
     const handleFieldGroupClick = (e: KonvaEventObject<Event>) => {
       const currentTarget = e.currentTarget;
@@ -328,7 +338,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
          * CHECKBOX FIELD.
          */
         .with({ type: FieldType.CHECKBOX }, (field) => {
-          const clickedCheckboxIndex = Number(target.getAttr('internalCheckboxIndex'));
+          const clickedCheckboxIndex = Number(target.getAttr("internalCheckboxIndex"));
 
           if (Number.isNaN(clickedCheckboxIndex)) {
             return;
@@ -340,7 +350,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
          * RADIO FIELD.
          */
         .with({ type: FieldType.RADIO }, (field) => {
-          const selectedRadioIndex = Number(target.getAttr('internalRadioIndex'));
+          const selectedRadioIndex = Number(target.getAttr("internalRadioIndex"));
 
           if (Number.isNaN(selectedRadioIndex)) {
             return;
@@ -348,8 +358,9 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
           // Uncheck the value if it's already pressed. Grouped radio fields with no
           // selection are inserted with an empty value, so an explicit check is required.
-          const hasSelectedValue = field.inserted && field.customText !== '';
-          const isAlreadySelected = hasSelectedValue && selectedRadioIndex === Number(field.customText);
+          const hasSelectedValue = field.inserted && field.customText !== "";
+          const isAlreadySelected =
+            hasSelectedValue && selectedRadioIndex === Number(field.customText);
 
           const value = isAlreadySelected ? null : selectedRadioIndex;
 
@@ -483,10 +494,13 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
     // Not pointerdown: the dialog would mount and focus its input, then the browser's mousedown
     // default action would move focus to <body>.
-    fieldGroup.off('pointerclick');
-    fieldGroup.on('pointerclick', handleFieldGroupClick);
+    fieldGroup.off("pointerclick");
+    fieldGroup.on("pointerclick", handleFieldGroupClick);
 
-    fieldGroup.setAttr(IS_GROUP_NAVIGABLE_ATTR, Boolean(fieldToRender.groupId && !fieldToRender.fieldMeta?.readOnly));
+    fieldGroup.setAttr(
+      IS_GROUP_NAVIGABLE_ATTR,
+      Boolean(fieldToRender.groupId && !fieldToRender.fieldMeta?.readOnly),
+    );
   };
 
   const renderFieldOnLayer = (
@@ -504,7 +518,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const renderFields = () => {
     if (!pageLayer.current) {
-      logger.error('Layer not loaded yet');
+      logger.error("Layer not loaded yet");
       return;
     }
 
@@ -551,9 +565,9 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
           translations: FIELD_TYPE_LABELS,
           pageWidth: unscaledViewport.width,
           pageHeight: unscaledViewport.height,
-          color: 'readOnly',
+          color: "readOnly",
           editable: false,
-          mode: 'sign',
+          mode: "sign",
           fieldCanvasStyleCache,
         });
 
@@ -562,7 +576,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         // fields. Disable hit detection on the entire group.
         fieldGroup.listening(false);
       } catch (error) {
-        logger.error('Unable to render one or more fields belonging to other recipients.');
+        logger.error("Unable to render one or more fields belonging to other recipients.");
         logger.error(error);
       }
     }
@@ -596,13 +610,15 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     try {
       renderStaticContents({
         contents: envelope.contents.filter(
-          (content) => content.contentMeta.page === pageNumber && content.envelopeItemId === currentEnvelopeItem?.id,
+          (content) =>
+            content.contentMeta.page === pageNumber &&
+            content.envelopeItemId === currentEnvelopeItem?.id,
         ),
         pageLayer: pageLayer.current,
         pageWidth: unscaledViewport.width,
         pageHeight: unscaledViewport.height,
         scale,
-        mode: 'sign',
+        mode: "sign",
         images: contentImages.images,
       });
     } catch (error) {
@@ -622,17 +638,20 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     // Hover is resolved from whatever is under the pointer on every move, rather than from
     // per field enter and leave events, because Konva never reports the pointer leaving a
     // field which was re-rendered underneath it.
-    currentStage.on('mousemove', (event) => {
-      const fieldGroup = event.target.findAncestor('.field-group', true);
+    currentStage.on("mousemove", (event) => {
+      const fieldGroup = event.target.findAncestor(".field-group", true);
 
       onCanvasPointer(
         fieldGroup
-          ? { fieldId: fieldGroup.id(), isGrouped: fieldGroup.getAttr(IS_GROUP_NAVIGABLE_ATTR) === true }
+          ? {
+              fieldId: fieldGroup.id(),
+              isGrouped: fieldGroup.getAttr(IS_GROUP_NAVIGABLE_ATTR) === true,
+            }
           : null,
       );
     });
 
-    currentStage.on('mouseleave', () => onCanvasPointer(null));
+    currentStage.on("mouseleave", () => onCanvasPointer(null));
   };
 
   /**
@@ -704,14 +723,19 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             color="warning"
             open={true}
             // A grouped field shows its group bar above it, so the tooltip goes below.
-            side={nextPendingSigningItem.groupId ? 'bottom' : 'top'}
+            side={nextPendingSigningItem.groupId ? "bottom" : "top"}
           >
             <SigningItemTooltipMessage item={nextPendingSigningItem} />
           </EnvelopeFieldToolTip>
         )}
 
       {failedField && (
-        <EnvelopeFieldToolTip key={`failed-${failedField.id}`} field={failedField} color="warning" open={true}>
+        <EnvelopeFieldToolTip
+          key={`failed-${failedField.id}`}
+          field={failedField}
+          color="warning"
+          open={true}
+        >
           <span role="alert">An error occurred while signing the field.</span>
         </EnvelopeFieldToolTip>
       )}
@@ -724,9 +748,11 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             position={groupBarNavigation.position}
             count={groupBarNavigation.fields.length}
             color={getSigningFieldColor(groupBarField)}
-            onPrevious={() => onGroupBarNavigate('previous')}
-            onNext={() => onGroupBarNavigate('next')}
-            onHoverChange={(isHovering) => onGroupBarPointer(groupBarField.id, isHovering ? 'enter' : 'leave')}
+            onPrevious={() => onGroupBarNavigate("previous")}
+            onNext={() => onGroupBarNavigate("next")}
+            onHoverChange={(isHovering) =>
+              onGroupBarPointer(groupBarField.id, isHovering ? "enter" : "leave")
+            }
           />
         )}
       </AnimatePresence>
@@ -741,7 +767,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };
@@ -757,17 +783,17 @@ const SigningItemTooltipMessage = ({ item }: { item: SigningItem }) => {
   }
 
   return match(validationError.validationRule)
-    .with('>=', () =>
+    .with(">=", () =>
       validationError.validationLength === 1
         ? `Select at least ${validationError.validationLength} option`
         : `Select at least ${validationError.validationLength} options`,
     )
-    .with('=', () =>
+    .with("=", () =>
       validationError.validationLength === 1
         ? `Select exactly ${validationError.validationLength} option`
         : `Select exactly ${validationError.validationLength} options`,
     )
-    .with('<=', () =>
+    .with("<=", () =>
       validationError.validationLength === 1
         ? `Select at most ${validationError.validationLength} option`
         : `Select at most ${validationError.validationLength} options`,

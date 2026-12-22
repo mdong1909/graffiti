@@ -95,7 +95,7 @@
     font-size: var(--mantine-font-size-xs);
   }
 
-  [data-mantine-color-scheme='dark'] .ownerAvatar {
+  [data-mantine-color-scheme="dark"] .ownerAvatar {
     border-color: var(--mantine-color-default-border);
   }
 

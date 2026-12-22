@@ -27,6 +27,7 @@ Compose](/docs/self-hosting/deployment/docker-compose) guides which are actively
 <div class="step">
 
 ### Clone the repository
+
 ```bash
 git clone https://github.com/documenso/documenso.git
 ```
@@ -38,11 +39,13 @@ git clone https://github.com/documenso/documenso.git
 ### Configure environment variables
 
 Navigate to the `documenso` folder and create a `.env` file:
+
 ```bash
 cp .env.example .env
 ```
 
 Open the `.env` file and configure the required variables:
+
 ```bash
 NEXTAUTH_SECRET="your-secret-here"
 NEXT_PRIVATE_ENCRYPTION_KEY="your-encryption-key-min-32-chars"
@@ -65,6 +68,7 @@ that users will access.
 <div class="step">
 
 ### Install dependencies and build
+
 ```bash
 npm ci
 npm run build
@@ -76,11 +80,13 @@ npm run prisma:migrate-deploy
 <div class="step">
 
 ### Start the application
+
 ```bash
 npm run start
 ```
 
 The server starts on `localhost:3000` by default. To use a different port, set the `PORT` environment variable in your `.env` file:
+
 ```bash
 PORT=3500
 ```
@@ -92,6 +98,7 @@ PORT=3500
 ## Run as a systemd Service
 
 Create a service file to run Documenso as a background service on Linux:
+
 ```ini
 # /etc/systemd/system/documenso.service
 
@@ -115,6 +122,7 @@ WantedBy=multi-user.target
 The `EnvironmentFile` directive loads your `.env` file, so configuration (including `PORT`) is managed in one place. Alternatively, you can set environment variables directly in the service file with `Environment=` directives.
 
 Enable and start the service:
+
 ```bash
 sudo systemctl enable documenso
 sudo systemctl start documenso
@@ -123,6 +131,7 @@ sudo systemctl start documenso
 ## Reverse Proxy with Nginx
 
 A minimal Nginx configuration for proxying to Documenso:
+
 ```nginx
 server {
     listen 80;

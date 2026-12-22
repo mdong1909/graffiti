@@ -1,10 +1,10 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { TEAM_MEMBER_ROLE_HIERARCHY } from "@graffiti/lib/constants/teams";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { isTeamRoleWithinUserHierarchy } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -13,20 +13,33 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
-import { TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { notifyTeamDataChanged } from "~/client/team/team-data-changed";
+import { TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamMemberUpdateDialogProps = {
   currentUserTeamRole: TeamMemberRole;
@@ -35,7 +48,7 @@ export type TeamMemberUpdateDialogProps = {
   memberId: string;
   memberName: string;
   memberTeamRole: TeamMemberRole;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZUpdateTeamMemberFormSchema = z.object({
   role: z.nativeEnum(TeamMemberRole),
@@ -82,8 +95,9 @@ export const TeamMemberUpdateDialog = ({
 
       setOpen(false);
     } catch {
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to update this team member. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to update this team member. Please try again later.",
       });
     }
   };
@@ -99,7 +113,11 @@ export const TeamMemberUpdateDialog = ({
   const canModify = isTeamRoleWithinUserHierarchy(currentUserTeamRole, memberTeamRole);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button variant="secondary">Update team member</Button>}
       </DialogTrigger>
@@ -109,7 +127,7 @@ export const TeamMemberUpdateDialog = ({
           <DialogTitle>Update team member</DialogTitle>
 
           <DialogDescription>
-            You are currently updating{' '}
+            You are currently updating{" "}
             <Text span fw={700}>
               {memberName}
             </Text>
@@ -149,7 +167,9 @@ export const TeamMemberUpdateDialog = ({
               <DialogFooter>
                 {!canModify && (
                   <div className={classes.grow}>
-                    <ControlNote>You cannot modify a team member who has a higher role than you.</ControlNote>
+                    <ControlNote>
+                      You cannot modify a team member who has a higher role than you.
+                    </ControlNote>
                   </div>
                 )}
 

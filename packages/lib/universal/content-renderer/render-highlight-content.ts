@@ -1,11 +1,14 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import { EnvelopeContentType } from '../../types/envelope-content-meta';
-import { renderBoxContent, upsertContentGroupChild } from './content-generic-items';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
-import { assertContentMetaType, CONTENT_BOUNDS_NODE_NAME, hexToRgba } from './content-renderer';
+import { EnvelopeContentType } from "../../types/envelope-content-meta";
+import { renderBoxContent, upsertContentGroupChild } from "./content-generic-items";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
+import { assertContentMetaType, CONTENT_BOUNDS_NODE_NAME, hexToRgba } from "./content-renderer";
 
-export const renderHighlightContentElement = (content: ContentToRender, options: RenderContentOptions): Konva.Group => {
+export const renderHighlightContentElement = (
+  content: ContentToRender,
+  options: RenderContentOptions,
+): Konva.Group => {
   return renderBoxContent(content, options, ({ contentGroup, meta: boxMeta, geometry }) => {
     const meta = assertContentMetaType(boxMeta, EnvelopeContentType.HIGHLIGHT);
 

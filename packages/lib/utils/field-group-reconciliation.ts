@@ -1,9 +1,13 @@
-import type { FieldType } from '@graffiti/db/enums';
-import { isDeepEqual } from 'remeda';
+import type { FieldType } from "@graffiti/db/enums";
+import { isDeepEqual } from "remeda";
 
-import type { TFieldMetaSchema } from '../types/field-meta';
-import { mergeFieldGroupSharedMeta, parseFieldMetaOrDefault, validateFieldGroup } from './field-groups';
-import type { FieldGroupItem } from './field-groups';
+import type { TFieldMetaSchema } from "../types/field-meta";
+import {
+  mergeFieldGroupSharedMeta,
+  parseFieldMetaOrDefault,
+  validateFieldGroup,
+} from "./field-groups";
+import type { FieldGroupItem } from "./field-groups";
 
 /**
  * A group field paired with the meta it should have after reconciliation.
@@ -62,7 +66,11 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
   if (sourceEntry) {
     for (const entry of entries) {
       if (entry !== sourceEntry) {
-        entry.fieldMeta = mergeFieldGroupSharedMeta(entry.item.type, entry.fieldMeta, sourceEntry.fieldMeta);
+        entry.fieldMeta = mergeFieldGroupSharedMeta(
+          entry.item.type,
+          entry.fieldMeta,
+          sourceEntry.fieldMeta,
+        );
       }
     }
   }
@@ -70,14 +78,16 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
   // 2. Keep a single radio selection across the group. The source field's selection wins,
   // otherwise the first one does.
   const checkedRadioEntries = entries.filter(
-    ({ fieldMeta }) => fieldMeta?.type === 'radio' && fieldMeta.values?.some((value) => value.checked),
+    ({ fieldMeta }) =>
+      fieldMeta?.type === "radio" && fieldMeta.values?.some((value) => value.checked),
   );
 
   if (checkedRadioEntries.length > 1) {
-    const keptEntry = checkedRadioEntries.find((entry) => entry === sourceEntry) ?? checkedRadioEntries[0];
+    const keptEntry =
+      checkedRadioEntries.find((entry) => entry === sourceEntry) ?? checkedRadioEntries[0];
 
     for (const entry of checkedRadioEntries) {
-      if (entry !== keptEntry && entry.fieldMeta?.type === 'radio' && entry.fieldMeta.values) {
+      if (entry !== keptEntry && entry.fieldMeta?.type === "radio" && entry.fieldMeta.values) {
         entry.fieldMeta = {
           ...entry.fieldMeta,
           values: entry.fieldMeta.values.map((value) => ({ ...value, checked: false })),
@@ -109,7 +119,8 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
   }
 
   const updates = entries.filter(
-    ({ item, fieldMeta }) => !isDeepEqual(parseFieldMetaOrDefault(item.type, item.fieldMeta), fieldMeta),
+    ({ item, fieldMeta }) =>
+      !isDeepEqual(parseFieldMetaOrDefault(item.type, item.fieldMeta), fieldMeta),
   );
 
   return { updates, isValidationRemoved };
@@ -119,10 +130,13 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
  * Removes the validation rule from a field's meta. Only checkbox fields currently carry a
  * group level validation rule, which is removed when the group no longer satisfies it.
  */
-export const removeFieldGroupValidation = (type: FieldType, fieldMeta: TFieldMetaSchema | null): TFieldMetaSchema => {
+export const removeFieldGroupValidation = (
+  type: FieldType,
+  fieldMeta: TFieldMetaSchema | null,
+): TFieldMetaSchema => {
   const baseMeta = parseFieldMetaOrDefault(type, fieldMeta);
 
-  if (!baseMeta || baseMeta.type !== 'checkbox') {
+  if (!baseMeta || baseMeta.type !== "checkbox") {
     return baseMeta;
   }
 
@@ -137,8 +151,10 @@ export const removeFieldGroupValidation = (type: FieldType, fieldMeta: TFieldMet
  * Whether a field's meta carries a rule which counts across its whole group. Only
  * checkbox fields currently do.
  */
-export const hasFieldGroupValidation = (fieldMeta: TFieldMetaSchema | null | undefined): boolean => {
-  return fieldMeta?.type === 'checkbox' && Boolean(fieldMeta.validationRule);
+export const hasFieldGroupValidation = (
+  fieldMeta: TFieldMetaSchema | null | undefined,
+): boolean => {
+  return fieldMeta?.type === "checkbox" && Boolean(fieldMeta.validationRule);
 };
 
 export type ReconcileFieldGroupsAfterRemovalOptions<T extends FieldGroupItem & { id: string }> = {

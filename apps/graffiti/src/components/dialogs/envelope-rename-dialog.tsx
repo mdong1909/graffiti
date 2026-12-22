@@ -1,18 +1,24 @@
-import { DOCUMENT_TITLE_MAX_LENGTH } from '@graffiti/lib/types/envelope/envelope-schema';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Label } from '@graffiti/ui/primitives/label';
-import { VisuallyHidden } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
+import { DOCUMENT_TITLE_MAX_LENGTH } from "@graffiti/lib/types/envelope/envelope-schema";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Label } from "@graffiti/ui/primitives/label";
+import { VisuallyHidden } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { EnvelopeIdView } from '~/client/envelope/views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { EnvelopeIdView } from "~/client/envelope/views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type EnvelopeRenameDialogProps = {
   id: string;
@@ -20,7 +26,7 @@ export type EnvelopeRenameDialogProps = {
   open: boolean;
   onOpenChange: (_open: boolean) => void;
   onSuccess?: () => Promise<void>;
-  envelopeType?: 'document' | 'template';
+  envelopeType?: "document" | "template";
 };
 
 export const EnvelopeRenameDialog = ({
@@ -29,7 +35,7 @@ export const EnvelopeRenameDialog = ({
   open,
   onOpenChange,
   onSuccess,
-  envelopeType = 'document',
+  envelopeType = "document",
 }: EnvelopeRenameDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
@@ -43,7 +49,7 @@ export const EnvelopeRenameDialog = ({
     }
   }, [open, initialTitle]);
 
-  const isTemplate = envelopeType === 'template';
+  const isTemplate = envelopeType === "template";
 
   const trimmedTitle = title.trim();
 
@@ -69,7 +75,7 @@ export const EnvelopeRenameDialog = ({
         }),
       );
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError("Something went wrong. Please try again.");
 
       return;
     }

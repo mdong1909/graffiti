@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db/node';
-import { envelopeAttachments } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedTeam } from '@graffiti/db/seed/teams';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeAttachments } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedTeam } from "@graffiti/db/seed/teams";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignInAs } from '../../fixtures/api-seeds';
-import { callFate } from '../../fixtures/fate';
-import type { APIRequestContext } from '../../fixtures/test';
+import { apiSignInAs } from "../../fixtures/api-seeds";
+import { callFate } from "../../fixtures/fate";
+import type { APIRequestContext } from "../../fixtures/test";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 const createAttachment = async (
   api: APIRequestContext,
@@ -18,14 +18,14 @@ const createAttachment = async (
   data: { label: string; data: string },
 ) =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelopeAttachment.create',
+    kind: "mutation",
+    name: "envelopeAttachment.create",
     input: {
       teamId,
       envelopeId,
       data,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
 /**
@@ -33,13 +33,13 @@ const createAttachment = async (
  * http(s). The server must reject any other scheme.
  */
 const NON_HTTP_URLS = [
-  'javascript:alert(document.cookie)',
-  'data:text/html,<script>alert(1)</script>',
-  'vbscript:msgbox(1)',
-  'file:///etc/passwd',
+  "javascript:alert(document.cookie)",
+  "data:text/html,<script>alert(1)</script>",
+  "vbscript:msgbox(1)",
+  "file:///etc/passwd",
 ];
 
-test('[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol', async () => {
+test("[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol", async () => {
   const { team, owner } = await seedTeam();
   const api = await apiSignInAs(owner, team);
 
@@ -47,7 +47,7 @@ test('[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol', async
 
   for (const url of NON_HTTP_URLS) {
     const res = await createAttachment(api, team.id, envelope.id, {
-      label: 'attachment',
+      label: "attachment",
       data: url,
     });
 
@@ -60,15 +60,15 @@ test('[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol', async
   expect(attachments).toHaveLength(0);
 });
 
-test('[ATTACHMENTS]: accepts attachment URLs with an http(s) protocol', async () => {
+test("[ATTACHMENTS]: accepts attachment URLs with an http(s) protocol", async () => {
   const { team, owner } = await seedTeam();
   const api = await apiSignInAs(owner, team);
 
   const envelope = await seedBlankDocument(owner, team.id);
 
   const res = await createAttachment(api, team.id, envelope.id, {
-    label: 'safe',
-    data: 'https://example.com/file.pdf',
+    label: "safe",
+    data: "https://example.com/file.pdf",
   });
 
   expect(res.ok, JSON.stringify(res)).toBe(true);
@@ -77,5 +77,5 @@ test('[ATTACHMENTS]: accepts attachment URLs with an http(s) protocol', async ()
     where: eq(envelopeAttachments.envelopeId, envelope.id),
   });
   expect(attachments).toHaveLength(1);
-  expect(attachments[0].data).toBe('https://example.com/file.pdf');
+  expect(attachments[0].data).toBe("https://example.com/file.pdf");
 });

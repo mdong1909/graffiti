@@ -1,10 +1,10 @@
-import { createOTP } from '@better-auth/utils/otp';
-import { db } from '@graffiti/db';
-import { twoFactors } from '@graffiti/db/schema';
-import { symmetricDecrypt } from 'better-auth/crypto';
-import { eq } from 'drizzle-orm';
+import { createOTP } from "@better-auth/utils/otp";
+import { db } from "@graffiti/db";
+import { twoFactors } from "@graffiti/db/schema";
+import { symmetricDecrypt } from "better-auth/crypto";
+import { eq } from "drizzle-orm";
 
-import { getAuthSecret } from '../../utils/auth-secret';
+import { getAuthSecret } from "../../utils/auth-secret";
 
 type VerifyTwoFactorAuthenticationTokenOptions = {
   userId: number;

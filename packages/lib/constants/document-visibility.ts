@@ -1,6 +1,6 @@
-import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
+import { DocumentVisibility } from "@graffiti/lib/types/document-visibility";
 
-import type { TDocumentVisibility } from '../types/document-visibility';
+import type { TDocumentVisibility } from "../types/document-visibility";
 
 type DocumentVisibilityTypeData = {
   key: TDocumentVisibility;
@@ -10,14 +10,14 @@ type DocumentVisibilityTypeData = {
 export const DOCUMENT_VISIBILITY: Record<string, DocumentVisibilityTypeData> = {
   [DocumentVisibility.ADMIN]: {
     key: DocumentVisibility.ADMIN,
-    value: 'Admins only',
+    value: "Admins only",
   },
   [DocumentVisibility.EVERYONE]: {
     key: DocumentVisibility.EVERYONE,
-    value: 'Everyone',
+    value: "Everyone",
   },
   [DocumentVisibility.MANAGER_AND_ABOVE]: {
     key: DocumentVisibility.MANAGER_AND_ABOVE,
-    value: 'Managers and above',
+    value: "Managers and above",
   },
 } satisfies Record<TDocumentVisibility, DocumentVisibilityTypeData>;

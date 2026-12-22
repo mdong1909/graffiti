@@ -1,14 +1,20 @@
-import { DocumentDistributionMethod, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
+import {
+  DocumentDistributionMethod,
+  ReadStatus,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
 
-type RecipientForType = Pick<Recipient, 'role' | 'signingStatus' | 'readStatus' | 'sendStatus'>;
+type RecipientForType = Pick<Recipient, "role" | "signingStatus" | "readStatus" | "sendStatus">;
 
 export enum RecipientStatusType {
-  COMPLETED = 'completed',
-  OPENED = 'opened',
-  WAITING = 'waiting',
-  UNSIGNED = 'unsigned',
-  REJECTED = 'rejected',
+  COMPLETED = "completed",
+  OPENED = "opened",
+  WAITING = "waiting",
+  UNSIGNED = "unsigned",
+  REJECTED = "rejected",
 }
 
 export const getRecipientType = (
@@ -23,7 +29,10 @@ export const getRecipientType = (
     return RecipientStatusType.REJECTED;
   }
 
-  if (recipient.readStatus === ReadStatus.OPENED && recipient.signingStatus === SigningStatus.NOT_SIGNED) {
+  if (
+    recipient.readStatus === ReadStatus.OPENED &&
+    recipient.signingStatus === SigningStatus.NOT_SIGNED
+  ) {
     return RecipientStatusType.OPENED;
   }
 

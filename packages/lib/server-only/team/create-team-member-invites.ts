@@ -1,29 +1,29 @@
-import { db } from '@graffiti/db';
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites } from '@graffiti/db/schema';
-import type { Team } from '@graffiti/db/types';
-import { sendMail } from '@graffiti/email/mailer';
-import { TeamInviteEmailTemplate } from '@graffiti/email/templates/team-invite';
-import { eq } from 'drizzle-orm';
-import { nanoid } from 'nanoid';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites } from "@graffiti/db/schema";
+import type { Team } from "@graffiti/db/types";
+import { sendMail } from "@graffiti/email/mailer";
+import { TeamInviteEmailTemplate } from "@graffiti/email/templates/team-invite";
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { createElement } from "react";
 
-import { getAppUrl } from '../../constants/app';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TCreateTeamMemberInvitesRequest } from '../../types/team/create-team-member-invites.types';
-import { generateDatabaseId } from '../../universal/id';
-import { logger } from '../../utils/logger';
-import { isTeamRoleWithinUserHierarchy } from '../../utils/teams';
-import { getEmailContext } from '../email/get-email-context';
-import { getMemberRoles } from './get-member-roles';
-import { buildTeamAccessCondition } from './team-access';
+import { getAppUrl } from "../../constants/app";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TCreateTeamMemberInvitesRequest } from "../../types/team/create-team-member-invites.types";
+import { generateDatabaseId } from "../../universal/id";
+import { logger } from "../../utils/logger";
+import { isTeamRoleWithinUserHierarchy } from "../../utils/teams";
+import { getEmailContext } from "../email/get-email-context";
+import { getMemberRoles } from "./get-member-roles";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type CreateTeamMemberInvitesOptions = {
   userId: number;
   userName: string;
   teamId: number;
-  invitations: TCreateTeamMemberInvitesRequest['invitations'];
+  invitations: TCreateTeamMemberInvitesRequest["invitations"];
 };
 
 /**
@@ -41,7 +41,7 @@ export const createTeamMemberInvites = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       members: {
@@ -68,7 +68,7 @@ export const createTeamMemberInvites = async ({
   const { teamRole: currentTeamRole } = await getMemberRoles({
     teamId: team.id,
     reference: {
-      type: 'User',
+      type: "User",
       id: userId,
     },
   });
@@ -77,7 +77,8 @@ export const createTeamMemberInvites = async ({
   const teamMemberInviteEmails = new Set(team.invites.map((invite) => invite.email));
 
   const usersToInvite = invitations.filter(
-    (invitation) => !teamMemberEmails.has(invitation.email) && !teamMemberInviteEmails.has(invitation.email),
+    (invitation) =>
+      !teamMemberEmails.has(invitation.email) && !teamMemberInviteEmails.has(invitation.email),
   );
 
   const unauthorizedRoleAccess = usersToInvite.some(
@@ -86,17 +87,19 @@ export const createTeamMemberInvites = async ({
 
   if (unauthorizedRoleAccess) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'User does not have permission to set high level roles',
+      message: "User does not have permission to set high level roles",
     });
   }
 
-  const invitesToCreate: Array<typeof teamMemberInvites.$inferInsert> = usersToInvite.map(({ email, role }) => ({
-    id: generateDatabaseId('member_invite'),
-    email,
-    teamId: team.id,
-    role,
-    token: nanoid(32),
-  }));
+  const invitesToCreate: Array<typeof teamMemberInvites.$inferInsert> = usersToInvite.map(
+    ({ email, role }) => ({
+      id: generateDatabaseId("member_invite"),
+      email,
+      teamId: team.id,
+      role,
+      token: nanoid(32),
+    }),
+  );
 
   if (invitesToCreate.length > 0) {
     await db.insert(teamMemberInvites).values(invitesToCreate);
@@ -114,14 +117,14 @@ export const createTeamMemberInvites = async ({
   );
 
   const sendEmailResultErrorList = sendEmailResult.filter(
-    (result): result is PromiseRejectedResult => result.status === 'rejected',
+    (result): result is PromiseRejectedResult => result.status === "rejected",
   );
 
   if (sendEmailResultErrorList.length > 0) {
     logger.error(JSON.stringify(sendEmailResultErrorList));
 
-    throw new AppError('EmailDeliveryFailed', {
-      message: 'Failed to send invite emails to one or more users.',
+    throw new AppError("EmailDeliveryFailed", {
+      message: "Failed to send invite emails to one or more users.",
       userMessage: `Failed to send invites to ${sendEmailResultErrorList.length}/${invitesToCreate.length} users.`,
     });
   }
@@ -131,7 +134,7 @@ type SendTeamMemberInviteEmailOptions = {
   email: string;
   senderName: string;
   token: string;
-  team: Pick<Team, 'id' | 'name'>;
+  team: Pick<Team, "id" | "name">;
 };
 
 /**
@@ -152,9 +155,9 @@ export const sendTeamMemberInviteEmail = async ({
   });
 
   const { branding, emailsDisabled } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: team.id,
     },
   });

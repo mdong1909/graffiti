@@ -19,6 +19,7 @@ see the [OpenAPI Reference](https://openapi.documenso.com).
 ## Use a Template Envelope
 
 New integrations should create a document from a template envelope with the Envelope API.
+
 ```
 POST /envelope/use
 Content-Type: multipart/form-data
@@ -26,34 +27,34 @@ Content-Type: multipart/form-data
 
 The request uses `multipart/form-data`:
 
-| Part      | Type    | Required | Description                                                        |
-| --------- | ------- | -------- | ------------------------------------------------------------------ |
-| `payload` | JSON    | Yes      | Template envelope ID, recipient details, and document settings     |
-| `files`   | File(s) | No       | Replacement PDFs referenced by entries in `customDocumentData`     |
+| Part      | Type    | Required | Description                                                    |
+| --------- | ------- | -------- | -------------------------------------------------------------- |
+| `payload` | JSON    | Yes      | Template envelope ID, recipient details, and document settings |
+| `files`   | File(s) | No       | Replacement PDFs referenced by entries in `customDocumentData` |
 
 ### Payload Schema
 
-| Field                | Type    | Required | Description                                                              |
-| -------------------- | ------- | -------- | ------------------------------------------------------------------------ |
-| `envelopeId`         | string  | Yes      | ID of the template envelope                                              |
-| `externalId`         | string  | No       | Your identifier for the created document envelope                        |
-| `recipients`         | array   | No       | Recipient details mapped to recipients in the template                    |
-| `distributeDocument` | boolean | No       | If `true`, create the document as pending and distribute it               |
-| `customDocumentData` | array   | No       | Replaces template envelope item PDFs and/or overrides their titles       |
-| `folderId`           | string  | No       | Folder in which to create the document                                    |
-| `prefillFields`      | array   | No       | Field values to prefill before distribution                               |
-| `override`           | object  | No       | Template values to override for the created document                      |
-| `attachments`        | array   | No       | Link attachments to add to the document                                   |
-| `formValues`         | object  | No       | PDF form values to apply                                                   |
+| Field                | Type    | Required | Description                                                        |
+| -------------------- | ------- | -------- | ------------------------------------------------------------------ |
+| `envelopeId`         | string  | Yes      | ID of the template envelope                                        |
+| `externalId`         | string  | No       | Your identifier for the created document envelope                  |
+| `recipients`         | array   | No       | Recipient details mapped to recipients in the template             |
+| `distributeDocument` | boolean | No       | If `true`, create the document as pending and distribute it        |
+| `customDocumentData` | array   | No       | Replaces template envelope item PDFs and/or overrides their titles |
+| `folderId`           | string  | No       | Folder in which to create the document                             |
+| `prefillFields`      | array   | No       | Field values to prefill before distribution                        |
+| `override`           | object  | No       | Template values to override for the created document               |
+| `attachments`        | array   | No       | Link attachments to add to the document                            |
+| `formValues`         | object  | No       | PDF form values to apply                                           |
 
 Each recipient entry accepts the following fields:
 
-| Field          | Type    | Required | Description                                  |
-| -------------- | ------- | -------- | -------------------------------------------- |
-| `id`           | number  | Yes      | Recipient ID from the template envelope      |
-| `email`        | string  | Yes      | Recipient email address                      |
-| `name`         | string  | No       | Recipient display name                       |
-| `signingOrder` | number  | No       | Recipient position in sequential signing     |
+| Field          | Type   | Required | Description                              |
+| -------------- | ------ | -------- | ---------------------------------------- |
+| `id`           | number | Yes      | Recipient ID from the template envelope  |
+| `email`        | string | Yes      | Recipient email address                  |
+| `name`         | string | No       | Recipient display name                   |
+| `signingOrder` | number | No       | Recipient position in sequential signing |
 
 Each `customDocumentData` entry replaces the PDF and/or overrides the title of a template item (at least one of `identifier` or `title` is required):
 
@@ -97,43 +98,44 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/use" \
 const form = new FormData();
 
 form.append(
-  'payload',
+  "payload",
   JSON.stringify({
-    envelopeId: 'envelope_template123',
-    externalId: 'contract-2025-001',
+    envelopeId: "envelope_template123",
+    externalId: "contract-2025-001",
     recipients: [
       {
         id: 1,
-        email: 'john.doe@example.com',
-        name: 'John Doe',
+        email: "john.doe@example.com",
+        name: "John Doe",
       },
     ],
     prefillFields: [
       {
         id: 101,
-        type: 'text',
-        value: 'Senior Software Engineer',
+        type: "text",
+        value: "Senior Software Engineer",
       },
     ],
     distributeDocument: false,
   }),
 );
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/use', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/use", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
   body: form,
 });
 
 const document = await response.json();
-console.log('Created document envelope:', document.id);
+console.log("Created document envelope:", document.id);
 ```
 
 :::
 
 ### Response
+
 ```json
 {
   "id": "envelope_document123",
@@ -155,24 +157,23 @@ console.log('Created document envelope:', document.id);
 
 If you leave `distributeDocument` unset or set it to `false`, distribute the created document with
 `POST /envelope/distribute`. Its response confirms delivery and includes each recipient's signing URL.
+
 ```typescript
-const distributionResponse = await fetch(
-  'https://app.documenso.com/api/v2/envelope/distribute',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: document.id,
-    }),
+const distributionResponse = await fetch("https://app.documenso.com/api/v2/envelope/distribute", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
-);
+  body: JSON.stringify({
+    envelopeId: document.id,
+  }),
+});
 
 const distribution = await distributionResponse.json();
-console.log('Signing URL:', distribution.recipients[0].signingUrl);
+console.log("Signing URL:", distribution.recipients[0].signingUrl);
 ```
+
 ```json
 {
   "success": true,
@@ -226,6 +227,7 @@ A template object contains the following properties:
 | `directLink`        | object \| null | Direct link configuration if enabled                   |
 
 ### Example Template Object
+
 ```json
 {
   "id": 123,
@@ -281,20 +283,21 @@ A template object contains the following properties:
 ## List Templates (Deprecated)
 
 Retrieve a paginated list of templates.
+
 ```
 GET /template
 ```
 
 ### Query Parameters
 
-| Parameter          | Type    | Description                                       |
-| ------------------ | ------- | ------------------------------------------------- |
-| `page`             | integer | Page number (default: 1)                          |
-| `perPage`          | integer | Results per page (default: 10, max: 100)          |
-| `type`             | string  | Filter by type: `PRIVATE` or `PUBLIC`             |
+| Parameter          | Type    | Description                                                           |
+| ------------------ | ------- | --------------------------------------------------------------------- |
+| `page`             | integer | Page number (default: 1)                                              |
+| `perPage`          | integer | Results per page (default: 10, max: 100)                              |
+| `type`             | string  | Filter by type: `PRIVATE` or `PUBLIC`                                 |
 | `folderId`         | string  | Filter by folder ID (when omitted, returns root-level templates only) |
-| `orderByColumn`    | string  | Sort field (only `createdAt` supported)           |
-| `orderByDirection` | string  | Sort direction: `asc` or `desc` (default: `desc`) |
+| `orderByColumn`    | string  | Sort field (only `createdAt` supported)                               |
+| `orderByDirection` | string  | Sort direction: `asc` or `desc` (default: `desc`)                     |
 
 ### Code Examples
 
@@ -310,17 +313,17 @@ curl -X GET "https://app.documenso.com/api/v2/template" \
 curl -X GET "https://app.documenso.com/api/v2/template?type=PRIVATE&page=1&perPage=20" \
  -H "Authorization: api_xxxxxxxxxxxxxxxx"
 
-````
+```
 
 **TypeScript**
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 // List all templates
 const response = await fetch(`${BASE_URL}/template`, {
-  method: 'GET',
+  method: "GET",
   headers: {
     Authorization: API_TOKEN,
   },
@@ -330,20 +333,18 @@ const { data, count } = await response.json();
 console.log(`Found ${count} templates`);
 
 // Filter by type
-const privateResponse = await fetch(
-  `${BASE_URL}/template?type=PRIVATE&page=1&perPage=20`,
-  {
-    method: 'GET',
-    headers: {
-      Authorization: API_TOKEN,
-    },
-  }
-);
+const privateResponse = await fetch(`${BASE_URL}/template?type=PRIVATE&page=1&perPage=20`, {
+  method: "GET",
+  headers: {
+    Authorization: API_TOKEN,
+  },
+});
 
 const privateTemplates = await privateResponse.json();
-````
+```
 
 ### Response
+
 ```json
 {
   "data": [
@@ -376,6 +377,7 @@ const privateTemplates = await privateResponse.json();
 ## Get Template (Deprecated)
 
 Retrieve a single template by ID.
+
 ```
 GET /template/{templateId}
 ```
@@ -399,9 +401,9 @@ curl -X GET "https://app.documenso.com/api/v2/template/123" \
 const templateId = 123;
 
 const response = await fetch(`https://app.documenso.com/api/v2/template/${templateId}`, {
-  method: 'GET',
+  method: "GET",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
 });
 
@@ -429,30 +431,30 @@ This endpoint does not support [PDF placeholder parsing](/docs/users/documents/a
 
 POST /template/use
 
-````
+```
 
 ### Request Body
 
-| Field               | Type    | Required | Description                                                |
-| ------------------- | ------- | -------- | ---------------------------------------------------------- |
-| `templateId`        | number  | Yes      | The template ID to use                                     |
-| `recipients`        | array   | Yes      | Recipient details (maps to template recipients)            |
-| `distributeDocument`| boolean | No       | If `true`, immediately send the document to recipients     |
-| `externalId`        | string  | No       | Your custom identifier for the created document            |
-| `folderId`          | string  | No       | Folder ID to create the document in                        |
-| `prefillFields`     | array   | No       | Pre-fill field values before sending                       |
-| `override`          | object  | No       | Override template settings for this document               |
-| `formValues`        | object  | No       | PDF form values to insert                                  |
+| Field                | Type    | Required | Description                                            |
+| -------------------- | ------- | -------- | ------------------------------------------------------ |
+| `templateId`         | number  | Yes      | The template ID to use                                 |
+| `recipients`         | array   | Yes      | Recipient details (maps to template recipients)        |
+| `distributeDocument` | boolean | No       | If `true`, immediately send the document to recipients |
+| `externalId`         | string  | No       | Your custom identifier for the created document        |
+| `folderId`           | string  | No       | Folder ID to create the document in                    |
+| `prefillFields`      | array   | No       | Pre-fill field values before sending                   |
+| `override`           | object  | No       | Override template settings for this document           |
+| `formValues`         | object  | No       | PDF form values to insert                              |
 
 ### Recipients Array
 
 Each recipient object must include:
 
-| Field   | Type   | Required | Description                                    |
-| ------- | ------ | -------- | ---------------------------------------------- |
-| `id`    | number | Yes      | The recipient ID from the template             |
-| `email` | string | Yes      | Recipient's email address                      |
-| `name`  | string | No       | Recipient's display name                       |
+| Field   | Type   | Required | Description                        |
+| ------- | ------ | -------- | ---------------------------------- |
+| `id`    | number | Yes      | The recipient ID from the template |
+| `email` | string | Yes      | Recipient's email address          |
+| `name`  | string | No       | Recipient's display name           |
 
 ### Code Examples
 
@@ -513,74 +515,74 @@ curl -X POST "https://app.documenso.com/api/v2/template/use" \
     ],
     "distributeDocument": true
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 // Create document from template
 const response = await fetch(`${BASE_URL}/template/use`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
     recipients: [
       {
         id: 1,
-        email: 'john.doe@example.com',
-        name: 'John Doe',
+        email: "john.doe@example.com",
+        name: "John Doe",
       },
       {
         id: 2,
-        email: 'jane.smith@company.com',
-        name: 'Jane Smith',
+        email: "jane.smith@company.com",
+        name: "Jane Smith",
       },
     ],
     distributeDocument: true,
-    externalId: 'contract-2025-001',
+    externalId: "contract-2025-001",
   }),
 });
 
 const document = await response.json();
-console.log('Created document:', document.id);
+console.log("Created document:", document.id);
 
 // Create document with prefilled fields
 const prefillResponse = await fetch(`${BASE_URL}/template/use`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
     recipients: [
       {
         id: 1,
-        email: 'john.doe@example.com',
-        name: 'John Doe',
+        email: "john.doe@example.com",
+        name: "John Doe",
       },
     ],
     prefillFields: [
       {
         id: 101,
-        type: 'text',
-        value: 'Senior Software Engineer',
+        type: "text",
+        value: "Senior Software Engineer",
       },
       {
         id: 102,
-        type: 'number',
-        value: '85000',
+        type: "number",
+        value: "85000",
       },
       {
         id: 103,
-        type: 'date',
-        value: '2025-02-01',
+        type: "date",
+        value: "2025-02-01",
       },
     ],
     distributeDocument: true,
@@ -588,12 +590,13 @@ const prefillResponse = await fetch(`${BASE_URL}/template/use`, {
 });
 
 const prefilledDocument = await prefillResponse.json();
-````
+```
 
 ### Response
 
 The endpoint returns the full legacy document object. The selected fields below show both the numeric
 legacy `id` and canonical `envelopeId`. Recipient entries do not include a `signingUrl`.
+
 ```json
 {
   "id": 789,
@@ -620,14 +623,15 @@ legacy `id` and canonical `envelopeId`. Recipient entries do not include a `sign
 
 To send a document created with `distributeDocument: false` and receive signing links, call
 `POST /envelope/distribute` with its `envelopeId`:
+
 ```typescript
 const document = await response.json();
 
 const distributionResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     envelopeId: document.envelopeId,
@@ -635,7 +639,7 @@ const distributionResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
 });
 
 const distribution = await distributionResponse.json();
-console.log('Signing URL:', distribution.recipients[0].signingUrl);
+console.log("Signing URL:", distribution.recipients[0].signingUrl);
 ```
 
 ---
@@ -643,24 +647,25 @@ console.log('Signing URL:', distribution.recipients[0].signingUrl);
 ## Override Template Settings (Deprecated)
 
 When creating a document from a template, you can override various settings:
+
 ```typescript
 const response = await fetch(`${BASE_URL}/template/use`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
-    recipients: [{ id: 1, email: 'signer@example.com', name: 'Signer' }],
+    recipients: [{ id: 1, email: "signer@example.com", name: "Signer" }],
     override: {
-      title: 'Custom Document Title',
-      subject: 'Custom email subject',
-      message: 'Custom email message body',
-      timezone: 'America/New_York',
-      dateFormat: 'MM/dd/yyyy',
-      redirectUrl: 'https://example.com/custom-redirect',
-      language: 'de',
+      title: "Custom Document Title",
+      subject: "Custom email subject",
+      message: "Custom email message body",
+      timezone: "America/New_York",
+      dateFormat: "MM/dd/yyyy",
+      redirectUrl: "https://example.com/custom-redirect",
+      language: "de",
       typedSignatureEnabled: true,
       uploadSignatureEnabled: false,
       drawSignatureEnabled: true,
@@ -703,6 +708,7 @@ Prefill field values when creating a document from a template. This is useful fo
 | `dropdown` | string            | Selected dropdown value        |
 
 ### Prefill Field Schema
+
 ```typescript
 type PrefillField = {
   id: number; // Field ID from template
@@ -714,52 +720,53 @@ type PrefillField = {
 ```
 
 ### Example: Prefill Multiple Field Types
+
 ```typescript
 const response = await fetch(`${BASE_URL}/template/use`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
-    recipients: [{ id: 1, email: 'signer@example.com', name: 'Signer' }],
+    recipients: [{ id: 1, email: "signer@example.com", name: "Signer" }],
     prefillFields: [
       // Text field
       {
         id: 101,
-        type: 'text',
-        value: 'John Doe',
+        type: "text",
+        value: "John Doe",
       },
       // Number field
       {
         id: 102,
-        type: 'number',
-        value: '50000',
+        type: "number",
+        value: "50000",
       },
       // Date field
       {
         id: 103,
-        type: 'date',
-        value: '2025-03-15',
+        type: "date",
+        value: "2025-03-15",
       },
       // Radio field (select one option)
       {
         id: 104,
-        type: 'radio',
-        value: 'full-time',
+        type: "radio",
+        value: "full-time",
       },
       // Checkbox field (select multiple options)
       {
         id: 105,
-        type: 'checkbox',
-        value: ['health', 'dental', '401k'],
+        type: "checkbox",
+        value: ["health", "dental", "401k"],
       },
       // Dropdown field
       {
         id: 106,
-        type: 'dropdown',
-        value: 'engineering',
+        type: "dropdown",
+        value: "engineering",
       },
     ],
     distributeDocument: true,
@@ -777,6 +784,7 @@ will result in an error.
 ## Update Template (Deprecated)
 
 Update a template's properties.
+
 ```
 POST /template/update
 ```
@@ -812,26 +820,25 @@ curl -X POST "https://app.documenso.com/api/v2/template/update" \
 
 ```typescript [TypeScript]
 const response = await fetch(`${BASE_URL}/template/update`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
     data: {
-      title: 'Updated Employment Contract',
-      visibility: 'ADMIN',
+      title: "Updated Employment Contract",
+      visibility: "ADMIN",
     },
     meta: {
-      subject: 'Updated: Your Employment Contract',
-      redirectUrl: 'https://example.com/updated-redirect',
+      subject: "Updated: Your Employment Contract",
+      redirectUrl: "https://example.com/updated-redirect",
     },
   }),
 });
 
 const template = await response.json();
-
 ```
 
 :::
@@ -841,17 +848,18 @@ const template = await response.json();
 ## Duplicate Template (Deprecated)
 
 Create a copy of an existing template.
+
 ```
 
 POST /template/duplicate
 
-````
+```
 
 ### Request Body
 
-| Field        | Type   | Required | Description     |
-| ------------ | ------ | -------- | --------------- |
-| `templateId` | number | Yes      | Template ID     |
+| Field        | Type   | Required | Description |
+| ------------ | ------ | -------- | ----------- |
+| `templateId` | number | Yes      | Template ID |
 
 ### Code Examples
 
@@ -864,16 +872,16 @@ curl -X POST "https://app.documenso.com/api/v2/template/duplicate" \
   -d '{
     "templateId": 123
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
 const response = await fetch(`${BASE_URL}/template/duplicate`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
@@ -881,8 +889,7 @@ const response = await fetch(`${BASE_URL}/template/duplicate`, {
 });
 
 const duplicatedTemplate = await response.json();
-console.log('New template ID:', duplicatedTemplate.id);
-
+console.log("New template ID:", duplicatedTemplate.id);
 ```
 
 ---
@@ -890,17 +897,18 @@ console.log('New template ID:', duplicatedTemplate.id);
 ## Delete Template (Deprecated)
 
 Delete a template.
+
 ```
 
 POST /template/delete
 
-````
+```
 
 ### Request Body
 
-| Field        | Type   | Required | Description     |
-| ------------ | ------ | -------- | --------------- |
-| `templateId` | number | Yes      | Template ID     |
+| Field        | Type   | Required | Description |
+| ------------ | ------ | -------- | ----------- |
+| `templateId` | number | Yes      | Template ID |
 
 ### Code Examples
 
@@ -913,16 +921,16 @@ curl -X POST "https://app.documenso.com/api/v2/template/delete" \
   -d '{
     "templateId": 123
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
 const response = await fetch(`${BASE_URL}/template/delete`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
@@ -930,15 +938,15 @@ const response = await fetch(`${BASE_URL}/template/delete`, {
 });
 
 const { success } = await response.json();
-
-````
+```
 
 ### Response
+
 ```json
 {
   "success": true
 }
-````
+```
 
 ---
 
@@ -947,6 +955,7 @@ const { success } = await response.json();
 Direct link templates allow recipients to create and sign documents without requiring you to explicitly create each document. When a recipient visits the direct link, a new document is automatically created from the template.
 
 ### Create Direct Link
+
 ```
 POST /template/direct/create
 ```
@@ -972,10 +981,10 @@ curl -X POST "https://app.documenso.com/api/v2/template/direct/create" \
 
 ```typescript
 const response = await fetch(`${BASE_URL}/template/direct/create`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
@@ -984,12 +993,12 @@ const response = await fetch(`${BASE_URL}/template/direct/create`, {
 });
 
 const directLink = await response.json();
-console.log('Direct link token:', directLink.token);
+console.log("Direct link token:", directLink.token);
 // Share: https://app.documenso.com/d/{token}
-
-````
+```
 
 ### Response
+
 ```json
 {
   "id": 456,
@@ -999,11 +1008,12 @@ console.log('Direct link token:', directLink.token);
   "enabled": true,
   "createdAt": "2025-01-15T10:00:00.000Z"
 }
-````
+```
 
 ### Toggle Direct Link
 
 Enable or disable an existing direct link.
+
 ```
 POST /template/direct/toggle
 ```
@@ -1022,10 +1032,10 @@ curl -X POST "https://app.documenso.com/api/v2/template/direct/toggle" \
 
 ```typescript [TypeScript]
 const response = await fetch(`${BASE_URL}/template/direct/toggle`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
@@ -1034,18 +1044,18 @@ const response = await fetch(`${BASE_URL}/template/direct/toggle`, {
 });
 
 const directLink = await response.json();
-console.log('Direct link enabled:', directLink.enabled);
-
+console.log("Direct link enabled:", directLink.enabled);
 ```
 
 :::
 
 ### Delete Direct Link
+
 ```
 
 POST /template/direct/delete
 
-````
+```
 
 **curl**
 
@@ -1056,16 +1066,16 @@ curl -X POST "https://app.documenso.com/api/v2/template/direct/delete" \
   -d '{
     "templateId": 123
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
 const response = await fetch(`${BASE_URL}/template/direct/delete`, {
-  method: 'POST',
+  method: "POST",
   headers: {
     Authorization: API_TOKEN,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     templateId: 123,
@@ -1073,8 +1083,7 @@ const response = await fetch(`${BASE_URL}/template/direct/delete`, {
 });
 
 const { success } = await response.json();
-
-````
+```
 
 ---
 
@@ -1095,19 +1104,20 @@ See the [OpenAPI Reference](https://openapi.documenso.com) for the full request 
 
 ## Template Types (Legacy)
 
-| Type      | Description                                                        |
-| --------- | ------------------------------------------------------------------ |
-| `PRIVATE` | Only accessible by owner and team members                          |
-| `PUBLIC`  | Can be shared publicly with a direct link                          |
+| Type      | Description                               |
+| --------- | ----------------------------------------- |
+| `PRIVATE` | Only accessible by owner and team members |
+| `PUBLIC`  | Can be shared publicly with a direct link |
 
 ---
 
 ## Complete Legacy Example: Contract Workflow (Deprecated)
 
 This example demonstrates a complete workflow for using templates to send contracts.
+
 ```typescript
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 async function sendEmploymentContract(employeeData: {
   email: string;
@@ -1124,26 +1134,20 @@ async function sendEmploymentContract(employeeData: {
 
   // 2. Find the employee recipient slot
   const employeeRecipient = template.recipients.find(
-    (r) => r.role === 'SIGNER' && r.signingOrder === 1
+    (r) => r.role === "SIGNER" && r.signingOrder === 1,
   );
 
   // 3. Find fields to prefill
-  const positionField = template.fields.find(
-    (f) => f.fieldMeta?.label === 'Position'
-  );
-  const salaryField = template.fields.find(
-    (f) => f.fieldMeta?.label === 'Salary'
-  );
-  const startDateField = template.fields.find(
-    (f) => f.type === 'DATE'
-  );
+  const positionField = template.fields.find((f) => f.fieldMeta?.label === "Position");
+  const salaryField = template.fields.find((f) => f.fieldMeta?.label === "Salary");
+  const startDateField = template.fields.find((f) => f.type === "DATE");
 
   // 4. Create document from template with prefilled data
   const documentResponse = await fetch(`${BASE_URL}/template/use`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: API_TOKEN,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       templateId: 456,
@@ -1157,17 +1161,17 @@ async function sendEmploymentContract(employeeData: {
       prefillFields: [
         {
           id: positionField.id,
-          type: 'text',
+          type: "text",
           value: employeeData.position,
         },
         {
           id: salaryField.id,
-          type: 'number',
+          type: "number",
           value: employeeData.salary.toString(),
         },
         {
           id: startDateField.id,
-          type: 'date',
+          type: "date",
           value: employeeData.startDate,
         },
       ],
@@ -1184,10 +1188,10 @@ async function sendEmploymentContract(employeeData: {
 
   // 5. Distribute the envelope and get recipient signing links
   const distributionResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: API_TOKEN,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       envelopeId: document.envelopeId,
@@ -1203,16 +1207,16 @@ async function sendEmploymentContract(employeeData: {
 
 // Usage
 const result = await sendEmploymentContract({
-  email: 'john.doe@example.com',
-  name: 'John Doe',
-  position: 'Senior Engineer',
+  email: "john.doe@example.com",
+  name: "John Doe",
+  position: "Senior Engineer",
   salary: 120000,
-  startDate: '2025-03-01',
+  startDate: "2025-03-01",
 });
 
-console.log('Document created:', result.envelopeId);
-console.log('Signing URL:', result.signingUrl);
-````
+console.log("Document created:", result.envelopeId);
+console.log("Signing URL:", result.signingUrl);
+```
 
 ---
 

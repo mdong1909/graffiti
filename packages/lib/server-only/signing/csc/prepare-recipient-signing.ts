@@ -1,28 +1,28 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
-import type { FieldWithSignature } from '@graffiti/db/types';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { PDF } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentAuditLogs, envelopes, recipients } from "@graffiti/db/schema";
+import type { FieldWithSignature } from "@graffiti/db/types";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TCscSessionItems } from "@graffiti/lib/types/csc-session";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { isTspEnvelope } from "@graffiti/lib/types/signature-level";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { assertRecipientFieldsComplete } from "@graffiti/lib/utils/signing-items";
+import { PDF } from "@libpdf/core";
+import { eq } from "drizzle-orm";
 
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { policyToLibpdfSignerAlgo } from './algorithm-resolver';
-import { CSC_DIGESTS } from './algorithm-resolver';
-import { decodeCscCertChain } from './cert-chain';
-import { loadCscCredential } from './credential';
-import { buildTspAnchorName, buildTspStampName } from './pdf-names';
-import { renderRecipientOverlay } from './render-overlay';
-import { upsertCscSession } from './sign-session';
-import { CscCaptureSigner } from './signers/capture-signer';
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { policyToLibpdfSignerAlgo } from "./algorithm-resolver";
+import { CSC_DIGESTS } from "./algorithm-resolver";
+import { decodeCscCertChain } from "./cert-chain";
+import { loadCscCredential } from "./credential";
+import { buildTspAnchorName, buildTspStampName } from "./pdf-names";
+import { renderRecipientOverlay } from "./render-overlay";
+import { upsertCscSession } from "./sign-session";
+import { CscCaptureSigner } from "./signers/capture-signer";
 
 /**
  * CSC TSP prep-phase orchestrator.
@@ -55,7 +55,7 @@ export type PrepareCscRecipientSigningOptions = {
 };
 
 export type PrepareCscRecipientSigningResult = {
-  status: 'REDIRECT';
+  status: "REDIRECT";
   redirectUrl: string;
   /** The `CscSession` the redirect authorises. */
   sessionId: string;
@@ -103,7 +103,7 @@ export const prepareCscRecipientSigning = async (
 
   if (!isTspEnvelope(envelope)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'prepareCscRecipientSigning called for a non-TSP envelope.',
+      message: "prepareCscRecipientSigning called for a non-TSP envelope.",
     });
   }
 
@@ -119,32 +119,32 @@ export const prepareCscRecipientSigning = async (
 
   if (!credential) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'CSC credential missing — service-scope OAuth must complete first.',
+      message: "CSC credential missing — service-scope OAuth must complete first.",
     });
   }
 
   if (!credential.certCache) {
     throw new AppError(AppErrorCode.CSC_CERT_INVALID, {
-      message: 'CSC credential has no persisted certificate chain.',
+      message: "CSC credential has no persisted certificate chain.",
     });
   }
 
   if (credential.keyLenBits === null) {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
-      message: 'CSC credential omits persisted keyLenBits — service-scope OAuth must re-run.',
+      message: "CSC credential omits persisted keyLenBits — service-scope OAuth must re-run.",
     });
   }
 
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    keyType: parseOneOf(["RSA", "ECDSA"], credential.keyType),
     digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
     // `policyToLibpdfSignerAlgo` does not read `hashAlgoOid`; passing empty
     // string keeps the synthetic policy type-correct without re-derivation.
-    hashAlgoOid: '',
+    hashAlgoOid: "",
   });
 
   // Pin a single signingTime for every per-item capture so the embed pass
@@ -154,7 +154,9 @@ export const prepareCscRecipientSigning = async (
   const items: TCscSessionItems = [];
 
   for (const envelopeItem of envelope.envelopeItems) {
-    const recipientFieldsOnItem = recipient.fields.filter((field) => field.envelopeItemId === envelopeItem.id);
+    const recipientFieldsOnItem = recipient.fields.filter(
+      (field) => field.envelopeItemId === envelopeItem.id,
+    );
 
     const pagesWithFields = new Set<number>();
 
@@ -183,12 +185,14 @@ export const prepareCscRecipientSigning = async (
     // the determinism risk of running Konva again after the OAuth round-trip.
     const renderedBytes = await pdfDoc.save({ incremental: true });
 
-    const fileName = envelope.title.endsWith('.pdf') ? envelope.title : `${envelope.title || 'envelope'}.pdf`;
+    const fileName = envelope.title.endsWith(".pdf")
+      ? envelope.title
+      : `${envelope.title || "envelope"}.pdf`;
 
     const renderedUpload = await putPdfFileServerSide(
       {
         name: fileName,
-        type: 'application/pdf',
+        type: "application/pdf",
         arrayBuffer: async () => renderedBytes,
       },
       envelopeItem.documentData.initialData ?? undefined,
@@ -218,20 +222,20 @@ export const prepareCscRecipientSigning = async (
       signer: captureSigner,
       fieldName: anchorName,
       signingTime,
-      level: 'B-B',
+      level: "B-B",
       digestAlgorithm: algo.digestAlgorithm,
     });
 
     if (captureSigner.capturedDigest === null) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CscCaptureSigner was not invoked by pdf.sign during prep.',
+        message: "CscCaptureSigner was not invoked by pdf.sign during prep.",
       });
     }
 
     items.push({
       envelopeItemId: envelopeItem.id,
       documentDataId: renderedUpload.documentData.id,
-      hashB64: Buffer.from(captureSigner.capturedDigest).toString('base64'),
+      hashB64: Buffer.from(captureSigner.capturedDigest).toString("base64"),
       ordinal: items.length,
     });
   }
@@ -265,7 +269,7 @@ export const prepareCscRecipientSigning = async (
   const redirectUrl = `${getAppUrl()}/api/csc/oauth/authorize?scope=credential&session=${session.id}`;
 
   return {
-    status: 'REDIRECT',
+    status: "REDIRECT",
     redirectUrl,
     sessionId: session.id,
   };

@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ONE_MINUTE } from '../../constants/time';
-import { decryptSecondaryData } from '../crypto/decrypt';
-import { encryptSecondaryData } from '../crypto/encrypt';
+import { ONE_MINUTE } from "../../constants/time";
+import { decryptSecondaryData } from "../crypto/decrypt";
+import { encryptSecondaryData } from "../crypto/encrypt";
 
 export const FILE_DOWNLOAD_TOKEN_TTL_MS = 5 * ONE_MINUTE;
 
@@ -26,7 +26,11 @@ type CreateFileDownloadTokenOptions = {
  * The key is inside the token and the token is authenticated, so a link for one file cannot be
  * turned into a link for another.
  */
-export const createFileDownloadToken = ({ key, isInline = false, now }: CreateFileDownloadTokenOptions) => {
+export const createFileDownloadToken = ({
+  key,
+  isInline = false,
+  now,
+}: CreateFileDownloadTokenOptions) => {
   return encryptSecondaryData({
     data: JSON.stringify({ key, isInline }),
     expiresAt: now + FILE_DOWNLOAD_TOKEN_TTL_MS,

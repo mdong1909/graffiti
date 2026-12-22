@@ -1,26 +1,33 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { sendMail } from '@graffiti/email/mailer';
-import { DocumentPendingEmailTemplate } from '@graffiti/email/templates/document-pending';
-import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
-import { and, eq, exists } from 'drizzle-orm';
-import { createElement } from 'react';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import type { JobRunIO } from '../../client/_internal/job';
-import { buildEnvelopeIdWhere } from '../_envelope-id-where';
-import type { TSendDocumentPendingEmailJobDefinition } from './send-document-pending-email';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
+import { DocumentPendingEmailTemplate } from "@graffiti/email/templates/document-pending";
+import { unsafeBuildEnvelopeIdQuery } from "@graffiti/lib/utils/envelope";
+import { and, eq, exists } from "drizzle-orm";
+import { createElement } from "react";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { isRecipientEmailValidForSending } from "../../../utils/recipients";
+import type { JobRunIO } from "../../client/_internal/job";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
+import type { TSendDocumentPendingEmailJobDefinition } from "./send-document-pending-email";
 
-export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+}: {
+  payload: TSendDocumentPendingEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, recipientId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
     where: (envelope) =>
       and(
-        buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT)),
+        buildEnvelopeIdWhere(
+          unsafeBuildEnvelopeIdQuery({ type: "envelopeId", id: envelopeId }, EnvelopeType.DOCUMENT),
+        ),
         exists(
           db
             .select({ id: recipients.id })
@@ -41,9 +48,9 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
   }
 
   const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -54,7 +61,9 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     return;
   }
 
-  const isDocumentPendingEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentPending;
+  const isDocumentPendingEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).documentPending;
 
   if (!isDocumentPendingEmailEnabled) {
     return;
@@ -69,7 +78,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     return;
   }
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
   const template = createElement(DocumentPendingEmailTemplate, {
     documentName: envelope.title,
@@ -82,7 +91,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
       name,
     },
     replyTo: replyToEmail,
-    subject: 'Waiting for others to complete signing',
+    subject: "Waiting for others to complete signing",
     react: template,
     branding,
   });

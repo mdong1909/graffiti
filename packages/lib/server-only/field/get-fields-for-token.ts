@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
-import { and, eq, exists, ne, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType, FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, fields as fieldsTable, recipients } from "@graffiti/db/schema";
+import { and, eq, exists, ne, or } from "drizzle-orm";
 
-import { getLaterSigningStepRecipientsCondition } from '../../utils/recipient-conditions';
+import { getLaterSigningStepRecipientsCondition } from "../../utils/recipient-conditions";
 
 export type GetFieldsForTokenOptions = {
   token: string;
@@ -12,7 +12,7 @@ export type GetFieldsForTokenOptions = {
 // Note: You many need to filter this on a per envelope item ID basis.
 export const getFieldsForToken = async ({ token }: GetFieldsForTokenOptions) => {
   if (!token) {
-    throw new Error('Missing token');
+    throw new Error("Missing token");
   }
 
   const recipient = await db.query.recipients.findFirst({

@@ -1,7 +1,7 @@
-import * as React from 'react';
+import * as React from "react";
 
-import type { ButtonProps } from './button';
-import { Button } from './button';
+import type { ButtonProps } from "./button";
+import { Button } from "./button";
 import {
   Dialog,
   DialogClose,
@@ -10,18 +10,24 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from './dialog';
+} from "./dialog";
 
 const AlertDialog = Dialog;
 
 /** A dialog that asks to confirm: only its actions close it, not the close button or a press outside. */
-const AlertDialogContent = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<typeof DialogContent>>(
-  (props, ref) => (
-    <DialogContent ref={ref} hideClose onInteractOutside={(event) => event.preventDefault()} {...props} />
-  ),
-);
+const AlertDialogContent = React.forwardRef<
+  HTMLElement,
+  React.ComponentPropsWithoutRef<typeof DialogContent>
+>((props, ref) => (
+  <DialogContent
+    ref={ref}
+    hideClose
+    onInteractOutside={(event) => event.preventDefault()}
+    {...props}
+  />
+));
 
-AlertDialogContent.displayName = 'AlertDialogContent';
+AlertDialogContent.displayName = "AlertDialogContent";
 
 const AlertDialogHeader = DialogHeader;
 
@@ -37,7 +43,7 @@ const AlertDialogAction = React.forwardRef<HTMLButtonElement, ButtonProps>((prop
   </DialogClose>
 ));
 
-AlertDialogAction.displayName = 'AlertDialogAction';
+AlertDialogAction.displayName = "AlertDialogAction";
 
 const AlertDialogCancel = React.forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => (
   <DialogClose asChild>
@@ -45,7 +51,7 @@ const AlertDialogCancel = React.forwardRef<HTMLButtonElement, ButtonProps>((prop
   </DialogClose>
 ));
 
-AlertDialogCancel.displayName = 'AlertDialogCancel';
+AlertDialogCancel.displayName = "AlertDialogCancel";
 
 export {
   AlertDialog,

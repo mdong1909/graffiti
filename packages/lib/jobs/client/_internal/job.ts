@@ -1,6 +1,6 @@
-import type { z } from 'zod';
+import type { z } from "zod";
 
-import type { Json } from './json';
+import type { Json } from "./json";
 
 export type SimpleTriggerJobOptions = {
   /**
@@ -16,8 +16,8 @@ export type SimpleTriggerJobOptions = {
 export type TriggerJobOptions<Definitions extends ReadonlyArray<JobDefinition> = []> = {
   [K in keyof Definitions]: {
     id?: string;
-    name: Definitions[K]['trigger']['name'];
-    payload: Definitions[K]['trigger']['schema'] extends z.ZodType<infer Shape> ? Shape : unknown;
+    name: Definitions[K]["trigger"]["name"];
+    payload: Definitions[K]["trigger"]["schema"] extends z.ZodType<infer Shape> ? Shape : unknown;
     timestamp?: number;
   };
 }[number];
@@ -42,7 +42,10 @@ export type JobRunIO = {
    * or retries, so put each side effect in its own task. The result is stored, so keep it small and
    * JSON-shaped (ids and storage keys, not file bytes).
    */
-  runTask: <T extends Json | void | undefined>(cacheKey: string, callback: () => Promise<T>) => Promise<T>;
+  runTask: <T extends Json | void | undefined>(
+    cacheKey: string,
+    callback: () => Promise<T>,
+  ) => Promise<T>;
   /**
    * Starts another job as a durable step. The job's id comes from this run and `cacheKey` unless
    * `options.id` is set, so a replayed step starts nothing twice.

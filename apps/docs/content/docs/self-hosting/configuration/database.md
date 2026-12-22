@@ -21,6 +21,7 @@ PostgreSQL provides the reliability, performance, and feature set required for d
 ## Connection String Format
 
 PostgreSQL connection strings follow this format:
+
 ```
 postgresql://[user]:[password]@[host]:[port]/[database]?[parameters]
 ```
@@ -39,11 +40,13 @@ postgresql://[user]:[password]@[host]:[port]/[database]?[parameters]
 ### Examples
 
 **Local development:**
+
 ```
 postgresql://documenso:password@localhost:5432/documenso
 ```
 
 **Remote server with SSL:**
+
 ```
 postgresql://documenso:password@db.example.com:5432/documenso?sslmode=require
 ```
@@ -51,6 +54,7 @@ postgresql://documenso:password@db.example.com:5432/documenso?sslmode=require
 **With special characters in password:**
 
 URL-encode special characters in passwords. For example, `p@ss#word` becomes `p%40ss%23word`:
+
 ```
 postgresql://documenso:p%40ss%23word@localhost:5432/documenso
 ```
@@ -67,6 +71,7 @@ Documenso uses two database connection variables:
 ### Basic Configuration
 
 When not using a connection pooler, set both variables to the same value:
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://user:password@host:5432/documenso
 NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://user:password@host:5432/documenso
@@ -105,6 +110,7 @@ When using PgBouncer or similar poolers, configure two connection strings:
 
 1. **Pooled connection** for application queries
 2. **Direct connection** for migrations (bypasses the pooler)
+
 ```bash
 # Pooled connection (through PgBouncer)
 NEXT_PRIVATE_DATABASE_URL=postgresql://user:password@pooler-host:6432/documenso?pgbouncer=true
@@ -120,6 +126,7 @@ Migrations must use a direct connection. Running migrations through a connection
 ### Prisma Connection Pool
 
 Documenso uses Prisma, which maintains its own connection pool. Configure pool size with connection string parameters:
+
 ```
 postgresql://user:password@host:5432/documenso?connection_limit=10&pool_timeout=30
 ```
@@ -134,6 +141,7 @@ postgresql://user:password@host:5432/documenso?connection_limit=10&pool_timeout=
 ### Enabling SSL
 
 Add SSL parameters to your connection string:
+
 ```
 postgresql://user:password@host:5432/documenso?sslmode=require
 ```
@@ -154,11 +162,13 @@ For production, use `require` at minimum. Use `verify-full` when your CA certifi
 ### Custom Certificates
 
 When connecting to databases with self-signed or private CA certificates:
+
 ```
 postgresql://user:password@host:5432/documenso?sslmode=verify-full&sslrootcert=/path/to/ca.crt
 ```
 
 For Docker deployments, mount the certificate file:
+
 ```bash
 docker run -d \
   -v /path/to/ca.crt:/etc/ssl/certs/db-ca.crt:ro \
@@ -177,6 +187,7 @@ When running Documenso via Docker, migrations run automatically on container sta
 ### Manual Migrations
 
 For manual deployments or troubleshooting:
+
 ```bash
 # Apply pending migrations
 npm run prisma:migrate-deploy
@@ -203,6 +214,7 @@ SELECT * FROM _prisma_migrations WHERE finished_at IS NULL;
 ```
 
 To retry, fix the underlying issue (disk space, permissions, etc.), mark as rolled back:
+
 ```sql
 UPDATE _prisma_migrations SET rolled_back_at = NOW() WHERE migration_name = 'failed_migration_name';
 ```
@@ -224,6 +236,7 @@ NEXT_PRIVATE_DIRECT_DATABASE_URL="postgresql://user:password@host:5432/documenso
 Supabase provides PostgreSQL with built-in connection pooling via Supavisor.
 
 **Configuration:**
+
 ```bash
 # Pooled connection (Session mode - port 5432)
 NEXT_PRIVATE_DATABASE_URL=postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres
@@ -239,6 +252,7 @@ Find your connection strings in the Supabase dashboard under **Settings > Databa
 Neon provides serverless PostgreSQL with automatic scaling.
 
 **Configuration:**
+
 ```bash
 # Pooled connection
 NEXT_PRIVATE_DATABASE_URL=postgresql://[user]:[password]@[endpoint]-pooler.region.aws.neon.tech/documenso?sslmode=require
@@ -252,6 +266,7 @@ The pooler endpoint includes `-pooler` in the hostname.
 
 ::: details AWS RDS
 **Configuration:**
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:[password]@your-instance.region.rds.amazonaws.com:5432/documenso?sslmode=require
 NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://documenso:[password]@your-instance.region.rds.amazonaws.com:5432/documenso?sslmode=require
@@ -267,6 +282,7 @@ NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://documenso:[password]@your-instance
 
 ::: details Google Cloud SQL
 **Configuration:**
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:[password]@/documenso?host=/cloudsql/[project]:[region]:[instance]
 ```
@@ -274,6 +290,7 @@ NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:[password]@/documenso?host=/clo
 When connecting via Cloud SQL Proxy, use Unix socket connections.
 
 For public IP connections:
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:[password]@[public-ip]:5432/documenso?sslmode=require
 ```
@@ -281,6 +298,7 @@ NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:[password]@[public-ip]:5432/doc
 
 ::: details Azure Database for PostgreSQL
 **Configuration:**
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://documenso@[server-name]:[password]@[server-name].postgres.database.azure.com:5432/documenso?sslmode=require
 ```
@@ -290,6 +308,7 @@ Note: Azure requires the username format `user@servername`.
 
 ::: details DigitalOcean Managed Databases
 **Configuration:**
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://doadmin:[password]@[cluster-host]:25060/documenso?sslmode=require
 ```
@@ -310,11 +329,13 @@ DigitalOcean uses port 25060 by default and requires SSL.
 ### PostgreSQL Backup Commands
 
 **Create a logical backup:**
+
 ```bash
 pg_dump -h host -U user -d documenso -F c -f documenso_backup.dump
 ```
 
 **Restore from backup:**
+
 ```bash
 pg_restore -h host -U user -d documenso -c documenso_backup.dump
 ```
@@ -364,6 +385,7 @@ Key parameters for Documenso workloads:
 ### Connection Limits
 
 Calculate your connection limit:
+
 ```
 max_connections = (application_instances × connection_pool_size) + admin_overhead
 ```
@@ -379,6 +401,7 @@ Documenso includes necessary indexes by default. Additional indexes may help for
 - Audit log analysis
 
 Check for slow queries:
+
 ```sql
 SELECT query, calls, mean_time, total_time
 FROM pg_stat_statements
@@ -401,24 +424,28 @@ Monitor these metrics:
 
 ::: details Connection refused
 Causes:
+
 - PostgreSQL not running
 - Incorrect host or port
 - Firewall blocking
 
 Solutions:
+
 - Verify PostgreSQL is running with `pg_isready -h host -p 5432`
 - Check the connection string
 - Verify firewall rules
-with `pg_isready -h host -p 5432`, check the connection string, verify firewall rules.
+  with `pg_isready -h host -p 5432`, check the connection string, verify firewall rules.
 :::
 
 ::: details Authentication failed
 Causes:
+
 - Incorrect password
 - User doesn't exist
 - Password contains special characters
 
 Solutions:
+
 - Reset password with `ALTER USER documenso WITH PASSWORD 'newpassword';`
 - Verify credentials in `pg_hba.conf`
 - Verify URL-encoded special characters
@@ -426,6 +453,7 @@ Solutions:
 
 ::: details SSL connection required
 Add SSL mode to your connection string:
+
 ```bash
 postgresql://user:password@host:5432/documenso?sslmode=require
 ```
@@ -433,11 +461,13 @@ postgresql://user:password@host:5432/documenso?sslmode=require
 
 ::: details Too many connections
 Causes:
+
 - Connection pool exhausted
 - Connections not released
 - Multiple instances exceeding limits
 
 Solutions:
+
 - Reduce `connection_limit`
 - Increase `max_connections`
 - Implement PgBouncer

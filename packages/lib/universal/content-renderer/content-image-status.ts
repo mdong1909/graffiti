@@ -1,6 +1,6 @@
-import { getDataContentIds } from '../../utils/envelope-content';
+import { getDataContentIds } from "../../utils/envelope-content";
 
-export type ContentImageStatus = 'loading' | 'loaded' | 'failed';
+export type ContentImageStatus = "loading" | "loaded" | "failed";
 
 export type ContentImageStatusMap = ReadonlyMap<string, ContentImageStatus>;
 
@@ -29,9 +29,14 @@ type PageContentImagesOptions = PageContentsOptions & {
   requestedDataContentIds: ReadonlySet<string>;
 };
 
-export const getPageContentDataContentIds = ({ contents, pageNumber, envelopeItemId }: PageContentsOptions) => {
+export const getPageContentDataContentIds = ({
+  contents,
+  pageNumber,
+  envelopeItemId,
+}: PageContentsOptions) => {
   const pageContents = contents.filter(
-    (content) => content.envelopeItemId === envelopeItemId && content.contentMeta.page === pageNumber,
+    (content) =>
+      content.envelopeItemId === envelopeItemId && content.contentMeta.page === pageNumber,
   );
 
   return getDataContentIds(pageContents);
@@ -51,7 +56,7 @@ export const areContentImagesReady = ({
     .every((dataContentId) => {
       const status = loadingStatuses.get(dataContentId);
 
-      return status === 'loaded' || status === 'failed';
+      return status === "loaded" || status === "failed";
     });
 };
 
@@ -62,5 +67,5 @@ export const hasFailedContentImage = ({
 }: PageContentImagesOptions) => {
   return getPageContentDataContentIds(options)
     .filter((dataContentId) => requestedDataContentIds.has(dataContentId))
-    .some((dataContentId) => loadingStatuses.get(dataContentId) === 'failed');
+    .some((dataContentId) => loadingStatuses.get(dataContentId) === "failed");
 };

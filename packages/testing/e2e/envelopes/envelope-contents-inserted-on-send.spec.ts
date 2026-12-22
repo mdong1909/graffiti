@@ -1,31 +1,38 @@
-import { DocumentStatus, FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentDatas, envelopeContents, envelopeItems, envelopes, fields, recipients } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
+import { DocumentStatus, FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import {
+  documentDatas,
+  envelopeContents,
+  envelopeItems,
+  envelopes,
+  fields,
+  recipients,
+} from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
-import { callFate } from '../fixtures/fate';
-import { getStoredFile } from '../fixtures/stored-file';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../fixtures/app-url";
+import { callFate } from "../fixtures/fate";
+import { getStoredFile } from "../fixtures/stored-file";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { fateSetContents } from '../fixtures/fate-editor';
-import { getKonvaElementCountForPage } from '../fixtures/konva';
-import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
+import { apiSignin } from "../fixtures/authentication";
+import { fateSetContents } from "../fixtures/fate-editor";
+import { getKonvaElementCountForPage } from "../fixtures/konva";
+import { channelAtOpacity, samplePixelAtBoxCentre } from "../fixtures/pdf-pixels";
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 /**
  * Contents are rendered into the PDF when the envelope is sent, so everything
@@ -42,7 +49,7 @@ const rectangleMeta: TEnvelopeContentMetaInput = {
   positionY: 10,
   width: 30,
   height: 20,
-  fillColor: '#ff0000',
+  fillColor: "#ff0000",
   fillOpacity: 1,
 };
 
@@ -63,7 +70,7 @@ const setupSendableDocument = async (page: Page) => {
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const envelopeItem = envelope.envelopeItems[0];
@@ -74,12 +81,12 @@ const setupSendableDocument = async (page: Page) => {
     .values({
       envelopeId: envelope.id,
       email: `signer-${nanoid(8)}@example.com`,
-      name: 'Signer',
+      name: "Signer",
       token: nanoid(),
       signingOrder: 1,
     })
     .returning()
-    .then((rows) => [assertFound(rows[0], 'recipient')]);
+    .then((rows) => [assertFound(rows[0], "recipient")]);
 
   await db.insert(fields).values({
     envelopeId: envelope.id,
@@ -87,13 +94,13 @@ const setupSendableDocument = async (page: Page) => {
     recipientId: recipient.id,
     type: FieldType.SIGNATURE,
     page: 1,
-    positionX: '60',
-    positionY: '60',
-    width: '20',
-    height: '8',
-    customText: '',
+    positionX: "60",
+    positionY: "60",
+    width: "20",
+    height: "8",
+    customText: "",
     inserted: false,
-    fieldMeta: { type: 'signature', overflow: 'auto' },
+    fieldMeta: { type: "signature", overflow: "auto" },
   });
 
   return { envelope, envelopeItem, teamId: team.id, recipientToken: recipient.token };
@@ -137,29 +144,29 @@ const addSecondEnvelopeItem = async (
   const [envelopeItem] = await db
     .insert(envelopeItems)
     .values({
-      id: generateDatabaseId('envelope_item'),
+      id: generateDatabaseId("envelope_item"),
       envelopeId,
-      title: 'Second item',
-      documentDataId: assertFound(documentData, 'document data').id,
+      title: "Second item",
+      documentDataId: assertFound(documentData, "document data").id,
       order: 2,
     })
     .returning();
 
-  return assertFound(envelopeItem, 'envelope item');
+  return assertFound(envelopeItem, "envelope item");
 };
 
 const sendDocument = async (page: Page, teamId: number, envelopeId: string) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'envelope.distribute',
+    kind: "mutation",
+    name: "envelope.distribute",
     input: {
       teamId,
       envelopeId,
     },
-    select: ['id'],
+    select: ["id"],
   });
 
-test('sending renders the contents into the pdf while keeping the original', async ({ page }) => {
+test("sending renders the contents into the pdf while keeping the original", async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupSendableDocument(page);
 
   const originalDataId = envelopeItem.documentDataId;
@@ -178,7 +185,7 @@ test('sending renders the contents into the pdf while keeping the original', asy
         documentData: true,
       },
     }),
-    'envelope item',
+    "envelope item",
   );
 
   // A new document data was written...
@@ -189,7 +196,7 @@ test('sending renders the contents into the pdf while keeping the original', asy
   expect(after.documentData.initialData).toBe(originalInitialData);
 });
 
-test('the signer page does not draw contents or request their images', async ({ page }) => {
+test("the signer page does not draw contents or request their images", async ({ page }) => {
   const { envelope, envelopeItem, teamId, recipientToken } = await setupSendableDocument(page);
 
   await addContent(page, teamId, envelope.id, envelopeItem.id);
@@ -198,23 +205,23 @@ test('the signer page does not draw contents or request their images', async ({ 
 
   const imageRequests: Array<string> = [];
 
-  page.on('request', (request) => {
-    if (request.url().includes('/dataContent/')) {
+  page.on("request", (request) => {
+    if (request.url().includes("/dataContent/")) {
       imageRequests.push(request.url());
     }
   });
 
   await page.goto(`${WEBAPP_BASE_URL}/sign/${recipientToken}`);
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
+  await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   // The signature field is drawn on the canvas, the content is not.
-  await expect.poll(async () => await getKonvaElementCountForPage(page, 1, '.field-group')).toBe(1);
+  await expect.poll(async () => await getKonvaElementCountForPage(page, 1, ".field-group")).toBe(1);
 
-  expect(await getKonvaElementCountForPage(page, 1, '.content-group')).toBe(0);
+  expect(await getKonvaElementCountForPage(page, 1, ".content-group")).toBe(0);
   expect(imageRequests).toEqual([]);
 });
 
-test('a failed send leaves every pdf on its original file', async ({ page }) => {
+test("a failed send leaves every pdf on its original file", async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupSendableDocument(page);
 
   const secondEnvelopeItem = await addSecondEnvelopeItem(envelope.id, envelopeItem);
@@ -231,7 +238,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
   const sent = await sendDocument(page, teamId, envelope.id);
 
   expect(sent.ok).toBeFalsy();
-  expect(JSON.stringify(sent)).toContain('Page 999 does not exist');
+  expect(JSON.stringify(sent)).toContain("Page 999 does not exist");
 
   // The send fails as soon as the second item does, so a render of the first
   // item which was still switching itself in after the response had gone out
@@ -247,7 +254,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // The envelope is still a draft, and neither item was switched to a rendered
@@ -261,7 +268,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
     await db.query.envelopeContents.findFirst({
       where: eq(envelopeContents.envelopeItemId, secondEnvelopeItem.id),
     }),
-    'envelope content',
+    "envelope content",
   );
 
   await db
@@ -282,7 +289,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(resent.status).toBe(DocumentStatus.PENDING);
@@ -290,20 +297,23 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
   expect(resent.envelopeItems[1].documentDataId).not.toBe(secondEnvelopeItem.documentDataId);
 });
 
-test('two concurrent sends draw the contents once', async ({ page }) => {
+test("two concurrent sends draw the contents once", async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupSendableDocument(page);
 
   const fillOpacity = 0.4;
 
   const translucentGreen: TEnvelopeContentMetaInput = {
     ...rectangleMeta,
-    fillColor: '#00ff00',
+    fillColor: "#00ff00",
     fillOpacity,
   };
 
   expect(
-    (await setContents(page, teamId, envelope.id, [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen }]))
-      .ok,
+    (
+      await setContents(page, teamId, envelope.id, [
+        { envelopeItemId: envelopeItem.id, contentMeta: translucentGreen },
+      ])
+    ).ok,
   ).toBeTruthy();
 
   const [first, second] = await Promise.all([
@@ -316,7 +326,9 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
   // first and is turned away when it tries to switch the item. Never a crash.
   for (const response of [first, second]) {
     if (!response.ok) {
-      expect(JSON.stringify(response)).toContain('was modified while its contents were being inserted');
+      expect(JSON.stringify(response)).toContain(
+        "was modified while its contents were being inserted",
+      );
     }
   }
 
@@ -330,7 +342,7 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
         envelope: true,
       },
     }),
-    'envelope item',
+    "envelope item",
   );
 
   expect(after.envelope.status).toBe(DocumentStatus.PENDING);
@@ -341,19 +353,22 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
   const singleDraw = channelAtOpacity(fillOpacity);
   const doubleDraw = channelAtOpacity(1 - (1 - fillOpacity) ** 2);
 
-  const pixel = await samplePixelAtBoxCentre(await getStoredFile(after.documentData), translucentGreen);
+  const pixel = await samplePixelAtBoxCentre(
+    await getStoredFile(after.documentData),
+    translucentGreen,
+  );
 
   expect(pixel.g).toBeGreaterThan(240);
   expect(pixel.r).toBeGreaterThan((singleDraw + doubleDraw) / 2);
   expect(pixel.b).toBeGreaterThan((singleDraw + doubleDraw) / 2);
 });
 
-test('sending is blocked when a content image cannot be loaded', async ({ page }) => {
+test("sending is blocked when a content image cannot be loaded", async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupSendableDocument(page);
 
   // An image content with no image attached to it.
   await db.insert(envelopeContents).values({
-    id: generateDatabaseId('envelope_content'),
+    id: generateDatabaseId("envelope_content"),
     envelopeId: envelope.id,
     envelopeItemId: envelopeItem.id,
     dataContentId: null,
@@ -371,7 +386,7 @@ test('sending is blocked when a content image cannot be loaded', async ({ page }
   const sent = await sendDocument(page, teamId, envelope.id);
 
   expect(sent.ok).toBe(false);
-  expect(JSON.stringify(sent)).toContain('MISSING_CONTENT_IMAGE');
+  expect(JSON.stringify(sent)).toContain("MISSING_CONTENT_IMAGE");
 
   // Nothing was inserted and the envelope is still a draft.
   const after = assertFound(
@@ -381,7 +396,7 @@ test('sending is blocked when a content image cannot be loaded', async ({ page }
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(after.status).toBe(DocumentStatus.DRAFT);

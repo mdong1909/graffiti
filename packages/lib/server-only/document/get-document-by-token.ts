@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TDocumentAuthMethods } from '../../types/document-auth';
-import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
-import { isRecipientAuthorized } from './is-recipient-authorized';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TDocumentAuthMethods } from "../../types/document-auth";
+import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
+import { isRecipientAuthorized } from "./is-recipient-authorized";
 
 export interface GetDocumentAndSenderByTokenOptions {
   token: string;
@@ -28,7 +28,7 @@ export const getDocumentAndSenderByToken = async ({
   requireAccessAuth = true,
 }: GetDocumentAndSenderByTokenOptions) => {
   if (!token) {
-    throw new Error('Missing token');
+    throw new Error("Missing token");
   }
 
   const result = await db.query.envelopes.findFirst({
@@ -36,7 +36,10 @@ export const getDocumentAndSenderByToken = async ({
       eq(envelopes.type, EnvelopeType.DOCUMENT),
       inArray(
         envelopes.id,
-        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+        db
+          .select({ envelopeId: recipients.envelopeId })
+          .from(recipients)
+          .where(eq(recipients.token, token)),
       ),
     ),
     with: {
@@ -83,21 +86,21 @@ export const getDocumentAndSenderByToken = async ({
 
   if (!result) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
   const firstDocumentData = result.envelopeItems[0].documentData;
 
   if (!firstDocumentData) {
-    throw new Error('Missing document data');
+    throw new Error("Missing document data");
   }
 
   const recipient = result.recipients[0];
 
   // Sanity check, should not be possible.
   if (!recipient) {
-    throw new Error('Missing recipient');
+    throw new Error("Missing recipient");
   }
 
   await assertSenderNotDisabled({ userId: result.userId });
@@ -106,7 +109,7 @@ export const getDocumentAndSenderByToken = async ({
 
   if (requireAccessAuth) {
     documentAccessValid = await isRecipientAuthorized({
-      type: 'ACCESS',
+      type: "ACCESS",
       documentAuthOptions: result.authOptions,
       recipient,
       userId,
@@ -116,7 +119,7 @@ export const getDocumentAndSenderByToken = async ({
 
   if (!documentAccessValid) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Invalid access values',
+      message: "Invalid access values",
     });
   }
 

@@ -1,18 +1,25 @@
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset } from '@mantine/core';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset } from "@mantine/core";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import classes from './form.module.css';
+import classes from "./form.module.css";
 
-import { authClient } from '../../client/auth-client';
+import { authClient } from "../../client/auth-client";
 
 const ZSendConfirmationEmailFormSchema = z.object({
   email: zEmail().min(1),
@@ -29,7 +36,7 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
 
   const form = useForm<TSendConfirmationEmailFormSchema>({
     values: {
-      email: '',
+      email: "",
     },
     resolver: zodResolver(ZSendConfirmationEmailFormSchema),
   });
@@ -41,13 +48,13 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
 
     const { error } = await authClient.sendVerificationEmail({
       email,
-      callbackURL: '/verify-email',
+      callbackURL: "/verify-email",
     });
 
     if (error) {
-      form.setError('root', {
+      form.setError("root", {
         message:
-          'An error occurred while sending your confirmation email. Please try again and make sure you enter the correct email address.',
+          "An error occurred while sending your confirmation email. Please try again and make sure you enter the correct email address.",
       });
 
       return;
@@ -59,7 +66,10 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
 
   return (
     <Form {...form}>
-      <form className={cn(classes.form, classes.spaceAboveLg, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <form
+        className={cn(classes.form, classes.spaceAboveLg, className)}
+        onSubmit={form.handleSubmit(onFormSubmit)}
+      >
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
@@ -83,7 +93,8 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
           <ControlNote>{form.formState.errors.root?.message}</ControlNote>
 
           <ControlNote tone="positive">
-            {isSent && 'A confirmation email has been sent, and it should arrive in your inbox shortly.'}
+            {isSent &&
+              "A confirmation email has been sent, and it should arrive in your inbox shortly."}
           </ControlNote>
         </Fieldset>
       </form>

@@ -1,41 +1,49 @@
 import type {
   TEnvelopeExpirationDurationPeriod,
   TEnvelopeExpirationPeriod,
-} from '@graffiti/lib/constants/envelope-expiration';
-import { ZEnvelopeExpirationDurationPeriod } from '@graffiti/lib/constants/envelope-expiration';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+} from "@graffiti/lib/constants/envelope-expiration";
+import { ZEnvelopeExpirationDurationPeriod } from "@graffiti/lib/constants/envelope-expiration";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
 
-import classes from './duration-picker.module.css';
+import classes from "./duration-picker.module.css";
 
-type ExpirationMode = 'duration' | 'disabled' | 'inherit';
+type ExpirationMode = "duration" | "disabled" | "inherit";
 
 const getMode = (value: TEnvelopeExpirationPeriod | null | undefined): ExpirationMode => {
   if (!value) {
-    return 'inherit';
+    return "inherit";
   }
 
-  if ('disabled' in value) {
-    return 'disabled';
+  if ("disabled" in value) {
+    return "disabled";
   }
 
-  return 'duration';
+  return "duration";
 };
 
 const getAmount = (value: TEnvelopeExpirationPeriod | null | undefined): number => {
-  if (value && 'amount' in value) {
+  if (value && "amount" in value) {
     return value.amount;
   }
 
   return 1;
 };
 
-const getUnit = (value: TEnvelopeExpirationPeriod | null | undefined): TEnvelopeExpirationDurationPeriod['unit'] => {
-  if (value && 'unit' in value) {
+const getUnit = (
+  value: TEnvelopeExpirationPeriod | null | undefined,
+): TEnvelopeExpirationDurationPeriod["unit"] => {
+  if (value && "unit" in value) {
     return value.unit;
   }
 
-  return 'month';
+  return "month";
 };
 
 export type ExpirationPeriodPickerProps = {
@@ -56,12 +64,12 @@ export const ExpirationPeriodPicker = ({
   const unit = getUnit(value);
 
   const onModeChange = (newMode: string) => {
-    if (newMode === 'inherit') {
+    if (newMode === "inherit") {
       onChange(null);
       return;
     }
 
-    if (newMode === 'disabled') {
+    if (newMode === "disabled") {
       onChange({ disabled: true });
       return;
     }
@@ -95,7 +103,7 @@ export const ExpirationPeriodPicker = ({
         </SelectContent>
       </Select>
 
-      {mode === 'duration' && (
+      {mode === "duration" && (
         <div className={classes.row}>
           <Input
             type="number"
@@ -113,10 +121,10 @@ export const ExpirationPeriodPicker = ({
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="day">{amount === 1 ? 'Day' : 'Days'}</SelectItem>
-              <SelectItem value="week">{amount === 1 ? 'Week' : 'Weeks'}</SelectItem>
-              <SelectItem value="month">{amount === 1 ? 'Month' : 'Months'}</SelectItem>
-              <SelectItem value="year">{amount === 1 ? 'Year' : 'Years'}</SelectItem>
+              <SelectItem value="day">{amount === 1 ? "Day" : "Days"}</SelectItem>
+              <SelectItem value="week">{amount === 1 ? "Week" : "Weeks"}</SelectItem>
+              <SelectItem value="month">{amount === 1 ? "Month" : "Months"}</SelectItem>
+              <SelectItem value="year">{amount === 1 ? "Year" : "Years"}</SelectItem>
             </SelectContent>
           </Select>
         </div>

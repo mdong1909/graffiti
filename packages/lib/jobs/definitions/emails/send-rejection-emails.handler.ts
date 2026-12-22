@@ -1,24 +1,30 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { sendMail } from '@graffiti/email/mailer';
-import { DocumentRejectedEmail } from '@graffiti/email/templates/document-rejected';
-import { DocumentRejectionConfirmedEmail } from '@graffiti/email/templates/document-rejection-confirmed';
-import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { and, eq } from 'drizzle-orm';
-import { createElement } from 'react';
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { buildEnvelopeIdWhere } from '../_envelope-id-where';
+import { db } from "@graffiti/db";
+import { EnvelopeType, SendStatus, SigningStatus } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
+import { DocumentRejectedEmail } from "@graffiti/email/templates/document-rejected";
+import { DocumentRejectionConfirmedEmail } from "@graffiti/email/templates/document-rejection-confirmed";
+import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
+import { and, eq } from "drizzle-orm";
+import { createElement } from "react";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { formatDocumentsPath } from '../../../utils/teams';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendSigningRejectionEmailsJobDefinition } from './send-rejection-emails';
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
+import { formatDocumentsPath } from "../../../utils/teams";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendSigningRejectionEmailsJobDefinition } from "./send-rejection-emails";
 
-export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmailsJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendSigningRejectionEmailsJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, recipientId } = payload;
 
   const [envelope, recipient] = await Promise.all([
@@ -26,7 +32,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
       where: buildEnvelopeIdWhere(
         unsafeBuildEnvelopeIdQuery(
           {
-            type: 'envelopeId',
+            type: "envelopeId",
             id: envelopeId,
           },
           EnvelopeType.DOCUMENT,
@@ -61,30 +67,35 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
       },
     }),
     db.query.recipients.findFirst({
-      where: and(eq(recipients.id, recipientId), eq(recipients.signingStatus, SigningStatus.REJECTED)),
+      where: and(
+        eq(recipients.id, recipientId),
+        eq(recipients.signingStatus, SigningStatus.REJECTED),
+      ),
     }),
   ]);
 
   if (!envelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
   if (!recipient) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Recipient not found" });
   }
 
   const { user: documentOwner } = envelope;
 
-  const isEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).recipientSigningRequest;
+  const isEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).recipientSigningRequest;
 
   if (!isEmailEnabled) {
     return;
   }
 
   const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -96,12 +107,12 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
   const shouldEmailRecipient = !emailsDisabled && isRecipientEmailValidForSending(recipient);
 
   if (shouldEmailRecipient) {
-    await io.runTask('send-rejection-confirmation-email', async () => {
+    await io.runTask("send-rejection-confirmation-email", async () => {
       const recipientTemplate = createElement(DocumentRejectionConfirmedEmail, {
         recipientName: recipient.name,
         documentName: envelope.title,
         documentOwnerName: envelope.user.name || envelope.user.email,
-        reason: recipient.rejectionReason || '',
+        reason: recipient.rejectionReason || "",
         assetBaseUrl: getAppUrl(),
       });
 
@@ -119,18 +130,18 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
   }
 
   // Send notification email to document owner
-  await io.runTask('send-owner-notification-email', async () => {
+  await io.runTask("send-owner-notification-email", async () => {
     const ownerTemplate = createElement(DocumentRejectedEmail, {
       recipientName: recipient.name,
       documentName: envelope.title,
       documentUrl: `${getAppUrl()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`,
-      rejectionReason: recipient.rejectionReason || '',
+      rejectionReason: recipient.rejectionReason || "",
       assetBaseUrl: getAppUrl(),
     });
 
     await sendMail({
       to: {
-        name: documentOwner.name || '',
+        name: documentOwner.name || "",
         address: documentOwner.email,
       },
       subject: `Document "${envelope.title}" - Rejected by ${recipient.name}`,
@@ -139,7 +150,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     });
   });
 
-  await io.runTask('update-recipient', async () => {
+  await io.runTask("update-recipient", async () => {
     await db
       .update(recipients)
       .set({

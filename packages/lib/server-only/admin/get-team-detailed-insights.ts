@@ -1,11 +1,11 @@
-import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import type { DocumentStatus } from '@graffiti/db/enums';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, teamMembers, users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import type { DocumentStatus } from "@graffiti/db/enums";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, teamMembers, users } from "@graffiti/db/schema";
 
-import type { DateRange } from '../../types/search-params';
+import type { DateRange } from "../../types/search-params";
 
 type TeamSummary = {
   totalMembers: number;
@@ -46,7 +46,7 @@ export type GetTeamDetailedInsightsOptions = {
   page?: number;
   perPage?: number;
   dateRange?: DateRange;
-  view: 'users' | 'documents';
+  view: "users" | "documents";
 };
 
 /**
@@ -56,7 +56,7 @@ export const getTeamDetailedInsights = async ({
   teamId,
   page = 1,
   perPage = 10,
-  dateRange = 'last30days',
+  dateRange = "last30days",
   view,
 }: GetTeamDetailedInsightsOptions): Promise<TeamDetailedInsights> => {
   const offset = Math.max(page - 1, 0) * perPage;
@@ -64,7 +64,7 @@ export const getTeamDetailedInsights = async ({
 
   const [summary, viewData] = await Promise.all([
     getTeamSummary(teamId, createdAtFrom),
-    view === 'users'
+    view === "users"
       ? getUserInsights(teamId, offset, perPage, createdAtFrom)
       : getDocumentInsights(teamId, offset, perPage, createdAtFrom),
   ]);
@@ -77,11 +77,11 @@ export const getTeamDetailedInsights = async ({
 
 const getCreatedAtFrom = (dateRange: DateRange, now: Date) => {
   switch (dateRange) {
-    case 'last30days':
+    case "last30days":
       return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    case 'last90days':
+    case "last90days":
       return new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-    case 'lastYear':
+    case "lastYear":
       return new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
     default:
       return null;
@@ -94,7 +94,9 @@ const getUserInsights = async (
   perPage: number,
   createdAtFrom: Date | null,
 ): Promise<TeamDetailedInsights> => {
-  const createdAtFilter = createdAtFrom ? sql`and e."createdAt" >= ${createdAtFrom.toISOString()}` : sql``;
+  const createdAtFilter = createdAtFrom
+    ? sql`and e."createdAt" >= ${createdAtFrom.toISOString()}`
+    : sql``;
 
   const [userRows, count] = await Promise.all([
     db
@@ -111,7 +113,7 @@ const getUserInsights = async (
             and e."deletedAt" is null
             and e.type = ${EnvelopeType.DOCUMENT}
             ${createdAtFilter}
-        )`.as('documentCount'),
+        )`.as("documentCount"),
         signedDocumentCount: sql<number>`(
           select count(e.id)
           from "Recipient" as r
@@ -122,7 +124,7 @@ const getUserInsights = async (
             and e."deletedAt" is null
             and e.type = ${EnvelopeType.DOCUMENT}
             ${createdAtFilter}
-        )`.as('signedDocumentCount'),
+        )`.as("signedDocumentCount"),
       })
       .from(teamMembers)
       .innerJoin(users, eq(users.id, teamMembers.userId))
@@ -136,7 +138,7 @@ const getUserInsights = async (
   return {
     users: userRows.map((user): UserInsights => ({
       ...user,
-      name: user.name ?? '',
+      name: user.name ?? "",
       documentCount: Number(user.documentCount ?? 0),
       signedDocumentCount: Number(user.signedDocumentCount ?? 0),
     })),
@@ -201,7 +203,13 @@ const getTeamSummary = async (teamId: number, createdAtFrom: Date | null): Promi
           : sql<number>`count(${envelopes.id})`,
       })
       .from(envelopes)
-      .where(and(eq(envelopes.teamId, teamId), isNull(envelopes.deletedAt), eq(envelopes.type, EnvelopeType.DOCUMENT))),
+      .where(
+        and(
+          eq(envelopes.teamId, teamId),
+          isNull(envelopes.deletedAt),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+        ),
+      ),
   ]);
 
   return {

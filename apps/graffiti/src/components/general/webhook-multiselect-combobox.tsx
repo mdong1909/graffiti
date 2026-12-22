@@ -1,8 +1,11 @@
-import type { TWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
-import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
-import type { Option } from '@graffiti/ui/primitives/multiselect';
-import { Text } from '@mantine/core';
+import type { TWebhookDocumentEventType } from "@graffiti/lib/types/webhook-event";
+import {
+  isWebhookDocumentEventType,
+  WEBHOOK_DOCUMENT_EVENT_TYPES,
+} from "@graffiti/lib/types/webhook-event";
+import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
+import type { Option } from "@graffiti/ui/primitives/multiselect";
+import { Text } from "@mantine/core";
 
 type WebhookMultiSelectComboboxProps = {
   listValues: Array<TWebhookDocumentEventType>;
@@ -14,7 +17,10 @@ const eventOptions = WEBHOOK_DOCUMENT_EVENT_TYPES.map((event) => ({
   label: event,
 }));
 
-export const WebhookMultiSelectCombobox = ({ listValues, onChange }: WebhookMultiSelectComboboxProps) => {
+export const WebhookMultiSelectCombobox = ({
+  listValues,
+  onChange,
+}: WebhookMultiSelectComboboxProps) => {
   const value = listValues.map((event) => ({
     value: event,
     label: event,

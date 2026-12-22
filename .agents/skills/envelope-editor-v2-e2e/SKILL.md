@@ -43,7 +43,7 @@ type TEnvelopeEditorSurface = {
   root: Page; // The Playwright page
   isEmbedded: boolean; // true for embed surfaces
   envelopeId?: string; // Set for document/template/embed-edit, undefined for embed-create
-  envelopeType: 'DOCUMENT' | 'TEMPLATE';
+  envelopeType: "DOCUMENT" | "TEMPLATE";
   userId: number; // Seeded user ID
   userEmail: string; // Seeded user email
   userName: string; // Seeded user name
@@ -75,12 +75,12 @@ Every test file follows this structure, with four `test.describe` blocks groupin
 ### 1. Imports
 
 ```typescript
-import { type Page, expect, test } from '@playwright/test';
+import { type Page, expect, test } from "@playwright/test";
 // Prisma enums if needed for DB assertions
-import { SomePrismaEnum } from '@prisma/client';
+import { SomePrismaEnum } from "@prisma/client";
 
-import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
+import { nanoid } from "@graffiti/lib/universal/id";
+import { prisma } from "@graffiti/prisma";
 
 import {
   type TEnvelopeEditorSurface, // Import needed helpers from the fixture
@@ -88,8 +88,8 @@ import {
   openEmbeddedEnvelopeEditor,
   openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope, // ... other helpers
-} from '../fixtures/envelope-editor';
-import { expectToastTextToBeVisible } from '../fixtures/generic';
+} from "../fixtures/envelope-editor";
+import { expectToastTextToBeVisible } from "../fixtures/generic";
 ```
 
 ### 2. Type definitions and constants
@@ -111,16 +111,16 @@ const TEST_VALUES = {
 // Common: open settings and set external ID for DB lookup
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
+  await surface.root.getByRole("button", { name: "Update" }).click();
 
   if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+    await expectToastTextToBeVisible(surface.root, "Envelope updated");
   }
 };
 ```
@@ -135,7 +135,7 @@ const runMyFeatureFlow = async (surface: TEnvelopeEditorSurface): Promise<FlowRe
 
   // For embedded create, may need to add a PDF first
   if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'embedded-feature.pdf');
+    await addEnvelopeItemPdf(surface.root, "embedded-feature.pdf");
   }
 
   await updateExternalId(surface, externalId);
@@ -143,7 +143,7 @@ const runMyFeatureFlow = async (surface: TEnvelopeEditorSurface): Promise<FlowRe
   // Handle embedded vs native differences
   if (surface.isEmbedded) {
     // No "Add Myself" button in embedded mode
-    await setRecipientEmail(surface.root, 0, 'embedded@example.com');
+    await setRecipientEmail(surface.root, 0, "embedded@example.com");
   } else {
     await clickAddMyselfButton(surface.root);
   }
@@ -151,8 +151,8 @@ const runMyFeatureFlow = async (surface: TEnvelopeEditorSurface): Promise<FlowRe
   // ... perform feature-specific actions ...
 
   // Navigate away and back to verify UI persistence
-  await clickEnvelopeEditorStep(surface.root, 'addFields');
-  await clickEnvelopeEditorStep(surface.root, 'upload');
+  await clickEnvelopeEditorStep(surface.root, "addFields");
+  await clickEnvelopeEditorStep(surface.root, "upload");
 
   // ... assert UI state after navigation ...
 
@@ -188,7 +188,7 @@ const assertFeaturePersistedInDatabase = async ({
       fields: true,
       envelopeAttachments: true,
     },
-    orderBy: { createdAt: 'desc' },
+    orderBy: { createdAt: "desc" },
   });
 
   // Assert expected values
@@ -201,8 +201,8 @@ const assertFeaturePersistedInDatabase = async ({
 Tests are organized into four `test.describe` blocks, one per editor surface. Each describe block contains the tests relevant to that surface. This structure allows adding multiple tests per surface while keeping them grouped:
 
 ```typescript
-test.describe('document editor', () => {
-  test('description of what is tested', async ({ page }) => {
+test.describe("document editor", () => {
+  test("description of what is tested", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runMyFeatureFlow(surface);
 
@@ -215,8 +215,8 @@ test.describe('document editor', () => {
   // Additional document-editor-specific tests here...
 });
 
-test.describe('template editor', () => {
-  test('description of what is tested', async ({ page }) => {
+test.describe("template editor", () => {
+  test("description of what is tested", async ({ page }) => {
     const surface = await openTemplateEnvelopeEditor(page);
     const result = await runMyFeatureFlow(surface);
 
@@ -229,11 +229,11 @@ test.describe('template editor', () => {
   // Additional template-editor-specific tests here...
 });
 
-test.describe('embedded create', () => {
-  test('description of what is tested', async ({ page }) => {
+test.describe("embedded create", () => {
+  test("description of what is tested", async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-feature',
+      envelopeType: "DOCUMENT",
+      tokenNamePrefix: "e2e-embed-feature",
     });
 
     const result = await runMyFeatureFlow(surface);
@@ -250,12 +250,12 @@ test.describe('embedded create', () => {
   // Additional embedded-create-specific tests here...
 });
 
-test.describe('embedded edit', () => {
-  test('description of what is tested', async ({ page }) => {
+test.describe("embedded edit", () => {
+  test("description of what is tested", async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-feature',
+      envelopeType: "TEMPLATE",
+      mode: "edit",
+      tokenNamePrefix: "e2e-embed-feature",
     });
 
     const result = await runMyFeatureFlow(surface);

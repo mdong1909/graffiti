@@ -1,7 +1,7 @@
-import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
-import { z } from 'zod';
+import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
+import { z } from "zod";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**
  * Asks the team's external 2FA endpoint to deliver the recipient a code. Answers `{ expiresAt }`.

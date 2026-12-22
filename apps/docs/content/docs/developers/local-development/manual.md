@@ -26,6 +26,7 @@ Fork the [Documenso repository](https://docs.github.com/en/pull-requests/collabo
 ### Clone repository
 
 After forking the repository, clone it to your local device by using the following command:
+
 ```bash
 git clone https://github.com/<your-username>/documenso
 ```
@@ -45,6 +46,7 @@ Run `npm i` in the root directory to install the dependencies required for the p
 ### Set up environment variables
 
 Set up the following environment variables in the `.env` file:
+
 ```bash
 NEXTAUTH_SECRET
 NEXT_PUBLIC_WEBAPP_URL
@@ -68,6 +70,7 @@ information.
 ### Create database schema
 
 Create the database schema by running the following command:
+
 ```bash
 npm run db:push
 ```
@@ -79,6 +82,7 @@ npm run db:push
 ### Optional: seed the database
 
 Seed the database with test data by running the following command:
+
 ```bash
 npm run db:seed
 ```
@@ -122,11 +126,13 @@ certificate](/docs/developers/local-development/signing-certificate)**.
 ## Running Scripts with Environment Variables
 
 If a package script does not automatically load your `.env` and `.env.local` files, wrap it with the `with:env` script:
+
 ```bash
 npm run with:env -- npm run myscript
 ```
 
 The same works for `npx` when running bin scripts:
+
 ```bash
 npm run with:env -- npx myscript
 ```

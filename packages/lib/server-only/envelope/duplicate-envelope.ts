@@ -1,5 +1,5 @@
-import { db } from '@graffiti/db';
-import { DocumentSource, EnvelopeType } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import { DocumentSource, EnvelopeType } from "@graffiti/db/enums";
 import {
   documentAuditLogs,
   documentDatas,
@@ -9,26 +9,29 @@ import {
   envelopes,
   fields,
   recipients,
-} from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import pMap from 'p-map';
-import { omit } from 'remeda';
+} from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import pMap from "p-map";
+import { omit } from "remeda";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { ZSignatureLevelSchema } from '../../types/signature-level';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { nanoid, prefixedId } from '../../universal/id';
-import type { CreateDocumentAuditLogDataResponse } from '../../utils/document-audit-logs';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { buildEnvelopeContentCopyData } from '../../utils/envelope-content';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertTeamRatesAndLimits } from '../rate-limit/assert-team-rates-and-limits';
-import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import { ZSignatureLevelSchema } from "../../types/signature-level";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { nanoid, prefixedId } from "../../universal/id";
+import type { CreateDocumentAuditLogDataResponse } from "../../utils/document-audit-logs";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { buildEnvelopeContentCopyData } from "../../utils/envelope-content";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
+import { resolveSignatureLevel } from "../signature-level/resolve-signature-level";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export interface DuplicateEnvelopeOptions {
   id: EnvelopeIdOptions;
@@ -49,7 +52,11 @@ export const duplicateEnvelope = async ({
   requestMetadata,
   overrides,
 }: DuplicateEnvelopeOptions) => {
-  const { includeRecipients = true, includeFields = true, includeContents = true } = overrides ?? {};
+  const {
+    includeRecipients = true,
+    includeFields = true,
+    includeContents = true,
+  } = overrides ?? {};
 
   const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
@@ -103,7 +110,7 @@ export const duplicateEnvelope = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
@@ -113,7 +120,7 @@ export const duplicateEnvelope = async ({
   if (targetType === EnvelopeType.DOCUMENT) {
     await assertTeamRatesAndLimits({
       teamId: team.id,
-      type: 'document',
+      type: "document",
       count: 1,
     });
   }
@@ -121,7 +128,7 @@ export const duplicateEnvelope = async ({
   const [createdDocumentMeta] = await db
     .insert(documentMetas)
     .values({
-      ...omit(envelope.documentMeta, ['id']),
+      ...omit(envelope.documentMeta, ["id"]),
       emailSettings: envelope.documentMeta.emailSettings || undefined,
     })
     .returning();
@@ -137,7 +144,7 @@ export const duplicateEnvelope = async ({
   const [createdEnvelope] = await db
     .insert(envelopes)
     .values({
-      id: prefixedId('envelope'),
+      id: prefixedId("envelope"),
       type: targetType,
       signatureLevel: duplicatedSignatureLevel,
       userId,
@@ -149,7 +156,8 @@ export const duplicateEnvelope = async ({
       templateType: envelope.templateType ?? undefined,
       publicTitle: envelope.publicTitle ?? undefined,
       publicDescription: envelope.publicDescription ?? undefined,
-      source: targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
+      source:
+        targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
     })
     .returning();
 
@@ -178,7 +186,7 @@ export const duplicateEnvelope = async ({
       const [duplicatedEnvelopeItem] = await db
         .insert(envelopeItems)
         .values({
-          id: prefixedId('envelope_item'),
+          id: prefixedId("envelope_item"),
           title: envelopeItem.title,
           order: envelopeItem.order,
           envelopeId: duplicatedEnvelope.id,
@@ -241,7 +249,7 @@ export const duplicateEnvelope = async ({
                     positionY: field.positionY,
                     width: field.width,
                     height: field.height,
-                    customText: '',
+                    customText: "",
                     inserted: false,
                     fieldMeta: field.fieldMeta ?? undefined,
                     groupId: field.groupId,
@@ -326,7 +334,7 @@ export const duplicateEnvelope = async ({
 
     if (!refetchedEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Duplicated envelope not found',
+        message: "Duplicated envelope not found",
       });
     }
 

@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export enum DataContentType {
-  IMAGE = 'image',
+  IMAGE = "image",
 }
 
 export const ZDataContentImageMeta = z.object({
@@ -11,7 +11,7 @@ export const ZDataContentImageMeta = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 
-  mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
 
   fileName: z.string().max(255),
 
@@ -20,6 +20,6 @@ export const ZDataContentImageMeta = z.object({
 
 export type TDataContentImageMeta = z.infer<typeof ZDataContentImageMeta>;
 
-export const ZDataContentMetaSchema = z.discriminatedUnion('type', [ZDataContentImageMeta]);
+export const ZDataContentMetaSchema = z.discriminatedUnion("type", [ZDataContentImageMeta]);
 
 export type TDataContentMeta = z.infer<typeof ZDataContentMetaSchema>;

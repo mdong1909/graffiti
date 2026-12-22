@@ -1,7 +1,7 @@
-import { rgb } from '@libpdf/core';
-import type { PDF } from '@libpdf/core';
+import { rgb } from "@libpdf/core";
+import type { PDF } from "@libpdf/core";
 
-import { loadPdfFontFile } from './fonts';
+import { loadPdfFontFile } from "./fonts";
 
 type AddRejectionStampToPdfOptions = {
   pageCount?: number;
@@ -18,14 +18,14 @@ export async function addRejectionStampToPdf(
 ): Promise<PDF> {
   const pages = pdf.getPages().slice(0, pageCount);
 
-  const font = pdf.embedFont(await loadPdfFontFile('noto-sans.ttf'));
+  const font = pdf.embedFont(await loadPdfFontFile("noto-sans.ttf"));
 
   for (const page of pages) {
     const height = page.height;
     const width = page.width;
 
     // Draw the "REJECTED" text
-    const rejectedTitleText = 'DOCUMENT REJECTED';
+    const rejectedTitleText = "DOCUMENT REJECTED";
     const rejectedTitleFontSize = 36;
     const rotationAngle = 45;
 
@@ -52,7 +52,7 @@ export async function addRejectionStampToPdf(
       borderWidth: 4,
       rotate: {
         angle: rotationAngle,
-        origin: 'center',
+        origin: "center",
       },
     });
 
@@ -68,7 +68,7 @@ export async function addRejectionStampToPdf(
       color: rgb(220 / 255, 38 / 255, 38 / 255),
       rotate: {
         angle: rotationAngle,
-        origin: 'center',
+        origin: "center",
       },
     });
   }

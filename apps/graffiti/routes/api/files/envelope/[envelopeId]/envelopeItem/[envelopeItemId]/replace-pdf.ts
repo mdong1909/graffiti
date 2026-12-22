@@ -1,21 +1,21 @@
-import { db } from '@graffiti/db';
-import { envelopeItems } from '@graffiti/db/schema';
-import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { UNSAFE_replaceEnvelopeItemPdf } from '@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf';
-import { assertEnvelopeMutable } from '@graffiti/lib/server-only/envelope/assert-envelope-mutable';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { apiFateRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
-import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
-import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { asc } from 'drizzle-orm';
-import { defineHandler } from 'void';
+import { db } from "@graffiti/db";
+import { envelopeItems } from "@graffiti/db/schema";
+import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { UNSAFE_replaceEnvelopeItemPdf } from "@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf";
+import { assertEnvelopeMutable } from "@graffiti/lib/server-only/envelope/assert-envelope-mutable";
+import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { apiFateRateLimit } from "@graffiti/lib/server-only/rate-limit/rate-limits";
+import { ZDocumentTitleSchema } from "@graffiti/lib/types/envelope/envelope-schema";
+import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { asc } from "drizzle-orm";
+import { defineHandler } from "void";
 
-import { appErrorResponse } from '~/server/envelope/app-error-response';
-import { requireRouteSession } from '~/server/envelope/route-session';
-import { parseUploadFile, parseUploadTeamId, readUploadForm } from '~/server/envelope/upload-form';
-import { rateLimitMiddleware } from '~/server/rate-limit';
+import { appErrorResponse } from "~/server/envelope/app-error-response";
+import { requireRouteSession } from "~/server/envelope/route-session";
+import { parseUploadFile, parseUploadTeamId, readUploadForm } from "~/server/envelope/upload-form";
+import { rateLimitMiddleware } from "~/server/rate-limit";
 
 /**
  * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.
@@ -32,14 +32,14 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       megabytesToBytes(getDocumentUploadSizeLimit()),
       `File cannot be larger than ${getDocumentUploadSizeLimit()}MB`,
     );
-    const title = parseTitle(form.get('title'));
+    const title = parseTitle(form.get("title"));
 
-    const envelopeId = c.req.param('envelopeId') ?? '';
-    const envelopeItemId = c.req.param('envelopeItemId') ?? '';
+    const envelopeId = c.req.param("envelopeId") ?? "";
+    const envelopeItemId = c.req.param("envelopeItemId") ?? "";
 
     const { envelopeWhere } = await getEnvelopeWhere({
       id: {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: envelopeId,
       },
       type: null,
@@ -59,7 +59,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
 
     if (!envelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Envelope not found',
+        message: "Envelope not found",
       });
     }
 
@@ -69,7 +69,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
 
     if (!canFileBeChanged) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Envelope item is not editable',
+        message: "Envelope item is not editable",
       });
     }
 
@@ -77,7 +77,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
 
     if (!envelopeItem) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Envelope item not found',
+        message: "Envelope item not found",
       });
     }
 

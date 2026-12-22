@@ -1,6 +1,6 @@
-import { getSecondaryEncryptionKey } from '@graffiti/lib/constants/crypto';
-import { symmetricEncrypt } from '@graffiti/lib/universal/crypto';
-import { z } from 'zod';
+import { getSecondaryEncryptionKey } from "@graffiti/lib/constants/crypto";
+import { symmetricEncrypt } from "@graffiti/lib/universal/crypto";
+import { z } from "zod";
 
 export const ZEncryptedDataSchema = z.object({
   data: z.string(),
@@ -27,7 +27,7 @@ export const encryptSecondaryData = ({ data, expiresAt }: EncryptDataOptions) =>
   const key = getSecondaryEncryptionKey();
 
   if (!key) {
-    throw new Error('Missing encryption key');
+    throw new Error("Missing encryption key");
   }
 
   const dataToEncrypt: z.infer<typeof ZEncryptedDataSchema> = {

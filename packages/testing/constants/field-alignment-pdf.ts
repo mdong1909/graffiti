@@ -1,8 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { FieldType } from '@graffiti/db/enums';
-import type { TFieldAndMetaInput } from '@graffiti/lib/types/field-meta';
-import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
+import fs from "node:fs";
+import path from "node:path";
+import { FieldType } from "@graffiti/db/enums";
+import type { TFieldAndMetaInput } from "@graffiti/lib/types/field-meta";
+import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";
 
 export type FieldTestData = TFieldAndMetaInput & {
   page: number;
@@ -15,8 +15,8 @@ export type FieldTestData = TFieldAndMetaInput & {
 };
 
 export const signatureBase64Demo = `data:image/png;base64,${fs.readFileSync(
-  path.join(__dirname, '../../../packages/assets/', 'logo_icon.png'),
-  'base64',
+  path.join(__dirname, "../../../packages/assets/", "logo_icon.png"),
+  "base64",
 )}`;
 
 const columnWidth = 19.125;
@@ -24,25 +24,33 @@ const fullColumnWidth = 57.37499999999998;
 const rowHeight = 6.7;
 const rowPadding = 0;
 
-const calculatePositionPageOne = (row: number, column: number, width: 'full' | 'column' = 'column') => {
+const calculatePositionPageOne = (
+  row: number,
+  column: number,
+  width: "full" | "column" = "column",
+) => {
   const alignmentGridStartX = 31;
   const alignmentGridStartY = 19;
 
   return {
     height: rowHeight,
-    width: width === 'full' ? fullColumnWidth : columnWidth,
+    width: width === "full" ? fullColumnWidth : columnWidth,
     positionX: alignmentGridStartX + (column ?? 0) * columnWidth,
     positionY: alignmentGridStartY + row * (rowHeight + rowPadding),
   };
 };
 
-const calculatePositionPageTwo = (row: number, column: number, width: 'full' | 'column' = 'column') => {
+const calculatePositionPageTwo = (
+  row: number,
+  column: number,
+  width: "full" | "column" = "column",
+) => {
   const alignmentGridStartX = 31;
   const alignmentGridStartY = 16.35;
 
   return {
     height: rowHeight,
-    width: width === 'full' ? fullColumnWidth : columnWidth,
+    width: width === "full" ? fullColumnWidth : columnWidth,
     positionX: alignmentGridStartX + (column ?? 0) * columnWidth,
     positionY: alignmentGridStartY + row * (rowHeight + rowPadding),
   };
@@ -51,7 +59,7 @@ const calculatePositionPageTwo = (row: number, column: number, width: 'full' | '
 const calculatePositionPageThree = (
   row: number,
   column: number,
-  width: 'full' | 'column' = 'column',
+  width: "full" | "column" = "column",
   rowQuantity: number = 1,
 ) => {
   const alignmentGridStartX = 31;
@@ -61,7 +69,7 @@ const calculatePositionPageThree = (
 
   return {
     height: rowHeight * rowQuantity,
-    width: width === 'full' ? fullColumnWidth : columnWidth,
+    width: width === "full" ? fullColumnWidth : columnWidth,
     positionX: alignmentGridStartX + (column ?? 0) * columnWidth,
     positionY: alignmentGridStartY + row * (rowHeight + rowPadding),
   };
@@ -75,36 +83,36 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.EMAIL,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'email',
-      overflow: 'auto',
+      textAlign: "left",
+      type: "email",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(0, 0),
-    customText: 'admin@graffiti.test',
+    customText: "admin@graffiti.test",
   },
   {
     type: FieldType.EMAIL,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'email',
-      overflow: 'auto',
+      textAlign: "center",
+      type: "email",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(0, 1),
-    customText: 'admin@graffiti.test',
+    customText: "admin@graffiti.test",
   },
   {
     type: FieldType.EMAIL,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'email',
-      overflow: 'auto',
+      textAlign: "right",
+      type: "email",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(0, 2),
-    customText: 'admin@graffiti.test',
+    customText: "admin@graffiti.test",
   },
   /**
    * Row 2 NAME
@@ -113,33 +121,33 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.NAME,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'name',
+      textAlign: "left",
+      type: "name",
     },
     page: 1,
     ...calculatePositionPageOne(1, 0),
-    customText: 'John Doe',
+    customText: "John Doe",
   },
   {
     type: FieldType.NAME,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'name',
+      textAlign: "center",
+      type: "name",
     },
     page: 1,
     ...calculatePositionPageOne(1, 1),
-    customText: 'John Doe',
+    customText: "John Doe",
   },
   {
     type: FieldType.NAME,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'name',
+      textAlign: "right",
+      type: "name",
     },
     page: 1,
     ...calculatePositionPageOne(1, 2),
-    customText: 'John Doe',
+    customText: "John Doe",
   },
   /**
    * Row 3 DATE
@@ -148,36 +156,36 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.DATE,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'date',
-      overflow: 'auto',
+      textAlign: "left",
+      type: "date",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(2, 0),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.DATE,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'date',
-      overflow: 'auto',
+      textAlign: "center",
+      type: "date",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(2, 1),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.DATE,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'date',
-      overflow: 'auto',
+      textAlign: "right",
+      type: "date",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(2, 2),
-    customText: '123456789',
+    customText: "123456789",
   },
   /**
    * Row 4 TEXT
@@ -186,33 +194,33 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.TEXT,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'text',
+      textAlign: "left",
+      type: "text",
     },
     page: 1,
     ...calculatePositionPageOne(3, 0),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'text',
+      textAlign: "center",
+      type: "text",
     },
     page: 1,
     ...calculatePositionPageOne(3, 1),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'text',
+      textAlign: "right",
+      type: "text",
     },
     page: 1,
     ...calculatePositionPageOne(3, 2),
-    customText: '123456789',
+    customText: "123456789",
   },
   /**
    * Row 5 NUMBER
@@ -221,33 +229,33 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.NUMBER,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'number',
+      textAlign: "left",
+      type: "number",
     },
     page: 1,
     ...calculatePositionPageOne(4, 0),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'number',
+      textAlign: "center",
+      type: "number",
     },
     page: 1,
     ...calculatePositionPageOne(4, 1),
-    customText: '123456789',
+    customText: "123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'number',
+      textAlign: "right",
+      type: "number",
     },
     page: 1,
     ...calculatePositionPageOne(4, 2),
-    customText: '123456789',
+    customText: "123456789",
   },
   /**
    * Row 6 Initials
@@ -256,33 +264,33 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.INITIALS,
     fieldMeta: {
       fontSize: 10,
-      textAlign: 'left',
-      type: 'initials',
+      textAlign: "left",
+      type: "initials",
     },
     page: 1,
     ...calculatePositionPageOne(5, 0),
-    customText: 'JD',
+    customText: "JD",
   },
   {
     type: FieldType.INITIALS,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'initials',
+      textAlign: "center",
+      type: "initials",
     },
     page: 1,
     ...calculatePositionPageOne(5, 1),
-    customText: 'JD',
+    customText: "JD",
   },
   {
     type: FieldType.INITIALS,
     fieldMeta: {
       fontSize: 20,
-      textAlign: 'right',
-      type: 'initials',
+      textAlign: "right",
+      type: "initials",
     },
     page: 1,
     ...calculatePositionPageOne(5, 2),
-    customText: 'JD',
+    customText: "JD",
   },
   /**
    * Row 7 Radio
@@ -291,45 +299,45 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.RADIO,
     fieldMeta: {
       fontSize: 10,
-      direction: 'vertical',
-      type: 'radio',
+      direction: "vertical",
+      type: "radio",
       values: [
-        { id: 1, checked: true, value: 'Option 1' },
-        { id: 2, checked: false, value: 'Option 2' },
+        { id: 1, checked: true, value: "Option 1" },
+        { id: 2, checked: false, value: "Option 2" },
       ],
     },
     page: 1,
     ...calculatePositionPageOne(6, 0),
-    customText: '0',
+    customText: "0",
   },
   {
     type: FieldType.RADIO,
     fieldMeta: {
-      direction: 'vertical',
-      type: 'radio',
+      direction: "vertical",
+      type: "radio",
       values: [
-        { id: 1, checked: false, value: 'Option 1' },
-        { id: 2, checked: false, value: 'Option 2' },
+        { id: 1, checked: false, value: "Option 1" },
+        { id: 2, checked: false, value: "Option 2" },
       ],
     },
     page: 1,
     ...calculatePositionPageOne(6, 1),
-    customText: '',
+    customText: "",
   },
   {
     type: FieldType.RADIO,
     fieldMeta: {
       fontSize: 20,
-      direction: 'horizontal',
-      type: 'radio',
+      direction: "horizontal",
+      type: "radio",
       values: [
-        { id: 1, checked: false, value: 'Option 1' },
-        { id: 2, checked: true, value: 'Option 2' },
+        { id: 1, checked: false, value: "Option 1" },
+        { id: 2, checked: true, value: "Option 2" },
       ],
     },
     page: 1,
     ...calculatePositionPageOne(6, 2),
-    customText: '1',
+    customText: "1",
   },
   /**
    * Row 8 Checkbox
@@ -338,11 +346,11 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.CHECKBOX,
     fieldMeta: {
       fontSize: 10,
-      direction: 'vertical',
-      type: 'checkbox',
+      direction: "vertical",
+      type: "checkbox",
       values: [
-        { id: 1, checked: true, value: 'Option 1' },
-        { id: 2, checked: false, value: 'Option 2' },
+        { id: 1, checked: true, value: "Option 1" },
+        { id: 2, checked: false, value: "Option 2" },
       ],
     },
     page: 1,
@@ -352,26 +360,26 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
-      direction: 'vertical',
-      type: 'checkbox',
+      direction: "vertical",
+      type: "checkbox",
       values: [
-        { id: 1, checked: false, value: 'Option 1' },
-        { id: 2, checked: false, value: 'Option 2' },
+        { id: 1, checked: false, value: "Option 1" },
+        { id: 2, checked: false, value: "Option 2" },
       ],
     },
     page: 1,
     ...calculatePositionPageOne(7, 1),
-    customText: '',
+    customText: "",
   },
   {
     type: FieldType.CHECKBOX,
     fieldMeta: {
       fontSize: 20,
-      direction: 'horizontal',
-      type: 'checkbox',
+      direction: "horizontal",
+      type: "checkbox",
       values: [
-        { id: 1, checked: false, value: 'Option 1' },
-        { id: 2, checked: true, value: 'Option 2' },
+        { id: 1, checked: false, value: "Option 1" },
+        { id: 2, checked: true, value: "Option 2" },
       ],
     },
     page: 1,
@@ -385,33 +393,33 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.DROPDOWN,
     fieldMeta: {
       fontSize: 10,
-      values: [{ value: 'Option 1' }, { value: 'Option 2' }],
-      type: 'dropdown',
+      values: [{ value: "Option 1" }, { value: "Option 2" }],
+      type: "dropdown",
     },
     page: 1,
     ...calculatePositionPageOne(8, 0),
-    customText: 'Option 1',
+    customText: "Option 1",
   },
   {
     type: FieldType.DROPDOWN,
     fieldMeta: {
-      values: [{ value: 'Option 1' }, { value: 'Option 2' }],
-      type: 'dropdown',
+      values: [{ value: "Option 1" }, { value: "Option 2" }],
+      type: "dropdown",
     },
     page: 1,
     ...calculatePositionPageOne(8, 1),
-    customText: 'Option 1',
+    customText: "Option 1",
   },
   {
     type: FieldType.DROPDOWN,
     fieldMeta: {
       fontSize: 20,
-      values: [{ value: 'Option 1' }, { value: 'Option 2' }, { value: 'Option 3' }],
-      type: 'dropdown',
+      values: [{ value: "Option 1" }, { value: "Option 2" }, { value: "Option 3" }],
+      type: "dropdown",
     },
     page: 1,
     ...calculatePositionPageOne(8, 2),
-    customText: 'Option 1',
+    customText: "Option 1",
   },
   /**
    * Row 9 Signature
@@ -420,36 +428,36 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     type: FieldType.SIGNATURE,
     fieldMeta: {
       fontSize: 10,
-      type: 'signature',
-      overflow: 'auto',
+      type: "signature",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(9, 0),
-    customText: '',
-    signature: 'My Signature',
+    customText: "",
+    signature: "My Signature",
   },
   {
     type: FieldType.SIGNATURE,
     fieldMeta: {
-      type: 'signature',
-      overflow: 'auto',
+      type: "signature",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(9, 1),
-    customText: '',
-    signature: 'My Signature',
+    customText: "",
+    signature: "My Signature",
   },
   {
     type: FieldType.SIGNATURE,
     fieldMeta: {
       fontSize: 20,
-      type: 'signature',
-      overflow: 'auto',
+      type: "signature",
+      overflow: "auto",
     },
     page: 1,
     ...calculatePositionPageOne(9, 2),
-    customText: '',
-    signature: 'My Signature',
+    customText: "",
+    signature: "My Signature",
   },
   /**
    * @@@@@@@@@@@@@@@@@@@@@@@
@@ -462,235 +470,235 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'text',
-      verticalAlign: 'top',
+      textAlign: "left",
+      type: "text",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(0, 0),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'text',
-      verticalAlign: 'top',
+      textAlign: "center",
+      type: "text",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(0, 1),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'text',
-      verticalAlign: 'top',
+      textAlign: "right",
+      type: "text",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(0, 2),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   // TEXT GRID ROW 2
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'text',
-      verticalAlign: 'middle',
+      textAlign: "left",
+      type: "text",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(1, 0),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'text',
-      verticalAlign: 'middle',
+      textAlign: "center",
+      type: "text",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(1, 1),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'text',
-      verticalAlign: 'middle',
+      textAlign: "right",
+      type: "text",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(1, 2),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   // TEXT GRID ROW 3
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'text',
-      verticalAlign: 'bottom',
+      textAlign: "left",
+      type: "text",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(2, 0),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'text',
-      verticalAlign: 'bottom',
+      textAlign: "center",
+      type: "text",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(2, 1),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'text',
-      verticalAlign: 'bottom',
+      textAlign: "right",
+      type: "text",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(2, 2),
-    customText: 'SOME TEXT',
+    customText: "SOME TEXT",
   },
   // NUMBER GRID ROW 1
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'number',
-      verticalAlign: 'top',
+      textAlign: "left",
+      type: "number",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(3, 0),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'number',
-      verticalAlign: 'top',
+      textAlign: "center",
+      type: "number",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(3, 1),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'number',
-      verticalAlign: 'top',
+      textAlign: "right",
+      type: "number",
+      verticalAlign: "top",
     },
     page: 2,
     ...calculatePositionPageTwo(3, 2),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   // NUMBER GRID ROW 2
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'number',
-      verticalAlign: 'middle',
+      textAlign: "left",
+      type: "number",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(4, 0),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'number',
-      verticalAlign: 'middle',
+      textAlign: "center",
+      type: "number",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(4, 1),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'number',
-      verticalAlign: 'middle',
+      textAlign: "right",
+      type: "number",
+      verticalAlign: "middle",
     },
     page: 2,
     ...calculatePositionPageTwo(4, 2),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   // NUMBER GRID ROW 3
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'left',
-      type: 'number',
-      verticalAlign: 'bottom',
+      textAlign: "left",
+      type: "number",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(5, 0),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'center',
-      type: 'number',
-      verticalAlign: 'bottom',
+      textAlign: "center",
+      type: "number",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(5, 1),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      textAlign: 'right',
-      type: 'number',
-      verticalAlign: 'bottom',
+      textAlign: "right",
+      type: "number",
+      verticalAlign: "bottom",
     },
     page: 2,
     ...calculatePositionPageTwo(5, 2),
-    customText: '123456789123456789',
+    customText: "123456789123456789",
   },
   // Text combing
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      type: 'text',
-      verticalAlign: 'middle',
+      type: "text",
+      verticalAlign: "middle",
       letterSpacing: 32,
       characterLimit: 9,
     },
     page: 2,
-    ...calculatePositionPageTwo(6, 0, 'full'),
-    positionX: calculatePositionPageTwo(6, 0, 'full').positionX + 1.75,
-    width: calculatePositionPageTwo(6, 0, 'full').width + 1.75,
-    customText: 'HEY HEY 1',
+    ...calculatePositionPageTwo(6, 0, "full"),
+    positionX: calculatePositionPageTwo(6, 0, "full").positionX + 1.75,
+    width: calculatePositionPageTwo(6, 0, "full").width + 1.75,
+    customText: "HEY HEY 1",
   },
   // Number combing
   {
     type: FieldType.NUMBER,
     fieldMeta: {
-      type: 'number',
-      verticalAlign: 'middle',
+      type: "number",
+      verticalAlign: "middle",
       letterSpacing: 32,
     },
     page: 2,
-    ...calculatePositionPageTwo(7, 0, 'full'),
-    positionX: calculatePositionPageTwo(7, 0, 'full').positionX + 1.75,
-    width: calculatePositionPageTwo(7, 0, 'full').width + 1.75,
+    ...calculatePositionPageTwo(7, 0, "full"),
+    positionX: calculatePositionPageTwo(7, 0, "full").positionX + 1.75,
+    width: calculatePositionPageTwo(7, 0, "full").width + 1.75,
 
-    customText: '123456789',
+    customText: "123456789",
   },
   /**
    * @@@@@@@@@@@@@@@@@@@@@@@
@@ -702,40 +710,40 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      verticalAlign: 'top',
-      textAlign: 'left',
+      verticalAlign: "top",
+      textAlign: "left",
       lineHeight: 2.24,
-      type: 'text',
+      type: "text",
     },
     page: 3,
-    ...calculatePositionPageThree(0, 0, 'full', 3),
+    ...calculatePositionPageThree(0, 0, "full", 3),
     customText:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      verticalAlign: 'middle',
-      textAlign: 'center',
+      verticalAlign: "middle",
+      textAlign: "center",
       lineHeight: 2.24,
-      type: 'text',
+      type: "text",
     },
     page: 3,
-    ...calculatePositionPageThree(3, 0, 'full', 3),
+    ...calculatePositionPageThree(3, 0, "full", 3),
     customText:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   },
   {
     type: FieldType.TEXT,
     fieldMeta: {
-      verticalAlign: 'bottom',
-      textAlign: 'right',
+      verticalAlign: "bottom",
+      textAlign: "right",
       lineHeight: 2.24,
-      type: 'text',
+      type: "text",
     },
     page: 3,
-    ...calculatePositionPageThree(6, 0, 'full', 3),
+    ...calculatePositionPageThree(6, 0, "full", 3),
     customText:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   },
 ] as const;

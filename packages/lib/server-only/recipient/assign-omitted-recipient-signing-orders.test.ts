@@ -1,10 +1,10 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { describe, expect, it } from 'vite-plus/test';
+import { RecipientRole } from "@graffiti/db/enums";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   assignOmittedRecipientSigningOrders,
   resolveReplacedRecipientSigningOrders,
-} from './assign-omitted-recipient-signing-orders';
+} from "./assign-omitted-recipient-signing-orders";
 
 const signer = (signingOrder?: number | null, id?: number) => ({
   id,
@@ -17,8 +17,8 @@ const cc = () => ({ role: RecipientRole.CC, signingOrder: undefined });
 const ordersOf = (recipients: Array<{ signingOrder?: number | null }>) =>
   recipients.map((recipient) => recipient.signingOrder);
 
-describe('assignOmittedRecipientSigningOrders', () => {
-  it('numbers omitted orders after the highest explicit order, in request order', () => {
+describe("assignOmittedRecipientSigningOrders", () => {
+  it("numbers omitted orders after the highest explicit order, in request order", () => {
     const result = assignOmittedRecipientSigningOrders({
       recipients: [signer(), signer(4), signer(), signer(1)],
     });
@@ -26,7 +26,7 @@ describe('assignOmittedRecipientSigningOrders', () => {
     expect(ordersOf(result)).toEqual([5, 4, 6, 1]);
   });
 
-  it('continues after the highest order already on the envelope and never numbers CC recipients', () => {
+  it("continues after the highest order already on the envelope and never numbers CC recipients", () => {
     const result = assignOmittedRecipientSigningOrders({
       recipients: [cc(), signer(), signer()],
       existingRecipients: [signer(2), signer(7), cc()],
@@ -35,7 +35,7 @@ describe('assignOmittedRecipientSigningOrders', () => {
     expect(ordersOf(result)).toEqual([undefined, 8, 9]);
   });
 
-  it('numbers a signing recipient sent with a null order', () => {
+  it("numbers a signing recipient sent with a null order", () => {
     const result = assignOmittedRecipientSigningOrders({
       recipients: [signer(null)],
       existingRecipients: [signer(3)],
@@ -45,7 +45,7 @@ describe('assignOmittedRecipientSigningOrders', () => {
   });
 });
 
-describe('resolveReplacedRecipientSigningOrders', () => {
+describe("resolveReplacedRecipientSigningOrders", () => {
   const existingRecipients: Array<{
     id: number;
     role: RecipientRole;
@@ -63,7 +63,7 @@ describe('resolveReplacedRecipientSigningOrders', () => {
     },
   ];
 
-  it('keeps the persisted order of a recipient whose order was omitted', () => {
+  it("keeps the persisted order of a recipient whose order was omitted", () => {
     const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
       recipients: [signer(undefined, 11), signer(undefined, 10)],
       existingRecipients,
@@ -73,7 +73,7 @@ describe('resolveReplacedRecipientSigningOrders', () => {
     expect(requestedOrderRecipients).toEqual([]);
   });
 
-  it('numbers new recipients after the kept ones and reports explicitly requested orders', () => {
+  it("numbers new recipients after the kept ones and reports explicitly requested orders", () => {
     const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
       recipients: [signer(undefined, 10), signer(), signer(5, 11), signer()],
       existingRecipients,
@@ -83,7 +83,7 @@ describe('resolveReplacedRecipientSigningOrders', () => {
     expect(requestedOrderRecipients).toEqual([recipients[2]]);
   });
 
-  it('numbers a persisted CC turned into a signing role when its order is omitted', () => {
+  it("numbers a persisted CC turned into a signing role when its order is omitted", () => {
     const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
       recipients: [signer(undefined, 10), signer(undefined, 11), signer(undefined, 12)],
       existingRecipients: [
@@ -100,7 +100,7 @@ describe('resolveReplacedRecipientSigningOrders', () => {
     expect(requestedOrderRecipients).toEqual([]);
   });
 
-  it('does not report an unchanged persisted order as requested', () => {
+  it("does not report an unchanged persisted order as requested", () => {
     const { requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
       recipients: [signer(1, 10), signer(3)],
       existingRecipients,

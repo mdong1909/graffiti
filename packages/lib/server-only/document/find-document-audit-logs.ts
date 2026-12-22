@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs } from '@graffiti/db/schema';
-import type { DocumentAuditLog } from '@graffiti/db/types';
-import type { SQL } from 'drizzle-orm';
-import { and, asc, desc, eq, gt, gte, inArray, lt, lte, or, sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs } from "@graffiti/db/schema";
+import type { DocumentAuditLog } from "@graffiti/db/types";
+import type { SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lt, lte, or, sql } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import type { FindResultResponse } from '../../types/search-params';
-import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import type { FindResultResponse } from "../../types/search-params";
+import { parseDocumentAuditLogData } from "../../utils/document-audit-logs";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 
 export interface FindDocumentAuditLogsOptions {
   userId: number;
@@ -19,7 +19,7 @@ export interface FindDocumentAuditLogsOptions {
   perPage?: number;
   orderBy?: {
     column: keyof DocumentAuditLog;
-    direction: 'asc' | 'desc';
+    direction: "asc" | "desc";
   };
   cursor?: string;
   filterForRecentActivity?: boolean;
@@ -35,12 +35,12 @@ export const findDocumentAuditLogs = async ({
   cursor,
   filterForRecentActivity,
 }: FindDocumentAuditLogsOptions) => {
-  const orderByColumn = orderBy?.column ?? 'createdAt';
-  const orderByDirection = orderBy?.direction ?? 'desc';
+  const orderByColumn = orderBy?.column ?? "createdAt";
+  const orderByDirection = orderBy?.direction ?? "desc";
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     type: EnvelopeType.DOCUMENT,
@@ -80,7 +80,7 @@ export const findDocumentAuditLogs = async ({
   );
 
   const orderColumn = documentAuditLogs[orderByColumn];
-  const isDescending = orderByDirection === 'desc';
+  const isDescending = orderByDirection === "desc";
 
   // Start at the cursor row (inclusive), keeping the id as a tie-breaker so the order is stable.
   let cursorWhere: SQL | undefined;
@@ -97,7 +97,9 @@ export const findDocumentAuditLogs = async ({
         isDescending ? lt(orderColumn, cursorValue) : gt(orderColumn, cursorValue),
         and(
           eq(orderColumn, cursorValue),
-          isDescending ? lte(documentAuditLogs.id, cursorRow.id) : gte(documentAuditLogs.id, cursorRow.id),
+          isDescending
+            ? lte(documentAuditLogs.id, cursorRow.id)
+            : gte(documentAuditLogs.id, cursorRow.id),
         ),
       );
     }

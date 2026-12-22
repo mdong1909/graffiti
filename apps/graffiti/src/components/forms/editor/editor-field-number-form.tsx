@@ -1,4 +1,4 @@
-import { validateNumberFieldValue } from '@graffiti/lib/advanced-fields-validation/validate-number';
+import { validateNumberFieldValue } from "@graffiti/lib/advanced-fields-validation/validate-number";
 import {
   DEFAULT_FIELD_FONT_SIZE,
   FIELD_DEFAULT_GENERIC_ALIGN,
@@ -6,18 +6,31 @@ import {
   FIELD_DEFAULT_LETTER_SPACING,
   FIELD_DEFAULT_LINE_HEIGHT,
   ZNumberFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TNumberFieldMeta as NumberFieldMeta } from '@graffiti/lib/types/field-meta';
-import { numberFormatValues } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Box, Group } from '@mantine/core';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TNumberFieldMeta as NumberFieldMeta } from "@graffiti/lib/types/field-meta";
+import { numberFormatValues } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Box, Group } from "@mantine/core";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 import {
   EditorGenericFontSizeField,
   EditorGenericLabelField,
@@ -27,9 +40,9 @@ import {
   EditorGenericRequiredField,
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
-} from './editor-field-generic-field-forms';
-import { EditorFormValuesSection } from './editor-form-parts';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import { EditorFormValuesSection } from "./editor-form-parts";
+import classes from "./editor-form.module.css";
 
 const ZNumberFieldFormSchema = ZNumberFieldMeta.pick({
   label: true,
@@ -49,29 +62,29 @@ const ZNumberFieldFormSchema = ZNumberFieldMeta.pick({
   .refine(
     (data) => {
       // Minimum value cannot be greater than maximum value
-      if (typeof data.minValue === 'number' && typeof data.maxValue === 'number') {
+      if (typeof data.minValue === "number" && typeof data.maxValue === "number") {
         return data.minValue <= data.maxValue;
       }
       return true;
     },
     {
-      message: 'Minimum value cannot be greater than maximum value',
-      path: ['minValue'],
+      message: "Minimum value cannot be greater than maximum value",
+      path: ["minValue"],
     },
   )
   .superRefine((data, ctx) => {
     if (data.readOnly && !data.value) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'A read-only field must have a value greater than 0',
-        path: ['value'],
+        message: "A read-only field must have a value greater than 0",
+        path: ["value"],
       });
 
       return;
     }
 
-    const [valueError] = validateNumberFieldValue(data.value ?? '', {
-      type: 'number',
+    const [valueError] = validateNumberFieldValue(data.value ?? "", {
+      type: "number",
       ...data,
     });
 
@@ -79,7 +92,7 @@ const ZNumberFieldFormSchema = ZNumberFieldMeta.pick({
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: valueError,
-        path: ['value'],
+        path: ["value"],
       });
     }
   });
@@ -93,17 +106,17 @@ type EditorFieldNumberFormProps = {
 
 export const EditorFieldNumberForm = ({
   value = {
-    type: 'number',
+    type: "number",
   },
   onValueChange,
 }: EditorFieldNumberFormProps) => {
   const form = useForm<TNumberFieldFormSchema>({
     resolver: zodFormResolver<TNumberFieldFormSchema>(ZNumberFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
-      label: value.label || '',
-      placeholder: value.placeholder || '',
-      value: value.value || '',
+      label: value.label || "",
+      placeholder: value.placeholder || "",
+      value: value.value || "",
       numberFormat: value.numberFormat || null,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
@@ -127,17 +140,19 @@ export const EditorFieldNumberForm = ({
   useEffect(() => {
     const validatedFormValues = ZNumberFieldFormSchema.safeParse(formValues);
 
-    const valueError = validatedFormValues.error?.issues.find((issue) => issue.path[0] === 'value')?.message;
+    const valueError = validatedFormValues.error?.issues.find(
+      (issue) => issue.path[0] === "value",
+    )?.message;
 
     // Whether the value is valid depends on the other settings, and the form only re-validates
     // the setting which changed.
-    if (valueError !== form.getFieldState('value').error?.message) {
-      void form.trigger('value');
+    if (valueError !== form.getFieldState("value").error?.message) {
+      void form.trigger("value");
     }
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'number',
+        type: "number",
         ...validatedFormValues.data,
       });
     }
@@ -164,7 +179,11 @@ export const EditorFieldNumberForm = ({
               <FormItem>
                 <FormLabel>Placeholder</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-placeholder" placeholder="Placeholder" {...field} />
+                  <Input
+                    data-testid="field-form-placeholder"
+                    placeholder="Placeholder"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -193,8 +212,8 @@ export const EditorFieldNumberForm = ({
                 <FormLabel>Number format</FormLabel>
                 <FormControl>
                   <Select
-                    value={field.value === null ? '-1' : field.value}
-                    onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
+                    value={field.value === null ? "-1" : field.value}
+                    onValueChange={(value) => field.onChange(value === "-1" ? null : value)}
                   >
                     <SelectTrigger data-testid="field-form-numberFormat">
                       <SelectValue placeholder="Field format" />
@@ -240,8 +259,10 @@ export const EditorFieldNumberForm = ({
                         data-testid="field-form-minValue"
                         placeholder="E.g. 0"
                         {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? null : e.target.value)}
+                        value={field.value ?? ""}
+                        onChange={(e) =>
+                          field.onChange(e.target.value === "" ? null : e.target.value)
+                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -260,8 +281,10 @@ export const EditorFieldNumberForm = ({
                         data-testid="field-form-maxValue"
                         placeholder="E.g. 100"
                         {...field}
-                        value={field.value ?? ''}
-                        onChange={(e) => field.onChange(e.target.value === '' ? null : e.target.value)}
+                        value={field.value ?? ""}
+                        onChange={(e) =>
+                          field.onChange(e.target.value === "" ? null : e.target.value)
+                        }
                       />
                     </FormControl>
                     <FormMessage />

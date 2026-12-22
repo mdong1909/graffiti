@@ -1,57 +1,58 @@
-import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-renderer';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import { getContentTransformerConfig } from '@graffiti/lib/universal/content-renderer/content-geometry';
-import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from '@graffiti/lib/universal/konva/transformer';
-import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
-import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
-import { cn } from '@graffiti/ui/lib/utils';
-import { CopySimpleIcon, TrashIcon } from '@phosphor-icons/react';
-import Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect } from 'react';
-import { match } from 'ts-pattern';
-import { useCurrentTeam } from '~/providers/team';
+import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import { getContentTransformerConfig } from "@graffiti/lib/universal/content-renderer/content-geometry";
+import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/lib/universal/konva/transformer";
+import { canContentBeChanged } from "@graffiti/lib/utils/envelope";
+import { resolveEnvelopeContentLimits } from "@graffiti/lib/utils/envelope-content";
+import { cn } from "@graffiti/ui/lib/utils";
+import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
+import { useEffect } from "react";
+import { match } from "ts-pattern";
+import { useCurrentTeam } from "~/providers/team";
 import {
   EnvelopeCanvasActionBar,
   EnvelopeCanvasActionButton,
   EnvelopeCanvasActionButtonGroup,
-} from './canvas/envelope-canvas-action-bar';
-import { EnvelopeCanvasContentActions } from './canvas/envelope-canvas-content-actions';
-import { EnvelopeCanvasFieldActionButtons } from './canvas/envelope-canvas-field-action-buttons';
-import { EnvelopeCanvasPendingContentMenu } from './canvas/envelope-canvas-pending-content-menu';
-import { EnvelopeCanvasPendingFieldMenu } from './canvas/envelope-canvas-pending-field-menu';
+} from "./canvas/envelope-canvas-action-bar";
+import { EnvelopeCanvasContentActions } from "./canvas/envelope-canvas-content-actions";
+import { EnvelopeCanvasFieldActionButtons } from "./canvas/envelope-canvas-field-action-buttons";
+import { EnvelopeCanvasPendingContentMenu } from "./canvas/envelope-canvas-pending-content-menu";
+import { EnvelopeCanvasPendingFieldMenu } from "./canvas/envelope-canvas-pending-field-menu";
 import type {
   EnvelopeCanvas,
   EnvelopeCanvasSelection,
   EnvelopeCanvasSelectionKind,
-} from './canvas/envelope-canvas-types';
-import { ENVELOPE_CANVAS_GROUP_NAMES } from './canvas/envelope-canvas-types';
-import { useEnvelopeCanvasContentsLayer } from './canvas/use-envelope-canvas-contents-layer';
-import { useEnvelopeCanvasFieldsLayer } from './canvas/use-envelope-canvas-fields-layer';
-import { useEnvelopeCanvasLineAnchors } from './canvas/use-envelope-canvas-line-anchors';
-import { useEnvelopeCanvasMarquee } from './canvas/use-envelope-canvas-marquee';
-import { useEnvelopeCanvasSelection } from './canvas/use-envelope-canvas-selection';
-import { contentButtonList } from './envelope-editor-content-drag-drop';
+} from "./canvas/envelope-canvas-types";
+import { ENVELOPE_CANVAS_GROUP_NAMES } from "./canvas/envelope-canvas-types";
+import { useEnvelopeCanvasContentsLayer } from "./canvas/use-envelope-canvas-contents-layer";
+import { useEnvelopeCanvasFieldsLayer } from "./canvas/use-envelope-canvas-fields-layer";
+import { useEnvelopeCanvasLineAnchors } from "./canvas/use-envelope-canvas-line-anchors";
+import { useEnvelopeCanvasMarquee } from "./canvas/use-envelope-canvas-marquee";
+import { useEnvelopeCanvasSelection } from "./canvas/use-envelope-canvas-selection";
+import { contentButtonList } from "./envelope-editor-content-drag-drop";
 
-import classes from './envelope-page-renderer.module.css';
+import classes from "./envelope-page-renderer.module.css";
 
 const getNodeSelectionKind = (node: Konva.Node): EnvelopeCanvasSelectionKind | null => {
   if (node.hasName(ENVELOPE_CANVAS_GROUP_NAMES.field)) {
-    return 'field';
+    return "field";
   }
 
   if (node.hasName(ENVELOPE_CANVAS_GROUP_NAMES.content)) {
-    return 'content';
+    return "content";
   }
 
   return null;
 };
 
 export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } = useCurrentEnvelopeEditor();
+  const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } =
+    useCurrentEnvelopeEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
   const team = useCurrentTeam();
 
@@ -72,24 +73,33 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     contentsVisibility,
     applyPageItemsVisibility,
   } = usePageRenderer(({ stage, pageLayer }) => createPageCanvas(stage, pageLayer), pageData, {
-    fieldsVisibility: selectedEditorTab === 'contents' ? 'muted' : 'visible',
+    fieldsVisibility: selectedEditorTab === "contents" ? "muted" : "visible",
   });
 
-  const canvas: EnvelopeCanvas = { stage, pageLayer, scale, pageNumber, unscaledViewport, scaledViewport };
+  const canvas: EnvelopeCanvas = {
+    stage,
+    pageLayer,
+    scale,
+    pageNumber,
+    unscaledViewport,
+    scaledViewport,
+  };
 
   const isContentsEditable =
-    selectedEditorTab === 'contents' && canContentBeChanged(envelope) && contentsVisibility === 'visible';
+    selectedEditorTab === "contents" &&
+    canContentBeChanged(envelope) &&
+    contentsVisibility === "visible";
 
   const syncEditorSelection = (selection: EnvelopeCanvasSelection) => {
     const singleFormId = selection?.groups.length === 1 ? selection.groups[0].id() : null;
 
-    editorFields.setSelectedField(selection?.kind === 'field' ? singleFormId : null);
-    editorContents.setSelectedContent(selection?.kind === 'content' ? singleFormId : null);
+    editorFields.setSelectedField(selection?.kind === "field" ? singleFormId : null);
+    editorContents.setSelectedContent(selection?.kind === "content" ? singleFormId : null);
   };
 
   const selection = useEnvelopeCanvasSelection({
     getTransformerConfig: (kind, groups) => {
-      if (kind === 'field') {
+      if (kind === "field") {
         return DEFAULT_TRANSFORMER_SELECTION_CONFIG;
       }
 
@@ -103,7 +113,12 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     onChange: syncEditorSelection,
   });
 
-  const fields = useEnvelopeCanvasFieldsLayer({ canvas, selection, fieldsVisibility, applyPageItemsVisibility });
+  const fields = useEnvelopeCanvasFieldsLayer({
+    canvas,
+    selection,
+    fieldsVisibility,
+    applyPageItemsVisibility,
+  });
 
   const contents = useEnvelopeCanvasContentsLayer({
     canvas,
@@ -153,7 +168,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
     marquee.bind(currentStage, currentPageLayer);
 
-    currentStage.on('mousedown', (e) => {
+    currentStage.on("mousedown", (e) => {
       fields.clearPending();
       contents.clearPending();
 
@@ -174,7 +189,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
         return;
       }
 
-      selection.setIsTransforming(e.type === 'dragstart');
+      selection.setIsTransforming(e.type === "dragstart");
 
       // Do nothing and allow the transformer to handle it.
       // Required so when multiple items are selected, this won't deselect them.
@@ -185,28 +200,32 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
       selection.select(kind, [e.target]);
     };
 
-    currentStage.on('dragstart', onDragStartOrEnd);
-    currentStage.on('dragend', onDragStartOrEnd);
+    currentStage.on("dragstart", onDragStartOrEnd);
+    currentStage.on("dragend", onDragStartOrEnd);
 
     // Hover is resolved from whatever is under the pointer on every move, rather than from
     // per field enter and leave events, because Konva never reports the pointer leaving a
     // field which was re-rendered underneath it.
-    currentStage.on('mousemove', (event) => {
+    currentStage.on("mousemove", (event) => {
       const parent = event.target.getParent();
 
       // The transformer is drawn over the selected field, so the pointer hits it instead.
       const hoveredFieldGroup =
         event.target.findAncestor(`.${ENVELOPE_CANVAS_GROUP_NAMES.field}`, true) ??
-        (parent instanceof Konva.Transformer && parent.nodes().length === 1 ? parent.nodes()[0] : null);
+        (parent instanceof Konva.Transformer && parent.nodes().length === 1
+          ? parent.nodes()[0]
+          : null);
 
       // This handler is bound once when the stage is created, which is safe here because
       // the lookup reads the live form values rather than a render's copy of the fields.
-      const hoveredField = hoveredFieldGroup ? editorFields.getFieldByFormId(hoveredFieldGroup.id()) : undefined;
+      const hoveredField = hoveredFieldGroup
+        ? editorFields.getFieldByFormId(hoveredFieldGroup.id())
+        : undefined;
 
       fields.setHoveredGroupedFieldFormId(hoveredField?.groupId ? hoveredField.formId : null);
     });
 
-    currentStage.on('mouseleave', () => fields.setHoveredGroupedFieldFormId(null));
+    currentStage.on("mouseleave", () => fields.setHoveredGroupedFieldFormId(null));
 
     currentPageLayer.batchDraw();
   };
@@ -218,13 +237,13 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
   const { selection: currentSelection, isTransforming } = selection;
 
   const selectedSingleContent = match(currentSelection)
-    .with({ kind: 'content' }, ({ groups }) =>
+    .with({ kind: "content" }, ({ groups }) =>
       groups.length === 1 ? (editorContents.getContentByFormId(groups[0].id()) ?? null) : null,
     )
     .otherwise(() => null);
 
   const selectedContents = match(currentSelection)
-    .with({ kind: 'content' }, ({ groups }) =>
+    .with({ kind: "content" }, ({ groups }) =>
       groups.flatMap((group) => editorContents.getContentByFormId(group.id()) ?? []),
     )
     .otherwise(() => []);
@@ -232,7 +251,8 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
   const canSelectionBeDuplicated =
     !isContentLimitReached &&
     !(
-      isImageLimitReached && selectedContents.some((content) => content.contentMeta.type === EnvelopeContentType.IMAGE)
+      isImageLimitReached &&
+      selectedContents.some((content) => content.contentMeta.type === EnvelopeContentType.IMAGE)
     );
 
   const creatableContentItems = contentButtonList.filter(
@@ -241,7 +261,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
   return (
     <>
-      {currentSelection?.kind === 'field' && (
+      {currentSelection?.kind === "field" && (
         <EnvelopeCanvasActionBar nodes={currentSelection.groups} hidden={isTransforming}>
           <EnvelopeCanvasFieldActionButtons
             selectedFieldFormIds={currentSelection.groups.map((group) => group.id())}
@@ -254,10 +274,15 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
         </EnvelopeCanvasActionBar>
       )}
 
-      {currentSelection?.kind === 'content' && (
-        <EnvelopeCanvasActionBar nodes={currentSelection.groups} hidden={isTransforming || lineAnchors.isDragging}>
+      {currentSelection?.kind === "content" && (
+        <EnvelopeCanvasActionBar
+          nodes={currentSelection.groups}
+          hidden={isTransforming || lineAnchors.isDragging}
+        >
           <EnvelopeCanvasActionButtonGroup>
-            {selectedSingleContent && <EnvelopeCanvasContentActions content={selectedSingleContent} />}
+            {selectedSingleContent && (
+              <EnvelopeCanvasContentActions content={selectedSingleContent} />
+            )}
 
             {/* Duplicating adds a content, so it is hidden once the team's allowance is used up. */}
             {canSelectionBeDuplicated && (
@@ -268,7 +293,11 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
               />
             )}
 
-            <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={contents.deleteSelected} />
+            <EnvelopeCanvasActionButton
+              title="Remove"
+              icon={TrashIcon}
+              onClick={contents.deleteSelected}
+            />
           </EnvelopeCanvasActionButtonGroup>
         </EnvelopeCanvasActionBar>
       )}
@@ -281,12 +310,15 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
       {contents.pendingCreation && (
         <EnvelopeCanvasActionBar nodes={[contents.pendingCreation]}>
-          <EnvelopeCanvasPendingContentMenu items={creatableContentItems} onSelectItem={contents.createFromPending} />
+          <EnvelopeCanvasPendingContentMenu
+            items={creatableContentItems}
+            onSelectItem={contents.createFromPending}
+          />
         </EnvelopeCanvasActionBar>
       )}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

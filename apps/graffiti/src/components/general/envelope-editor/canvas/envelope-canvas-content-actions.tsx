@@ -1,4 +1,4 @@
-import type { TLocalContent } from '@graffiti/lib/client-only/hooks/use-editor-contents';
+import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
 import {
   CONTENT_MAX_FONT_SIZE,
   CONTENT_MAX_STROKE_WIDTH,
@@ -12,12 +12,12 @@ import {
   DEFAULT_CONTENT_TEXT_COLOR,
   DEFAULT_CONTENT_VERTICAL_ALIGN,
   EnvelopeContentType,
-} from '@graffiti/lib/types/envelope-content-meta';
-import { cn } from '@graffiti/ui/lib/utils';
-import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
-import { FormField } from '@graffiti/ui/primitives/form/form';
-import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { Slider } from '@graffiti/ui/primitives/slider';
+} from "@graffiti/lib/types/envelope-content-meta";
+import { cn } from "@graffiti/ui/lib/utils";
+import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
+import { FormField } from "@graffiti/ui/primitives/form/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import { Slider } from "@graffiti/ui/primitives/slider";
 import {
   AlignBottomIcon,
   AlignCenterVerticalIcon,
@@ -27,21 +27,24 @@ import {
   TextAlignCenterIcon,
   TextAlignLeftIcon,
   TextAlignRightIcon,
-} from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { match } from 'ts-pattern';
-import { DEFAULT_ENABLED_FILL_COLOR } from '~/components/forms/editor/editor-content-shape-form';
-import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
-import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { match } from "ts-pattern";
+import { DEFAULT_ENABLED_FILL_COLOR } from "~/components/forms/editor/editor-content-shape-form";
+import { ContentImageUploadDialog } from "~/components/general/envelope-editor/content-image-upload-dialog";
+import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
 import type {
   TContentHighlightFormSchema,
   TContentLineFormSchema,
   TContentShapeFormSchema,
   TContentTextFormSchema,
-} from '~/components/general/envelope-editor/content-settings-form-provider';
+} from "~/components/general/envelope-editor/content-settings-form-provider";
 
-import { EnvelopeCanvasActionButton, EnvelopeCanvasActionDivider } from './envelope-canvas-action-bar';
-import classes from './envelope-canvas.module.css';
+import {
+  EnvelopeCanvasActionButton,
+  EnvelopeCanvasActionDivider,
+} from "./envelope-canvas-action-bar";
+import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasContentActionsProps = {
   content: TLocalContent;
@@ -68,7 +71,7 @@ export const EnvelopeCanvasContentActions = ({ content }: EnvelopeCanvasContentA
     .with({ type: EnvelopeContentType.HIGHLIGHT }, () => <HighlightContentActions />)
     .with({ type: EnvelopeContentType.IMAGE }, () => (
       <EnvelopeCanvasActionButton
-        title={content.dataContentId ? 'Replace image' : 'Upload image'}
+        title={content.dataContentId ? "Replace image" : "Upload image"}
         icon={ImageSquareIcon}
         onClick={() => void ContentImageUploadDialog.call({ formId: content.formId })}
       />
@@ -92,7 +95,11 @@ const TextContentActions = () => {
         control={form.control}
         name="color"
         render={({ field }) => (
-          <ColorAction title="Text color" value={field.value ?? DEFAULT_CONTENT_TEXT_COLOR} onChange={field.onChange} />
+          <ColorAction
+            title="Text color"
+            value={field.value ?? DEFAULT_CONTENT_TEXT_COLOR}
+            onChange={field.onChange}
+          />
         )}
       />
 
@@ -100,7 +107,10 @@ const TextContentActions = () => {
         control={form.control}
         name="fontSize"
         render={({ field }) => (
-          <FontSizeAction value={field.value ?? DEFAULT_CONTENT_FONT_SIZE} onChange={field.onChange} />
+          <FontSizeAction
+            value={field.value ?? DEFAULT_CONTENT_FONT_SIZE}
+            onChange={field.onChange}
+          />
         )}
       />
 
@@ -112,9 +122,9 @@ const TextContentActions = () => {
             title="Text align"
             value={field.value ?? DEFAULT_CONTENT_TEXT_ALIGN}
             options={[
-              { value: 'left', icon: TextAlignLeftIcon, label: 'Left' },
-              { value: 'center', icon: TextAlignCenterIcon, label: 'Center' },
-              { value: 'right', icon: TextAlignRightIcon, label: 'Right' },
+              { value: "left", icon: TextAlignLeftIcon, label: "Left" },
+              { value: "center", icon: TextAlignCenterIcon, label: "Center" },
+              { value: "right", icon: TextAlignRightIcon, label: "Right" },
             ]}
             onChange={field.onChange}
           />
@@ -129,9 +139,9 @@ const TextContentActions = () => {
             title="Vertical align"
             value={field.value ?? DEFAULT_CONTENT_VERTICAL_ALIGN}
             options={[
-              { value: 'top', icon: AlignTopIcon, label: 'Top' },
-              { value: 'middle', icon: AlignCenterVerticalIcon, label: 'Middle' },
-              { value: 'bottom', icon: AlignBottomIcon, label: 'Bottom' },
+              { value: "top", icon: AlignTopIcon, label: "Top" },
+              { value: "middle", icon: AlignCenterVerticalIcon, label: "Middle" },
+              { value: "bottom", icon: AlignBottomIcon, label: "Bottom" },
             ]}
             onChange={field.onChange}
           />
@@ -162,7 +172,10 @@ const LineContentActions = () => {
         control={form.control}
         name="strokeWidth"
         render={({ field }) => (
-          <StrokeWidthAction value={field.value ?? DEFAULT_CONTENT_STROKE_WIDTH} onChange={field.onChange} />
+          <StrokeWidthAction
+            value={field.value ?? DEFAULT_CONTENT_STROKE_WIDTH}
+            onChange={field.onChange}
+          />
         )}
       />
     </>
@@ -191,7 +204,7 @@ const ShapeContentActions = () => {
         name="fillColor"
         render={({ field }) => (
           <ColorAction
-            title={field.value ? 'Fill color' : 'Add fill'}
+            title={field.value ? "Fill color" : "Add fill"}
             value={field.value}
             defaultValue={DEFAULT_ENABLED_FILL_COLOR}
             onChange={field.onChange}
@@ -203,7 +216,10 @@ const ShapeContentActions = () => {
         control={form.control}
         name="strokeWidth"
         render={({ field }) => (
-          <StrokeWidthAction value={field.value ?? DEFAULT_CONTENT_STROKE_WIDTH} onChange={field.onChange} />
+          <StrokeWidthAction
+            value={field.value ?? DEFAULT_CONTENT_STROKE_WIDTH}
+            onChange={field.onChange}
+          />
         )}
       />
     </>
@@ -241,12 +257,12 @@ type ColorActionProps = {
 const ColorAction = ({ title, value, defaultValue, onChange }: ColorActionProps) => {
   return (
     <ColorPicker
-      value={value ?? ''}
+      value={value ?? ""}
       defaultValue={defaultValue}
       onChange={onChange}
       trigger={
         <button type="button" title={title} className={classes.colorButton}>
-          <span className={classes.colorSwatch} style={{ backgroundColor: value ?? 'transparent' }}>
+          <span className={classes.colorSwatch} style={{ backgroundColor: value ?? "transparent" }}>
             {!value && <span className={classes.colorSwatchEmpty} />}
           </span>
         </button>
@@ -269,7 +285,10 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className={classes.sliderPopover} onOpenAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent
+        className={classes.sliderPopover}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <div className={classes.sliderHeader}>
           <span className={classes.sliderLabel}>Font size</span>
           <span className={classes.tabularNums}>{value}</span>
@@ -294,7 +313,12 @@ type ChoiceActionProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-const ChoiceAction = <T extends string>({ title, value, options, onChange }: ChoiceActionProps<T>) => {
+const ChoiceAction = <T extends string>({
+  title,
+  value,
+  options,
+  onChange,
+}: ChoiceActionProps<T>) => {
   const current = options.find((option) => option.value === value) ?? options[0];
   const CurrentIcon = current.icon;
 
@@ -306,7 +330,10 @@ const ChoiceAction = <T extends string>({ title, value, options, onChange }: Cho
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className={classes.choicePopover} onOpenAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent
+        className={classes.choicePopover}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         {options.map((option) => {
           const OptionIcon = option.icon;
 
@@ -337,12 +364,22 @@ const StrokeWidthAction = ({ value, onChange }: StrokeWidthActionProps) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" title="Thickness" className={cn(classes.actionButton, classes.strokeButton)}>
-          <span className={classes.strokeSample} style={{ height: Math.max(1.5, Math.min(value, 6)) }} />
+        <button
+          type="button"
+          title="Thickness"
+          className={cn(classes.actionButton, classes.strokeButton)}
+        >
+          <span
+            className={classes.strokeSample}
+            style={{ height: Math.max(1.5, Math.min(value, 6)) }}
+          />
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className={classes.sliderPopover} onOpenAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent
+        className={classes.sliderPopover}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <div className={classes.sliderHeader}>
           <span className={classes.sliderLabel}>Thickness</span>
           <span className={classes.tabularNums}>{value}</span>

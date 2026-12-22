@@ -1,10 +1,10 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { SignatureIcon, WarningCircleIcon } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { SignatureIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 
-import { signEnvelopeWithCsc } from '~/client/signing/sign-routes';
+import { signEnvelopeWithCsc } from "~/client/signing/sign-routes";
 
 export type CscRecipientSigningInProgressPageProps = {
   sessionId: string;
@@ -73,7 +73,10 @@ export const CscRecipientSigningInProgressPage = ({
         {error === AppErrorCode.CSC_TSP_TIMEOUT ? (
           <>The signing provider did not respond in time. Please retry.</>
         ) : error === AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN ? (
-          <>Your signing authorisation expired before the signature could be applied. Please reauthorise to retry.</>
+          <>
+            Your signing authorisation expired before the signature could be applied. Please
+            reauthorise to retry.
+          </>
         ) : (
           <>Something went wrong while applying your signature. Please retry.</>
         )}
@@ -82,7 +85,13 @@ export const CscRecipientSigningInProgressPage = ({
   }
 
   return (
-    <StatusPage icon={SignatureIcon} color="blue" isRunning role="status" title="Applying your signature">
+    <StatusPage
+      icon={SignatureIcon}
+      color="blue"
+      isRunning
+      role="status"
+      title="Applying your signature"
+    >
       Please don't close this tab. The signing provider is finalising your signature.
     </StatusPage>
   );

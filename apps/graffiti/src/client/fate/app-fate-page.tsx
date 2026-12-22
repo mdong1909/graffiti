@@ -1,11 +1,11 @@
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
-import type { ReactNode } from 'react';
-import { FatePage } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
+import { SpinnerBox } from "@graffiti/ui/primitives/spinner";
+import type { ReactNode } from "react";
+import { FatePage } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
 
-import { GenericErrorLayout } from '../../components/general/generic-error-layout';
-import type { FatePageLoaderData } from '../../shared/fate-page';
-import classes from './app-fate-page.module.css';
+import { GenericErrorLayout } from "../../components/general/generic-error-layout";
+import type { FatePageLoaderData } from "../../shared/fate-page";
+import classes from "./app-fate-page.module.css";
 
 type AppFatePageProps = FatePageLoaderData & {
   /**
@@ -24,11 +24,18 @@ type AppFatePageProps = FatePageLoaderData & {
  * `FatePage` from `void-fate/react` with the app's defaults: a spinner while a client navigation loads, the
  * 404 layout for a missing record, and nothing for `unavailable` (loaders redirect signed-out users first).
  */
-export const AppFatePage = ({ status, snapshot, record, preview, missing, children }: AppFatePageProps) => {
+export const AppFatePage = ({
+  status,
+  snapshot,
+  record,
+  preview,
+  missing,
+  children,
+}: AppFatePageProps) => {
   const loading = preview ?? <SpinnerBox className={classes.loading} />;
   const notFound = missing ?? <GenericErrorLayout errorCode={404} />;
 
-  if (status === 'found') {
+  if (status === "found") {
     return (
       <FatePage
         status="found"
@@ -44,7 +51,13 @@ export const AppFatePage = ({ status, snapshot, record, preview, missing, childr
   }
 
   return (
-    <FatePage status="navigated" record={record} preview={loading} missing={notFound} unavailable={null}>
+    <FatePage
+      status="navigated"
+      record={record}
+      preview={loading}
+      missing={notFound}
+      unavailable={null}
+    >
       {children}
     </FatePage>
   );

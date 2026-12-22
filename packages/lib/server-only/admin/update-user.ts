@@ -1,9 +1,9 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { users } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type UpdateUserOptions = {
   id: number;
@@ -22,7 +22,7 @@ export const updateUser = async ({ id, name, email, role }: UpdateUserOptions) =
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 

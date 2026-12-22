@@ -1,5 +1,5 @@
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export type TemplateRecipientExpiredProps = {
   documentName: string;
@@ -28,8 +28,8 @@ export const TemplateRecipientExpired = ({
         </Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">
-          The signing window for {displayName} on document "{documentName}" has expired. You can resend the document to
-          extend their deadline or cancel the document.
+          The signing window for {displayName} on document "{documentName}" has expired. You can
+          resend the document to extend their deadline or cancel the document.
         </Text>
 
         <Section className="my-4 text-center">

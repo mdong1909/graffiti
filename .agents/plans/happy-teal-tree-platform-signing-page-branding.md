@@ -32,10 +32,10 @@ inherit from the org via the existing `brandingEnabled === null` mechanism.
 
 Two new fields on each settings model. No new tables.
 
-| Field            | Org type           | Team type          |
-| ---------------- | ------------------ | ------------------ |
-| `brandingColors` | `Json?` (nullable) | `Json?` (nullable) |
-| `brandingCss`    | `String @default("")` | `String?`       |
+| Field            | Org type              | Team type          |
+| ---------------- | --------------------- | ------------------ |
+| `brandingColors` | `Json?` (nullable)    | `Json?` (nullable) |
+| `brandingCss`    | `String @default("")` | `String?`          |
 
 Colours are validated against `ZCssVarsSchema`. The team's `null` means
 "inherit"; an empty colour object is collapsed to `null` server-side so a

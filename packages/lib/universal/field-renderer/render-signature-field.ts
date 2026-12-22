@@ -1,21 +1,25 @@
-import type * as PdfCanvasModule from '@graffiti/pdf-canvas';
-import Konva from 'konva';
+import type * as PdfCanvasModule from "@graffiti/pdf-canvas";
+import Konva from "konva";
 
-import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from '../../constants/pdf';
-import { AppError } from '../../errors/app-error';
-import { resolveFieldOverflowMode } from '../../types/field-meta';
-import { getFieldMetaForType } from '../../utils/field-meta-for-type';
-import { calculateOverflowLayout } from './calculate-overflow-layout';
-import { createFieldHoverInteraction, upsertFieldGroup, upsertFieldRect } from './field-generic-items';
-import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
-import { calculateFieldPosition } from './field-renderer';
+import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from "../../constants/pdf";
+import { AppError } from "../../errors/app-error";
+import { resolveFieldOverflowMode } from "../../types/field-meta";
+import { getFieldMetaForType } from "../../utils/field-meta-for-type";
+import { calculateOverflowLayout } from "./calculate-overflow-layout";
+import {
+  createFieldHoverInteraction,
+  upsertFieldGroup,
+  upsertFieldRect,
+} from "./field-generic-items";
+import type { FieldToRender, RenderFieldElementOptions } from "./field-renderer";
+import { calculateFieldPosition } from "./field-renderer";
 
 // Loaded on the server only, so the browser bundle never pulls in the PDF writer.
 let pdfCanvas: typeof PdfCanvasModule | undefined;
 
 void (async () => {
-  if (typeof window === 'undefined') {
-    pdfCanvas = await import('@graffiti/pdf-canvas');
+  if (typeof window === "undefined") {
+    pdfCanvas = await import("@graffiti/pdf-canvas");
   }
 })();
 
@@ -67,8 +71,12 @@ const SIGNATURE_IMAGE_CACHE_PIXEL_RATIO = 2;
  * Build a Konva.Image for a base64 signature, sized to fit within the given
  * field dimensions. Works in both the browser and on the server (via pdf-canvas).
  */
-const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number, fieldHeight: number): Konva.Image => {
-  if (typeof window !== 'undefined') {
+const createSignatureImage = (
+  signatureImageAsBase64: string,
+  fieldWidth: number,
+  fieldHeight: number,
+): Konva.Image => {
+  if (typeof window !== "undefined") {
     const img = new Image();
 
     const image = new Konva.Image({
@@ -100,7 +108,7 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
   }
 
   if (!pdfCanvas) {
-    throw new Error('pdf-canvas is not loaded');
+    throw new Error("pdf-canvas is not loaded");
   }
 
   const img = pdfCanvas.pdfImageToDomImage(pdfCanvas.createPdfImage(signatureImageAsBase64));
@@ -112,15 +120,22 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
   });
 };
 
-const createFieldSignature = (field: FieldToRender, options: RenderFieldElementOptions): FieldSignature => {
-  const { pageWidth, pageHeight, mode = 'edit', translations } = options;
+const createFieldSignature = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+): FieldSignature => {
+  const { pageWidth, pageHeight, mode = "edit", translations } = options;
 
-  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
+  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(
+    field,
+    pageWidth,
+    pageHeight,
+  );
   const fontSize = field.fieldMeta?.fontSize || DEFAULT_SIGNATURE_TEXT_FONT_SIZE;
 
   const fieldText = new Konva.Text({
     id: `${field.renderId}-text`,
-    name: 'field-text',
+    name: "field-text",
     listening: false,
   });
 
@@ -135,7 +150,7 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
   const signature = field.signature;
 
   // Handle edit mode.
-  if (mode === 'edit') {
+  if (mode === "edit") {
     textToRender = fieldTypeName;
 
     // If the field has already been signed and we have the signature data
@@ -154,11 +169,11 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
   }
 
   // Handle sign mode.
-  if (mode === 'sign' || mode === 'export') {
+  if (mode === "sign" || mode === "export") {
     textToRender = fieldTypeName;
 
     if (field.inserted && !signature) {
-      throw new AppError('MISSING_SIGNATURE');
+      throw new AppError("MISSING_SIGNATURE");
     }
 
     if (signature?.typedSignature) {
@@ -174,7 +189,7 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
     }
   }
 
-  const fieldMeta = getFieldMetaForType(field.fieldMeta, 'signature');
+  const fieldMeta = getFieldMetaForType(field.fieldMeta, "signature");
 
   // Whether we're rendering the field type name (like "Signature") vs actual signed content.
   // Overflow should not apply to the label.
@@ -188,8 +203,8 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
     fontFamily: getSignatureFontFamily(textToRender),
     lineHeight: 1,
     letterSpacing: 0,
-    textAlign: 'center',
-    verticalAlign: 'middle',
+    textAlign: "center",
+    verticalAlign: "middle",
     baseX: textX,
     baseY: textY,
     baseWidth: fieldWidth,
@@ -216,8 +231,11 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
   return { node: fieldText, isImageSignature: false, isLabel };
 };
 
-export const renderSignatureFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
-  const { mode = 'edit', pageLayer, pageWidth, pageHeight, color } = options;
+export const renderSignatureFieldElement = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+) => {
+  const { mode = "edit", pageLayer, pageWidth, pageHeight, color } = options;
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
 
@@ -225,7 +243,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
 
   // Clear previous children and listeners to re-render fresh.
   fieldGroup.removeChildren();
-  fieldGroup.off('transform');
+  fieldGroup.off("transform");
 
   // Assign elements to group and any listeners that should only be run on initialization.
   if (isFirstRender) {
@@ -239,7 +257,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
   fieldGroup.add(fieldRect);
   fieldGroup.add(fieldSignature);
 
-  fieldGroup.on('transform', () => {
+  fieldGroup.on("transform", () => {
     const groupScaleX = fieldGroup.scaleX();
     const groupScaleY = fieldGroup.scaleY();
 
@@ -254,7 +272,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
     if (!isImageSignature) {
       fieldSignature.x(0);
       fieldSignature.y(0);
-      fieldSignature.wrap('word');
+      fieldSignature.wrap("word");
     }
 
     fieldSignature.width(rectWidth);
@@ -263,7 +281,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
     fieldGroup.getLayer()?.batchDraw();
   });
 
-  fieldGroup.on('transformend', () => {
+  fieldGroup.on("transformend", () => {
     fieldSignature.scaleX(1);
     fieldSignature.scaleY(1);
 
@@ -271,7 +289,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
     const rectHeight = fieldRect.height();
 
     if (!isImageSignature) {
-      const fieldMeta = getFieldMetaForType(field.fieldMeta, 'signature');
+      const fieldMeta = getFieldMetaForType(field.fieldMeta, "signature");
 
       const newOverflowLayout = calculateOverflowLayout({
         overflowMode: resolveFieldOverflowMode(fieldMeta),
@@ -281,8 +299,8 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
         fontFamily: getSignatureFontFamily(fieldSignature.text()),
         lineHeight: 1,
         letterSpacing: 0,
-        textAlign: 'center',
-        verticalAlign: 'middle',
+        textAlign: "center",
+        verticalAlign: "middle",
         baseX: 0,
         baseY: 0,
         baseWidth: rectWidth,
@@ -308,12 +326,12 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
   });
 
   // Handle export mode.
-  if (mode === 'export') {
+  if (mode === "export") {
     // Hide the rectangle.
     fieldRect.opacity(0);
   }
 
-  if (color !== 'readOnly' && mode !== 'export') {
+  if (color !== "readOnly" && mode !== "export") {
     createFieldHoverInteraction({ fieldGroup, fieldRect, options });
   }
 

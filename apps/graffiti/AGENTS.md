@@ -10,18 +10,18 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 ## Where things go
 
-| What                                    | Where                                                                                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| What                                    | Where                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                     |
-| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                         |
-| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                         |
-| Business logic                          | `packages/lib`, not here                                                                       |
-| Server-only app code                    | `src/server/`                                                                                                                             |
-| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                            |
-| Code and types used on both sides       | `src/shared/`                                                                                                                             |
+| An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                          |
+| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                          |
+| Business logic                          | `packages/lib`, not here                                                                                                                   |
+| Server-only app code                    | `src/server/`                                                                                                                              |
+| Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                             |
+| Code and types used on both sides       | `src/shared/`                                                                                                                              |
 | A background job                        | A definition and handler in `packages/lib/jobs/definitions/`, registered in `packages/lib/jobs/client.ts`; start it with `jobs.triggerJob` |
-| A schedule                              | `crons/<job>.ts`                                                                                                                          |
-| An environment key                      | `env.ts`, one comment per key                                                                                                             |
+| A schedule                              | `crons/<job>.ts`                                                                                                                           |
+| An environment key                      | `env.ts`, one comment per key                                                                                                              |
 
 ## Pages and loaders
 
@@ -85,14 +85,14 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 ## Read before working on
 
-| Area                                               | Read                                                                         |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Why something is the way it is                     | [`docs/decisions.md`](docs/decisions.md)                                     |
-| Pages, loaders, layouts, head                      | `node_modules/void/docs/guide/pages-routing/`                                |
-| API routes and middleware                          | `node_modules/void/docs/guide/server-routing.md`                             |
-| Auth                                               | `node_modules/void/docs/guide/auth.md`, `node_modules/void/docs/reference/api/auth.md` |
-| Database and migrations                            | `node_modules/void/docs/guide/database.md`, `guide/database/postgresql.md`   |
-| Storage, email, KV                                 | `node_modules/void/docs/guide/storage.md`, `guide/email/`, `guide/kv.md`     |
-| Workflows and crons                                | `node_modules/void/docs/guide/workflows.md`, `guide/jobs.md`                 |
-| Env and secrets                                    | `node_modules/void/docs/guide/env-vars.md`                                   |
-| CSP                                                | `node_modules/void/docs/guide/pages-routing/content-security-policy.md`      |
+| Area                           | Read                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| Why something is the way it is | [`docs/decisions.md`](docs/decisions.md)                                               |
+| Pages, loaders, layouts, head  | `node_modules/void/docs/guide/pages-routing/`                                          |
+| API routes and middleware      | `node_modules/void/docs/guide/server-routing.md`                                       |
+| Auth                           | `node_modules/void/docs/guide/auth.md`, `node_modules/void/docs/reference/api/auth.md` |
+| Database and migrations        | `node_modules/void/docs/guide/database.md`, `guide/database/postgresql.md`             |
+| Storage, email, KV             | `node_modules/void/docs/guide/storage.md`, `guide/email/`, `guide/kv.md`               |
+| Workflows and crons            | `node_modules/void/docs/guide/workflows.md`, `guide/jobs.md`                           |
+| Env and secrets                | `node_modules/void/docs/guide/env-vars.md`                                             |
+| CSP                            | `node_modules/void/docs/guide/pages-routing/content-security-policy.md`                |

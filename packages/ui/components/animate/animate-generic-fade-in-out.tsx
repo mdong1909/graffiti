@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 
 type AnimateGenericFadeInOutProps = {
   children: React.ReactNode;
@@ -6,7 +6,11 @@ type AnimateGenericFadeInOutProps = {
   motionKey?: string;
 };
 
-export const AnimateGenericFadeInOut = ({ children, className, motionKey }: AnimateGenericFadeInOutProps) => {
+export const AnimateGenericFadeInOut = ({
+  children,
+  className,
+  motionKey,
+}: AnimateGenericFadeInOutProps) => {
   return (
     <motion.section
       key={motionKey}

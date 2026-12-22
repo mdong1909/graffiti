@@ -1,20 +1,20 @@
-import { WebhookCallStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { webhookCalls, webhooks } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
-import { alphaid } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
+import { WebhookCallStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { webhookCalls, webhooks } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import { alphaid } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { clickDropdownMenuItem, expectTextToBeVisible } from '../fixtures/generic';
-import { seedWebhook } from '../fixtures/webhook-receiver';
+import { apiSignin, apiSignout } from "../fixtures/authentication";
+import { clickDropdownMenuItem, expectTextToBeVisible } from "../fixtures/generic";
+import { seedWebhook } from "../fixtures/webhook-receiver";
 
-test('[WEBHOOKS]: create webhook', async ({ page }) => {
+test("[WEBHOOKS]: create webhook", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -26,26 +26,28 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
   const webhookUrl = `https://example.com/webhook-${Date.now()}`;
 
   // Click Create Webhook button
-  await page.getByRole('button', { name: 'Create Webhook' }).click();
+  await page.getByRole("button", { name: "Create Webhook" }).click();
 
   // Fill in the form
-  await page.getByLabel('Webhook URL*').fill(webhookUrl);
+  await page.getByLabel("Webhook URL*").fill(webhookUrl);
 
-  await page.getByLabel('Events').click();
+  await page.getByLabel("Events").click();
   await page.waitForTimeout(200); // Wait for dropdown to open
-  await page.getByText('document.created').click();
+  await page.getByText("document.created").click();
 
   // Click outside the events field to close the dropdown
-  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
+  await page.getByText("The HTTPS URL for Graffiti to send webhook events to.").click();
 
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.getByRole("button", { name: "Create", exact: true }).click();
 
   // The secret is generated and shown once, so the team cannot choose a weak one.
-  await expect(page.getByRole('textbox', { name: 'Signing secret' })).toHaveValue(/^whsec_[A-Za-z0-9+/]{43}=$/);
+  await expect(page.getByRole("textbox", { name: "Signing secret" })).toHaveValue(
+    /^whsec_[A-Za-z0-9+/]{43}=$/,
+  );
 
-  const shownSecret = await page.getByRole('textbox', { name: 'Signing secret' }).inputValue();
+  const shownSecret = await page.getByRole("textbox", { name: "Signing secret" }).inputValue();
 
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole("button", { name: "Done" }).click();
 
   await expect(page.getByText(webhookUrl)).toBeVisible();
 
@@ -54,7 +56,7 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
     await db.query.webhooks.findFirst({
       where: eq(webhooks.userId, user.id),
     }),
-    'webhook',
+    "webhook",
   );
 
   expect(dbWebhook.events).toEqual([WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED]);
@@ -62,7 +64,7 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
   expect(dbWebhook.enabled).toBe(true);
 });
 
-test('[WEBHOOKS]: create webhook refuses an HTTP URL', async ({ page }) => {
+test("[WEBHOOKS]: create webhook refuses an HTTP URL", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -71,15 +73,15 @@ test('[WEBHOOKS]: create webhook refuses an HTTP URL', async ({ page }) => {
     redirectPath: `/t/${team.url}/settings/webhooks`,
   });
 
-  await page.getByRole('button', { name: 'Create Webhook' }).click();
-  await page.getByLabel('Webhook URL*').fill('http://example.com/webhook');
-  await page.getByLabel('Events').click();
+  await page.getByRole("button", { name: "Create Webhook" }).click();
+  await page.getByLabel("Webhook URL*").fill("http://example.com/webhook");
+  await page.getByLabel("Events").click();
   await page.waitForTimeout(200);
-  await page.getByText('document.created').click();
-  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.getByText("document.created").click();
+  await page.getByText("The HTTPS URL for Graffiti to send webhook events to.").click();
+  await page.getByRole("button", { name: "Create", exact: true }).click();
 
-  await expectTextToBeVisible(page, 'The URL must use HTTPS.');
+  await expectTextToBeVisible(page, "The URL must use HTTPS.");
 
   expect(
     await db.query.webhooks.findMany({
@@ -88,7 +90,7 @@ test('[WEBHOOKS]: create webhook refuses an HTTP URL', async ({ page }) => {
   ).toEqual([]);
 });
 
-test('[WEBHOOKS]: view webhooks', async ({ page }) => {
+test("[WEBHOOKS]: view webhooks", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const webhookUrl = `https://example.com/webhook-${Date.now()}`;
@@ -110,8 +112,8 @@ test('[WEBHOOKS]: view webhooks', async ({ page }) => {
 
   // Verify webhook is visible in the table
   await expect(page.getByText(webhookUrl)).toBeVisible();
-  await expect(page.getByText('Enabled')).toBeVisible();
-  await expect(page.getByText('2 Events')).toBeVisible();
+  await expect(page.getByText("Enabled")).toBeVisible();
+  await expect(page.getByText("2 Events")).toBeVisible();
 
   // Click on webhook to navigate to detail page
   await page.getByText(webhookUrl).click();
@@ -119,10 +121,10 @@ test('[WEBHOOKS]: view webhooks', async ({ page }) => {
   // Verify detail page shows webhook information
   await page.waitForURL(`/t/${team.url}/settings/webhooks/${webhook.id}`);
   await expect(page.getByText(webhookUrl)).toBeVisible();
-  await expect(page.getByText('Enabled')).toBeVisible();
+  await expect(page.getByText("Enabled")).toBeVisible();
 });
 
-test('[WEBHOOKS]: delete webhook', async ({ page }) => {
+test("[WEBHOOKS]: delete webhook", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const webhookUrl = `https://example.com/webhook-${Date.now()}`;
@@ -145,10 +147,13 @@ test('[WEBHOOKS]: delete webhook', async ({ page }) => {
   await expect(page.getByText(webhookUrl)).toBeVisible();
 
   // Find the row with the webhook and click the action dropdown
-  const webhookRow = page.getByTestId('webhooks-list').getByRole('listitem').filter({ hasText: webhookUrl });
-  const actionBtn = webhookRow.getByTestId('webhook-table-action-btn');
+  const webhookRow = page
+    .getByTestId("webhooks-list")
+    .getByRole("listitem")
+    .filter({ hasText: webhookUrl });
+  const actionBtn = webhookRow.getByTestId("webhook-table-action-btn");
   // Click Delete menu item
-  await clickDropdownMenuItem(page, actionBtn, 'Delete');
+  await clickDropdownMenuItem(page, actionBtn, "Delete");
 
   // Fill in confirmation field
   const deleteMessage = `delete ${webhookUrl}`;
@@ -156,15 +161,15 @@ test('[WEBHOOKS]: delete webhook', async ({ page }) => {
   await page.getByLabel(/Confirm by typing/).fill(deleteMessage);
 
   // Click delete button
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
 
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   // Verify webhook is removed from the list
   await expect(page.getByText(webhookUrl)).not.toBeVisible();
 });
 
-test('[WEBHOOKS]: update webhook', async ({ page }) => {
+test("[WEBHOOKS]: update webhook", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const originalWebhookUrl = `https://example.com/webhook-original-${Date.now()}`;
@@ -187,24 +192,27 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
 
   // Verify webhook is visible with original values
   await expect(page.getByText(originalWebhookUrl)).toBeVisible();
-  await expect(page.getByText('Enabled')).toBeVisible();
-  await expect(page.getByText('2 Events')).toBeVisible();
+  await expect(page.getByText("Enabled")).toBeVisible();
+  await expect(page.getByText("2 Events")).toBeVisible();
 
   // Find the row with the webhook and click the action dropdown
-  const webhookRow = page.getByTestId('webhooks-list').getByRole('listitem').filter({ hasText: originalWebhookUrl });
-  const actionBtn = webhookRow.getByTestId('webhook-table-action-btn');
+  const webhookRow = page
+    .getByTestId("webhooks-list")
+    .getByRole("listitem")
+    .filter({ hasText: originalWebhookUrl });
+  const actionBtn = webhookRow.getByTestId("webhook-table-action-btn");
   // Click Edit menu item
-  await clickDropdownMenuItem(page, actionBtn, 'Edit');
+  await clickDropdownMenuItem(page, actionBtn, "Edit");
 
   // Wait for dialog to open
   await page.waitForTimeout(200);
 
   // Change the webhook URL
-  await page.getByLabel('Webhook URL').clear();
-  await page.getByLabel('Webhook URL').fill(updatedWebhookUrl);
+  await page.getByLabel("Webhook URL").clear();
+  await page.getByLabel("Webhook URL").fill(updatedWebhookUrl);
 
   // Disable the webhook (toggle the switch)
-  const enabledSwitch = page.getByLabel('Enabled');
+  const enabledSwitch = page.getByLabel("Enabled");
   const isChecked = await enabledSwitch.isChecked();
   if (isChecked) {
     await enabledSwitch.click();
@@ -212,45 +220,48 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
 
   // Change the events - remove one existing event and add a new one
   // Each picked event is a pill with its own remove button.
-  await page.getByRole('button', { name: 'Remove document.sent' }).click();
+  await page.getByRole("button", { name: "Remove document.sent" }).click();
 
-  await page.getByLabel('Events').click();
+  await page.getByLabel("Events").click();
   await page.waitForTimeout(200);
 
   // Select DOCUMENT_COMPLETED (this will be added to the remaining DOCUMENT_CREATED)
-  await page.getByText('document.completed').click();
+  await page.getByText("document.completed").click();
   await page.waitForTimeout(200);
 
   // Click outside to close the dropdown
-  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
+  await page.getByText("The HTTPS URL for Graffiti to send webhook events to.").click();
 
   // Submit the form
-  await page.getByRole('button', { name: 'Update' }).click();
+  await page.getByRole("button", { name: "Update" }).click();
 
   // The Update button says it worked for a moment.
-  await expect(page.getByRole('button', { name: 'Updated' })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Updated" })).toBeVisible();
 
   // Verify changes are reflected in the list
   // The old URL should be gone and new URL should be visible
   await expect(page.getByText(originalWebhookUrl)).not.toBeVisible();
   await expect(page.getByText(updatedWebhookUrl)).toBeVisible();
   // Verify webhook is disabled
-  await expect(page.getByText('Disabled')).toBeVisible();
+  await expect(page.getByText("Disabled")).toBeVisible();
   // Verify event count is still 2 (one removed, one added - DOCUMENT_CREATED and DOCUMENT_COMPLETED)
-  await expect(page.getByText('2 Events')).toBeVisible();
+  await expect(page.getByText("2 Events")).toBeVisible();
 
   // Check the database directly to verify
   const dbWebhook = await db.query.webhooks.findFirst({
     where: eq(webhooks.id, webhook.id),
   });
 
-  expect(dbWebhook?.events).toEqual([WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED, WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED]);
+  expect(dbWebhook?.events).toEqual([
+    WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
+    WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
+  ]);
   expect(dbWebhook?.enabled).toBe(false);
   expect(dbWebhook?.webhookUrl).toBe(updatedWebhookUrl);
   expect(dbWebhook?.secret).toBe(webhook.secret);
 });
 
-test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
+test("[WEBHOOKS]: cannot see unrelated webhooks", async ({ page }) => {
   // Create two separate users with teams
   const user1Data = await seedUser();
   const user2Data = await seedUser();
@@ -277,7 +288,7 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
   // Create a document on team1 to trigger the webhook
   const document = await seedBlankDocument(user1Data.user, user1Data.team.id, {
     createDocumentOptions: {
-      title: 'Test Document for Webhook',
+      title: "Test Document for Webhook",
     },
   });
 
@@ -289,11 +300,11 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
       webhookId: webhook1.id,
       url: webhookUrl1,
       eventType: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
-      eventId: 'evt_unrelated',
+      eventId: "evt_unrelated",
       status: WebhookCallStatus.SUCCESS,
       responseCode: 200,
       requestBody: {
-        id: 'evt_unrelated',
+        id: "evt_unrelated",
         type: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
         timestamp: new Date().toISOString(),
         data: {
@@ -303,7 +314,7 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
       },
     })
     .returning();
-  const webhookCall1 = assertFound(createdWebhookCall1, 'webhook call');
+  const webhookCall1 = assertFound(createdWebhookCall1, "webhook call");
 
   // Sign in as user1
   await apiSignin({
@@ -323,7 +334,7 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
   // Verify user1 can see their webhook logs
   // The webhook call should be visible in the table
   await expect(page.getByText(webhookCall1.id)).toBeVisible();
-  await expect(page.getByText('200')).toBeVisible(); // Response code
+  await expect(page.getByText("200")).toBeVisible(); // Response code
 
   // Sign out and sign in as user2
   await apiSignout({ page });
@@ -350,5 +361,5 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
 
   // Verify access is denied - should show error or redirect
   // Based on the component, it shows a 404 error page
-  await expect(page.getByRole('heading', { name: 'Webhook not found' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Webhook not found" })).toBeVisible();
 });

@@ -1,7 +1,11 @@
-import { AppError, AppErrorCode, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
-import type { TAppErrorJsonSchema } from '@graffiti/lib/errors/app-error';
-import { logger } from '@graffiti/lib/utils/logger';
-import { FateRequestError } from '@nkzw/fate/server';
+import {
+  AppError,
+  AppErrorCode,
+  genericErrorCodeToTrpcErrorCodeMap,
+} from "@graffiti/lib/errors/app-error";
+import type { TAppErrorJsonSchema } from "@graffiti/lib/errors/app-error";
+import { logger } from "@graffiti/lib/utils/logger";
+import { FateRequestError } from "@nkzw/fate/server";
 
 type FateErrorCode = ConstructorParameters<typeof FateRequestError>[0];
 
@@ -59,20 +63,20 @@ export const nullWhenNotFound = (error: unknown): null => {
 
 const fateCodeForStatus = (status: number): FateErrorCode => {
   if (status === 401) {
-    return 'UNAUTHORIZED';
+    return "UNAUTHORIZED";
   }
 
   if (status === 403) {
-    return 'FORBIDDEN';
+    return "FORBIDDEN";
   }
 
   if (status === 404) {
-    return 'NOT_FOUND';
+    return "NOT_FOUND";
   }
 
   if (status >= 500) {
-    return 'INTERNAL_ERROR';
+    return "INTERNAL_ERROR";
   }
 
-  return 'BAD_REQUEST';
+  return "BAD_REQUEST";
 };

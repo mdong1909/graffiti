@@ -1,9 +1,9 @@
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { useRouter } from '@void/react';
-import { useCallback, useMemo, useRef } from 'react';
-import { toHref } from '~/client/href';
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { useRouter } from "@void/react";
+import { useCallback, useMemo, useRef } from "react";
+import { toHref } from "~/client/href";
 
-export const DOCUMENTS_PERIOD_VALUES = ['7d', '14d', '30d'] as const;
+export const DOCUMENTS_PERIOD_VALUES = ["7d", "14d", "30d"] as const;
 
 type DocumentsPeriod = (typeof DOCUMENTS_PERIOD_VALUES)[number];
 
@@ -28,13 +28,15 @@ const parseInteger = (value: string | null) => {
  * Reads the documents page URL state. A value that does not parse (an unknown status, a non-numeric
  * page) is treated as absent, so a hand-edited URL never reaches the query.
  */
-export const parseDocumentsSearchParams = (searchParams: URLSearchParams): DocumentsSearchParams => {
-  const status = searchParams.get('status');
-  const period = searchParams.get('period');
-  const senderIds = searchParams.get('senderIds');
+export const parseDocumentsSearchParams = (
+  searchParams: URLSearchParams,
+): DocumentsSearchParams => {
+  const status = searchParams.get("status");
+  const period = searchParams.get("period");
+  const senderIds = searchParams.get("senderIds");
 
-  const parsedSenderIds = (senderIds ?? '')
-    .split(',')
+  const parsedSenderIds = (senderIds ?? "")
+    .split(",")
     .map((value) => parseInteger(value))
     .filter((value): value is number => value !== null);
 
@@ -42,9 +44,9 @@ export const parseDocumentsSearchParams = (searchParams: URLSearchParams): Docum
     status: Object.values(ExtendedDocumentStatus).find((value) => value === status) ?? null,
     period: DOCUMENTS_PERIOD_VALUES.find((value) => value === period) ?? null,
     senderIds: parsedSenderIds.length > 0 ? parsedSenderIds : null,
-    page: parseInteger(searchParams.get('page')),
-    perPage: parseInteger(searchParams.get('perPage')),
-    query: searchParams.get('query') || null,
+    page: parseInteger(searchParams.get("page")),
+    perPage: parseInteger(searchParams.get("perPage")),
+    query: searchParams.get("query") || null,
   };
 };
 
@@ -63,7 +65,7 @@ export const applyDocumentsSearchParams = (
       continue;
     }
 
-    next.set(key, Array.isArray(value) ? value.join(',') : String(value));
+    next.set(key, Array.isArray(value) ? value.join(",") : String(value));
   }
 
   return next;
@@ -81,12 +83,18 @@ export const useDocumentsSearchParams = () => {
 
   const queryString = router.query.toString();
 
-  const params = useMemo(() => parseDocumentsSearchParams(new URLSearchParams(queryString)), [queryString]);
+  const params = useMemo(
+    () => parseDocumentsSearchParams(new URLSearchParams(queryString)),
+    [queryString],
+  );
 
   const setParams = useCallback((update: Partial<DocumentsSearchParams>) => {
-    const next = applyDocumentsSearchParams(new URLSearchParams(window.location.search), update).toString();
+    const next = applyDocumentsSearchParams(
+      new URLSearchParams(window.location.search),
+      update,
+    ).toString();
 
-    return routerRef.current.visit(toHref(`${routerRef.current.path}${next ? `?${next}` : ''}`));
+    return routerRef.current.visit(toHref(`${routerRef.current.path}${next ? `?${next}` : ""}`));
   }, []);
 
   return [params, setParams] as const;

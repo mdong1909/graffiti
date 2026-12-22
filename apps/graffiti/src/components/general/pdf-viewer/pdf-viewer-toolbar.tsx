@@ -2,17 +2,22 @@ import {
   ENVELOPE_VIEWER_MAX_ZOOM,
   ENVELOPE_VIEWER_MIN_ZOOM,
   useCurrentEnvelopeRender,
-} from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { cn } from '@graffiti/ui/lib/utils';
-import { EyeIcon, EyeSlashIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
-import { useLayoutEffect, useState } from 'react';
+} from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { cn } from "@graffiti/ui/lib/utils";
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+} from "@phosphor-icons/react";
+import { useLayoutEffect, useState } from "react";
 
-import type { ScrollTarget } from '../virtual-list/use-virtual-list';
-import classes from './pdf-viewer.module.css';
+import type { ScrollTarget } from "../virtual-list/use-virtual-list";
+import classes from "./pdf-viewer.module.css";
 
 const TOOLBAR_BOTTOM_OFFSET = 24;
 
-export type EnvelopePdfViewerToolbarControl = 'zoom' | 'fields' | 'contents';
+export type EnvelopePdfViewerToolbarControl = "zoom" | "fields" | "contents";
 
 export type EnvelopePdfViewerToolbarProps = {
   controls?: Array<EnvelopePdfViewerToolbarControl>;
@@ -23,7 +28,7 @@ export type EnvelopePdfViewerToolbarProps = {
 };
 
 export const EnvelopePdfViewerToolbar = ({
-  controls = ['zoom'],
+  controls = ["zoom"],
   scrollParentRef,
   className,
 }: EnvelopePdfViewerToolbarProps) => {
@@ -48,7 +53,7 @@ export const EnvelopePdfViewerToolbar = ({
     let observedScrollEl: HTMLElement | null = null;
 
     function measure() {
-      if (scrollParentRef === 'window') {
+      if (scrollParentRef === "window") {
         setPosition({
           left: window.innerWidth / 2,
           bottom: TOOLBAR_BOTTOM_OFFSET,
@@ -89,23 +94,23 @@ export const EnvelopePdfViewerToolbar = ({
 
     measure();
 
-    window.addEventListener('resize', measure);
+    window.addEventListener("resize", measure);
 
     // The initial notification picks up the scroll container once it is attached.
     resizeObserver.observe(document.body);
 
     return () => {
-      window.removeEventListener('resize', measure);
+      window.removeEventListener("resize", measure);
       resizeObserver.disconnect();
     };
   }, [scrollParentRef]);
 
-  const showZoom = controls.includes('zoom');
-  const showFieldsToggle = controls.includes('fields');
-  const showContentsToggle = controls.includes('contents');
+  const showZoom = controls.includes("zoom");
+  const showFieldsToggle = controls.includes("fields");
+  const showContentsToggle = controls.includes("contents");
 
-  const isFieldsHidden = fieldsVisibility === 'hidden';
-  const isContentsHidden = contentsVisibility === 'hidden';
+  const isFieldsHidden = fieldsVisibility === "hidden";
+  const isContentsHidden = contentsVisibility === "hidden";
 
   if (!position) {
     return null;
@@ -152,13 +157,15 @@ export const EnvelopePdfViewerToolbar = ({
         </>
       )}
 
-      {showZoom && (showFieldsToggle || showContentsToggle) && <div className={classes.toolbarDivider} />}
+      {showZoom && (showFieldsToggle || showContentsToggle) && (
+        <div className={classes.toolbarDivider} />
+      )}
 
       {showFieldsToggle && (
         <button
           type="button"
-          title={isFieldsHidden ? 'Show fields' : 'Hide fields'}
-          onClick={() => setFieldsVisibility(isFieldsHidden ? 'visible' : 'hidden')}
+          title={isFieldsHidden ? "Show fields" : "Hide fields"}
+          onClick={() => setFieldsVisibility(isFieldsHidden ? "visible" : "hidden")}
           className={cn(classes.toolbarButton, classes.toggle, isFieldsHidden && classes.toggleOff)}
         >
           {isFieldsHidden ? (
@@ -173,9 +180,13 @@ export const EnvelopePdfViewerToolbar = ({
       {showContentsToggle && (
         <button
           type="button"
-          title={isContentsHidden ? 'Show contents' : 'Hide contents'}
-          onClick={() => setContentsVisibility(isContentsHidden ? 'visible' : 'hidden')}
-          className={cn(classes.toolbarButton, classes.toggle, isContentsHidden && classes.toggleOff)}
+          title={isContentsHidden ? "Show contents" : "Hide contents"}
+          onClick={() => setContentsVisibility(isContentsHidden ? "visible" : "hidden")}
+          className={cn(
+            classes.toolbarButton,
+            classes.toggle,
+            isContentsHidden && classes.toggleOff,
+          )}
         >
           {isContentsHidden ? (
             <EyeSlashIcon size={24} className={classes.icon} />

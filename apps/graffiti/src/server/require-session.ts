@@ -1,7 +1,7 @@
-import type { SessionState } from '@graffiti/lib/types/session-user';
-import { getSession, requireAuth } from 'void/auth';
+import type { SessionState } from "@graffiti/lib/types/session-user";
+import { getSession, requireAuth } from "void/auth";
 
-import { toSessionState } from '../shared/session-state';
+import { toSessionState } from "../shared/session-state";
 
 type AuthContext = Parameters<typeof requireAuth>[0];
 
@@ -13,12 +13,12 @@ type AuthContext = Parameters<typeof requireAuth>[0];
  * and action must call this too: middleware never covers a page outside those prefixes.
  */
 export const requireSession = (c: AuthContext): SessionState => {
-  requireAuth(c, { throwRedirect: '/signin' });
+  requireAuth(c, { throwRedirect: "/signin" });
 
   const state = toSessionState(getSession());
 
   if (!state) {
-    throw new Error('requireAuth passed without a session');
+    throw new Error("requireAuth passed without a session");
   }
 
   return state;

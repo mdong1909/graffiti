@@ -1,9 +1,9 @@
-import { formatTeamUrl } from '@graffiti/lib/utils/teams';
+import { formatTeamUrl } from "@graffiti/lib/utils/teams";
 
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import { TemplateImage } from '../template-components/template-image';
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import { TemplateImage } from "../template-components/template-image";
 
 export type TeamDeleteEmailProps = {
   assetBaseUrl: string;
@@ -16,18 +16,18 @@ export type TeamDeleteEmailProps = {
 };
 
 export const TeamDeleteEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://example.com',
-  teamUrl = 'demo',
+  assetBaseUrl = "http://localhost:3002",
+  baseUrl = "https://example.com",
+  teamUrl = "demo",
   deletedByAdmin = false,
 }: TeamDeleteEmailProps) => {
-  const previewText = 'A team you were a part of has been deleted';
+  const previewText = "A team you were a part of has been deleted";
 
-  const title = 'A team you were a part of has been deleted';
+  const title = "A team you were a part of has been deleted";
 
   const description = deletedByAdmin
-    ? 'The following team has been deleted by an administrator. You will no longer be able to access this team and its documents'
-    : 'The following team has been deleted. You will no longer be able to access this team and its documents';
+    ? "The following team has been deleted by an administrator. You will no longer be able to access this team and its documents"
+    : "The following team has been deleted. You will no longer be able to access this team and its documents";
 
   return (
     <Html>
@@ -40,7 +40,11 @@ export const TeamDeleteEmailTemplate = ({
             <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
 
             <Section>
-              <TemplateImage className="mx-auto" assetBaseUrl={assetBaseUrl} staticAsset="delete-team.png" />
+              <TemplateImage
+                className="mx-auto"
+                assetBaseUrl={assetBaseUrl}
+                staticAsset="delete-team.png"
+              />
             </Section>
 
             <Section className="p-2 text-muted-foreground">

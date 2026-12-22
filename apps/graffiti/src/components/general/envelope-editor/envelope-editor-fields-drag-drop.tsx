@@ -1,14 +1,14 @@
-import { FieldType } from '@graffiti/db/enums';
-import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
-import { useDocumentElement } from '@graffiti/lib/client-only/hooks/use-document-element';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
-import { cn } from '@graffiti/ui/lib/utils';
-import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
+import { FieldType } from "@graffiti/db/enums";
+import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
+import { useDocumentElement } from "@graffiti/lib/client-only/hooks/use-document-element";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/lib/constants/pdf-viewer";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
+import { cn } from "@graffiti/ui/lib/utils";
+import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
 import {
   AddressBookIcon,
   CalendarIcon,
@@ -20,10 +20,10 @@ import {
   SignatureIcon,
   TextAlignLeftIcon,
   UserIcon,
-} from '@phosphor-icons/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+} from "@phosphor-icons/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import classes from './envelope-editor-drag-drop.module.css';
+import classes from "./envelope-editor-drag-drop.module.css";
 
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
@@ -35,53 +35,53 @@ export const fieldButtonList = [
   {
     type: FieldType.SIGNATURE,
     icon: SignatureIcon,
-    name: 'Signature',
+    name: "Signature",
     className: classes.signatureLabel,
   },
   {
     type: FieldType.EMAIL,
     icon: EnvelopeIcon,
-    name: 'Email',
+    name: "Email",
   },
   {
     type: FieldType.NAME,
     icon: UserIcon,
-    name: 'Name',
+    name: "Name",
   },
   {
     type: FieldType.INITIALS,
     icon: AddressBookIcon,
-    name: 'Initials',
+    name: "Initials",
   },
   {
     type: FieldType.DATE,
     icon: CalendarIcon,
-    name: 'Date',
+    name: "Date",
   },
   {
     type: FieldType.TEXT,
     icon: TextAlignLeftIcon,
-    name: 'Text',
+    name: "Text",
   },
   {
     type: FieldType.NUMBER,
     icon: HashIcon,
-    name: 'Number',
+    name: "Number",
   },
   {
     type: FieldType.RADIO,
     icon: DiscIcon,
-    name: 'Radio',
+    name: "Radio",
   },
   {
     type: FieldType.CHECKBOX,
     icon: CheckSquareIcon,
-    name: 'Checkbox',
+    name: "Checkbox",
   },
   {
     type: FieldType.DROPDOWN,
     icon: ListIcon,
-    name: 'Dropdown',
+    name: "Dropdown",
   },
 ];
 
@@ -94,7 +94,8 @@ export const EnvelopeEditorFieldDragDrop = ({
   selectedRecipientId,
   selectedEnvelopeItemId,
 }: EnvelopeEditorFieldDragDropProps) => {
-  const { envelope, editorFields, isTemplate, getRecipientColorKey, setIsPlacingItem } = useCurrentEnvelopeEditor();
+  const { envelope, editorFields, isTemplate, getRecipientColorKey, setIsPlacingItem } =
+    useCurrentEnvelopeEditor();
 
   const [selectedField, setSelectedField] = useState<FieldType | null>(null);
 
@@ -111,7 +112,9 @@ export const EnvelopeEditorFieldDragDrop = ({
   const { isWithinPageBounds, getPage } = useDocumentElement();
 
   const isFieldsDisabled = useMemo(() => {
-    const selectedSigner = envelope.recipients.find((recipient) => recipient.id === selectedRecipientId);
+    const selectedSigner = envelope.recipients.find(
+      (recipient) => recipient.id === selectedRecipientId,
+    );
     const fields = envelope.fields;
 
     if (!selectedSigner) {
@@ -140,7 +143,12 @@ export const EnvelopeEditorFieldDragDrop = ({
   const onMouseMove = useCallback(
     (event: MouseEvent) => {
       setIsFieldWithinBounds(
-        isWithinPageBounds(event, PDF_VIEWER_PAGE_SELECTOR, fieldBounds.current.width, fieldBounds.current.height),
+        isWithinPageBounds(
+          event,
+          PDF_VIEWER_PAGE_SELECTOR,
+          fieldBounds.current.width,
+          fieldBounds.current.height,
+        ),
       );
 
       setCoords({
@@ -161,7 +169,12 @@ export const EnvelopeEditorFieldDragDrop = ({
 
       if (
         !$page ||
-        !isWithinPageBounds(event, PDF_VIEWER_PAGE_SELECTOR, fieldBounds.current.width, fieldBounds.current.height)
+        !isWithinPageBounds(
+          event,
+          PDF_VIEWER_PAGE_SELECTOR,
+          fieldBounds.current.width,
+          fieldBounds.current.height,
+        )
       ) {
         setSelectedField(null);
         return;
@@ -169,7 +182,7 @@ export const EnvelopeEditorFieldDragDrop = ({
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute("data-page-number") ?? "1", 10);
 
       // Calculate x and y as a percentage of the page width and height
       let pageX = ((event.pageX - left) / width) * 100;
@@ -201,7 +214,14 @@ export const EnvelopeEditorFieldDragDrop = ({
       setIsFieldWithinBounds(false);
       setSelectedField(null);
     },
-    [isWithinPageBounds, selectedField, selectedRecipientId, selectedEnvelopeItemId, getPage, editorFields],
+    [
+      isWithinPageBounds,
+      selectedField,
+      selectedRecipientId,
+      selectedEnvelopeItemId,
+      getPage,
+      editorFields,
+    ],
   );
 
   useEffect(() => {
@@ -230,13 +250,13 @@ export const EnvelopeEditorFieldDragDrop = ({
 
   useEffect(() => {
     if (selectedField) {
-      window.addEventListener('mousemove', onMouseMove);
-      window.addEventListener('mouseup', onMouseClick);
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseClick);
     }
 
     return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseClick);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseClick);
     };
   }, [onMouseClick, onMouseMove, selectedField]);
 
@@ -258,7 +278,13 @@ export const EnvelopeEditorFieldDragDrop = ({
             data-selected={selectedField === field.type ? true : undefined}
             className={cn(classes.button, selectedRecipientStyles.fieldButton)}
           >
-            <p className={cn(classes.buttonLabel, field.className, selectedRecipientStyles.fieldButtonText)}>
+            <p
+              className={cn(
+                classes.buttonLabel,
+                field.className,
+                selectedRecipientStyles.fieldButtonText,
+              )}
+            >
               {field.type !== FieldType.SIGNATURE && <field.icon size={16} />}
               {field.name}
             </p>

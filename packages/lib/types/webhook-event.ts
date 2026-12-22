@@ -1,4 +1,4 @@
-import type { TWebhookDocument } from './webhook-payload';
+import type { TWebhookDocument } from "./webhook-payload";
 
 /**
  * Event types are stored as strings so a new event needs no database migration.
@@ -6,21 +6,21 @@ import type { TWebhookDocument } from './webhook-payload';
  * A type is never changed in a breaking way once released. Publish a new type instead.
  */
 export const WEBHOOK_EVENT_TYPE = {
-  DOCUMENT_CREATED: 'document.created',
-  DOCUMENT_SENT: 'document.sent',
-  DOCUMENT_OPENED: 'document.opened',
-  DOCUMENT_SIGNED: 'document.signed',
-  DOCUMENT_RECIPIENT_COMPLETED: 'document.recipient_completed',
-  DOCUMENT_COMPLETED: 'document.completed',
-  DOCUMENT_REJECTED: 'document.rejected',
-  DOCUMENT_CANCELLED: 'document.cancelled',
-  DOCUMENT_REMINDER_SENT: 'document.reminder_sent',
-  RECIPIENT_EXPIRED: 'recipient.expired',
-  RECIPIENT_EXTERNAL_2FA_REQUESTED: 'recipient.external_2fa_requested',
-  TEMPLATE_CREATED: 'template.created',
-  TEMPLATE_UPDATED: 'template.updated',
-  TEMPLATE_DELETED: 'template.deleted',
-  TEMPLATE_USED: 'template.used',
+  DOCUMENT_CREATED: "document.created",
+  DOCUMENT_SENT: "document.sent",
+  DOCUMENT_OPENED: "document.opened",
+  DOCUMENT_SIGNED: "document.signed",
+  DOCUMENT_RECIPIENT_COMPLETED: "document.recipient_completed",
+  DOCUMENT_COMPLETED: "document.completed",
+  DOCUMENT_REJECTED: "document.rejected",
+  DOCUMENT_CANCELLED: "document.cancelled",
+  DOCUMENT_REMINDER_SENT: "document.reminder_sent",
+  RECIPIENT_EXPIRED: "recipient.expired",
+  RECIPIENT_EXTERNAL_2FA_REQUESTED: "recipient.external_2fa_requested",
+  TEMPLATE_CREATED: "template.created",
+  TEMPLATE_UPDATED: "template.updated",
+  TEMPLATE_DELETED: "template.deleted",
+  TEMPLATE_USED: "template.used",
 } as const;
 
 export type TWebhookEventType = (typeof WEBHOOK_EVENT_TYPE)[keyof typeof WEBHOOK_EVENT_TYPE];
@@ -74,7 +74,7 @@ export type TWebhookEventData = {
 export const WEBHOOK_REDACTED_FIELDS: {
   [T in TWebhookEventType]?: Array<keyof TWebhookEventData[T] & string>;
 } = {
-  [WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED]: ['code'],
+  [WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED]: ["code"],
 };
 
 export type TWebhookEvent<T extends TWebhookEventType = TWebhookEventType> = {

@@ -4,43 +4,63 @@ import {
   EnvelopeType,
   RecipientRole,
   SendStatus,
-} from '@graffiti/db/enums';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT, toValidDateFormat } from '@graffiti/lib/constants/date-formats';
-import { DOCUMENT_DISTRIBUTION_METHODS, DOCUMENT_SIGNATURE_TYPES } from '@graffiti/lib/constants/document';
-import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
-import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
-import { DocumentEmailEvents, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
-import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from '@graffiti/lib/types/document-meta';
-import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
-import { canAccessTeamDocument, DocumentSignatureType, extractTeamSignatureSettings } from '@graffiti/lib/utils/teams';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
+} from "@graffiti/db/enums";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import {
+  DATE_FORMATS,
+  DEFAULT_DOCUMENT_DATE_FORMAT,
+  toValidDateFormat,
+} from "@graffiti/lib/constants/date-formats";
+import {
+  DOCUMENT_DISTRIBUTION_METHODS,
+  DOCUMENT_SIGNATURE_TYPES,
+} from "@graffiti/lib/constants/document";
+import { ZEnvelopeExpirationPeriod } from "@graffiti/lib/constants/envelope-expiration";
+import { ZEnvelopeReminderSettings } from "@graffiti/lib/constants/envelope-reminder";
+import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/lib/constants/time-zones";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import {
+  ZDocumentAccessAuthTypesSchema,
+  ZDocumentActionAuthTypesSchema,
+} from "@graffiti/lib/types/document-auth";
+import {
+  DocumentEmailEvents,
+  ZDocumentEmailSettingsSchema,
+} from "@graffiti/lib/types/document-email";
+import {
+  ZDocumentMetaDateFormatSchema,
+  ZDocumentMetaTimezoneSchema,
+} from "@graffiti/lib/types/document-meta";
+import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
+import {
+  canAccessTeamDocument,
+  DocumentSignatureType,
+  extractTeamSignatureSettings,
+} from "@graffiti/lib/utils/teams";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { DocumentEmailCheckboxes } from "@graffiti/ui/components/document/document-email-checkboxes";
 import {
   DocumentGlobalAuthAccessSelect,
   DocumentGlobalAuthAccessTooltip,
-} from '@graffiti/ui/components/document/document-global-auth-access-select';
+} from "@graffiti/ui/components/document/document-global-auth-access-select";
 import {
   DocumentGlobalAuthActionSelect,
   DocumentGlobalAuthActionTooltip,
-} from '@graffiti/ui/components/document/document-global-auth-action-select';
-import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
-import { DocumentSignatureSettingsTooltip } from '@graffiti/ui/components/document/document-signature-settings-tooltip';
+} from "@graffiti/ui/components/document/document-global-auth-action-select";
+import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
+import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
 import {
   DocumentVisibilitySelect,
   DocumentVisibilityTooltip,
-} from '@graffiti/ui/components/document/document-visibility-select';
-import { ExpirationPeriodPicker } from '@graffiti/ui/components/document/expiration-period-picker';
-import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminder-settings-picker';
-import { Button } from '@graffiti/ui/primitives/button';
-import { CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
-import { Combobox } from '@graffiti/ui/primitives/combobox';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/components/document/document-visibility-select";
+import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
+import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
+import { Button } from "@graffiti/ui/primitives/button";
+import { CardDescription, CardHeader, CardTitle } from "@graffiti/ui/primitives/card";
+import { Combobox } from "@graffiti/ui/primitives/combobox";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogClose,
@@ -48,7 +68,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -57,31 +77,43 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { BellRingingIcon, EnvelopeIcon, GearIcon, InfoIcon, ShieldIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { MultiSelectCombobox } from "@graffiti/ui/primitives/multi-select-combobox";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import {
+  BellRingingIcon,
+  EnvelopeIcon,
+  GearIcon,
+  InfoIcon,
+  ShieldIcon,
+} from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { useCurrentTeam } from '~/providers/team';
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { logger } from "@graffiti/lib/utils/logger";
+import { useCurrentTeam } from "~/providers/team";
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 
-import classes from './envelope-editor-settings-dialog.module.css';
+import classes from "./envelope-editor-settings-dialog.module.css";
 
 const ZAddSettingsFormSchema = z.object({
   externalId: z.string().optional(),
   visibility: z.nativeEnum(DocumentVisibility).optional(),
   globalAccessAuth: z
-    .array(z.union([ZDocumentAccessAuthTypesSchema, z.literal('-1')]))
-    .transform((val) => (val.length === 1 && val[0] === '-1' ? [] : val))
+    .array(z.union([ZDocumentAccessAuthTypesSchema, z.literal("-1")]))
+    .transform((val) => (val.length === 1 && val[0] === "-1" ? [] : val))
     .optional()
     .default([]),
   globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional().default([]),
@@ -90,17 +122,21 @@ const ZAddSettingsFormSchema = z.object({
     message: z.string(),
     timezone: ZDocumentMetaTimezoneSchema.default(DEFAULT_DOCUMENT_TIME_ZONE),
     dateFormat: ZDocumentMetaDateFormatSchema.default(DEFAULT_DOCUMENT_DATE_FORMAT),
-    distributionMethod: z.nativeEnum(DocumentDistributionMethod).optional().default(DocumentDistributionMethod.EMAIL),
+    distributionMethod: z
+      .nativeEnum(DocumentDistributionMethod)
+      .optional()
+      .default(DocumentDistributionMethod.EMAIL),
     redirectUrl: z
       .string()
       .optional()
-      .refine((value) => value === undefined || value === '' || isHttpUrl(value), {
-        message: 'Please enter a valid URL, make sure you include http:// or https:// part of the url.',
+      .refine((value) => value === undefined || value === "" || isHttpUrl(value), {
+        message:
+          "Please enter a valid URL, make sure you include http:// or https:// part of the url.",
       }),
-    emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
+    emailReplyTo: z.preprocess((val) => (val === "" ? undefined : val), zEmail().optional()),
     emailSettings: ZDocumentEmailSettingsSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
-      message: 'At least one signature type must be enabled',
+      message: "At least one signature type must be enabled",
     }),
     allowDocumentRejection: z.boolean(),
     envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullish(),
@@ -108,32 +144,32 @@ const ZAddSettingsFormSchema = z.object({
   }),
 });
 
-type EnvelopeEditorSettingsTabType = 'general' | 'reminders' | 'notifications' | 'security';
+type EnvelopeEditorSettingsTabType = "general" | "reminders" | "notifications" | "security";
 
 const tabs = [
   {
-    id: 'general',
-    title: 'General',
+    id: "general",
+    title: "General",
     icon: GearIcon,
-    description: 'Configure document settings and options before sending.',
+    description: "Configure document settings and options before sending.",
   },
   {
-    id: 'reminders',
-    title: 'Reminders',
+    id: "reminders",
+    title: "Reminders",
     icon: BellRingingIcon,
-    description: 'Configure signing reminder settings for the document.',
+    description: "Configure signing reminder settings for the document.",
   },
   {
-    id: 'notifications',
-    title: 'Notifications',
+    id: "notifications",
+    title: "Notifications",
     icon: EnvelopeIcon,
-    description: 'Configure notification settings for the document.',
+    description: "Configure notification settings for the document.",
   },
   {
-    id: 'security',
-    title: 'Security',
+    id: "security",
+    title: "Security",
     icon: ShieldIcon,
-    description: 'Configure security settings for the document.',
+    description: "Configure security settings for the document.",
   },
 ] as const;
 
@@ -153,9 +189,12 @@ type TAddSettingsFormSchema = z.infer<typeof ZAddSettingsFormSchema>;
 
 type EnvelopeEditorSettingsDialogProps = {
   trigger?: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
-export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEditorSettingsDialogProps) => {
+export const EnvelopeEditorSettingsDialog = ({
+  trigger,
+  ...props
+}: EnvelopeEditorSettingsDialogProps) => {
   const { envelope, updateEnvelopeAsync, editorConfig } = useCurrentEnvelopeEditor();
 
   const { settings } = editorConfig;
@@ -163,7 +202,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<EnvelopeEditorSettingsTabType>('general');
+  const [activeTab, setActiveTab] = useState<EnvelopeEditorSettingsTabType>("general");
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const { documentAuthOption } = extractDocumentAuthMethods({
@@ -172,17 +211,18 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
   const createDefaultValues = () => {
     return {
-      externalId: envelope.externalId || '',
-      visibility: envelope.visibility || '',
+      externalId: envelope.externalId || "",
+      visibility: envelope.visibility || "",
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
       globalActionAuth: documentAuthOption?.globalActionAuth || [],
       meta: {
-        subject: envelope.documentMeta.subject ?? '',
-        message: envelope.documentMeta.message ?? '',
+        subject: envelope.documentMeta.subject ?? "",
+        message: envelope.documentMeta.message ?? "",
         timezone: envelope.documentMeta.timezone ?? DEFAULT_DOCUMENT_TIME_ZONE,
         dateFormat: toValidDateFormat(envelope.documentMeta.dateFormat),
-        distributionMethod: envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
-        redirectUrl: envelope.documentMeta.redirectUrl ?? '',
+        distributionMethod:
+          envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
+        redirectUrl: envelope.documentMeta.redirectUrl ?? "",
         emailReplyTo: envelope.documentMeta.emailReplyTo ?? undefined,
         emailSettings: ZDocumentEmailSettingsSchema.parse(envelope.documentMeta.emailSettings),
         signatureTypes: extractTeamSignatureSettings(envelope.documentMeta),
@@ -201,11 +241,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   const envelopeHasBeenSent =
     envelope.type === EnvelopeType.DOCUMENT &&
     envelope.recipients.some(
-      (recipient) => recipient.role !== RecipientRole.CC && recipient.sendStatus === SendStatus.SENT,
+      (recipient) =>
+        recipient.role !== RecipientRole.CC && recipient.sendStatus === SendStatus.SENT,
     );
 
-  const emailSettings = form.watch('meta.emailSettings');
-  const distributionMethod = form.watch('meta.distributionMethod');
+  const emailSettings = form.watch("meta.emailSettings");
+  const distributionMethod = form.watch("meta.distributionMethod");
   const isEmailDistribution = distributionMethod === DocumentDistributionMethod.EMAIL;
 
   const canUpdateVisibility = canAccessTeamDocument(team.currentTeamRole, envelope.visibility);
@@ -226,7 +267,9 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       reminderSettings,
     } = data.meta;
 
-    const parsedGlobalAccessAuth = z.array(ZDocumentAccessAuthTypesSchema).safeParse(data.globalAccessAuth);
+    const parsedGlobalAccessAuth = z
+      .array(ZDocumentAccessAuthTypesSchema)
+      .safeParse(data.globalAccessAuth);
 
     setSaveError(null);
 
@@ -262,13 +305,19 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
       logger.error(error);
 
-      setSaveError('We encountered an unknown error while attempting to update the envelope. Please try again later.');
+      setSaveError(
+        "We encountered an unknown error while attempting to update the envelope. Please try again later.",
+      );
     }
   };
 
   useEffect(() => {
-    if (!form.formState.touchedFields.meta?.timezone && !envelopeHasBeenSent && !envelope.documentMeta.timezone) {
-      form.setValue('meta.timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (
+      !form.formState.touchedFields.meta?.timezone &&
+      !envelopeHasBeenSent &&
+      !envelope.documentMeta.timezone
+    ) {
+      form.setValue("meta.timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     }
   }, [
     envelopeHasBeenSent,
@@ -280,7 +329,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
   useEffect(() => {
     form.reset(createDefaultValues());
-    setActiveTab('general');
+    setActiveTab("general");
     setSaveError(null);
   }, [open, form]);
 
@@ -291,7 +340,11 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   }
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className={classes.trigger} variant="secondary">
@@ -303,17 +356,20 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       <DialogContent className={classes.content}>
         {/* Sidebar. */}
         <div className={classes.sidebar}>
-          <DialogHeader className={classes.sidebarHeader} data-testid="envelope-editor-settings-dialog-header">
+          <DialogHeader
+            className={classes.sidebarHeader}
+            data-testid="envelope-editor-settings-dialog-header"
+          >
             <DialogTitle>Document Settings</DialogTitle>
           </DialogHeader>
 
           <nav className={classes.tabs}>
             {tabs.map((tab) => {
-              if (tab.id === 'notifications' && !settings.allowConfigureDistribution) {
+              if (tab.id === "notifications" && !settings.allowConfigureDistribution) {
                 return null;
               }
 
-              if (tab.id === 'reminders' && !settings.allowConfigureReminders) {
+              if (tab.id === "reminders" && !settings.allowConfigureReminders) {
                 return null;
               }
 
@@ -336,15 +392,19 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
         {/* Content. */}
         <div className={classes.main}>
           <CardHeader className={classes.mainHeader}>
-            <CardTitle>{selectedTab ? selectedTab.title : ''}</CardTitle>
-            <CardDescription>{selectedTab ? selectedTab.description : ''}</CardDescription>
+            <CardTitle>{selectedTab ? selectedTab.title : ""}</CardTitle>
+            <CardDescription>{selectedTab ? selectedTab.description : ""}</CardDescription>
           </CardHeader>
 
           <Form {...form}>
             <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
-              <fieldset className={classes.fields} disabled={form.formState.isSubmitting} key={activeTab}>
+              <fieldset
+                className={classes.fields}
+                disabled={form.formState.isSubmitting}
+                key={activeTab}
+              >
                 {match({ activeTab, settings })
-                  .with({ activeTab: 'general' }, () => (
+                  .with({ activeTab: "general" }, () => (
                     <>
                       {settings.allowConfigureSignatureTypes && (
                         <FormField
@@ -359,10 +419,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
                               <FormControl>
                                 <MultiSelectCombobox
-                                  options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
-                                    label: option.label,
-                                    value: option.value,
-                                  }))}
+                                  options={Object.values(DOCUMENT_SIGNATURE_TYPES).map(
+                                    (option) => ({
+                                      label: option.label,
+                                      value: option.value,
+                                    }),
+                                  )}
                                   selectedValues={field.value}
                                   onChange={field.onChange}
                                   className={classes.fullWidth}
@@ -390,15 +452,16 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   </TooltipTrigger>
 
                                   <TooltipContent className={classes.tooltip}>
-                                    Controls whether recipients can reject the document from the signing page.
+                                    Controls whether recipients can reject the document from the
+                                    signing page.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
 
                               <FormControl>
                                 <Select
-                                  value={field.value ? 'true' : 'false'}
-                                  onValueChange={(value) => field.onChange(value === 'true')}
+                                  value={field.value ? "true" : "false"}
+                                  onValueChange={(value) => field.onChange(value === "true")}
                                 >
                                   <SelectTrigger data-testid="allow-document-rejection-trigger">
                                     <SelectValue />
@@ -481,15 +544,15 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className={classes.label}>
-                              External ID{' '}
+                              External ID{" "}
                               <Tooltip>
                                 <TooltipTrigger>
                                   <InfoIcon className={classes.infoIcon} size={16} />
                                 </TooltipTrigger>
 
                                 <TooltipContent className={classes.tooltip}>
-                                  Add an external ID to the document. This can be used to identify the document in
-                                  external systems.
+                                  Add an external ID to the document. This can be used to identify
+                                  the document in external systems.
                                 </TooltipContent>
                               </Tooltip>
                             </FormLabel>
@@ -509,7 +572,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className={classes.label}>
-                              Redirect URL{' '}
+                              Redirect URL{" "}
                               <Tooltip>
                                 <TooltipTrigger>
                                   <InfoIcon className={classes.infoIcon} size={16} />
@@ -547,21 +610,22 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                       <strong>Document Distribution Method</strong>
                                     </h2>
                                     <p>
-                                      This is how the document will reach the recipients once the document is ready for
-                                      signing.
+                                      This is how the document will reach the recipients once the
+                                      document is ready for signing.
                                     </p>
                                     <ul className={classes.tooltipList}>
                                       <li>
-                                        <strong>Email</strong> - The recipient will be emailed the document to sign,
-                                        approve, etc.
+                                        <strong>Email</strong> - The recipient will be emailed the
+                                        document to sign, approve, etc.
                                       </li>
                                       <li>
-                                        <strong>None</strong> - We will generate links which you can send to the
-                                        recipients manually.
+                                        <strong>None</strong> - We will generate links which you can
+                                        send to the recipients manually.
                                       </li>
                                     </ul>
-                                    <strong>Note</strong> - If you use Links in combination with direct templates, you
-                                    will need to manually send the links to the remaining recipients.
+                                    <strong>Note</strong> - If you use Links in combination with
+                                    direct templates, you will need to manually send the links to
+                                    the remaining recipients.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -573,11 +637,13 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   </SelectTrigger>
 
                                   <SelectContent position="popper">
-                                    {Object.values(DOCUMENT_DISTRIBUTION_METHODS).map(({ value, description }) => (
-                                      <SelectItem key={value} value={value}>
-                                        {description}
-                                      </SelectItem>
-                                    ))}
+                                    {Object.values(DOCUMENT_DISTRIBUTION_METHODS).map(
+                                      ({ value, description }) => (
+                                        <SelectItem key={value} value={value}>
+                                          {description}
+                                        </SelectItem>
+                                      ),
+                                    )}
                                   </SelectContent>
                                 </Select>
                               </FormControl>
@@ -600,8 +666,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   </TooltipTrigger>
 
                                   <TooltipContent className={classes.tooltip}>
-                                    How long recipients have to complete this document after it is sent. Uses the team
-                                    default when set to inherit.
+                                    How long recipients have to complete this document after it is
+                                    sent. Uses the team default when set to inherit.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -621,45 +687,74 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                       )}
                     </>
                   ))
-                  .with({ activeTab: 'reminders', settings: { allowConfigureReminders: true } }, () => (
-                    <FormField
-                      control={form.control}
-                      name="meta.reminderSettings"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className={classes.label}>
-                            Signing Reminders
-                            <Tooltip>
-                              <TooltipTrigger>
-                                <InfoIcon className={classes.infoIcon} size={16} />
-                              </TooltipTrigger>
+                  .with(
+                    { activeTab: "reminders", settings: { allowConfigureReminders: true } },
+                    () => (
+                      <FormField
+                        control={form.control}
+                        name="meta.reminderSettings"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className={classes.label}>
+                              Signing Reminders
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <InfoIcon className={classes.infoIcon} size={16} />
+                                </TooltipTrigger>
 
-                              <TooltipContent className={classes.tooltip}>
-                                Configure when and how often reminder emails are sent to recipients who have not yet
-                                completed signing. Uses the team default when set to inherit.
-                              </TooltipContent>
-                            </Tooltip>
-                          </FormLabel>
+                                <TooltipContent className={classes.tooltip}>
+                                  Configure when and how often reminder emails are sent to
+                                  recipients who have not yet completed signing. Uses the team
+                                  default when set to inherit.
+                                </TooltipContent>
+                              </Tooltip>
+                            </FormLabel>
 
-                          <FormControl>
-                            <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
-                          </FormControl>
+                            <FormControl>
+                              <ReminderSettingsPicker
+                                value={field.value}
+                                onChange={field.onChange}
+                              />
+                            </FormControl>
 
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  ))
-                  .with({ activeTab: 'notifications', settings: { allowConfigureDistribution: true } }, () => (
-                    <>
-                      {settings.allowConfigureEmailReplyTo && (
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    ),
+                  )
+                  .with(
+                    { activeTab: "notifications", settings: { allowConfigureDistribution: true } },
+                    () => (
+                      <>
+                        {settings.allowConfigureEmailReplyTo && (
+                          <FormField
+                            control={form.control}
+                            name="meta.emailReplyTo"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>
+                                  Reply To Email{" "}
+                                  <span className={classes.optional}>(Optional)</span>
+                                </FormLabel>
+
+                                <FormControl>
+                                  <Input {...field} disabled={!isEmailDistribution} />
+                                </FormControl>
+
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        )}
+
                         <FormField
                           control={form.control}
-                          name="meta.emailReplyTo"
+                          name="meta.subject"
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                Reply To Email <span className={classes.optional}>(Optional)</span>
+                                Subject <span className={classes.optional}>(Optional)</span>
                               </FormLabel>
 
                               <FormControl>
@@ -670,67 +765,53 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                             </FormItem>
                           )}
                         />
-                      )}
 
-                      <FormField
-                        control={form.control}
-                        name="meta.subject"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>
-                              Subject <span className={classes.optional}>(Optional)</span>
-                            </FormLabel>
+                        <FormField
+                          control={form.control}
+                          name="meta.message"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={classes.label}>
+                                Message <span className={classes.optional}>(Optional)</span>
+                                <Tooltip>
+                                  <TooltipTrigger>
+                                    <InfoIcon className={classes.infoIcon} size={16} />
+                                  </TooltipTrigger>
+                                  <TooltipContent className={classes.tooltipPadded}>
+                                    <DocumentSendEmailMessageHelper />
+                                  </TooltipContent>
+                                </Tooltip>
+                              </FormLabel>
 
-                            <FormControl>
-                              <Input {...field} disabled={!isEmailDistribution} />
-                            </FormControl>
+                              <FormControl>
+                                <Textarea
+                                  className={classes.message}
+                                  {...field}
+                                  disabled={!isEmailDistribution}
+                                />
+                              </FormControl>
 
-                            <FormMessage />
-                          </FormItem>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <DocumentEmailCheckboxes
+                          value={emailSettings}
+                          onChange={(value) => form.setValue("meta.emailSettings", value)}
+                          hiddenEvents={isEmailDistribution ? undefined : RECIPIENT_EMAIL_EVENTS}
+                        />
+
+                        {!isEmailDistribution && (
+                          <Notice tone="warning">
+                            Email distribution needs to be enabled in the general settings tab to
+                            configure recipient email related settings.
+                          </Notice>
                         )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="meta.message"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Message <span className={classes.optional}>(Optional)</span>
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <InfoIcon className={classes.infoIcon} size={16} />
-                                </TooltipTrigger>
-                                <TooltipContent className={classes.tooltipPadded}>
-                                  <DocumentSendEmailMessageHelper />
-                                </TooltipContent>
-                              </Tooltip>
-                            </FormLabel>
-
-                            <FormControl>
-                              <Textarea className={classes.message} {...field} disabled={!isEmailDistribution} />
-                            </FormControl>
-
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <DocumentEmailCheckboxes
-                        value={emailSettings}
-                        onChange={(value) => form.setValue('meta.emailSettings', value)}
-                        hiddenEvents={isEmailDistribution ? undefined : RECIPIENT_EMAIL_EVENTS}
-                      />
-
-                      {!isEmailDistribution && (
-                        <Notice tone="warning">
-                          Email distribution needs to be enabled in the general settings tab to configure recipient
-                          email related settings.
-                        </Notice>
-                      )}
-                    </>
-                  ))
-                  .with({ activeTab: 'security' }, () => (
+                      </>
+                    ),
+                  )
+                  .with({ activeTab: "security" }, () => (
                     <>
                       {team.teamClaim.flags.cfr21 && (
                         <FormField

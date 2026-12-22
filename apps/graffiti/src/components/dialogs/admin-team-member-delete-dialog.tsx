@@ -1,14 +1,14 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { logger } from '@graffiti/lib/utils/logger';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { Paper, Text } from '@mantine/core';
-import { useFateClient } from 'react-fate';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { logger } from "@graffiti/lib/utils/logger";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { Paper, Text } from "@mantine/core";
+import { useFateClient } from "react-fate";
 
-import { AdminTeamView } from '~/client/admin/teams-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { AdminTeamView } from "~/client/admin/teams-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminTeamMemberDeleteDialogProps = {
   teamId: number;
@@ -55,7 +55,7 @@ export const AdminTeamMemberDeleteDialog = ({
       onConfirm={deleteTeamMember}
     >
       <p>
-        They will be removed from{' '}
+        They will be removed from{" "}
         <Text span fw={600}>
           {teamName}
         </Text>

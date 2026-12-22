@@ -1,5 +1,5 @@
-import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { Button } from '@graffiti/ui/primitives/button';
+import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogClose,
@@ -9,22 +9,29 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset } from '@mantine/core';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset } from "@mantine/core";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { authClient } from '../../../client/auth-client';
-import { RecoveryCodeList } from './recovery-code-list';
-import formClasses from '../form.module.css';
+import { authClient } from "../../../client/auth-client";
+import { RecoveryCodeList } from "./recovery-code-list";
+import formClasses from "../form.module.css";
 
 const ZViewRecoveryCodesForm = z.object({
-  password: z.string().min(1, { message: 'Password is required' }),
+  password: z.string().min(1, { message: "Password is required" }),
 });
 
 export type TViewRecoveryCodesForm = z.infer<typeof ZViewRecoveryCodesForm>;
@@ -37,7 +44,7 @@ export const ViewRecoveryCodesDialog = () => {
 
   const form = useForm<TViewRecoveryCodesForm>({
     defaultValues: {
-      password: '',
+      password: "",
     },
     resolver: zodResolver(ZViewRecoveryCodesForm),
   });
@@ -45,10 +52,12 @@ export const ViewRecoveryCodesDialog = () => {
   const onFormSubmit = async ({ password }: TViewRecoveryCodesForm) => {
     setError(null);
 
-    const { data, error: generateError } = await authClient.twoFactor.generateBackupCodes({ password });
+    const { data, error: generateError } = await authClient.twoFactor.generateBackupCodes({
+      password,
+    });
 
     if (generateError || !data) {
-      setError(generateError?.code ?? 'UNKNOWN');
+      setError(generateError?.code ?? "UNKNOWN");
 
       return;
     }
@@ -58,12 +67,12 @@ export const ViewRecoveryCodesDialog = () => {
 
   const downloadRecoveryCodes = () => {
     if (recoveryCodes) {
-      const blob = new Blob([recoveryCodes.join('\n')], {
-        type: 'text/plain',
+      const blob = new Blob([recoveryCodes.join("\n")], {
+        type: "text/plain",
       });
 
       downloadFile({
-        filename: 'graffiti-2FA-recovery-codes.txt',
+        filename: "graffiti-2FA-recovery-codes.txt",
         data: blob,
       });
     }
@@ -103,11 +112,16 @@ export const ViewRecoveryCodesDialog = () => {
                 <DialogTitle>View Recovery Codes</DialogTitle>
 
                 <DialogDescription>
-                  Enter your password to generate a new set of recovery codes. Any codes you have now will stop working.
+                  Enter your password to generate a new set of recovery codes. Any codes you have
+                  now will stop working.
                 </DialogDescription>
               </DialogHeader>
 
-              <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
+              <Fieldset
+                variant="unstyled"
+                className={formClasses.stack}
+                disabled={form.formState.isSubmitting}
+              >
                 <FormField
                   name="password"
                   control={form.control}
@@ -124,7 +138,7 @@ export const ViewRecoveryCodesDialog = () => {
 
                 {error && (
                   <Notice tone="danger">
-                    {error === 'INVALID_PASSWORD' ? (
+                    {error === "INVALID_PASSWORD" ? (
                       <>Password is incorrect. Please try again.</>
                     ) : (
                       <>Something went wrong. Please try again or contact support.</>

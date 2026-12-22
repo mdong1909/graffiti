@@ -1,7 +1,7 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { useEffect, useState } from 'react';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { useEffect, useState } from "react";
 
-import { useUpdateSearchParams } from './use-update-search-params';
+import { useUpdateSearchParams } from "./use-update-search-params";
 
 /**
  * A text input that mirrors one query parameter: typing is instant, the URL (and so the page's data)
@@ -11,17 +11,17 @@ export const useQueryInput = (key: string, delay = 500) => {
   const updateSearchParams = useUpdateSearchParams();
 
   const [value, setValue] = useState(() => {
-    if (typeof window === 'undefined') {
-      return '';
+    if (typeof window === "undefined") {
+      return "";
     }
 
-    return new URLSearchParams(window.location.search).get(key) ?? '';
+    return new URLSearchParams(window.location.search).get(key) ?? "";
   });
 
   const debouncedValue = useDebouncedValue(value, delay);
 
   useEffect(() => {
-    const current = new URLSearchParams(window.location.search).get(key) ?? '';
+    const current = new URLSearchParams(window.location.search).get(key) ?? "";
 
     if (current === debouncedValue) {
       return;

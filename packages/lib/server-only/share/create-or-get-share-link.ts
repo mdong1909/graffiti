@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { documentShareLinks, recipients, users } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
-import { match, P } from 'ts-pattern';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { documentShareLinks, recipients, users } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
+import { match, P } from "ts-pattern";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { alphaid } from '../../universal/id';
-import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { alphaid } from "../../universal/id";
+import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from "../envelope/get-envelope-by-id";
 
 export type CreateSharingIdOptions =
   | {
@@ -22,7 +22,7 @@ export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSha
   const envelope = await db.query.envelopes.findFirst({
     where: unsafeBuildEnvelopeIdCondition(
       {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: envelopeId,
       },
       EnvelopeType.DOCUMENT,
@@ -52,7 +52,7 @@ export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSha
       // visibility check (owner OR team member with sufficient visibility).
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
-          type: 'envelopeId',
+          type: "envelopeId",
           id: envelopeId,
         },
         userId,
@@ -83,7 +83,7 @@ export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSha
     .exhaustive();
 
   if (!email) {
-    throw new Error('Unable to create share link for document with the given email');
+    throw new Error("Unable to create share link for document with the given email");
   }
 
   const [shareLink] = await db

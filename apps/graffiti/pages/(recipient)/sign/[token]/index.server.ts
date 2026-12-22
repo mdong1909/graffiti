@@ -1,30 +1,30 @@
-import { db } from '@graffiti/db';
-import { cscSessions, recipients } from '@graffiti/db/schema';
-import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
-import { viewedDocument } from '@graffiti/lib/server-only/document/viewed-document';
-import { getEnvelopeForRecipientSigning } from '@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing';
-import { getEnvelopeRequiredAccessData } from '@graffiti/lib/server-only/envelope/get-envelope-required-access-data';
+import { db } from "@graffiti/db";
+import { cscSessions, recipients } from "@graffiti/db/schema";
+import { IS_INSTANCE_CSC_MODE } from "@graffiti/lib/constants/app";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { loadRecipientBrandingByTeamId } from "@graffiti/lib/server-only/branding/load-recipient-branding";
+import { viewedDocument } from "@graffiti/lib/server-only/document/viewed-document";
+import { getEnvelopeForRecipientSigning } from "@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing";
+import { getEnvelopeRequiredAccessData } from "@graffiti/lib/server-only/envelope/get-envelope-required-access-data";
 import {
   expiredCscBlockingErrorCookieHeader,
   readCscBlockingErrorFromRequest,
-} from '@graffiti/lib/server-only/signing/csc/cookies/blocking-error-cookie';
-import { readCscSadSessionFromRequest } from '@graffiti/lib/server-only/signing/csc/cookies/sad-session-cookie';
-import { readCscServiceSessionFromRequest } from '@graffiti/lib/server-only/signing/csc/cookies/service-session-cookie';
-import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
-import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';
-import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { eq } from 'drizzle-orm';
-import { match } from 'ts-pattern';
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
-import { toHref } from '~/client/href';
+} from "@graffiti/lib/server-only/signing/csc/cookies/blocking-error-cookie";
+import { readCscSadSessionFromRequest } from "@graffiti/lib/server-only/signing/csc/cookies/sad-session-cookie";
+import { readCscServiceSessionFromRequest } from "@graffiti/lib/server-only/signing/csc/cookies/service-session-cookie";
+import { assertSenderNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import { getUserByEmail } from "@graffiti/lib/server-only/user/get-user-by-email";
+import { DocumentAccessAuth } from "@graffiti/lib/types/document-auth";
+import { isTspEnvelope } from "@graffiti/lib/types/signature-level";
+import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+import { eq } from "drizzle-orm";
+import { match } from "ts-pattern";
+import { defineHandler } from "void";
+import type { InferProps } from "void";
+import { toHref } from "~/client/href";
 
-import { getRequestInfo } from '../../../../src/server/request-state';
-import { getOptionalSessionState } from '../../../../src/server/require-session';
+import { getRequestInfo } from "../../../../src/server/request-state";
+import { getOptionalSessionState } from "../../../../src/server/require-session";
 
 export type Props = InferProps<typeof loader>;
 
@@ -68,7 +68,8 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     return envelopeForSigning;
   }
 
-  const { envelope, recipient, isCompleted, isRejected, isExpired, isRecipientsTurn } = envelopeForSigning;
+  const { envelope, recipient, isCompleted, isRejected, isExpired, isRecipientsTurn } =
+    envelopeForSigning;
 
   if (!isRecipientsTurn) {
     return c.redirect(`/sign/${token}/waiting`);
@@ -82,7 +83,11 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
   const isAccessAuthValid = derivedRecipientAccessAuth.every((accesssAuth) =>
     match(accesssAuth)
       .with(DocumentAccessAuth.ACCOUNT, () => user && user.email === recipient.email)
-      .with(DocumentAccessAuth.TWO_FACTOR_AUTH, DocumentAccessAuth.EXTERNAL_TWO_FACTOR_AUTH, () => true) // Allow without account requirement
+      .with(
+        DocumentAccessAuth.TWO_FACTOR_AUTH,
+        DocumentAccessAuth.EXTERNAL_TWO_FACTOR_AUTH,
+        () => true,
+      ) // Allow without account requirement
       .exhaustive(),
   );
 
@@ -131,12 +136,12 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
     if (blockingError && blockingError.recipientToken === token) {
       // One-shot cookie: clear it now that the page is about to show the error.
-      c.header('Set-Cookie', expiredCscBlockingErrorCookieHeader(), { append: true });
+      c.header("Set-Cookie", expiredCscBlockingErrorCookieHeader(), { append: true });
 
       return {
         isDocumentAccessValid: true,
         envelopeForSigning,
-        csc: { state: 'blocked', code: blockingError.code } as const,
+        csc: { state: "blocked", code: blockingError.code } as const,
       } as const;
     }
 
@@ -159,7 +164,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
         return {
           isDocumentAccessValid: true,
           envelopeForSigning,
-          csc: { state: 'signing-in-progress', sessionId: sadSessionId } as const,
+          csc: { state: "signing-in-progress", sessionId: sadSessionId } as const,
         } as const;
       }
     }
@@ -167,7 +172,9 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     const serviceSessionToken = await readCscServiceSessionFromRequest(c.req.raw);
 
     if (serviceSessionToken !== token) {
-      return c.redirect(`/api/csc/oauth/authorize?scope=service&token=${encodeURIComponent(token)}`);
+      return c.redirect(
+        `/api/csc/oauth/authorize?scope=service&token=${encodeURIComponent(token)}`,
+      );
     }
   }
 
@@ -178,7 +185,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 };
 
 export const loader = defineHandler(async (c) => {
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
     return c.notFound();

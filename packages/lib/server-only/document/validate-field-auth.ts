@@ -1,13 +1,13 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { Envelope, Field, Recipient } from '@graffiti/db/types';
+import { FieldType } from "@graffiti/db/enums";
+import type { Envelope, Field, Recipient } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TRecipientActionAuth } from '../../types/document-auth';
-import { isRecipientAuthorized } from './is-recipient-authorized';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TRecipientActionAuth } from "../../types/document-auth";
+import { isRecipientAuthorized } from "./is-recipient-authorized";
 
 export type ValidateFieldAuthOptions = {
-  documentAuthOptions: Envelope['authOptions'];
-  recipient: Pick<Recipient, 'id' | 'authOptions' | 'email' | 'envelopeId'>;
+  documentAuthOptions: Envelope["authOptions"];
+  recipient: Pick<Recipient, "id" | "authOptions" | "email" | "envelopeId">;
   field: Field;
   userId?: number;
   authOptions?: TRecipientActionAuth;
@@ -31,7 +31,7 @@ export const validateFieldAuth = async ({
   }
 
   const isValid = await isRecipientAuthorized({
-    type: 'ACTION',
+    type: "ACTION",
     documentAuthOptions,
     recipient,
     userId,
@@ -40,7 +40,7 @@ export const validateFieldAuth = async ({
 
   if (!isValid) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Invalid authentication values',
+      message: "Invalid authentication values",
     });
   }
 

@@ -1,15 +1,15 @@
 export const TRANSFORMER_RESIZE_ANCHORS = [
-  'top-left',
-  'top-center',
-  'top-right',
-  'middle-right',
-  'middle-left',
-  'bottom-left',
-  'bottom-center',
-  'bottom-right',
+  "top-left",
+  "top-center",
+  "top-right",
+  "middle-right",
+  "middle-left",
+  "bottom-left",
+  "bottom-center",
+  "bottom-right",
 ];
 
-export const TRANSFORMER_CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+export const TRANSFORMER_CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 export type TransformerSelectionConfig = {
   enabledAnchors: Array<string>;
@@ -126,8 +126,14 @@ const getAxisLimits = (box: TransformerBox, fixedCorner: Corner, fixedPoint: Poi
   const cos = Math.cos(box.rotation);
   const sin = Math.sin(box.rotation);
 
-  const directionX = { x: cos * (fixedCorner.u === 0 ? 1 : -1), y: sin * (fixedCorner.u === 0 ? 1 : -1) };
-  const directionY = { x: -sin * (fixedCorner.v === 0 ? 1 : -1), y: cos * (fixedCorner.v === 0 ? 1 : -1) };
+  const directionX = {
+    x: cos * (fixedCorner.u === 0 ? 1 : -1),
+    y: sin * (fixedCorner.u === 0 ? 1 : -1),
+  };
+  const directionY = {
+    x: -sin * (fixedCorner.v === 0 ? 1 : -1),
+    y: cos * (fixedCorner.v === 0 ? 1 : -1),
+  };
 
   // The largest `t` such that `point + t * direction` stays on the page.
   const limitAlong = (point: Point, direction: Point) => {
@@ -171,15 +177,27 @@ export const boundTransformerBoxToPage = (
   const fixedCorner = getFixedCorner(oldBox, newBox);
   const fixedPoint = getBoxCorner(newBox, fixedCorner);
 
-  const { directionX, directionY, limitAlong } = getAxisLimits(newBox, fixedCorner, fixedPoint, page);
+  const { directionX, directionY, limitAlong } = getAxisLimits(
+    newBox,
+    fixedCorner,
+    fixedPoint,
+    page,
+  );
 
   // Shrink the width first, then the height from the corner the width now
   // ends at, so the far corner is checked against the clamped width.
   const width = Math.min(newBox.width, limitAlong(fixedPoint, directionX));
 
-  const widthEnd = { x: fixedPoint.x + directionX.x * width, y: fixedPoint.y + directionX.y * width };
+  const widthEnd = {
+    x: fixedPoint.x + directionX.x * width,
+    y: fixedPoint.y + directionX.y * width,
+  };
 
-  const height = Math.min(newBox.height, limitAlong(fixedPoint, directionY), limitAlong(widthEnd, directionY));
+  const height = Math.min(
+    newBox.height,
+    limitAlong(fixedPoint, directionY),
+    limitAlong(widthEnd, directionY),
+  );
 
   return buildBoxFromCorner(newBox, fixedCorner, fixedPoint, width, height);
 };
@@ -202,7 +220,12 @@ export const boundTransformerBoxToPageKeepingRatio = (
   const fixedCorner = getFixedCorner(oldBox, newBox);
   const fixedPoint = getBoxCorner(newBox, fixedCorner);
 
-  const { directionX, directionY, limitAlong } = getAxisLimits(newBox, fixedCorner, fixedPoint, page);
+  const { directionX, directionY, limitAlong } = getAxisLimits(
+    newBox,
+    fixedCorner,
+    fixedPoint,
+    page,
+  );
 
   // The diagonal from the fixed corner to the opposite one, in page units
   // per unit of scale, which every corner must stay inside the page along.
@@ -222,5 +245,11 @@ export const boundTransformerBoxToPageKeepingRatio = (
     return newBox;
   }
 
-  return buildBoxFromCorner(newBox, fixedCorner, fixedPoint, newBox.width * scale, newBox.height * scale);
+  return buildBoxFromCorner(
+    newBox,
+    fixedCorner,
+    fixedPoint,
+    newBox.width * scale,
+    newBox.height * scale,
+  );
 };

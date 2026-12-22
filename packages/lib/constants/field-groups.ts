@@ -1,5 +1,5 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { TFieldMetaValue } from '../types/field-meta';
+import { FieldType } from "@graffiti/db/enums";
+import type { TFieldMetaValue } from "../types/field-meta";
 
 /**
  * Field types which can be part of a group.
@@ -42,7 +42,7 @@ export const isFieldGroupValueShared = (type: FieldType): boolean => {
 const BASE_SHARED_META_DEFAULTS = {
   required: false,
   readOnly: false,
-  label: '',
+  label: "",
 } as const;
 
 /**
@@ -60,12 +60,21 @@ const BASE_SHARED_META_DEFAULTS = {
  * dropdown's options are null for that reason: a maximum of 0 only lets 0 be entered, and
  * an empty option list rejects every value, while a missing one does neither.
  */
-export const FIELD_GROUP_SHARED_META_DEFAULTS: Record<FieldType, Readonly<Record<string, TFieldMetaValue>>> = {
-  [FieldType.TEXT]: { ...BASE_SHARED_META_DEFAULTS, characterLimit: 0, text: '' },
-  [FieldType.NUMBER]: { ...BASE_SHARED_META_DEFAULTS, numberFormat: '', minValue: null, maxValue: null, value: '' },
-  [FieldType.CHECKBOX]: { ...BASE_SHARED_META_DEFAULTS, validationRule: '', validationLength: 0 },
+export const FIELD_GROUP_SHARED_META_DEFAULTS: Record<
+  FieldType,
+  Readonly<Record<string, TFieldMetaValue>>
+> = {
+  [FieldType.TEXT]: { ...BASE_SHARED_META_DEFAULTS, characterLimit: 0, text: "" },
+  [FieldType.NUMBER]: {
+    ...BASE_SHARED_META_DEFAULTS,
+    numberFormat: "",
+    minValue: null,
+    maxValue: null,
+    value: "",
+  },
+  [FieldType.CHECKBOX]: { ...BASE_SHARED_META_DEFAULTS, validationRule: "", validationLength: 0 },
   [FieldType.RADIO]: BASE_SHARED_META_DEFAULTS,
-  [FieldType.DROPDOWN]: { ...BASE_SHARED_META_DEFAULTS, values: null, defaultValue: '' },
+  [FieldType.DROPDOWN]: { ...BASE_SHARED_META_DEFAULTS, values: null, defaultValue: "" },
   [FieldType.NAME]: BASE_SHARED_META_DEFAULTS,
   [FieldType.EMAIL]: BASE_SHARED_META_DEFAULTS,
   [FieldType.SIGNATURE]: {},

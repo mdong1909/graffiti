@@ -1,34 +1,34 @@
-import { WebhookCallStatus } from '@graffiti/db/enums';
-import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Input } from '@graffiti/ui/primitives/input';
-import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
-import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { Group, Text } from '@mantine/core';
-import { CaretRightIcon, CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react';
-import { Link, useRouter } from '@void/react';
-import { useMemo } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
-import { toHref } from '~/client/href';
+import { WebhookCallStatus } from "@graffiti/db/enums";
+import { useIsMounted } from "@graffiti/lib/client-only/hooks/use-is-mounted";
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/lib/types/webhook-event";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Input } from "@graffiti/ui/primitives/input";
+import { MultiSelectCombobox } from "@graffiti/ui/primitives/multi-select-combobox";
+import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
+import { Group, Text } from "@mantine/core";
+import { CaretRightIcon, CheckCircleIcon, XCircleIcon } from "@phosphor-icons/react";
+import { Link, useRouter } from "@void/react";
+import { useMemo } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+import { toHref } from "~/client/href";
 import {
   WebhookCallListView,
   WebhookCallsPageView,
   WebhookCallView,
   webhookCallsRequest,
-} from '~/client/webhook/views';
-import { parseWebhookCallsSearchParams } from '~/shared/webhook-calls-search-params';
-import { useQueryInput } from '../../../src/client/use-query-input';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+} from "~/client/webhook/views";
+import { parseWebhookCallsSearchParams } from "~/shared/webhook-calls-search-params";
+import { useQueryInput } from "../../../src/client/use-query-input";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { WebhookLogsSheet } from '~/components/general/webhook-logs-sheet';
-import classes from './tables.module.css';
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { WebhookLogsSheet } from "~/components/general/webhook-logs-sheet";
+import classes from "./tables.module.css";
 
 export type WebhookCallsTableProps = {
   webhookId: string;
@@ -43,7 +43,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
-  const [searchQuery, setSearchQuery] = useQueryInput('query');
+  const [searchQuery, setSearchQuery] = useQueryInput("query");
 
   const parsedSearchParams = parseWebhookCallsSearchParams(searchParams);
 
@@ -78,12 +78,12 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
   const columns = useMemo(() => {
     return [
       {
-        header: 'Status',
-        accessorKey: 'status',
+        header: "Status",
+        accessorKey: "status",
 
         cell: ({ row }) => (
-          <Badge variant={row.original.status === 'SUCCESS' ? 'default' : 'destructive'}>
-            {row.original.status === 'SUCCESS' ? (
+          <Badge variant={row.original.status === "SUCCESS" ? "default" : "destructive"}>
+            {row.original.status === "SUCCESS" ? (
               <CheckCircleIcon size={12} weight="bold" className={classes.badgeIcon} />
             ) : (
               <XCircleIcon size={12} weight="bold" className={classes.badgeIcon} />
@@ -93,8 +93,8 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         ),
       },
       {
-        header: 'Event',
-        accessorKey: 'eventType',
+        header: "Event",
+        accessorKey: "eventType",
         cell: ({ row }) => (
           <div>
             <Text size="sm" fw={600}>
@@ -107,14 +107,14 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         ),
       },
       {
-        header: 'Sent',
-        accessorKey: 'createdAt',
+        header: "Sent",
+        accessorKey: "createdAt",
         cell: ({ row }) => (
           <Group justify="space-between" gap="xs" wrap="nowrap">
             <p>
               {formatDate(row.original.createdAt, {
-                timeStyle: 'short',
-                dateStyle: 'short',
+                timeStyle: "short",
+                dateStyle: "short",
               })}
             </p>
 
@@ -124,20 +124,20 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           </Group>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, []);
 
   const getTabHref = (value: string) => {
     const params = new URLSearchParams(searchParams);
 
-    params.set('status', value);
+    params.set("status", value);
 
-    if (value === '') {
-      params.delete('status');
+    if (value === "") {
+      params.delete("status");
     }
 
-    if (params.has('page')) {
-      params.delete('page');
+    if (params.has("page")) {
+      params.delete("page");
     }
 
     let path = pathname;
@@ -153,14 +153,18 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
     <>
       <div>
         <Group justify="space-between" gap="md" mb="md" wrap="nowrap">
-          <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by ID" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by ID"
+          />
 
           {hasEventFilter && <WebhookEventCombobox />}
 
-          <Tabs value={parsedSearchParams.status || ''} className={classes.noShrink}>
+          <Tabs value={parsedSearchParams.status || ""} className={classes.noShrink}>
             <TabsList>
               <TabsTrigger className={classes.statusTab} value="" asChild>
-                <Link href={getTabHref('')}>All</Link>
+                <Link href={getTabHref("")}>All</Link>
               </TabsTrigger>
               <TabsTrigger className={classes.statusTab} value="SUCCESS" asChild>
                 <Link href={getTabHref(WebhookCallStatus.SUCCESS)}>Success</Link>
@@ -187,7 +191,9 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           rowClassName={classes.clickableRow}
         >
           {(table) =>
-            results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />
+            results.totalPages > 1 && (
+              <DataTablePagination additionalInformation="VisibleCount" table={table} />
+            )
           }
         </DataTable>
       </div>
@@ -204,7 +210,7 @@ const WebhookEventCombobox = () => {
 
   const isMounted = useIsMounted();
 
-  const events = (searchParams?.get('events') ?? '').split(',').filter((value) => value !== '');
+  const events = (searchParams?.get("events") ?? "").split(",").filter((value) => value !== "");
 
   const comboBoxOptions = WEBHOOK_DOCUMENT_EVENT_TYPES.map((event) => ({
     label: event,
@@ -218,10 +224,10 @@ const WebhookEventCombobox = () => {
 
     const params = new URLSearchParams(searchParams?.toString());
 
-    params.set('events', newEvents.join(','));
+    params.set("events", newEvents.join(","));
 
     if (newEvents.length === 0) {
-      params.delete('events');
+      params.delete("events");
     }
 
     void router.visit(toHref(`${pathname}?${params.toString()}`), { preserveScroll: true });

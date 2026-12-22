@@ -1,16 +1,16 @@
-import type { Page } from '@playwright/test';
-import { test as base } from '@playwright/test';
+import type { Page } from "@playwright/test";
+import { test as base } from "@playwright/test";
 
-import { setConfigSource } from '@graffiti/lib/utils/config';
+import { setConfigSource } from "@graffiti/lib/utils/config";
 
-import { E2E_BASE_URL } from './dev-server';
+import { E2E_BASE_URL } from "./dev-server";
 
 // Lib helpers read `getAppUrl()` (and `formatPath` its base path), which has no config source in a spec
 // process and would fall back to `http://localhost:3000`.
 setConfigSource(() => ({ APP_URL: E2E_BASE_URL }));
 
-export { expect } from '@playwright/test';
-export type * from '@playwright/test';
+export { expect } from "@playwright/test";
+export type * from "@playwright/test";
 
 // A CI runner serves `vp dev` pages to many workers at once and is far slower than a laptop.
 const HYDRATION_TIMEOUT = process.env.CI ? 45_000 : 15_000;
@@ -26,12 +26,16 @@ const waitForHydrationAfterGoto = (page: Page) => {
   page.goto = async (url, options) => {
     const response = await goto(url, options);
 
-    const contentType = response?.headers()['content-type'] ?? '';
+    const contentType = response?.headers()["content-type"] ?? "";
 
-    if (contentType.includes('text/html')) {
-      await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true', undefined, {
-        timeout: HYDRATION_TIMEOUT,
-      });
+    if (contentType.includes("text/html")) {
+      await page.waitForFunction(
+        () => document.documentElement.dataset.hydrated === "true",
+        undefined,
+        {
+          timeout: HYDRATION_TIMEOUT,
+        },
+      );
     }
 
     return response;

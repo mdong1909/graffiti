@@ -1,27 +1,37 @@
-import { DocumentStatus, DocumentVisibility, RecipientRole, SigningStatus, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, folders, recipients, teams } from '@graffiti/db/schema';
+import {
+  DocumentStatus,
+  DocumentVisibility,
+  RecipientRole,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, folders, recipients, teams } from "@graffiti/db/schema";
 import {
   seedCompletedDocument,
   seedDocuments,
   seedDraftDocument,
   seedPendingDocument,
-} from '@graffiti/db/seed/documents';
-import { seedTeam, seedTeamEmail, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { and, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+} from "@graffiti/db/seed/documents";
+import { seedTeam, seedTeamEmail, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { and, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
+import { apiSignin, apiSignout } from "../fixtures/authentication";
+import {
+  checkDocumentCounts,
+  checkDocumentTabCount,
+  toggleDocumentSenderFilter,
+} from "../fixtures/documents";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
-test.describe('Find Documents UI - Personal Context', () => {
-  test('should show all owned documents across statuses', async ({ page }) => {
+test.describe("Find Documents UI - Personal Context", () => {
+  test("should show all owned documents across statuses", async ({ page }) => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
@@ -31,21 +41,21 @@ test.describe('Find Documents UI - Personal Context', () => {
         teamId: team.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Personal Draft Doc' },
+        documentOptions: { title: "Personal Draft Doc" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [recipient],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Personal Pending Doc' },
+        documentOptions: { title: "Personal Pending Doc" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [recipient],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Personal Completed Doc' },
+        documentOptions: { title: "Personal Completed Doc" },
       },
     ]);
 
@@ -58,7 +68,9 @@ test.describe('Find Documents UI - Personal Context', () => {
     await checkDocumentCounts(page, { draft: 1, pending: 1, completed: 1, all: 3 });
   });
 
-  test('received documents from other teams should NOT appear in personal context', async ({ page }) => {
+  test("received documents from other teams should NOT appear in personal context", async ({
+    page,
+  }) => {
     // The UI always uses the team code path (findTeamDocumentsFilter) which filters by teamId.
     // Documents sent TO a user by another user's team live on the sender's teamId,
     // so they do NOT appear in the recipient's personal team context.
@@ -67,15 +79,15 @@ test.describe('Find Documents UI - Personal Context', () => {
 
     // Owner has their own doc (positive control — should appear)
     await seedDraftDocument(owner, ownerTeam.id, [], {
-      createDocumentOptions: { title: 'Owner Own Draft' },
+      createDocumentOptions: { title: "Owner Own Draft" },
     });
 
     // Sender sends docs to owner (these live on senderTeam, NOT ownerTeam)
     await seedPendingDocument(sender, senderTeam.id, [owner], {
-      createDocumentOptions: { title: 'Received Pending Doc' },
+      createDocumentOptions: { title: "Received Pending Doc" },
     });
     await seedCompletedDocument(sender, senderTeam.id, [owner], {
-      createDocumentOptions: { title: 'Received Completed Doc' },
+      createDocumentOptions: { title: "Received Completed Doc" },
     });
 
     await apiSignin({
@@ -85,18 +97,22 @@ test.describe('Find Documents UI - Personal Context', () => {
     });
 
     // Only the owner's own doc should appear (received docs are on sender's team)
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('link', { name: 'Owner Own Draft' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Received Pending Doc', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Received Completed Doc', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("link", { name: "Owner Own Draft" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Received Pending Doc", exact: true }),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Received Completed Doc", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('should NOT show documents from other users', async ({ page }) => {
+  test("should NOT show documents from other users", async ({ page }) => {
     const { user: userA, team: teamA } = await seedUser();
     const { user: userB, team: teamB } = await seedUser();
 
     await seedDraftDocument(userB, teamB.id, [], {
-      createDocumentOptions: { title: 'UserB Secret Document' },
+      createDocumentOptions: { title: "UserB Secret Document" },
     });
 
     await apiSignin({
@@ -105,11 +121,13 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${teamA.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 0);
-    await expect(page.getByRole('link', { name: 'UserB Secret Document', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 0);
+    await expect(
+      page.getByRole("link", { name: "UserB Secret Document", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('personal context without team email should show 0 inbox', async ({ page }) => {
+  test("personal context without team email should show 0 inbox", async ({ page }) => {
     // The UI uses the team code path. Without a teamEmail, INBOX returns null (empty).
     // Received docs from other teams don't appear in the user's personal team context.
     const { user: owner, team: ownerTeam } = await seedUser();
@@ -117,12 +135,12 @@ test.describe('Find Documents UI - Personal Context', () => {
 
     // Sender sends a pending doc to owner (lives on sender's team, not owner's)
     await seedPendingDocument(sender, senderTeam.id, [owner], {
-      createDocumentOptions: { title: 'Inbox Document for Owner' },
+      createDocumentOptions: { title: "Inbox Document for Owner" },
     });
 
     // Owner has their own doc (positive control)
     await seedDraftDocument(owner, ownerTeam.id, [], {
-      createDocumentOptions: { title: 'Owner Draft Control' },
+      createDocumentOptions: { title: "Owner Draft Control" },
     });
 
     await apiSignin({
@@ -134,17 +152,17 @@ test.describe('Find Documents UI - Personal Context', () => {
     // Inbox should be 0 since there's no team email and received docs are on sender's team.
     // Owner's own doc should still show in All.
     await checkDocumentCounts(page, { inbox: 0, all: 1 });
-    await expect(page.getByRole('link', { name: 'Owner Draft Control' })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Owner Draft Control" })).toBeVisible();
   });
 
-  test('should filter documents by search query', async ({ page }) => {
+  test("should filter documents by search query", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Quarterly Report 2024' },
+      createDocumentOptions: { title: "Quarterly Report 2024" },
     });
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Annual Budget Plan' },
+      createDocumentOptions: { title: "Annual Budget Plan" },
     });
 
     await apiSignin({
@@ -153,25 +171,27 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await page.getByPlaceholder('Search documents...').fill('Quarterly');
+    await page.getByPlaceholder("Search documents...").fill("Quarterly");
     await page.waitForURL(/query=Quarterly/);
 
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('link', { name: 'Quarterly Report 2024' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Annual Budget Plan', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("link", { name: "Quarterly Report 2024" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Annual Budget Plan", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('search resets the page and stays active when paginating', async ({ page }) => {
+  test("search resets the page and stays active when paginating", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Quarterly Report 2023' },
+      createDocumentOptions: { title: "Quarterly Report 2023" },
     });
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Quarterly Report 2024' },
+      createDocumentOptions: { title: "Quarterly Report 2024" },
     });
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Annual Budget Plan' },
+      createDocumentOptions: { title: "Annual Budget Plan" },
     });
 
     // Start on a page that would be empty once the search narrows the results.
@@ -181,28 +201,31 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents?page=3&perPage=1`,
     });
 
-    await page.getByPlaceholder('Search documents...').fill('Quarterly');
-    await page.waitForURL((url) => url.searchParams.get('query') === 'Quarterly' && !url.searchParams.has('page'));
-
-    await expect(page.getByRole('link', { name: 'Quarterly Report 2024' })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Go to next page' }).click();
-    await expect(page).toHaveURL(
-      (url) => url.searchParams.get('page') === '2' && url.searchParams.get('query') === 'Quarterly',
+    await page.getByPlaceholder("Search documents...").fill("Quarterly");
+    await page.waitForURL(
+      (url) => url.searchParams.get("query") === "Quarterly" && !url.searchParams.has("page"),
     );
-    await expect(page.getByRole('link', { name: 'Quarterly Report 2023' })).toBeVisible();
+
+    await expect(page.getByRole("link", { name: "Quarterly Report 2024" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Go to next page" }).click();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.searchParams.get("page") === "2" && url.searchParams.get("query") === "Quarterly",
+    );
+    await expect(page.getByRole("link", { name: "Quarterly Report 2023" })).toBeVisible();
   });
 
-  test('should not show deleted documents', async ({ page }) => {
+  test("should not show deleted documents", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const doc = await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Deleted Personal Doc' },
+      createDocumentOptions: { title: "Deleted Personal Doc" },
     });
     await db.update(envelopes).set({ deletedAt: new Date() }).where(eq(envelopes.id, doc.id));
 
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Active Personal Doc' },
+      createDocumentOptions: { title: "Active Personal Doc" },
     });
 
     await apiSignin({
@@ -211,31 +234,33 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('link', { name: 'Active Personal Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Deleted Personal Doc', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("link", { name: "Active Personal Doc" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Deleted Personal Doc", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('should show documents from the root and from folders', async ({ page }) => {
+  test("should show documents from the root and from folders", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const [createdFolder] = await db
       .insert(folders)
       .values({
-        name: 'My Folder',
+        name: "My Folder",
         teamId: team.id,
         userId: owner.id,
-        type: 'DOCUMENT',
+        type: "DOCUMENT",
       })
       .returning();
 
-    const folder = assertFound(createdFolder, 'folder');
+    const folder = assertFound(createdFolder, "folder");
 
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Root Level Doc', folderId: null },
+      createDocumentOptions: { title: "Root Level Doc", folderId: null },
     });
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Folder Level Doc', folderId: folder.id },
+      createDocumentOptions: { title: "Folder Level Doc", folderId: folder.id },
     });
 
     await apiSignin({
@@ -244,14 +269,14 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 2);
-    await expect(page.getByRole('link', { name: 'Root Level Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Folder Level Doc', exact: true })).toBeVisible();
+    await checkDocumentTabCount(page, "All", 2);
+    await expect(page.getByRole("link", { name: "Root Level Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Folder Level Doc", exact: true })).toBeVisible();
   });
 });
 
-test.describe('Find Documents UI - Team Context', () => {
-  test('should show team documents to all team members', async ({ page }) => {
+test.describe("Find Documents UI - Team Context", () => {
+  test("should show team documents to all team members", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -264,27 +289,27 @@ test.describe('Find Documents UI - Team Context', () => {
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Team Pending Doc' },
+        documentOptions: { title: "Team Pending Doc" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Team Draft Doc' },
+        documentOptions: { title: "Team Draft Doc" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Team Completed Doc' },
+        documentOptions: { title: "Team Completed Doc" },
       },
     ]);
 
     // Noise: outside user's docs should NOT appear
     await seedDraftDocument(outsideUser, outsideTeam.id, [], {
-      createDocumentOptions: { title: 'Outside Noise Doc' },
+      createDocumentOptions: { title: "Outside Noise Doc" },
     });
 
     // Both owner and member should see the 3 team documents
@@ -295,17 +320,19 @@ test.describe('Find Documents UI - Team Context', () => {
         redirectPath: `/t/${team.url}/documents`,
       });
 
-      await checkDocumentTabCount(page, 'All', 3);
-      await expect(page.getByRole('link', { name: 'Team Pending Doc' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Team Draft Doc' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Team Completed Doc' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Outside Noise Doc', exact: true })).not.toBeVisible();
+      await checkDocumentTabCount(page, "All", 3);
+      await expect(page.getByRole("link", { name: "Team Pending Doc" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Team Draft Doc" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Team Completed Doc" })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Outside Noise Doc", exact: true }),
+      ).not.toBeVisible();
 
       await apiSignout({ page });
     }
   });
 
-  test('should NOT show documents from other teams', async ({ page }) => {
+  test("should NOT show documents from other teams", async ({ page }) => {
     const { team: teamA, owner: ownerA } = await seedTeam();
     const { team: teamB, owner: ownerB } = await seedTeam();
 
@@ -318,28 +345,28 @@ test.describe('Find Documents UI - Team Context', () => {
         teamId: teamA.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Team A Draft' },
+        documentOptions: { title: "Team A Draft" },
       },
       {
         sender: ownerA,
         teamId: teamA.id,
         recipients: [],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Team A Completed' },
+        documentOptions: { title: "Team A Completed" },
       },
       {
         sender: ownerB,
         teamId: teamB.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Team B Draft' },
+        documentOptions: { title: "Team B Draft" },
       },
       {
         sender: ownerB,
         teamId: teamB.id,
         recipients: [],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Team B Completed' },
+        documentOptions: { title: "Team B Completed" },
       },
     ]);
 
@@ -349,14 +376,16 @@ test.describe('Find Documents UI - Team Context', () => {
       redirectPath: `/t/${teamA.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 2);
-    await expect(page.getByRole('link', { name: 'Team A Draft' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Team A Completed' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Team B Draft', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Team B Completed', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 2);
+    await expect(page.getByRole("link", { name: "Team A Draft" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Team A Completed" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Team B Draft", exact: true })).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Team B Completed", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('should NOT show personal documents in team context', async ({ page }) => {
+  test("should NOT show personal documents in team context", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -365,17 +394,17 @@ test.describe('Find Documents UI - Team Context', () => {
       await db.query.teams.findFirst({
         where: eq(teams.ownerUserId, member.id),
       }),
-      'member team',
+      "member team",
     );
 
     const personalTeamId = memberTeam.id;
 
     await seedDraftDocument(member, personalTeamId, [], {
-      createDocumentOptions: { title: 'Personal Doc not in Team' },
+      createDocumentOptions: { title: "Personal Doc not in Team" },
     });
 
     await seedDraftDocument(member, team.id, [], {
-      createDocumentOptions: { title: 'Team Doc by Member' },
+      createDocumentOptions: { title: "Team Doc by Member" },
     });
 
     await apiSignin({
@@ -384,11 +413,13 @@ test.describe('Find Documents UI - Team Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await expect(page.getByRole('link', { name: 'Team Doc by Member' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Personal Doc not in Team', exact: true })).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "Team Doc by Member" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Personal Doc not in Team", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('should enforce ADMIN visibility correctly across roles', async ({ page }) => {
+  test("should enforce ADMIN visibility correctly across roles", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const [adminUser, managerUser, memberUser] = await seedTeamMembers({
@@ -413,7 +444,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Admin Only Doc',
+          title: "Admin Only Doc",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -423,7 +454,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Manager Plus Doc',
+          title: "Manager Plus Doc",
           visibility: DocumentVisibility.MANAGER_AND_ABOVE,
         },
       },
@@ -433,7 +464,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Everyone Doc',
+          title: "Everyone Doc",
           visibility: DocumentVisibility.EVERYONE,
         },
       },
@@ -445,7 +476,7 @@ test.describe('Find Documents UI - Team Context', () => {
       email: adminUser.email,
       redirectPath: `/t/${team.url}/documents?status=COMPLETED`,
     });
-    await checkDocumentTabCount(page, 'Completed', 3);
+    await checkDocumentTabCount(page, "Completed", 3);
     await apiSignout({ page });
 
     // Manager sees 2 (Everyone + Manager+)
@@ -454,10 +485,10 @@ test.describe('Find Documents UI - Team Context', () => {
       email: managerUser.email,
       redirectPath: `/t/${team.url}/documents?status=COMPLETED`,
     });
-    await checkDocumentTabCount(page, 'Completed', 2);
-    await expect(page.getByRole('link', { name: 'Everyone Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Manager Plus Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Admin Only Doc', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Completed", 2);
+    await expect(page.getByRole("link", { name: "Everyone Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Manager Plus Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Admin Only Doc", exact: true })).not.toBeVisible();
     await apiSignout({ page });
 
     // Member sees 1 (Everyone only)
@@ -466,14 +497,18 @@ test.describe('Find Documents UI - Team Context', () => {
       email: memberUser.email,
       redirectPath: `/t/${team.url}/documents?status=COMPLETED`,
     });
-    await checkDocumentTabCount(page, 'Completed', 1);
-    await expect(page.getByRole('link', { name: 'Everyone Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Manager Plus Doc', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Admin Only Doc', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Completed", 1);
+    await expect(page.getByRole("link", { name: "Everyone Doc" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Manager Plus Doc", exact: true }),
+    ).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "Admin Only Doc", exact: true })).not.toBeVisible();
     await apiSignout({ page });
   });
 
-  test('document owner sees their document regardless of visibility restriction', async ({ page }) => {
+  test("document owner sees their document regardless of visibility restriction", async ({
+    page,
+  }) => {
     const { team, owner } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -488,7 +523,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Member Owned Admin Doc',
+          title: "Member Owned Admin Doc",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -498,7 +533,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Owner Admin Doc Hidden',
+          title: "Owner Admin Doc Hidden",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -508,7 +543,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Everyone Doc Control',
+          title: "Everyone Doc Control",
           visibility: DocumentVisibility.EVERYONE,
         },
       },
@@ -521,15 +556,17 @@ test.describe('Find Documents UI - Team Context', () => {
     });
 
     // Member sees: their own ADMIN doc + EVERYONE doc, but NOT owner's ADMIN doc
-    await checkDocumentTabCount(page, 'Completed', 2);
-    await expect(page.getByRole('link', { name: 'Member Owned Admin Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Everyone Doc Control' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Owner Admin Doc Hidden', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Completed", 2);
+    await expect(page.getByRole("link", { name: "Member Owned Admin Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Everyone Doc Control" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Owner Admin Doc Hidden", exact: true }),
+    ).not.toBeVisible();
 
     await apiSignout({ page });
   });
 
-  test('recipient sees document regardless of visibility restriction', async ({ page }) => {
+  test("recipient sees document regardless of visibility restriction", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -544,7 +581,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [member],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Admin Doc Member Recipient',
+          title: "Admin Doc Member Recipient",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -554,7 +591,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Admin Doc No Member',
+          title: "Admin Doc No Member",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -564,7 +601,7 @@ test.describe('Find Documents UI - Team Context', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Everyone Doc Baseline',
+          title: "Everyone Doc Baseline",
           visibility: DocumentVisibility.EVERYONE,
         },
       },
@@ -577,17 +614,19 @@ test.describe('Find Documents UI - Team Context', () => {
     });
 
     // Member sees: ADMIN doc as recipient + EVERYONE doc, but NOT the ADMIN doc without them
-    await checkDocumentTabCount(page, 'Completed', 2);
-    await expect(page.getByRole('link', { name: 'Admin Doc Member Recipient' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Everyone Doc Baseline' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Admin Doc No Member', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Completed", 2);
+    await expect(page.getByRole("link", { name: "Admin Doc Member Recipient" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Everyone Doc Baseline" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Admin Doc No Member", exact: true }),
+    ).not.toBeVisible();
 
     await apiSignout({ page });
   });
 });
 
-test.describe('Find Documents UI - Team with Team Email', () => {
-  test('should show documents sent TO team email', async ({ page }) => {
+test.describe("Find Documents UI - Team with Team Email", () => {
+  test("should show documents sent TO team email", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const teamEmail = `team-ui-email-${team.id}@test.graffiti.test`;
@@ -602,20 +641,20 @@ test.describe('Find Documents UI - Team with Team Email', () => {
         teamId: externalTeam.id,
         recipients: [teamEmail],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Email Received Pending' },
+        documentOptions: { title: "Email Received Pending" },
       },
       {
         sender: externalUser,
         teamId: externalTeam.id,
         recipients: [teamEmail],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Email Received Completed' },
+        documentOptions: { title: "Email Received Completed" },
       },
     ]);
 
     // Noise: docs between external users (should NOT appear in team context)
     await seedPendingDocument(externalUser, externalTeam.id, [externalUser2], {
-      createDocumentOptions: { title: 'External Noise Pending' },
+      createDocumentOptions: { title: "External Noise Pending" },
     });
 
     await apiSignin({
@@ -626,15 +665,15 @@ test.describe('Find Documents UI - Team with Team Email', () => {
 
     // Should show received pending and completed docs but not noise
     // Note: Received-via-email docs render as <span> not <a> since they belong to external teams
-    await checkDocumentTabCount(page, 'All', 2);
-    await expect(page.getByRole('cell', { name: 'Email Received Pending' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'External Noise Pending' })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 2);
+    await expect(page.getByRole("cell", { name: "Email Received Pending" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "External Noise Pending" })).not.toBeVisible();
 
-    await checkDocumentTabCount(page, 'Completed', 1);
-    await expect(page.getByRole('cell', { name: 'Email Received Completed' })).toBeVisible();
+    await checkDocumentTabCount(page, "Completed", 1);
+    await expect(page.getByRole("cell", { name: "Email Received Completed" })).toBeVisible();
   });
 
-  test('should NOT show drafts sent TO team email', async ({ page }) => {
+  test("should NOT show drafts sent TO team email", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const teamEmail = `team-ui-draft-${team.id}@test.graffiti.test`;
@@ -644,12 +683,12 @@ test.describe('Find Documents UI - Team with Team Email', () => {
 
     // Draft to team email (should NOT appear)
     await seedDraftDocument(externalUser, externalTeam.id, [teamEmail], {
-      createDocumentOptions: { title: 'Draft To Team Email' },
+      createDocumentOptions: { title: "Draft To Team Email" },
     });
 
     // Pending to team email (positive control - SHOULD appear)
     await seedPendingDocument(externalUser, externalTeam.id, [teamEmail], {
-      createDocumentOptions: { title: 'Pending To Team Email' },
+      createDocumentOptions: { title: "Pending To Team Email" },
     });
 
     await apiSignin({
@@ -660,12 +699,12 @@ test.describe('Find Documents UI - Team with Team Email', () => {
 
     // Should see the pending doc but NOT the draft
     // Received-via-email docs render as <span> not <a>
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('cell', { name: 'Pending To Team Email' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Draft To Team Email' })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("cell", { name: "Pending To Team Email" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Draft To Team Email" })).not.toBeVisible();
   });
 
-  test('should show inbox count for team email recipients', async ({ page }) => {
+  test("should show inbox count for team email recipients", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const teamEmail = `team-ui-inbox-${team.id}@test.graffiti.test`;
@@ -680,14 +719,14 @@ test.describe('Find Documents UI - Team with Team Email', () => {
         teamId: sender1Team.id,
         recipients: [teamEmail],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Inbox Doc 1' },
+        documentOptions: { title: "Inbox Doc 1" },
       },
       {
         sender: sender2,
         teamId: sender2Team.id,
         recipients: [teamEmail],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Inbox Doc 2' },
+        documentOptions: { title: "Inbox Doc 2" },
       },
     ]);
 
@@ -697,17 +736,17 @@ test.describe('Find Documents UI - Team with Team Email', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'Inbox', 2);
+    await checkDocumentTabCount(page, "Inbox", 2);
   });
 
-  test('team without team email should show 0 inbox', async ({ page }) => {
+  test("team without team email should show 0 inbox", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     // No team email set up
     const { user: outsideUser } = await seedUser();
 
     await seedPendingDocument(owner, team.id, [outsideUser], {
-      createDocumentOptions: { title: 'Pending Without Inbox' },
+      createDocumentOptions: { title: "Pending Without Inbox" },
     });
 
     await apiSignin({
@@ -720,7 +759,7 @@ test.describe('Find Documents UI - Team with Team Email', () => {
     await checkDocumentCounts(page, { inbox: 0, pending: 1 });
   });
 
-  test('documents sent BY team email user should appear in team context', async ({ page }) => {
+  test("documents sent BY team email user should appear in team context", async ({ page }) => {
     const { team, owner } = await seedTeam({ createTeamMembers: 1 });
 
     const teamEmailHolder = owner;
@@ -739,20 +778,20 @@ test.describe('Find Documents UI - Team with Team Email', () => {
         teamId: team.id,
         recipients: [externalUser],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Sent by Holder Pending' },
+        documentOptions: { title: "Sent by Holder Pending" },
       },
       {
         sender: teamEmailHolder,
         teamId: team.id,
         recipients: [externalUser],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Sent by Holder Completed' },
+        documentOptions: { title: "Sent by Holder Completed" },
       },
     ]);
 
     // Noise: external user's own docs (should NOT appear in team context)
     await seedDraftDocument(externalUser, externalTeam.id, [], {
-      createDocumentOptions: { title: 'External Own Draft' },
+      createDocumentOptions: { title: "External Own Draft" },
     });
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -763,27 +802,29 @@ test.describe('Find Documents UI - Team with Team Email', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 2);
-    await expect(page.getByRole('link', { name: 'Sent by Holder Pending' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Sent by Holder Completed' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'External Own Draft', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 2);
+    await expect(page.getByRole("link", { name: "Sent by Holder Pending" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sent by Holder Completed" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "External Own Draft", exact: true }),
+    ).not.toBeVisible();
   });
 });
 
-test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
-  test('user cannot see another user personal documents via any status tab', async ({ page }) => {
+test.describe("Find Documents UI - Data Isolation & No Leaking", () => {
+  test("user cannot see another user personal documents via any status tab", async ({ page }) => {
     const { user: userA, team: teamA } = await seedUser();
     const { user: userB, team: teamB } = await seedUser();
 
     // UserA has their own docs (positive control to verify the page works)
     await seedDraftDocument(userA, teamA.id, [], {
-      createDocumentOptions: { title: 'A Own Draft' },
+      createDocumentOptions: { title: "A Own Draft" },
     });
     await seedPendingDocument(userA, teamA.id, [userA], {
-      createDocumentOptions: { title: 'A Own Pending' },
+      createDocumentOptions: { title: "A Own Pending" },
     });
     await seedCompletedDocument(userA, teamA.id, [userA], {
-      createDocumentOptions: { title: 'A Own Completed' },
+      createDocumentOptions: { title: "A Own Completed" },
     });
 
     // UserB has their own docs (noise — should NOT appear for userA)
@@ -793,21 +834,21 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         teamId: teamB.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'B Draft Private' },
+        documentOptions: { title: "B Draft Private" },
       },
       {
         sender: userB,
         teamId: teamB.id,
         recipients: [userB],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'B Pending Private' },
+        documentOptions: { title: "B Pending Private" },
       },
       {
         sender: userB,
         teamId: teamB.id,
         recipients: [userB],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'B Completed Private' },
+        documentOptions: { title: "B Completed Private" },
       },
     ]);
 
@@ -821,13 +862,19 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
     await checkDocumentCounts(page, { draft: 1, completed: 1, all: 3 });
 
     // Verify no B docs leaked
-    await expect(page.getByRole('link', { name: 'A Own Draft' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'B Draft Private', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'B Pending Private', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'B Completed Private', exact: true })).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "A Own Draft" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "B Draft Private", exact: true }),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "B Pending Private", exact: true }),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "B Completed Private", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('team member cannot see documents from another team via search', async ({ page }) => {
+  test("team member cannot see documents from another team via search", async ({ page }) => {
     const { team: teamA, owner: ownerA } = await seedTeam();
     const { team: teamB, owner: ownerB } = await seedTeam();
 
@@ -841,7 +888,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Super Secret TeamA Document',
+          title: "Super Secret TeamA Document",
           visibility: DocumentVisibility.EVERYONE,
         },
       },
@@ -855,7 +902,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         recipients: [],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Super Secret TeamB Document',
+          title: "Super Secret TeamB Document",
           visibility: DocumentVisibility.EVERYONE,
         },
       },
@@ -867,16 +914,18 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
       redirectPath: `/t/${teamA.url}/documents`,
     });
 
-    await page.getByPlaceholder('Search documents...').fill('Super Secret');
+    await page.getByPlaceholder("Search documents...").fill("Super Secret");
     await page.waitForURL(/query=Super/);
 
     // Should find the TeamA doc but NOT the TeamB doc
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('link', { name: 'Super Secret TeamA Document' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Super Secret TeamB Document', exact: true })).not.toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("link", { name: "Super Secret TeamA Document" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Super Secret TeamB Document", exact: true }),
+    ).not.toBeVisible();
   });
 
-  test('search by recipient name should respect team visibility', async ({ page }) => {
+  test("search by recipient name should respect team visibility", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const [adminUser, memberUser] = await seedTeamMembers({
@@ -891,7 +940,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
       ],
     });
 
-    const { user: uniqueRecipient } = await seedUser({ name: 'Very Unique Recipient Name' });
+    const { user: uniqueRecipient } = await seedUser({ name: "Very Unique Recipient Name" });
 
     await seedDocuments([
       {
@@ -900,7 +949,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         recipients: [uniqueRecipient],
         type: DocumentStatus.COMPLETED,
         documentOptions: {
-          title: 'Admin Doc with Unique Recipient',
+          title: "Admin Doc with Unique Recipient",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -912,9 +961,9 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
       email: adminUser.email,
       redirectPath: `/t/${team.url}/documents`,
     });
-    await page.getByPlaceholder('Search documents...').fill('Very Unique Recipient');
+    await page.getByPlaceholder("Search documents...").fill("Very Unique Recipient");
     await page.waitForURL(/query=Very/);
-    await checkDocumentTabCount(page, 'All', 1);
+    await checkDocumentTabCount(page, "All", 1);
     await apiSignout({ page });
 
     // Member cannot find by recipient name (visibility blocks it)
@@ -923,13 +972,15 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
       email: memberUser.email,
       redirectPath: `/t/${team.url}/documents`,
     });
-    await page.getByPlaceholder('Search documents...').fill('Very Unique Recipient');
+    await page.getByPlaceholder("Search documents...").fill("Very Unique Recipient");
     await page.waitForURL(/query=Very/);
-    await checkDocumentTabCount(page, 'All', 0);
+    await checkDocumentTabCount(page, "All", 0);
     await apiSignout({ page });
   });
 
-  test('outside user does NOT see cross-team received docs in their personal context', async ({ page }) => {
+  test("outside user does NOT see cross-team received docs in their personal context", async ({
+    page,
+  }) => {
     // The UI always uses the team code path (findTeamDocumentsFilter) which filters by teamId.
     // Documents from team.id will NOT appear in outsideTeam's context.
     const { team, owner } = await seedTeam();
@@ -944,7 +995,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         recipients: [outsideUser],
         type: DocumentStatus.PENDING,
         documentOptions: {
-          title: 'Team Doc For Outside User',
+          title: "Team Doc For Outside User",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -958,7 +1009,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
         recipients: [otherUser],
         type: DocumentStatus.PENDING,
         documentOptions: {
-          title: 'Team Doc For Other User Only',
+          title: "Team Doc For Other User Only",
           visibility: DocumentVisibility.ADMIN,
         },
       },
@@ -966,7 +1017,7 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
 
     // Outside user has their own draft (positive control)
     await seedDraftDocument(outsideUser, outsideTeam.id, [], {
-      createDocumentOptions: { title: 'Outside Own Draft' },
+      createDocumentOptions: { title: "Outside Own Draft" },
     });
 
     await apiSignin({
@@ -978,14 +1029,18 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
     // Only the outside user's own draft should appear (cross-team docs are not visible).
     // Inbox is 0 since there is no team email.
     await checkDocumentCounts(page, { inbox: 0, all: 1 });
-    await expect(page.getByRole('link', { name: 'Outside Own Draft' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Team Doc For Outside User', exact: true })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Team Doc For Other User Only', exact: true })).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "Outside Own Draft" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Team Doc For Outside User", exact: true }),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Team Doc For Other User Only", exact: true }),
+    ).not.toBeVisible();
   });
 });
 
-test.describe('Find Documents UI - Tab Counts Consistency', () => {
-  test('personal context tab counts should be accurate', async ({ page }) => {
+test.describe("Find Documents UI - Tab Counts Consistency", () => {
+  test("personal context tab counts should be accurate", async ({ page }) => {
     // In the UI, personal team uses findTeamDocumentsFilter (team code path).
     // Only docs with teamId = ownerTeam.id are shown.
     // Docs sent TO owner by other users live on the sender's team and won't appear.
@@ -996,24 +1051,24 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
 
     // Owner's own documents (all on ownerTeam)
     await seedDraftDocument(owner, ownerTeam.id, [], {
-      createDocumentOptions: { title: 'My Draft 1' },
+      createDocumentOptions: { title: "My Draft 1" },
     });
     await seedDraftDocument(owner, ownerTeam.id, [], {
-      createDocumentOptions: { title: 'My Draft 2' },
+      createDocumentOptions: { title: "My Draft 2" },
     });
     await seedPendingDocument(owner, ownerTeam.id, [recipient], {
-      createDocumentOptions: { title: 'My Pending 1' },
+      createDocumentOptions: { title: "My Pending 1" },
     });
     await seedCompletedDocument(owner, ownerTeam.id, [recipient], {
-      createDocumentOptions: { title: 'My Completed 1' },
+      createDocumentOptions: { title: "My Completed 1" },
     });
 
     // Documents sent TO owner (these live on senderTeam, NOT ownerTeam — won't appear)
     await seedPendingDocument(sender, senderTeam.id, [owner], {
-      createDocumentOptions: { title: 'Received Pending 1' },
+      createDocumentOptions: { title: "Received Pending 1" },
     });
     await seedCompletedDocument(sender, senderTeam.id, [owner], {
-      createDocumentOptions: { title: 'Received Completed 1' },
+      createDocumentOptions: { title: "Received Completed 1" },
     });
 
     await apiSignin({
@@ -1028,7 +1083,7 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
     await checkDocumentCounts(page, { inbox: 0, draft: 2, pending: 1, completed: 1, all: 4 });
   });
 
-  test('team context tab counts should be accurate with mixed documents', async ({ page }) => {
+  test("team context tab counts should be accurate with mixed documents", async ({ page }) => {
     const { team, owner, members } = await seedTeam({ createTeamMembers: 2 });
 
     const member1 = members[0];
@@ -1041,28 +1096,28 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
         teamId: team.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Team Draft 1' },
+        documentOptions: { title: "Team Draft 1" },
       },
       {
         sender: member1,
         teamId: team.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Team Draft 2' },
+        documentOptions: { title: "Team Draft 2" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Team Pending 1' },
+        documentOptions: { title: "Team Pending 1" },
       },
       {
         sender: owner,
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.COMPLETED,
-        documentOptions: { title: 'Team Completed 1' },
+        documentOptions: { title: "Team Completed 1" },
       },
     ]);
 
@@ -1075,7 +1130,7 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
     await checkDocumentCounts(page, { draft: 2, pending: 1, completed: 1, all: 4 });
   });
 
-  test('team with team email tab counts should include received documents', async ({ page }) => {
+  test("team with team email tab counts should include received documents", async ({ page }) => {
     const { team, owner } = await seedTeam();
 
     const teamEmail = `team-count-${team.id}@test.graffiti.test`;
@@ -1086,18 +1141,18 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
 
     // Team's own documents
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: 'Own Draft' },
+      createDocumentOptions: { title: "Own Draft" },
     });
     await seedPendingDocument(owner, team.id, [external1], {
-      createDocumentOptions: { title: 'Own Pending' },
+      createDocumentOptions: { title: "Own Pending" },
     });
 
     // Documents sent TO team email
     await seedPendingDocument(external1, ext1Team.id, [teamEmail], {
-      createDocumentOptions: { title: 'Received Pending via Email' },
+      createDocumentOptions: { title: "Received Pending via Email" },
     });
     await seedCompletedDocument(external2, ext2Team.id, [teamEmail], {
-      createDocumentOptions: { title: 'Received Completed via Email' },
+      createDocumentOptions: { title: "Received Completed via Email" },
     });
 
     await apiSignin({
@@ -1112,8 +1167,8 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
   });
 });
 
-test.describe('Find Documents UI - Sender Filter', () => {
-  test('sender filter should narrow results correctly', async ({ page }) => {
+test.describe("Find Documents UI - Sender Filter", () => {
+  test("sender filter should narrow results correctly", async ({ page }) => {
     const {
       team,
       owner,
@@ -1128,21 +1183,21 @@ test.describe('Find Documents UI - Sender Filter', () => {
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Owner Sent Doc' },
+        documentOptions: { title: "Owner Sent Doc" },
       },
       {
         sender: member1,
         teamId: team.id,
         recipients: [outsideUser],
         type: DocumentStatus.PENDING,
-        documentOptions: { title: 'Member1 Sent Doc' },
+        documentOptions: { title: "Member1 Sent Doc" },
       },
       {
         sender: member2,
         teamId: team.id,
         recipients: [],
         type: DocumentStatus.DRAFT,
-        documentOptions: { title: 'Member2 Draft Doc' },
+        documentOptions: { title: "Member2 Draft Doc" },
       },
     ]);
 
@@ -1153,29 +1208,32 @@ test.describe('Find Documents UI - Sender Filter', () => {
     });
 
     // Unfiltered: 3 docs total
-    await checkDocumentTabCount(page, 'All', 3);
+    await checkDocumentTabCount(page, "All", 3);
 
     // Filter by member1
-    await toggleDocumentSenderFilter(page, member1.name ?? '');
+    await toggleDocumentSenderFilter(page, member1.name ?? "");
 
     // Should only show member1's doc
-    await checkDocumentTabCount(page, 'All', 1);
-    await expect(page.getByRole('link', { name: 'Member1 Sent Doc' })).toBeVisible();
+    await checkDocumentTabCount(page, "All", 1);
+    await expect(page.getByRole("link", { name: "Member1 Sent Doc" })).toBeVisible();
   });
 });
 
-test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
+test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
   const PAST = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-  test('rejected tab lists rejected documents and counts them independently', async ({ page }) => {
+  test("rejected tab lists rejected documents and counts them independently", async ({ page }) => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
     // A rejected document: envelope status REJECTED + a recipient who rejected.
     const rejectedDoc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Rejected Doc' },
+      createDocumentOptions: { title: "Rejected Doc" },
     });
-    await db.update(envelopes).set({ status: DocumentStatus.REJECTED }).where(eq(envelopes.id, rejectedDoc.id));
+    await db
+      .update(envelopes)
+      .set({ status: DocumentStatus.REJECTED })
+      .where(eq(envelopes.id, rejectedDoc.id));
     await db
       .update(recipients)
       .set({ signingStatus: SigningStatus.REJECTED })
@@ -1183,7 +1241,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
 
     // A plain pending document (noise — must not appear under Rejected).
     await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Plain Pending Doc' },
+      createDocumentOptions: { title: "Plain Pending Doc" },
     });
 
     await apiSignin({
@@ -1192,23 +1250,28 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'Rejected', 1);
-    await expect(page.getByRole('link', { name: 'Rejected Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Plain Pending Doc' })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Rejected", 1);
+    await expect(page.getByRole("link", { name: "Rejected Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Plain Pending Doc" })).not.toBeVisible();
   });
 
-  test('expired tab lists documents with an expired recipient and shows empty state otherwise', async ({ page }) => {
+  test("expired tab lists documents with an expired recipient and shows empty state otherwise", async ({
+    page,
+  }) => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
     const expiredDoc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Expired Doc' },
+      createDocumentOptions: { title: "Expired Doc" },
     });
-    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, expiredDoc.id));
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST })
+      .where(eq(recipients.envelopeId, expiredDoc.id));
 
     // Active pending doc — recipient link not expired.
     await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Active Doc' },
+      createDocumentOptions: { title: "Active Doc" },
     });
 
     await apiSignin({
@@ -1218,22 +1281,25 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     });
 
     // Expired doc is still PENDING, so it appears under both Pending and Expired.
-    await checkDocumentTabCount(page, 'Pending', 2);
-    await checkDocumentTabCount(page, 'Expired', 1);
-    await expect(page.getByRole('link', { name: 'Expired Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Active Doc' })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Pending", 2);
+    await checkDocumentTabCount(page, "Expired", 1);
+    await expect(page.getByRole("link", { name: "Expired Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Active Doc" })).not.toBeVisible();
   });
 
-  test('expired tab excludes signed and CC recipients and rejected documents', async ({ page }) => {
+  test("expired tab excludes signed and CC recipients and rejected documents", async ({ page }) => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
     const { user: rejecter } = await seedUser();
 
     // One recipient rejected, the other's link expired unsigned — the document is Rejected, not Expired.
     const rejectedDoc = await seedPendingDocument(owner, team.id, [rejecter, recipient], {
-      createDocumentOptions: { title: 'Expired Rejected Doc' },
+      createDocumentOptions: { title: "Expired Rejected Doc" },
     });
-    await db.update(envelopes).set({ status: DocumentStatus.REJECTED }).where(eq(envelopes.id, rejectedDoc.id));
+    await db
+      .update(envelopes)
+      .set({ status: DocumentStatus.REJECTED })
+      .where(eq(envelopes.id, rejectedDoc.id));
     await db
       .update(recipients)
       .set({ signingStatus: SigningStatus.REJECTED })
@@ -1245,7 +1311,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
 
     // Expired but already signed — must NOT count as expired.
     const signedDoc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Expired Signed Doc' },
+      createDocumentOptions: { title: "Expired Signed Doc" },
     });
     await db
       .update(recipients)
@@ -1254,7 +1320,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
 
     // Expired but CC — must NOT count as expired.
     const ccDoc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Expired CC Doc' },
+      createDocumentOptions: { title: "Expired CC Doc" },
     });
     await db
       .update(recipients)
@@ -1263,9 +1329,12 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
 
     // Expired, unsigned, non-CC — the only one that should appear.
     const validDoc = await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Expired Valid Doc' },
+      createDocumentOptions: { title: "Expired Valid Doc" },
     });
-    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, validDoc.id));
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST })
+      .where(eq(recipients.envelopeId, validDoc.id));
 
     await apiSignin({
       page,
@@ -1273,19 +1342,21 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'Expired', 1);
-    await expect(page.getByRole('link', { name: 'Expired Valid Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Expired Signed Doc' })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Expired CC Doc' })).not.toBeVisible();
-    await expect(page.getByRole('link', { name: 'Expired Rejected Doc' })).not.toBeVisible();
+    await checkDocumentTabCount(page, "Expired", 1);
+    await expect(page.getByRole("link", { name: "Expired Valid Doc" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Expired Signed Doc" })).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "Expired CC Doc" })).not.toBeVisible();
+    await expect(page.getByRole("link", { name: "Expired Rejected Doc" })).not.toBeVisible();
   });
 
-  test('rejected and expired tabs show tailored empty states when nothing matches', async ({ page }) => {
+  test("rejected and expired tabs show tailored empty states when nothing matches", async ({
+    page,
+  }) => {
     const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
     await seedPendingDocument(owner, team.id, [recipient], {
-      createDocumentOptions: { title: 'Just Pending' },
+      createDocumentOptions: { title: "Just Pending" },
     });
 
     await apiSignin({
@@ -1295,20 +1366,25 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     });
 
     // count === 0 asserts the empty-document-state is visible.
-    await checkDocumentTabCount(page, 'Rejected', 0);
-    await checkDocumentTabCount(page, 'Expired', 0);
+    await checkDocumentTabCount(page, "Rejected", 0);
+    await checkDocumentTabCount(page, "Expired", 0);
   });
 
-  test('expired recipients are not offered a sign action in the documents table', async ({ page }) => {
+  test("expired recipients are not offered a sign action in the documents table", async ({
+    page,
+  }) => {
     const { user: owner, team } = await seedUser();
 
     const expiredDoc = await seedPendingDocument(owner, team.id, [owner], {
-      createDocumentOptions: { title: 'Self Expired Doc' },
+      createDocumentOptions: { title: "Self Expired Doc" },
     });
-    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, expiredDoc.id));
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST })
+      .where(eq(recipients.envelopeId, expiredDoc.id));
 
     await seedPendingDocument(owner, team.id, [owner], {
-      createDocumentOptions: { title: 'Self Active Doc' },
+      createDocumentOptions: { title: "Self Active Doc" },
     });
 
     await apiSignin({
@@ -1317,11 +1393,11 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    const expiredRow = page.getByRole('row').filter({ hasText: 'Self Expired Doc' });
-    const activeRow = page.getByRole('row').filter({ hasText: 'Self Active Doc' });
+    const expiredRow = page.getByRole("row").filter({ hasText: "Self Expired Doc" });
+    const activeRow = page.getByRole("row").filter({ hasText: "Self Active Doc" });
 
-    await expect(expiredRow.getByRole('button', { name: 'Expired' })).toBeDisabled();
-    await expect(expiredRow.getByRole('link', { name: 'Sign', exact: true })).toHaveCount(0);
-    await expect(activeRow.getByRole('link', { name: 'Sign', exact: true })).toBeVisible();
+    await expect(expiredRow.getByRole("button", { name: "Expired" })).toBeDisabled();
+    await expect(expiredRow.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
+    await expect(activeRow.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
   });
 });

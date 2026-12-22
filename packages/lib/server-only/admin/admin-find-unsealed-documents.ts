@@ -1,10 +1,10 @@
-import { and, desc, eq, exists, isNull, ne, notExists, or, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, isNull, ne, notExists, or, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
 
-import type { FindResultResponse } from '../../types/search-params';
+import type { FindResultResponse } from "../../types/search-params";
 
 export type AdminUnsealedDocument = {
   id: string;
@@ -27,11 +27,16 @@ export type AdminFindUnsealedDocumentsOptions = {
 export const adminFindUnsealedDocuments = async ({
   page = 1,
   perPage = 20,
-}: AdminFindUnsealedDocumentsOptions): Promise<FindResultResponse<Array<AdminUnsealedDocument>>> => {
+}: AdminFindUnsealedDocumentsOptions): Promise<
+  FindResultResponse<Array<AdminUnsealedDocument>>
+> => {
   const offset = Math.max(page - 1, 0) * perPage;
 
   const hasRecipient = exists(
-    db.select({ id: recipients.id }).from(recipients).where(eq(recipients.envelopeId, envelopes.id)),
+    db
+      .select({ id: recipients.id })
+      .from(recipients)
+      .where(eq(recipients.envelopeId, envelopes.id)),
   );
 
   // Case 1: All recipients are either SIGNED or CC.
@@ -53,7 +58,12 @@ export const adminFindUnsealedDocuments = async ({
     db
       .select({ id: recipients.id })
       .from(recipients)
-      .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED))),
+      .where(
+        and(
+          eq(recipients.envelopeId, envelopes.id),
+          eq(recipients.signingStatus, SigningStatus.REJECTED),
+        ),
+      ),
   );
 
   const where = and(
@@ -82,7 +92,9 @@ export const adminFindUnsealedDocuments = async ({
           select max(${recipients.signedAt})
           from ${recipients}
           where ${recipients.envelopeId} = ${envelopes.id}
-        )`.mapWith((value: string | null) => (value ? new Date(`${value.replace(' ', 'T')}Z`) : null)),
+        )`.mapWith((value: string | null) =>
+          value ? new Date(`${value.replace(" ", "T")}Z`) : null,
+        ),
       })
       .from(envelopes)
       .innerJoin(users, eq(users.id, envelopes.userId))

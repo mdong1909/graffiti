@@ -1,10 +1,13 @@
-import { Switch as MantineSwitch } from '@mantine/core';
-import * as React from 'react';
+import { Switch as MantineSwitch } from "@mantine/core";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import classes from './switch.module.css';
+import { cn } from "../lib/utils";
+import classes from "./switch.module.css";
 
-type SwitchProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'checked' | 'size' | 'type'> & {
+type SwitchProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "checked" | "size" | "type"
+> & {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
 };
@@ -18,7 +21,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
       classNames={{ root: cn(classes.root, className), input: classes.input }}
       checked={checked}
       aria-checked={checked}
-      data-state={checked ? 'checked' : 'unchecked'}
+      data-state={checked ? "checked" : "unchecked"}
       onChange={(event) => {
         onChange?.(event);
         onCheckedChange?.(event.currentTarget.checked);
@@ -28,6 +31,6 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
   ),
 );
 
-Switch.displayName = 'Switch';
+Switch.displayName = "Switch";
 
 export { Switch };

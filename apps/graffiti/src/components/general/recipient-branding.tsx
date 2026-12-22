@@ -1,7 +1,7 @@
-import type { TCssVarsSchema } from '@graffiti/lib/types/css-vars';
-import { useEffect } from 'react';
+import type { TCssVarsSchema } from "@graffiti/lib/types/css-vars";
+import { useEffect } from "react";
 
-import { toNativeCssVarsString } from '~/utils/css-vars';
+import { toNativeCssVarsString } from "~/utils/css-vars";
 
 type RecipientBrandingPayload = {
   allowCustomBranding: boolean;
@@ -50,12 +50,12 @@ export type RecipientBrandingProps = {
 export const RecipientBranding = ({ branding, cspNonce }: RecipientBrandingProps) => {
   const varsString = toNativeCssVarsString(branding?.colors ?? {});
 
-  const userCss = branding?.css ?? '';
+  const userCss = branding?.css ?? "";
 
   const hasVars = varsString.trim().length > 0;
   const hasUserCss = userCss.trim().length > 0;
 
-  const innerBody = `${hasVars ? `${varsString}\n` : ''}${hasUserCss ? userCss : ''}`.trim();
+  const innerBody = `${hasVars ? `${varsString}\n` : ""}${hasUserCss ? userCss : ""}`.trim();
   const css = `.graffiti-branded { ${innerBody} }`;
 
   useEffect(() => {
@@ -67,8 +67,8 @@ export const RecipientBranding = ({ branding, cspNonce }: RecipientBrandingProps
       return;
     }
 
-    const style = document.createElement('style');
-    style.setAttribute('nonce', cspNonce ?? '');
+    const style = document.createElement("style");
+    style.setAttribute("nonce", cspNonce ?? "");
     style.textContent = css;
 
     // oxlint-disable-next-line unicorn/prefer-dom-node-append -- @cloudflare/workers-types types `Element.append` for a Response body, so a node fails to typecheck

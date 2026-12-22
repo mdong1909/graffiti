@@ -1,4 +1,4 @@
-import { createPersonalTeam } from '../team/create-team';
+import { createPersonalTeam } from "../team/create-team";
 
 /**
  * Runs after a self-service sign-up creates a user (email and password, or an OAuth provider),

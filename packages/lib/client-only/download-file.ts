@@ -4,11 +4,11 @@ export type DownloadFileOptions = {
 };
 
 export const downloadFile = ({ filename, data }: DownloadFileOptions) => {
-  if (typeof window === 'undefined') {
-    throw new Error('downloadFile can only be called in browser environments');
+  if (typeof window === "undefined") {
+    throw new Error("downloadFile can only be called in browser environments");
   }
 
-  const link = window.document.createElement('a');
+  const link = window.document.createElement("a");
 
   link.href = window.URL.createObjectURL(data);
   link.download = filename;

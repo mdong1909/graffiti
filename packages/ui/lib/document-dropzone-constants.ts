@@ -1,4 +1,4 @@
-import type { Variants } from 'framer-motion';
+import type { Variants } from "framer-motion";
 
 export const DocumentDropzoneContainerVariants: Variants = {
   initial: {
@@ -80,7 +80,7 @@ export const DocumentDropzoneDisabledCardLeftVariants: Variants = {
     x: 30,
     y: 0,
     rotate: -17,
-    transition: { type: 'spring', duration: 0.3, stiffness: 500 },
+    transition: { type: "spring", duration: 0.3, stiffness: 500 },
   },
 };
 
@@ -99,7 +99,7 @@ export const DocumentDropzoneDisabledCardRightVariants: Variants = {
     x: -30,
     y: 0,
     rotate: 17,
-    transition: { type: 'spring', duration: 0.3, stiffness: 500 },
+    transition: { type: "spring", duration: 0.3, stiffness: 500 },
   },
 };
 
@@ -115,6 +115,6 @@ export const DocumentDropzoneDisabledCardCenterVariants: Variants = {
   hover: {
     x: [-15, -10, -5, -10],
     y: 0,
-    transition: { type: 'spring', duration: 0.3, stiffness: 1000 },
+    transition: { type: "spring", duration: 0.3, stiffness: 1000 },
   },
 };

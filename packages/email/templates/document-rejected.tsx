@@ -1,7 +1,7 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateDocumentRejected } from '../template-components/template-document-rejected';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateDocumentRejected } from "../template-components/template-document-rejected";
+import { TemplateFooter } from "../template-components/template-footer";
 
 type DocumentRejectedEmailProps = {
   recipientName: string;
@@ -16,7 +16,7 @@ export function DocumentRejectedEmail({
   documentName,
   documentUrl,
   rejectionReason,
-  assetBaseUrl = 'http://localhost:3002',
+  assetBaseUrl = "http://localhost:3002",
 }: DocumentRejectedEmailProps) {
   const previewText = `${recipientName} has rejected the document '${documentName}'`;
 

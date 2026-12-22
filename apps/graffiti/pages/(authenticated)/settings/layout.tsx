@@ -1,9 +1,9 @@
-import { extractCookieFromDocument } from '@graffiti/lib/client-only/cookies';
-import { PREFERRED_TEAM_URL_COOKIE } from '@graffiti/lib/constants/cookies';
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { extractCookieFromDocument } from "@graffiti/lib/client-only/cookies";
+import { PREFERRED_TEAM_URL_COOKIE } from "@graffiti/lib/constants/cookies";
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 
-import { UnifiedSettingsLayout } from '../../../src/components/general/unified-settings-layout';
+import { UnifiedSettingsLayout } from "../../../src/components/general/unified-settings-layout";
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   const [preferredTeamUrl, setPreferredTeamUrl] = useState<string | null>(null);

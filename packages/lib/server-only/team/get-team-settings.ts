@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamSettingsOptions = {
   userId?: number;
@@ -14,7 +14,9 @@ export type GetTeamSettingsOptions = {
 export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team, { eq }) =>
-      userId !== undefined ? buildTeamAccessCondition(team, { teamId, userId }) : eq(team.id, teamId),
+      userId !== undefined
+        ? buildTeamAccessCondition(team, { teamId, userId })
+        : eq(team.id, teamId),
     with: {
       teamGlobalSettings: true,
     },
@@ -22,7 +24,7 @@ export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

@@ -1,12 +1,15 @@
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export type TemplateConfirmationEmailProps = {
   confirmationLink: string;
   assetBaseUrl: string;
 };
 
-export const TemplateConfirmationEmail = ({ confirmationLink, assetBaseUrl }: TemplateConfirmationEmailProps) => {
+export const TemplateConfirmationEmail = ({
+  confirmationLink,
+  assetBaseUrl,
+}: TemplateConfirmationEmailProps) => {
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />
@@ -28,7 +31,8 @@ export const TemplateConfirmationEmail = ({ confirmationLink, assetBaseUrl }: Te
             Confirm email
           </Button>
           <Text className="mt-8 text-center text-muted-foreground text-sm italic">
-            You can also copy and paste this link into your browser: {confirmationLink} (link expires in 1 hour)
+            You can also copy and paste this link into your browser: {confirmationLink} (link
+            expires in 1 hour)
           </Text>
         </Section>
       </Section>

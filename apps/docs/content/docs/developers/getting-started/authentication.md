@@ -78,17 +78,19 @@ token.
 Include the token in the `Authorization` header of your HTTP requests.
 
 ### cURL
+
 ```bash
 curl https://app.documenso.com/api/v2/envelope \
   -H "Authorization: api_xxxxxxxxxxxxxxxx"
 ```
 
 ### JavaScript / TypeScript
+
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope', {
-  method: 'GET',
+const response = await fetch("https://app.documenso.com/api/v2/envelope", {
+  method: "GET",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
 });
 
@@ -98,11 +100,12 @@ const envelopes = await response.json();
 ### Using the TypeScript SDK
 
 Documenso provides official SDKs that handle authentication for you:
+
 ```typescript
-import { Documenso } from '@documenso/sdk-typescript';
+import { Documenso } from "@documenso/sdk-typescript";
 
 const client = new Documenso({
-  apiKey: 'api_xxxxxxxxxxxxxxxx',
+  apiKey: "api_xxxxxxxxxxxxxxxx",
 });
 
 const documents = await client.documents.find();
@@ -137,10 +140,12 @@ API tokens grant full API access to the team they were created for. Follow these
 ### Environment Variables
 
 Store your token in an environment variable rather than hardcoding it:
+
 ```bash
 # .env (do not commit this file)
 DOCUMENSO_API_KEY=api_xxxxxxxxxxxxxxxx
 ```
+
 ```typescript
 const client = new Documenso({
   apiKey: process.env.DOCUMENSO_API_KEY,

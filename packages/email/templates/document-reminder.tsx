@@ -1,11 +1,11 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
+import { RecipientRole } from "@graffiti/db/enums";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
 
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateCustomMessageBody } from '../template-components/template-custom-message-body';
-import { TemplateDocumentReminder } from '../template-components/template-document-reminder';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateCustomMessageBody } from "../template-components/template-custom-message-body";
+import { TemplateDocumentReminder } from "../template-components/template-document-reminder";
+import { TemplateFooter } from "../template-components/template-footer";
 
 type DocumentReminderEmailTemplateProps = {
   recipientName: string;
@@ -18,10 +18,10 @@ type DocumentReminderEmailTemplateProps = {
 };
 
 export const DocumentReminderEmailTemplate = ({
-  recipientName = 'John Doe',
-  documentName = 'Open Source Pledge.pdf',
-  signDocumentLink = 'https://example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  recipientName = "John Doe",
+  documentName = "Open Source Pledge.pdf",
+  signDocumentLink = "https://example.com",
+  assetBaseUrl = "http://localhost:3002",
   customBody,
   role = RecipientRole.SIGNER,
   reportUrl,

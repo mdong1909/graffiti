@@ -1,6 +1,6 @@
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
 import {
   Dialog,
   DialogClose,
@@ -10,22 +10,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Paper, Text } from '@mantine/core';
-import { LockIcon } from '@phosphor-icons/react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Paper, Text } from "@mantine/core";
+import { LockIcon } from "@phosphor-icons/react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
-import { TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { notifyTeamDataChanged } from "~/client/team/team-data-changed";
+import { TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 /**
  * The reason a team member cannot be removed from the team. When set, the delete
  * dialog explains the reason instead of offering a confirm button.
  */
-export type TeamMemberDeleteDisableReason = 'TEAM_OWNER' | 'HIGHER_ROLE';
+export type TeamMemberDeleteDisableReason = "TEAM_OWNER" | "HIGHER_ROLE";
 
 export type TeamMemberDeleteDialogProps = {
   teamId: number;
@@ -62,7 +62,7 @@ export const TeamMemberDeleteDialog = ({
         }),
       );
     } catch {
-      return 'We encountered an unknown error while attempting to remove this user. Please try again later.';
+      return "We encountered an unknown error while attempting to remove this user. Please try again later.";
     }
 
     notifyTeamDataChanged();
@@ -79,8 +79,10 @@ export const TeamMemberDeleteDialog = ({
 
             <DialogDescription>
               {match(disableReason)
-                .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
-                .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
+                .with("TEAM_OWNER", () => <>You cannot remove the team owner.</>)
+                .with("HIGHER_ROLE", () => (
+                  <>You cannot remove a member with a role higher than your own.</>
+                ))
                 .exhaustive()}
             </DialogDescription>
           </DialogHeader>
@@ -98,9 +100,14 @@ export const TeamMemberDeleteDialog = ({
   }
 
   return (
-    <ConfirmDialog trigger={triggerElement} title="Remove team member?" action="Remove" onConfirm={deleteTeamMember}>
+    <ConfirmDialog
+      trigger={triggerElement}
+      title="Remove team member?"
+      action="Remove"
+      onConfirm={deleteTeamMember}
+    >
       <p>
-        They will be removed from{' '}
+        They will be removed from{" "}
         <Text span fw={600}>
           {teamName}
         </Text>

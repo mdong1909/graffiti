@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import type { Tx } from '@graffiti/db';
-import { cscSessions } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZCscSessionItemsSchema } from '@graffiti/lib/types/csc-session';
-import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { Tx } from "@graffiti/db";
+import { cscSessions } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZCscSessionItemsSchema } from "@graffiti/lib/types/csc-session";
+import type { TCscSessionItems } from "@graffiti/lib/types/csc-session";
+import { eq } from "drizzle-orm";
 
 /**
  * DB helpers for `CscSession` — the per-recipient transient row that bridges
@@ -86,7 +86,9 @@ type UpdateCscSessionWithSadInput = {
  * callback. Throws when the session id was already consumed or never existed
  * — that's a flow-state bug the caller must surface, not silently skip.
  */
-export const updateCscSessionWithSad = async (input: UpdateCscSessionWithSadInput): Promise<CscSessionRow> => {
+export const updateCscSessionWithSad = async (
+  input: UpdateCscSessionWithSadInput,
+): Promise<CscSessionRow> => {
   const { sessionId, encryptedSad, sadExpiresAt } = input;
 
   const [row] = await db

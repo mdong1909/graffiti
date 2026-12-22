@@ -1,10 +1,10 @@
-import { CloseButton, Combobox, Pill, PillsInput, useCombobox } from '@mantine/core';
-import * as React from 'react';
+import { CloseButton, Combobox, Pill, PillsInput, useCombobox } from "@mantine/core";
+import * as React from "react";
 
-import { matchesSearch } from '../lib/search-match';
-import { FLOATING_Z_INDEX } from './floating';
-import { SearchEmpty, SearchOption } from './search-list';
-import classes from './multiselect.module.css';
+import { matchesSearch } from "../lib/search-match";
+import { FLOATING_Z_INDEX } from "./floating";
+import { SearchEmpty, SearchOption } from "./search-list";
+import classes from "./multiselect.module.css";
 
 export type Option = {
   value: string;
@@ -34,7 +34,7 @@ type MultiSelectProps = {
   /** Offers what's typed as a new option when nothing matches it exactly. */
   creatable?: boolean;
   hideClearAllButton?: boolean;
-  'data-testid'?: string;
+  "data-testid"?: string;
 };
 
 /**
@@ -56,10 +56,10 @@ export const MultiSelect = ({
   disabled = false,
   creatable = false,
   hideClearAllButton = false,
-  'data-testid': dataTestId,
+  "data-testid": dataTestId,
 }: MultiSelectProps) => {
   const [selected, setSelected] = React.useState<Array<Option>>(value ?? []);
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = React.useState("");
 
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
 
@@ -76,12 +76,13 @@ export const MultiSelect = ({
 
   const selectables = available.filter(
     (option) =>
-      !selected.some((picked) => picked.value === option.value) && matchesSearch(search, [option.label, option.value]),
+      !selected.some((picked) => picked.value === option.value) &&
+      matchesSearch(search, [option.label, option.value]),
   );
 
   const canCreate =
     creatable &&
-    typed !== '' &&
+    typed !== "" &&
     !available.some((option) => option.value === typed) &&
     !selected.some((picked) => picked.value === typed);
 
@@ -89,7 +90,7 @@ export const MultiSelect = ({
   const isEmpty = selectables.length === 0 && !canCreate;
   const removable = selected.filter((option) => !option.fixed);
 
-  const optionsKey = `${typed}\n${selectables.map((option) => option.value).join('\n')}`;
+  const optionsKey = `${typed}\n${selectables.map((option) => option.value).join("\n")}`;
 
   // The first option is selected, so Enter takes it.
   React.useEffect(() => {
@@ -119,28 +120,40 @@ export const MultiSelect = ({
         : available.find((candidate) => candidate.value === optionValue);
 
     if (option) {
-      setSearch('');
+      setSearch("");
       update([...selected, option]);
     }
   };
 
-  const unpick = (optionValue: string) => update(selected.filter((option) => option.value !== optionValue));
+  const unpick = (optionValue: string) =>
+    update(selected.filter((option) => option.value !== optionValue));
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const last = selected.at(-1);
 
-    if ((event.key === 'Backspace' || event.key === 'Delete') && search === '' && last && !last.fixed) {
+    if (
+      (event.key === "Backspace" || event.key === "Delete") &&
+      search === "" &&
+      last &&
+      !last.fixed
+    ) {
       event.preventDefault();
       unpick(last.value);
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === "Escape") {
       event.currentTarget.blur();
     }
   };
 
   return (
-    <Combobox store={combobox} onOptionSubmit={pick} zIndex={FLOATING_Z_INDEX} position="bottom-start" width="target">
+    <Combobox
+      store={combobox}
+      onOptionSubmit={pick}
+      zIndex={FLOATING_Z_INDEX}
+      position="bottom-start"
+      width="target"
+    >
       <Combobox.DropdownTarget>
         <PillsInput
           disabled={disabled}
@@ -167,7 +180,7 @@ export const MultiSelect = ({
                 key={option.value}
                 withRemoveButton={!option.fixed && !disabled}
                 onRemove={() => unpick(option.value)}
-                removeButtonProps={{ 'aria-label': `Remove ${option.label}`, 'aria-hidden': false }}
+                removeButtonProps={{ "aria-label": `Remove ${option.label}`, "aria-hidden": false }}
               >
                 {option.label}
               </Pill>
@@ -177,7 +190,9 @@ export const MultiSelect = ({
               <PillsInput.Field
                 value={search}
                 disabled={disabled}
-                placeholder={hidePlaceholderWhenSelected && selected.length > 0 ? undefined : placeholder}
+                placeholder={
+                  hidePlaceholderWhenSelected && selected.length > 0 ? undefined : placeholder
+                }
                 aria-label={label ?? placeholder}
                 className={classes.field}
                 onChange={(event) => {
@@ -197,11 +212,16 @@ export const MultiSelect = ({
         </PillsInput>
       </Combobox.DropdownTarget>
 
-      <Combobox.Dropdown className={classes.dropdown} hidden={!isLoading && isEmpty && !emptyIndicator}>
+      <Combobox.Dropdown
+        className={classes.dropdown}
+        hidden={!isLoading && isEmpty && !emptyIndicator}
+      >
         <Combobox.Options className={classes.options}>
           {isLoading && loadingIndicator}
 
-          {!isLoading && canCreate && <SearchOption value={CREATE_OPTION_VALUE}>{`Create "${typed}"`}</SearchOption>}
+          {!isLoading && canCreate && (
+            <SearchOption value={CREATE_OPTION_VALUE}>{`Create "${typed}"`}</SearchOption>
+          )}
 
           {!isLoading &&
             selectables.map((option) => (
@@ -217,4 +237,4 @@ export const MultiSelect = ({
   );
 };
 
-const CREATE_OPTION_VALUE = '__create__';
+const CREATE_OPTION_VALUE = "__create__";

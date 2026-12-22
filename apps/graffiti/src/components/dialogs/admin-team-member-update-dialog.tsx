@@ -1,8 +1,8 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -11,19 +11,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Text } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { AdminTeamView } from '~/client/admin/teams-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { AdminTeamView } from "~/client/admin/teams-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminTeamMemberUpdateDialogProps = {
   trigger?: React.ReactNode;
@@ -35,10 +48,10 @@ export type AdminTeamMemberUpdateDialogProps = {
     teamRole: TeamMemberRole;
   };
   isOwner: boolean;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZUpdateTeamMemberFormSchema = z.object({
-  role: z.enum(['OWNER', 'ADMIN', 'MANAGER', 'MEMBER']),
+  role: z.enum(["OWNER", "ADMIN", "MANAGER", "MEMBER"]),
 });
 
 type TUpdateTeamMemberFormSchema = z.infer<typeof ZUpdateTeamMemberFormSchema>;
@@ -54,7 +67,7 @@ export const AdminTeamMemberUpdateDialog = ({
 
   const fate = useFateClient();
 
-  const currentRoleValue = isOwner ? 'OWNER' : teamMember.teamRole;
+  const currentRoleValue = isOwner ? "OWNER" : teamMember.teamRole;
   const teamMemberName = teamMember.userName ?? teamMember.userEmail;
 
   const form = useForm<TUpdateTeamMemberFormSchema>({
@@ -81,8 +94,9 @@ export const AdminTeamMemberUpdateDialog = ({
     } catch (error) {
       logger.error(error);
 
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to update this team member. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to update this team member. Please try again later.",
       });
     }
   };
@@ -98,7 +112,11 @@ export const AdminTeamMemberUpdateDialog = ({
   }, [open, currentRoleValue, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button variant="secondary">Update role</Button>}
       </DialogTrigger>
@@ -108,7 +126,7 @@ export const AdminTeamMemberUpdateDialog = ({
           <DialogTitle>Update team member</DialogTitle>
 
           <DialogDescription className={classes.spaced}>
-            You are currently updating{' '}
+            You are currently updating{" "}
             <Text span fw={700}>
               {teamMemberName}
             </Text>

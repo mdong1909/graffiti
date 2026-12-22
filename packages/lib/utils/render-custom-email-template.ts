@@ -1,4 +1,7 @@
-export const renderCustomEmailTemplate = <T extends Record<string, string>>(template: string, variables: T): string => {
+export const renderCustomEmailTemplate = <T extends Record<string, string>>(
+  template: string,
+  variables: T,
+): string => {
   // Match a run of non-brace, non-whitespace characters between braces. Using
   // `\S+` here was greedy across braces, so placeholders separated by a
   // non-whitespace character (e.g. "{day}/{month}/{year}") were captured as a

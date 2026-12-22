@@ -55,19 +55,19 @@ curl -X GET "https://app.documenso.com/api/v2/envelope" \
 **JavaScript**
 
 ```javascript
-const response = await fetch('https://app.documenso.com/api/v2/envelope', {
-  method: 'GET',
+const response = await fetch("https://app.documenso.com/api/v2/envelope", {
+  method: "GET",
   headers: {
-    'Authorization': 'YOUR_API_TOKEN',
+    Authorization: "YOUR_API_TOKEN",
   },
 });
 
 const data = await response.json();
 console.log(data);
-
-````
+```
 
 A successful response returns a list of your documents (envelopes):
+
 ```json
 {
   "data": [
@@ -83,7 +83,7 @@ A successful response returns a list of your documents (envelopes):
   "perPage": 10,
   "totalPages": 1
 }
-````
+```
 
 If you receive a `401 Unauthorized` error, verify your API token is correct and includes the `api_` prefix.
 
@@ -134,23 +134,23 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/create" \
 **JavaScript**
 
 ```javascript
-const fs = require('fs');
-const FormData = require('form-data');
+const fs = require("fs");
+const FormData = require("form-data");
 
 const form = new FormData();
 
 const payload = {
-  type: 'DOCUMENT',
-  title: 'Service Agreement',
+  type: "DOCUMENT",
+  title: "Service Agreement",
   recipients: [
     {
-      email: 'signer@example.com',
-      name: 'John Smith',
-      role: 'SIGNER',
+      email: "signer@example.com",
+      name: "John Smith",
+      role: "SIGNER",
       fields: [
         {
           identifier: 0,
-          type: 'SIGNATURE',
+          type: "SIGNATURE",
           page: 1,
           positionX: 10,
           positionY: 80,
@@ -159,7 +159,7 @@ const payload = {
         },
         {
           identifier: 0,
-          type: 'DATE',
+          type: "DATE",
           page: 1,
           positionX: 50,
           positionY: 80,
@@ -171,35 +171,35 @@ const payload = {
   ],
 };
 
-form.append('payload', JSON.stringify(payload));
-form.append('files', fs.createReadStream('./contract.pdf'), {
-  contentType: 'application/pdf',
+form.append("payload", JSON.stringify(payload));
+form.append("files", fs.createReadStream("./contract.pdf"), {
+  contentType: "application/pdf",
 });
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/create', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/create", {
+  method: "POST",
   headers: {
-    Authorization: 'YOUR_API_TOKEN',
+    Authorization: "YOUR_API_TOKEN",
   },
   body: form,
 });
 
 const data = await response.json();
-console.log('Created envelope:', data.id);
-````
+console.log("Created envelope:", data.id);
+```
 
 ### Understanding Field Positioning
 
 Field positions use percentage values (0-100) relative to the PDF page dimensions:
 
-| Parameter | Description |
-| --------- | ----------- |
-| `positionX` | Horizontal position from left edge (0 = left, 100 = right) |
-| `positionY` | Vertical position from top edge (0 = top, 100 = bottom) |
-| `width` | Field width as percentage of page width |
-| `height` | Field height as percentage of page height |
-| `page` | Page number (1-indexed) |
-| `identifier` | Index of the file (0 for first file, 1 for second, etc.) |
+| Parameter    | Description                                                |
+| ------------ | ---------------------------------------------------------- |
+| `positionX`  | Horizontal position from left edge (0 = left, 100 = right) |
+| `positionY`  | Vertical position from top edge (0 = top, 100 = bottom)    |
+| `width`      | Field width as percentage of page width                    |
+| `height`     | Field height as percentage of page height                  |
+| `page`       | Page number (1-indexed)                                    |
+| `identifier` | Index of the file (0 for first file, 1 for second, etc.)   |
 
 ::: info
 To place a signature near the bottom-left of the page, use `positionX: 10` and `positionY: 80`.
@@ -207,12 +207,12 @@ To place a signature near the bottom-left of the page, use `positionX: 10` and `
 
 ### Recipient Roles
 
-| Role | Description |
-| ---- | ----------- |
-| `SIGNER` | Must sign the document |
-| `APPROVER` | Must approve before signers can sign |
-| `CC` | Receives a copy but doesn't sign |
-| `VIEWER` | Can view the document but takes no action |
+| Role       | Description                               |
+| ---------- | ----------------------------------------- |
+| `SIGNER`   | Must sign the document                    |
+| `APPROVER` | Must approve before signers can sign      |
+| `CC`       | Receives a copy but doesn't sign          |
+| `VIEWER`   | Can view the document but takes no action |
 
 ::: info
 See the [recipient roles](/docs/concepts/recipient-roles) page for more information.
@@ -231,25 +231,25 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/distribute" \
   -d '{
     "envelopeId": "envelope_abc123"
   }'
-````
+```
 
 **JavaScript**
 
 ```javascript
-const envelopeId = 'envelope_abc123';
+const envelopeId = "envelope_abc123";
 
-const response = await fetch('https://app.documenso.com/api/v2/envelope/distribute', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/distribute", {
+  method: "POST",
   headers: {
-    Authorization: 'YOUR_API_TOKEN',
-    'Content-Type': 'application/json',
+    Authorization: "YOUR_API_TOKEN",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({ envelopeId }),
 });
 
 const data = await response.json();
-console.log('Document sent:', data);
-````
+console.log("Document sent:", data);
+```
 
 After distribution, recipients receive an email with a link to sign the document. The document status changes from `DRAFT` to `PENDING`.
 
@@ -260,28 +260,28 @@ Here's a complete script that creates and sends a document:
 **JavaScript**
 
 ```javascript
-const fs = require('fs');
-const FormData = require('form-data');
+const fs = require("fs");
+const FormData = require("form-data");
 
 const API_TOKEN = process.env.DOCUMENSO_API_TOKEN;
-const BASE_URL = 'https://app.documenso.com/api/v2';
+const BASE_URL = "https://app.documenso.com/api/v2";
 
 async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
   // Step 1: Create the envelope with recipient and fields
   const form = new FormData();
 
   const payload = {
-    type: 'DOCUMENT',
-    title: 'Service Agreement',
+    type: "DOCUMENT",
+    title: "Service Agreement",
     recipients: [
       {
         email: recipientEmail,
         name: recipientName,
-        role: 'SIGNER',
+        role: "SIGNER",
         fields: [
           {
             identifier: 0,
-            type: 'SIGNATURE',
+            type: "SIGNATURE",
             page: 1,
             positionX: 10,
             positionY: 80,
@@ -290,7 +290,7 @@ async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
           },
           {
             identifier: 0,
-            type: 'NAME',
+            type: "NAME",
             page: 1,
             positionX: 10,
             positionY: 75,
@@ -299,7 +299,7 @@ async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
           },
           {
             identifier: 0,
-            type: 'DATE',
+            type: "DATE",
             page: 1,
             positionX: 50,
             positionY: 80,
@@ -311,15 +311,15 @@ async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
     ],
   };
 
-  form.append('payload', JSON.stringify(payload));
-  form.append('files', fs.createReadStream(pdfPath), {
-    contentType: 'application/pdf',
+  form.append("payload", JSON.stringify(payload));
+  form.append("files", fs.createReadStream(pdfPath), {
+    contentType: "application/pdf",
   });
 
   const createResponse = await fetch(`${BASE_URL}/envelope/create`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': API_TOKEN,
+      Authorization: API_TOKEN,
     },
     body: form,
   });
@@ -330,14 +330,14 @@ async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
   }
 
   const envelope = await createResponse.json();
-  console.log('Created envelope:', envelope.id);
+  console.log("Created envelope:", envelope.id);
 
   // Step 2: Send the document for signing
   const distributeResponse = await fetch(`${BASE_URL}/envelope/distribute`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Authorization': API_TOKEN,
-      'Content-Type': 'application/json',
+      Authorization: API_TOKEN,
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ envelopeId: envelope.id }),
   });
@@ -347,17 +347,13 @@ async function createAndSendDocument(pdfPath, recipientEmail, recipientName) {
     throw new Error(`Failed to distribute envelope: ${JSON.stringify(error)}`);
   }
 
-  console.log('Document sent for signing!');
+  console.log("Document sent for signing!");
   return envelope.id;
 }
 
 // Usage
-createAndSendDocument(
-  './contract.pdf',
-  'signer@example.com',
-  'John Smith'
-).catch(console.error);
-````
+createAndSendDocument("./contract.pdf", "signer@example.com", "John Smith").catch(console.error);
+```
 
 **curl**
 
@@ -425,32 +421,34 @@ curl -s -X POST "${BASE_URL}/envelope/distribute" \
 
 echo "Document sent for signing!"
 
-````
+```
 
 ## Error Handling
 
 The API returns standard HTTP status codes and JSON error responses:
 
-| Status Code | Meaning |
-| ----------- | ------- |
-| `400` | Bad request - check your request payload |
-| `401` | Unauthorized - invalid or missing API token |
-| `404` | Not found - resource doesn't exist |
-| `429` | Rate limit or plan quota. If `Retry-After` is present, retry the request. |
-| `500` | Server error - retry or contact support |
+| Status Code | Meaning                                                                   |
+| ----------- | ------------------------------------------------------------------------- |
+| `400`       | Bad request - check your request payload                                  |
+| `401`       | Unauthorized - invalid or missing API token                               |
+| `404`       | Not found - resource doesn't exist                                        |
+| `429`       | Rate limit or plan quota. If `Retry-After` is present, retry the request. |
+| `500`       | Server error - retry or contact support                                   |
 
 ### Error Response Format
+
 ```json
 {
   "error": "Description of what went wrong",
   "code": "ERROR_CODE",
   "statusCode": 400
 }
-````
+```
 
 ### Common Errors
 
 **Invalid file type:**
+
 ```json
 {
   "error": "Invalid file type. Only PDF files are supported.",
@@ -459,6 +457,7 @@ The API returns standard HTTP status codes and JSON error responses:
 ```
 
 **Missing required field:**
+
 ```json
 {
   "error": "Recipient email is required",
@@ -467,6 +466,7 @@ The API returns standard HTTP status codes and JSON error responses:
 ```
 
 **Envelope not found:**
+
 ```json
 {
   "error": "Envelope not found",
@@ -479,13 +479,14 @@ The API returns standard HTTP status codes and JSON error responses:
 The API has a limit of 1000 requests per minute for each IP address, and your team can have a lower limit. Each response includes `X-RateLimit-Remaining` and `X-RateLimit-Reset` (an epoch timestamp in seconds). A windowed rate-limit `429` response includes `Retry-After`. Wait for that number of seconds before you send the request again. A quota `429` response does not include `Retry-After` because a wait cannot correct the quota error. If `Retry-After` is not present, do not send the request again automatically.
 
 Refer to [Error Handling Patterns](/docs/developers/examples/common-workflows#error-handling-patterns) for more retry information.
+
 ```javascript
 async function fetchWithRetry(url, options, maxRetries = 3) {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     const response = await fetch(url, options);
 
     if (response.status === 429) {
-      const retryAfter = response.headers.get('Retry-After');
+      const retryAfter = response.headers.get("Retry-After");
 
       if (!retryAfter) {
         return response;
@@ -500,7 +501,7 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
     return response;
   }
 
-  throw new Error('Max retries exceeded');
+  throw new Error("Max retries exceeded");
 }
 ```
 

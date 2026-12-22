@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 
 /**
  * Length-prefixed X.509 chain for `CscCredential.certCache`. Schema column is
@@ -26,7 +26,7 @@ const BASE64_REGEX = /^[A-Za-z0-9+/]+={0,2}$/;
 export const encodeCscCertChain = (certs: Array<string>): Uint8Array => {
   if (certs.length === 0) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC certificate chain encoding requires at least one certificate.',
+      message: "CSC certificate chain encoding requires at least one certificate.",
     });
   }
 
@@ -36,15 +36,15 @@ export const encodeCscCertChain = (certs: Array<string>): Uint8Array => {
   for (const entry of certs) {
     if (entry.length === 0 || !BASE64_REGEX.test(entry)) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC certificate chain entry is not valid base64.',
+        message: "CSC certificate chain entry is not valid base64.",
       });
     }
 
-    const der = Buffer.from(entry, 'base64');
+    const der = Buffer.from(entry, "base64");
 
     if (der.length === 0) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC certificate chain entry decoded to zero bytes.',
+        message: "CSC certificate chain entry decoded to zero bytes.",
       });
     }
 
@@ -81,7 +81,7 @@ export const encodeCscCertChain = (certs: Array<string>): Uint8Array => {
 export const decodeCscCertChain = (bytes: Uint8Array): Array<Uint8Array> => {
   if (bytes.byteLength < 4) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC certificate chain buffer is too short to contain a count prefix.',
+      message: "CSC certificate chain buffer is too short to contain a count prefix.",
     });
   }
 
@@ -94,7 +94,7 @@ export const decodeCscCertChain = (bytes: Uint8Array): Array<Uint8Array> => {
   for (let i = 0; i < count; i++) {
     if (offset + 4 > bytes.byteLength) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC certificate chain buffer truncated at length prefix.',
+        message: "CSC certificate chain buffer truncated at length prefix.",
       });
     }
 
@@ -103,7 +103,7 @@ export const decodeCscCertChain = (bytes: Uint8Array): Array<Uint8Array> => {
 
     if (length === 0 || offset + length > bytes.byteLength) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CSC certificate chain buffer truncated within certificate body.',
+        message: "CSC certificate chain buffer truncated within certificate body.",
       });
     }
 
@@ -114,7 +114,7 @@ export const decodeCscCertChain = (bytes: Uint8Array): Array<Uint8Array> => {
 
   if (offset !== bytes.byteLength) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'CSC certificate chain buffer has trailing bytes after declared chain end.',
+      message: "CSC certificate chain buffer has trailing bytes after declared chain end.",
     });
   }
 

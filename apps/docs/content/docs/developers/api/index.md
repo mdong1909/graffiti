@@ -17,6 +17,7 @@ For an always up-to-date reference, see the [OpenAPI Reference](https://openapi.
 :::
 
 ## Base URL
+
 ```
 https://app.documenso.com/api/v2
 ```
@@ -28,6 +29,7 @@ For self-hosted instances, replace with your instance URL.
 ## Authentication
 
 All requests require an API key in the `Authorization` header:
+
 ```
 Authorization: api_xxxxxxxxxxxxxxxx
 ```

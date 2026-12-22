@@ -1,26 +1,35 @@
-import type { FieldType } from '@graffiti/db/enums';
-import { DocumentAuth } from '@graffiti/lib/types/document-auth';
-import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { Group, Stack, Text } from '@mantine/core';
-import { CaretLeftIcon, LockSimpleIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { match, P } from 'ts-pattern';
+import type { FieldType } from "@graffiti/db/enums";
+import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type {
+  TRecipientActionAuth,
+  TRecipientActionAuthTypes,
+} from "@graffiti/lib/types/document-auth";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { Group, Stack, Text } from "@mantine/core";
+import { CaretLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { match, P } from "ts-pattern";
 
-import { DocumentSigningAuth2FA } from './document-signing-auth-2fa';
-import { DocumentSigningAuthAccount } from './document-signing-auth-account';
-import { DocumentSigningAuthPasskey } from './document-signing-auth-passkey';
-import { DocumentSigningAuthPassword } from './document-signing-auth-password';
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+import { DocumentSigningAuth2FA } from "./document-signing-auth-2fa";
+import { DocumentSigningAuthAccount } from "./document-signing-auth-account";
+import { DocumentSigningAuthPasskey } from "./document-signing-auth-passkey";
+import { DocumentSigningAuthPassword } from "./document-signing-auth-password";
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
-import classes from './document-signing.module.css';
+import classes from "./document-signing.module.css";
 
 export type DocumentSigningAuthDialogProps = {
   title?: string;
   availableAuthTypes: Array<TRecipientActionAuthTypes>;
   description?: string;
-  actionTarget: FieldType | 'DOCUMENT';
+  actionTarget: FieldType | "DOCUMENT";
   open: boolean;
   onOpenChange: (value: boolean) => void;
 
@@ -41,7 +50,9 @@ export const DocumentSigningAuthDialog = ({
   const { recipient, user, isCurrentlyAuthenticating } = useRequiredDocumentSigningAuthContext();
 
   // Filter out EXPLICIT_NONE from available auth types for the chooser
-  const validAuthTypes = availableAuthTypes.filter((authType) => authType !== DocumentAuth.EXPLICIT_NONE);
+  const validAuthTypes = availableAuthTypes.filter(
+    (authType) => authType !== DocumentAuth.EXPLICIT_NONE,
+  );
 
   const [selectedAuthType, setSelectedAuthType] = useState<TRecipientActionAuthTypes | null>(() => {
     // Auto-select if there's only one valid option
@@ -83,7 +94,9 @@ export const DocumentSigningAuthDialog = ({
   return (
     <Dialog open={open} onOpenChange={handleOnOpenChange}>
       <DialogContent>
-        <DialogHeader icon={selectedAuthType && validAuthTypes.length > 1 ? undefined : LockSimpleIcon}>
+        <DialogHeader
+          icon={selectedAuthType && validAuthTypes.length > 1 ? undefined : LockSimpleIcon}
+        >
           <DialogTitle>
             {selectedAuthType && validAuthTypes.length > 1 && (
               <Group gap="xs" wrap="nowrap" component="span">
@@ -103,7 +116,9 @@ export const DocumentSigningAuthDialog = ({
             {(!selectedAuthType || validAuthTypes.length === 1) && (title || <>Sign field</>)}
           </DialogTitle>
 
-          <DialogDescription>{description || <>Reauthentication is required to sign this field</>}</DialogDescription>
+          <DialogDescription>
+            {description || <>Reauthentication is required to sign this field</>}
+          </DialogDescription>
         </DialogHeader>
 
         {/* Show chooser if no auth type is selected and there are multiple options */}
@@ -164,7 +179,11 @@ export const DocumentSigningAuthDialog = ({
               />
             ))
             .with({ documentAuthType: DocumentAuth.TWO_FACTOR_AUTH }, () => (
-              <DocumentSigningAuth2FA open={open} onOpenChange={onOpenChange} onReauthFormSubmit={onReauthFormSubmit} />
+              <DocumentSigningAuth2FA
+                open={open}
+                onOpenChange={onOpenChange}
+                onReauthFormSubmit={onReauthFormSubmit}
+              />
             ))
             .with({ documentAuthType: DocumentAuth.PASSWORD }, () => (
               <DocumentSigningAuthPassword

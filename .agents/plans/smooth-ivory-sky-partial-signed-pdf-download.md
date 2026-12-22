@@ -24,13 +24,13 @@ Exposed in two places:
 
 API response matrix (both `/api/v2/envelope/item/{id}/download?version=pending` and the UI-facing `/api/files/envelope/{envelopeId}/envelopeItem/{id}/download/pending`):
 
-| Envelope status | Response |
-|---|---|
-| `PENDING` (v2) | 200, PDF with currently-inserted fields burned in |
-| `PENDING` (v1) | 400 `ENVELOPE_LEGACY` |
-| `DRAFT` | 400 `ENVELOPE_DRAFT` |
-| `COMPLETED` | 400 `ENVELOPE_COMPLETED` |
-| `REJECTED` | 400 `ENVELOPE_REJECTED` |
+| Envelope status | Response                                          |
+| --------------- | ------------------------------------------------- |
+| `PENDING` (v2)  | 200, PDF with currently-inserted fields burned in |
+| `PENDING` (v1)  | 400 `ENVELOPE_LEGACY`                             |
+| `DRAFT`         | 400 `ENVELOPE_DRAFT`                              |
+| `COMPLETED`     | 400 `ENVELOPE_COMPLETED`                          |
+| `REJECTED`      | 400 `ENVELOPE_REJECTED`                           |
 
 All v1-vs-v2 / status-mismatch errors are 4xx so callers can cleanly separate them from real server failures (5xx). Specifically v1 PENDING returns 400 not 501: 5xx is reserved for actual server problems, while "this envelope can't satisfy this request shape" is a client-addressable condition.
 

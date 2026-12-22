@@ -1,11 +1,11 @@
-import { defineHandler } from 'void';
+import { defineHandler } from "void";
 
-import { handleSessionEnvelopeItemFile } from '~/server/files/envelope-file-handlers';
+import { handleSessionEnvelopeItemFile } from "~/server/files/envelope-file-handlers";
 
 export const GET = defineHandler(async (c) => {
   return await handleSessionEnvelopeItemFile(c, {
-    envelopeId: c.req.param('envelopeId') ?? '',
-    envelopeItemId: c.req.param('envelopeItemId') ?? '',
+    envelopeId: c.req.param("envelopeId") ?? "",
+    envelopeItemId: c.req.param("envelopeItemId") ?? "",
     version: undefined,
     isDownload: false,
   });

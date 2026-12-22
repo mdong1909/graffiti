@@ -1,14 +1,14 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope, Field, Recipient, Signature } from '@graffiti/db/types';
-import { PDF } from '@libpdf/core';
-import { prop, sortBy } from 'remeda';
-import { match } from 'ts-pattern';
+import { FieldType } from "@graffiti/db/enums";
+import type { DocumentMeta, Envelope, Field, Recipient, Signature } from "@graffiti/db/types";
+import { PDF } from "@libpdf/core";
+import { prop, sortBy } from "remeda";
+import { match } from "ts-pattern";
 
-import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { getDocumentCertificateAuditLogs } from '../document/get-document-certificate-audit-logs';
-import { getTeamClaim } from '../team/get-team-claim';
-import { renderCertificate } from './render-certificate';
+import type { TDocumentAuditLogBaseSchema } from "../../types/document-audit-logs";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import { getDocumentCertificateAuditLogs } from "../document/get-document-certificate-audit-logs";
+import { getTeamClaim } from "../team/get-team-claim";
+import { renderCertificate } from "./render-certificate";
 
 export type GenerateCertificatePdfOptions = {
   /**
@@ -18,7 +18,7 @@ export type GenerateCertificatePdfOptions = {
    * completedAt value and pass it to the final `envelope.update` function when
    * the document is initially sealed.
    */
-  envelope: Omit<Envelope, 'completedAt'> & {
+  envelope: Omit<Envelope, "completedAt"> & {
     documentMeta: DocumentMeta;
   };
   envelopeOwner: {
@@ -27,8 +27,8 @@ export type GenerateCertificatePdfOptions = {
   };
   recipients: Array<Recipient>;
   fields: Array<
-    Pick<Field, 'id' | 'type' | 'recipientId'> & {
-      signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
+    Pick<Field, "id" | "type" | "recipientId"> & {
+      signature?: Pick<Signature, "signatureImageAsBase64" | "typedSignature"> | null;
     }
   >;
   pageWidth: number;
@@ -53,25 +53,30 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         (field) => field.recipientId === recipient.id && field.type === FieldType.SIGNATURE,
       );
 
-      const emailSent: TDocumentAuditLogBaseSchema | undefined = auditLogs['EMAIL_SENT'].find(
-        (log) => log.type === 'EMAIL_SENT' && log.data.recipientId === recipientId,
+      const emailSent: TDocumentAuditLogBaseSchema | undefined = auditLogs["EMAIL_SENT"].find(
+        (log) => log.type === "EMAIL_SENT" && log.data.recipientId === recipientId,
       );
 
-      const documentSent: TDocumentAuditLogBaseSchema | undefined = auditLogs['DOCUMENT_SENT'].find(
-        (log) => log.type === 'DOCUMENT_SENT',
+      const documentSent: TDocumentAuditLogBaseSchema | undefined = auditLogs["DOCUMENT_SENT"].find(
+        (log) => log.type === "DOCUMENT_SENT",
       );
 
-      const documentOpened: TDocumentAuditLogBaseSchema | undefined = auditLogs['DOCUMENT_OPENED'].find(
-        (log) => log.type === 'DOCUMENT_OPENED' && log.data.recipientId === recipientId,
-      );
+      const documentOpened: TDocumentAuditLogBaseSchema | undefined = auditLogs[
+        "DOCUMENT_OPENED"
+      ].find((log) => log.type === "DOCUMENT_OPENED" && log.data.recipientId === recipientId);
 
       const documentRecipientCompleted: TDocumentAuditLogBaseSchema | undefined = auditLogs[
-        'DOCUMENT_RECIPIENT_COMPLETED'
-      ].find((log) => log.type === 'DOCUMENT_RECIPIENT_COMPLETED' && log.data.recipientId === recipientId);
+        "DOCUMENT_RECIPIENT_COMPLETED"
+      ].find(
+        (log) =>
+          log.type === "DOCUMENT_RECIPIENT_COMPLETED" && log.data.recipientId === recipientId,
+      );
 
       const documentRecipientRejected: TDocumentAuditLogBaseSchema | undefined = auditLogs[
-        'DOCUMENT_RECIPIENT_REJECTED'
-      ].find((log) => log.type === 'DOCUMENT_RECIPIENT_REJECTED' && log.data.recipientId === recipientId);
+        "DOCUMENT_RECIPIENT_REJECTED"
+      ].find(
+        (log) => log.type === "DOCUMENT_RECIPIENT_REJECTED" && log.data.recipientId === recipientId,
+      );
 
       const extractedAuthMethods = extractDocumentAuthMethods({
         documentAuth: envelope.authOptions,
@@ -82,35 +87,37 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         auditLogs.DOCUMENT_FIELD_INSERTED.filter(
           (log) => log.data.recipientId === recipient.id && log.data.fieldSecurity,
         ),
-        [prop('createdAt'), 'desc'],
+        [prop("createdAt"), "desc"],
       );
 
       const actionAuthMethod = insertedAuditLogsWithFieldAuth.at(0)?.data?.fieldSecurity?.type;
 
       let authLevel = match(actionAuthMethod)
-        .with('ACCOUNT', () => 'Account Re-Authentication')
-        .with('TWO_FACTOR_AUTH', () => 'Two-Factor Re-Authentication')
-        .with('PASSWORD', () => 'Password Re-Authentication')
-        .with('PASSKEY', () => 'Passkey Re-Authentication')
-        .with('EXPLICIT_NONE', () => 'Email')
+        .with("ACCOUNT", () => "Account Re-Authentication")
+        .with("TWO_FACTOR_AUTH", () => "Two-Factor Re-Authentication")
+        .with("PASSWORD", () => "Password Re-Authentication")
+        .with("PASSKEY", () => "Passkey Re-Authentication")
+        .with("EXPLICIT_NONE", () => "Email")
         .with(undefined, () => null)
         .exhaustive();
 
       if (!authLevel) {
         // The recipient chooses the 2FA method at completion, so only the audit log knows whether it was external.
         const usedExternal2FA = auditLogs.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED.some(
-          (log) => log.data.recipientId === recipientId && log.data.method === 'external',
+          (log) => log.data.recipientId === recipientId && log.data.method === "external",
         );
 
         const accessAuthMethod = usedExternal2FA
-          ? 'EXTERNAL_TWO_FACTOR_AUTH'
-          : extractedAuthMethods.derivedRecipientAccessAuth.find((method) => method !== 'EXTERNAL_TWO_FACTOR_AUTH');
+          ? "EXTERNAL_TWO_FACTOR_AUTH"
+          : extractedAuthMethods.derivedRecipientAccessAuth.find(
+              (method) => method !== "EXTERNAL_TWO_FACTOR_AUTH",
+            );
 
         authLevel = match(accessAuthMethod)
-          .with('ACCOUNT', () => 'Account Authentication')
-          .with('TWO_FACTOR_AUTH', () => 'Two-Factor Authentication')
-          .with('EXTERNAL_TWO_FACTOR_AUTH', () => 'External Two-Factor Authentication')
-          .with(undefined, () => 'Email')
+          .with("ACCOUNT", () => "Account Authentication")
+          .with("TWO_FACTOR_AUTH", () => "Two-Factor Authentication")
+          .with("EXTERNAL_TWO_FACTOR_AUTH", () => "External Two-Factor Authentication")
+          .with(undefined, () => "Email")
           .exhaustive();
       }
 

@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { z } from "zod";
 
 /**
  * Posts to one of the `/api/account/*` routes and answers its JSON, parsed with `schema`. A refusal throws the
@@ -11,8 +11,8 @@ export const postAccountRoute = async <Schema extends z.ZodType>(
   schema: Schema,
 ): Promise<z.infer<Schema>> => {
   const response = await fetch(path, {
-    method: 'POST',
-    credentials: 'same-origin',
+    method: "POST",
+    credentials: "same-origin",
     ...(body instanceof FormData
       ? {
           body,
@@ -20,7 +20,7 @@ export const postAccountRoute = async <Schema extends z.ZodType>(
       : {
           body: JSON.stringify(body),
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
           },
         }),
   });

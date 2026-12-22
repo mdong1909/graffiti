@@ -1,5 +1,5 @@
-import { db } from '@graffiti/db';
-import { sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { sql } from "drizzle-orm";
 
 export const getSignerConversionMonthly = async () => {
   const result = await db.execute<{ month: string; count: string; cume_count: string }>(sql`
@@ -23,4 +23,6 @@ export const getSignerConversionMonthly = async () => {
   }));
 };
 
-export type GetSignerConversionMonthlyResult = Awaited<ReturnType<typeof getSignerConversionMonthly>>;
+export type GetSignerConversionMonthlyResult = Awaited<
+  ReturnType<typeof getSignerConversionMonthly>
+>;

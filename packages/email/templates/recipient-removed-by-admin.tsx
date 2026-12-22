@@ -1,20 +1,20 @@
-import { Body, Container, Head, Hr, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import { TemplateRecipientRemovedByAdmin } from '../template-components/template-recipient-removed-by-admin';
-import type { TemplateRecipientRemovedByAdminProps } from '../template-components/template-recipient-removed-by-admin';
+import { Body, Container, Head, Hr, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import { TemplateRecipientRemovedByAdmin } from "../template-components/template-recipient-removed-by-admin";
+import type { TemplateRecipientRemovedByAdminProps } from "../template-components/template-recipient-removed-by-admin";
 
 type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
 
 export const RecipientRemovedByAdminEmailTemplate = ({
-  audience = 'recipient',
-  documentName = 'Open Source Pledge.pdf',
-  recipientName = 'Lucas Smith',
-  recipientEmail = 'lucas@example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  audience = "recipient",
+  documentName = "Open Source Pledge.pdf",
+  recipientName = "Lucas Smith",
+  recipientEmail = "lucas@example.com",
+  assetBaseUrl = "http://localhost:3002",
 }: RecipientRemovedByAdminEmailTemplateProps) => {
   const previewText =
-    audience === 'recipient'
+    audience === "recipient"
       ? `You have been removed from the document "${documentName}" by an administrator.`
       : `${recipientName} has been removed from the document "${documentName}" by an administrator.`;
 

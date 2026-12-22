@@ -1,18 +1,18 @@
-import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
-import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
+import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
+import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
 
-import { VisuallyHidden } from '@mantine/core';
-import { ArrowUUpLeftIcon } from '@phosphor-icons/react';
-import type { StrokeOptions } from 'perfect-freehand';
-import { getStroke } from 'perfect-freehand';
-import type { MouseEvent, PointerEvent, TouchEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { VisuallyHidden } from "@mantine/core";
+import { ArrowUUpLeftIcon } from "@phosphor-icons/react";
+import type { StrokeOptions } from "perfect-freehand";
+import { getStroke } from "perfect-freehand";
+import type { MouseEvent, PointerEvent, TouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { cn } from '../../lib/utils';
-import { checkSignatureValidity, getSvgPathFromStroke } from './helper';
-import { Point } from './point';
-import { SignaturePadColorPicker } from './signature-pad-color-picker';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import { checkSignatureValidity, getSvgPathFromStroke } from "./helper";
+import { Point } from "./point";
+import { SignaturePadColorPicker } from "./signature-pad-color-picker";
+import classes from "./signature-pad.module.css";
 
 export type SignaturePadDrawProps = {
   className?: string;
@@ -20,7 +20,12 @@ export type SignaturePadDrawProps = {
   onChange: (_signatureDataUrl: string) => void;
 };
 
-export const SignaturePadDraw = ({ className, value, onChange, ...props }: SignaturePadDrawProps) => {
+export const SignaturePadDraw = ({
+  className,
+  value,
+  onChange,
+  ...props
+}: SignaturePadDrawProps) => {
   const $el = useRef<HTMLCanvasElement>(null);
 
   const $imageData = useRef<ImageData | null>(null);
@@ -32,7 +37,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
   const [currentLine, setCurrentLine] = useState<Array<Point>>([]);
   const [isSignatureValid, setIsSignatureValid] = useState<boolean | null>(null);
 
-  const [selectedColor, setSelectedColor] = useState('black');
+  const [selectedColor, setSelectedColor] = useState("black");
 
   const perfectFreehandOptions = useMemo(() => {
     const size = $el.current ? Math.min($el.current.height, $el.current.width) * 0.03 : 10;
@@ -88,21 +93,25 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
 
       // Update the canvas here to draw the lines
       if ($el.current) {
-        const ctx = $el.current.getContext('2d');
+        const ctx = $el.current.getContext("2d");
 
         if (ctx) {
           ctx.restore();
           ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
+          ctx.imageSmoothingQuality = "high";
           ctx.fillStyle = selectedColor;
 
           lines.forEach((line) => {
-            const pathData = new Path2D(getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)));
+            const pathData = new Path2D(
+              getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)),
+            );
 
             ctx.fill(pathData);
           });
 
-          const pathData = new Path2D(getSvgPathFromStroke(getStroke([...currentLine, point], perfectFreehandOptions)));
+          const pathData = new Path2D(
+            getSvgPathFromStroke(getStroke([...currentLine, point], perfectFreehandOptions)),
+          );
           ctx.fill(pathData);
         }
       }
@@ -128,16 +137,18 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     setLines(newLines);
 
     if ($el.current && newLines.length > 0) {
-      const ctx = $el.current.getContext('2d');
+      const ctx = $el.current.getContext("2d");
 
       if (ctx) {
         ctx.restore();
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = "high";
         ctx.fillStyle = selectedColor;
 
         newLines.forEach((line) => {
-          const pathData = new Path2D(getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)));
+          const pathData = new Path2D(
+            getSvgPathFromStroke(getStroke(line, perfectFreehandOptions)),
+          );
           ctx.fill(pathData);
         });
 
@@ -160,7 +171,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
 
     // A press can already be held when the pad mounts (e.g. the one that opened it), so only
     // resume strokes that started on the pad.
-    if ($hasPressStartedOnPad.current && 'buttons' in event && event.buttons === 1) {
+    if ($hasPressStartedOnPad.current && "buttons" in event && event.buttons === 1) {
       onMouseDown(event);
     }
   };
@@ -179,17 +190,17 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
 
   const onClearClick = () => {
     if ($el.current) {
-      const ctx = $el.current.getContext('2d');
+      const ctx = $el.current.getContext("2d");
 
       ctx?.clearRect(0, 0, $el.current.width, $el.current.height);
       $imageData.current = null;
     }
 
     if ($fileInput.current) {
-      $fileInput.current.value = '';
+      $fileInput.current.value = "";
     }
 
-    onChange('');
+    onChange("");
 
     setLines([]);
     setCurrentLine([]);
@@ -206,7 +217,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     setLines(newLines);
 
     // Clear and redraw the canvas
-    const ctx = $el.current.getContext('2d');
+    const ctx = $el.current.getContext("2d");
     const { width, height } = $el.current;
     ctx?.clearRect(0, 0, width, height);
 
@@ -223,7 +234,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     const isEmptySignature = newLines.length === 0 && !$imageData.current;
 
     setIsSignatureValid(isEmptySignature ? null : isValidSignature);
-    onChange(isValidSignature ? $el.current.toDataURL() : '');
+    onChange(isValidSignature ? $el.current.toDataURL() : "");
   };
 
   useEffect(() => {
@@ -232,10 +243,10 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
       $hasPressStartedOnPad.current = false;
     };
 
-    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener("pointerup", onWindowPointerUp);
 
     return () => {
-      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener("pointerup", onWindowPointerUp);
     };
   }, []);
 
@@ -246,7 +257,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     }
 
     if ($el.current && value) {
-      const ctx = $el.current.getContext('2d');
+      const ctx = $el.current.getContext("2d");
 
       const { width, height } = $el.current;
 
@@ -269,8 +280,8 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
       <canvas
         data-testid="signature-pad-draw"
         ref={$el}
-        className={cn(classes.fill, selectedColor === 'black' && classes.invertOnDark)}
-        style={{ touchAction: 'none' }}
+        className={cn(classes.fill, selectedColor === "black" && classes.invertOnDark)}
+        style={{ touchAction: "none" }}
         onPointerMove={(event) => onMouseMove(event)}
         onPointerDown={(event) => onPointerDown(event)}
         onPointerUp={(event) => onMouseUp(event)}
@@ -285,13 +296,25 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
         setSelectedColor={setSelectedColor}
       />
 
-      <div className={cn(classes.bottomRight, classes.fadeable, isPressed && classes.hiddenWhilePressed)}>
+      <div
+        className={cn(
+          classes.bottomRight,
+          classes.fadeable,
+          isPressed && classes.hiddenWhilePressed,
+        )}
+      >
         <button type="button" className={classes.ghostButton} onClick={() => onClearClick()}>
           Clear Signature
         </button>
       </div>
 
-      <div className={cn(classes.bottomLeft, classes.fadeable, isPressed && classes.hiddenWhilePressed)}>
+      <div
+        className={cn(
+          classes.bottomLeft,
+          classes.fadeable,
+          isPressed && classes.hiddenWhilePressed,
+        )}
+      >
         {lines.length > 0 && (
           <button type="button" title="Undo" className={classes.ghostButton} onClick={onUndoClick}>
             <ArrowUUpLeftIcon size={24} className={classes.icon} />
@@ -299,7 +322,9 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
           </button>
         )}
 
-        {isSignatureValid === false && <span className={classes.error}>Signature is too small</span>}
+        {isSignatureValid === false && (
+          <span className={classes.error}>Signature is too small</span>
+        )}
       </div>
     </div>
   );

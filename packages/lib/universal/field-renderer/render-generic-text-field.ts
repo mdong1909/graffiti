@@ -1,6 +1,6 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import { getSignatureFontFamily } from '../../constants/pdf';
+import { getSignatureFontFamily } from "../../constants/pdf";
 import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN,
@@ -8,30 +8,41 @@ import {
   FIELD_DEFAULT_LINE_HEIGHT,
   resolveFieldFontSize,
   resolveFieldOverflowMode,
-} from '../../types/field-meta';
-import { getFieldMetaForType } from '../../utils/field-meta-for-type';
-import { calculateOverflowLayout } from './calculate-overflow-layout';
+} from "../../types/field-meta";
+import { getFieldMetaForType } from "../../utils/field-meta-for-type";
+import { calculateOverflowLayout } from "./calculate-overflow-layout";
 import {
   createFieldHoverInteraction,
   konvaTextFill,
   konvaTextFontFamily,
   upsertFieldGroup,
   upsertFieldRect,
-} from './field-generic-items';
-import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
-import { calculateFieldPosition } from './field-renderer';
+} from "./field-generic-items";
+import type { FieldToRender, RenderFieldElementOptions } from "./field-renderer";
+import { calculateFieldPosition } from "./field-renderer";
 
 const DEFAULT_TEXT_X_PADDING = 6;
 
-const GENERIC_TEXT_FIELD_META_TYPES = ['initials', 'name', 'email', 'date', 'text', 'number'] as const;
+const GENERIC_TEXT_FIELD_META_TYPES = [
+  "initials",
+  "name",
+  "email",
+  "date",
+  "text",
+  "number",
+] as const;
 
 const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOptions) => {
-  const { pageWidth, pageHeight, mode = 'edit', pageLayer, translations } = options;
+  const { pageWidth, pageHeight, mode = "edit", pageLayer, translations } = options;
 
-  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
+  const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(
+    field,
+    pageWidth,
+    pageHeight,
+  );
 
   const fieldMeta = getFieldMetaForType(field.fieldMeta, GENERIC_TEXT_FIELD_META_TYPES);
-  const isHandwriting = fieldMeta?.type === 'initials' && fieldMeta.fontFamily === 'handwriting';
+  const isHandwriting = fieldMeta?.type === "initials" && fieldMeta.fontFamily === "handwriting";
 
   const fieldTypeName = translations?.[field.type] || field.type;
 
@@ -39,7 +50,7 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
     pageLayer.findOne(`#${field.renderId}-text`) ||
     new Konva.Text({
       id: `${field.renderId}-text`,
-      name: 'field-text',
+      name: "field-text",
       listening: false,
     });
 
@@ -53,14 +64,14 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
   // or a user label — overflow should not apply to these, only to actual content.
   let isLabel = true;
   let textToRender: string = fieldMeta?.label || fieldTypeName;
-  let textAlign: 'left' | 'center' | 'right' = 'center';
-  let textVerticalAlign: 'top' | 'middle' | 'bottom' = FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
+  let textAlign: "left" | "center" | "right" = "center";
+  let textVerticalAlign: "top" | "middle" | "bottom" = FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
   let textLineHeight = FIELD_DEFAULT_LINE_HEIGHT;
   let textLetterSpacing = FIELD_DEFAULT_LETTER_SPACING;
 
   // Render default values for text/number if provided for editing mode.
-  if (mode === 'edit' && (fieldMeta?.type === 'text' || fieldMeta?.type === 'number')) {
-    const value = fieldMeta?.type === 'text' ? fieldMeta.text : fieldMeta.value;
+  if (mode === "edit" && (fieldMeta?.type === "text" || fieldMeta?.type === "number")) {
+    const value = fieldMeta?.type === "text" ? fieldMeta.text : fieldMeta.value;
 
     if (value) {
       isLabel = false;
@@ -75,13 +86,13 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
 
   // Default to blank for export mode since we want to ensure we don't show
   // any placeholder text or labels unless actually it's inserted.
-  if (mode === 'export') {
-    textToRender = '';
+  if (mode === "export") {
+    textToRender = "";
   }
 
   // Fallback render readonly fields if prefilled value exists.
-  if (field?.fieldMeta?.readOnly && (fieldMeta?.type === 'text' || fieldMeta?.type === 'number')) {
-    const value = fieldMeta?.type === 'text' ? fieldMeta.text : fieldMeta.value;
+  if (field?.fieldMeta?.readOnly && (fieldMeta?.type === "text" || fieldMeta?.type === "number")) {
+    const value = fieldMeta?.type === "text" ? fieldMeta.text : fieldMeta.value;
 
     if (value) {
       isLabel = false;
@@ -101,7 +112,7 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
 
     textAlign = fieldMeta?.textAlign || FIELD_DEFAULT_GENERIC_ALIGN;
 
-    if (fieldMeta?.type === 'text' || fieldMeta?.type === 'number') {
+    if (fieldMeta?.type === "text" || fieldMeta?.type === "number") {
       textVerticalAlign = fieldMeta.verticalAlign || FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
       textLetterSpacing = fieldMeta.letterSpacing || FIELD_DEFAULT_LETTER_SPACING;
       textLineHeight = fieldMeta.lineHeight || FIELD_DEFAULT_LINE_HEIGHT;
@@ -161,8 +172,11 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
   };
 };
 
-export const renderGenericTextFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
-  const { mode = 'edit', pageLayer, color } = options;
+export const renderGenericTextFieldElement = (
+  field: FieldToRender,
+  options: RenderFieldElementOptions,
+) => {
+  const { mode = "edit", pageLayer, color } = options;
   const { pageWidth, pageHeight } = options;
   const fieldMeta = getFieldMetaForType(field.fieldMeta, GENERIC_TEXT_FIELD_META_TYPES);
 
@@ -171,7 +185,7 @@ export const renderGenericTextFieldElement = (field: FieldToRender, options: Ren
   // Clear previous children and listeners to re-render fresh.
   const fieldGroup = upsertFieldGroup(field, options);
   fieldGroup.removeChildren();
-  fieldGroup.off('transform');
+  fieldGroup.off("transform");
 
   // Assign elements to group and any listeners that should only be run on initialization.
   if (isFirstRender) {
@@ -195,7 +209,7 @@ export const renderGenericTextFieldElement = (field: FieldToRender, options: Ren
   fieldGroup.add(fieldRect);
   fieldGroup.add(fieldText);
 
-  fieldGroup.on('transform', () => {
+  fieldGroup.on("transform", () => {
     const groupScaleX = fieldGroup.scaleX();
     const groupScaleY = fieldGroup.scaleY();
 
@@ -211,12 +225,12 @@ export const renderGenericTextFieldElement = (field: FieldToRender, options: Ren
     fieldText.y(0);
     fieldText.width(rectWidth - DEFAULT_TEXT_X_PADDING * 2);
     fieldText.height(rectHeight);
-    fieldText.wrap('word');
+    fieldText.wrap("word");
 
     fieldGroup.getLayer()?.batchDraw();
   });
 
-  fieldGroup.on('transformend', () => {
+  fieldGroup.on("transformend", () => {
     fieldText.scaleX(1);
     fieldText.scaleY(1);
 
@@ -255,12 +269,12 @@ export const renderGenericTextFieldElement = (field: FieldToRender, options: Ren
   });
 
   // Handle export mode.
-  if (mode === 'export') {
+  if (mode === "export") {
     // Hide the rectangle.
     fieldRect.opacity(0);
   }
 
-  if (color !== 'readOnly' && mode !== 'export') {
+  if (color !== "readOnly" && mode !== "export") {
     createFieldHoverInteraction({ fieldGroup, fieldRect, options });
   }
 

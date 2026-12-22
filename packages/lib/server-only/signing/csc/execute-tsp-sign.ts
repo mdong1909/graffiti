@@ -1,35 +1,44 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, documentDatas, envelopes, fields, recipients } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { jobs } from '@graffiti/lib/jobs/client';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { triggerWebhook } from '@graffiti/lib/server-only/webhooks/trigger/trigger-webhook';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '@graffiti/lib/types/webhook-payload';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { PDF } from '@libpdf/core';
-import { and, eq, ne, notExists, sql } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import {
+  documentAuditLogs,
+  documentDatas,
+  envelopes,
+  fields,
+  recipients,
+} from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { jobs } from "@graffiti/lib/jobs/client";
+import { getRecipientByToken } from "@graffiti/lib/server-only/recipient/get-recipient-by-token";
+import { triggerWebhook } from "@graffiti/lib/server-only/webhooks/trigger/trigger-webhook";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "@graffiti/lib/types/webhook-payload";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+import { assertRecipientFieldsComplete } from "@graffiti/lib/utils/signing-items";
+import { PDF } from "@libpdf/core";
+import { and, eq, ne, notExists, sql } from "drizzle-orm";
 
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
-import { CSC_DIGESTS } from './algorithm-resolver';
-import { decodeCscCertChain } from './cert-chain';
-import { decryptCscToken } from './ciphers';
-import { cscSignHash } from './client/signatures';
-import { loadCscCredential } from './credential';
-import { buildTspAnchorName } from './pdf-names';
-import { consumeCscSession, loadCscSession } from './sign-session';
-import { CscCaptureSigner } from './signers/capture-signer';
-import { CscFifoSigner } from './signers/fifo-signer';
-import { getCscTransport } from './transport';
-import { resolveCscSignTimeTsa } from './tsa-resolver';
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { hashOidForDigest, policyToLibpdfSignerAlgo } from "./algorithm-resolver";
+import { CSC_DIGESTS } from "./algorithm-resolver";
+import { decodeCscCertChain } from "./cert-chain";
+import { decryptCscToken } from "./ciphers";
+import { cscSignHash } from "./client/signatures";
+import { loadCscCredential } from "./credential";
+import { buildTspAnchorName } from "./pdf-names";
+import { consumeCscSession, loadCscSession } from "./sign-session";
+import { CscCaptureSigner } from "./signers/capture-signer";
+import { CscFifoSigner } from "./signers/fifo-signer";
+import { getCscTransport } from "./transport";
+import { resolveCscSignTimeTsa } from "./tsa-resolver";
 
 /**
  * CSC TSP sign-time orchestrator.
@@ -63,7 +72,7 @@ export type ExecuteTspSignOptions = {
   requestMetadata?: RequestMetadata;
 };
 
-export type ExecuteTspSignResult = { outcome: 'signed' } | { outcome: 'already_signed' };
+export type ExecuteTspSignResult = { outcome: "signed" } | { outcome: "already_signed" };
 
 type CapturedItem = {
   envelopeItemId: string;
@@ -79,7 +88,9 @@ type SignedItemDataUpdate = {
   uploadedData: string;
 };
 
-export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<ExecuteTspSignResult> => {
+export const executeTspSign = async (
+  opts: ExecuteTspSignOptions,
+): Promise<ExecuteTspSignResult> => {
   const { sessionId, recipientToken, requestMetadata } = opts;
 
   const session = await loadCscSession(sessionId);
@@ -100,7 +111,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (recipient.id !== session.recipientId) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'CSC session does not belong to the recipient identified by token.',
+      message: "CSC session does not belong to the recipient identified by token.",
     });
   }
 
@@ -108,18 +119,18 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // leave the client retrying after the recipient row already flipped to
   // SIGNED. Return success rather than re-running.
   if (recipient.signingStatus === SigningStatus.SIGNED) {
-    return { outcome: 'already_signed' };
+    return { outcome: "already_signed" };
   }
 
   if (!session.encryptedSad || !session.sadExpiresAt) {
     throw new AppError(AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN, {
-      message: 'CSC session has no attached SAD — credential-scope OAuth must complete first.',
+      message: "CSC session has no attached SAD — credential-scope OAuth must complete first.",
     });
   }
 
   if (session.sadExpiresAt.getTime() <= Date.now()) {
     throw new AppError(AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN, {
-      message: 'CSC SAD expired before sign-time execution.',
+      message: "CSC SAD expired before sign-time execution.",
     });
   }
 
@@ -127,7 +138,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (!sad) {
     throw new AppError(AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN, {
-      message: 'CSC SAD decrypt failed — key rotation or row corruption.',
+      message: "CSC SAD decrypt failed — key rotation or row corruption.",
     });
   }
 
@@ -135,31 +146,31 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (!credential) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'CSC credential missing at sign time.',
+      message: "CSC credential missing at sign time.",
     });
   }
 
   if (!credential.certCache) {
     throw new AppError(AppErrorCode.CSC_CERT_INVALID, {
-      message: 'CSC credential has no persisted certificate chain.',
+      message: "CSC credential has no persisted certificate chain.",
     });
   }
 
   if (credential.keyLenBits === null) {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
-      message: 'CSC credential omits persisted keyLenBits — service-scope OAuth must re-run.',
+      message: "CSC credential omits persisted keyLenBits — service-scope OAuth must re-run.",
     });
   }
 
   if (!credential.serviceTokenCiphertext || !credential.serviceTokenExpiresAt) {
     throw new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
-      message: 'CSC credential has no persisted service token — recipient must re-auth.',
+      message: "CSC credential has no persisted service token — recipient must re-auth.",
     });
   }
 
   if (credential.serviceTokenExpiresAt.getTime() <= Date.now()) {
     throw new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
-      message: 'CSC service token expired — recipient must re-auth via service-scope OAuth.',
+      message: "CSC service token expired — recipient must re-auth via service-scope OAuth.",
     });
   }
 
@@ -167,18 +178,18 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (!serviceToken) {
     throw new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
-      message: 'CSC service token decrypt failed — operator re-auth required.',
+      message: "CSC service token decrypt failed — operator re-auth required.",
     });
   }
 
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    keyType: parseOneOf(["RSA", "ECDSA"], credential.keyType),
     digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
-    hashAlgoOid: '',
+    hashAlgoOid: "",
   });
 
   const envelope = await db.query.envelopes.findFirst({
@@ -214,7 +225,9 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   for (let i = 0; i < session.items.length; i++) {
     const sessionItem = session.items[i];
 
-    const envelopeItem = envelope.envelopeItems.find((item) => item.id === sessionItem.envelopeItemId);
+    const envelopeItem = envelope.envelopeItems.find(
+      (item) => item.id === sessionItem.envelopeItemId,
+    );
 
     if (!envelopeItem) {
       throw new AppError(AppErrorCode.CSC_BASE_DOCUMENT_MUTATED, {
@@ -255,17 +268,17 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       signer: captureSigner,
       fieldName: anchorName,
       signingTime: session.signingTime,
-      level: 'B-B',
+      level: "B-B",
       digestAlgorithm: algo.digestAlgorithm,
     });
 
     if (captureSigner.capturedDigest === null) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'CscCaptureSigner was not invoked by pdf.sign during sign-time capture.',
+        message: "CscCaptureSigner was not invoked by pdf.sign during sign-time capture.",
       });
     }
 
-    const recapturedDigestB64 = Buffer.from(captureSigner.capturedDigest).toString('base64');
+    const recapturedDigestB64 = Buffer.from(captureSigner.capturedDigest).toString("base64");
 
     if (recapturedDigestB64 !== sessionItem.hashB64) {
       throw new AppError(AppErrorCode.CSC_BASE_DOCUMENT_MUTATED, {
@@ -285,14 +298,14 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   for (let i = 0; i < capturedItems.length; i++) {
     if (capturedItems[i].envelopeItemId !== session.items[i].envelopeItemId) {
       throw new AppError(AppErrorCode.CSC_EMBED_FAILED, {
-        message: 'Capture-pass item ordering diverged from session-pinned ordering.',
+        message: "Capture-pass item ordering diverged from session-pinned ordering.",
       });
     }
   }
 
   if (capturedItems.length === 0) {
     throw new AppError(AppErrorCode.CSC_EMBED_FAILED, {
-      message: 'CSC session contains no items — nothing to sign.',
+      message: "CSC session contains no items — nothing to sign.",
     });
   }
 
@@ -333,7 +346,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   for (let i = 0; i < capturedItems.length; i++) {
     const captured = capturedItems[i];
-    const sigBytes = Buffer.from(signHashResp.signatures[i], 'base64');
+    const sigBytes = Buffer.from(signHashResp.signatures[i], "base64");
 
     const pdfDoc = await PDF.load(captured.pdfBytes);
 
@@ -348,7 +361,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       signer: fifoSigner,
       fieldName: captured.anchorName,
       signingTime: session.signingTime,
-      level: 'B-T',
+      level: "B-T",
       timestampAuthority,
       digestAlgorithm: algo.digestAlgorithm,
     });
@@ -361,12 +374,14 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       });
     }
 
-    const fileName = envelope.title.endsWith('.pdf') ? envelope.title : `${envelope.title || 'envelope'}.pdf`;
+    const fileName = envelope.title.endsWith(".pdf")
+      ? envelope.title
+      : `${envelope.title || "envelope"}.pdf`;
 
     const uploaded = await putPdfFileServerSide(
       {
         name: fileName,
-        type: 'application/pdf',
+        type: "application/pdf",
         arrayBuffer: async () => signResult.bytes,
       },
       envelopeItem.documentData.initialData ?? undefined,
@@ -389,7 +404,10 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // changes. Mirrors `materializeTspAnchorsForEnvelope`.
   await db.transaction(async (tx) => {
     for (const { envelopeItemDataId, uploadedData } of signedItemDataUpdates) {
-      await tx.update(documentDatas).set({ data: uploadedData }).where(eq(documentDatas.id, envelopeItemDataId));
+      await tx
+        .update(documentDatas)
+        .set({ data: uploadedData })
+        .where(eq(documentDatas.id, envelopeItemDataId));
     }
 
     await tx
@@ -471,7 +489,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   });
 
   await jobs.triggerJob({
-    name: 'send.recipient.signed.email',
+    name: "send.recipient.signed.email",
     payload: {
       envelopeId: envelope.id,
       recipientId: recipient.id,
@@ -496,7 +514,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (pendingRecipients.length > 0) {
     await jobs.triggerJob({
-      name: 'send.document.pending.email',
+      name: "send.document.pending.email",
       payload: {
         envelopeId: envelope.id,
         recipientId: recipient.id,
@@ -509,7 +527,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     const [nextRecipient] = pendingRecipients;
 
     await jobs.triggerJob({
-      name: 'send.signing.requested.email',
+      name: "send.signing.requested.email",
       payload: {
         userId: envelope.userId,
         envelopeId: envelope.id,
@@ -540,7 +558,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   if (haveAllRecipientsSigned) {
     await jobs.triggerJob({
-      name: 'internal.seal-document',
+      name: "internal.seal-document",
       payload: {
         envelopeId: envelope.id,
         requestMetadata,
@@ -569,5 +587,5 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     teamId: updatedDocument.teamId ?? undefined,
   });
 
-  return { outcome: 'signed' };
+  return { outcome: "signed" };
 };

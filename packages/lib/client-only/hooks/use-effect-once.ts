@@ -1,5 +1,5 @@
-import type { EffectCallback } from 'react';
-import { useEffect } from 'react';
+import type { EffectCallback } from "react";
+import { useEffect } from "react";
 
 /**
  * Dangerously runs an effect "once" by ignoring the depedencies of a given effect.

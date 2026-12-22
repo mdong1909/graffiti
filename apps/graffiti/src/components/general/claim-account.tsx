@@ -1,30 +1,38 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { getConfig } from '@graffiti/lib/utils/config';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import type { TurnstileInstance } from '@marsidev/react-turnstile';
-import { Turnstile } from '@marsidev/react-turnstile';
-import { useRouter } from '@void/react';
-import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { auth } from 'void/client';
-import { z } from 'zod';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZPasswordSchema } from "@graffiti/lib/types/auth/password";
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { getConfig } from "@graffiti/lib/utils/config";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import { Turnstile } from "@marsidev/react-turnstile";
+import { useRouter } from "@void/react";
+import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { auth } from "void/client";
+import { z } from "zod";
 
-import classes from './claim-account.module.css';
+import classes from "./claim-account.module.css";
 
 const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
-  SIGNUP_DISPOSABLE_EMAIL: 'Disposable email addresses are not allowed. Please sign up with a permanent email address.',
+  SIGNUP_DISPOSABLE_EMAIL:
+    "Disposable email addresses are not allowed. Please sign up with a permanent email address.",
   [AppErrorCode.ALREADY_EXISTS]:
-    'We were unable to create your account. If you already have an account, try signing in instead.',
+    "We were unable to create your account. If you already have an account, try signing in instead.",
   [AppErrorCode.INVALID_REQUEST]:
-    'We were unable to create your account. Please review the information you provided and try again.',
+    "We were unable to create your account. Please review the information you provided and try again.",
 };
 
 export type ClaimAccountProps = {
@@ -42,11 +50,11 @@ const ZClaimAccountFormSchema = z
   .refine(
     (data) => {
       const { name, email, password } = data;
-      return !password.includes(name) && !password.includes(email.split('@')[0]);
+      return !password.includes(name) && !password.includes(email.split("@")[0]);
     },
     {
-      message: 'Password should not be common or based on personal information',
-      path: ['password'],
+      message: "Password should not be common or based on personal information",
+      path: ["password"],
     },
   );
 
@@ -62,9 +70,9 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
 
   const form = useForm<TClaimAccountFormSchema>({
     values: {
-      name: defaultName ?? '',
+      name: defaultName ?? "",
       email: defaultEmail,
-      password: '',
+      password: "",
     },
     resolver: zodResolver(ZClaimAccountFormSchema),
   });
@@ -76,10 +84,12 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
       let token: string | undefined;
 
       if (turnstileSiteKey) {
-        token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
+        token = await turnstileRef.current
+          ?.getResponsePromise(3000)
+          .catch((error: unknown) => undefined);
 
         if (!token) {
-          setSubmitError('Please complete the CAPTCHA challenge before signing in.');
+          setSubmitError("Please complete the CAPTCHA challenge before signing in.");
 
           return;
         }
@@ -90,7 +100,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
         email,
         password,
         fetchOptions: {
-          headers: token ? { 'x-captcha-response': token } : undefined,
+          headers: token ? { "x-captcha-response": token } : undefined,
         },
       });
 
@@ -104,7 +114,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      const errorMessage = SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
+      const errorMessage =
+        SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
 
       setSubmitError(errorMessage);
 
@@ -163,8 +174,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
                   ref={turnstileRef}
                   siteKey={turnstileSiteKey}
                   options={{
-                    size: 'flexible',
-                    appearance: 'always',
+                    size: "flexible",
+                    appearance: "always",
                   }}
                 />
               </div>

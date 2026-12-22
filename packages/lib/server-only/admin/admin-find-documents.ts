@@ -1,13 +1,13 @@
-import type { SQL } from 'drizzle-orm';
-import { and, desc, eq, exists, ilike, inArray, or } from 'drizzle-orm';
-import { z } from 'zod';
+import type { SQL } from "drizzle-orm";
+import { and, desc, eq, exists, ilike, inArray, or } from "drizzle-orm";
+import { z } from "zod";
 
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
 
-import { MAX_POSTGRES_INT } from '../../constants/app';
-import type { FindResultResponse } from '../../types/search-params';
+import { MAX_POSTGRES_INT } from "../../constants/app";
+import type { FindResultResponse } from "../../types/search-params";
 
 export interface AdminFindDocumentsOptions {
   query?: string;
@@ -29,11 +29,15 @@ const emptyResponse = {
   totalPages: 0,
 };
 
-export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: AdminFindDocumentsOptions) => {
+export const adminFindDocuments = async ({
+  query,
+  page = 1,
+  perPage = 10,
+}: AdminFindDocumentsOptions) => {
   let termFilters: SQL | undefined = query ? ilike(envelopes.title, `%${query}%`) : undefined;
 
-  if (query?.startsWith('user:')) {
-    const parsedUserId = ZPositiveIntegerSchema.safeParse(query.slice('user:'.length));
+  if (query?.startsWith("user:")) {
+    const parsedUserId = ZPositiveIntegerSchema.safeParse(query.slice("user:".length));
 
     if (parsedUserId.success) {
       termFilters = eq(envelopes.userId, parsedUserId.data);
@@ -42,8 +46,8 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
     }
   }
 
-  if (query?.startsWith('team:')) {
-    const parsedTeamId = ZPositiveIntegerSchema.safeParse(query.slice('team:'.length));
+  if (query?.startsWith("team:")) {
+    const parsedTeamId = ZPositiveIntegerSchema.safeParse(query.slice("team:".length));
 
     if (parsedTeamId.success) {
       termFilters = eq(envelopes.teamId, parsedTeamId.data);
@@ -52,8 +56,8 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
     }
   }
 
-  if (query?.startsWith('recipient:')) {
-    const recipientQuery = query.slice('recipient:'.length).trim();
+  if (query?.startsWith("recipient:")) {
+    const recipientQuery = query.slice("recipient:".length).trim();
 
     if (recipientQuery.length === 0) {
       return emptyResponse;
@@ -69,7 +73,9 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
         db
           .select({ id: recipients.id })
           .from(recipients)
-          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.id, parsedRecipientId.data))),
+          .where(
+            and(eq(recipients.envelopeId, envelopes.id), eq(recipients.id, parsedRecipientId.data)),
+          ),
       );
     } else {
       termFilters = exists(
@@ -79,14 +85,17 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
           .where(
             and(
               eq(recipients.envelopeId, envelopes.id),
-              or(ilike(recipients.email, `%${recipientQuery}%`), ilike(recipients.name, `%${recipientQuery}%`)),
+              or(
+                ilike(recipients.email, `%${recipientQuery}%`),
+                ilike(recipients.name, `%${recipientQuery}%`),
+              ),
             ),
           ),
       );
     }
   }
 
-  if (query?.startsWith('envelope_')) {
+  if (query?.startsWith("envelope_")) {
     termFilters = eq(envelopes.id, query);
   }
 

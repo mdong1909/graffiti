@@ -47,7 +47,7 @@
     background-color: var(--mantine-color-default-hover);
   }
 
-  .dropzone[data-drag-active='true'] {
+  .dropzone[data-drag-active="true"] {
     border-color: var(--mantine-primary-color-filled);
     background-color: var(--mantine-primary-color-light);
   }

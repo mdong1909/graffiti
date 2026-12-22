@@ -1,25 +1,28 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import type { FieldType } from '@graffiti/db/enums';
-import { documentAuditLogs, fields as fieldsTable } from '@graffiti/db/schema';
-import type { Field } from '@graffiti/db/types';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import type { TFieldMetaSchema as FieldMeta } from '@graffiti/lib/types/field-meta';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { isGeneratedDatabaseId } from '@graffiti/lib/universal/id';
-import { createDocumentAuditLogData, diffFieldChanges } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq, inArray } from 'drizzle-orm';
-import { isDeepEqual } from 'remeda';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import type { FieldType } from "@graffiti/db/enums";
+import { documentAuditLogs, fields as fieldsTable } from "@graffiti/db/schema";
+import type { Field } from "@graffiti/db/types";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from "@graffiti/lib/types/field-meta";
+import type { TFieldMetaSchema as FieldMeta } from "@graffiti/lib/types/field-meta";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { isGeneratedDatabaseId } from "@graffiti/lib/universal/id";
+import {
+  createDocumentAuditLogData,
+  diffFieldChanges,
+} from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq, inArray } from "drizzle-orm";
+import { isDeepEqual } from "remeda";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
-import { assertFieldIdsUnique } from '../../utils/fields';
-import { canRecipientFieldsBeModified } from '../../utils/recipients';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { assertFieldMetaValid } from './validate-field-meta';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from "../../utils/field-groups";
+import { assertFieldIdsUnique } from "../../utils/fields";
+import { canRecipientFieldsBeModified } from "../../utils/recipients";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { assertFieldMetaValid } from "./validate-field-meta";
 
 export interface SetFieldsForDocumentOptions {
   userId: number;
@@ -54,7 +57,7 @@ export const setFieldsForDocument = async ({
 
   if (!unlockedEnvelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
@@ -80,13 +83,13 @@ export const setFieldsForDocument = async ({
 
     if (!envelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+        message: "Document not found",
       });
     }
 
     if (envelope.completedAt) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Document already complete',
+        message: "Document already complete",
       });
     }
 
@@ -99,7 +102,7 @@ export const setFieldsForDocument = async ({
     for (const removedField of removedFields) {
       if (!canRecipientFieldsBeModified(removedField.recipient, existingFields)) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Recipient has already interacted with the document.',
+          message: "Recipient has already interacted with the document.",
         });
       }
     }
@@ -110,7 +113,9 @@ export const setFieldsForDocument = async ({
       const recipient = envelope.recipients.find((recipient) => recipient.id === field.recipientId);
 
       // Check whether the field is being attached to an allowed envelope item.
-      const foundEnvelopeItem = envelope.envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId);
+      const foundEnvelopeItem = envelope.envelopeItems.find(
+        (envelopeItem) => envelopeItem.id === field.envelopeItemId,
+      );
 
       if (!foundEnvelopeItem) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -134,20 +139,23 @@ export const setFieldsForDocument = async ({
           !canRecipientFieldsBeModified(recipient, existingFields))
       ) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Cannot modify a field where the recipient has already interacted with the document',
+          message:
+            "Cannot modify a field where the recipient has already interacted with the document",
         });
       }
 
       // Prevent creating new fields when recipient has interacted with the document.
       if (!existing && !canRecipientFieldsBeModified(recipient, existingFields)) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Cannot modify a field where the recipient has already interacted with the document',
+          message:
+            "Cannot modify a field where the recipient has already interacted with the document",
         });
       }
 
       // An omitted value keeps the stored one, an explicit null clears it.
       const groupId = field.groupId === undefined ? (existing?.groupId ?? null) : field.groupId;
-      const externalId = field.externalId === undefined ? (existing?.externalId ?? null) : field.externalId;
+      const externalId =
+        field.externalId === undefined ? (existing?.externalId ?? null) : field.externalId;
 
       assertFieldGroupAllowedForType(field.type, groupId);
 
@@ -163,7 +171,8 @@ export const setFieldsForDocument = async ({
       // pass for a group which does not match what is stored.
       const isMovingExistingField =
         existing !== undefined &&
-        (existing.recipientId !== field.recipientId || existing.envelopeItemId !== field.envelopeItemId);
+        (existing.recipientId !== field.recipientId ||
+          existing.envelopeItemId !== field.envelopeItemId);
 
       if (isMovingExistingField && (existing.groupId || groupId)) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -228,7 +237,8 @@ export const setFieldsForDocument = async ({
 
         // An existing field is only updated while it stays on the same envelope item, otherwise
         // a new field is created, as the old upsert filter did.
-        const persistedField = field._persisted?.envelopeItemId === field.envelopeItemId ? field._persisted : undefined;
+        const persistedField =
+          field._persisted?.envelopeItemId === field.envelopeItemId ? field._persisted : undefined;
 
         const [upsertedField] = persistedField
           ? await tx
@@ -249,7 +259,7 @@ export const setFieldsForDocument = async ({
                 id: field._persisted ? undefined : (field.id ?? undefined),
                 ...fieldValues,
                 type: field.type,
-                customText: '',
+                customText: "",
                 inserted: false,
                 envelopeId: envelope.id,
                 envelopeItemId: field.envelopeItemId,
@@ -354,14 +364,14 @@ export const setFieldsForDocument = async ({
  * A new field's id must be one the editor made, and not one another field already has: the id is the primary key,
  * so a taken one would fail the insert, or name a field of another envelope.
  */
-const assertNewFieldIdsFree = async (tx: Pick<typeof db, 'query'>, newFieldIds: Array<string>) => {
+const assertNewFieldIdsFree = async (tx: Pick<typeof db, "query">, newFieldIds: Array<string>) => {
   if (newFieldIds.length === 0) {
     return;
   }
 
-  if (newFieldIds.some((id) => !isGeneratedDatabaseId('field', id))) {
+  if (newFieldIds.some((id) => !isGeneratedDatabaseId("field", id))) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'A new field id must be a generated field id',
+      message: "A new field id must be a generated field id",
     });
   }
 
@@ -407,8 +417,10 @@ const hasFieldBeenChanged = (field: Field, newFieldData: FieldData) => {
   const currentFieldMeta = field.fieldMeta || null;
   const newFieldMeta = newFieldData.fieldMeta || null;
 
-  const hasGroupIdChanged = newFieldData.groupId !== undefined && field.groupId !== newFieldData.groupId;
-  const hasExternalIdChanged = newFieldData.externalId !== undefined && field.externalId !== newFieldData.externalId;
+  const hasGroupIdChanged =
+    newFieldData.groupId !== undefined && field.groupId !== newFieldData.groupId;
+  const hasExternalIdChanged =
+    newFieldData.externalId !== undefined && field.externalId !== newFieldData.externalId;
 
   return (
     field.envelopeItemId !== newFieldData.envelopeItemId ||

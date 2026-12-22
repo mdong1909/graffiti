@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs, envelopeItems, fields } from '@graffiti/db/schema';
-import type { Envelope, EnvelopeItem, Recipient } from '@graffiti/db/types';
+import { db } from "@graffiti/db";
+import { documentAuditLogs, envelopeItems, fields } from "@graffiti/db/schema";
+import type { Envelope, EnvelopeItem, Recipient } from "@graffiti/db/types";
 import {
   convertPlaceholdersToFieldInputs,
   extractPdfPlaceholders,
-} from '@graffiti/lib/server-only/pdf/auto-place-fields';
-import { findRecipientByPlaceholder } from '@graffiti/lib/server-only/pdf/helpers';
-import { insertFormValuesInPdf } from '@graffiti/lib/server-only/pdf/insert-form-values-in-pdf';
-import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { prefixedId } from '@graffiti/lib/universal/id';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { inArray } from 'drizzle-orm';
+} from "@graffiti/lib/server-only/pdf/auto-place-fields";
+import { findRecipientByPlaceholder } from "@graffiti/lib/server-only/pdf/helpers";
+import { insertFormValuesInPdf } from "@graffiti/lib/server-only/pdf/insert-form-values-in-pdf";
+import { normalizePdf } from "@graffiti/lib/server-only/pdf/normalize-pdf";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { prefixedId } from "@graffiti/lib/universal/id";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { inArray } from "drizzle-orm";
 
 type UnsafeCreateEnvelopeItemsOptions = {
   files: Array<{
@@ -56,19 +56,19 @@ export const UNSAFE_createEnvelopeItems = async ({
       }
 
       const { pdf: normalized } = await normalizePdf(buffer, {
-        flattenForm: envelope.type !== 'TEMPLATE',
+        flattenForm: envelope.type !== "TEMPLATE",
       });
 
       const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
 
       const { documentData } = await putPdfFileServerSide({
         name: file.name,
-        type: 'application/pdf',
+        type: "application/pdf",
         arrayBuffer: async () => cleanedPdf,
       });
 
       return {
-        id: prefixedId('envelope_item'),
+        id: prefixedId("envelope_item"),
         title: file.name,
         clientId,
         documentDataId: documentData.id,
@@ -135,7 +135,9 @@ export const UNSAFE_createEnvelopeItems = async ({
           continue;
         }
 
-        const createdItem = createdItems.find((ci) => ci.documentDataId === uploadedItem.documentDataId);
+        const createdItem = createdItems.find(
+          (ci) => ci.documentDataId === uploadedItem.documentDataId,
+        );
 
         if (!createdItem) {
           continue;
@@ -144,7 +146,12 @@ export const UNSAFE_createEnvelopeItems = async ({
         const fieldsToCreate = convertPlaceholdersToFieldInputs(
           uploadedItem.placeholders,
           (recipientPlaceholder, placeholder) =>
-            findRecipientByPlaceholder(recipientPlaceholder, placeholder, orderedRecipients, orderedRecipients),
+            findRecipientByPlaceholder(
+              recipientPlaceholder,
+              placeholder,
+              orderedRecipients,
+              orderedRecipients,
+            ),
           createdItem.id,
         );
 
@@ -160,7 +167,7 @@ export const UNSAFE_createEnvelopeItems = async ({
               positionY: String(field.positionY),
               width: String(field.width),
               height: String(field.height),
-              customText: '',
+              customText: "",
               inserted: false,
               fieldMeta: field.fieldMeta || undefined,
             })),

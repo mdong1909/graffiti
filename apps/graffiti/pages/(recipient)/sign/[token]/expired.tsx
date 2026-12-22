@@ -1,15 +1,15 @@
-import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { HourglassSimpleLowIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
+import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { HourglassSimpleLowIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
 
-import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
-import { SigningDocumentName } from '~/components/general/document-signing/signing-document-name';
-import { RecipientBranding } from '~/components/general/recipient-branding';
-import { useCspNonce } from '~/utils/nonce';
+import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
+import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
+import { RecipientBranding } from "~/components/general/recipient-branding";
+import { useCspNonce } from "~/utils/nonce";
 
-import type { Props } from './expired.server';
+import type { Props } from "./expired.server";
 
 export default function ExpiredSigningPage(props: Props) {
   const { sessionData } = useOptionalSession();
@@ -44,8 +44,8 @@ export default function ExpiredSigningPage(props: Props) {
           )
         }
       >
-        The signing deadline for this document has passed. Please contact the document owner if you need a new copy to
-        sign.
+        The signing deadline for this document has passed. Please contact the document owner if you
+        need a new copy to sign.
       </StatusPage>
     </>
   );

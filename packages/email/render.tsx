@@ -1,11 +1,11 @@
-import { DEFAULT_BRAND_COLORS } from '@graffiti/lib/constants/theme';
-import type { EmailBrandingColors } from '@graffiti/lib/utils/email-branding-colors';
-import { resolveEmailBrandingColors } from '@graffiti/lib/utils/email-branding-colors';
-import * as ReactEmail from '@react-email/render';
+import { DEFAULT_BRAND_COLORS } from "@graffiti/lib/constants/theme";
+import type { EmailBrandingColors } from "@graffiti/lib/utils/email-branding-colors";
+import { resolveEmailBrandingColors } from "@graffiti/lib/utils/email-branding-colors";
+import * as ReactEmail from "@react-email/render";
 
-import { Tailwind } from './components';
-import { BrandingProvider } from './providers/branding';
-import type { BrandingSettings } from './providers/branding';
+import { Tailwind } from "./components";
+import { BrandingProvider } from "./providers/branding";
+import type { BrandingSettings } from "./providers/branding";
 
 export type RenderOptions = ReactEmail.Options & {
   branding?: BrandingSettings;
@@ -41,15 +41,15 @@ const buildEmailColors = (brandingColors?: EmailBrandingColors): Record<string, 
     background: c.background,
     foreground: c.foreground,
     muted: c.muted,
-    'muted-foreground': c.mutedForeground,
+    "muted-foreground": c.mutedForeground,
     primary: c.primary,
-    'primary-foreground': c.primaryForeground,
+    "primary-foreground": c.primaryForeground,
     secondary: c.secondary,
-    'secondary-foreground': c.secondaryForeground,
+    "secondary-foreground": c.secondaryForeground,
     accent: c.accent,
-    'accent-foreground': c.accentForeground,
+    "accent-foreground": c.accentForeground,
     destructive: c.destructive,
-    'destructive-foreground': c.destructiveForeground,
+    "destructive-foreground": c.destructiveForeground,
     warning: c.warning,
     border: c.border,
   };

@@ -1,16 +1,23 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, documentDatas, envelopes } from '@graffiti/db/schema';
-import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Recipient, User } from '@graffiti/db/types';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
-import { HttpTimestampAuthority, PDF } from '@libpdf/core';
-import type { TimestampAuthority } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, documentDatas, envelopes } from "@graffiti/db/schema";
+import type {
+  DocumentData,
+  DocumentMeta,
+  Envelope,
+  EnvelopeItem,
+  Recipient,
+  User,
+} from "@graffiti/db/types";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
+import type { CreateDocumentAuditLogDataResponse } from "@graffiti/lib/utils/document-audit-logs";
+import { HttpTimestampAuthority, PDF } from "@libpdf/core";
+import type { TimestampAuthority } from "@libpdf/core";
+import { eq } from "drizzle-orm";
 
-import { resolveCscSealTimeTsa } from './tsa-resolver';
+import { resolveCscSealTimeTsa } from "./tsa-resolver";
 
 /**
  * TSP envelope finalisation step run from the `seal-document` job.
@@ -37,7 +44,7 @@ export type FinalizeTspEnvelopeCompletionOptions = {
     documentMeta: DocumentMeta | null;
     recipients: Array<Recipient>;
     envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
-    user: Pick<User, 'name' | 'email'>;
+    user: Pick<User, "name" | "email">;
   };
   envelopeCompletedAuditLog: CreateDocumentAuditLogDataResponse;
   requestMetadata?: RequestMetadata;
@@ -49,7 +56,9 @@ type ArchivedItem = {
   uploadedData: string;
 };
 
-export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCompletionOptions): Promise<void> => {
+export const finalizeTspEnvelopeCompletion = async (
+  opts: FinalizeTspEnvelopeCompletionOptions,
+): Promise<void> => {
   const { envelope, envelopeCompletedAuditLog } = opts;
 
   // Resolve the TSA up-front — fail fast if the instance is mis-configured
@@ -74,8 +83,10 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
 
     const { documentData: uploaded } = await putPdfFileServerSide(
       {
-        name: envelopeItem.title.endsWith('.pdf') ? envelopeItem.title : `${envelopeItem.title}.pdf`,
-        type: 'application/pdf',
+        name: envelopeItem.title.endsWith(".pdf")
+          ? envelopeItem.title
+          : `${envelopeItem.title}.pdf`,
+        type: "application/pdf",
         arrayBuffer: async () => archived.bytes,
       },
       envelopeItem.documentData.initialData,
@@ -92,7 +103,10 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
   // freshly-uploaded `DocumentData` rows orbit as orphans.
   await db.transaction(async (tx) => {
     for (const { envelopeItemDataId, uploadedData } of archivedItems) {
-      await tx.update(documentDatas).set({ data: uploadedData }).where(eq(documentDatas.id, envelopeItemDataId));
+      await tx
+        .update(documentDatas)
+        .set({ data: uploadedData })
+        .where(eq(documentDatas.id, envelopeItemDataId));
     }
 
     await tx

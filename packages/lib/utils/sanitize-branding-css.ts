@@ -1,10 +1,10 @@
-import type { AtRule, Container, Declaration, Rule } from 'postcss';
-import postcss from 'postcss';
-import selectorParser from 'postcss-selector-parser';
-import { z } from 'zod';
+import type { AtRule, Container, Declaration, Rule } from "postcss";
+import postcss from "postcss";
+import selectorParser from "postcss-selector-parser";
+import { z } from "zod";
 
 const ZSanitizeBrandingCssWarningSchema = z.object({
-  kind: z.enum(['selector', 'property', 'value', 'at-rule', 'parse-error']),
+  kind: z.enum(["selector", "property", "value", "at-rule", "parse-error"]),
   detail: z.string(),
   line: z.number().optional(),
 });
@@ -17,64 +17,64 @@ export type SanitizeBrandingCssResult = {
 };
 
 const BLOCKED_PROPERTIES = new Set([
-  'display',
-  'visibility',
-  'opacity',
-  'pointer-events',
-  'position',
-  'inset',
-  'top',
-  'right',
-  'bottom',
-  'left',
-  'z-index',
-  'transform',
-  'clip',
-  'clip-path',
-  'mask',
-  'mask-image',
-  'content',
-  'width',
-  'height',
-  'min-width',
-  'min-height',
-  'max-width',
-  'max-height',
-  'overflow',
-  'overflow-x',
-  'overflow-y',
-  'font-size',
-  'letter-spacing',
-  'word-spacing',
-  'line-height',
-  'text-indent',
+  "display",
+  "visibility",
+  "opacity",
+  "pointer-events",
+  "position",
+  "inset",
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "z-index",
+  "transform",
+  "clip",
+  "clip-path",
+  "mask",
+  "mask-image",
+  "content",
+  "width",
+  "height",
+  "min-width",
+  "min-height",
+  "max-width",
+  "max-height",
+  "overflow",
+  "overflow-x",
+  "overflow-y",
+  "font-size",
+  "letter-spacing",
+  "word-spacing",
+  "line-height",
+  "text-indent",
 ]);
 
-const BLOCKED_VALUE_SUBSTRINGS = ['url(', 'expression(', '@import', 'javascript:'];
+const BLOCKED_VALUE_SUBSTRINGS = ["url(", "expression(", "@import", "javascript:"];
 
 const BLOCKED_PSEUDO_ELEMENTS = new Set([
-  '::before',
-  '::after',
-  '::backdrop',
-  '::marker',
+  "::before",
+  "::after",
+  "::backdrop",
+  "::marker",
   // Single-colon legacy forms.
-  ':before',
-  ':after',
+  ":before",
+  ":after",
 ]);
 
 const BLOCKED_AT_RULES = new Set([
-  'import',
-  'font-face',
-  'keyframes',
-  'charset',
-  'namespace',
-  'supports',
-  'page',
-  'document',
-  'viewport',
+  "import",
+  "font-face",
+  "keyframes",
+  "charset",
+  "namespace",
+  "supports",
+  "page",
+  "document",
+  "viewport",
 ]);
 
-type SelectorValidationResult = { kind: 'ok' } | { kind: 'drop'; reason: string };
+type SelectorValidationResult = { kind: "ok" } | { kind: "drop"; reason: string };
 
 /**
  * Validate a selector for the rules we care about, but DO NOT rewrite it.
@@ -89,7 +89,7 @@ const validateSelector = (rawSelector: string): SelectorValidationResult => {
       selector.walk((node) => {
         // Pseudo-element check (works at any depth — even nested pseudos like
         // `:is(::before)` should be rejected).
-        if (node.type === 'pseudo') {
+        if (node.type === "pseudo") {
           const value = node.value;
 
           if (BLOCKED_PSEUDO_ELEMENTS.has(value)) {
@@ -107,7 +107,7 @@ const validateSelector = (rawSelector: string): SelectorValidationResult => {
       // Universal nodes nested inside attribute selectors (`[class*="x"]`)
       // are a different node type and won't appear here.
       selector.each((node) => {
-        if (node.type === 'universal') {
+        if (node.type === "universal") {
           dropReason = 'universal "*" selector not allowed';
         }
       });
@@ -120,16 +120,16 @@ const validateSelector = (rawSelector: string): SelectorValidationResult => {
     transform.processSync(rawSelector);
   } catch (error) {
     return {
-      kind: 'drop',
-      reason: error instanceof Error ? error.message : 'failed to parse selector',
+      kind: "drop",
+      reason: error instanceof Error ? error.message : "failed to parse selector",
     };
   }
 
   if (dropReason !== null) {
-    return { kind: 'drop', reason: dropReason };
+    return { kind: "drop", reason: dropReason };
   }
 
-  return { kind: 'ok' };
+  return { kind: "ok" };
 };
 
 const valueIsBlocked = (rawValue: string): boolean => {
@@ -138,11 +138,14 @@ const valueIsBlocked = (rawValue: string): boolean => {
   return BLOCKED_VALUE_SUBSTRINGS.some((needle) => lowered.includes(needle));
 };
 
-const sanitizeDeclarations = (container: Container, warnings: Array<SanitizeBrandingCssWarning>): void => {
+const sanitizeDeclarations = (
+  container: Container,
+  warnings: Array<SanitizeBrandingCssWarning>,
+): void => {
   const toRemove: Array<Declaration> = [];
 
   container.each((node) => {
-    if (node.type !== 'decl') {
+    if (node.type !== "decl") {
       return;
     }
 
@@ -151,7 +154,7 @@ const sanitizeDeclarations = (container: Container, warnings: Array<SanitizeBran
 
     if (BLOCKED_PROPERTIES.has(propLower)) {
       warnings.push({
-        kind: 'property',
+        kind: "property",
         detail: `property "${decl.prop}" is not allowed`,
         line: decl.source?.start?.line,
       });
@@ -162,7 +165,7 @@ const sanitizeDeclarations = (container: Container, warnings: Array<SanitizeBran
 
     if (valueIsBlocked(decl.value)) {
       warnings.push({
-        kind: 'value',
+        kind: "value",
         detail: `value of "${decl.prop}" contains a disallowed token`,
         line: decl.source?.start?.line,
       });
@@ -185,8 +188,8 @@ const sanitizeRule = (rule: Rule, warnings: Array<SanitizeBrandingCssWarning>): 
   const line = rule.source?.start?.line;
   const validation = validateSelector(rule.selector);
 
-  if (validation.kind === 'drop') {
-    warnings.push({ kind: 'selector', detail: validation.reason, line });
+  if (validation.kind === "drop") {
+    warnings.push({ kind: "selector", detail: validation.reason, line });
     rule.remove();
 
     return;
@@ -208,7 +211,7 @@ const sanitizeAtRule = (atRule: AtRule, warnings: Array<SanitizeBrandingCssWarni
 
   if (BLOCKED_AT_RULES.has(name)) {
     warnings.push({
-      kind: 'at-rule',
+      kind: "at-rule",
       detail: `at-rule "@${atRule.name}" is not allowed`,
       line,
     });
@@ -217,9 +220,9 @@ const sanitizeAtRule = (atRule: AtRule, warnings: Array<SanitizeBrandingCssWarni
     return;
   }
 
-  if (name !== 'media') {
+  if (name !== "media") {
     warnings.push({
-      kind: 'at-rule',
+      kind: "at-rule",
       detail: `at-rule "@${atRule.name}" is not allowed`,
       line,
     });
@@ -232,9 +235,9 @@ const sanitizeAtRule = (atRule: AtRule, warnings: Array<SanitizeBrandingCssWarni
   const children = atRule.nodes ? [...atRule.nodes] : [];
 
   for (const child of children) {
-    if (child.type === 'rule') {
+    if (child.type === "rule") {
       sanitizeRule(child, warnings);
-    } else if (child.type === 'atrule') {
+    } else if (child.type === "atrule") {
       sanitizeAtRule(child, warnings);
     }
     // Comments and stray declarations inside @media are left alone /
@@ -263,8 +266,8 @@ const STYLE_CLOSE_TAG_REGEX = /<\s*\/\s*style/i;
 export const sanitizeBrandingCss = (input: string): SanitizeBrandingCssResult => {
   const warnings: Array<SanitizeBrandingCssWarning> = [];
 
-  if (input.trim() === '') {
-    return { css: '', warnings };
+  if (input.trim() === "") {
+    return { css: "", warnings };
   }
 
   let root;
@@ -273,11 +276,11 @@ export const sanitizeBrandingCss = (input: string): SanitizeBrandingCssResult =>
     root = postcss.parse(input);
   } catch (error) {
     return {
-      css: '',
+      css: "",
       warnings: [
         {
-          kind: 'parse-error',
-          detail: error instanceof Error ? error.message : 'failed to parse CSS',
+          kind: "parse-error",
+          detail: error instanceof Error ? error.message : "failed to parse CSS",
         },
       ],
     };
@@ -288,9 +291,9 @@ export const sanitizeBrandingCss = (input: string): SanitizeBrandingCssResult =>
   const topLevelChildren = root.nodes ? [...root.nodes] : [];
 
   for (const node of topLevelChildren) {
-    if (node.type === 'rule') {
+    if (node.type === "rule") {
       sanitizeRule(node, warnings);
-    } else if (node.type === 'atrule') {
+    } else if (node.type === "atrule") {
       sanitizeAtRule(node, warnings);
     }
     // Top-level decls / comments are left as-is.
@@ -300,12 +303,12 @@ export const sanitizeBrandingCss = (input: string): SanitizeBrandingCssResult =>
 
   if (STYLE_CLOSE_TAG_REGEX.test(output)) {
     return {
-      css: '',
+      css: "",
       warnings: [
         ...warnings,
         {
-          kind: 'parse-error',
-          detail: 'output contained a literal </style sequence and was rejected',
+          kind: "parse-error",
+          detail: "output contained a literal </style sequence and was rejected",
         },
       ],
     };

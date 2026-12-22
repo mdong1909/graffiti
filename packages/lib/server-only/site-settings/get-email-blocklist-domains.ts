@@ -1,5 +1,5 @@
-import { getSiteSettings } from './get-site-settings';
-import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from './schemas/email-blocklist';
+import { getSiteSettings } from "./get-site-settings";
+import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "./schemas/email-blocklist";
 
 /**
  * Returns the list of admin-configured email domains that should be treated as

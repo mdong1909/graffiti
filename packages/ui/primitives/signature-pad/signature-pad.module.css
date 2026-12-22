@@ -45,7 +45,7 @@
   }
 
   /* Ink is drawn black; flipping it keeps it readable on a dark background. */
-  [data-mantine-color-scheme='dark'] .invertOnDark {
+  [data-mantine-color-scheme="dark"] .invertOnDark {
     filter: invert(1) hue-rotate(180deg);
   }
 
@@ -216,19 +216,19 @@
     box-shadow: var(--mantine-shadow-xs);
   }
 
-  .swatch[data-color='black'] {
+  .swatch[data-color="black"] {
     background-color: black;
   }
 
-  .swatch[data-color='red'] {
+  .swatch[data-color="red"] {
     background-color: red;
   }
 
-  .swatch[data-color='blue'] {
+  .swatch[data-color="blue"] {
     background-color: blue;
   }
 
-  .swatch[data-color='green'] {
+  .swatch[data-color="green"] {
     background-color: green;
   }
 
@@ -288,7 +288,7 @@
   }
 
   .tab:hover,
-  .tab[data-state='active'] {
+  .tab[data-state="active"] {
     color: var(--mantine-color-text);
   }
 

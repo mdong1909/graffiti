@@ -1,14 +1,14 @@
-import { DEFAULT_CONTENT_STROKE_COLOR } from '@graffiti/lib/types/envelope-content-meta';
-import { Group } from '@mantine/core';
-import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
-import type { TContentLineFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
+import { DEFAULT_CONTENT_STROKE_COLOR } from "@graffiti/lib/types/envelope-content-meta";
+import { Group } from "@mantine/core";
+import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
+import type { TContentLineFormSchema } from "~/components/general/envelope-editor/content-settings-form-provider";
 
 import {
   EditorContentColorField,
   EditorContentStrokeStyleField,
   EditorContentStrokeWidthField,
-} from './editor-content-generic-field-forms';
-import classes from './editor-form.module.css';
+} from "./editor-content-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 export const EditorContentLineForm = () => {
   const { form, isReady } = useContentSettingsForm<TContentLineFormSchema>();

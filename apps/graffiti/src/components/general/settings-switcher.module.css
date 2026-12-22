@@ -98,7 +98,7 @@
   }
 
   .item:hover,
-  .item[data-current='true'] {
+  .item[data-current="true"] {
     background-color: var(--mantine-color-default-hover);
   }
 

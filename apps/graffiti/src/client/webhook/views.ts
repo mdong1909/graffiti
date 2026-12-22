@@ -1,6 +1,6 @@
-import { view } from 'react-fate';
+import { view } from "react-fate";
 
-import type { Team, Webhook, WebhookCall, WebhookCallsPage } from '../../server/fate/server';
+import type { Team, Webhook, WebhookCall, WebhookCallsPage } from "../../server/fate/server";
 
 export const WebhookView = view<Webhook>()({
   id: true,
@@ -88,7 +88,14 @@ export type TWebhookCallsRequestFilters = {
 /**
  * A page of a webhook's calls, or null when the viewer cannot manage the webhook's team.
  */
-export const webhookCallsRequest = ({ webhookId, page, perPage, status, query, events }: TWebhookCallsRequestFilters) =>
+export const webhookCallsRequest = ({
+  webhookId,
+  page,
+  perPage,
+  status,
+  query,
+  events,
+}: TWebhookCallsRequestFilters) =>
   ({
     webhookCalls: {
       args: {

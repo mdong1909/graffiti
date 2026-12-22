@@ -8,7 +8,7 @@
     background: var(--mantine-color-gray-1);
   }
 
-  [data-mantine-color-scheme='dark'] .card {
+  [data-mantine-color-scheme="dark"] .card {
     background: var(--mantine-color-body);
   }
 

@@ -1,4 +1,4 @@
-import { Input } from '@mantine/core';
+import { Input } from "@mantine/core";
 
 export type FormErrorMessageProps = {
   className?: string;
@@ -6,7 +6,7 @@ export type FormErrorMessageProps = {
 };
 
 const isErrorWithMessage = (error: unknown): error is { message?: string } => {
-  return typeof error === 'object' && error !== null && 'message' in error;
+  return typeof error === "object" && error !== null && "message" in error;
 };
 
 export const FormErrorMessage = ({ error, className }: FormErrorMessageProps) => {

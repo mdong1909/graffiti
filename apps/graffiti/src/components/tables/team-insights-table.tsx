@@ -1,36 +1,42 @@
-import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import type { TeamDetailedInsights } from '@graffiti/lib/server-only/admin/get-team-detailed-insights';
-import type { DateRange } from '@graffiti/lib/types/search-params';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Box, Group, Paper, Stack, Text } from '@mantine/core';
-import { CircleNotchIcon, TrendUpIcon, UsersIcon } from '@phosphor-icons/react';
-import { Link, useNavigation } from '@void/react';
-import { useTransition } from 'react';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import type { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import type { TeamDetailedInsights } from "@graffiti/lib/server-only/admin/get-team-detailed-insights";
+import type { DateRange } from "@graffiti/lib/types/search-params";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { Box, Group, Paper, Stack, Text } from "@mantine/core";
+import { CircleNotchIcon, TrendUpIcon, UsersIcon } from "@phosphor-icons/react";
+import { Link, useNavigation } from "@void/react";
+import { useTransition } from "react";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { DateRangeFilter } from '~/components/filters/date-range-filter';
-import { DocumentStatus } from '~/components/general/document/document-status';
-import classes from './tables.module.css';
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { DateRangeFilter } from "~/components/filters/date-range-filter";
+import { DocumentStatus } from "~/components/general/document/document-status";
+import classes from "./tables.module.css";
 
 type TeamInsightsTableProps = {
   insights: TeamDetailedInsights;
   page: number;
   perPage: number;
   dateRange: DateRange;
-  view: 'users' | 'documents';
+  view: "users" | "documents";
 };
 
-export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: TeamInsightsTableProps) => {
+export const TeamInsightsTable = ({
+  insights,
+  page,
+  perPage,
+  dateRange,
+  view,
+}: TeamInsightsTableProps) => {
   const [isPending, startTransition] = useTransition();
   const navigation = useNavigation();
   const updateSearchParams = useUpdateSearchParams();
 
-  const isLoading = isPending || navigation.state === 'loading';
+  const isLoading = isPending || navigation.state === "loading";
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {
     startTransition(() => {
@@ -41,7 +47,7 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
     });
   };
 
-  const handleViewChange = (newView: 'users' | 'documents') => {
+  const handleViewChange = (newView: "users" | "documents") => {
     startTransition(() => {
       updateSearchParams({
         view: newView,
@@ -53,36 +59,36 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
   const usersColumns = [
     {
       header: () => <span className={classes.nowrap}>Name</span>,
-      accessorKey: 'name',
+      accessorKey: "name",
       cell: ({ row }) => (
         <Link className={classes.cellLink} href={`/admin/users/${row.original.id}`}>
-          {row.getValue<string>('name') || row.getValue<string>('email')}
+          {row.getValue<string>("name") || row.getValue<string>("email")}
         </Link>
       ),
       size: 220,
     },
     {
       header: () => <span className={classes.nowrap}>Email</span>,
-      accessorKey: 'email',
-      cell: ({ row }) => <span className={classes.cellText}>{row.getValue('email')}</span>,
+      accessorKey: "email",
+      cell: ({ row }) => <span className={classes.cellText}>{row.getValue("email")}</span>,
       size: 260,
     },
     {
       header: () => <span className={classes.nowrap}>Documents Created</span>,
-      accessorKey: 'documentCount',
-      cell: ({ row }) => Number(row.getValue('documentCount')),
+      accessorKey: "documentCount",
+      cell: ({ row }) => Number(row.getValue("documentCount")),
       size: 180,
     },
     {
       header: () => <span className={classes.nowrap}>Documents Completed</span>,
-      accessorKey: 'signedDocumentCount',
-      cell: ({ row }) => Number(row.getValue('signedDocumentCount')),
+      accessorKey: "signedDocumentCount",
+      cell: ({ row }) => Number(row.getValue("signedDocumentCount")),
       size: 180,
     },
     {
       header: () => <span className={classes.nowrap}>Joined</span>,
-      accessorKey: 'createdAt',
-      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(new Date(row.getValue("createdAt"))),
       size: 160,
     },
   ] satisfies Array<DataTableColumnDef<(typeof insights.users)[number]>>;
@@ -90,47 +96,50 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
   const documentsColumns = [
     {
       header: () => <span className={classes.nowrap}>Title</span>,
-      accessorKey: 'title',
+      accessorKey: "title",
       cell: ({ row }) => (
         <Link
           className={cn(classes.cellLink, classes.maxWidthWide)}
           href={`/admin/documents/${row.original.id}`}
-          title={row.getValue<string>('title')}
+          title={row.getValue<string>("title")}
         >
-          {row.getValue('title')}
+          {row.getValue("title")}
         </Link>
       ),
       size: 200,
     },
     {
       header: () => <span className={classes.nowrap}>Status</span>,
-      accessorKey: 'status',
-      cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>('status')} />,
+      accessorKey: "status",
+      cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>("status")} />,
       size: 120,
     },
     {
       header: () => <span className={classes.nowrap}>Team</span>,
-      accessorKey: 'teamName',
+      accessorKey: "teamName",
       cell: ({ row }) => (
-        <span className={cn(classes.cellText, classes.maxWidthNarrow)} title={row.getValue<string>('teamName')}>
-          {row.getValue('teamName')}
+        <span
+          className={cn(classes.cellText, classes.maxWidthNarrow)}
+          title={row.getValue<string>("teamName")}
+        >
+          {row.getValue("teamName")}
         </span>
       ),
       size: 150,
     },
     {
       header: () => <span className={classes.nowrap}>Created</span>,
-      accessorKey: 'createdAt',
-      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(new Date(row.getValue("createdAt"))),
       size: 140,
     },
     {
       header: () => <span className={classes.nowrap}>Completed</span>,
-      accessorKey: 'completedAt',
+      accessorKey: "completedAt",
       cell: ({ row }) => {
-        const completedAt = row.getValue<Date | null>('completedAt');
+        const completedAt = row.getValue<Date | null>("completedAt");
 
-        return completedAt ? formatDate(new Date(completedAt)) : '-';
+        return completedAt ? formatDate(new Date(completedAt)) : "-";
       },
       size: 140,
     },
@@ -138,9 +147,9 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
 
   const getCurrentData = (): Array<unknown> => {
     switch (view) {
-      case 'users':
+      case "users":
         return insights.users;
-      case 'documents':
+      case "documents":
         return insights.documents;
       default:
         return [];
@@ -149,10 +158,10 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
 
   const getCurrentColumns = (): Array<DataTableColumnDef<unknown>> => {
     switch (view) {
-      case 'users':
+      case "users":
         // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
         return usersColumns as unknown as Array<DataTableColumnDef<unknown>>;
-      case 'documents':
+      case "documents":
         // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
         return documentsColumns as unknown as Array<DataTableColumnDef<unknown>>;
       default:
@@ -176,15 +185,15 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
       <Group justify="space-between" mb="lg">
         <Group gap="xs">
           <Button
-            variant={view === 'users' ? 'default' : 'outline'}
-            onClick={() => handleViewChange('users')}
+            variant={view === "users" ? "default" : "outline"}
+            onClick={() => handleViewChange("users")}
             disabled={isLoading}
           >
             Users
           </Button>
           <Button
-            variant={view === 'documents' ? 'default' : 'outline'}
-            onClick={() => handleViewChange('documents')}
+            variant={view === "documents" ? "default" : "outline"}
+            onClick={() => handleViewChange("documents")}
             disabled={isLoading}
           >
             Documents
@@ -193,7 +202,7 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
         <DateRangeFilter currentRange={dateRange} />
       </Group>
 
-      <div className={view === 'documents' ? classes.clip : undefined}>
+      <div className={view === "documents" ? classes.clip : undefined}>
         <DataTable<unknown, unknown>
           columns={getCurrentColumns()}
           data={getCurrentData()}

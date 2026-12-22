@@ -1,17 +1,20 @@
-import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
-import { hasOverlappingFields } from '@graffiti/lib/utils/fields-overlap';
-import { logger } from '@graffiti/lib/utils/logger';
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { getRecipientsWithMissingFields } from '@graffiti/lib/utils/recipients';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+import {
+  getContentsMissingImages,
+  resolveEnvelopeContentLimits,
+} from "@graffiti/lib/utils/envelope-content";
+import { hasOverlappingFields } from "@graffiti/lib/utils/fields-overlap";
+import { logger } from "@graffiti/lib/utils/logger";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { getRecipientsWithMissingFields } from "@graffiti/lib/utils/recipients";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -21,33 +24,40 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { SkeletonBlock, SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { Stack, Text } from '@mantine/core';
-import { InfoIcon } from '@phosphor-icons/react';
-import { useRouter } from '@void/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import * as z from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { Stack, Text } from "@mantine/core";
+import { InfoIcon } from "@phosphor-icons/react";
+import { useRouter } from "@void/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import * as z from "zod";
 
-import { EnvelopeIdView } from '~/client/envelope/views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { toHref } from '~/client/href';
-import { useCurrentTeam } from '~/providers/team';
-import { getDistributeErrorMessage } from '~/utils/error-messages';
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { EnvelopeIdView } from "~/client/envelope/views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { toHref } from "~/client/href";
+import { useCurrentTeam } from "~/providers/team";
+import { getDistributeErrorMessage } from "~/utils/error-messages";
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 
-import classes from './dialogs.module.css';
-import styles from './envelope-distribute-dialog.module.css';
+import classes from "./dialogs.module.css";
+import styles from "./envelope-distribute-dialog.module.css";
 
 export type EnvelopeDistributeDialogProps = {
   onDistribute?: () => Promise<void>;
@@ -57,10 +67,13 @@ export type EnvelopeDistributeDialogProps = {
 
 const ZEnvelopeDistributeFormSchema = z.object({
   meta: z.object({
-    emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
+    emailReplyTo: z.preprocess((val) => (val === "" ? undefined : val), zEmail().optional()),
     subject: z.string(),
     message: z.string(),
-    distributionMethod: z.nativeEnum(DocumentDistributionMethod).optional().default(DocumentDistributionMethod.EMAIL),
+    distributionMethod: z
+      .nativeEnum(DocumentDistributionMethod)
+      .optional()
+      .default(DocumentDistributionMethod.EMAIL),
   }),
 });
 
@@ -84,9 +97,10 @@ export const EnvelopeDistributeDialog = ({
     defaultValues: {
       meta: {
         emailReplyTo: envelope.documentMeta?.emailReplyTo || undefined,
-        subject: envelope.documentMeta?.subject ?? '',
-        message: envelope.documentMeta?.message ?? '',
-        distributionMethod: envelope.documentMeta?.distributionMethod || DocumentDistributionMethod.EMAIL,
+        subject: envelope.documentMeta?.subject ?? "",
+        message: envelope.documentMeta?.message ?? "",
+        distributionMethod:
+          envelope.documentMeta?.distributionMethod || DocumentDistributionMethod.EMAIL,
       },
     },
     resolver: zodFormResolver<TEnvelopeDistributeFormSchema>(ZEnvelopeDistributeFormSchema),
@@ -99,7 +113,7 @@ export const EnvelopeDistributeDialog = ({
     formState: { isSubmitting },
   } = form;
 
-  const distributionMethod = watch('meta.distributionMethod');
+  const distributionMethod = watch("meta.distributionMethod");
 
   const recipientsWithIndex = useMemo(
     () =>
@@ -125,7 +139,9 @@ export const EnvelopeDistributeDialog = ({
         recipientAuth: recipient.authOptions,
       });
 
-      return (auth.recipientAccessAuthRequired || auth.recipientActionAuthRequired) && !recipient.email;
+      return (
+        (auth.recipientAccessAuthRequired || auth.recipientActionAuthRequired) && !recipient.email
+      );
     });
   }, [recipientsWithIndex, envelope.authOptions]);
 
@@ -150,7 +166,10 @@ export const EnvelopeDistributeDialog = ({
     [envelope.fields],
   );
 
-  const contentsMissingImages = useMemo(() => getContentsMissingImages(envelope.contents), [envelope.contents]);
+  const contentsMissingImages = useMemo(
+    () => getContentsMissingImages(envelope.contents),
+    [envelope.contents],
+  );
 
   // An envelope can exceed the plan's content limit without being edited, e.g.
   // after the plan was lowered, so it is reported here rather than failing the send.
@@ -165,27 +184,27 @@ export const EnvelopeDistributeDialog = ({
 
   const invalidEnvelopeCode = useMemo(() => {
     if (recipientsMissingSignatureFields.length > 0) {
-      return 'MISSING_SIGNATURES';
+      return "MISSING_SIGNATURES";
     }
 
     if (envelope.recipients.length === 0) {
-      return 'MISSING_RECIPIENTS';
+      return "MISSING_RECIPIENTS";
     }
 
     if (recipientsMissingRequiredEmail.length > 0) {
-      return 'MISSING_REQUIRED_EMAIL';
+      return "MISSING_REQUIRED_EMAIL";
     }
 
     if (contentsMissingImages.length > 0) {
-      return 'MISSING_CONTENT_IMAGES';
+      return "MISSING_CONTENT_IMAGES";
     }
 
     if (contentLimits.isContentLimitExceeded) {
-      return 'ENVELOPE_CONTENT_LIMIT_EXCEEDED';
+      return "ENVELOPE_CONTENT_LIMIT_EXCEEDED";
     }
 
     if (contentLimits.isImageLimitExceeded) {
-      return 'ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED';
+      return "ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED";
     }
 
     return null;
@@ -215,7 +234,7 @@ export const EnvelopeDistributeDialog = ({
       let redirectPath = `${documentRootPath}/${envelope.id}`;
 
       if (meta.distributionMethod === DocumentDistributionMethod.NONE) {
-        redirectPath += '?action=copy-links';
+        redirectPath += "?action=copy-links";
       }
 
       await router.visit(toHref(redirectPath));
@@ -224,7 +243,7 @@ export const EnvelopeDistributeDialog = ({
     } catch (error_) {
       const error = AppError.parseError(error_);
 
-      form.setError('root', {
+      form.setError("root", {
         message: getDistributeErrorMessage(error.code).description,
       });
     }
@@ -232,7 +251,7 @@ export const EnvelopeDistributeDialog = ({
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
-      form.clearErrors('root');
+      form.clearErrors("root");
     }
 
     setIsOpen(open);
@@ -257,7 +276,7 @@ export const EnvelopeDistributeDialog = ({
   useEffect(() => {
     // Default the distribution method tab to the envelope's configured setting.
     if (isOpen && envelope.documentMeta) {
-      setValue('meta.distributionMethod', envelope.documentMeta.distributionMethod);
+      setValue("meta.distributionMethod", envelope.documentMeta.distributionMethod);
     }
 
     // Resync the whole envelope if the envelope is mid saving.
@@ -278,7 +297,9 @@ export const EnvelopeDistributeDialog = ({
         <DialogHeader>
           <DialogTitle>Send Document</DialogTitle>
 
-          <DialogDescription>Recipients will be able to sign the document once sent</DialogDescription>
+          <DialogDescription>
+            Recipients will be able to sign the document once sent
+          </DialogDescription>
         </DialogHeader>
 
         {!invalidEnvelopeCode || isSyncing ? (
@@ -287,22 +308,31 @@ export const EnvelopeDistributeDialog = ({
               <fieldset className={classes.form} disabled={isSubmitting}>
                 {hasOverlappingEnvelopeFields && (
                   <Notice tone="warning" title="Overlapping fields detected">
-                    Some fields are placed on top of each other. This may complicate the signing process or cause fields
-                    to not work as expected.
+                    Some fields are placed on top of each other. This may complicate the signing
+                    process or cause fields to not work as expected.
                   </Notice>
                 )}
 
                 <Tabs
                   onValueChange={(value) =>
-                    setValue('meta.distributionMethod', parseOneOf(Object.values(DocumentDistributionMethod), value))
+                    setValue(
+                      "meta.distributionMethod",
+                      parseOneOf(Object.values(DocumentDistributionMethod), value),
+                    )
                   }
                   value={distributionMethod}
                 >
                   <TabsList className={classes.fullWidth}>
-                    <TabsTrigger className={classes.fullWidth} value={DocumentDistributionMethod.EMAIL}>
+                    <TabsTrigger
+                      className={classes.fullWidth}
+                      value={DocumentDistributionMethod.EMAIL}
+                    >
                       Email
                     </TabsTrigger>
-                    <TabsTrigger className={classes.fullWidth} value={DocumentDistributionMethod.NONE}>
+                    <TabsTrigger
+                      className={classes.fullWidth}
+                      value={DocumentDistributionMethod.NONE}
+                    >
                       None
                     </TabsTrigger>
                   </TabsList>
@@ -384,7 +414,11 @@ export const EnvelopeDistributeDialog = ({
                                   </FormLabel>
 
                                   <FormControl>
-                                    <Textarea className={styles.message} {...field} maxLength={5000} />
+                                    <Textarea
+                                      className={styles.message}
+                                      {...field}
+                                      maxLength={5000}
+                                    />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -405,8 +439,8 @@ export const EnvelopeDistributeDialog = ({
                           <Text size="sm">We won't send anything to notify recipients.</Text>
 
                           <Text size="sm" mt="xs">
-                            We will generate signing links for you, which you can send to the recipients through your
-                            method of choice.
+                            We will generate signing links for you, which you can send to the
+                            recipients through your method of choice.
                           </Text>
                         </Text>
                       </motion.div>
@@ -428,7 +462,11 @@ export const EnvelopeDistributeDialog = ({
                   </DialogClose>
 
                   <Button loading={isSubmitting} disabled={isSyncing} type="submit">
-                    {distributionMethod === DocumentDistributionMethod.EMAIL ? <>Send</> : <>Generate Links</>}
+                    {distributionMethod === DocumentDistributionMethod.EMAIL ? (
+                      <>Send</>
+                    ) : (
+                      <>Generate Links</>
+                    )}
                   </Button>
                 </DialogFooter>
               </fieldset>
@@ -438,8 +476,10 @@ export const EnvelopeDistributeDialog = ({
           <>
             <Notice tone="warning">
               {match(invalidEnvelopeCode)
-                .with('MISSING_RECIPIENTS', () => <>You need at least one recipient to send a document</>)
-                .with('MISSING_SIGNATURES', () => (
+                .with("MISSING_RECIPIENTS", () => (
+                  <>You need at least one recipient to send a document</>
+                ))
+                .with("MISSING_SIGNATURES", () => (
                   <>
                     <p>The following signers are missing signature fields:</p>
                     <ul className={styles.list}>
@@ -451,7 +491,7 @@ export const EnvelopeDistributeDialog = ({
                     </ul>
                   </>
                 ))
-                .with('MISSING_REQUIRED_EMAIL', () => (
+                .with("MISSING_REQUIRED_EMAIL", () => (
                   <>
                     <p>The following recipients require an email address:</p>
                     <ul className={styles.list}>
@@ -463,21 +503,21 @@ export const EnvelopeDistributeDialog = ({
                     </ul>
                   </>
                 ))
-                .with('MISSING_CONTENT_IMAGES', () => (
+                .with("MISSING_CONTENT_IMAGES", () => (
                   <>
                     {contentsMissingImages.length === 1
-                      ? 'An image content has no image. Upload an image for it, or remove it.'
+                      ? "An image content has no image. Upload an image for it, or remove it."
                       : `${contentsMissingImages.length} image contents have no image. Upload an image for each, or remove them.`}
                   </>
                 ))
-                .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => (
+                .with("ENVELOPE_CONTENT_LIMIT_EXCEEDED", () => (
                   <>
                     {contentLimits.contentLimit === 1
                       ? `This envelope cannot have more than ${contentLimits.contentLimit} content item. Remove some, or contact support if you need more.`
                       : `This envelope cannot have more than ${contentLimits.contentLimit} content items. Remove some, or contact support if you need more.`}
                   </>
                 ))
-                .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => (
+                .with("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED", () => (
                   <>
                     {contentLimits.imageLimit === 1
                       ? `This envelope cannot have more than ${contentLimits.imageLimit} image content item. Remove some, or contact support if you need more.`

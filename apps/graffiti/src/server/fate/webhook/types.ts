@@ -1,14 +1,14 @@
-import type { WebhookCallStatus } from '@graffiti/db/enums';
-import type { WebhookCall as WebhookCallRow } from '@graffiti/db/types';
-import { findWebhookCalls } from '@graffiti/lib/server-only/webhooks/find-webhook-calls';
-import { getWebhooksByIds } from '@graffiti/lib/server-only/webhooks/get-webhooks-by-ids';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import type { WebhookCallStatus } from "@graffiti/db/enums";
+import type { WebhookCall as WebhookCallRow } from "@graffiti/db/types";
+import { findWebhookCalls } from "@graffiti/lib/server-only/webhooks/find-webhook-calls";
+import { getWebhooksByIds } from "@graffiti/lib/server-only/webhooks/get-webhooks-by-ids";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { nullWhenNotFound } from '../errors';
-import { parseWebhookCallsPageId, webhookCallsPageId } from './calls-page-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { nullWhenNotFound } from "../errors";
+import { parseWebhookCallsPageId, webhookCallsPageId } from "./calls-page-id";
 
 export type WebhookRecord = {
   id: string;
@@ -22,7 +22,7 @@ export type WebhookRecord = {
   createdAt: string;
 };
 
-export const webhookDataView = dataView<WebhookRecord>('Webhook')({
+export const webhookDataView = dataView<WebhookRecord>("Webhook")({
   id: true,
   teamId: true,
   webhookUrl: true,
@@ -31,7 +31,7 @@ export const webhookDataView = dataView<WebhookRecord>('Webhook')({
   createdAt: true,
 });
 
-export type Webhook = Entity<typeof webhookDataView, 'Webhook'>;
+export type Webhook = Entity<typeof webhookDataView, "Webhook">;
 
 /**
  * One delivery of a webhook. Bodies and headers are JSON text: fate would read a JSON array in a record as a
@@ -50,7 +50,7 @@ export type WebhookCallRecord = {
   responseBody: string;
 };
 
-export const webhookCallDataView = dataView<WebhookCallRecord>('WebhookCall')({
+export const webhookCallDataView = dataView<WebhookCallRecord>("WebhookCall")({
   id: true,
   webhookId: true,
   status: true,
@@ -63,7 +63,7 @@ export const webhookCallDataView = dataView<WebhookCallRecord>('WebhookCall')({
   responseBody: true,
 });
 
-export type WebhookCall = Entity<typeof webhookCallDataView, 'WebhookCall'>;
+export type WebhookCall = Entity<typeof webhookCallDataView, "WebhookCall">;
 
 /**
  * A page of a webhook's calls as the logs table pages them, by number with a total, keyed by the filters that
@@ -78,7 +78,7 @@ export type WebhookCallsPageRecord = {
   totalPages: number;
 };
 
-export const webhookCallsPageDataView = dataView<WebhookCallsPageRecord>('WebhookCallsPage')({
+export const webhookCallsPageDataView = dataView<WebhookCallsPageRecord>("WebhookCallsPage")({
   id: true,
   calls: list(webhookCallDataView),
   count: true,
@@ -89,7 +89,7 @@ export const webhookCallsPageDataView = dataView<WebhookCallsPageRecord>('Webhoo
 
 export type WebhookCallsPage = Entity<
   typeof webhookCallsPageDataView,
-  'WebhookCallsPage',
+  "WebhookCallsPage",
   { calls: Array<WebhookCall> }
 >;
 
@@ -107,8 +107,8 @@ export const webhookType = fateType<WebhookRecord>({
       })
     ).map(toWebhookRecord),
   root: {
-    name: 'webhook',
-    id: (_ctx, args) => (typeof args?.id === 'string' ? args.id : null),
+    name: "webhook",
+    id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),
   },
 });
 
@@ -142,7 +142,7 @@ export const webhookCallsPageType = fateType<WebhookCallsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'webhookCalls',
+    name: "webhookCalls",
     id: (_ctx, args) => webhookCallsPageId(args),
   },
 });

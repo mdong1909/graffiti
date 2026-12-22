@@ -1,13 +1,13 @@
-import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+import { DocumentSigningOrder, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { getRecipientStepCards, updateEnvelopeDocumentMeta } from '../fixtures/envelope-editor';
+import { apiSignin } from "../fixtures/authentication";
+import { getRecipientStepCards, updateEnvelopeDocumentMeta } from "../fixtures/envelope-editor";
 
 /**
  * Signing is sequential, so a recipient who has already acted is at or before
@@ -17,7 +17,9 @@ import { getRecipientStepCards, updateEnvelopeDocumentMeta } from '../fixtures/e
  * stay fully rearrangeable.
  */
 
-test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwards', async ({ page }) => {
+test("[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwards", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: signed } = await seedUser();
   const { user: signedPeer } = await seedUser();
@@ -48,18 +50,18 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
 
   await expect(getRecipientStepCards(page)).toHaveCount(3);
 
-  const stepHandles = page.getByTestId('step-drag-handle');
+  const stepHandles = page.getByTestId("step-drag-handle");
 
   // Step 1 contains a signed recipient, so it is locked.
-  await expect(stepHandles.nth(0)).toHaveAttribute('data-locked', 'true');
+  await expect(stepHandles.nth(0)).toHaveAttribute("data-locked", "true");
 
   // Its ungroup control is unavailable too — splitting it would rewrite the
   // signed recipient's persisted order.
-  await expect(page.getByTestId('ungroup-step-button')).toBeDisabled();
+  await expect(page.getByTestId("ungroup-step-button")).toBeDisabled();
 
   // Steps after it hold only recipients who cannot have acted yet.
-  await expect(stepHandles.nth(1)).not.toHaveAttribute('data-locked');
-  await expect(stepHandles.nth(2)).not.toHaveAttribute('data-locked');
+  await expect(stepHandles.nth(1)).not.toHaveAttribute("data-locked");
+  await expect(stepHandles.nth(2)).not.toHaveAttribute("data-locked");
 
   // Nothing was rewritten by simply opening the editor.
   const foundRecipients = await db.query.recipients.findMany({
@@ -79,7 +81,9 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
  * including the last signed step" rather than "the signed prefix" precisely so
  * these stay safe: the earlier unsigned step is locked too.
  */
-test('[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it', async ({ page }) => {
+test("[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: firstPending } = await seedUser();
   const { user: signedSecond } = await seedUser();
@@ -107,18 +111,18 @@ test('[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it'
 
   await expect(getRecipientStepCards(page)).toHaveCount(3);
 
-  const stepHandles = page.getByTestId('step-drag-handle');
+  const stepHandles = page.getByTestId("step-drag-handle");
 
   // Step 1 has no signed recipient, but it sits before one — moving it would
   // reshuffle the signed recipient's position, so it is locked as well.
-  await expect(stepHandles.nth(0)).toHaveAttribute('data-locked', 'true');
-  await expect(stepHandles.nth(1)).toHaveAttribute('data-locked', 'true');
+  await expect(stepHandles.nth(0)).toHaveAttribute("data-locked", "true");
+  await expect(stepHandles.nth(1)).toHaveAttribute("data-locked", "true");
 
   // Only the step after the signed one remains movable.
-  await expect(stepHandles.nth(2)).not.toHaveAttribute('data-locked');
+  await expect(stepHandles.nth(2)).not.toHaveAttribute("data-locked");
 });
 
-test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async ({ page }) => {
+test("[LOCKED_STEPS]: every step stays draggable when nobody has signed", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: first } = await seedUser();
   const { user: second } = await seedUser();
@@ -144,8 +148,8 @@ test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async 
 
   await expect(getRecipientStepCards(page)).toHaveCount(2);
 
-  const stepHandles = page.getByTestId('step-drag-handle');
+  const stepHandles = page.getByTestId("step-drag-handle");
 
-  await expect(stepHandles.nth(0)).not.toHaveAttribute('data-locked');
-  await expect(stepHandles.nth(1)).not.toHaveAttribute('data-locked');
+  await expect(stepHandles.nth(0)).not.toHaveAttribute("data-locked");
+  await expect(stepHandles.nth(1)).not.toHaveAttribute("data-locked");
 });

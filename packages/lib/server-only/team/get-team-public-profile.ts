@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { teamProfiles } from '@graffiti/db/schema';
-import type { TeamProfile } from '@graffiti/db/types';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamProfiles } from "@graffiti/db/schema";
+import type { TeamProfile } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamPublicProfileOptions = {
   userId: number;
@@ -29,7 +29,7 @@ export const getTeamPublicProfile = async ({
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -51,7 +51,7 @@ export const getTeamPublicProfile = async ({
 
     if (!profile) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Team profile not found',
+        message: "Team profile not found",
       });
     }
 

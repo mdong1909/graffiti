@@ -1,13 +1,18 @@
-import { sql } from 'drizzle-orm';
+import { sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { rateLimits } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { rateLimits } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { logger } from '../../utils/logger';
-import { parseOneOf } from '../../utils/one-of';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { logger } from "../../utils/logger";
+import { parseOneOf } from "../../utils/one-of";
 
-const incrementCounter = async (options: { key: string; action: string; bucket: Date; count: number }) => {
+const incrementCounter = async (options: {
+  key: string;
+  action: string;
+  bucket: Date;
+  count: number;
+}) => {
   const [row] = await db
     .insert(rateLimits)
     .values(options)
@@ -33,7 +38,7 @@ export const setRateLimitBypass = (bypass: RateLimitBypass) => {
 
 export const isRateLimitBypassed = () => shouldBypassRateLimits();
 
-const WINDOW_UNITS = ['s', 'm', 'h', 'd'] as const;
+const WINDOW_UNITS = ["s", "m", "h", "d"] as const;
 
 type WindowUnit = (typeof WINDOW_UNITS)[number];
 type WindowStr = `${number}${WindowUnit}`;
@@ -133,9 +138,9 @@ export const createRateLimit = (config: RateLimitConfig) => {
 
         if (ipCheckLimit && ipResult.count > ipCheckLimit) {
           logger.warn({
-            msg: 'Rate limit exceeded',
+            msg: "Rate limit exceeded",
             action: config.action,
-            keyType: 'ip',
+            keyType: "ip",
             key: params.ip,
             count: ipResult.count,
             limit: ipCheckLimit,
@@ -160,9 +165,9 @@ export const createRateLimit = (config: RateLimitConfig) => {
 
           if (identifierResult.count > config.max) {
             logger.warn({
-              msg: 'Rate limit exceeded',
+              msg: "Rate limit exceeded",
               action: config.action,
-              keyType: 'identifier',
+              keyType: "identifier",
               key: params.identifier,
               count: identifierResult.count,
               limit: config.max,
@@ -193,20 +198,20 @@ export const createRateLimit = (config: RateLimitConfig) => {
       } catch (error) {
         if (config.failClosed) {
           logger.error({
-            msg: 'Rate limit check failed, refusing verification',
+            msg: "Rate limit check failed, refusing verification",
             action: config.action,
             error,
           });
 
           throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-            message: 'Verification temporarily unavailable, please try again later.',
+            message: "Verification temporarily unavailable, please try again later.",
             statusCode: 503,
           });
         }
 
         // Fail-open: if the rate limit DB query fails, allow the request through.
         logger.error({
-          msg: 'Rate limit check failed, failing open',
+          msg: "Rate limit check failed, failing open",
           action: config.action,
           error,
         });

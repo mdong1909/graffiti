@@ -1,18 +1,18 @@
-import type { SQL } from 'drizzle-orm';
-import { asc, desc, ilike, or, sql } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import type { SQL } from "drizzle-orm";
+import { asc, desc, ilike, or, sql } from "drizzle-orm";
+import { match } from "ts-pattern";
 
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { teams } from '@graffiti/db/schema';
-import type { DateRange } from '@graffiti/lib/types/search-params';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { teams } from "@graffiti/db/schema";
+import type { DateRange } from "@graffiti/lib/types/search-params";
 
 type GetSigningVolumeOptions = {
   search?: string;
   page?: number;
   perPage?: number;
-  sortBy?: 'name' | 'createdAt' | 'signingVolume';
-  sortOrder?: 'asc' | 'desc';
+  sortBy?: "name" | "createdAt" | "signingVolume";
+  sortOrder?: "asc" | "desc";
 };
 
 export type GetTeamInsightsOptions = GetSigningVolumeOptions & {
@@ -22,12 +22,12 @@ export type GetTeamInsightsOptions = GetSigningVolumeOptions & {
 };
 
 export async function getTeamInsights({
-  search = '',
+  search = "",
   page = 1,
   perPage = 10,
-  sortBy = 'signingVolume',
-  sortOrder = 'desc',
-  dateRange = 'last30days',
+  sortBy = "signingVolume",
+  sortOrder = "desc",
+  dateRange = "last30days",
   startDate,
   endDate,
 }: GetTeamInsightsOptions) {
@@ -40,22 +40,22 @@ export async function getTeamInsights({
     dateCondition = sql`e."createdAt" >= ${startDate.toISOString()} AND e."createdAt" <= ${endDate.toISOString()}`;
   } else {
     switch (dateRange) {
-      case 'last30days': {
+      case "last30days": {
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         dateCondition = sql`e."createdAt" >= ${thirtyDaysAgo.toISOString()}`;
         break;
       }
-      case 'last90days': {
+      case "last90days": {
         const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
         dateCondition = sql`e."createdAt" >= ${ninetyDaysAgo.toISOString()}`;
         break;
       }
-      case 'lastYear': {
+      case "lastYear": {
         const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
         dateCondition = sql`e."createdAt" >= ${oneYearAgo.toISOString()}`;
         break;
       }
-      case 'allTime':
+      case "allTime":
       default:
         dateCondition = sql`1=1`;
         break;
@@ -67,23 +67,24 @@ export async function getTeamInsights({
   const where = or(ilike(teams.name, searchPattern), ilike(teams.url, searchPattern));
 
   const sortColumn = match(sortBy)
-    .with('name', () => sql`${sql.identifier('name')}`)
-    .with('createdAt', () => sql`${sql.identifier('createdAt')}`)
-    .otherwise(() => sql`${sql.identifier('signingVolume')}`);
+    .with("name", () => sql`${sql.identifier("name")}`)
+    .with("createdAt", () => sql`${sql.identifier("createdAt")}`)
+    .otherwise(() => sql`${sql.identifier("signingVolume")}`);
 
-  const direction = sortBy === 'name' || sortBy === 'createdAt' || sortBy === 'signingVolume' ? sortOrder : 'desc';
+  const direction =
+    sortBy === "name" || sortBy === "createdAt" || sortBy === "signingVolume" ? sortOrder : "desc";
 
   const [results, count] = await Promise.all([
     db
       .select({
         id: teams.id,
         createdAt: teams.createdAt,
-        name: sql<string>`COALESCE("Team"."name", 'Unknown')`.as('name'),
+        name: sql<string>`COALESCE("Team"."name", 'Unknown')`.as("name"),
         memberCount: sql<string>`(
           select count(tm.id)
           from "TeamMember" as tm
           where tm."teamId" = "Team"."id"
-        )`.as('memberCount'),
+        )`.as("memberCount"),
         signingVolume: sql<string>`(
           select count(e.id)
           from "Envelope" as e
@@ -92,11 +93,11 @@ export async function getTeamInsights({
             and e."deletedAt" is null
             and e.type = ${EnvelopeType.DOCUMENT}
             and ${dateCondition}
-        )`.as('signingVolume'),
+        )`.as("signingVolume"),
       })
       .from(teams)
       .where(where)
-      .orderBy(direction === 'asc' ? asc(sortColumn) : desc(sortColumn))
+      .orderBy(direction === "asc" ? asc(sortColumn) : desc(sortColumn))
       .limit(perPage)
       .offset(offset),
     db.$count(teams, where),

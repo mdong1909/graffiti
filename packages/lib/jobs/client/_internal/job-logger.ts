@@ -1,7 +1,7 @@
-import { logger } from '../../../utils/logger';
-import type { JobRunIO } from './job';
+import { logger } from "../../../utils/logger";
+import type { JobRunIO } from "./job";
 
-export const createJobLogger = (jobId: string): JobRunIO['logger'] => {
+export const createJobLogger = (jobId: string): JobRunIO["logger"] => {
   const jobLogger = logger.child({ jobId });
 
   return {

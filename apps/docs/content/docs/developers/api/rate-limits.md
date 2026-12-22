@@ -27,6 +27,7 @@ value, in which case you can be rate-limited before reaching the global limit.
 :::
 
 ### Global per-IP 429 Response
+
 ```json
 {
   "error": "Too many requests, please try again later."
@@ -67,6 +68,7 @@ Beyond HTTP rate limits, your account has usage limits based on your subscriptio
 Team windowed limits and team monthly quotas produce 429 responses whose body
 shape does not match the global per-IP limiter's `{ "error": "..." }` body. The body is a
 structured error object:
+
 ```json
 {
   "message": "Too many requests, please try again later. Contact support if you require higher limits.",
@@ -88,10 +90,10 @@ their own window. Monthly quota responses carry no quota-specific rate limit hea
 
 ## Error Codes
 
-| Code                | Status | Description                                                        |
-| ------------------- | ------ | ------------------------------------------------------------------ |
-| `TOO_MANY_REQUESTS` | 429    | Global per-IP, team windowed, or monthly quota exceeded            |
-| `LIMIT_EXCEEDED`    | 400    | Resource usage limit exceeded                                      |
+| Code                | Status | Description                                             |
+| ------------------- | ------ | ------------------------------------------------------- |
+| `TOO_MANY_REQUESTS` | 429    | Global per-IP, team windowed, or monthly quota exceeded |
+| `LIMIT_EXCEEDED`    | 400    | Resource usage limit exceeded                           |
 
 There are three sources of `TOO_MANY_REQUESTS` responses:
 

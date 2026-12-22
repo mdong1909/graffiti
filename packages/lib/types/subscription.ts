@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Rate limit window schema.
@@ -7,8 +7,8 @@ import { z } from 'zod';
  */
 export const RATE_LIMIT_WINDOW_REGEX = /^\d+[smhd]$/;
 
-const RATE_LIMIT_WINDOW_ERROR_MESSAGE = 'Use a duration with a unit, e.g. 5m, 1h, or 24h';
-const RATE_LIMIT_DUPLICATE_WINDOW_ERROR_MESSAGE = 'Use a unique window for each rate limit';
+const RATE_LIMIT_WINDOW_ERROR_MESSAGE = "Use a duration with a unit, e.g. 5m, 1h, or 24h";
+const RATE_LIMIT_DUPLICATE_WINDOW_ERROR_MESSAGE = "Use a unique window for each rate limit";
 
 const ZRateLimitWindowSchema = z.string().trim().regex(RATE_LIMIT_WINDOW_REGEX, {
   message: RATE_LIMIT_WINDOW_ERROR_MESSAGE,
@@ -31,7 +31,7 @@ export const ZRateLimitArraySchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: RATE_LIMIT_DUPLICATE_WINDOW_ERROR_MESSAGE,
-          path: [index, 'window'],
+          path: [index, "window"],
         });
       }
 
@@ -86,44 +86,44 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   }
 > = {
   unlimitedDocuments: {
-    key: 'unlimitedDocuments',
-    label: 'Unlimited documents',
+    key: "unlimitedDocuments",
+    label: "Unlimited documents",
   },
   allowCustomBranding: {
-    key: 'allowCustomBranding',
-    label: 'Branding',
+    key: "allowCustomBranding",
+    label: "Branding",
   },
   hidePoweredBy: {
-    key: 'hidePoweredBy',
-    label: 'Hide Graffiti branding by',
+    key: "hidePoweredBy",
+    label: "Hide Graffiti branding by",
   },
   cfr21: {
-    key: 'cfr21',
-    label: '21 CFR',
+    key: "cfr21",
+    label: "21 CFR",
   },
   hipaa: {
-    key: 'hipaa',
-    label: 'HIPAA',
+    key: "hipaa",
+    label: "HIPAA",
   },
   authenticationPortal: {
-    key: 'authenticationPortal',
-    label: 'Authentication portal',
+    key: "authenticationPortal",
+    label: "Authentication portal",
   },
   signingReminders: {
-    key: 'signingReminders',
-    label: 'Signing reminders',
+    key: "signingReminders",
+    label: "Signing reminders",
   },
   cscQesSigning: {
-    key: 'cscQesSigning',
-    label: 'QES signing',
+    key: "cscQesSigning",
+    label: "QES signing",
   },
   disableEmails: {
-    key: 'disableEmails',
-    label: 'Disable emails',
+    key: "disableEmails",
+    label: "Disable emails",
   },
 };
 
 export enum INTERNAL_CLAIM_ID {
-  FREE = 'free',
-  TEAM = 'team',
+  FREE = "free",
+  TEAM = "team",
 }

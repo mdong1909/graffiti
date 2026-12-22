@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * The cryptographic signature tier an envelope is signed at.
@@ -13,7 +13,7 @@ import { z } from 'zod';
  * Stored as free-form TEXT on `Envelope.signatureLevel` so the legal-tier
  * taxonomy can expand without a DB enum migration. Validation lives here.
  */
-export const ZSignatureLevelSchema = z.enum(['SES', 'AES', 'QES']);
+export const ZSignatureLevelSchema = z.enum(["SES", "AES", "QES"]);
 
 export const SignatureLevel = ZSignatureLevelSchema.enum;
 

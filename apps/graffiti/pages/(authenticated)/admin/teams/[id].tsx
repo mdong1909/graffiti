@@ -1,21 +1,26 @@
-import { TeamType } from '@graffiti/db/enums';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { ZAdminTeamDataSchema } from '@graffiti/lib/types/admin/team';
-import type { TAdminTeamData } from '@graffiti/lib/types/admin/team';
-import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { logger } from '@graffiti/lib/utils/logger';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { EntityPage } from '@graffiti/ui/primitives/entity-page';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { TeamType } from "@graffiti/db/enums";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { ZAdminTeamDataSchema } from "@graffiti/lib/types/admin/team";
+import type { TAdminTeamData } from "@graffiti/lib/types/admin/team";
+import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from "@graffiti/lib/types/subscription";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { logger } from "@graffiti/lib/utils/logger";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@graffiti/ui/primitives/accordion";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { EntityPage } from "@graffiti/ui/primitives/entity-page";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -24,15 +29,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import { Section } from '@graffiti/ui/primitives/section';
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { ActionIcon, Box, Group, Stack, Text } from '@mantine/core';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import { Section } from "@graffiti/ui/primitives/section";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ActionIcon, Box, Group, Stack, Text } from "@mantine/core";
 import {
   CalendarBlankIcon,
   CheckIcon,
@@ -43,15 +48,15 @@ import {
   InfoIcon,
   UserIcon,
   UsersThreeIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useMemo, useState } from 'react';
-import { useFateClient, useListView, useView, useViews } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
-import { z } from 'zod';
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useMemo, useState } from "react";
+import { useFateClient, useListView, useView, useViews } from "react-fate";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
+import { z } from "zod";
 
 import {
   AdminTeamInviteListView,
@@ -62,21 +67,21 @@ import {
   AdminTeamView,
   adminTeamRequest,
   parseAdminTeamJson,
-} from '~/client/admin/teams-views';
-import type { TAdminTeamClaim } from '~/client/admin/teams-views';
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+} from "~/client/admin/teams-views";
+import type { TAdminTeamClaim } from "~/client/admin/teams-views";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
-import { AdminTeamDeleteDialog } from '~/components/dialogs/admin-team-delete-dialog';
-import { AdminTeamMemberDeleteDialog } from '~/components/dialogs/admin-team-member-delete-dialog';
-import { AdminTeamMemberUpdateDialog } from '~/components/dialogs/admin-team-member-update-dialog';
-import { AdminGlobalSettingsSection } from '~/components/general/admin-global-settings-section';
-import { ClaimLimitFields } from '~/components/general/claim-limit-fields';
-import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { TeamUsagePanel } from '~/components/general/team-usage-panel';
-import classes from '~/components/pages/admin/admin-pages.module.css';
+import { AdminTeamDeleteDialog } from "~/components/dialogs/admin-team-delete-dialog";
+import { AdminTeamMemberDeleteDialog } from "~/components/dialogs/admin-team-member-delete-dialog";
+import { AdminTeamMemberUpdateDialog } from "~/components/dialogs/admin-team-member-update-dialog";
+import { AdminGlobalSettingsSection } from "~/components/general/admin-global-settings-section";
+import { ClaimLimitFields } from "~/components/general/claim-limit-fields";
+import { GenericErrorLayout } from "~/components/general/generic-error-layout";
+import { TeamUsagePanel } from "~/components/general/team-usage-panel";
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
-import type { Props } from './[id].server';
+import type { Props } from "./[id].server";
 
 export default function AdminTeamPage({ teamId, ...page }: Props) {
   if (!Number.isFinite(teamId) || teamId <= 0) {
@@ -137,7 +142,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
 
     return [
       {
-        header: 'Member',
+        header: "Member",
         cell: ({ row }) => (
           <Stack gap={4}>
             <Link className={classes.tableLink} href={`/admin/users/${row.original.userId}`}>
@@ -152,8 +157,8 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         ),
       },
       {
-        header: 'User ID',
-        accessorKey: 'userId',
+        header: "User ID",
+        accessorKey: "userId",
         cell: ({ row }) => (
           <Text span c="dimmed" size="xs" ff="monospace">
             {row.original.userId}
@@ -161,7 +166,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         ),
       },
       {
-        header: 'Role',
+        header: "Role",
         cell: ({ row }) => {
           if (row.original.userId === team.ownerUserId) {
             return <Badge>Owner</Badge>;
@@ -171,8 +176,8 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         },
       },
       {
-        header: 'Joined',
-        accessorKey: 'createdAt',
+        header: "Joined",
+        accessorKey: "createdAt",
         cell: ({ row }) => (
           <Text span c="dimmed" size="xs" ff="monospace" className={classes.noWrap}>
             {formatDate(row.original.createdAt)}
@@ -180,7 +185,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         ),
       },
       {
-        header: 'Actions',
+        header: "Actions",
         cell: ({ row }) => {
           const isOwner = row.original.userId === team.ownerUserId;
 
@@ -214,17 +219,17 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
   const pendingInvitesColumns = useMemo(() => {
     return [
       {
-        header: 'Email',
-        accessorKey: 'email',
+        header: "Email",
+        accessorKey: "email",
       },
       {
-        header: 'Role',
-        accessorKey: 'role',
+        header: "Role",
+        accessorKey: "role",
         cell: ({ row }) => TEAM_MEMBER_ROLE_MAP[row.original.role],
       },
       {
-        header: 'Invited',
-        accessorKey: 'createdAt',
+        header: "Invited",
+        accessorKey: "createdAt",
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
     ] satisfies Array<DataTableColumnDef<(typeof pendingInvites)[number]>>;
@@ -236,13 +241,19 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
 
   return (
     <EntityPage
-      mark={<Mark size="lg" color="blue" icon={team.type === TeamType.PERSONAL ? UserIcon : UsersThreeIcon} />}
+      mark={
+        <Mark
+          size="lg"
+          color="blue"
+          icon={team.type === TeamType.PERSONAL ? UserIcon : UsersThreeIcon}
+        />
+      }
       title={team.name}
       handle={`/t/${team.url}`}
       facts={[
         [
           {
-            label: 'Team ID',
+            label: "Team ID",
             icon: HashIcon,
             value: (
               <>
@@ -251,8 +262,8 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                   variant="subtle"
                   color="gray"
                   size="sm"
-                  aria-label={copied.isOn ? 'Team ID copied' : 'Copy team ID'}
-                  title={copied.isOn ? 'Team ID copied' : 'Copy team ID'}
+                  aria-label={copied.isOn ? "Team ID copied" : "Copy team ID"}
+                  title={copied.isOn ? "Team ID copied" : "Copy team ID"}
                   onClick={() => void onCopyToClipboard(String(team.id))}
                 >
                   {copied.isOn ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
@@ -261,24 +272,24 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
             ),
           },
           {
-            label: 'Type',
+            label: "Type",
             icon: UsersThreeIcon,
-            value: team.type === TeamType.PERSONAL ? 'Personal' : 'Team',
+            value: team.type === TeamType.PERSONAL ? "Personal" : "Team",
           },
           {
-            label: 'Created',
+            label: "Created",
             icon: CalendarBlankIcon,
             value: formatDate(team.createdAt),
           },
         ],
         [
           team.teamEmail && {
-            label: 'Team email',
+            label: "Team email",
             icon: EnvelopeSimpleIcon,
             value: <span className={classes.selectable}>{team.teamEmail}</span>,
           },
           team.teamEmail && {
-            label: 'Team email name',
+            label: "Team email name",
             icon: IdentificationCardIcon,
             value: team.teamEmailName,
           },
@@ -330,7 +341,10 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         <DataTable columns={membersColumns} data={[...members]} />
       </Section>
 
-      <Section title="Pending invites" description="Invites to this team that have not been answered yet.">
+      <Section
+        title="Pending invites"
+        description="Invites to this team that have not been answered yet."
+      >
         <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
       </Section>
 
@@ -340,8 +354,8 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
           label="Delete team"
           description={
             <>
-              Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
-              deleted-account service account.
+              Permanently delete this team. Documents will be orphaned (not deleted) so they remain
+              accessible via the deleted-account service account.
             </>
           }
           actions={<AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />}
@@ -356,9 +370,10 @@ const TeamNotFound = () => (
     errorCode={404}
     errorCodeMap={{
       404: {
-        heading: 'Team not found',
-        subHeading: '404 Team not found',
-        message: 'The team you are looking for may have been removed, renamed or may have never existed.',
+        heading: "Team not found",
+        subHeading: "404 Team not found",
+        message:
+          "The team you are looking for may have been removed, renamed or may have never existed.",
       },
     }}
     primaryButton={
@@ -390,7 +405,11 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
   const saved = useFlash();
   const fate = useFateClient();
 
-  const updateTeam = async (input: { teamId: number; data: TAdminTeamData; notifyTeam?: boolean }) =>
+  const updateTeam = async (input: {
+    teamId: number;
+    data: TAdminTeamData;
+    notifyTeam?: boolean;
+  }) =>
     await unwrapMutation(
       fate.mutations.adminTeam.update({
         input,
@@ -418,7 +437,7 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
       const error = AppError.parseError(error_);
       logger.error(error);
 
-      form.setError('root', {
+      form.setError("root", {
         message: `We couldn't update the team. Please try again.`,
       });
     }
@@ -452,7 +471,11 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
               </FormControl>
               {!form.formState.errors.url && (
                 <Text span size="xs" fw={400} className={classes.urlHint}>
-                  {field.value ? `${getAppUrl()}/t/${field.value}` : <>A unique URL to identify the team</>}
+                  {field.value ? (
+                    `${getAppUrl()}/t/${field.value}`
+                  ) : (
+                    <>A unique URL to identify the team</>
+                  )}
                 </Text>
               )}
 
@@ -466,7 +489,7 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
 
           <Button type="submit" loading={form.formState.isSubmitting}>
             {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-            {saved.isOn ? 'Saved' : 'Update'}
+            {saved.isOn ? "Saved" : "Update"}
           </Button>
         </Group>
       </form>
@@ -487,7 +510,11 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const fate = useFateClient();
 
-  const updateTeam = async (input: { teamId: number; data: TAdminTeamData; notifyTeam?: boolean }) =>
+  const updateTeam = async (input: {
+    teamId: number;
+    data: TAdminTeamData;
+    notifyTeam?: boolean;
+  }) =>
     await unwrapMutation(
       fate.mutations.adminTeam.update({
         input,
@@ -512,7 +539,7 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
         apiRateLimits: team.teamClaim.apiRateLimits,
         apiQuota: team.teamClaim.apiQuota,
       },
-      originalSubscriptionClaimId: team.teamClaim.originalSubscriptionClaimId || '',
+      originalSubscriptionClaimId: team.teamClaim.originalSubscriptionClaimId || "",
       notifyTeam: true,
     },
   });
@@ -527,19 +554,25 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
         notifyTeam,
       });
 
-      form.setValue('notifyTeam', false);
+      form.setValue("notifyTeam", false);
 
       const description = match({ notifyTeam, isNotificationSent })
-        .with({ isNotificationSent: true }, () => 'Team has been updated and its owner has been notified')
-        .with({ notifyTeam: true }, () => 'Team has been updated. No limits changed, so no notification was sent')
-        .otherwise(() => 'Team has been updated successfully');
+        .with(
+          { isNotificationSent: true },
+          () => "Team has been updated and its owner has been notified",
+        )
+        .with(
+          { notifyTeam: true },
+          () => "Team has been updated. No limits changed, so no notification was sent",
+        )
+        .otherwise(() => "Team has been updated successfully");
 
       setSavedMessage(description);
     } catch (error_) {
       const error = AppError.parseError(error_);
       logger.error(error);
 
-      form.setError('root', {
+      form.setError("root", {
         message: `We couldn't update the team. Please try again.`,
       });
     }
@@ -568,17 +601,17 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                         </h2>
 
                         <p>
-                          This is the claim that this team was initially created with. Any feature flag changes to this
-                          claim will be backported into this team.
+                          This is the claim that this team was initially created with. Any feature
+                          flag changes to this claim will be backported into this team.
                         </p>
 
                         <p>
-                          For example, if the claim has a new flag "FLAG_1" set to true, then this team will get that
-                          flag added.
+                          For example, if the claim has a new flag "FLAG_1" set to true, then this
+                          team will get that flag added.
                         </p>
                         <p>
-                          This will ONLY backport feature flags which are set to true, anything disabled in the initial
-                          claim will not be backported
+                          This will ONLY backport feature flags which are set to true, anything
+                          disabled in the initial claim will not be backported
                         </p>
                       </TooltipContent>
                     </Tooltip>
@@ -633,7 +666,9 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                         onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                       />
                     </FormControl>
-                    <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
+                    <FormDescription>
+                      Maximum number of uploaded files per envelope allowed
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -653,7 +688,9 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                         onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                       />
                     </FormControl>
-                    <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
+                    <FormDescription>
+                      Maximum number of recipients per document allowed. 0 = Unlimited
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -673,7 +710,9 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                         onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                       />
                     </FormControl>
-                    <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
+                    <FormDescription>
+                      Maximum number of contents per envelope allowed. 0 = Unlimited
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -1,12 +1,13 @@
-import { getConfig } from '../utils/config';
+import { getConfig } from "../utils/config";
 
-export const getContentImageUploadSizeLimit = () => getConfig().VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT || 10;
+export const getContentImageUploadSizeLimit = () =>
+  getConfig().VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT || 10;
 
 /**
  * SVG is deliberately excluded, since it can embed scripts and external
  * references and is not rasterized consistently across renderers.
  */
-export const APP_CONTENT_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export const APP_CONTENT_IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
 /**
  * In pixels. Content images are drawn at page scale, so anything beyond this

@@ -1,15 +1,15 @@
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import type { TemplateDocumentCancelProps } from '../template-components/template-document-cancel';
-import { TemplateDocumentImage } from '../template-components/template-document-image';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import type { TemplateDocumentCancelProps } from "../template-components/template-document-cancel";
+import { TemplateDocumentImage } from "../template-components/template-document-image";
+import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentCancelEmailTemplateProps = Partial<TemplateDocumentCancelProps>;
 
 export const RecipientRemovedFromDocumentTemplate = ({
-  inviterName = 'Lucas Smith',
-  documentName = 'Open Source Pledge.pdf',
-  assetBaseUrl = 'http://localhost:3002',
+  inviterName = "Lucas Smith",
+  documentName = "Open Source Pledge.pdf",
+  assetBaseUrl = "http://localhost:3002",
 }: DocumentCancelEmailTemplateProps) => {
   const previewText = `${inviterName} has removed you from the document ${documentName}.`;
 

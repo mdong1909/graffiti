@@ -3,15 +3,27 @@ import {
   FIELD_MAX_LINE_HEIGHT,
   FIELD_MIN_LETTER_SPACING,
   FIELD_MIN_LINE_HEIGHT,
-} from '@graffiti/lib/types/field-meta';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Group, Text } from '@mantine/core';
-import { useEffect } from 'react';
-import { useFormContext } from 'react-hook-form';
-import type { Control } from 'react-hook-form';
+} from "@graffiti/lib/types/field-meta";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Group, Text } from "@mantine/core";
+import { useEffect } from "react";
+import { useFormContext } from "react-hook-form";
+import type { Control } from "react-hook-form";
 
 // Can't seem to get the non-any type to work with correct types.
 // Eg Control<{ fontSize?: number } doesn't seem to work when there are required items.
@@ -189,11 +201,11 @@ export const EditorGenericRequiredField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const readOnly: unknown = watch('readOnly');
+  const readOnly: unknown = watch("readOnly");
 
   useEffect(() => {
     if (readOnly) {
-      setValue('required', false);
+      setValue("required", false);
     }
   }, [readOnly]);
 
@@ -233,11 +245,11 @@ export const EditorGenericReadOnlyField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const required: unknown = watch('required');
+  const required: unknown = watch("required");
 
   useEffect(() => {
     if (required) {
-      setValue('readOnly', false);
+      setValue("readOnly", false);
     }
   }, [required]);
 

@@ -1,11 +1,11 @@
-import type { GetUserWithDocumentMonthlyGrowth } from '@graffiti/lib/server-only/admin/get-users-stats';
-import { Stack, Text, Title } from '@mantine/core';
-import { DateTime } from 'luxon';
-import type { TooltipProps } from 'recharts';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
+import type { GetUserWithDocumentMonthlyGrowth } from "@graffiti/lib/server-only/admin/get-users-stats";
+import { Stack, Text, Title } from "@mantine/core";
+import { DateTime } from "luxon";
+import type { TooltipProps } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 
-import classes from './admin-chart.module.css';
+import classes from "./admin-chart.module.css";
 
 export type AdminStatsUsersWithDocumentsChartProps = {
   className?: string;
@@ -40,7 +40,7 @@ const CustomTooltip = ({
 
 const formattedData = (data: GetUserWithDocumentMonthlyGrowth, completed: boolean) => {
   return [...data].reverse().map(({ month, count, signed_count }) => {
-    const formattedMonth = DateTime.fromFormat(month, 'yyyy-MM').toFormat('LLL');
+    const formattedMonth = DateTime.fromFormat(month, "yyyy-MM").toFormat("LLL");
     if (completed) {
       return {
         month: formattedMonth,
@@ -79,9 +79,9 @@ export const AdminStatsUsersWithDocumentsChart = ({
             <Tooltip
               content={<CustomTooltip tooltip={tooltip} />}
               labelStyle={{
-                color: 'var(--mantine-color-text)',
+                color: "var(--mantine-color-text)",
               }}
-              cursor={{ fill: 'var(--mantine-primary-color-light)' }}
+              cursor={{ fill: "var(--mantine-primary-color-light)" }}
             />
 
             <Bar

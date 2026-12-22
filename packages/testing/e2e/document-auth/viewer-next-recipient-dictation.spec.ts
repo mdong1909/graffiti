@@ -1,12 +1,12 @@
-import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq, asc } from 'drizzle-orm';
-import { completeDocumentWithTokenViaApi } from '../fixtures/signing';
-import { expect, test } from '../fixtures/test';
+import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients as recipientsTable, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq, asc } from "drizzle-orm";
+import { completeDocumentWithTokenViaApi } from "../fixtures/signing";
+import { expect, test } from "../fixtures/test";
 
 /**
  * A viewer's completion dialog activates the next-signer validator from
@@ -26,7 +26,9 @@ const seedViewerDictationDocument = async (
 ) => {
   const { user, team } = await seedUser();
 
-  const signers = await Promise.all(recipientsCreateOptions.map(async () => (await seedUser()).user));
+  const signers = await Promise.all(
+    recipientsCreateOptions.map(async () => (await seedUser()).user),
+  );
 
   const { recipients, document } = await seedPendingDocumentWithFullFields({
     owner: user,
@@ -48,7 +50,9 @@ const seedViewerDictationDocument = async (
   return { document, recipients };
 };
 
-test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step is a group', async ({ page }) => {
+test("[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step is a group", async ({
+  page,
+}) => {
   const { document, recipients } = await seedViewerDictationDocument([
     { signingOrder: 1, role: RecipientRole.VIEWER },
     // The next step is a group of two, so there is no single dictatable next
@@ -62,20 +66,20 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
   const signUrl = `/sign/${viewer.token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'View Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "View Document" })).toBeVisible();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
   // Retry the click: it can land before hydration attaches the handler.
   await expect(async () => {
-    await page.getByRole('button', { name: 'Mark as viewed', exact: true }).click();
+    await page.getByRole("button", { name: "Mark as viewed", exact: true }).click();
     await expect(dialog).toBeVisible({ timeout: 2000 });
   }).toPass();
 
   // No dictation inputs: a group cannot be dictated over.
-  await expect(dialog.getByText('Next Recipient Name')).not.toBeVisible();
+  await expect(dialog.getByText("Next Recipient Name")).not.toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Mark as Viewed', exact: true }).click();
+  await dialog.getByRole("button", { name: "Mark as Viewed", exact: true }).click();
 
   await page.waitForURL(`${signUrl}/complete`);
 
@@ -100,20 +104,20 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, groupA.id),
     }),
-    'recipient',
+    "recipient",
   );
   const groupBAfter = assertFound(
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, groupB.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(groupAAfter.email).toBe(groupA.email);
   expect(groupBAfter.email).toBe(groupB.email);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the last recipient', async ({
+test("[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the last recipient", async ({
   page,
   request,
 }) => {
@@ -133,20 +137,20 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the la
   const signUrl = `/sign/${viewer.token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'View Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "View Document" })).toBeVisible();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
   // Retry the click: it can land before hydration attaches the handler.
   await expect(async () => {
-    await page.getByRole('button', { name: 'Mark as viewed', exact: true }).click();
+    await page.getByRole("button", { name: "Mark as viewed", exact: true }).click();
     await expect(dialog).toBeVisible({ timeout: 2000 });
   }).toPass();
 
   // No dictation inputs: there is nobody after the viewer.
-  await expect(dialog.getByText('Next Recipient Name')).not.toBeVisible();
+  await expect(dialog.getByText("Next Recipient Name")).not.toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Mark as Viewed', exact: true }).click();
+  await dialog.getByRole("button", { name: "Mark as Viewed", exact: true }).click();
 
   await page.waitForURL(`${signUrl}/complete`);
 
@@ -156,7 +160,7 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the la
         await db.query.recipients.findFirst({
           where: eq(recipientsTable.id, viewer.id),
         }),
-        'recipient',
+        "recipient",
       );
 
       return viewerAfter.signingStatus;

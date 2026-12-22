@@ -1,18 +1,18 @@
-import { db } from '@graffiti/db';
-import { TeamType } from '@graffiti/db/enums';
-import { teamMembers, users } from '@graffiti/db/schema';
-import type { Team } from '@graffiti/db/types';
-import { sendMail } from '@graffiti/email/mailer';
-import { TeamDeleteEmailTemplate } from '@graffiti/email/templates/team-delete';
-import { and, eq, ne } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { TeamType } from "@graffiti/db/enums";
+import { teamMembers, users } from "@graffiti/db/schema";
+import type { Team } from "@graffiti/db/types";
+import { sendMail } from "@graffiti/email/mailer";
+import { TeamDeleteEmailTemplate } from "@graffiti/email/templates/team-delete";
+import { and, eq, ne } from "drizzle-orm";
+import { createElement } from "react";
 
-import { getAppUrl } from '../../constants/app';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { deleteTeamData } from './delete-team-data';
-import { buildTeamAccessCondition } from './team-access';
+import { getAppUrl } from "../../constants/app";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { deleteTeamData } from "./delete-team-data";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamOptions = {
   userId: number;
@@ -30,13 +30,13 @@ export const assertTeamCanBeDeleted = async ({ userId, teamId }: DeleteTeamOptio
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["DELETE_TEAM"],
       }),
   });
 
   if (!team) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You are not authorized to delete this team',
+      message: "You are not authorized to delete this team",
     });
   }
 
@@ -48,7 +48,7 @@ export const assertTeamCanBeDeleted = async ({ userId, teamId }: DeleteTeamOptio
 
     if (otherTeamCount === 0) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'You cannot delete your only team',
+        message: "You cannot delete your only team",
       });
     }
   }
@@ -78,7 +78,7 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
   await deleteTeamData({ team });
 
   await jobs.triggerJob({
-    name: 'send.team-deleted.email',
+    name: "send.team-deleted.email",
     payload: {
       team: {
         name: team.name,
@@ -86,7 +86,7 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
       },
       members: membersToNotify.map((member) => ({
         id: member.id,
-        name: member.name || '',
+        name: member.name || "",
         email: member.email,
       })),
     },
@@ -95,14 +95,18 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
 
 type SendTeamDeleteEmailOptions = {
   email: string;
-  team: Pick<Team, 'url' | 'name'>;
+  team: Pick<Team, "url" | "name">;
   deletedByAdmin?: boolean;
 };
 
 /**
  * Sent after the team is gone, so it carries the default branding rather than the team's.
  */
-export const sendTeamDeleteEmail = async ({ email, team, deletedByAdmin = false }: SendTeamDeleteEmailOptions) => {
+export const sendTeamDeleteEmail = async ({
+  email,
+  team,
+  deletedByAdmin = false,
+}: SendTeamDeleteEmailOptions) => {
   const template = createElement(TeamDeleteEmailTemplate, {
     assetBaseUrl: getAppUrl(),
     baseUrl: getAppUrl(),

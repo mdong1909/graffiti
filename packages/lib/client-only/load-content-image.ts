@@ -1,4 +1,4 @@
-import type { ContentImageSource } from '../universal/content-renderer/content-renderer';
+import type { ContentImageSource } from "../universal/content-renderer/content-renderer";
 
 type LoadContentImageDependencies = {
   fetch: (url: string) => Promise<Response>;
@@ -44,7 +44,7 @@ const createResponseError = (status: number): ContentImageResponseError =>
   Object.assign(new Error(`Failed to load content image (${status})`), { status });
 
 const isResponseError = (error: unknown): error is ContentImageResponseError =>
-  error instanceof Error && 'status' in error && typeof error.status === 'number';
+  error instanceof Error && "status" in error && typeof error.status === "number";
 
 const fetchAndDecode = async (
   url: string,

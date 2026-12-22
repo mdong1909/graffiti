@@ -1,18 +1,24 @@
-import { db } from '@graffiti/db';
-import { teams, users } from '@graffiti/db/schema';
-import { sendMail } from '@graffiti/email/mailer';
-import { TeamLeaveEmailTemplate } from '@graffiti/email/templates/team-leave';
-import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { teams, users } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
+import { TeamLeaveEmailTemplate } from "@graffiti/email/templates/team-leave";
+import { eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { getAppUrl } from '../../../constants/app';
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import type { JobRunIO } from '../../client/_internal/job';
-import { isTeamManager } from '../_team-managers';
-import type { TSendTeamMemberLeftEmailJobDefinition } from './send-team-member-left-email';
+import { getAppUrl } from "../../../constants/app";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import type { JobRunIO } from "../../client/_internal/job";
+import { isTeamManager } from "../_team-managers";
+import type { TSendTeamMemberLeftEmailJobDefinition } from "./send-team-member-left-email";
 
-export const run = async ({ payload, io }: { payload: TSendTeamMemberLeftEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendTeamMemberLeftEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const team = await db.query.teams.findFirst({
     where: eq(teams.id, payload.teamId),
     with: {
@@ -33,7 +39,7 @@ export const run = async ({ payload, io }: { payload: TSendTeamMemberLeftEmailJo
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -48,14 +54,14 @@ export const run = async ({ payload, io }: { payload: TSendTeamMemberLeftEmailJo
 
   if (!oldMember) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
   const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
+    emailType: "INTERNAL",
     source: {
-      type: 'team',
+      type: "team",
       teamId: team.id,
     },
   });
@@ -69,7 +75,7 @@ export const run = async ({ payload, io }: { payload: TSendTeamMemberLeftEmailJo
       const emailContent = createElement(TeamLeaveEmailTemplate, {
         assetBaseUrl: getAppUrl(),
         baseUrl: getAppUrl(),
-        memberName: oldMember.name || '',
+        memberName: oldMember.name || "",
         memberEmail: oldMember.email,
         teamName: team.name,
         teamUrl: team.url,
@@ -77,7 +83,7 @@ export const run = async ({ payload, io }: { payload: TSendTeamMemberLeftEmailJo
 
       await sendMail({
         to: member.user.email,
-        subject: 'A member has left your team',
+        subject: "A member has left your team",
         react: emailContent,
         branding,
       });

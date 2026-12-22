@@ -1,11 +1,11 @@
-import type { ComboboxStore, TextInputProps } from '@mantine/core';
-import { Combobox, Modal, TextInput, useCombobox } from '@mantine/core';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import * as React from 'react';
+import type { ComboboxStore, TextInputProps } from "@mantine/core";
+import { Combobox, Modal, TextInput, useCombobox } from "@mantine/core";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import { useHideOthers } from './use-hide-others';
-import classes from './search-list.module.css';
+import { cn } from "../lib/utils";
+import { useHideOthers } from "./use-hide-others";
+import classes from "./search-list.module.css";
 
 type SearchListProps = {
   query: string;
@@ -16,7 +16,7 @@ type SearchListProps = {
   label: string;
   placeholder?: string;
   /** `sm` in a popover, `lg` as a dialog's search. */
-  size?: 'sm' | 'lg';
+  size?: "sm" | "lg";
   /** Off for a short list with nothing to type: the list itself takes the arrow keys and Enter. */
   searchable?: boolean;
   /**
@@ -30,8 +30,8 @@ type SearchListProps = {
   rightSection?: React.ReactNode;
   inputProps?: Omit<
     TextInputProps,
-    'value' | 'onChange' | 'onKeyDown' | 'placeholder' | 'size' | 'leftSection' | 'rightSection'
-  > & { 'data-testid'?: string };
+    "value" | "onChange" | "onKeyDown" | "placeholder" | "size" | "leftSection" | "rightSection"
+  > & { "data-testid"?: string };
   /** Between the input and the options, such as category chips. */
   header?: React.ReactNode;
   /** Under the options, outside the part that scrolls. */
@@ -53,11 +53,11 @@ export const SearchList = ({
   onOptionSubmit,
   label,
   placeholder,
-  size = 'sm',
+  size = "sm",
   searchable = true,
   onEscape,
   onKeyDown,
-  resultsKey = '',
+  resultsKey = "",
   rightSection,
   inputProps,
   header,
@@ -72,7 +72,7 @@ export const SearchList = ({
   useSelectFirstOption(store, query, resultsKey);
 
   const onEventsKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape' && onEscape && !event.nativeEvent.isComposing) {
+    if (event.key === "Escape" && onEscape && !event.nativeEvent.isComposing) {
       event.preventDefault();
       onEscape();
     }
@@ -87,12 +87,12 @@ export const SearchList = ({
           <Combobox.EventsTarget>
             <TextInput
               {...inputProps}
-              size={size === 'lg' ? 'md' : 'sm'}
+              size={size === "lg" ? "md" : "sm"}
               variant="unstyled"
               aria-label={label}
               placeholder={placeholder}
               classNames={{ root: classes.search, input: classes.input, section: classes.section }}
-              leftSection={<MagnifyingGlassIcon size={size === 'lg' ? 18 : 16} aria-hidden />}
+              leftSection={<MagnifyingGlassIcon size={size === "lg" ? 18 : 16} aria-hidden />}
               leftSectionPointerEvents="none"
               rightSection={rightSection}
               value={query}
@@ -151,13 +151,19 @@ type SearchGroupProps = React.ComponentPropsWithoutRef<typeof Combobox.Group> & 
 /** Options under a quiet heading. */
 export const SearchGroup = ({ className, labelClassName, ...props }: SearchGroupProps) => (
   <Combobox.Group
-    classNames={{ group: cn(classes.group, className), groupLabel: cn(classes.groupLabel, labelClassName) }}
+    classNames={{
+      group: cn(classes.group, className),
+      groupLabel: cn(classes.groupLabel, labelClassName),
+    }}
     {...props}
   />
 );
 
 /** What the list says when there's nothing to show. */
-export const SearchEmpty = ({ className, ...props }: React.ComponentPropsWithoutRef<typeof Combobox.Empty>) => (
+export const SearchEmpty = ({
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof Combobox.Empty>) => (
   <Combobox.Empty className={cn(classes.empty, className)} {...props} />
 );
 
@@ -186,9 +192,19 @@ export const SearchDialog = ({
   useHideOthers(contentNode, open);
 
   return (
-    <Modal.Root opened={open} onClose={() => onOpenChange(false)} size="lg" yOffset="12vh" zIndex={1000}>
+    <Modal.Root
+      opened={open}
+      onClose={() => onOpenChange(false)}
+      size="lg"
+      yOffset="12vh"
+      zIndex={1000}
+    >
       <Modal.Overlay className={overlayClassName} />
-      <Modal.Content ref={setContentNode} aria-label={label} className={cn(classes.dialog, className)}>
+      <Modal.Content
+        ref={setContentNode}
+        aria-label={label}
+        className={cn(classes.dialog, className)}
+      >
         <Modal.Body p={0} className={classes.dialogBody}>
           {open && children}
         </Modal.Body>
@@ -202,7 +218,7 @@ const useSelectFirstOption = (store: ComboboxStore, query: string, resultsKey: s
   const { selectActiveOption, selectFirstOption } = store;
 
   React.useEffect(() => {
-    if (query.trim() === '') {
+    if (query.trim() === "") {
       selectActiveOption();
       return;
     }

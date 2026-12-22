@@ -1,8 +1,6 @@
 {
   "name": "@graffiti/ui",
   "version": "0.0.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "files": [
     "components/",
     "hooks/",
@@ -10,18 +8,12 @@
     "primitives/",
     "index.tsx"
   ],
+  "main": "./index.ts",
+  "types": "./index.ts",
   "scripts": {
     "typecheck": "tsrs --noEmit",
     "clean": "rimraf node_modules",
     "test": "vp test run"
-  },
-  "devDependencies": {
-    "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*",
-    "@types/luxon": "^3.7.1",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "typescript": "5.6.2"
   },
   "dependencies": {
     "@graffiti/db": "workspace:*",
@@ -44,5 +36,13 @@
     "react-hook-form": "^7.66.1",
     "remix-themes": "^2.0.4",
     "ts-pattern": "^5.9.0"
+  },
+  "devDependencies": {
+    "@graffiti/testing": "workspace:*",
+    "@graffiti/tsconfig": "workspace:*",
+    "@types/luxon": "^3.7.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "5.6.2"
   }
 }

@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { teamMembers, teams } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { teamMembers, teams } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TAdminTeamRoleSelection } from '../../types/admin/team';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TAdminTeamRoleSelection } from "../../types/admin/team";
 
 type AdminUpdateTeamMemberRoleOptions = {
   teamId: number;
@@ -16,7 +16,11 @@ type AdminUpdateTeamMemberRoleOptions = {
  * Updates a team member's role as an admin, bypassing the usual role hierarchy. `OWNER` transfers ownership and
  * makes the member an admin.
  */
-export const adminUpdateTeamMemberRole = async ({ teamId, userId, role }: AdminUpdateTeamMemberRoleOptions) => {
+export const adminUpdateTeamMemberRole = async ({
+  teamId,
+  userId,
+  role,
+}: AdminUpdateTeamMemberRoleOptions) => {
   const team = await db.query.teams.findFirst({
     where: eq(teams.id, teamId),
     columns: {
@@ -32,7 +36,7 @@ export const adminUpdateTeamMemberRole = async ({ teamId, userId, role }: AdminU
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -40,14 +44,14 @@ export const adminUpdateTeamMemberRole = async ({ teamId, userId, role }: AdminU
 
   if (!member) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User is not a member of this team',
+      message: "User is not a member of this team",
     });
   }
 
-  if (role === 'OWNER') {
+  if (role === "OWNER") {
     if (team.ownerUserId === userId) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'User is already the owner of this team',
+        message: "User is already the owner of this team",
       });
     }
 
@@ -72,13 +76,13 @@ export const adminUpdateTeamMemberRole = async ({ teamId, userId, role }: AdminU
 
   if (member.role === role) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'User already has this role',
+      message: "User already has this role",
     });
   }
 
   if (userId === team.ownerUserId && role !== TeamMemberRole.ADMIN) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Team owner must be an admin. Transfer ownership first.',
+      message: "Team owner must be an admin. Transfer ownership first.",
     });
   }
 

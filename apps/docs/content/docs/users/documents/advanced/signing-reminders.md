@@ -172,11 +172,11 @@ may be up to ~15 minutes after the scheduled time.
 
 ## Reminder Options Reference
 
-| Setting                     | Options                                  | Notes                                                                |
-| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| **Mode**                    | Enabled / No reminders                   | A document left unchanged uses the team default                      |
-| **Send first reminder after** | 1+ days, weeks, or months              | Measured from when the recipient receives the initial signing email. Reminders past 30 days from that moment are skipped. |
-| **Then repeat every**       | Custom interval (1+ days/weeks/months) or Don't repeat | Custom interval keeps reminding until the recipient signs, 5 reminders have been sent, or the 30-day cap is reached |
+| Setting                       | Options                                                | Notes                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| **Mode**                      | Enabled / No reminders                                 | A document left unchanged uses the team default                                                                           |
+| **Send first reminder after** | 1+ days, weeks, or months                              | Measured from when the recipient receives the initial signing email. Reminders past 30 days from that moment are skipped. |
+| **Then repeat every**         | Custom interval (1+ days/weeks/months) or Don't repeat | Custom interval keeps reminding until the recipient signs, 5 reminders have been sent, or the 30-day cap is reached       |
 
 The team default out of the box is **first reminder after 5 days, repeating every 2 days**, which falls well inside the 30-day cap and uses the full 5-reminder allowance.
 

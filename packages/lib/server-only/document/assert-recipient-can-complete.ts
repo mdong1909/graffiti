@@ -1,15 +1,15 @@
-import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Envelope, Recipient } from '@graffiti/db/types';
+import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
+import type { Envelope, Recipient } from "@graffiti/db/types";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { assertRecipientNotExpired } from '../../utils/recipients';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { assertRecipientNotExpired } from "../../utils/recipients";
 
 /**
  * Throws unless the recipient can complete the document right now.
  */
 export const assertRecipientCanComplete = (
-  envelope: Pick<Envelope, 'id' | 'status'>,
-  recipient: Pick<Recipient, 'id' | 'signingStatus' | 'expiresAt'>,
+  envelope: Pick<Envelope, "id" | "status">,
+  recipient: Pick<Recipient, "id" | "signingStatus" | "expiresAt">,
 ) => {
   // A retried or duplicate completion request for an already signed
   // recipient throws a code the router resolves idempotently. This must be
@@ -42,7 +42,7 @@ export const assertRecipientCanComplete = (
 
   if (recipient.signingStatus === SigningStatus.REJECTED) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      message: 'Recipient has already rejected the document',
+      message: "Recipient has already rejected the document",
       statusCode: 400,
     });
   }

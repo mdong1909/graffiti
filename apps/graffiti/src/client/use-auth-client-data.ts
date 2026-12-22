@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type AuthClientDataState<T> = {
   data: T | undefined;
@@ -10,7 +10,10 @@ type AuthClientDataState<T> = {
  * Loads something from Better Auth's client (`authClient`) once the component mounts, or once `enabled` turns
  * on, and keeps the last answer on screen while `refetch` loads it again. An answer to an older load is dropped.
  */
-export const useAuthClientData = <T>(load: () => Promise<T>, { enabled = true }: { enabled?: boolean } = {}) => {
+export const useAuthClientData = <T>(
+  load: () => Promise<T>,
+  { enabled = true }: { enabled?: boolean } = {},
+) => {
   const [state, setState] = useState<AuthClientDataState<T>>({
     data: undefined,
     isFetching: enabled,

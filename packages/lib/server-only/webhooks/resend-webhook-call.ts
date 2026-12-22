@@ -1,13 +1,13 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { webhookCalls, webhooks } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { webhookCalls, webhooks } from "@graffiti/db/schema";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { ZWebhookDocumentEventSchema } from '../../types/webhook-payload';
-import { buildWebhookTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { ZWebhookDocumentEventSchema } from "../../types/webhook-payload";
+import { buildWebhookTeamAccessCondition } from "./team-access";
 
 export type ResendWebhookCallOptions = {
   userId: number;
@@ -16,7 +16,12 @@ export type ResendWebhookCallOptions = {
   webhookCallId: string;
 };
 
-export const resendWebhookCall = async ({ userId, teamId, webhookId, webhookCallId }: ResendWebhookCallOptions) => {
+export const resendWebhookCall = async ({
+  userId,
+  teamId,
+  webhookId,
+  webhookCallId,
+}: ResendWebhookCallOptions) => {
   const [row] = await db
     .select({
       webhookCall: webhookCalls,
@@ -47,12 +52,12 @@ export const resendWebhookCall = async ({ userId, teamId, webhookId, webhookCall
 
   if (!event.success) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'This webhook call cannot be resent',
+      message: "This webhook call cannot be resent",
     });
   }
 
   await jobs.triggerJob({
-    name: 'internal.execute-webhook',
+    name: "internal.execute-webhook",
     payload: {
       webhookId,
       event: event.data,

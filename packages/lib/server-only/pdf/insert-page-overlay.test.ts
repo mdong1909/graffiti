@@ -1,16 +1,19 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync } from "node:fs";
 
-import path from 'node:path';
-import { createPdfImage, pdfImageToDomImage } from '@graffiti/pdf-canvas';
-import { PDF, PdfArray, PdfDict, PdfNumber } from '@libpdf/core';
-import { createCanvas } from '@napi-rs/canvas';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { beforeAll, describe, expect, it } from 'vite-plus/test';
+import path from "node:path";
+import { createPdfImage, pdfImageToDomImage } from "@graffiti/pdf-canvas";
+import { PDF, PdfArray, PdfDict, PdfNumber } from "@libpdf/core";
+import { createCanvas } from "@napi-rs/canvas";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { setPdfFontSource } from '@graffiti/lib/server-only/pdf/fonts';
-import { insertPageOverlays } from '@graffiti/lib/server-only/pdf/insert-page-overlay';
-import { testFontSource } from '@graffiti/lib/server-only/pdf/test-font-source';
-import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
+import { setPdfFontSource } from "@graffiti/lib/server-only/pdf/fonts";
+import { insertPageOverlays } from "@graffiti/lib/server-only/pdf/insert-page-overlay";
+import { testFontSource } from "@graffiti/lib/server-only/pdf/test-font-source";
+import {
+  EnvelopeContentShapeType,
+  EnvelopeContentType,
+} from "@graffiti/lib/types/envelope-content-meta";
 
 /**
  * A box content covering 10-60% horizontally and 20-45% vertically.
@@ -24,7 +27,7 @@ type PixelMatcher = (r: number, g: number, b: number) => boolean;
 const isRed: PixelMatcher = (r, g, b) => r > 180 && g < 90 && b < 90;
 const isBlue: PixelMatcher = (r, g, b) => r < 90 && g < 90 && b > 180;
 
-type Overlay = Pick<Parameters<typeof insertPageOverlays>[0], 'contents' | 'images'>;
+type Overlay = Pick<Parameters<typeof insertPageOverlays>[0], "contents" | "images">;
 
 /**
  * A red stroked rectangle content at `RECT`.
@@ -32,7 +35,7 @@ type Overlay = Pick<Parameters<typeof insertPageOverlays>[0], 'contents' | 'imag
 const RED_RECTANGLE_OVERLAY: Overlay = {
   contents: [
     {
-      id: 'content',
+      id: "content",
       contentMeta: {
         type: EnvelopeContentType.SHAPE,
         shape: EnvelopeContentShapeType.RECTANGLE,
@@ -43,8 +46,8 @@ const RED_RECTANGLE_OVERLAY: Overlay = {
         fillColor: null,
         fillOpacity: 0,
         strokeWidth: STROKE_WIDTH,
-        strokeColor: '#ff0000',
-        strokeStyle: 'solid',
+        strokeColor: "#ff0000",
+        strokeStyle: "solid",
       },
       dataContentId: null,
     },
@@ -58,17 +61,17 @@ const IMAGE_SIZE = { width: 200, height: 100 };
 
 const createBlueImageOverlay = async (): Promise<Overlay> => {
   const imageCanvas = createCanvas(IMAGE_SIZE.width, IMAGE_SIZE.height);
-  const imageContext = imageCanvas.getContext('2d');
+  const imageContext = imageCanvas.getContext("2d");
 
-  imageContext.fillStyle = '#0000ff';
+  imageContext.fillStyle = "#0000ff";
   imageContext.fillRect(0, 0, IMAGE_SIZE.width, IMAGE_SIZE.height);
 
-  const png = imageCanvas.toBuffer('image/png');
+  const png = imageCanvas.toBuffer("image/png");
 
   return {
     contents: [
       {
-        id: 'content',
+        id: "content",
         contentMeta: {
           type: EnvelopeContentType.IMAGE,
           page: 1,
@@ -76,12 +79,12 @@ const createBlueImageOverlay = async (): Promise<Overlay> => {
           rotation: 0,
           ...RECT,
         },
-        dataContentId: 'data_blue',
+        dataContentId: "data_blue",
       },
     ],
     // On the server a pdf-canvas image stands in for a browser image, passed the
     // same way `loadContentImages` passes it.
-    images: new Map([['data_blue', pdfImageToDomImage(createPdfImage(new Uint8Array(png)))]]),
+    images: new Map([["data_blue", pdfImageToDomImage(createPdfImage(new Uint8Array(png)))]]),
   };
 };
 
@@ -91,7 +94,7 @@ const createBlueImageOverlay = async (): Promise<Overlay> => {
  */
 const RENDER_WIDTH = 2400;
 
-const FIXTURE = path.join(__dirname, '../../../assets/documenso-supporter-pledge.pdf');
+const FIXTURE = path.join(__dirname, "../../../assets/documenso-supporter-pledge.pdf");
 
 beforeAll(() => {
   setPdfFontSource(testFontSource);
@@ -123,7 +126,8 @@ type PageSetup = {
   matchPixel?: PixelMatcher;
 };
 
-const toPdfArray = (values: Array<number>) => new PdfArray(values.map((value) => PdfNumber.of(value)));
+const toPdfArray = (values: Array<number>) =>
+  new PdfArray(values.map((value) => PdfNumber.of(value)));
 
 /**
  * Burn a content into page 1 via the real overlay pipeline, rasterize the
@@ -152,11 +156,11 @@ const roundtrip = async ({
   const page = pdfDoc.getPage(0);
 
   if (!page) {
-    throw new Error('Missing page');
+    throw new Error("Missing page");
   }
 
   if (mediaBox) {
-    page.dict.set('MediaBox', toPdfArray(mediaBox));
+    page.dict.set("MediaBox", toPdfArray(mediaBox));
   }
 
   if (rotation !== undefined) {
@@ -164,18 +168,18 @@ const roundtrip = async ({
   }
 
   if (cropBox) {
-    page.dict.set('CropBox', toPdfArray(cropBox));
+    page.dict.set("CropBox", toPdfArray(cropBox));
   }
 
   if (inherit) {
-    const parentRef = page.dict.getRef('Parent');
+    const parentRef = page.dict.getRef("Parent");
     const parent = parentRef ? pdfDoc.getObject(parentRef) : null;
 
     if (!(parent instanceof PdfDict)) {
-      throw new Error('Expected the page to have a parent pages node');
+      throw new Error("Expected the page to have a parent pages node");
     }
 
-    for (const key of ['MediaBox', 'Rotate']) {
+    for (const key of ["MediaBox", "Rotate"]) {
       const value = page.dict.get(key);
 
       if (value !== undefined) {
@@ -202,10 +206,11 @@ const roundtrip = async ({
   const viewport = pdfjsPage.getViewport({ scale });
 
   const canvas = createCanvas(Math.floor(viewport.width), Math.floor(viewport.height));
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext("2d");
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- @napi-rs/canvas implements what pdf.js draws on, but is typed apart from the DOM canvas.
-  await pdfjsPage.render({ canvasContext: context as never, viewport, canvas: canvas as never }).promise;
+  await pdfjsPage.render({ canvasContext: context as never, viewport, canvas: canvas as never })
+    .promise;
 
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
 
@@ -274,43 +279,43 @@ const expectAligned = (
  */
 const A4_SIZE = { width: 595.276, height: 841.89 };
 
-describe('insertPageOverlays', () => {
-  it('aligns with the client on a standard page', async () => {
+describe("insertPageOverlays", () => {
+  it("aligns with the client on a standard page", async () => {
     expectAligned(await roundtrip({}));
   }, 60_000);
 
   // The following tests depend on @libpdf/core resolving inherited page
   // attributes and offset MediaBox/CropBox values correctly, which is fixed in
   // the next patch release. Re-enable them once the library is upgraded.
-  it.skip('aligns with the client on a page with an offset crop box', async () => {
+  it.skip("aligns with the client on a page with an offset crop box", async () => {
     expectAligned(await roundtrip({ cropBox: [30, 40, 582, 752] }));
   }, 60_000);
 
-  it.skip('aligns with the client on a page with an offset media box', async () => {
+  it.skip("aligns with the client on a page with an offset media box", async () => {
     expectAligned(await roundtrip({ mediaBox: [20, 30, 632, 822] }));
   }, 60_000);
 
-  it.skip('aligns with the client on a page with inherited attributes', async () => {
+  it.skip("aligns with the client on a page with inherited attributes", async () => {
     expectAligned(await roundtrip({ rotation: 90, inherit: true }));
   }, 60_000);
 
-  it('aligns with the client on a page rotated 90 degrees', async () => {
+  it("aligns with the client on a page rotated 90 degrees", async () => {
     expectAligned(await roundtrip({ rotation: 90 }));
   }, 60_000);
 
-  it('aligns with the client on a page rotated 180 degrees', async () => {
+  it("aligns with the client on a page rotated 180 degrees", async () => {
     expectAligned(await roundtrip({ rotation: 180 }));
   }, 60_000);
 
-  it('aligns with the client on a page rotated 270 degrees', async () => {
+  it("aligns with the client on a page rotated 270 degrees", async () => {
     expectAligned(await roundtrip({ rotation: 270 }));
   }, 60_000);
 
-  it.skip('aligns with the client on a rotated page with an offset crop box', async () => {
+  it.skip("aligns with the client on a rotated page with an offset crop box", async () => {
     expectAligned(await roundtrip({ rotation: 90, cropBox: [30, 40, 582, 752] }));
   }, 60_000);
 
-  it('aligns with the client on a page with a fractional size, within the accepted residual', async () => {
+  it("aligns with the client on a page with a fractional size, within the accepted residual", async () => {
     const result = await roundtrip({ size: A4_SIZE });
 
     // Kept from when skia wrote the overlay page at a whole point size: the
@@ -320,7 +325,7 @@ describe('insertPageOverlays', () => {
     expectAligned(result, { tolerance: 1.5 + 0.5 * scale });
   }, 60_000);
 
-  it('burns an image content into the page, fitted within its box', async () => {
+  it("burns an image content into the page, fitted within its box", async () => {
     const { actual, scale, baseViewport } = await roundtrip({
       overlay: await createBlueImageOverlay(),
       matchPixel: isBlue,
@@ -357,14 +362,16 @@ describe('insertPageOverlays', () => {
     expect(Math.abs(actual.maxY + 1 - expected.bottom)).toBeLessThan(tolerance);
   }, 60_000);
 
-  it('refuses to export an image content whose image has not been loaded', async () => {
+  it("refuses to export an image content whose image has not been loaded", async () => {
     const pdfDoc = PDF.create();
     pdfDoc.addPage({ width: 612, height: 792 });
 
     const { contents } = await createBlueImageOverlay();
 
-    await expect(insertPageOverlays({ pdfDoc, fields: [], contents, images: new Map() })).rejects.toMatchObject({
-      code: 'MISSING_CONTENT_IMAGE',
+    await expect(
+      insertPageOverlays({ pdfDoc, fields: [], contents, images: new Map() }),
+    ).rejects.toMatchObject({
+      code: "MISSING_CONTENT_IMAGE",
     });
   }, 60_000);
 });

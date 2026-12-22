@@ -1,35 +1,35 @@
-import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from "@graffiti/lib/types/subscription";
+import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Group, List, Skeleton, Text } from '@mantine/core';
-import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useMemo } from 'react';
-import { useListView, useRefetch, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Group, List, Skeleton, Text } from "@mantine/core";
+import { DotsThreeIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useMemo } from "react";
+import { useListView, useRefetch, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   SubscriptionClaimListView,
   SubscriptionClaimsPageView,
   SubscriptionClaimView,
   parseSubscriptionClaimJson,
-} from '~/client/admin/teams-views';
-import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+} from "~/client/admin/teams-views";
+import { useSubscriptionClaimsRequest } from "~/client/admin/use-subscription-claims-request";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import { ClaimDeleteDialog } from '../dialogs/claim-delete-dialog';
-import { ClaimUpdateDialog } from '../dialogs/claim-update-dialog';
-import classes from './tables.module.css';
+import { ClaimDeleteDialog } from "../dialogs/claim-delete-dialog";
+import { ClaimUpdateDialog } from "../dialogs/claim-update-dialog";
+import classes from "./tables.module.css";
 
 export const AdminClaimsTable = () => (
   <Suspense fallback={<ClaimsDataTable isLoading />}>
@@ -118,20 +118,24 @@ const ClaimsDataTable = ({
   const columns = useMemo(() => {
     return [
       {
-        header: 'ID',
-        accessorKey: 'id',
+        header: "ID",
+        accessorKey: "id",
         maxSize: 50,
         cell: ({ row }) => <CopyTextButton value={row.original.id} />,
       },
       {
-        header: 'Name',
-        accessorKey: 'name',
-        cell: ({ row }) => <Link href={`/admin/teams?query=claim:${row.original.id}`}>{row.original.name}</Link>,
+        header: "Name",
+        accessorKey: "name",
+        cell: ({ row }) => (
+          <Link href={`/admin/teams?query=claim:${row.original.id}`}>{row.original.name}</Link>
+        ),
       },
       {
-        header: 'Feature Flags',
+        header: "Feature Flags",
         cell: ({ row }) => {
-          const flags = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).filter(({ key }) => row.original.flags[key]);
+          const flags = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).filter(
+            ({ key }) => row.original.flags[key],
+          );
 
           if (flags.length === 0) {
             return (
@@ -151,7 +155,7 @@ const ClaimsDataTable = ({
         },
       },
       {
-        id: 'actions',
+        id: "actions",
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -192,7 +196,7 @@ const ClaimsDataTable = ({
           </DropdownMenu>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
   }, [onClaimsChange]);
 
   return (

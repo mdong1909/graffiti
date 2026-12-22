@@ -1,21 +1,23 @@
-import { db } from '@graffiti/db';
-import { documentShareLinks, envelopes, recipients, users } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentShareLinks, envelopes, recipients, users } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type GetRecipientOrSenderByShareLinkSlugOptions = {
   slug: string;
 };
 
-export const getRecipientOrSenderByShareLinkSlug = async ({ slug }: GetRecipientOrSenderByShareLinkSlugOptions) => {
+export const getRecipientOrSenderByShareLinkSlug = async ({
+  slug,
+}: GetRecipientOrSenderByShareLinkSlugOptions) => {
   const shareLink = await db.query.documentShareLinks.findFirst({
     where: eq(documentShareLinks.slug, slug),
   });
 
   if (!shareLink) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Share link not found',
+      message: "Share link not found",
     });
   }
 
@@ -55,5 +57,5 @@ export const getRecipientOrSenderByShareLinkSlug = async ({ slug }: GetRecipient
     return recipient;
   }
 
-  throw new Error('Recipient or sender not found');
+  throw new Error("Recipient or sender not found");
 };

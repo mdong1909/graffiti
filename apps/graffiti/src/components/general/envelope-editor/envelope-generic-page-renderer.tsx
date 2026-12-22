@@ -1,23 +1,23 @@
-import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
-import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-renderer';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
-import { renderStaticContents } from '@graffiti/lib/universal/content-renderer/render-static-contents';
-import { renderField } from '@graffiti/lib/universal/field-renderer/render-field';
-import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
-import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
-import { logger } from '@graffiti/lib/utils/logger';
-import { EnvelopeRecipientFieldTooltip } from '@graffiti/ui/components/document/envelope-recipient-field-tooltip';
-import { cn } from '@graffiti/ui/lib/utils';
-import type Konva from 'konva';
-import { useEffect, useMemo } from 'react';
+import { DocumentStatus, SigningStatus } from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
+import { usePageRenderer } from "@graffiti/lib/client-only/hooks/use-page-renderer";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { PageRenderData } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { TEnvelope } from "@graffiti/lib/types/envelope";
+import { renderStaticContents } from "@graffiti/lib/universal/content-renderer/render-static-contents";
+import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
+import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
+import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
+import { logger } from "@graffiti/lib/utils/logger";
+import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
+import { cn } from "@graffiti/ui/lib/utils";
+import type Konva from "konva";
+import { useEffect, useMemo } from "react";
 
-import classes from './envelope-page-renderer.module.css';
+import classes from "./envelope-page-renderer.module.css";
 
-type GenericLocalField = TEnvelope['fields'][number] & {
-  recipient: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>;
+type GenericLocalField = TEnvelope["fields"][number] & {
+  recipient: Pick<Recipient, "id" | "name" | "email" | "signingStatus">;
 };
 
 export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
@@ -36,7 +36,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
   } = useCurrentEnvelopeRender();
 
   // Once sent, the contents are baked into the current PDF, so rendering them again doubles them up.
-  const shouldRenderContents = !(version === 'current' && areContentsImprinted(envelopeStatus));
+  const shouldRenderContents = !(version === "current" && areContentsImprinted(envelopeStatus));
 
   const signaturesByFieldId = useMemo(() => {
     return new Map(signatures.map((signature) => [signature.fieldId, signature]));
@@ -69,7 +69,9 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     }
 
     return fields
-      .filter((field) => field.page === pageNumber && field.envelopeItemId === currentEnvelopeItem?.id)
+      .filter(
+        (field) => field.page === pageNumber && field.envelopeItemId === currentEnvelopeItem?.id,
+      )
       .map((field) => {
         const recipient = recipients.find((recipient) => recipient.id === field.recipientId);
 
@@ -82,19 +84,20 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         return {
           ...field,
           inserted: isInserted,
-          customText: isInserted ? field.customText : '',
+          customText: isInserted ? field.customText : "",
           recipient,
         };
       })
       .filter(
         ({ inserted, fieldMeta, recipient }) =>
-          (recipient.signingStatus === SigningStatus.SIGNED ? inserted : true) || fieldMeta?.readOnly,
+          (recipient.signingStatus === SigningStatus.SIGNED ? inserted : true) ||
+          fieldMeta?.readOnly,
       );
   }, [fields, pageNumber, currentEnvelopeItem?.id, recipients, envelopeStatus]);
 
   const unsafeRenderFieldOnLayer = (field: GenericLocalField) => {
     if (!pageLayer.current) {
-      logger.error('Layer not loaded yet');
+      logger.error("Layer not loaded yet");
       return;
     }
 
@@ -106,7 +109,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     const insertedSignature = signaturesByFieldId.get(field.id);
 
     const signature = insertedSignature ?? {
-      signatureImageAsBase64: '',
+      signatureImageAsBase64: "",
       typedSignature: fieldTranslations.SIGNATURE,
     };
 
@@ -126,9 +129,9 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       translations: fieldTranslations,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
-      color: fieldsVisibility === 'muted' ? 'readOnly' : getRecipientColorKey(field.recipientId),
+      color: fieldsVisibility === "muted" ? "readOnly" : getRecipientColorKey(field.recipientId),
       editable: false,
-      mode: overrideSettings?.mode ?? 'edit',
+      mode: overrideSettings?.mode ?? "edit",
     });
   };
 
@@ -163,13 +166,15 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     try {
       renderStaticContents({
         contents: contents.filter(
-          (content) => content.contentMeta.page === pageNumber && content.envelopeItemId === currentEnvelopeItem?.id,
+          (content) =>
+            content.contentMeta.page === pageNumber &&
+            content.envelopeItemId === currentEnvelopeItem?.id,
         ),
         pageLayer: currentPageLayer,
         pageWidth: unscaledViewport.width,
         pageHeight: unscaledViewport.height,
         scale,
-        mode: overrideSettings?.mode ?? 'edit',
+        mode: overrideSettings?.mode ?? "edit",
         images: contentImages.images,
       });
     } catch (error) {
@@ -187,8 +192,11 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     }
 
     // If doesn't exist in localFields, destroy it since it's been deleted.
-    pageLayer.current.find('Group').forEach((group) => {
-      if (group.name() === 'field-group' && !localPageFields.some((field) => field.id === group.id())) {
+    pageLayer.current.find("Group").forEach((group) => {
+      if (
+        group.name() === "field-group" &&
+        !localPageFields.some((field) => field.id === group.id())
+      ) {
         group.destroy();
       }
     });
@@ -210,8 +218,8 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
   return (
     <>
       {overrideSettings?.showRecipientTooltip &&
-        pageData.imageLoadingState === 'loaded' &&
-        fieldsVisibility === 'visible' &&
+        pageData.imageLoadingState === "loaded" &&
+        fieldsVisibility === "visible" &&
         localPageFields.map((field) => (
           <EnvelopeRecipientFieldTooltip
             key={field.id}
@@ -222,7 +230,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

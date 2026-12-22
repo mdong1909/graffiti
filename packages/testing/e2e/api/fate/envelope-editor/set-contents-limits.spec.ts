@@ -1,20 +1,23 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes, teamClaims, teams } from '@graffiti/db/schema';
-import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { asc, count, eq } from 'drizzle-orm';
-import type { Page } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopes, teamClaims, teams } from "@graffiti/db/schema";
+import { seedBlankDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import {
+  EnvelopeContentType,
+  ZEnvelopeContentMetaSchema,
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { asc, count, eq } from "drizzle-orm";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { apiSignin } from '../../../fixtures/authentication';
-import { fateSetContents } from '../../../fixtures/fate-editor';
+import { apiSignin } from "../../../fixtures/authentication";
+import { fateSetContents } from "../../../fixtures/fate-editor";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 /**
@@ -51,7 +54,7 @@ const setTeamContentLimits = async (
     await db.query.teams.findFirst({
       where: eq(teams.id, teamId),
     }),
-    'team',
+    "team",
   );
 
   await db.update(teamClaims).set(limits).where(eq(teamClaims.id, team.teamClaimId));
@@ -61,10 +64,15 @@ const setTeamContentLimits = async (
  * Seed contents straight onto the envelope, bypassing the limit check, to set
  * up an envelope which is already over its allowance.
  */
-const seedContents = async (envelopeId: string, envelopeItemId: string, count: number, images = 0) => {
+const seedContents = async (
+  envelopeId: string,
+  envelopeItemId: string,
+  count: number,
+  images = 0,
+) => {
   await db.insert(envelopeContents).values(
     Array.from({ length: count }).map((_, index) => ({
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId,
       envelopeItemId,
       contentMeta: ZEnvelopeContentMetaSchema.parse(index < images ? imageMeta() : textMeta(index)),
@@ -117,14 +125,16 @@ const setupEnvelope = async (
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   return { envelope, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
 
-test('rejects a save which exceeds the content limit', async ({ page }) => {
-  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, { envelopeContentCount: 2 });
+test("rejects a save which exceeds the content limit", async ({ page }) => {
+  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, {
+    envelopeContentCount: 2,
+  });
 
   const withinLimit = await setContents(
     page,
@@ -144,14 +154,16 @@ test('rejects a save which exceeds the content limit', async ({ page }) => {
   );
 
   expect(overLimit.ok).toBe(false);
-  expect(JSON.stringify(overLimit)).toContain('ENVELOPE_CONTENT_LIMIT_EXCEEDED');
+  expect(JSON.stringify(overLimit)).toContain("ENVELOPE_CONTENT_LIMIT_EXCEEDED");
 
   // The rejected save left the envelope untouched.
   expect(await getContentCount(envelope.id)).toBe(2);
 });
 
-test('rejects a save which exceeds the image content limit', async ({ page }) => {
-  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, { envelopeContentImageCount: 1 });
+test("rejects a save which exceeds the image content limit", async ({ page }) => {
+  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, {
+    envelopeContentImageCount: 1,
+  });
 
   const overLimit = await setContents(page, teamId, envelope.id, [
     { envelopeItemId, contentMeta: imageMeta() },
@@ -159,7 +171,7 @@ test('rejects a save which exceeds the image content limit', async ({ page }) =>
   ]);
 
   expect(overLimit.ok).toBe(false);
-  expect(JSON.stringify(overLimit)).toContain('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED');
+  expect(JSON.stringify(overLimit)).toContain("ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED");
 
   expect(await getContentCount(envelope.id)).toBe(0);
 });
@@ -168,8 +180,10 @@ test('rejects a save which exceeds the image content limit', async ({ page }) =>
  * An envelope can end up over its limit without being edited, e.g. after the
  * team's plan is lowered, so removals must keep working.
  */
-test('allows an over limit envelope to be trimmed back down', async ({ page }) => {
-  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, { envelopeContentCount: 2 });
+test("allows an over limit envelope to be trimmed back down", async ({ page }) => {
+  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, {
+    envelopeContentCount: 2,
+  });
 
   await seedContents(envelope.id, envelopeItemId, 5);
 
@@ -195,7 +209,9 @@ test('allows an over limit envelope to be trimmed back down', async ({ page }) =
 
   // Adding while over the limit is still refused.
   const added = await setContents(page, teamId, envelope.id, [
-    ...existing.slice(0, 4).map((content) => ({ id: content.id, envelopeItemId, contentMeta: textMeta(0) })),
+    ...existing
+      .slice(0, 4)
+      .map((content) => ({ id: content.id, envelopeItemId, contentMeta: textMeta(0) })),
     { envelopeItemId, contentMeta: textMeta(99) },
   ]);
 
@@ -207,7 +223,9 @@ test('allows an over limit envelope to be trimmed back down', async ({ page }) =
     page,
     teamId,
     envelope.id,
-    existing.slice(0, 2).map((content) => ({ id: content.id, envelopeItemId, contentMeta: textMeta(0) })),
+    existing
+      .slice(0, 2)
+      .map((content) => ({ id: content.id, envelopeItemId, contentMeta: textMeta(0) })),
   );
 
   expect(backWithin.ok, JSON.stringify(backWithin)).toBeTruthy();

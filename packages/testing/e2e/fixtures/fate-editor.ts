@@ -1,49 +1,49 @@
-import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import { toEditorEnvelope } from '@graffiti/lib/utils/editor-envelope-record';
-import type { EditorEnvelopeRecordData } from '@graffiti/lib/utils/editor-envelope-record';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import { toEditorEnvelope } from "@graffiti/lib/utils/editor-envelope-record";
+import type { EditorEnvelopeRecordData } from "@graffiti/lib/utils/editor-envelope-record";
+import type { APIRequestContext, Page } from "@playwright/test";
 
-import type { FateResult } from './fate';
-import { callFate } from './fate';
+import type { FateResult } from "./fate";
+import { callFate } from "./fate";
 
 const RECIPIENT_FIELDS = [
-  'id',
-  'envelopeId',
-  'email',
-  'name',
-  'role',
-  'token',
-  'readStatus',
-  'signingStatus',
-  'sendStatus',
-  'signingOrder',
-  'rejectionReason',
-  'authOptions',
-  'signedAt',
-  'expiresAt',
-  'expirationNotifiedAt',
-  'documentDeletedAt',
+  "id",
+  "envelopeId",
+  "email",
+  "name",
+  "role",
+  "token",
+  "readStatus",
+  "signingStatus",
+  "sendStatus",
+  "signingOrder",
+  "rejectionReason",
+  "authOptions",
+  "signedAt",
+  "expiresAt",
+  "expirationNotifiedAt",
+  "documentDeletedAt",
 ];
 
 const FIELD_FIELDS = [
-  'id',
-  'envelopeId',
-  'envelopeItemId',
-  'type',
-  'recipientId',
-  'page',
-  'positionX',
-  'positionY',
-  'width',
-  'height',
-  'customText',
-  'inserted',
-  'fieldMeta',
-  'groupId',
-  'externalId',
+  "id",
+  "envelopeId",
+  "envelopeItemId",
+  "type",
+  "recipientId",
+  "page",
+  "positionX",
+  "positionY",
+  "width",
+  "height",
+  "customText",
+  "inserted",
+  "fieldMeta",
+  "groupId",
+  "externalId",
 ];
 
-const CONTENT_FIELDS = ['id', 'envelopeId', 'envelopeItemId', 'contentMeta', 'dataContentId'];
+const CONTENT_FIELDS = ["id", "envelopeId", "envelopeItemId", "contentMeta", "dataContentId"];
 
 const under = (list: string, fields: Array<string>) => fields.map((field) => `${list}.${field}`);
 
@@ -51,32 +51,32 @@ const under = (list: string, fields: Array<string>) => fields.map((field) => `${
  * What the editor reads of an envelope, as `apps/graffiti/src/client/envelope/editor-views.ts` selects it.
  */
 const EDITOR_ENVELOPE_SELECT = [
-  'id',
-  'envelopeId',
-  'teamId',
-  'teamUrl',
-  'type',
-  'templateType',
-  'title',
-  'status',
-  'visibility',
-  'source',
-  'externalId',
-  'folderId',
-  'publicTitle',
-  'publicDescription',
-  'authOptions',
-  'documentMeta',
-  'userId',
-  'ownerName',
-  'ownerEmail',
-  'completedAt',
-  'deletedAt',
-  ...under('recipients', RECIPIENT_FIELDS),
-  ...under('envelopeItems', ['id', 'envelopeId', 'title', 'order', 'documentDataId']),
-  ...under('fields', FIELD_FIELDS),
-  ...under('contents', CONTENT_FIELDS),
-  ...under('attachments', ['id', 'type', 'label', 'data']),
+  "id",
+  "envelopeId",
+  "teamId",
+  "teamUrl",
+  "type",
+  "templateType",
+  "title",
+  "status",
+  "visibility",
+  "source",
+  "externalId",
+  "folderId",
+  "publicTitle",
+  "publicDescription",
+  "authOptions",
+  "documentMeta",
+  "userId",
+  "ownerName",
+  "ownerEmail",
+  "completedAt",
+  "deletedAt",
+  ...under("recipients", RECIPIENT_FIELDS),
+  ...under("envelopeItems", ["id", "envelopeId", "title", "order", "documentDataId"]),
+  ...under("fields", FIELD_FIELDS),
+  ...under("contents", CONTENT_FIELDS),
+  ...under("attachments", ["id", "type", "label", "data"]),
 ];
 
 /**
@@ -94,8 +94,8 @@ export const fateGetEditorEnvelope = async (
   },
 ): Promise<{ result: FateResult; envelope: TEditorEnvelope | null }> => {
   const result = await callFate(api, {
-    kind: 'query',
-    name: 'envelope',
+    kind: "query",
+    name: "envelope",
     args: {
       teamUrl,
       id: envelopeId,
@@ -115,34 +115,43 @@ export const fateGetEditorEnvelope = async (
  * The editor's recipient save (`envelope.setRecipients`), answering the saved recipients and the ids given to new
  * ones.
  */
-export const fateSetRecipients = async (api: APIRequestContext | Page, input: Record<string, unknown>) =>
+export const fateSetRecipients = async (
+  api: APIRequestContext | Page,
+  input: Record<string, unknown>,
+) =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelope.setRecipients',
+    kind: "mutation",
+    name: "envelope.setRecipients",
     input,
-    select: ['id', 'assignedIds', ...under('recipients', RECIPIENT_FIELDS)],
+    select: ["id", "assignedIds", ...under("recipients", RECIPIENT_FIELDS)],
   });
 
 /**
  * The editor's field save (`envelope.setFields`), answering the envelope's fields as saved.
  */
-export const fateSetFields = async (api: APIRequestContext | Page, input: Record<string, unknown>) =>
+export const fateSetFields = async (
+  api: APIRequestContext | Page,
+  input: Record<string, unknown>,
+) =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelope.setFields',
+    kind: "mutation",
+    name: "envelope.setFields",
     input,
-    select: ['id', ...under('fields', FIELD_FIELDS)],
+    select: ["id", ...under("fields", FIELD_FIELDS)],
   });
 
 /**
  * The editor's content save (`envelope.setContents`), answering the contents as saved and the ids given to new ones.
  */
-export const fateSetContents = async (api: APIRequestContext | Page, input: Record<string, unknown>) =>
+export const fateSetContents = async (
+  api: APIRequestContext | Page,
+  input: Record<string, unknown>,
+) =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelope.setContents',
+    kind: "mutation",
+    name: "envelope.setContents",
     input,
-    select: ['id', 'assignedIds', ...under('contents', CONTENT_FIELDS)],
+    select: ["id", "assignedIds", ...under("contents", CONTENT_FIELDS)],
   });
 
 /**
@@ -157,10 +166,10 @@ export const fateDeleteEnvelopeItem = async (
   },
 ) =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelopeItem.delete',
+    kind: "mutation",
+    name: "envelopeItem.delete",
     input,
-    select: ['id'],
+    select: ["id"],
   });
 
 /**

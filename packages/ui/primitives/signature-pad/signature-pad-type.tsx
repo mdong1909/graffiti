@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-import { cn } from '../../lib/utils';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import classes from "./signature-pad.module.css";
 
 export type SignaturePadTypeProps = {
   className?: string;
@@ -10,7 +10,12 @@ export type SignaturePadTypeProps = {
   onChange: (_value: string) => void;
 };
 
-export const SignaturePadType = ({ className, value, defaultValue, onChange }: SignaturePadTypeProps) => {
+export const SignaturePadType = ({
+  className,
+  value,
+  defaultValue,
+  onChange,
+}: SignaturePadTypeProps) => {
   const $isDirty = useRef(false);
   // Colors don't actually work for text.
 

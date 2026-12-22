@@ -1,8 +1,8 @@
-import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
-import type { TSiteSettingsEmailBlocklistSchema } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "@graffiti/lib/server-only/site-settings/schemas/email-blocklist";
+import type { TSiteSettingsEmailBlocklistSchema } from "@graffiti/lib/server-only/site-settings/schemas/email-blocklist";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -11,22 +11,22 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Section } from "@graffiti/ui/primitives/section";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Group } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useRouter } from "@void/react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
+import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
 
-import classes from './admin-section.module.css';
+import classes from "./admin-section.module.css";
 
 const ZEmailBlocklistFormSchema = z.object({
   enabled: z.boolean(),
@@ -44,8 +44,8 @@ const parseDomainsInput = (value: string): Array<string> => {
   return Array.from(
     new Set(
       value
-        .split(',')
-        .map((entry) => entry.trim().toLowerCase().replace(/^@/, ''))
+        .split(",")
+        .map((entry) => entry.trim().toLowerCase().replace(/^@/, ""))
         .filter((entry) => entry.length > 0),
     ),
   );
@@ -65,11 +65,11 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
     resolver: zodResolver(ZEmailBlocklistFormSchema),
     defaultValues: {
       enabled: emailBlocklist?.enabled ?? false,
-      domains: (emailBlocklist?.data?.domains ?? []).join(', '),
+      domains: (emailBlocklist?.data?.domains ?? []).join(", "),
     },
   });
 
-  const enabled = form.watch('enabled');
+  const enabled = form.watch("enabled");
 
   const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
@@ -90,7 +90,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
       // Reflect the normalised value back in the form.
       form.reset({
         enabled,
-        domains: parsedDomains.join(', '),
+        domains: parsedDomains.join(", "),
       });
 
       updated.flash();
@@ -98,7 +98,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
       await router.refresh();
     } catch {
       setUpdateError(
-        'We encountered an unknown error while attempting to update the email blocklist. Please try again later.',
+        "We encountered an unknown error while attempting to update the email blocklist. Please try again later.",
       );
     }
   };
@@ -139,10 +139,16 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
                   <FormLabel>Blocked Domains</FormLabel>
 
                   <FormControl>
-                    <Textarea className={classes.textarea} placeholder="bad.com, spam.net, throwaway.io" {...field} />
+                    <Textarea
+                      className={classes.textarea}
+                      placeholder="bad.com, spam.net, throwaway.io"
+                      {...field}
+                    />
                   </FormControl>
 
-                  <FormDescription>Comma-separated list of email domains to block from signing up.</FormDescription>
+                  <FormDescription>
+                    Comma-separated list of email domains to block from signing up.
+                  </FormDescription>
 
                   <FormMessage />
                 </FormItem>
@@ -160,7 +166,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
                   Blocklist updated
                 </Group>
               ) : (
-                'Update Blocklist'
+                "Update Blocklist"
               )}
             </Button>
           </Group>

@@ -17,6 +17,7 @@ see the [OpenAPI Reference](https://openapi.documenso.com).
 :::
 
 ## Recipient Object
+
 ```json
 {
   "id": 123,
@@ -64,6 +65,7 @@ see the [OpenAPI Reference](https://openapi.documenso.com).
 ## Get Recipient
 
 Retrieve a single recipient by ID.
+
 ```
 GET /api/v2/envelope/recipient/{recipientId}
 ```
@@ -78,17 +80,13 @@ curl "https://app.documenso.com/api/v2/envelope/recipient/789" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/recipient/789',
-  {
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-    },
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/789", {
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
   },
-);
+});
 
 const recipient = await response.json();
-
 ```
 
 :::
@@ -102,11 +100,12 @@ Returns the full recipient object including fields.
 ## Create Recipients
 
 Add one or more recipients to an envelope.
+
 ```
 
 POST /api/v2/envelope/recipient/create-many
 
-````
+```
 
 ### Request Body
 
@@ -151,44 +150,41 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/recipient/create-many" \
       }
     ]
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/recipient/create-many',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: 'envelope_abcdefhiklmnorst',
-      data: [
-        {
-          email: 'signer@example.com',
-          name: 'John Doe',
-          role: 'SIGNER',
-          signingOrder: 1,
-        },
-        {
-          email: 'approver@example.com',
-          name: 'Jane Smith',
-          role: 'APPROVER',
-          signingOrder: 0,
-        },
-      ],
-    }),
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/create-many", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
-);
+  body: JSON.stringify({
+    envelopeId: "envelope_abcdefhiklmnorst",
+    data: [
+      {
+        email: "signer@example.com",
+        name: "John Doe",
+        role: "SIGNER",
+        signingOrder: 1,
+      },
+      {
+        email: "approver@example.com",
+        name: "Jane Smith",
+        role: "APPROVER",
+        signingOrder: 0,
+      },
+    ],
+  }),
+});
 
 const { data: recipients } = await response.json();
-
-````
+```
 
 ### Response
+
 ```json
 {
   "data": [
@@ -220,13 +216,14 @@ const { data: recipients } = await response.json();
     }
   ]
 }
-````
+```
 
 ---
 
 ## Update Recipients
 
 Update one or more recipients on an envelope. Only available for envelopes that are not yet completed.
+
 ```
 POST /api/v2/envelope/recipient/update-many
 ```
@@ -271,29 +268,25 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/recipient/update-many" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/recipient/update-many',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: 'envelope_abcdefhiklmnorst',
-      data: [
-        {
-          id: 789,
-          name: 'Jane Doe',
-          signingOrder: 2,
-        },
-      ],
-    }),
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/update-many", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
-);
+  body: JSON.stringify({
+    envelopeId: "envelope_abcdefhiklmnorst",
+    data: [
+      {
+        id: 789,
+        name: "Jane Doe",
+        signingOrder: 2,
+      },
+    ],
+  }),
+});
 
 const { data: updatedRecipients } = await response.json();
-
 ```
 
 :::
@@ -307,17 +300,18 @@ Returns the updated recipient objects in a `data` array.
 ## Delete Recipient
 
 Remove a recipient from an envelope. Only available for envelopes that are not yet completed.
+
 ```
 
 POST /api/v2/envelope/recipient/delete
 
-````
+```
 
 ### Request Body
 
-| Field         | Type   | Required | Description                     |
-| ------------- | ------ | -------- | ------------------------------- |
-| `recipientId` | number | Yes      | ID of the recipient to remove   |
+| Field         | Type   | Required | Description                   |
+| ------------- | ------ | -------- | ----------------------------- |
+| `recipientId` | number | Yes      | ID of the recipient to remove |
 
 ### Example
 
@@ -330,36 +324,33 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/recipient/delete" \
   -d '{
     "recipientId": 789
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/recipient/delete',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      recipientId: 789,
-    }),
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/delete", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
-);
+  body: JSON.stringify({
+    recipientId: 789,
+  }),
+});
 
 const result = await response.json();
 // { "success": true }
-
-````
+```
 
 ### Response
+
 ```json
 {
   "success": true
 }
-````
+```
 
 ---
 
@@ -370,32 +361,33 @@ When an envelope uses sequential signing, recipients sign in a specific order de
 ### Setting Signing Order
 
 When creating recipients, assign `signingOrder` values to control the sequence:
+
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope/recipient/create-many', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/create-many", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abcdefhiklmnorst',
+    envelopeId: "envelope_abcdefhiklmnorst",
     data: [
       {
-        email: 'approver@example.com',
-        name: 'Approver',
-        role: 'APPROVER',
+        email: "approver@example.com",
+        name: "Approver",
+        role: "APPROVER",
         signingOrder: 0, // Approvers typically go first
       },
       {
-        email: 'first@example.com',
-        name: 'First Signer',
-        role: 'SIGNER',
+        email: "first@example.com",
+        name: "First Signer",
+        role: "SIGNER",
         signingOrder: 1,
       },
       {
-        email: 'second@example.com',
-        name: 'Second Signer',
-        role: 'SIGNER',
+        email: "second@example.com",
+        name: "Second Signer",
+        role: "SIGNER",
         signingOrder: 2,
       },
     ],
@@ -445,22 +437,23 @@ Controls who can sign the document:
 | `EXPLICIT_NONE`   | Explicitly disable action authentication |
 
 ### Example
+
 ```typescript
-const response = await fetch('https://app.documenso.com/api/v2/envelope/recipient/create-many', {
-  method: 'POST',
+const response = await fetch("https://app.documenso.com/api/v2/envelope/recipient/create-many", {
+  method: "POST",
   headers: {
-    Authorization: 'api_xxxxxxxxxxxxxxxx',
-    'Content-Type': 'application/json',
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    envelopeId: 'envelope_abcdefhiklmnorst',
+    envelopeId: "envelope_abcdefhiklmnorst",
     data: [
       {
-        email: 'signer@example.com',
-        name: 'John Doe',
-        role: 'SIGNER',
-        accessAuth: ['ACCOUNT'],
-        actionAuth: ['PASSKEY', 'TWO_FACTOR_AUTH'],
+        email: "signer@example.com",
+        name: "John Doe",
+        role: "SIGNER",
+        accessAuth: ["ACCOUNT"],
+        actionAuth: ["PASSKEY", "TWO_FACTOR_AUTH"],
       },
     ],
   }),
@@ -491,6 +484,7 @@ Documenso refuses to send an envelope with `EXTERNAL_TWO_FACTOR_AUTH` if the tea
 3. Your endpoint verifies the signature of the request and sends the `code` to the recipient through a channel that you select, for example SMS.
 4. Your endpoint returns a `2xx` status code in 5 seconds.
 5. The recipient enters the code to complete the document.
+
 ```json
 {
   "id": "evt_abcdefhiklmnorstuvwxyzab",
@@ -534,6 +528,7 @@ The audit log and the signing certificate record this as external 2FA, because D
 | `500`  | Server error                                     |
 
 ### Example Error Response
+
 ```json
 {
   "message": "Recipient already exists"

@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import type { RefObject } from 'react';
+import { useEffect } from "react";
+import type { RefObject } from "react";
 
 /**
  * Watch for `data-scroll-to-page` attribute changes on a container element.
@@ -10,7 +10,10 @@ import type { RefObject } from 'react';
  * This is the communication bridge between field validation logic (which knows
  * which page to scroll to) and the virtual list (which knows how to scroll).
  */
-export const useScrollToPage = (contentRef: RefObject<HTMLElement | null>, scrollToItem: (index: number) => void) => {
+export const useScrollToPage = (
+  contentRef: RefObject<HTMLElement | null>,
+  scrollToItem: (index: number) => void,
+) => {
   useEffect(() => {
     const el = contentRef.current;
 
@@ -20,8 +23,8 @@ export const useScrollToPage = (contentRef: RefObject<HTMLElement | null>, scrol
 
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
-        if (mutation.type === 'attributes' && mutation.attributeName === 'data-scroll-to-page') {
-          const raw = el.getAttribute('data-scroll-to-page');
+        if (mutation.type === "attributes" && mutation.attributeName === "data-scroll-to-page") {
+          const raw = el.getAttribute("data-scroll-to-page");
 
           if (raw) {
             const pageNumber = Number.parseInt(raw, 10);
@@ -31,13 +34,13 @@ export const useScrollToPage = (contentRef: RefObject<HTMLElement | null>, scrol
               scrollToItem(pageNumber - 1);
             }
 
-            el.removeAttribute('data-scroll-to-page');
+            el.removeAttribute("data-scroll-to-page");
           }
         }
       }
     });
 
-    observer.observe(el, { attributes: true, attributeFilter: ['data-scroll-to-page'] });
+    observer.observe(el, { attributes: true, attributeFilter: ["data-scroll-to-page"] });
 
     return () => observer.disconnect();
   }, [contentRef, scrollToItem]);

@@ -1,11 +1,11 @@
-import type { APIRequestContext } from '@playwright/test';
-import { getAppUrl } from './app-url';
+import type { APIRequestContext } from "@playwright/test";
+import { getAppUrl } from "./app-url";
 
 type GetEnvelopeItemPdfOptions = {
   envelopeId: string;
   envelopeItemId: string;
   documentDataId: string;
-  version: 'initial' | 'current';
+  version: "initial" | "current";
 };
 
 /**

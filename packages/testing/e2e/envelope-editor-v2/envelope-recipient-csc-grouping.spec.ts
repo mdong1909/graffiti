@@ -1,9 +1,9 @@
-import { DocumentSigningOrder } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { recipients } from '@graffiti/db/schema';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+import { DocumentSigningOrder } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { recipients } from "@graffiti/db/schema";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
@@ -16,8 +16,8 @@ import {
   sweepRecipientRowOverCard,
   toggleSigningOrder,
   updateEnvelopeDocumentMeta,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 /**
  * Recipient signing groups are an SES feature: on AES/QES (CSC-mode)
@@ -27,11 +27,11 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
  * API-created state.
  */
 
-const GROUP_BADGE_TEXT = '2 recipients · any order';
+const GROUP_BADGE_TEXT = "2 recipients · any order";
 
 // The editor reads CSC mode from the instance's `SIGNING_TRANSPORT`, which the browser cannot
 // override, so these specs run against the server's own mode: set it to `csc` for the first group.
-const isCscInstance = process.env.SIGNING_TRANSPORT === 'csc';
+const isCscInstance = process.env.SIGNING_TRANSPORT === "csc";
 
 /**
  * CSC envelopes are always SEQUENTIAL, but the seeded blank document defaults
@@ -40,10 +40,12 @@ const isCscInstance = process.env.SIGNING_TRANSPORT === 'csc';
  */
 const makeEnvelopeSequential = async (surface: TEnvelopeEditorSurface) => {
   if (!surface.envelopeId) {
-    throw new Error('Expected surface to have an envelope ID');
+    throw new Error("Expected surface to have an envelope ID");
   }
 
-  await updateEnvelopeDocumentMeta(surface.envelopeId, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
+  await updateEnvelopeDocumentMeta(surface.envelopeId, {
+    signingOrder: DocumentSigningOrder.SEQUENTIAL,
+  });
 
   await surface.root.reload();
 };
@@ -51,19 +53,22 @@ const makeEnvelopeSequential = async (surface: TEnvelopeEditorSurface) => {
 const setupTwoSequentialSigners = async (surface: TEnvelopeEditorSurface) => {
   const { root } = surface;
 
-  await setRecipientEmail(root, 0, 'alice@example.com');
+  await setRecipientEmail(root, 0, "alice@example.com");
 
   await clickAddSignerButton(root);
-  await setRecipientEmail(root, 1, 'bob@example.com');
+  await setRecipientEmail(root, 1, "bob@example.com");
 
   await expect(getRecipientStepCards(root)).toHaveCount(2);
 };
 
-const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: Array<[string, number]>) => {
+const expectRecipientOrders = async (
+  surface: TEnvelopeEditorSurface,
+  expected: Array<[string, number]>,
+) => {
   const { envelopeId } = surface;
 
   if (!envelopeId) {
-    throw new Error('Expected surface to have an envelope ID');
+    throw new Error("Expected surface to have an envelope ID");
   }
 
   await expect
@@ -73,17 +78,19 @@ const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: 
           where: eq(recipients.envelopeId, envelopeId),
         });
 
-        return foundRecipients.map((r) => [r.email, r.signingOrder] as const).sort((a, b) => a[0].localeCompare(b[0]));
+        return foundRecipients
+          .map((r) => [r.email, r.signingOrder] as const)
+          .sort((a, b) => a[0].localeCompare(b[0]));
       },
       { timeout: 15_000 },
     )
     .toEqual([...expected].sort((a, b) => a[0].localeCompare(b[0])));
 };
 
-test.describe('document editor (csc mode)', () => {
-  test.skip(!isCscInstance, 'Needs SIGNING_TRANSPORT=csc');
+test.describe("document editor (csc mode)", () => {
+  test.skip(!isCscInstance, "Needs SIGNING_TRANSPORT=csc");
 
-  test('csc: merging step cards into a group is unavailable', async ({ page }) => {
+  test("csc: merging step cards into a group is unavailable", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -92,19 +99,19 @@ test.describe('document editor (csc mode)', () => {
     // The keyboard combine helper throws when the target card never enters
     // the combine state — exactly what "combining is disabled" looks like.
     await expect(dragGroupCardOntoCard(surface.root, 1, 0)).rejects.toThrow(
-      'Combine drag did not reach the target card',
+      "Combine drag did not reach the target card",
     );
 
     await expect(surface.root.getByText(GROUP_BADGE_TEXT)).not.toBeVisible();
     await expect(getRecipientStepCards(surface.root)).toHaveCount(2);
 
     await expectRecipientOrders(surface, [
-      ['alice@example.com', 1],
-      ['bob@example.com', 2],
+      ["alice@example.com", 1],
+      ["bob@example.com", 2],
     ]);
   });
 
-  test('csc: dropping a recipient row onto a card does not join the group', async ({ page }) => {
+  test("csc: dropping a recipient row onto a card does not join the group", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -122,12 +129,12 @@ test.describe('document editor (csc mode)', () => {
     await expect(getRecipientStepCards(surface.root)).toHaveCount(2);
 
     await expectRecipientOrders(surface, [
-      ['alice@example.com', 1],
-      ['bob@example.com', 2],
+      ["alice@example.com", 1],
+      ["bob@example.com", 2],
     ]);
   });
 
-  test('csc: step cards can still be reordered', async ({ page }) => {
+  test("csc: step cards can still be reordered", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -135,20 +142,20 @@ test.describe('document editor (csc mode)', () => {
 
     await moveGroupCardUp(surface.root, 1);
 
-    await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue('bob@example.com');
-    await expect(getRecipientEmailInputs(surface.root).nth(1)).toHaveValue('alice@example.com');
+    await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue("bob@example.com");
+    await expect(getRecipientEmailInputs(surface.root).nth(1)).toHaveValue("alice@example.com");
 
     await expectRecipientOrders(surface, [
-      ['alice@example.com', 2],
-      ['bob@example.com', 1],
+      ["alice@example.com", 2],
+      ["bob@example.com", 1],
     ]);
   });
 
-  test('csc: an existing group can still be ungrouped', async ({ page }) => {
+  test("csc: an existing group can still be ungrouped", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     if (!surface.envelopeId) {
-      throw new Error('Expected surface to have an envelope ID');
+      throw new Error("Expected surface to have an envelope ID");
     }
 
     // A signing group can only exist on a CSC envelope through out-of-band
@@ -156,15 +163,15 @@ test.describe('document editor (csc mode)', () => {
     await db.insert(recipients).values([
       {
         envelopeId: surface.envelopeId,
-        email: 'alice@example.com',
-        name: 'Alice',
+        email: "alice@example.com",
+        name: "Alice",
         token: nanoid(),
         signingOrder: 1,
       },
       {
         envelopeId: surface.envelopeId,
-        email: 'bob@example.com',
-        name: 'Bob',
+        email: "bob@example.com",
+        name: "Bob",
         token: nanoid(),
         signingOrder: 1,
       },
@@ -174,7 +181,7 @@ test.describe('document editor (csc mode)', () => {
 
     await expect(surface.root.getByText(GROUP_BADGE_TEXT)).toBeVisible();
 
-    const ungroupButton = surface.root.getByTestId('ungroup-step-button');
+    const ungroupButton = surface.root.getByTestId("ungroup-step-button");
 
     await expect(ungroupButton).toBeEnabled();
     await ungroupButton.click();
@@ -182,26 +189,26 @@ test.describe('document editor (csc mode)', () => {
     await expect(surface.root.getByText(GROUP_BADGE_TEXT)).not.toBeVisible();
 
     await expectRecipientOrders(surface, [
-      ['alice@example.com', 1],
-      ['bob@example.com', 2],
+      ["alice@example.com", 1],
+      ["bob@example.com", 2],
     ]);
   });
 });
 
-test.describe('document editor (non-csc control)', () => {
-  test.skip(isCscInstance, 'Needs a non-CSC instance');
+test.describe("document editor (non-csc control)", () => {
+  test.skip(isCscInstance, "Needs a non-CSC instance");
 
   // Control test proving `dragRecipientRowOntoCard` performs a real join when
   // grouping is available — without it the disabled-join test above could
   // pass vacuously because the drag itself silently failed.
-  test('control: dropping a recipient row onto a card joins the group', async ({ page }) => {
+  test("control: dropping a recipient row onto a card joins the group", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root } = surface;
 
-    await setRecipientEmail(root, 0, 'alice@example.com');
+    await setRecipientEmail(root, 0, "alice@example.com");
 
     await clickAddSignerButton(root);
-    await setRecipientEmail(root, 1, 'bob@example.com');
+    await setRecipientEmail(root, 1, "bob@example.com");
 
     await toggleSigningOrder(root, true);
     await expect(getRecipientStepCards(root)).toHaveCount(2);
@@ -218,8 +225,8 @@ test.describe('document editor (non-csc control)', () => {
     }).toPass({ timeout: 90_000 });
 
     await expectRecipientOrders(surface, [
-      ['alice@example.com', 1],
-      ['bob@example.com', 1],
+      ["alice@example.com", 1],
+      ["bob@example.com", 1],
     ]);
   });
 });

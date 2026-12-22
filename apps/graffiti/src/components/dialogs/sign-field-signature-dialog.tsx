@@ -1,10 +1,16 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { SignaturePad } from '@graffiti/ui/primitives/signature-pad';
-import { useState } from 'react';
-import { createCallable } from 'react-call';
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { SignaturePad } from "@graffiti/ui/primitives/signature-pad";
+import { useState } from "react";
+import { createCallable } from "react-call";
 
-import { DocumentSigningDisclosure } from '../general/document-signing/document-signing-disclosure';
+import { DocumentSigningDisclosure } from "../general/document-signing/document-signing-disclosure";
 
 export type SignFieldSignatureDialogProps = {
   initialSignature?: string;
@@ -14,8 +20,18 @@ export type SignFieldSignatureDialogProps = {
   drawSignatureEnabled?: boolean;
 };
 
-export const SignFieldSignatureDialog = createCallable<SignFieldSignatureDialogProps, string | null>(
-  ({ call, fullName, typedSignatureEnabled, uploadSignatureEnabled, drawSignatureEnabled, initialSignature }) => {
+export const SignFieldSignatureDialog = createCallable<
+  SignFieldSignatureDialogProps,
+  string | null
+>(
+  ({
+    call,
+    fullName,
+    typedSignatureEnabled,
+    uploadSignatureEnabled,
+    drawSignatureEnabled,
+    initialSignature,
+  }) => {
     const [localSignature, setLocalSignature] = useState(initialSignature);
 
     return (
@@ -38,7 +54,7 @@ export const SignFieldSignatureDialog = createCallable<SignFieldSignatureDialogP
 
             <SignaturePad
               fullName={fullName}
-              value={localSignature ?? ''}
+              value={localSignature ?? ""}
               onChange={({ value }) => setLocalSignature(value)}
               typedSignatureEnabled={typedSignatureEnabled}
               uploadSignatureEnabled={uploadSignatureEnabled}
@@ -53,7 +69,11 @@ export const SignFieldSignatureDialog = createCallable<SignFieldSignatureDialogP
               Cancel
             </Button>
 
-            <Button type="button" disabled={!localSignature} onClick={() => call.end(localSignature || null)}>
+            <Button
+              type="button"
+              disabled={!localSignature}
+              onClick={() => call.end(localSignature || null)}
+            >
               Sign
             </Button>
           </DialogFooter>

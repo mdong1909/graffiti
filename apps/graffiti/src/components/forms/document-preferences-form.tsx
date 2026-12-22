@@ -1,36 +1,53 @@
-import { DocumentVisibility } from '@graffiti/db/enums';
-import type { RecipientRole } from '@graffiti/db/enums';
-import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { IS_AI_FEATURES_CONFIGURED } from '@graffiti/lib/constants/app';
-import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
-import { DOCUMENT_SIGNATURE_TYPES, DocumentSignatureType } from '@graffiti/lib/constants/document';
-import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
-import type { TDefaultRecipients } from '@graffiti/lib/types/default-recipients';
-import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';
-import { ZDocumentMetaDateFormatSchema } from '@graffiti/lib/types/document-meta';
-import type { TDocumentMetaDateFormat } from '@graffiti/lib/types/document-meta';
-import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
-import { extractTeamSignatureSettings, generateDefaultTeamSettings, isPersonalLayout } from '@graffiti/lib/utils/teams';
-import { DocumentSignatureSettingsTooltip } from '@graffiti/ui/components/document/document-signature-settings-tooltip';
-import { RecipientRoleSelect } from '@graffiti/ui/components/recipient/recipient-role-select';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Combobox } from '@graffiti/ui/primitives/combobox';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
-import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Group, Paper, Stack, Text } from '@mantine/core';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { DocumentPreferencesResetDialog } from '~/components/dialogs/document-preferences-reset-dialog';
-import { useCurrentTeam } from '~/providers/team';
-import { DefaultRecipientsMultiSelectCombobox } from '../general/default-recipients-multiselect-combobox';
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './form.module.css';
-import preferencesClasses from './preferences-form.module.css';
+import { DocumentVisibility } from "@graffiti/db/enums";
+import type { RecipientRole } from "@graffiti/db/enums";
+import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { IS_AI_FEATURES_CONFIGURED } from "@graffiti/lib/constants/app";
+import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
+import { DOCUMENT_SIGNATURE_TYPES, DocumentSignatureType } from "@graffiti/lib/constants/document";
+import { TIME_ZONES } from "@graffiti/lib/constants/time-zones";
+import type { TDefaultRecipients } from "@graffiti/lib/types/default-recipients";
+import { ZDefaultRecipientsSchema } from "@graffiti/lib/types/default-recipients";
+import { ZDocumentMetaDateFormatSchema } from "@graffiti/lib/types/document-meta";
+import type { TDocumentMetaDateFormat } from "@graffiti/lib/types/document-meta";
+import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+import {
+  extractTeamSignatureSettings,
+  generateDefaultTeamSettings,
+  isPersonalLayout,
+} from "@graffiti/lib/utils/teams";
+import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
+import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Combobox } from "@graffiti/ui/primitives/combobox";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@graffiti/ui/primitives/form/form";
+import { MultiSelectCombobox } from "@graffiti/ui/primitives/multi-select-combobox";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Group, Paper, Stack, Text } from "@mantine/core";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { DocumentPreferencesResetDialog } from "~/components/dialogs/document-preferences-reset-dialog";
+import { useCurrentTeam } from "~/providers/team";
+import { DefaultRecipientsMultiSelectCombobox } from "../general/default-recipients-multiselect-combobox";
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./form.module.css";
+import preferencesClasses from "./preferences-form.module.css";
 
 /**
  * Can't infer this from the schema since we need to keep the schema inside the component to allow
@@ -49,16 +66,16 @@ export type TDocumentPreferencesFormSchema = {
 
 type SettingsSubset = Pick<
   TeamGlobalSettings,
-  | 'documentVisibility'
-  | 'documentTimezone'
-  | 'documentDateFormat'
-  | 'typedSignatureEnabled'
-  | 'uploadSignatureEnabled'
-  | 'drawSignatureEnabled'
-  | 'defaultRecipients'
-  | 'delegateDocumentOwnership'
-  | 'allowDocumentRejection'
-  | 'aiFeaturesEnabled'
+  | "documentVisibility"
+  | "documentTimezone"
+  | "documentDateFormat"
+  | "typedSignatureEnabled"
+  | "uploadSignatureEnabled"
+  | "drawSignatureEnabled"
+  | "defaultRecipients"
+  | "delegateDocumentOwnership"
+  | "allowDocumentRejection"
+  | "aiFeaturesEnabled"
 >;
 
 export type DocumentPreferencesFormProps = {
@@ -66,22 +83,33 @@ export type DocumentPreferencesFormProps = {
   onFormSubmit: (data: TDocumentPreferencesFormSchema) => Promise<void>;
 };
 
-const getDocumentPreferencesFormValues = (settings: SettingsSubset): TDocumentPreferencesFormSchema => {
-  const parsedDocumentDateFormat = ZDocumentMetaDateFormatSchema.safeParse(settings.documentDateFormat);
+const getDocumentPreferencesFormValues = (
+  settings: SettingsSubset,
+): TDocumentPreferencesFormSchema => {
+  const parsedDocumentDateFormat = ZDocumentMetaDateFormatSchema.safeParse(
+    settings.documentDateFormat,
+  );
 
   return {
     documentVisibility: settings.documentVisibility,
     documentTimezone: settings.documentTimezone,
-    documentDateFormat: parsedDocumentDateFormat.success ? parsedDocumentDateFormat.data : DEFAULT_DOCUMENT_DATE_FORMAT,
+    documentDateFormat: parsedDocumentDateFormat.success
+      ? parsedDocumentDateFormat.data
+      : DEFAULT_DOCUMENT_DATE_FORMAT,
     signatureTypes: extractTeamSignatureSettings({ ...settings }),
-    defaultRecipients: settings.defaultRecipients ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients) : [],
+    defaultRecipients: settings.defaultRecipients
+      ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
+      : [],
     delegateDocumentOwnership: settings.delegateDocumentOwnership,
     allowDocumentRejection: settings.allowDocumentRejection,
     aiFeaturesEnabled: settings.aiFeaturesEnabled,
   };
 };
 
-export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPreferencesFormProps) => {
+export const DocumentPreferencesForm = ({
+  settings,
+  onFormSubmit,
+}: DocumentPreferencesFormProps) => {
   const { teams } = useSession();
   const team = useCurrentTeam();
 
@@ -94,7 +122,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
     documentTimezone: z.string().nullable(),
     documentDateFormat: ZDocumentMetaDateFormatSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
-      message: 'At least one signature type must be enabled',
+      message: "At least one signature type must be enabled",
     }),
     defaultRecipients: ZDefaultRecipientsSchema,
     delegateDocumentOwnership: z.boolean(),
@@ -106,7 +134,9 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
   const baseResetValues = getDocumentPreferencesFormValues(generateDefaultTeamSettings());
   const resetValues = {
     ...baseResetValues,
-    aiFeaturesEnabled: isAiFeaturesConfigured ? baseResetValues.aiFeaturesEnabled : defaultValues.aiFeaturesEnabled,
+    aiFeaturesEnabled: isAiFeaturesConfigured
+      ? baseResetValues.aiFeaturesEnabled
+      : defaultValues.aiFeaturesEnabled,
   };
 
   const form = useForm<TDocumentPreferencesFormSchema>({
@@ -143,7 +173,11 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={classes.stackLg}
+          disabled={form.formState.isSubmitting}
+        >
           <Sections>
             <Section title="Documents" card>
               {!isPersonalLayoutMode && (
@@ -201,7 +235,11 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                     {({ labelId, descriptionId }) => (
                       <FormItem>
                         <FormControl>
-                          <Select aria-describedby={descriptionId} value={field.value} onValueChange={field.onChange}>
+                          <Select
+                            aria-describedby={descriptionId}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          >
                             <SelectTrigger
                               aria-labelledby={labelId}
                               className={preferencesClasses.select}
@@ -263,9 +301,12 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                             {...field}
                             aria-describedby={descriptionId}
                             value={field.value.toString()}
-                            onValueChange={(value) => field.onChange(value === 'true')}
+                            onValueChange={(value) => field.onChange(value === "true")}
                           >
-                            <SelectTrigger aria-labelledby={labelId} className={preferencesClasses.select}>
+                            <SelectTrigger
+                              aria-labelledby={labelId}
+                              className={preferencesClasses.select}
+                            >
                               <SelectValue />
                             </SelectTrigger>
 
@@ -334,7 +375,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                             {...field}
                             aria-describedby={descriptionId}
                             value={field.value.toString()}
-                            onValueChange={(value) => field.onChange(value === 'true')}
+                            onValueChange={(value) => field.onChange(value === "true")}
                           >
                             <SelectTrigger
                               aria-labelledby={labelId}
@@ -377,7 +418,13 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
 
                         {recipients.map((recipient, index) => {
                           return (
-                            <Paper key={recipient.email} withBorder radius="lg" p="sm" className={classes.recipientRow}>
+                            <Paper
+                              key={recipient.email}
+                              withBorder
+                              radius="lg"
+                              p="sm"
+                              className={classes.recipientRow}
+                            >
                               <AvatarWithText
                                 avatarFallback={recipientAbbreviation(recipient)}
                                 primaryText={
@@ -411,7 +458,9 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                         })}
                       </Stack>
 
-                      <FormDescription>Recipients that will be automatically added to new documents.</FormDescription>
+                      <FormDescription>
+                        Recipients that will be automatically added to new documents.
+                      </FormDescription>
                     </FormItem>
                   );
                 }}
@@ -436,9 +485,12 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                               {...field}
                               aria-describedby={descriptionId}
                               value={field.value.toString()}
-                              onValueChange={(value) => field.onChange(value === 'true')}
+                              onValueChange={(value) => field.onChange(value === "true")}
                             >
-                              <SelectTrigger aria-labelledby={labelId} className={preferencesClasses.select}>
+                              <SelectTrigger
+                                aria-labelledby={labelId}
+                                className={preferencesClasses.select}
+                              >
                                 <SelectValue />
                               </SelectTrigger>
 

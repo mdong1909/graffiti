@@ -1,25 +1,32 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import { EnvelopeContentType } from '../../types/envelope-content-meta';
-import type { TFieldOverflowMode } from '../../types/field-meta';
-import { calculateOverflowLayout } from '../field-renderer/calculate-overflow-layout';
-import { konvaTextFontFamily } from '../field-renderer/field-generic-items';
-import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
-import { renderBoxContent, upsertContentGroupChild, upsertContentHitRect } from './content-generic-items';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
+import { EnvelopeContentType } from "../../types/envelope-content-meta";
+import type { TFieldOverflowMode } from "../../types/field-meta";
+import { calculateOverflowLayout } from "../field-renderer/calculate-overflow-layout";
+import { konvaTextFontFamily } from "../field-renderer/field-generic-items";
+import { KONVA_TRANSPARENT_FILL } from "../konva/constants";
+import {
+  renderBoxContent,
+  upsertContentGroupChild,
+  upsertContentHitRect,
+} from "./content-generic-items";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
 import {
   assertContentMetaType,
   isContentEditorGuidesVisible,
   KONVA_CONTENT_GUIDE_STROKE_COLOR,
   KONVA_CONTENT_GUIDE_STROKE_WIDTH,
-} from './content-renderer';
+} from "./content-renderer";
 
 /**
  * Not configurable since content should not be dynamic.
  */
-const CONTENT_TEXT_OVERFLOW_MODE: TFieldOverflowMode = 'crop';
+const CONTENT_TEXT_OVERFLOW_MODE: TFieldOverflowMode = "crop";
 
-export const renderTextContentElement = (content: ContentToRender, options: RenderContentOptions): Konva.Group => {
+export const renderTextContentElement = (
+  content: ContentToRender,
+  options: RenderContentOptions,
+): Konva.Group => {
   const { pageWidth, pageHeight } = options;
 
   return renderBoxContent(content, options, ({ contentGroup, meta: boxMeta, geometry }) => {
@@ -30,14 +37,22 @@ export const renderTextContentElement = (content: ContentToRender, options: Rend
       `${content.renderId}-text`,
       () =>
         new Konva.Text({
-          name: 'content-text',
+          name: "content-text",
           listening: false,
         }),
     );
 
     // Text contents are real document content, so there is no placeholder
     // state: empty text renders as nothing rather than a stand-in.
-    const { text: textToRender, fontSize, textAlign, verticalAlign, lineHeight, letterSpacing, color } = meta;
+    const {
+      text: textToRender,
+      fontSize,
+      textAlign,
+      verticalAlign,
+      lineHeight,
+      letterSpacing,
+      color,
+    } = meta;
 
     const overflowLayout = calculateOverflowLayout({
       overflowMode: CONTENT_TEXT_OVERFLOW_MODE,
@@ -86,7 +101,7 @@ export const renderTextContentElement = (content: ContentToRender, options: Rend
       `${content.renderId}-bounds-rect`,
       () =>
         new Konva.Rect({
-          name: 'content-bounds-rect',
+          name: "content-bounds-rect",
           listening: false,
           dash: [6, 4],
           fill: KONVA_TRANSPARENT_FILL,

@@ -1,17 +1,17 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
 import {
   getExtraRecipientsType,
   getRecipientType,
   RecipientStatusType,
-} from '@graffiti/lib/client-only/recipient-type';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import type { TRecipientLite } from '@graffiti/lib/types/recipient';
-import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
-import { cn } from '@graffiti/ui/lib/utils';
-import { PopoverHover } from '@graffiti/ui/primitives/popover';
-import { Text } from '@mantine/core';
+} from "@graffiti/lib/client-only/recipient-type";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import type { TRecipientLite } from "@graffiti/lib/types/recipient";
+import { recipientAbbreviation } from "@graffiti/lib/utils/recipient-formatter";
+import { cn } from "@graffiti/ui/lib/utils";
+import { PopoverHover } from "@graffiti/ui/primitives/popover";
+import { Text } from "@mantine/core";
 import {
   CheckCircleIcon,
   CheckIcon,
@@ -20,17 +20,17 @@ import {
   CopyIcon,
   EnvelopeOpenIcon,
   XCircleIcon,
-} from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { StackAvatar } from './stack-avatar';
-import classes from './stack-avatars-with-tooltip.module.css';
+import { StackAvatar } from "./stack-avatar";
+import classes from "./stack-avatars-with-tooltip.module.css";
 
 export type StackAvatarsWithTooltipProps = {
   documentStatus: DocumentStatus;
   recipients: Array<TRecipientLite>;
-  position?: 'top' | 'bottom';
+  position?: "top" | "bottom";
   children?: React.ReactNode;
 };
 
@@ -230,35 +230,35 @@ type RecipientStatusSection = {
 const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
   {
     type: RecipientStatusType.COMPLETED,
-    label: 'Completed',
+    label: "Completed",
     icon: CheckCircleIcon,
     className: classes.completed,
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.REJECTED,
-    label: 'Rejected',
+    label: "Rejected",
     icon: XCircleIcon,
     className: classes.rejected,
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.WAITING,
-    label: 'Waiting',
+    label: "Waiting",
     icon: ClockIcon,
     className: classes.waiting,
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.OPENED,
-    label: 'Opened',
+    label: "Opened",
     icon: EnvelopeOpenIcon,
     className: classes.opened,
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.UNSIGNED,
-    label: 'Uncompleted',
+    label: "Uncompleted",
     icon: CircleDashedIcon,
     className: classes.unsigned,
     hasSigningLink: true,

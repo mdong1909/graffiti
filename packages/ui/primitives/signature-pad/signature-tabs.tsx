@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion';
-import * as React from 'react';
+import { motion } from "framer-motion";
+import * as React from "react";
 
-import { cn } from '../../lib/utils';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import classes from "./signature-pad.module.css";
 
 interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultValue?: string;
@@ -21,13 +21,20 @@ const TabsContext = React.createContext<TabsContextValue | undefined>(undefined)
 function useTabs() {
   const context = React.useContext(TabsContext);
   if (!context) {
-    throw new Error('useTabs must be used within a Tabs provider');
+    throw new Error("useTabs must be used within a Tabs provider");
   }
   return context;
 }
 
-export function Tabs({ defaultValue, value, onValueChange, children, className, ...props }: TabsProps) {
-  const [tabValue, setTabValue] = React.useState(defaultValue || '');
+export function Tabs({
+  defaultValue,
+  value,
+  onValueChange,
+  children,
+  className,
+  ...props
+}: TabsProps) {
+  const [tabValue, setTabValue] = React.useState(defaultValue || "");
 
   const handleValueChange = React.useCallback(
     (newValue: string) => {
@@ -81,7 +88,7 @@ export function TabsTrigger({ value, icon, children, className, ...props }: Tabs
       role="tab"
       type="button"
       aria-selected={isSelected}
-      data-state={isSelected ? 'active' : 'inactive'}
+      data-state={isSelected ? "active" : "inactive"}
       onClick={() => onValueChange(value)}
       className={cn(classes.tab, className)}
       {...props}
@@ -95,7 +102,7 @@ export function TabsTrigger({ value, icon, children, className, ...props }: Tabs
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{
-            type: 'spring',
+            type: "spring",
             stiffness: 500,
             damping: 50,
           }}
@@ -121,7 +128,7 @@ export function TabsContent({ value, children, className, ...props }: TabsConten
   return (
     <div
       role="tabpanel"
-      data-state={isSelected ? 'active' : 'inactive'}
+      data-state={isSelected ? "active" : "inactive"}
       className={cn(classes.tabPanel, className)}
       {...props}
     >

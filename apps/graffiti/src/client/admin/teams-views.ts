@@ -1,8 +1,8 @@
-import type { TeamClaim, TeamGlobalSettings, TeamMonthlyStat } from '@graffiti/db/types';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import type { TClaimFlags, TRateLimitArray } from '@graffiti/lib/types/subscription';
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { view } from 'react-fate';
+import type { TeamClaim, TeamGlobalSettings, TeamMonthlyStat } from "@graffiti/db/types";
+import { ZUrlSearchParamsSchema } from "@graffiti/lib/types/search-params";
+import type { TClaimFlags, TRateLimitArray } from "@graffiti/lib/types/subscription";
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { view } from "react-fate";
 
 import type {
   AdminResult,
@@ -16,7 +16,7 @@ import type {
   SubscriptionClaimsPage,
   TeamStat,
   TeamStatsPage,
-} from '../../server/fate/server';
+} from "../../server/fate/server";
 
 export const AdminResultView = view<AdminResult>()({
   id: true,
@@ -59,7 +59,13 @@ export type TAdminTeamsFilters = {
 /**
  * A page of every team, for admins, filtered as the URL and the caller say.
  */
-export const adminTeamsRequest = ({ query, page, perPage, ownerUserId, memberUserId }: TAdminTeamsFilters) =>
+export const adminTeamsRequest = ({
+  query,
+  page,
+  perPage,
+  ownerUserId,
+  memberUserId,
+}: TAdminTeamsFilters) =>
   ({
     adminTeams: {
       args: {
@@ -168,7 +174,12 @@ export const TeamStatsPageView = view<TeamStatsPage>()({
   stats: TeamStatListView,
 });
 
-export type TTeamStatsOrderByColumn = 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports' | 'totalCount';
+export type TTeamStatsOrderByColumn =
+  | "documentCount"
+  | "emailCount"
+  | "apiCount"
+  | "emailReports"
+  | "totalCount";
 
 export type TTeamStatsFilters = {
   query?: string;
@@ -177,7 +188,7 @@ export type TTeamStatsFilters = {
   period: string;
   claimId?: string;
   orderByColumn?: TTeamStatsOrderByColumn;
-  orderByDirection: 'asc' | 'desc';
+  orderByDirection: "asc" | "desc";
 };
 
 /**
@@ -190,10 +201,10 @@ export const parseTeamStatsSearchParams = (searchParams: URLSearchParams): TTeam
     query,
     page,
     perPage,
-    period: searchParams.get('period') ?? currentMonthlyPeriod(),
-    claimId: searchParams.get('claimId') || undefined,
-    orderByColumn: parseOrderByColumn(searchParams.get('orderByColumn')),
-    orderByDirection: searchParams.get('orderByDirection') === 'asc' ? 'asc' : 'desc',
+    period: searchParams.get("period") ?? currentMonthlyPeriod(),
+    claimId: searchParams.get("claimId") || undefined,
+    orderByColumn: parseOrderByColumn(searchParams.get("orderByColumn")),
+    orderByDirection: searchParams.get("orderByDirection") === "asc" ? "asc" : "desc",
   };
 };
 
@@ -295,17 +306,21 @@ export const parsePagingSearchParams = (searchParams: URLSearchParams) => {
   };
 };
 
-export type TAdminTeamClaim = Omit<TeamClaim, 'createdAt' | 'updatedAt'>;
+export type TAdminTeamClaim = Omit<TeamClaim, "createdAt" | "updatedAt">;
 
 export type TAdminMonthlyStat = Pick<
   TeamMonthlyStat,
-  'period' | 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports'
+  "period" | "documentCount" | "emailCount" | "apiCount" | "emailReports"
 >;
 
 /**
  * The JSON text fields of a team, as the objects they hold.
  */
-export const parseAdminTeamJson = (team: { teamClaim: string; teamGlobalSettings: string; monthlyStats: string }) => ({
+export const parseAdminTeamJson = (team: {
+  teamClaim: string;
+  teamGlobalSettings: string;
+  monthlyStats: string;
+}) => ({
   teamClaim: parseJson<TAdminTeamClaim>(team.teamClaim),
   teamGlobalSettings: parseJson<TeamGlobalSettings>(team.teamGlobalSettings),
   monthlyStats: parseJson<Array<TAdminMonthlyStat>>(team.monthlyStats),
@@ -337,11 +352,11 @@ const parseJson = <T>(value: string): T =>
 
 const parseOrderByColumn = (value: string | null): TTeamStatsOrderByColumn | undefined => {
   if (
-    value === 'documentCount' ||
-    value === 'emailCount' ||
-    value === 'apiCount' ||
-    value === 'emailReports' ||
-    value === 'totalCount'
+    value === "documentCount" ||
+    value === "emailCount" ||
+    value === "apiCount" ||
+    value === "emailReports" ||
+    value === "totalCount"
   ) {
     return value;
   }

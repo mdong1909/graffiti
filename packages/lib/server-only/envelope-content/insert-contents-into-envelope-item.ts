@@ -1,18 +1,18 @@
-import { db } from '@graffiti/db';
-import type { Tx } from '@graffiti/db';
-import { envelopeContents, envelopeItems } from '@graffiti/db/schema';
-import type { DocumentData } from '@graffiti/db/types';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { Tx } from "@graffiti/db";
+import { envelopeContents, envelopeItems } from "@graffiti/db/schema";
+import type { DocumentData } from "@graffiti/db/types";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
-import { getFileServerSide } from '../../universal/upload/get-file.server';
-import { putPdfFileServerSide } from '../../universal/upload/put-file.server';
-import type { EnvelopeContentSnapshot } from '../../utils/envelope-content';
-import { areEnvelopeContentsEqual } from '../../utils/envelope-content';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { generatePartialSignedPdf } from '../pdf/generate-partial-signed-pdf';
-import type { OverlayContent } from '../pdf/insert-field-in-pdf-v2';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { ContentImageMap } from "../../universal/content-renderer/content-renderer";
+import { getFileServerSide } from "../../universal/upload/get-file.server";
+import { putPdfFileServerSide } from "../../universal/upload/put-file.server";
+import type { EnvelopeContentSnapshot } from "../../utils/envelope-content";
+import { areEnvelopeContentsEqual } from "../../utils/envelope-content";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { generatePartialSignedPdf } from "../pdf/generate-partial-signed-pdf";
+import type { OverlayContent } from "../pdf/insert-field-in-pdf-v2";
 
 /**
  * Each render holds the item's PDF several times over (bytes, parsed document,
@@ -31,7 +31,11 @@ type RenderContentsOntoPdfOptions = {
  * Throws `MISSING_CONTENT_IMAGE` if an image content's image cannot be loaded,
  * since exporting it would silently drop it from the document.
  */
-const renderContentsOntoPdf = async ({ pdfData, contents, images }: RenderContentsOntoPdfOptions) => {
+const renderContentsOntoPdf = async ({
+  pdfData,
+  contents,
+  images,
+}: RenderContentsOntoPdfOptions) => {
   if (contents.length === 0) {
     return pdfData;
   }
@@ -96,7 +100,7 @@ export const renderContentsIntoEnvelopeItem = async ({
   const { documentData: renderedDocumentData } = await putPdfFileServerSide(
     {
       name: envelopeItem.title,
-      type: 'application/pdf',
+      type: "application/pdf",
       arrayBuffer: async () => renderedPdf,
     },
     envelopeItem.documentData.initialData,
@@ -142,7 +146,12 @@ export const commitRenderedEnvelopeItems = async (
       .set({
         documentDataId: documentData.id,
       })
-      .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.documentDataId, previousDocumentDataId)))
+      .where(
+        and(
+          eq(envelopeItems.id, envelopeItemId),
+          eq(envelopeItems.documentDataId, previousDocumentDataId),
+        ),
+      )
       .returning({ id: envelopeItems.id });
 
     if (updatedItems.length !== 1) {
@@ -176,7 +185,7 @@ const assertEnvelopeContentsUnchanged = async (
 
   if (!areEnvelopeContentsEqual(contents, currentContents)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'The envelope contents were modified while the document was being sent',
+      message: "The envelope contents were modified while the document was being sent",
     });
   }
 };

@@ -1,7 +1,13 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
 
-import { cn } from '../../lib/utils';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import classes from "./signature-pad.module.css";
 
 export type SignaturePadColorPickerProps = {
   selectedColor: string;

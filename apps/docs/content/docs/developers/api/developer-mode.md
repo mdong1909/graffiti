@@ -21,6 +21,7 @@ When enabled, developer mode displays the following information for each field:
 - **Width / Height** - The dimensions of the field
 
 To enable developer mode, add the `devmode=true` query parameter to the editor URL.
+
 ```bash
 # Legacy editor
 
@@ -28,6 +29,7 @@ https://app.documenso.com/t/<team-url>/documents/<envelope-id>/legacy_editor?dev
 ```
 
 ![Field Coordinates Legacy Editor](/developer-mode/field-coordinates-legacy-editor.webp)
+
 ```bash
 # New editor
 

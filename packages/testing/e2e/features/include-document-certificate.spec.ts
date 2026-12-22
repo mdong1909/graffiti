@@ -1,33 +1,33 @@
-import { DocumentStatus, FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, teamGlobalSettings, teams } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedTeam } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { PDF } from '@libpdf/core';
-import { eq } from 'drizzle-orm';
+import { DocumentStatus, FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, teamGlobalSettings, teams } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedTeam } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { PDF } from "@libpdf/core";
+import { eq } from "drizzle-orm";
 import {
   completeSigning,
   getCompleteButton,
   insertSigningFields,
   waitForSigningCanvas,
-} from '../fixtures/envelope-signing';
-import { readFirstEnvelopeItemPdf } from '../fixtures/stored-file';
-import { expect, test } from '../fixtures/test';
+} from "../fixtures/envelope-signing";
+import { readFirstEnvelopeItemPdf } from "../fixtures/stored-file";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { signSignaturePad } from '../fixtures/signature';
+import { apiSignin } from "../fixtures/authentication";
+import { signSignaturePad } from "../fixtures/signature";
 
-test.describe('Signing Certificate Tests', () => {
-  test('individual document should always include signing certificate', async ({ page }) => {
+test.describe("Signing Certificate Tests", () => {
+  test("individual document should always include signing certificate", async ({ page }) => {
     const { user, team } = await seedUser({
       isPersonalTeam: true,
     });
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
       owner: user,
-      recipients: ['signer@example.com'],
+      recipients: ["signer@example.com"],
       fields: [FieldType.SIGNATURE],
       teamId: team.id,
     });
@@ -56,7 +56,7 @@ test.describe('Signing Certificate Tests', () => {
             status: true,
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
@@ -70,12 +70,14 @@ test.describe('Signing Certificate Tests', () => {
     expect(pdfDoc.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
   });
 
-  test('team document with signing certificate enabled should include certificate', async ({ page }) => {
+  test("team document with signing certificate enabled should include certificate", async ({
+    page,
+  }) => {
     const { owner, team } = await seedTeam();
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
       owner,
-      recipients: ['signer@example.com'],
+      recipients: ["signer@example.com"],
       fields: [FieldType.SIGNATURE],
       teamId: team.id,
     });
@@ -87,7 +89,7 @@ test.describe('Signing Certificate Tests', () => {
           teamGlobalSettings: true,
         },
       }),
-      'team',
+      "team",
     );
 
     await db
@@ -111,7 +113,7 @@ test.describe('Signing Certificate Tests', () => {
     await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
     await getCompleteButton(page).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
@@ -122,7 +124,7 @@ test.describe('Signing Certificate Tests', () => {
             status: true,
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
@@ -136,12 +138,14 @@ test.describe('Signing Certificate Tests', () => {
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
   });
 
-  test('team document with signing certificate disabled should not include certificate', async ({ page }) => {
+  test("team document with signing certificate disabled should not include certificate", async ({
+    page,
+  }) => {
     const { owner, team } = await seedTeam();
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
       owner,
-      recipients: ['signer@example.com'],
+      recipients: ["signer@example.com"],
       fields: [FieldType.SIGNATURE],
       teamId: team.id,
     });
@@ -153,7 +157,7 @@ test.describe('Signing Certificate Tests', () => {
           teamGlobalSettings: true,
         },
       }),
-      'team',
+      "team",
     );
 
     await db
@@ -177,7 +181,7 @@ test.describe('Signing Certificate Tests', () => {
     await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
     await getCompleteButton(page).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
@@ -188,7 +192,7 @@ test.describe('Signing Certificate Tests', () => {
             status: true,
           },
         }),
-        'envelope',
+        "envelope",
       );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
@@ -202,7 +206,7 @@ test.describe('Signing Certificate Tests', () => {
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount());
   });
 
-  test('team can toggle signing certificate setting', async ({ page }) => {
+  test("team can toggle signing certificate setting", async ({ page }) => {
     const { owner, team } = await seedTeam();
 
     await apiSignin({
@@ -211,11 +215,13 @@ test.describe('Signing Certificate Tests', () => {
       redirectPath: `/t/${team.url}/settings/certificates`,
     });
 
-    await page.getByTestId('include-signing-certificate-trigger').click();
-    await page.getByRole('option', { name: 'No' }).click();
+    await page.getByTestId("include-signing-certificate-trigger").click();
+    await page.getByRole("option", { name: "No" }).click();
 
-    await page.getByRole('button', { name: 'Save changes' }).first().click();
-    await expect(page.getByText('Your certificate preferences have been updated').first()).toBeVisible();
+    await page.getByRole("button", { name: "Save changes" }).first().click();
+    await expect(
+      page.getByText("Your certificate preferences have been updated").first(),
+    ).toBeVisible();
 
     // Verify the setting was saved
     const updatedTeam = assertFound(
@@ -225,15 +231,15 @@ test.describe('Signing Certificate Tests', () => {
           teamGlobalSettings: true,
         },
       }),
-      'team',
+      "team",
     );
 
     expect(updatedTeam.teamGlobalSettings?.includeSigningCertificate).toBe(false);
 
     // Toggle the setting back to true
-    await page.getByTestId('include-signing-certificate-trigger').click();
-    await page.getByRole('option', { name: 'Yes' }).click();
-    await page.getByRole('button', { name: 'Save changes' }).first().click();
+    await page.getByTestId("include-signing-certificate-trigger").click();
+    await page.getByRole("option", { name: "Yes" }).click();
+    await page.getByRole("button", { name: "Save changes" }).first().click();
 
     // The toast from the first save may still be visible, so poll the database
     // for the saved value instead of waiting on UI signals.
@@ -246,7 +252,7 @@ test.describe('Signing Certificate Tests', () => {
               teamGlobalSettings: true,
             },
           }),
-          'team',
+          "team",
         );
 
         return updatedTeam.teamGlobalSettings?.includeSigningCertificate;

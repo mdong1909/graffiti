@@ -1,6 +1,6 @@
-import type { DurationLike } from 'luxon';
-import { DateTime } from 'luxon';
-import { nanoid } from 'nanoid';
+import type { DurationLike } from "luxon";
+import { DateTime } from "luxon";
+import { nanoid } from "nanoid";
 
 /**
  * Create a token verification object.

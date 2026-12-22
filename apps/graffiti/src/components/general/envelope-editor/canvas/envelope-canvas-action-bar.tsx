@@ -1,7 +1,7 @@
-import type { Icon } from '@phosphor-icons/react';
-import type Konva from 'konva';
+import type { Icon } from "@phosphor-icons/react";
+import type Konva from "konva";
 
-import classes from './envelope-canvas.module.css';
+import classes from "./envelope-canvas.module.css";
 
 const ACTION_BAR_OFFSET_PX = 5;
 
@@ -45,7 +45,11 @@ type EnvelopeCanvasActionBarProps = {
 /**
  * Must be rendered within the page's relatively positioned container.
  */
-export const EnvelopeCanvasActionBar = ({ nodes, hidden = false, children }: EnvelopeCanvasActionBarProps) => {
+export const EnvelopeCanvasActionBar = ({
+  nodes,
+  hidden = false,
+  children,
+}: EnvelopeCanvasActionBarProps) => {
   const position = nodes.length > 0 ? getNodesActionBarPosition(nodes) : null;
 
   if (!position || hidden) {
@@ -57,12 +61,12 @@ export const EnvelopeCanvasActionBar = ({ nodes, hidden = false, children }: Env
       data-testid="envelope-canvas-action-bar"
       className={classes.actionBar}
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: position.top,
         left: position.left,
-        transform: 'translateX(-50%)',
-        gap: '8px',
-        pointerEvents: 'auto',
+        transform: "translateX(-50%)",
+        gap: "8px",
+        pointerEvents: "auto",
         zIndex: 50,
       }}
     >
@@ -85,7 +89,11 @@ type EnvelopeCanvasActionButtonProps = {
   onClick: () => void;
 };
 
-export const EnvelopeCanvasActionButton = ({ title, icon: Icon, onClick }: EnvelopeCanvasActionButtonProps) => {
+export const EnvelopeCanvasActionButton = ({
+  title,
+  icon: Icon,
+  onClick,
+}: EnvelopeCanvasActionButtonProps) => {
   return (
     <button type="button" title={title} className={classes.actionButton} onClick={onClick}>
       <Icon size={14} />

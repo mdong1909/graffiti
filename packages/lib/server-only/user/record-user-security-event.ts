@@ -1,6 +1,6 @@
-import { db } from '@graffiti/db';
-import type { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { userSecurityAuditLogs } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import type { UserSecurityAuditLogType } from "@graffiti/db/enums";
+import { userSecurityAuditLogs } from "@graffiti/db/schema";
 
 type RecordUserSecurityEventOptions = {
   userId: number;

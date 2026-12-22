@@ -1,18 +1,23 @@
-import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
-import { CheckCircleIcon, DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { match } from 'ts-pattern';
-import { toHref } from '~/client/href';
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { isRecipientExpired } from "@graffiti/lib/utils/recipients";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  CheckCircleIcon,
+  DownloadSimpleIcon,
+  EyeIcon,
+  PencilSimpleIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { match } from "ts-pattern";
+import { toHref } from "~/client/href";
 
-import type { TDocumentPageEnvelope } from '~/client/envelope/records';
-import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
+import type { TDocumentPageEnvelope } from "~/client/envelope/records";
+import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
 
-import classes from './document-page-view-button.module.css';
+import classes from "./document-page-view-button.module.css";
 
 export type DocumentPageViewButtonProps = {
   envelope: TDocumentPageEnvelope;

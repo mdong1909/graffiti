@@ -1,6 +1,10 @@
-import { view } from 'react-fate';
+import { view } from "react-fate";
 
-import type { Envelope, EnvelopeContentsSave, EnvelopeRecipientsSave } from '../../server/fate/server';
+import type {
+  Envelope,
+  EnvelopeContentsSave,
+  EnvelopeRecipientsSave,
+} from "../../server/fate/server";
 
 // The editor reads whole records into its own store, so its selections are inline rather than masked views.
 

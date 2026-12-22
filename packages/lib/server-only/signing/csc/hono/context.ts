@@ -1,4 +1,4 @@
-import type { logger } from '@graffiti/lib/utils/logger';
+import type { logger } from "@graffiti/lib/utils/logger";
 
 /**
  * CSC subapp Hono context. Mirrors the subset of `apps/graffiti/server/router.ts`

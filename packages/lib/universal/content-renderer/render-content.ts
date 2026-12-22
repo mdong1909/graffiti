@@ -1,12 +1,12 @@
-import { match } from 'ts-pattern';
+import { match } from "ts-pattern";
 
-import { EnvelopeContentType } from '../../types/envelope-content-meta';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
-import { renderHighlightContentElement } from './render-highlight-content';
-import { renderImageContentElement } from './render-image-content';
-import { renderLineContentElement } from './render-line-content';
-import { renderShapeContentElement } from './render-shape-content';
-import { renderTextContentElement } from './render-text-content';
+import { EnvelopeContentType } from "../../types/envelope-content-meta";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
+import { renderHighlightContentElement } from "./render-highlight-content";
+import { renderImageContentElement } from "./render-image-content";
+import { renderLineContentElement } from "./render-line-content";
+import { renderShapeContentElement } from "./render-shape-content";
+import { renderTextContentElement } from "./render-text-content";
 
 /**
  * Render an envelope content onto a Konva page layer.

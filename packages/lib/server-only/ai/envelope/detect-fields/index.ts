@@ -1,27 +1,31 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
-import { fields as fieldsTable } from '@graffiti/db/schema';
-import type { Field } from '@graffiti/db/types';
-import pMap from 'p-map';
+import { db } from "@graffiti/db";
+import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
+import { fields as fieldsTable } from "@graffiti/db/schema";
+import type { Field } from "@graffiti/db/types";
+import pMap from "p-map";
 
-import { AppError, AppErrorCode } from '../../../../errors/app-error';
-import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
-import { createEnvelopeRecipients } from '../../../recipient/create-envelope-recipients';
-import { generateStructured } from '../../model';
-import type { ModelMessage, RunModel } from '../../model';
-import type { PageImage } from '../../page-images';
-import { PAGE_IMAGE_MIME_TYPE } from '../../page-images';
+import { AppError, AppErrorCode } from "../../../../errors/app-error";
+import { getEnvelopeById } from "../../../envelope/get-envelope-by-id";
+import { createEnvelopeRecipients } from "../../../recipient/create-envelope-recipients";
+import { generateStructured } from "../../model";
+import type { ModelMessage, RunModel } from "../../model";
+import type { PageImage } from "../../page-images";
+import { PAGE_IMAGE_MIME_TYPE } from "../../page-images";
 import {
   buildExistingFieldsMessage,
   buildRecipientContextMessage,
   normalizeDetectedField,
   resolveRecipientFromKey,
-} from './helpers';
-import { SYSTEM_PROMPT } from './prompt';
-import { ZSubmitDetectedFieldsInputSchema } from './schema';
-import type { NormalizedFieldWithContext, NormalizedFieldWithPage, RecipientContext } from './types';
+} from "./helpers";
+import { SYSTEM_PROMPT } from "./prompt";
+import { ZSubmitDetectedFieldsInputSchema } from "./schema";
+import type {
+  NormalizedFieldWithContext,
+  NormalizedFieldWithPage,
+  RecipientContext,
+} from "./types";
 
 export type DetectFieldsFromEnvelopeOptions = {
   context?: string;
@@ -44,7 +48,7 @@ export const detectFieldsFromEnvelope = async ({
 }: DetectFieldsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     userId,
@@ -54,7 +58,7 @@ export const detectFieldsFromEnvelope = async ({
 
   if (envelope.status !== DocumentStatus.DRAFT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Cannot detect fields for a non-draft envelope',
+      message: "Cannot detect fields for a non-draft envelope",
     });
   }
 
@@ -76,7 +80,7 @@ export const detectFieldsFromEnvelope = async ({
 
     if (itemPageImages.length === 0) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Page images are missing for an envelope item',
+        message: "Page images are missing for an envelope item",
       });
     }
 
@@ -101,12 +105,12 @@ export const detectFieldsFromEnvelope = async ({
           const { recipients: createdRecipients } = await createEnvelopeRecipients({
             id: {
               id: envelope.id,
-              type: 'envelopeId',
+              type: "envelopeId",
             },
             recipients: [
               {
-                name: '',
-                email: '',
+                name: "",
+                email: "",
                 role: RecipientRole.SIGNER,
               },
             ],
@@ -219,34 +223,34 @@ const detectFieldsFromPage = async ({
 }: DetectFieldsFromPageOptions) => {
   const messages: Array<ModelMessage> = [
     {
-      role: 'user',
-      parts: [{ type: 'text', text: buildRecipientContextMessage(recipients) }],
+      role: "user",
+      parts: [{ type: "text", text: buildRecipientContextMessage(recipients) }],
     },
   ];
 
   if (context?.trim()) {
     messages.push({
-      role: 'user',
-      parts: [{ type: 'text', text: `Additional context about recipients:\n${context.trim()}` }],
+      role: "user",
+      parts: [{ type: "text", text: `Additional context about recipients:\n${context.trim()}` }],
     });
   }
 
   if (existingFields.length > 0) {
     messages.push({
-      role: 'user',
-      parts: [{ type: 'text', text: buildExistingFieldsMessage(existingFields) }],
+      role: "user",
+      parts: [{ type: "text", text: buildExistingFieldsMessage(existingFields) }],
     });
   }
 
   messages.push({
-    role: 'user',
+    role: "user",
     parts: [
       {
-        type: 'text',
+        type: "text",
         text: `Analyze this document page (page ${pageNumber}) and detect all empty fillable fields. Submit the fields as JSON. Remember: only detect EMPTY fields, exclude labels from bounding boxes, use 0-1000 normalized coordinates, and IGNORE the existing fields listed above.`,
       },
       {
-        type: 'image',
+        type: "image",
         mimeType: PAGE_IMAGE_MIME_TYPE,
         data: image,
       },

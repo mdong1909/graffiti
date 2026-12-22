@@ -1,41 +1,46 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, signatures, users } from '@graffiti/db/schema';
-import { seedOverflowTestDocument } from '@graffiti/db/seed/initial-seed';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { createCanvas } from '@napi-rs/canvas';
-import { and, eq, or } from 'drizzle-orm';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pixelMatch from 'pixelmatch';
-import { PNG } from 'pngjs';
-import type { TestInfo } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, signatures, users } from "@graffiti/db/schema";
+import { seedOverflowTestDocument } from "@graffiti/db/seed/initial-seed";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { createCanvas } from "@napi-rs/canvas";
+import { and, eq, or } from "drizzle-orm";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pixelMatch from "pixelmatch";
+import { PNG } from "pngjs";
+import type { TestInfo } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { isBase64Image } from '../../../lib/constants/signatures';
-import { OVERFLOW_TEST_FIELDS } from '../../constants/field-overflow-pdf';
-import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
-import { getAppUrl } from '../fixtures/app-url';
-import { apiSignin } from '../fixtures/authentication';
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { isBase64Image } from "../../../lib/constants/signatures";
+import { OVERFLOW_TEST_FIELDS } from "../../constants/field-overflow-pdf";
+import {
+  apiDistributeEnvelopeRaw,
+  apiReadUpload,
+  apiSignInAs,
+  apiTeamId,
+} from "../fixtures/api-seeds";
+import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 
-test.describe.configure({ mode: 'parallel', timeout: 60_000 });
+test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
 /**
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip('seed overflow test document', async ({ page }) => {
+test.skip("seed overflow test document", async ({ page }) => {
   const user = assertFound(
     await db.query.users.findFirst({
-      where: eq(users.email, 'example@graffiti.test'),
+      where: eq(users.email, "example@graffiti.test"),
       with: {
         ownedTeams: true,
       },
     }),
-    'user',
+    "user",
   );
 
   const userId = user.id;
@@ -44,56 +49,66 @@ test.skip('seed overflow test document', async ({ page }) => {
   await seedOverflowTestDocument({
     userId,
     teamId,
-    recipientName: user.name || '',
+    recipientName: user.name || "",
     recipientEmail: user.email,
     insertFields: false,
     status: DocumentStatus.DRAFT,
   });
 });
 
-test('overflow visual regression', async ({ page, request }, testInfo) => {
+test("overflow visual regression", async ({ page, request }, testInfo) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
 
   // Step 1: Create initial envelope with overflow PDF
-  const overflowPdf = fs.readFileSync(path.join(__dirname, '../../../../assets/field-overflow.pdf'));
+  const overflowPdf = fs.readFileSync(
+    path.join(__dirname, "../../../../assets/field-overflow.pdf"),
+  );
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
+  formData.append("teamId", String(apiTeamId(api)));
 
   const overflowFields = OVERFLOW_TEST_FIELDS.map(
-    ({ customText: _customText, signature: _signature, seedFieldMeta: _seedFieldMeta, ...field }) => ({
-      identifier: 'field-overflow',
+    ({
+      customText: _customText,
+      signature: _signature,
+      seedFieldMeta: _seedFieldMeta,
+      ...field
+    }) => ({
+      identifier: "field-overflow",
       ...field,
     }),
   );
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
-    title: 'Overflow Test',
+    title: "Overflow Test",
     recipients: [
       {
         email: user.email,
-        name: user.name || '',
+        name: user.name || "",
         role: RecipientRole.SIGNER,
         fields: overflowFields,
       },
     ],
   };
 
-  formData.append('payload', JSON.stringify(createEnvelopePayload));
-  formData.append('files', new File([overflowPdf], 'field-overflow', { type: 'application/pdf' }));
+  formData.append("payload", JSON.stringify(createEnvelopePayload));
+  formData.append("files", new File([overflowPdf], "field-overflow", { type: "application/pdf" }));
 
-  const createEnvelopeRequest = await api.post('/api/files/envelope/create', {
+  const createEnvelopeRequest = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createEnvelopeRequest.ok()).toBeTruthy();
   expect(createEnvelopeRequest.status()).toBe(200);
 
-  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(createEnvelopeRequest, 'envelope create');
+  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(
+    createEnvelopeRequest,
+    "envelope create",
+  );
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -103,7 +118,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const recipientId = envelope.recipients[0].id;
@@ -113,7 +128,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
   expect(overflowItem).toBeDefined();
 
   if (!overflowItem) {
-    throw new Error('Envelope item not found');
+    throw new Error("Envelope item not found");
   }
 
   const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
@@ -151,7 +166,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
       );
 
       if (!foundField) {
-        throw new Error('Field not found');
+        throw new Error("Field not found");
       }
 
       await db
@@ -210,10 +225,10 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -221,7 +236,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -241,31 +256,35 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
-  const storedImages = fs.readdirSync(path.join(__dirname, '../../visual-regression'));
+  const storedImages = fs.readdirSync(path.join(__dirname, "../../visual-regression"));
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
       const documentUrl = getEnvelopeItemPdfUrl({
-        type: 'download',
+        type: "download",
         envelopeItem: item,
         token: recipientToken,
-        version: 'signed',
+        version: "signed",
       });
 
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+        async (res) => await res.arrayBuffer(),
+      );
 
       const loadedImages = storedImages
         .filter((image) => image.startsWith(`field-overflow-`))
         .sort((leftImage, rightImage) => {
-          return getVisualRegressionImageIndex(leftImage) - getVisualRegressionImageIndex(rightImage);
+          return (
+            getVisualRegressionImageIndex(leftImage) - getVisualRegressionImageIndex(rightImage)
+          );
         })
-        .map((image) => fs.readFileSync(path.join(__dirname, '../../visual-regression', image)));
+        .map((image) => fs.readFileSync(path.join(__dirname, "../../visual-regression", image)));
 
       await compareSignedPdfWithImages({
-        id: 'field-overflow',
+        id: "field-overflow",
         pdfData: new Uint8Array(pdfData),
         images: loadedImages,
         testInfo,
@@ -279,7 +298,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
  *
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip('download overflow images', async ({ page, request }) => {
+test.skip("download overflow images", async ({ page, request }) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
@@ -287,7 +306,7 @@ test.skip('download overflow images', async ({ page, request }) => {
   const envelope = await seedOverflowTestDocument({
     userId: user.id,
     teamId: team.id,
-    recipientName: user.name || '',
+    recipientName: user.name || "",
     recipientEmail: user.email,
     insertFields: true,
     status: DocumentStatus.DRAFT,
@@ -333,10 +352,10 @@ test.skip('download overflow images', async ({ page, request }) => {
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -344,7 +363,7 @@ test.skip('download overflow images', async ({ page, request }) => {
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -364,25 +383,27 @@ test.skip('download overflow images', async ({ page, request }) => {
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
       const documentUrl = getEnvelopeItemPdfUrl({
-        type: 'download',
+        type: "download",
         envelopeItem: item,
         token,
-        version: 'signed',
+        version: "signed",
       });
 
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+        async (res) => await res.arrayBuffer(),
+      );
 
       const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
 
       for (const [index, { image }] of pdfImages.entries()) {
         fs.writeFileSync(
-          path.join(__dirname, '../../visual-regression', `field-overflow-${index}.png`),
+          path.join(__dirname, "../../visual-regression", `field-overflow-${index}.png`),
           new Uint8Array(image),
         );
       }
@@ -408,7 +429,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       const viewport = page.getViewport({ scale });
 
       const canvas = createCanvas(viewport.width, viewport.height);
-      const canvasContext = canvas.getContext('2d');
+      const canvasContext = canvas.getContext("2d");
       canvasContext.imageSmoothingEnabled = false;
 
       await page.render({
@@ -420,7 +441,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       }).promise;
 
       return {
-        image: await canvas.encode('png'),
+        image: await canvas.encode("png"),
 
         // Rounded down because the certificate page somehow gives dimensions with decimals
         width: Math.floor(viewport.width),
@@ -437,7 +458,12 @@ type CompareSignedPdfWithImagesOptions = {
   testInfo: TestInfo;
 };
 
-const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: CompareSignedPdfWithImagesOptions) => {
+const compareSignedPdfWithImages = async ({
+  id,
+  pdfData,
+  images,
+  testInfo,
+}: CompareSignedPdfWithImagesOptions) => {
   const renderedImages = await renderPdfToImage(pdfData);
 
   expect(images).toHaveLength(renderedImages.length);
@@ -456,10 +482,17 @@ const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
 
     const newImage = PNG.sync.read(image).data;
 
-    const comparison = pixelMatch(new Uint8Array(storedImage), new Uint8Array(newImage), diff.data, width, height, {
-      threshold: 0.25,
-      // includeAA: true, // This allows stricter testing.
-    });
+    const comparison = pixelMatch(
+      new Uint8Array(storedImage),
+      new Uint8Array(newImage),
+      diff.data,
+      width,
+      height,
+      {
+        threshold: 0.25,
+        // includeAA: true, // This allows stricter testing.
+      },
+    );
     console.log(`${id}-${index}: ${comparison}`);
 
     const diffFilePath = path.join(testInfo.outputPath(), `${id}-${index}-diff.png`);

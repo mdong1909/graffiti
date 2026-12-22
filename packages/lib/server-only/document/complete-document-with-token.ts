@@ -1,32 +1,52 @@
-import { db } from '@graffiti/db';
-import { DocumentSigningOrder, EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import { DOCUMENT_AUDIT_LOG_TYPE, RECIPIENT_DIFF_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
-import { DateTime } from 'luxon';
+import { db } from "@graffiti/db";
+import {
+  DocumentSigningOrder,
+  EnvelopeType,
+  FieldType,
+  RecipientRole,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import {
+  documentAuditLogs,
+  envelopes,
+  fields as fieldsTable,
+  recipients,
+} from "@graffiti/db/schema";
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/lib/constants/date-formats";
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/lib/constants/time-zones";
+import {
+  DOCUMENT_AUDIT_LOG_TYPE,
+  RECIPIENT_DIFF_TYPE,
+} from "@graffiti/lib/types/document-audit-logs";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { assertRecipientFieldsComplete } from "@graffiti/lib/utils/signing-items";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { DateTime } from "luxon";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import type { TRecipientAccessAuth } from '../../types/document-auth';
-import { isTspEnvelope } from '../../types/signature-level';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
-import { isRecipientBefore } from '../../utils/recipients';
-import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { getIsRecipientsTurnToSign } from '../recipient/get-is-recipient-turn';
-import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
-import { assertRecipientAccess2FA } from './assert-recipient-access-2fa';
-import { assertRecipientCanComplete } from './assert-recipient-can-complete';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import type { TRecipientAccessAuth } from "../../types/document-auth";
+import { isTspEnvelope } from "../../types/signature-level";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import { extractDocumentAuthMethods } from "../../utils/document-auth";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import {
+  getRecipientsInActiveSigningStep,
+  isRecipientTurnBySigningOrder,
+} from "../../utils/recipient-groups";
+import { isRecipientBefore } from "../../utils/recipients";
+import { unsafeBuildEnvelopeIdCondition } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { getIsRecipientsTurnToSign } from "../recipient/get-is-recipient-turn";
+import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
+import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa";
+import { assertRecipientCanComplete } from "./assert-recipient-can-complete";
 
 export type CompleteDocumentWithTokenOptions = {
   token: string;
@@ -62,7 +82,10 @@ export const completeDocumentWithToken = async ({
       unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
       inArray(
         envelopes.id,
-        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+        db
+          .select({ envelopeId: recipients.envelopeId })
+          .from(recipients)
+          .where(eq(recipients.token, token)),
       ),
     ),
     with: {
@@ -78,7 +101,7 @@ export const completeDocumentWithToken = async ({
   // NOT_FOUND instead of leaking a database error as a 500.
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found for the provided signing token',
+      message: "Document not found for the provided signing token",
       statusCode: 404,
     });
   }
@@ -109,7 +132,13 @@ export const completeDocumentWithToken = async ({
     }
   }
 
-  await assertRecipientAccess2FA({ envelope, recipient, accessAuthOptions, userId, requestMetadata });
+  await assertRecipientAccess2FA({
+    envelope,
+    recipient,
+    accessAuthOptions,
+    userId,
+    requestMetadata,
+  });
 
   // Signing a field takes the same lock, so no field can change between the checks below and
   // the recipient being marked as signed.
@@ -130,11 +159,16 @@ export const completeDocumentWithToken = async ({
     assertRecipientCanComplete(lockedEnvelope, lockedRecipient);
 
     let fields = await tx.query.fields.findMany({
-      where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.recipientId, lockedRecipient.id)),
+      where: and(
+        eq(fieldsTable.envelopeId, envelope.id),
+        eq(fieldsTable.recipientId, lockedRecipient.id),
+      ),
     });
 
     // This should be scoped to the current recipient.
-    const uninsertedDateFields = fields.filter((field) => field.type === FieldType.DATE && !field.inserted);
+    const uninsertedDateFields = fields.filter(
+      (field) => field.type === FieldType.DATE && !field.inserted,
+    );
 
     let recipientName = lockedRecipient.name;
     let recipientEmail = lockedRecipient.email;
@@ -144,7 +178,7 @@ export const completeDocumentWithToken = async ({
       recipientName = (
         recipientOverride?.name ||
         fields.find((field) => field.type === FieldType.NAME)?.customText ||
-        ''
+        ""
       ).trim();
     }
 
@@ -153,7 +187,7 @@ export const completeDocumentWithToken = async ({
       recipientEmail = (
         recipientOverride?.email ||
         fields.find((field) => field.type === FieldType.EMAIL)?.customText ||
-        ''
+        ""
       )
         .trim()
         .toLowerCase();
@@ -161,7 +195,7 @@ export const completeDocumentWithToken = async ({
 
     if (!recipientEmail) {
       throw new AppError(AppErrorCode.INVALID_BODY, {
-        message: 'Recipient email is required',
+        message: "Recipient email is required",
       });
     }
 
@@ -323,7 +357,7 @@ export const completeDocumentWithToken = async ({
   });
 
   await jobs.triggerJob({
-    name: 'send.recipient.signed.email',
+    name: "send.recipient.signed.email",
     payload: {
       envelopeId: envelope.id,
       recipientId: recipient.id,
@@ -351,7 +385,7 @@ export const completeDocumentWithToken = async ({
 
   if (pendingRecipients.length > 0) {
     await jobs.triggerJob({
-      name: 'send.document.pending.email',
+      name: "send.document.pending.email",
       payload: {
         envelopeId: envelope.id,
         recipientId: recipient.id,
@@ -428,7 +462,7 @@ export const completeDocumentWithToken = async ({
         await Promise.allSettled(
           nextRecipients.map((nextRecipient) =>
             jobs.triggerJob({
-              name: 'send.signing.requested.email',
+              name: "send.signing.requested.email",
               payload: {
                 userId: envelope.userId,
                 envelopeId: envelope.id,
@@ -453,7 +487,7 @@ export const completeDocumentWithToken = async ({
 
   if (unsignedRecipientCount === 0) {
     await jobs.triggerJob({
-      name: 'internal.seal-document',
+      name: "internal.seal-document",
       payload: {
         envelopeId: envelope.id,
         requestMetadata,

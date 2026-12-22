@@ -1,6 +1,6 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, documentMetas, envelopes, recipients } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, documentMetas, envelopes, recipients } from "@graffiti/db/schema";
 // This is closely related to `reject-document-on-behalf-of.ts` but is intentionally
 // kept as a separate method rather than merged into one. This file focuses on
 // rejection from a recipient perspective (the recipient rejecting via their token),
@@ -9,18 +9,18 @@ import { documentAuditLogs, documentMetas, envelopes, recipients } from '@graffi
 //
 // Code changes in one should probably be mirrored to the other, particularly in
 // relation to the jobs triggered after a rejection.
-import { jobs } from '@graffiti/lib/jobs/client';
-import { and, eq, inArray } from 'drizzle-orm';
+import { jobs } from "@graffiti/lib/jobs/client";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import type { RequestMetadata } from '../../universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertRecipientNotExpired } from '../../utils/recipients';
-import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../types/document-audit-logs";
+import type { RequestMetadata } from "../../universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "../../utils/document-audit-logs";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertRecipientNotExpired } from "../../utils/recipients";
+import { unsafeBuildEnvelopeIdCondition } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
 
 export type RejectDocumentWithTokenOptions = {
   token: string;
@@ -29,7 +29,12 @@ export type RejectDocumentWithTokenOptions = {
   requestMetadata?: RequestMetadata;
 };
 
-export async function rejectDocumentWithToken({ token, id, reason, requestMetadata }: RejectDocumentWithTokenOptions) {
+export async function rejectDocumentWithToken({
+  token,
+  id,
+  reason,
+  requestMetadata,
+}: RejectDocumentWithTokenOptions) {
   // Find the recipient and document in a single query
   const recipient = await db.query.recipients.findFirst({
     where: and(
@@ -51,7 +56,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
 
   if (!recipient || !envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document or recipient not found',
+      message: "Document or recipient not found",
     });
   }
 
@@ -148,7 +153,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
 
   // Trigger the seal document job to process the document asynchronously
   await jobs.triggerJob({
-    name: 'internal.seal-document',
+    name: "internal.seal-document",
     payload: {
       envelopeId: envelope.id,
       requestMetadata,
@@ -157,7 +162,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
 
   // Send email notifications to the rejecting recipient
   await jobs.triggerJob({
-    name: 'send.signing.rejected.emails',
+    name: "send.signing.rejected.emails",
     payload: {
       recipientId: recipient.id,
       envelopeId: envelope.id,
@@ -166,7 +171,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
 
   // Send cancellation emails to other recipients
   await jobs.triggerJob({
-    name: 'send.document.cancelled.emails',
+    name: "send.document.cancelled.emails",
     payload: {
       envelopeId: envelope.id,
       cancellationReason: reason,

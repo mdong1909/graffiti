@@ -1,16 +1,20 @@
-import { seedBlankDocument, seedCompletedDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
+import {
+  seedBlankDocument,
+  seedCompletedDocument,
+  seedPendingDocument,
+} from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
-test.describe('Unauthorized Access to Documents', () => {
-  test('should block unauthorized access to the draft document page', async ({ page }) => {
+test.describe("Unauthorized Access to Documents", () => {
+  test("should block unauthorized access to the draft document page", async ({ page }) => {
     const { user, team } = await seedUser();
     const document = await seedBlankDocument(user, team.id);
 
@@ -23,10 +27,10 @@ test.describe('Unauthorized Access to Documents', () => {
     });
 
     await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
-    await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
   });
 
-  test('should block unauthorized access to the draft document edit page', async ({ page }) => {
+  test("should block unauthorized access to the draft document edit page", async ({ page }) => {
     const { user, team } = await seedUser();
     const document = await seedBlankDocument(user, team.id);
 
@@ -39,10 +43,10 @@ test.describe('Unauthorized Access to Documents', () => {
     });
 
     await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}/edit`);
-    await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
   });
 
-  test('should block unauthorized access to the pending document page', async ({ page }) => {
+  test("should block unauthorized access to the pending document page", async ({ page }) => {
     const { user, team } = await seedUser();
     const { user: recipient } = await seedUser();
     const document = await seedPendingDocument(user, team.id, [recipient]);
@@ -56,10 +60,10 @@ test.describe('Unauthorized Access to Documents', () => {
     });
 
     await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
-    await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
   });
 
-  test('should block unauthorized access to pending document edit page', async ({ page }) => {
+  test("should block unauthorized access to pending document edit page", async ({ page }) => {
     const { user, team } = await seedUser();
     const { user: recipient } = await seedUser();
     const document = await seedPendingDocument(user, team.id, [recipient]);
@@ -73,10 +77,10 @@ test.describe('Unauthorized Access to Documents', () => {
     });
 
     await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}/edit`);
-    await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
   });
 
-  test('should block unauthorized access to completed document page', async ({ page }) => {
+  test("should block unauthorized access to completed document page", async ({ page }) => {
     const { user, team } = await seedUser();
     const { user: recipient } = await seedUser();
     const document = await seedCompletedDocument(user, team.id, [recipient]);
@@ -90,6 +94,6 @@ test.describe('Unauthorized Access to Documents', () => {
     });
 
     await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
-    await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team not found" })).toBeVisible();
   });
 });

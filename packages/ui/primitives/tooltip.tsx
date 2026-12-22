@@ -1,12 +1,18 @@
-import { Popover as MantinePopover } from '@mantine/core';
-import { useMergedRef, useUncontrolled } from '@mantine/hooks';
-import * as React from 'react';
-import { Slot } from './slot';
+import { Popover as MantinePopover } from "@mantine/core";
+import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import * as React from "react";
+import { Slot } from "./slot";
 
-import { cn } from '../lib/utils';
-import type { FloatingPlacement } from './floating';
-import { FLOATING_Z_INDEX, toFloatingPosition, useContentZIndex, usePlacement, useReportPlacement } from './floating';
-import classes from './floating.module.css';
+import { cn } from "../lib/utils";
+import type { FloatingPlacement } from "./floating";
+import {
+  FLOATING_Z_INDEX,
+  toFloatingPosition,
+  useContentZIndex,
+  usePlacement,
+  useReportPlacement,
+} from "./floating";
+import classes from "./floating.module.css";
 
 type TooltipContextValue = {
   isOpen: boolean;
@@ -35,7 +41,13 @@ type TooltipProps = {
  * Drawn as a popover with hover and focus handling, as Radix's was: Mantine's `Tooltip` takes its content as
  * a `label` prop, so it cannot keep the `TooltipTrigger`/`TooltipContent` parts callers compose.
  */
-const Tooltip = ({ open, defaultOpen, onOpenChange, delayDuration = 700, children }: TooltipProps) => {
+const Tooltip = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  delayDuration = 700,
+  children,
+}: TooltipProps) => {
   const [isOpen, setIsOpen] = useUncontrolled({
     value: open,
     defaultValue: defaultOpen,
@@ -70,14 +82,14 @@ const Tooltip = ({ open, defaultOpen, onOpenChange, delayDuration = 700, childre
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setIsOpen(false);
       }
     };
 
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
 
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [isOpen, setIsOpen]);
 
   const value = React.useMemo(
@@ -90,7 +102,7 @@ const Tooltip = ({ open, defaultOpen, onOpenChange, delayDuration = 700, childre
       <MantinePopover
         opened={isOpen}
         onChange={setIsOpen}
-        position={toFloatingPosition(placement, 'top')}
+        position={toFloatingPosition(placement, "top")}
         offset={placement.sideOffset ?? 4}
         withRoles={false}
         closeOnClickOutside={false}
@@ -109,7 +121,16 @@ type TooltipTriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
   (
-    { asChild = false, type = 'button', onPointerEnter, onPointerLeave, onPointerDown, onFocus, onBlur, ...props },
+    {
+      asChild = false,
+      type = "button",
+      onPointerEnter,
+      onPointerLeave,
+      onPointerDown,
+      onFocus,
+      onBlur,
+      ...props
+    },
     ref,
   ) => {
     const { isOpen, setIsOpen, openAfterDelay, closeSoon, cancelPending } = useTooltipContext();
@@ -117,19 +138,19 @@ const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
     // A press focuses the trigger too, which must not reopen the tooltip it just closed.
     const isPointerDown = React.useRef(false);
 
-    const Component = asChild ? Slot : 'button';
+    const Component = asChild ? Slot : "button";
 
     return (
       <MantinePopover.Target>
         <Component
           ref={ref}
           type={type}
-          data-state={isOpen ? 'delayed-open' : 'closed'}
+          data-state={isOpen ? "delayed-open" : "closed"}
           {...props}
           onPointerEnter={(event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerEnter?.(event);
 
-            if (event.pointerType !== 'touch') {
+            if (event.pointerType !== "touch") {
               openAfterDelay();
             }
           }}
@@ -140,7 +161,9 @@ const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
           onPointerDown={(event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerDown?.(event);
             isPointerDown.current = true;
-            document.addEventListener('pointerup', () => (isPointerDown.current = false), { once: true });
+            document.addEventListener("pointerup", () => (isPointerDown.current = false), {
+              once: true,
+            });
             cancelPending();
             setIsOpen(false);
           }}
@@ -163,12 +186,15 @@ const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
   },
 );
 
-TooltipTrigger.displayName = 'TooltipTrigger';
+TooltipTrigger.displayName = "TooltipTrigger";
 
 type TooltipContentProps = React.HTMLAttributes<HTMLDivElement> & FloatingPlacement;
 
 const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
-  ({ className, side, align, sideOffset = 4, onPointerEnter, onPointerLeave, children, ...props }, ref) => {
+  (
+    { className, side, align, sideOffset = 4, onPointerEnter, onPointerLeave, children, ...props },
+    ref,
+  ) => {
     const { isOpen, setPlacement, cancelPending, closeSoon } = useTooltipContext();
 
     useReportPlacement(setPlacement, { side, align, sideOffset });
@@ -182,7 +208,7 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
         <div
           ref={panelRef}
           role="tooltip"
-          data-state={isOpen ? 'delayed-open' : 'closed'}
+          data-state={isOpen ? "delayed-open" : "closed"}
           className={cn(classes.panel, classes.tooltip, className)}
           {...props}
           onPointerEnter={(event) => {
@@ -201,7 +227,7 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
   },
 );
 
-TooltipContent.displayName = 'TooltipContent';
+TooltipContent.displayName = "TooltipContent";
 
 /** Gravity draws floating content without an arrow; kept so callers that place one still render. */
 const TooltipArrow = (_props: { className?: string }) => null;
@@ -212,7 +238,7 @@ const useTooltipContext = () => {
   const context = React.useContext(TooltipContext);
 
   if (!context) {
-    throw new Error('Tooltip parts must be rendered inside <Tooltip>');
+    throw new Error("Tooltip parts must be rendered inside <Tooltip>");
   }
 
   return context;

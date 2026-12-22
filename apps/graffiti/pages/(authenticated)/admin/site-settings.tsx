@@ -1,9 +1,9 @@
-import { Sections } from '@graffiti/ui/primitives/section';
-import { AdminEmailBlocklistSection } from '~/components/general/admin-email-blocklist-section';
-import { AdminSiteBannerSection } from '~/components/general/admin-site-banner-section';
-import { SettingsHeader } from '~/components/general/settings-header';
+import { Sections } from "@graffiti/ui/primitives/section";
+import { AdminEmailBlocklistSection } from "~/components/general/admin-email-blocklist-section";
+import { AdminSiteBannerSection } from "~/components/general/admin-site-banner-section";
+import { SettingsHeader } from "~/components/general/settings-header";
 
-import type { Props } from './site-settings.server';
+import type { Props } from "./site-settings.server";
 
 export default function AdminSiteSettingsPage({ banner, emailBlocklist }: Props) {
   return (

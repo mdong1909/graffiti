@@ -1,12 +1,12 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { webhooks } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { webhooks } from "@graffiti/db/schema";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildWebhookTeamAccessCondition } from './team-access';
-import { isTeamWebhookCondition, WEBHOOK_PUBLIC_COLUMNS } from './webhook';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildWebhookTeamAccessCondition } from "./team-access";
+import { isTeamWebhookCondition, WEBHOOK_PUBLIC_COLUMNS } from "./webhook";
 
 export type DeleteWebhookByIdOptions = {
   id: string;
@@ -24,7 +24,7 @@ export const deleteWebhookById = async ({ id, userId, teamId }: DeleteWebhookByI
         buildWebhookTeamAccessCondition({
           teamId,
           userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
         }),
       ),
     )
@@ -32,7 +32,7 @@ export const deleteWebhookById = async ({ id, userId, teamId }: DeleteWebhookByI
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Webhook not found',
+      message: "Webhook not found",
     });
   }
 

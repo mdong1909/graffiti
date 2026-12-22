@@ -1,10 +1,10 @@
-import type { SQL } from 'drizzle-orm';
-import { and, asc, desc, eq, exists, ilike, or, sql } from 'drizzle-orm';
+import type { SQL } from "drizzle-orm";
+import { and, asc, desc, eq, exists, ilike, or, sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { teamClaims, teamMembers, teams, users } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teamClaims, teamMembers, teams, users } from "@graffiti/db/schema";
 
-import type { FindResultResponse } from '../../types/search-params';
+import type { FindResultResponse } from "../../types/search-params";
 
 type FindAdminTeamsOptions = {
   query?: string;
@@ -25,7 +25,9 @@ export const findAdminTeams = async ({
   ownerUserId,
   memberUserId,
 }: FindAdminTeamsOptions) => {
-  const buildWhere = (team: Pick<typeof teams, 'id' | 'name' | 'url' | 'ownerUserId' | 'teamClaimId'>) => {
+  const buildWhere = (
+    team: Pick<typeof teams, "id" | "name" | "url" | "ownerUserId" | "teamClaimId">,
+  ) => {
     let queryFilter: SQL | undefined;
 
     if (query) {
@@ -41,7 +43,7 @@ export const findAdminTeams = async ({
       );
     }
 
-    if (query?.startsWith('claim:')) {
+    if (query?.startsWith("claim:")) {
       queryFilter = exists(
         db
           .select({ id: teamClaims.id })

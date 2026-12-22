@@ -1,7 +1,7 @@
-import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
+import { downloadFile } from "@graffiti/lib/client-only/download-file";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogClose,
@@ -11,28 +11,35 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Fieldset, Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { renderSVG } from 'uqr';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Fieldset, Text } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { renderSVG } from "uqr";
+import { z } from "zod";
 
-import { authClient } from '../../../client/auth-client';
-import { RecoveryCodeList } from './recovery-code-list';
-import formClasses from '../form.module.css';
-import classes from './two-factor.module.css';
+import { authClient } from "../../../client/auth-client";
+import { RecoveryCodeList } from "./recovery-code-list";
+import formClasses from "../form.module.css";
+import classes from "./two-factor.module.css";
 
 const ZEnable2FAForm = z.object({
   token: z.string(),
 });
 
 const ZEnable2FAPasswordForm = z.object({
-  password: z.string().min(1, { message: 'Password is required' }),
+  password: z.string().min(1, { message: "Password is required" }),
 });
 
 type TEnable2FAPasswordForm = z.infer<typeof ZEnable2FAPasswordForm>;
@@ -53,14 +60,14 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
 
   const passwordForm = useForm<TEnable2FAPasswordForm>({
     defaultValues: {
-      password: '',
+      password: "",
     },
     resolver: zodResolver(ZEnable2FAPasswordForm),
   });
 
   const enable2FAForm = useForm<TEnable2FAForm>({
     defaultValues: {
-      token: '',
+      token: "",
     },
     resolver: zodResolver(ZEnable2FAForm),
   });
@@ -71,18 +78,18 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
   const onSetup2FAFormSubmit = async ({ password }: TEnable2FAPasswordForm) => {
     const { data, error } = await authClient.twoFactor.enable({ password });
 
-    if (error || !data || !('totpURI' in data)) {
-      passwordForm.setError('password', {
+    if (error || !data || !("totpURI" in data)) {
+      passwordForm.setError("password", {
         message:
-          error && 'code' in error && error.code === 'INVALID_PASSWORD'
-            ? 'Password is incorrect.'
-            : 'Unable to set up 2FA.',
+          error && "code" in error && error.code === "INVALID_PASSWORD"
+            ? "Password is incorrect."
+            : "Unable to set up 2FA.",
       });
 
       return;
     }
 
-    const secret = new URL(data.totpURI).searchParams.get('secret') ?? '';
+    const secret = new URL(data.totpURI).searchParams.get("secret") ?? "";
 
     setPendingRecoveryCodes(data.backupCodes);
     setSetup2FAData({ uri: data.totpURI, secret });
@@ -92,9 +99,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     const { error } = await authClient.twoFactor.verifyTotp({ code: token });
 
     if (error) {
-      enable2FAForm.setError('token', {
+      enable2FAForm.setError("token", {
         message:
-          'We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.',
+          "We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.",
       });
 
       return;
@@ -108,12 +115,12 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
 
   const downloadRecoveryCodes = () => {
     if (recoveryCodes) {
-      const blob = new Blob([recoveryCodes.join('\n')], {
-        type: 'text/plain',
+      const blob = new Blob([recoveryCodes.join("\n")], {
+        type: "text/plain",
       });
 
       downloadFile({
-        filename: 'graffiti-2FA-recovery-codes.txt',
+        filename: "graffiti-2FA-recovery-codes.txt",
         data: blob,
       });
     }
@@ -210,7 +217,8 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                 <DialogHeader>
                   <DialogTitle>Enable Authenticator App</DialogTitle>
                   <DialogDescription>
-                    To enable two-factor authentication, scan the following QR code using your authenticator app.
+                    To enable two-factor authentication, scan the following QR code using your
+                    authenticator app.
                   </DialogDescription>
                 </DialogHeader>
 
@@ -222,19 +230,20 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                   <div
                     className={classes.qrCode}
                     dangerouslySetInnerHTML={{
-                      __html: renderSVG(setup2FAData?.uri ?? ''),
+                      __html: renderSVG(setup2FAData?.uri ?? ""),
                     }}
                   />
 
                   <Text size="sm" c="dimmed">
-                    If your authenticator app does not support QR codes, you can use the following code instead:
+                    If your authenticator app does not support QR codes, you can use the following
+                    code instead:
                   </Text>
 
                   <p className={classes.secret}>{setup2FAData?.secret}</p>
 
                   <Text size="sm" c="dimmed">
-                    Once you have scanned the QR code or entered the code manually, enter the code provided by your
-                    authenticator app below.
+                    Once you have scanned the QR code or entered the code manually, enter the code
+                    provided by your authenticator app below.
                   </Text>
 
                   <FormField
@@ -244,7 +253,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                       <FormItem>
                         <FormLabel className={classes.dimmedLabel}>Token</FormLabel>
                         <FormControl>
-                          <PinInput {...field} value={field.value ?? ''} maxLength={6}>
+                          <PinInput {...field} value={field.value ?? ""} maxLength={6}>
                             {Array(6)
                               .fill(null)
                               .map((_, i) => (

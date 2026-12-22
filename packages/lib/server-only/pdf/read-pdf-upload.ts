@@ -1,4 +1,4 @@
-import { AppError } from '../../errors/app-error';
+import { AppError } from "../../errors/app-error";
 
 type UploadedFile = {
   type: string;
@@ -6,8 +6,8 @@ type UploadedFile = {
 };
 
 export const readPdfUpload = async (file: UploadedFile): Promise<Buffer> => {
-  if (file.type !== 'application/pdf') {
-    throw new AppError('UNSUPPORTED_FILE_TYPE', {
+  if (file.type !== "application/pdf") {
+    throw new AppError("UNSUPPORTED_FILE_TYPE", {
       message: `Unsupported file type: ${file.type}`,
       userMessage: "This file type isn't supported. Please upload a PDF.",
       statusCode: 400,

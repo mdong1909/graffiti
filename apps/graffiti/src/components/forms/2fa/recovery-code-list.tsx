@@ -1,11 +1,11 @@
-import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { ActionIcon, SimpleGrid, Stack } from '@mantine/core';
-import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useCopyToClipboard } from "@graffiti/lib/client-only/hooks/use-copy-to-clipboard";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { ActionIcon, SimpleGrid, Stack } from "@mantine/core";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
-import classes from './two-factor.module.css';
+import classes from "./two-factor.module.css";
 
 export type RecoveryCodeListProps = {
   recoveryCodes: Array<string>;
@@ -25,7 +25,7 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
       const result = await copyToClipboard(code);
 
       if (!result) {
-        throw new Error('Unable to copy recovery code');
+        throw new Error("Unable to copy recovery code");
       }
 
       setCopiedCode(code);
@@ -48,7 +48,7 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
               <ActionIcon
                 variant="subtle"
                 color="gray"
-                aria-label={isCopied ? 'Recovery code copied' : 'Copy recovery code'}
+                aria-label={isCopied ? "Recovery code copied" : "Copy recovery code"}
                 className={classes.recoveryCodeCopy}
                 onClick={() => void onCopyRecoveryCodeClick(code)}
               >
@@ -60,7 +60,8 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
       </SimpleGrid>
 
       <ControlNote>
-        {hasCopyFailed && 'We were unable to copy your recovery code to your clipboard. Please try again.'}
+        {hasCopyFailed &&
+          "We were unable to copy your recovery code to your clipboard. Please try again."}
       </ControlNote>
     </Stack>
   );

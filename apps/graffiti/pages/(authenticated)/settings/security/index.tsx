@@ -1,25 +1,28 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { Link } from '@void/react';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Link } from "@void/react";
 
-import { DisableAuthenticatorAppDialog } from '../../../../src/components/forms/2fa/disable-authenticator-app-dialog';
-import { EnableAuthenticatorAppDialog } from '../../../../src/components/forms/2fa/enable-authenticator-app-dialog';
-import { ViewRecoveryCodesDialog } from '../../../../src/components/forms/2fa/view-recovery-codes-dialog';
-import { PasswordForm } from '../../../../src/components/forms/password';
-import { PasswordSetupRequestButton } from '../../../../src/components/forms/password-setup-request-button';
-import { SettingsHeader } from '../../../../src/components/general/settings-header';
+import { DisableAuthenticatorAppDialog } from "../../../../src/components/forms/2fa/disable-authenticator-app-dialog";
+import { EnableAuthenticatorAppDialog } from "../../../../src/components/forms/2fa/enable-authenticator-app-dialog";
+import { ViewRecoveryCodesDialog } from "../../../../src/components/forms/2fa/view-recovery-codes-dialog";
+import { PasswordForm } from "../../../../src/components/forms/password";
+import { PasswordSetupRequestButton } from "../../../../src/components/forms/password-setup-request-button";
+import { SettingsHeader } from "../../../../src/components/general/settings-header";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
   const { user } = useSession();
 
   return (
     <div>
-      <SettingsHeader title="Security" subtitle="Here you can manage your password and security settings." />
+      <SettingsHeader
+        title="Security"
+        subtitle="Here you can manage your password and security settings."
+      />
 
       <Sections>
         {hasEmailPasswordAccount ? (
@@ -42,10 +45,16 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
             badge={user.twoFactorEnabled && <Badge variant="default">Enabled</Badge>}
             description={
               hasEmailPasswordAccount
-                ? 'Add an authenticator to serve as a secondary authentication method when signing in, or when signing documents.'
-                : 'Add an authenticator to serve as a secondary authentication method for signing documents.'
+                ? "Add an authenticator to serve as a secondary authentication method when signing in, or when signing documents."
+                : "Add an authenticator to serve as a secondary authentication method for signing documents."
             }
-            actions={user.twoFactorEnabled ? <DisableAuthenticatorAppDialog /> : <EnableAuthenticatorAppDialog />}
+            actions={
+              user.twoFactorEnabled ? (
+                <DisableAuthenticatorAppDialog />
+              ) : (
+                <EnableAuthenticatorAppDialog />
+              )
+            }
           />
 
           {user.twoFactorEnabled && (

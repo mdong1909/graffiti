@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * RFC 5322 compliant email regex.
@@ -11,7 +11,7 @@ import { z } from 'zod';
 const EMAIL_REGEX =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~\u{0080}-\u{FFFF}-]+@[a-zA-Z0-9\u{0080}-\u{FFFF}](?:[a-zA-Z0-9\u{0080}-\u{FFFF}-]{0,61}[a-zA-Z0-9\u{0080}-\u{FFFF}])?(?:\.[a-zA-Z0-9\u{0080}-\u{FFFF}](?:[a-zA-Z0-9\u{0080}-\u{FFFF}-]{0,61}[a-zA-Z0-9\u{0080}-\u{FFFF}])?)*$/u;
 
-const DEFAULT_EMAIL_MESSAGE = 'Invalid email address';
+const DEFAULT_EMAIL_MESSAGE = "Invalid email address";
 
 /**
  * Creates a Zod email schema using an RFC 5322 compliant regex.
@@ -32,7 +32,8 @@ const DEFAULT_EMAIL_MESSAGE = 'Invalid email address';
  * ```
  */
 export const zEmail = (options?: string | { message?: string }) => {
-  const message = typeof options === 'string' ? options : (options?.message ?? DEFAULT_EMAIL_MESSAGE);
+  const message =
+    typeof options === "string" ? options : (options?.message ?? DEFAULT_EMAIL_MESSAGE);
 
   return z.string().regex(EMAIL_REGEX, { message });
 };

@@ -1,11 +1,11 @@
-import type { SettingsNavItem, SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
-import { NavLink, Stack, Text } from '@mantine/core';
-import { Link, useRouter } from '@void/react';
-import type { ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { toHref } from '~/client/href';
+import type { SettingsNavItem, SettingsNavScope } from "@graffiti/lib/utils/settings-nav";
+import { NavLink, Stack, Text } from "@mantine/core";
+import { Link, useRouter } from "@void/react";
+import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { toHref } from "~/client/href";
 
-import classes from './settings-layout.module.css';
+import classes from "./settings-layout.module.css";
 
 type SettingsLayoutGroup = {
   heading: string | null;
@@ -22,14 +22,14 @@ export type SettingsLayoutProps = {
   activeItem: SettingsNavItem | null;
   /** Replaces the sidebar under 768px. */
   mobileSidebar: ReactNode;
-  'data-testid'?: string;
+  "data-testid"?: string;
   children: ReactNode;
 
   /**
    * `wide` suits pages of tables and charts: less padding and a wider
    * content column.
    */
-  width?: 'default' | 'wide';
+  width?: "default" | "wide";
 
   /**
    * Makes the content pane a size container, so content can fit itself to the visible pane with
@@ -50,8 +50,8 @@ export const SettingsLayout = ({
   groups,
   activeItem,
   mobileSidebar,
-  'data-testid': testId,
-  width = 'default',
+  "data-testid": testId,
+  width = "default",
   isSizeContainer = false,
   children,
 }: SettingsLayoutProps) => {
@@ -81,12 +81,12 @@ export const SettingsLayout = ({
       isPopRef.current = true;
     };
 
-    contentPane.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('popstate', onPopState);
+    contentPane.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", onPopState);
 
     return () => {
-      contentPane.removeEventListener('scroll', onScroll);
-      window.removeEventListener('popstate', onPopState);
+      contentPane.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPopState);
     };
   }, []);
 
@@ -127,7 +127,11 @@ export const SettingsLayout = ({
           <div className={classes.desktopSidebar}>
             <div className={classes.groups} data-testid={testId}>
               {groups.map((group, index) => (
-                <SettingsNavGroup key={group.heading ?? index} group={group} activeItem={activeItem} />
+                <SettingsNavGroup
+                  key={group.heading ?? index}
+                  group={group}
+                  activeItem={activeItem}
+                />
               ))}
             </div>
           </div>
@@ -158,9 +162,9 @@ const SettingsNavGroup = ({ group, activeItem }: SettingsNavGroupProps) => (
     )}
     {group.switcher}
 
-    <nav className={classes.nav} aria-label={group.heading ?? 'Settings'}>
+    <nav className={classes.nav} aria-label={group.heading ?? "Settings"}>
       {groupNavEntries(group.items).map((entry) =>
-        entry.kind === 'flat' ? (
+        entry.kind === "flat" ? (
           <SettingsNavLink
             key={`${entry.item.key}-${entry.item.path}`}
             item={entry.item}
@@ -196,8 +200,8 @@ const SettingsNavLink = ({ item, isActive, scope }: SettingsNavLinkProps) => {
       href={toHref(item.path)}
       label={item.label}
       active={isActive}
-      aria-current={isActive ? 'page' : undefined}
-      leftSection={ItemIcon && <ItemIcon size={16} weight={isActive ? 'duotone' : 'regular'} />}
+      aria-current={isActive ? "page" : undefined}
+      leftSection={ItemIcon && <ItemIcon size={16} weight={isActive ? "duotone" : "regular"} />}
       data-testid={`settings-nav-${scope}-${item.key}`}
     />
   );
@@ -232,7 +236,9 @@ const SettingsNavParent = ({ parent, childItems, activeItem, scope }: SettingsNa
       opened={isOpen}
       onChange={setIsOpen}
       data-has-active-child={hasActiveChild || undefined}
-      leftSection={ParentIcon && <ParentIcon size={16} weight={hasActiveChild ? 'duotone' : 'regular'} />}
+      leftSection={
+        ParentIcon && <ParentIcon size={16} weight={hasActiveChild ? "duotone" : "regular"} />
+      }
       childrenOffset={26}
       data-testid={`settings-nav-${scope}-${parent.key}`}
     >
@@ -249,18 +255,19 @@ const SettingsNavParent = ({ parent, childItems, activeItem, scope }: SettingsNa
 };
 
 type GroupedNavEntry =
-  | { kind: 'flat'; item: SettingsNavItem }
-  | { kind: 'collapsible'; parent: SettingsNavItem; children: Array<SettingsNavItem> };
+  | { kind: "flat"; item: SettingsNavItem }
+  | { kind: "collapsible"; parent: SettingsNavItem; children: Array<SettingsNavItem> };
 
 /** Groups consecutive `isSubNav` items under the `isSubNavParent` before them. */
 const groupNavEntries = (items: Array<SettingsNavItem>): Array<GroupedNavEntry> => {
   const entries: Array<GroupedNavEntry> = [];
-  let currentCollapsible: { parent: SettingsNavItem; children: Array<SettingsNavItem> } | null = null;
+  let currentCollapsible: { parent: SettingsNavItem; children: Array<SettingsNavItem> } | null =
+    null;
 
   for (const item of items) {
     if (item.isSubNavParent) {
       currentCollapsible = { parent: item, children: [] };
-      entries.push({ kind: 'collapsible', ...currentCollapsible });
+      entries.push({ kind: "collapsible", ...currentCollapsible });
       continue;
     }
 
@@ -270,7 +277,7 @@ const groupNavEntries = (items: Array<SettingsNavItem>): Array<GroupedNavEntry> 
     }
 
     currentCollapsible = null;
-    entries.push({ kind: 'flat', item });
+    entries.push({ kind: "flat", item });
   }
 
   return entries;

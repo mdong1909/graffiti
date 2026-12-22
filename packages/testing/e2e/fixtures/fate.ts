@@ -1,7 +1,7 @@
-import type { APIRequestContext, Page } from '@playwright/test';
-import { getAppUrl } from './app-url';
-import { WEBAPP_ORIGIN_HEADERS } from './authentication';
-import { readJson } from './json';
+import type { APIRequestContext, Page } from "@playwright/test";
+import { getAppUrl } from "./app-url";
+import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
+import { readJson } from "./json";
 
 /**
  * What `/fate` answers for one operation, as fate's native protocol (version 4) sends it.
@@ -24,7 +24,7 @@ export type FateResult =
 
 type FateOperation =
   | {
-      kind: 'query';
+      kind: "query";
       /** A root, such as `team` or `webhook`. */
       name: string;
       args?: Record<string, unknown>;
@@ -32,7 +32,7 @@ type FateOperation =
       select: Array<string>;
     }
   | {
-      kind: 'mutation';
+      kind: "mutation";
       /** A mutation, such as `webhook.create`. */
       name: string;
       input: unknown;
@@ -44,19 +44,22 @@ type FateOperation =
  * result. A refusal at the HTTP level (the same-site check, a missing session cookie on a guarded route, the
  * rate limit) comes back as `{ ok: false }` with the status as its code.
  */
-export const callFate = async (api: APIRequestContext | Page, operation: FateOperation): Promise<FateResult> => {
-  const request = 'context' in api ? api.context().request : api;
+export const callFate = async (
+  api: APIRequestContext | Page,
+  operation: FateOperation,
+): Promise<FateResult> => {
+  const request = "context" in api ? api.context().request : api;
 
   const response = await request.post(`${getAppUrl()}/fate`, {
     headers: {
       ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
+      "content-type": "application/json",
     },
     data: JSON.stringify({
       version: 4,
       operations: [
         {
-          id: '1',
+          id: "1",
           ...operation,
         },
       ],
@@ -77,7 +80,7 @@ export const callFate = async (api: APIRequestContext | Page, operation: FateOpe
   const [result] = results;
 
   if (!result) {
-    throw new Error('fate answered without a result.');
+    throw new Error("fate answered without a result.");
   }
 
   return result;

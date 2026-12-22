@@ -1,21 +1,21 @@
-import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { Box, Group, Text } from '@mantine/core';
-import { useState } from 'react';
-import type { FatePageMode } from 'void-fate/react';
+import type { SanitizeBrandingCssWarning } from "@graffiti/lib/utils/sanitize-branding-css";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { Box, Group, Text } from "@mantine/core";
+import { useState } from "react";
+import type { FatePageMode } from "void-fate/react";
 
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { postAppRoute } from '~/client/post-app-route';
-import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
-import { BrandingPreferencesForm } from '~/components/forms/branding-preferences-form';
-import type { TBrandingPreferencesFormSchema } from '~/components/forms/branding-preferences-form';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { useCurrentTeam } from '~/providers/team';
-import classes from '~/components/pages/team/team-settings.module.css';
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { postAppRoute } from "~/client/post-app-route";
+import { useTeamSettings, useUpdateTeamSettings } from "~/client/team/use-team-settings";
+import { BrandingPreferencesForm } from "~/components/forms/branding-preferences-form";
+import type { TBrandingPreferencesFormSchema } from "~/components/forms/branding-preferences-form";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "~/components/pages/team/team-settings.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
   return (
@@ -42,27 +42,34 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
     try {
       setSaveError(null);
 
-      const { brandingEnabled, brandingLogo, brandingUrl, brandingCompanyDetails, brandingColors, brandingCss } = data;
+      const {
+        brandingEnabled,
+        brandingLogo,
+        brandingUrl,
+        brandingCompanyDetails,
+        brandingColors,
+        brandingCss,
+      } = data;
 
       // Upload (or clear) the logo through the dedicated, server-validated route.
       if (brandingLogo instanceof File || brandingLogo === null) {
         const formData = new FormData();
 
-        formData.append('teamId', String(team.id));
+        formData.append("teamId", String(team.id));
 
         if (brandingLogo instanceof File) {
-          formData.append('brandingLogo', brandingLogo);
+          formData.append("brandingLogo", brandingLogo);
         }
 
-        await postAppRoute('/api/branding/logo/team/upload', formData);
+        await postAppRoute("/api/branding/logo/team/upload", formData);
       }
 
       const result = await updateTeamSettings({
         teamId: team.id,
         data: {
           brandingEnabled,
-          brandingUrl: brandingUrl ?? '',
-          brandingCompanyDetails: brandingCompanyDetails ?? '',
+          brandingUrl: brandingUrl ?? "",
+          brandingCompanyDetails: brandingCompanyDetails ?? "",
           brandingColors,
           brandingCss,
         },
@@ -73,7 +80,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       setCssWarnings(warnings);
       saved.flash();
     } catch (error) {
-      setSaveError('We were unable to update your branding preferences at this time, please try again later');
+      setSaveError(
+        "We were unable to update your branding preferences at this time, please try again later",
+      );
 
       // Rethrow so the form knows the save failed and keeps the unsaved changes.
       throw error;
@@ -86,7 +95,10 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
   return (
     <div>
-      <SettingsHeader title="Branding Preferences" subtitle="Here you can set preferences and defaults for branding." />
+      <SettingsHeader
+        title="Branding Preferences"
+        subtitle="Here you can set preferences and defaults for branding."
+      />
 
       <BrandingPreferencesForm
         hasAdvancedBranding
@@ -95,8 +107,8 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       />
 
       <Group justify="flex-end" mt="sm">
-        <ControlNote tone={saveError ? 'error' : 'positive'}>
-          {saveError ?? (saved.isOn && 'Your branding preferences have been updated')}
+        <ControlNote tone={saveError ? "error" : "positive"}>
+          {saveError ?? (saved.isOn && "Your branding preferences have been updated")}
         </ControlNote>
       </Group>
 
@@ -107,7 +119,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
               {cssWarnings.map((warning, index) => (
                 <li key={index}>
                   {warning.detail}
-                  {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
+                  {warning.line !== undefined && (
+                    <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>
+                  )}
                 </li>
               ))}
             </ul>
@@ -119,7 +133,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 };
 
 const readCssWarnings = (cssWarnings: unknown): Array<SanitizeBrandingCssWarning> => {
-  if (typeof cssWarnings !== 'string' || cssWarnings === '') {
+  if (typeof cssWarnings !== "string" || cssWarnings === "") {
     return [];
   }
 

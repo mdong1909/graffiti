@@ -1,21 +1,28 @@
-import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset } from '@mantine/core';
-import { useRouter } from '@void/react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+import { ZPasswordSchema } from "@graffiti/lib/types/auth/password";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset } from "@mantine/core";
+import { useRouter } from "@void/react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import classes from './form.module.css';
+import classes from "./form.module.css";
 
-import { authClient } from '../../client/auth-client';
-import { AuthErrorCode, getAuthErrorCode } from '../../client/auth-errors';
-import { PASSWORD_UPDATED_PARAM } from './signin';
+import { authClient } from "../../client/auth-client";
+import { AuthErrorCode, getAuthErrorCode } from "../../client/auth-errors";
+import { PASSWORD_UPDATED_PARAM } from "./signin";
 
 const ZResetPasswordFormSchema = z
   .object({
@@ -23,7 +30,7 @@ const ZResetPasswordFormSchema = z
     repeatedPassword: ZPasswordSchema,
   })
   .refine((data) => data.password === data.repeatedPassword, {
-    path: ['repeatedPassword'],
+    path: ["repeatedPassword"],
     message: "Passwords don't match",
   });
 
@@ -39,15 +46,15 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
 
   const form = useForm<TResetPasswordFormSchema>({
     values: {
-      password: '',
-      repeatedPassword: '',
+      password: "",
+      repeatedPassword: "",
     },
     resolver: zodResolver(ZResetPasswordFormSchema),
   });
 
   const isSubmitting = form.formState.isSubmitting;
 
-  const onFormSubmit = async ({ password }: Omit<TResetPasswordFormSchema, 'repeatedPassword'>) => {
+  const onFormSubmit = async ({ password }: Omit<TResetPasswordFormSchema, "repeatedPassword">) => {
     const { error } = await authClient.resetPassword({
       newPassword: password,
       token,
@@ -55,13 +62,21 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
 
     if (error) {
       const errorMessage = match(getAuthErrorCode(error))
-        .with(AuthErrorCode.InvalidToken, () => 'Invalid or expired token. Please request a new reset link.')
-        .with('PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG', () => 'Please choose a different password.')
+        .with(
+          AuthErrorCode.InvalidToken,
+          () => "Invalid or expired token. Please request a new reset link.",
+        )
+        .with(
+          "PASSWORD_TOO_SHORT",
+          "PASSWORD_TOO_LONG",
+          () => "Please choose a different password.",
+        )
         .otherwise(
-          () => 'We encountered an unknown error while attempting to reset your password. Please try again later.',
+          () =>
+            "We encountered an unknown error while attempting to reset your password. Please try again later.",
         );
 
-      form.setError('root', {
+      form.setError("root", {
         message: errorMessage,
       });
 

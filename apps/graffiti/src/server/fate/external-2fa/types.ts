@@ -1,12 +1,12 @@
-import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
-import { assertTeamManager } from '@graffiti/lib/server-only/team/assert-team-manager';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import { External2FA } from "@graffiti/lib/server-only/external-2fa/external-2fa";
+import { assertTeamManager } from "@graffiti/lib/server-only/team/assert-team-manager";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import type { FateContext } from '../context';
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { nullWhenNotFound } from '../errors';
+import type { FateContext } from "../context";
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { nullWhenNotFound } from "../errors";
 
 /**
  * The webhook a team's external 2FA codes are delivered to. The id is the team's id: a team has at most one.
@@ -22,14 +22,16 @@ export type External2faEndpointRecord = {
   createdAt: string;
 };
 
-export const external2faEndpointDataView = dataView<External2faEndpointRecord>('External2faEndpoint')({
+export const external2faEndpointDataView = dataView<External2faEndpointRecord>(
+  "External2faEndpoint",
+)({
   id: true,
   webhookId: true,
   webhookUrl: true,
   createdAt: true,
 });
 
-export type External2faEndpoint = Entity<typeof external2faEndpointDataView, 'External2faEndpoint'>;
+export type External2faEndpoint = Entity<typeof external2faEndpointDataView, "External2faEndpoint">;
 
 /**
  * Only the team's managers may see its endpoint, as `assertTeamManager` decides.
@@ -37,13 +39,15 @@ export type External2faEndpoint = Entity<typeof external2faEndpointDataView, 'Ex
 export const external2faEndpointType = fateType<External2faEndpointRecord>({
   view: external2faEndpointDataView,
   byIds: async ({ ctx, ids }) => {
-    const endpoints = await Promise.all(ids.map(async (id) => await findExternal2faEndpoint(ctx, Number(id))));
+    const endpoints = await Promise.all(
+      ids.map(async (id) => await findExternal2faEndpoint(ctx, Number(id))),
+    );
 
     return endpoints.filter((endpoint) => endpoint !== null);
   },
   root: {
-    name: 'external2faEndpoint',
-    id: (_ctx, args) => (typeof args?.teamId === 'number' ? String(args.teamId) : null),
+    name: "external2faEndpoint",
+    id: (_ctx, args) => (typeof args?.teamId === "number" ? String(args.teamId) : null),
   },
 });
 

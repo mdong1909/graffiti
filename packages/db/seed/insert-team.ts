@@ -1,10 +1,10 @@
-import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { generateDatabaseId, prefixedId } from '@graffiti/lib/universal/id';
-import { generateDefaultTeamSettings } from '@graffiti/lib/utils/teams';
-import { eq } from 'drizzle-orm';
+import { INTERNAL_CLAIM_ID } from "@graffiti/lib/types/subscription";
+import { generateDatabaseId, prefixedId } from "@graffiti/lib/universal/id";
+import { generateDefaultTeamSettings } from "@graffiti/lib/utils/teams";
+import { eq } from "drizzle-orm";
 
-import { db } from '../src/client';
-import { TeamMemberRole, TeamType } from '../src/enums';
+import { db } from "../src/client";
+import { TeamMemberRole, TeamType } from "../src/enums";
 import {
   subscriptionClaims,
   teamAuthenticationPortals,
@@ -12,8 +12,8 @@ import {
   teamGlobalSettings,
   teamMembers,
   teams,
-} from '../src/schema';
-import { assertFound } from './utils';
+} from "../src/schema";
+import { assertFound } from "./utils";
 
 type InsertSeedTeamOptions = {
   ownerUserId: number;
@@ -30,8 +30,8 @@ type InsertSeedTeamOptions = {
  */
 export const insertSeedTeam = async ({
   ownerUserId,
-  name = 'Personal Team',
-  url = prefixedId('personal'),
+  name = "Personal Team",
+  url = prefixedId("personal"),
   type = TeamType.PERSONAL,
   claimId = INTERNAL_CLAIM_ID.FREE,
 }: InsertSeedTeamOptions) => {
@@ -39,7 +39,7 @@ export const insertSeedTeam = async ({
     await db.query.subscriptionClaims.findFirst({
       where: eq(subscriptionClaims.id, claimId),
     }),
-    'subscription claim',
+    "subscription claim",
   );
 
   return await db.transaction(async (tx) => {
@@ -47,14 +47,14 @@ export const insertSeedTeam = async ({
       .insert(teamGlobalSettings)
       .values({
         ...generateDefaultTeamSettings(),
-        id: generateDatabaseId('team_setting'),
+        id: generateDatabaseId("team_setting"),
       })
       .returning();
 
     const [teamClaim] = await tx
       .insert(teamClaims)
       .values({
-        id: generateDatabaseId('team_claim'),
+        id: generateDatabaseId("team_claim"),
         originalSubscriptionClaimId: subscriptionClaim.id,
         flags: {
           ...subscriptionClaim.flags,
@@ -76,7 +76,7 @@ export const insertSeedTeam = async ({
     const [authenticationPortal] = await tx
       .insert(teamAuthenticationPortals)
       .values({
-        id: generateDatabaseId('team_sso'),
+        id: generateDatabaseId("team_sso"),
       })
       .returning();
 
@@ -94,7 +94,7 @@ export const insertSeedTeam = async ({
       .returning();
 
     await tx.insert(teamMembers).values({
-      id: generateDatabaseId('member'),
+      id: generateDatabaseId("member"),
       role: TeamMemberRole.ADMIN,
       userId: ownerUserId,
       teamId: team.id,

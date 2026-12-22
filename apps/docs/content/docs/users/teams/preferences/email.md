@@ -15,11 +15,11 @@ Email preferences allow you to set the default settings when emailing documents 
 
 Each team has its own email preferences. To access them, navigate to the team's settings page and click the **Email** tab under the **Preferences** section.
 
-| Setting                    | Description                                                                                                |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Default Email**          | The sender email address used when sending documents. Requires a verified [email domain](/docs/users/teams/email-domains). |
-| **Reply to email**         | Email address used in the "Reply To" field in outgoing emails. Leave blank to send without one. |
-| **Default Email Settings** | Controls which emails are sent to recipients during document signing (e.g. signing invitations, completion notifications). |
+| Setting                    | Description                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Default Email**          | The sender email address used when sending documents. Requires a verified [email domain](/docs/users/teams/email-domains).          |
+| **Reply to email**         | Email address used in the "Reply To" field in outgoing emails. Leave blank to send without one.                                     |
+| **Default Email Settings** | Controls which emails are sent to recipients during document signing (e.g. signing invitations, completion notifications).          |
 | **Include Sender Details** | Whether signing invitations show the individual sender's name alongside the team name. See [sender details](#sender-details) below. |
 
 ### Sender Details

@@ -1,7 +1,7 @@
-import { rejectDocumentWithToken } from '@graffiti/lib/server-only/document/reject-document-with-token';
-import { ZRejectDocumentWithTokenRequestSchema } from '@graffiti/lib/types/signing/recipient-signing';
+import { rejectDocumentWithToken } from "@graffiti/lib/server-only/document/reject-document-with-token";
+import { ZRejectDocumentWithTokenRequestSchema } from "@graffiti/lib/types/signing/recipient-signing";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 export const POST = defineSignTokenHandler(
   ZRejectDocumentWithTokenRequestSchema,
@@ -9,7 +9,7 @@ export const POST = defineSignTokenHandler(
     await rejectDocumentWithToken({
       token,
       id: {
-        type: 'envelopeId',
+        type: "envelopeId",
         id: input.envelopeId,
       },
       reason: input.reason,

@@ -1,9 +1,9 @@
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { ZCreateUserRequestSchema } from '@graffiti/lib/types/admin/user';
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { ZCreateUserRequestSchema } from "@graffiti/lib/types/admin/user";
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -12,23 +12,30 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from '@void/react';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "@void/react";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { AdminUserView } from '~/client/admin/users-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { AdminUserView } from "~/client/admin/users-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminUserCreateDialogProps = {
   trigger?: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZFormSchema = ZCreateUserRequestSchema;
 
@@ -42,8 +49,8 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
   const form = useForm<TFormSchema>({
     resolver: zodResolver(ZFormSchema),
     defaultValues: {
-      email: '',
-      name: '',
+      email: "",
+      name: "",
     },
   });
 
@@ -66,8 +73,10 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
 
       logger.error(error);
 
-      form.setError('root', {
-        message: error.message || 'We encountered an error while creating the user. Please try again later.',
+      form.setError("root", {
+        message:
+          error.message ||
+          "We encountered an error while creating the user. Please try again later.",
       });
     }
   };
@@ -77,7 +86,11 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
   }, [open, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className={classes.noShrink} variant="secondary">
@@ -137,7 +150,11 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
                   Cancel
                 </Button>
 
-                <Button type="submit" data-testid="dialog-create-user-button" loading={form.formState.isSubmitting}>
+                <Button
+                  type="submit"
+                  data-testid="dialog-create-user-button"
+                  loading={form.formState.isSubmitting}
+                >
                   Create
                 </Button>
               </DialogFooter>

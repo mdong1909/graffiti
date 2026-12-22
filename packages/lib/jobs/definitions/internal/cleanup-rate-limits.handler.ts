@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { sql } from 'drizzle-orm';
-import { DateTime } from 'luxon';
+import { db } from "@graffiti/db";
+import { sql } from "drizzle-orm";
+import { DateTime } from "luxon";
 
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TCleanupRateLimitsJobDefinition } from './cleanup-rate-limits';
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TCleanupRateLimitsJobDefinition } from "./cleanup-rate-limits";
 
 const BATCH_SIZE = 10_000;
 
@@ -38,6 +38,6 @@ export const run = async ({ io }: { payload: TCleanupRateLimitsJobDefinition; io
   if (totalDeleted > 0) {
     io.logger.info(`Cleaned up ${totalDeleted} expired rate limit entries`);
   } else {
-    io.logger.info('No expired rate limit entries to clean up');
+    io.logger.info("No expired rate limit entries to clean up");
   }
 };

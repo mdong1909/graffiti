@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZSiteSettingsBaseSchema } from './_base';
+import { ZSiteSettingsBaseSchema } from "./_base";
 
-export const SITE_SETTINGS_BANNER_ID = 'site.banner';
+export const SITE_SETTINGS_BANNER_ID = "site.banner";
 
 export const ZSiteSettingsBannerSchema = ZSiteSettingsBaseSchema.extend({
   id: z.literal(SITE_SETTINGS_BANNER_ID),
@@ -14,9 +14,9 @@ export const ZSiteSettingsBannerSchema = ZSiteSettingsBaseSchema.extend({
     })
     .optional()
     .default({
-      content: '',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
+      content: "",
+      bgColor: "#000000",
+      textColor: "#FFFFFF",
     }),
 });
 

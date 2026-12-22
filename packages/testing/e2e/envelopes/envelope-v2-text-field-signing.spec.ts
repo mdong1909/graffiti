@@ -1,25 +1,28 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { documentAuditLogs, fields } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { and, eq } from 'drizzle-orm';
-import type { TGetEnvelopeResponse } from '../fixtures/api-seeds';
-import type { APIRequestContext, Page } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { documentAuditLogs, fields } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { and, eq } from "drizzle-orm";
+import type { TGetEnvelopeResponse } from "../fixtures/api-seeds";
+import type { APIRequestContext, Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { apiSeedPendingDocument } from '../fixtures/api-seeds';
-import { getCanvasBox, getPageCanvas } from '../fixtures/contents';
-import { getKonvaFieldTextForPage } from '../fixtures/konva';
+import { apiSeedPendingDocument } from "../fixtures/api-seeds";
+import { getCanvasBox, getPageCanvas } from "../fixtures/contents";
+import { getKonvaFieldTextForPage } from "../fixtures/konva";
 
-test.describe('V2 envelope text field signing', () => {
-  test('dialog opens on release with the textarea focused and existing text selected', async ({ page, request }) => {
+test.describe("V2 envelope text field signing", () => {
+  test("dialog opens on release with the textarea focused and existing text selected", async ({
+    page,
+    request,
+  }) => {
     const { token, textField } = await seedTextFieldDocument(request);
 
     await openSigningPage(page, token);
 
-    const dialog = page.getByRole('dialog');
-    const textInput = dialog.locator('#custom-text');
+    const dialog = page.getByRole("dialog");
+    const textInput = dialog.locator("#custom-text");
 
     // The dialog mounts synchronously during the gesture, so there is nothing to wait for here.
     await pressFieldAndReleaseOutside(page, textField);
@@ -27,64 +30,64 @@ test.describe('V2 envelope text field signing', () => {
 
     await clickField(page, textField);
     await expect(textInput).toBeFocused();
-    await textInput.fill('First value');
-    await dialog.getByRole('button', { name: 'Enter' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('First value');
+    await textInput.fill("First value");
+    await dialog.getByRole("button", { name: "Enter" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("First value");
 
     await clickField(page, textField);
-    await expect(textInput).toHaveValue('First value');
-    await page.keyboard.type('!');
-    await expect(textInput).toHaveValue('!');
+    await expect(textInput).toHaveValue("First value");
+    await page.keyboard.type("!");
+    await expect(textInput).toHaveValue("!");
   });
 
-  test('inserted text can be edited and removed', async ({ page, request }) => {
+  test("inserted text can be edited and removed", async ({ page, request }) => {
     const { envelope, token, textField } = await seedTextFieldDocument(request);
 
     await openSigningPage(page, token);
 
-    const dialog = page.getByRole('dialog');
-    const textInput = dialog.locator('#custom-text');
+    const dialog = page.getByRole("dialog");
+    const textInput = dialog.locator("#custom-text");
 
     await clickField(page, textField);
-    await textInput.fill('First value');
-    await dialog.getByRole('button', { name: 'Enter' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('First value');
+    await textInput.fill("First value");
+    await dialog.getByRole("button", { name: "Enter" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("First value");
 
     await clickField(page, textField);
-    await expect(textInput).toHaveValue('First value');
-    await textInput.fill('Second value');
-    await dialog.getByRole('button', { name: 'Save' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('Second value');
+    await expect(textInput).toHaveValue("First value");
+    await textInput.fill("Second value");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("Second value");
 
     await clickField(page, textField);
-    await expect(textInput).toHaveValue('Second value');
-    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(textInput).toHaveValue("Second value");
+    await dialog.getByRole("button", { name: "Save" }).click();
     await expect(dialog).toBeHidden();
 
     await clickField(page, textField);
-    await dialog.getByRole('button', { name: 'Remove' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('Text');
+    await dialog.getByRole("button", { name: "Remove" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("Text");
 
     await clickField(page, textField);
-    await expect(textInput).toHaveValue('');
-    await textInput.fill('Third value');
-    await dialog.getByRole('button', { name: 'Enter' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('Third value');
+    await expect(textInput).toHaveValue("");
+    await textInput.fill("Third value");
+    await dialog.getByRole("button", { name: "Enter" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("Third value");
 
     await clickField(page, textField);
-    await textInput.fill('');
-    await dialog.getByRole('button', { name: 'Save' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('Text');
+    await textInput.fill("");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("Text");
 
     const dbTextField = assertFound(
       await db.query.fields.findFirst({
         where: eq(fields.id, textField.id),
       }),
-      'field',
+      "field",
     );
 
     expect(dbTextField.inserted).toBe(false);
-    expect(dbTextField.customText).toBe('');
+    expect(dbTextField.customText).toBe("");
 
     const insertedAuditLogs = await db.query.documentAuditLogs.findMany({
       where: and(
@@ -96,53 +99,70 @@ test.describe('V2 envelope text field signing', () => {
 
     // Saving "Second value" unchanged must not have written a second entry for it.
     expect(insertedAuditLogs.map((auditLog) => auditLog.data)).toEqual([
-      expect.objectContaining({ field: { type: FieldType.TEXT, data: 'First value' } }),
-      expect.objectContaining({ field: { type: FieldType.TEXT, data: 'Second value' } }),
-      expect.objectContaining({ field: { type: FieldType.TEXT, data: 'Third value' } }),
+      expect.objectContaining({ field: { type: FieldType.TEXT, data: "First value" } }),
+      expect.objectContaining({ field: { type: FieldType.TEXT, data: "Second value" } }),
+      expect.objectContaining({ field: { type: FieldType.TEXT, data: "Third value" } }),
     ]);
   });
 
-  test('text over the character limit is rejected before the field is signed', async ({ page, request }) => {
-    const { token, textField } = await seedTextFieldDocument(request, { type: 'text', characterLimit: 10 });
+  test("text over the character limit is rejected before the field is signed", async ({
+    page,
+    request,
+  }) => {
+    const { token, textField } = await seedTextFieldDocument(request, {
+      type: "text",
+      characterLimit: 10,
+    });
 
     await openSigningPage(page, token);
 
-    const dialog = page.getByRole('dialog');
-    const textInput = dialog.locator('#custom-text');
+    const dialog = page.getByRole("dialog");
+    const textInput = dialog.locator("#custom-text");
 
     await clickField(page, textField);
-    await textInput.fill('12345678901');
-    await expect(dialog.getByText('1 character over the limit')).toBeVisible();
+    await textInput.fill("12345678901");
+    await expect(dialog.getByText("1 character over the limit")).toBeVisible();
 
-    await dialog.getByRole('button', { name: 'Enter' }).click();
-    await expect(textInput).toHaveAttribute('aria-invalid', 'true');
-    await expect(textInput).toHaveAccessibleDescription('1 character over the limit');
+    await dialog.getByRole("button", { name: "Enter" }).click();
+    await expect(textInput).toHaveAttribute("aria-invalid", "true");
+    await expect(textInput).toHaveAccessibleDescription("1 character over the limit");
 
-    await textInput.fill('1234567890');
-    await expect(textInput).toHaveAttribute('aria-invalid', 'false');
+    await textInput.fill("1234567890");
+    await expect(textInput).toHaveAttribute("aria-invalid", "false");
 
-    await dialog.getByRole('button', { name: 'Enter' }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('1234567890');
+    await dialog.getByRole("button", { name: "Enter" }).click();
+    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("1234567890");
 
     const dbTextField = assertFound(
       await db.query.fields.findFirst({
         where: eq(fields.id, textField.id),
       }),
-      'field',
+      "field",
     );
 
     expect(dbTextField.inserted).toBe(true);
-    expect(dbTextField.customText).toBe('1234567890');
+    expect(dbTextField.customText).toBe("1234567890");
   });
 });
 
-const seedTextFieldDocument = async (request: APIRequestContext, textFieldMeta?: Record<string, unknown>) => {
+const seedTextFieldDocument = async (
+  request: APIRequestContext,
+  textFieldMeta?: Record<string, unknown>,
+) => {
   const { envelope, distributeResult } = await apiSeedPendingDocument({
-    recipients: [{ email: 'signer-text@test.graffiti.test', name: 'Text Signer' }],
+    recipients: [{ email: "signer-text@test.graffiti.test", name: "Text Signer" }],
     fieldsPerRecipient: [
       [
         { type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 20, height: 5 },
-        { type: FieldType.TEXT, page: 1, positionX: 5, positionY: 20, width: 30, height: 5, fieldMeta: textFieldMeta },
+        {
+          type: FieldType.TEXT,
+          page: 1,
+          positionX: 5,
+          positionY: 20,
+          width: 30,
+          height: 5,
+          fieldMeta: textFieldMeta,
+        },
       ],
     ],
   });
@@ -150,7 +170,7 @@ const seedTextFieldDocument = async (request: APIRequestContext, textFieldMeta?:
   const textField = envelope.fields.find((field) => field.type === FieldType.TEXT);
 
   if (!textField) {
-    throw new Error('Text field not found');
+    throw new Error("Text field not found");
   }
 
   return { envelope, token: distributeResult.recipients[0].token, textField };
@@ -159,7 +179,7 @@ const seedTextFieldDocument = async (request: APIRequestContext, textFieldMeta?:
 const openSigningPage = async (page: Page, token: string) => {
   await page.goto(`/sign/${token}`);
 
-  await expect(page.locator('img[data-page-number]').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("img[data-page-number]").first()).toBeVisible({ timeout: 30_000 });
   await expect(getPageCanvas(page)).toBeVisible({ timeout: 30_000 });
 };
 
@@ -186,7 +206,7 @@ const getFieldCenter = (canvasBox: CanvasBox, field: EnvelopeField) => ({
   y: ((Number(field.positionY) + Number(field.height) / 2) / 100) * canvasBox.height,
 });
 
-type EnvelopeField = TGetEnvelopeResponse['fields'][number];
+type EnvelopeField = TGetEnvelopeResponse["fields"][number];
 
 type CanvasBox = {
   x: number;

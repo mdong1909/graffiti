@@ -1,25 +1,32 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { DocumentAuth } from '@graffiti/lib/types/document-auth';
-import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { Button } from '@graffiti/ui/primitives/button';
-import { DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Stack } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
+import { RecipientRole } from "@graffiti/db/enums";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type { TRecipientActionAuth } from "@graffiti/lib/types/document-auth";
+import { Button } from "@graffiti/ui/primitives/button";
+import { DialogFooter } from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Stack } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
-import { EnableAuthenticatorAppDialog } from '~/components/forms/2fa/enable-authenticator-app-dialog';
+import { EnableAuthenticatorAppDialog } from "~/components/forms/2fa/enable-authenticator-app-dialog";
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
 export type DocumentSigningAuth2FAProps = {
-  actionTarget?: 'FIELD' | 'DOCUMENT';
+  actionTarget?: "FIELD" | "DOCUMENT";
   open: boolean;
   onOpenChange: (value: boolean) => void;
   onReauthFormSubmit: (values?: TRecipientActionAuth) => Promise<void> | void;
@@ -28,14 +35,14 @@ export type DocumentSigningAuth2FAProps = {
 const Z2FAAuthFormSchema = z.object({
   token: z
     .string()
-    .min(4, { message: 'Token must at least 4 characters long' })
-    .max(10, { message: 'Token must be at most 10 characters long' }),
+    .min(4, { message: "Token must at least 4 characters long" })
+    .max(10, { message: "Token must be at most 10 characters long" }),
 });
 
 type T2FAAuthFormSchema = z.infer<typeof Z2FAAuthFormSchema>;
 
 export const DocumentSigningAuth2FA = ({
-  actionTarget = 'FIELD',
+  actionTarget = "FIELD",
   onReauthFormSubmit,
   open,
   onOpenChange,
@@ -46,7 +53,7 @@ export const DocumentSigningAuth2FA = ({
   const form = useForm<T2FAAuthFormSchema>({
     resolver: zodResolver(Z2FAAuthFormSchema),
     defaultValues: {
-      token: '',
+      token: "",
     },
   });
 
@@ -77,7 +84,7 @@ export const DocumentSigningAuth2FA = ({
 
   useEffect(() => {
     form.reset({
-      token: '',
+      token: "",
     });
 
     setIs2FASetupSuccessful(false);
@@ -90,41 +97,41 @@ export const DocumentSigningAuth2FA = ({
         <Notice tone="warning">
           <p>
             {match({ role: recipient.role, actionTarget })
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+              .with({ role: RecipientRole.SIGNER, actionTarget: "FIELD" }, () => (
                 <>You need to setup 2FA to sign this field.</>
               ))
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+              .with({ role: RecipientRole.SIGNER, actionTarget: "DOCUMENT" }, () => (
                 <>You need to setup 2FA to sign this document.</>
               ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+              .with({ role: RecipientRole.APPROVER, actionTarget: "FIELD" }, () => (
                 <>You need to setup 2FA to approve this field.</>
               ))
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+              .with({ role: RecipientRole.APPROVER, actionTarget: "DOCUMENT" }, () => (
                 <>You need to setup 2FA to approve this document.</>
               ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+              .with({ role: RecipientRole.VIEWER, actionTarget: "FIELD" }, () => (
                 <>You need to setup 2FA to view this field.</>
               ))
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+              .with({ role: RecipientRole.VIEWER, actionTarget: "DOCUMENT" }, () => (
                 <>You need to setup 2FA to mark this document as viewed.</>
               ))
-              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+              .with({ role: RecipientRole.CC, actionTarget: "FIELD" }, () => (
                 <>You need to setup 2FA to view this field.</>
               ))
-              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+              .with({ role: RecipientRole.CC, actionTarget: "DOCUMENT" }, () => (
                 <>You need to setup 2FA to view this document.</>
               ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: "FIELD" }, () => (
                 <>You need to setup 2FA to assist with this field.</>
               ))
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: "DOCUMENT" }, () => (
                 <>You need to setup 2FA to assist with this document.</>
               ))
               .exhaustive()}
           </p>
           <p>
-            By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
-            using email password.
+            By enabling 2FA, you will be required to enter a code from your authenticator app every
+            time you sign in using email password.
           </p>
         </Notice>
         <DialogFooter>
@@ -151,7 +158,7 @@ export const DocumentSigningAuth2FA = ({
                   <FormLabel required>2FA token</FormLabel>
 
                   <FormControl>
-                    <PinInput {...field} value={field.value ?? ''} maxLength={6}>
+                    <PinInput {...field} value={field.value ?? ""} maxLength={6}>
                       {Array(6)
                         .fill(null)
                         .map((_, i) => (

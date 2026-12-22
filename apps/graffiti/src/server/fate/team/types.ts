@@ -1,30 +1,30 @@
-import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from '@graffiti/db/enums';
-import { findTeamMemberInvites } from '@graffiti/lib/server-only/team/find-team-member-invites';
-import { findTeamMembers } from '@graffiti/lib/server-only/team/find-team-members';
-import { findTeams } from '@graffiti/lib/server-only/team/find-teams';
-import type { getTeam } from '@graffiti/lib/server-only/team/get-team';
-import { getTeamById, getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
-import { getTeamAuthenticationPortal } from '@graffiti/lib/server-only/team/get-team-authentication-portal';
-import { getTeamMemberInvitesForEmail } from '@graffiti/lib/server-only/team/get-team-member-invites-for-email';
-import { getTeamMembers } from '@graffiti/lib/server-only/team/get-team-members';
-import { getTeamQuotaFlags } from '@graffiti/lib/server-only/team/get-team-quota-flags';
-import { getWebhooksByTeamId } from '@graffiti/lib/server-only/webhooks/get-webhooks-by-team-id';
-import { dataView, hasNestedSelection, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
+import type { TeamMemberInviteStatus, TeamMemberRole, TeamType } from "@graffiti/db/enums";
+import { findTeamMemberInvites } from "@graffiti/lib/server-only/team/find-team-member-invites";
+import { findTeamMembers } from "@graffiti/lib/server-only/team/find-team-members";
+import { findTeams } from "@graffiti/lib/server-only/team/find-teams";
+import type { getTeam } from "@graffiti/lib/server-only/team/get-team";
+import { getTeamById, getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
+import { getTeamAuthenticationPortal } from "@graffiti/lib/server-only/team/get-team-authentication-portal";
+import { getTeamMemberInvitesForEmail } from "@graffiti/lib/server-only/team/get-team-member-invites-for-email";
+import { getTeamMembers } from "@graffiti/lib/server-only/team/get-team-members";
+import { getTeamQuotaFlags } from "@graffiti/lib/server-only/team/get-team-quota-flags";
+import { getWebhooksByTeamId } from "@graffiti/lib/server-only/webhooks/get-webhooks-by-team-id";
+import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
-import { nullWhenNotFound } from '../errors';
-import { toWebhookRecord, webhookDataView } from '../webhook/types';
-import type { Webhook, WebhookRecord } from '../webhook/types';
-import { argsRecordId, parseArgsRecordId } from './args-record-id';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
+import { nullWhenNotFound } from "../errors";
+import { toWebhookRecord, webhookDataView } from "../webhook/types";
+import type { Webhook, WebhookRecord } from "../webhook/types";
+import { argsRecordId, parseArgsRecordId } from "./args-record-id";
 import {
   ZTeamInvitationsFiltersSchema,
   ZTeamMemberInvitesFiltersSchema,
   ZTeamMembersFiltersSchema,
   ZTeamsFiltersSchema,
-} from './filters';
-import { nullWhenRefused } from './refused';
+} from "./filters";
+import { nullWhenRefused } from "./refused";
 
 export type TeamMemberRecord = {
   id: string;
@@ -37,7 +37,7 @@ export type TeamMemberRecord = {
   createdAt: string;
 };
 
-export const teamMemberDataView = dataView<TeamMemberRecord>('TeamMember')({
+export const teamMemberDataView = dataView<TeamMemberRecord>("TeamMember")({
   id: true,
   teamId: true,
   userId: true,
@@ -48,7 +48,7 @@ export const teamMemberDataView = dataView<TeamMemberRecord>('TeamMember')({
   createdAt: true,
 });
 
-export type TeamMember = Entity<typeof teamMemberDataView, 'TeamMember'>;
+export type TeamMember = Entity<typeof teamMemberDataView, "TeamMember">;
 
 /**
  * Booleans only: usage counts and quota caps never reach the client. Its id is the team's.
@@ -63,7 +63,7 @@ export type TeamQuotaFlagsRecord = {
   isApiQuotaNearing: boolean;
 };
 
-export const teamQuotaFlagsDataView = dataView<TeamQuotaFlagsRecord>('TeamQuotaFlags')({
+export const teamQuotaFlagsDataView = dataView<TeamQuotaFlagsRecord>("TeamQuotaFlags")({
   id: true,
   isDocumentQuotaExceeded: true,
   isEmailQuotaExceeded: true,
@@ -73,7 +73,7 @@ export const teamQuotaFlagsDataView = dataView<TeamQuotaFlagsRecord>('TeamQuotaF
   isApiQuotaNearing: true,
 });
 
-export type TeamQuotaFlags = Entity<typeof teamQuotaFlagsDataView, 'TeamQuotaFlags'>;
+export type TeamQuotaFlags = Entity<typeof teamQuotaFlagsDataView, "TeamQuotaFlags">;
 
 /**
  * The team's SSO portal, without its client secret. Its id is the team's.
@@ -90,7 +90,9 @@ export type TeamAuthenticationPortalRecord = {
   clientSecretProvided: boolean;
 };
 
-export const teamAuthenticationPortalDataView = dataView<TeamAuthenticationPortalRecord>('TeamAuthenticationPortal')({
+export const teamAuthenticationPortalDataView = dataView<TeamAuthenticationPortalRecord>(
+  "TeamAuthenticationPortal",
+)({
   id: true,
   defaultTeamRole: true,
   enabled: true,
@@ -102,7 +104,10 @@ export const teamAuthenticationPortalDataView = dataView<TeamAuthenticationPorta
   clientSecretProvided: true,
 });
 
-export type TeamAuthenticationPortal = Entity<typeof teamAuthenticationPortalDataView, 'TeamAuthenticationPortal'>;
+export type TeamAuthenticationPortal = Entity<
+  typeof teamAuthenticationPortalDataView,
+  "TeamAuthenticationPortal"
+>;
 
 export type TeamRecord = {
   id: number;
@@ -139,7 +144,7 @@ export type TeamRecord = {
   authenticationPortal: TeamAuthenticationPortalRecord | null;
 };
 
-export const teamDataView = dataView<TeamRecord>('Team')({
+export const teamDataView = dataView<TeamRecord>("Team")({
   id: true,
   name: true,
   url: true,
@@ -157,7 +162,7 @@ export const teamDataView = dataView<TeamRecord>('Team')({
 
 export type Team = Entity<
   typeof teamDataView,
-  'Team',
+  "Team",
   {
     webhooks: Array<Webhook>;
     members: Array<TeamMember>;
@@ -173,10 +178,10 @@ export const teamType = fateType<TeamRecord>({
   view: teamDataView,
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
-    const withWebhooks = hasNestedSelection(plan.selectedPaths, 'webhooks');
-    const withMembers = hasNestedSelection(plan.selectedPaths, 'members');
-    const withQuotaFlags = hasNestedSelection(plan.selectedPaths, 'quotaFlags');
-    const withAuthenticationPortal = hasNestedSelection(plan.selectedPaths, 'authenticationPortal');
+    const withWebhooks = hasNestedSelection(plan.selectedPaths, "webhooks");
+    const withMembers = hasNestedSelection(plan.selectedPaths, "members");
+    const withQuotaFlags = hasNestedSelection(plan.selectedPaths, "quotaFlags");
+    const withAuthenticationPortal = hasNestedSelection(plan.selectedPaths, "authenticationPortal");
 
     const teams = await Promise.all(
       ids.map(async (id) => {
@@ -230,9 +235,9 @@ export const teamType = fateType<TeamRecord>({
     return teams.filter((team) => team !== null);
   },
   root: {
-    name: 'team',
+    name: "team",
     id: async (ctx, args) => {
-      if (typeof args?.url !== 'string') {
+      if (typeof args?.url !== "string") {
         return null;
       }
 
@@ -273,7 +278,7 @@ export type TeamMembersPageRecord = {
   totalPages: number;
 };
 
-export const teamMembersPageDataView = dataView<TeamMembersPageRecord>('TeamMembersPage')({
+export const teamMembersPageDataView = dataView<TeamMembersPageRecord>("TeamMembersPage")({
   id: true,
   members: list(teamMemberDataView),
   count: true,
@@ -282,7 +287,11 @@ export const teamMembersPageDataView = dataView<TeamMembersPageRecord>('TeamMemb
   totalPages: true,
 });
 
-export type TeamMembersPage = Entity<typeof teamMembersPageDataView, 'TeamMembersPage', { members: Array<TeamMember> }>;
+export type TeamMembersPage = Entity<
+  typeof teamMembersPageDataView,
+  "TeamMembersPage",
+  { members: Array<TeamMember> }
+>;
 
 /**
  * For any member of the team.
@@ -317,7 +326,7 @@ export const teamMembersPageType = fateType<TeamMembersPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'teamMembers',
+    name: "teamMembers",
     id: (_ctx, args) => argsRecordId(ZTeamMembersFiltersSchema, args),
   },
 });
@@ -331,7 +340,7 @@ export type TeamMemberInviteRecord = {
   status: TeamMemberInviteStatus;
 };
 
-export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>('TeamMemberInvite')({
+export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>("TeamMemberInvite")({
   id: true,
   teamId: true,
   email: true,
@@ -340,7 +349,7 @@ export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>('TeamMe
   status: true,
 });
 
-export type TeamMemberInvite = Entity<typeof teamMemberInviteDataView, 'TeamMemberInvite'>;
+export type TeamMemberInvite = Entity<typeof teamMemberInviteDataView, "TeamMemberInvite">;
 
 export type TeamMemberInvitesPageRecord = {
   id: string;
@@ -351,7 +360,9 @@ export type TeamMemberInvitesPageRecord = {
   totalPages: number;
 };
 
-export const teamMemberInvitesPageDataView = dataView<TeamMemberInvitesPageRecord>('TeamMemberInvitesPage')({
+export const teamMemberInvitesPageDataView = dataView<TeamMemberInvitesPageRecord>(
+  "TeamMemberInvitesPage",
+)({
   id: true,
   invites: list(teamMemberInviteDataView),
   count: true,
@@ -362,7 +373,7 @@ export const teamMemberInvitesPageDataView = dataView<TeamMemberInvitesPageRecor
 
 export type TeamMemberInvitesPage = Entity<
   typeof teamMemberInvitesPageDataView,
-  'TeamMemberInvitesPage',
+  "TeamMemberInvitesPage",
   { invites: Array<TeamMemberInvite> }
 >;
 
@@ -411,7 +422,7 @@ export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'teamMemberInvites',
+    name: "teamMemberInvites",
     id: (_ctx, args) => argsRecordId(ZTeamMemberInvitesFiltersSchema, args),
   },
 });
@@ -426,14 +437,14 @@ export type InvitingTeamRecord = {
   avatarImageId: string | null;
 };
 
-export const invitingTeamDataView = dataView<InvitingTeamRecord>('InvitingTeam')({
+export const invitingTeamDataView = dataView<InvitingTeamRecord>("InvitingTeam")({
   id: true,
   name: true,
   url: true,
   avatarImageId: true,
 });
 
-export type InvitingTeam = Entity<typeof invitingTeamDataView, 'InvitingTeam'>;
+export type InvitingTeam = Entity<typeof invitingTeamDataView, "InvitingTeam">;
 
 /**
  * An invite sent to the viewer's email, with the token they accept or decline it with.
@@ -446,7 +457,7 @@ export type TeamInvitationRecord = {
   team: InvitingTeamRecord;
 };
 
-export const teamInvitationDataView = dataView<TeamInvitationRecord>('TeamInvitation')({
+export const teamInvitationDataView = dataView<TeamInvitationRecord>("TeamInvitation")({
   id: true,
   email: true,
   createdAt: true,
@@ -454,21 +465,25 @@ export const teamInvitationDataView = dataView<TeamInvitationRecord>('TeamInvita
   team: invitingTeamDataView,
 });
 
-export type TeamInvitation = Entity<typeof teamInvitationDataView, 'TeamInvitation', { team: InvitingTeam }>;
+export type TeamInvitation = Entity<
+  typeof teamInvitationDataView,
+  "TeamInvitation",
+  { team: InvitingTeam }
+>;
 
 export type TeamInvitationsRecord = {
   id: string;
   invitations: Array<TeamInvitationRecord>;
 };
 
-export const teamInvitationsDataView = dataView<TeamInvitationsRecord>('TeamInvitations')({
+export const teamInvitationsDataView = dataView<TeamInvitationsRecord>("TeamInvitations")({
   id: true,
   invitations: list(teamInvitationDataView),
 });
 
 export type TeamInvitations = Entity<
   typeof teamInvitationsDataView,
-  'TeamInvitations',
+  "TeamInvitations",
   { invitations: Array<TeamInvitation> }
 >;
 
@@ -524,7 +539,7 @@ export const teamInvitationsType = fateType<TeamInvitationsRecord>({
     return lists.filter((list) => list !== null);
   },
   root: {
-    name: 'teamInvitations',
+    name: "teamInvitations",
     id: (_ctx, args) => argsRecordId(ZTeamInvitationsFiltersSchema, args),
   },
 });
@@ -543,7 +558,7 @@ export type TeamSummaryRecord = {
   currentTeamRole: TeamMemberRole;
 };
 
-export const teamSummaryDataView = dataView<TeamSummaryRecord>('TeamSummary')({
+export const teamSummaryDataView = dataView<TeamSummaryRecord>("TeamSummary")({
   id: true,
   name: true,
   url: true,
@@ -554,7 +569,7 @@ export const teamSummaryDataView = dataView<TeamSummaryRecord>('TeamSummary')({
   currentTeamRole: true,
 });
 
-export type TeamSummary = Entity<typeof teamSummaryDataView, 'TeamSummary'>;
+export type TeamSummary = Entity<typeof teamSummaryDataView, "TeamSummary">;
 
 export type TeamsPageRecord = {
   id: string;
@@ -565,7 +580,7 @@ export type TeamsPageRecord = {
   totalPages: number;
 };
 
-export const teamsPageDataView = dataView<TeamsPageRecord>('TeamsPage')({
+export const teamsPageDataView = dataView<TeamsPageRecord>("TeamsPage")({
   id: true,
   teams: list(teamSummaryDataView),
   count: true,
@@ -574,7 +589,11 @@ export const teamsPageDataView = dataView<TeamsPageRecord>('TeamsPage')({
   totalPages: true,
 });
 
-export type TeamsPage = Entity<typeof teamsPageDataView, 'TeamsPage', { teams: Array<TeamSummary> }>;
+export type TeamsPage = Entity<
+  typeof teamsPageDataView,
+  "TeamsPage",
+  { teams: Array<TeamSummary> }
+>;
 
 export const teamSummaryType = fateType<TeamSummaryRecord>({
   view: teamSummaryDataView,
@@ -621,7 +640,7 @@ export const teamsPageType = fateType<TeamsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'teams',
+    name: "teams",
     id: (_ctx, args) => argsRecordId(ZTeamsFiltersSchema, args),
   },
 });

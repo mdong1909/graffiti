@@ -1,8 +1,8 @@
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { useEffect, useState } from 'react';
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import { useEffect, useState } from "react";
 
-import { useSearchParams } from './use-search-params';
-import { useUpdateSearchParams } from './use-update-search-params';
+import { useSearchParams } from "./use-search-params";
+import { useUpdateSearchParams } from "./use-update-search-params";
 
 /**
  * Value and setter for a search box that mirrors the `query` URL parameter. The URL updates 500ms after the
@@ -12,11 +12,11 @@ export const useSearchQueryInput = () => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
-  const [value, setValue] = useState(() => searchParams.get('query') ?? '');
+  const [value, setValue] = useState(() => searchParams.get("query") ?? "");
   const debouncedValue = useDebouncedValue(value, 500);
 
   useEffect(() => {
-    if (debouncedValue === (new URLSearchParams(window.location.search).get('query') ?? '')) {
+    if (debouncedValue === (new URLSearchParams(window.location.search).get("query") ?? "")) {
       return;
     }
 

@@ -1,5 +1,5 @@
-import { Progress as MantineProgress } from '@mantine/core';
-import * as React from 'react';
+import { Progress as MantineProgress } from "@mantine/core";
+import * as React from "react";
 
 type ProgressProps = React.HTMLAttributes<HTMLDivElement> & {
   value?: number | null;
@@ -9,6 +9,6 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(({ value, ...pr
   <MantineProgress ref={ref} size="md" value={value ?? 0} {...props} />
 ));
 
-Progress.displayName = 'Progress';
+Progress.displayName = "Progress";
 
 export { Progress };

@@ -1,12 +1,12 @@
-import { eq, max } from 'drizzle-orm';
+import { eq, max } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import type { Tx } from '@graffiti/db';
-import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import type { Tx } from "@graffiti/db";
+import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { lockEnvelope } from '../envelope/lock-envelope';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { lockEnvelope } from "../envelope/lock-envelope";
 
 export type UpdateRecipientOptions = {
   id: number;
@@ -25,7 +25,7 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Recipient not found',
+      message: "Recipient not found",
     });
   }
 
@@ -39,17 +39,20 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
 
     if (!lockedRecipient) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Recipient not found',
+        message: "Recipient not found",
       });
     }
 
     if (lockedRecipient.signingStatus === SigningStatus.SIGNED) {
-      throw new Error('Cannot update a recipient that has already signed.');
+      throw new Error("Cannot update a recipient that has already signed.");
     }
 
-    const needsSigningOrder = role !== undefined && role !== RecipientRole.CC && lockedRecipient.signingOrder === null;
+    const needsSigningOrder =
+      role !== undefined && role !== RecipientRole.CC && lockedRecipient.signingOrder === null;
 
-    const signingOrder = needsSigningOrder ? await getNextSigningOrder(tx, lockedRecipient.envelopeId) : undefined;
+    const signingOrder = needsSigningOrder
+      ? await getNextSigningOrder(tx, lockedRecipient.envelopeId)
+      : undefined;
 
     const [updatedRecipient] = await tx
       .update(recipients)

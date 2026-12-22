@@ -1,14 +1,14 @@
 {
   "name": "@graffiti/email",
   "version": "0.0.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
   "files": [
     "templates/",
     "mailer.ts",
     "render.ts",
     "index.ts"
   ],
+  "main": "./index.ts",
+  "types": "./index.ts",
   "scripts": {
     "typecheck": "tsrs --noEmit",
     "test": "vp test run",

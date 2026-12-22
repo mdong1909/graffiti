@@ -1,15 +1,15 @@
-import { sql } from 'drizzle-orm';
+import { sql } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { teamMonthlyStats } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { teamMonthlyStats } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { generateDatabaseId } from '../../universal/id';
-import { currentMonthlyPeriod } from '../../universal/monthly-period';
-import { logger } from '../../utils/logger';
-import { getQuotaAlertKind } from './get-quota-alert-kind';
-import type { LimitCounter } from './types';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { generateDatabaseId } from "../../universal/id";
+import { currentMonthlyPeriod } from "../../universal/monthly-period";
+import { logger } from "../../utils/logger";
+import { getQuotaAlertKind } from "./get-quota-alert-kind";
+import type { LimitCounter } from "./types";
 
 type CheckMonthlyQuotaOptions = {
   teamId: number;
@@ -19,16 +19,16 @@ type CheckMonthlyQuotaOptions = {
 };
 
 const COUNTER_COLUMN = {
-  document: 'documentCount',
-  email: 'emailCount',
-  api: 'apiCount',
+  document: "documentCount",
+  email: "emailCount",
+  api: "apiCount",
 } as const satisfies Record<LimitCounter, string>;
 
 export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise<void> => {
   if (opts.quota === 0) {
     throw new AppError(AppErrorCode.TOO_MANY_REQUESTS, {
       message:
-        'Your request could not be completed at this time due to your account exceeding the fair use limits of your current plan. Please contact support.',
+        "Your request could not be completed at this time due to your account exceeding the fair use limits of your current plan. Please contact support.",
       // Not tossing headers here to avoid confusion, this isn't rate limits.
     });
   }
@@ -41,7 +41,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   const [latestMonthlyStat] = await db
     .insert(teamMonthlyStats)
     .values({
-      id: generateDatabaseId('team_monthly_stat'),
+      id: generateDatabaseId("team_monthly_stat"),
       teamId: opts.teamId,
       period,
       [column]: opts.count,
@@ -78,7 +78,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   if (alertKind) {
     await jobs
       .triggerJob({
-        name: 'send.team-limit-alert.email',
+        name: "send.team-limit-alert.email",
         payload: {
           teamId: opts.teamId,
           counter: opts.counter,
@@ -88,7 +88,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
       })
       .catch((error: unknown) => {
         logger.error({
-          msg: 'Failed to send team limit alert email',
+          msg: "Failed to send team limit alert email",
           error,
         });
 
@@ -99,7 +99,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   if (newCount > opts.quota) {
     throw new AppError(AppErrorCode.TOO_MANY_REQUESTS, {
       message:
-        'Your request could not be completed at this time due to your account exceeding the fair use limits of your current plan. Please contact support.',
+        "Your request could not be completed at this time due to your account exceeding the fair use limits of your current plan. Please contact support.",
       // Not tossing headers here to avoid confusion, this isn't rate limits.
     });
   }

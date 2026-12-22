@@ -1,7 +1,7 @@
-import { Group, Pagination, Select, Text } from '@mantine/core';
-import type { Table } from '@tanstack/react-table';
-import type { ReactNode } from 'react';
-import { match } from 'ts-pattern';
+import { Group, Pagination, Select, Text } from "@mantine/core";
+import type { Table } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+import { match } from "ts-pattern";
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -11,26 +11,29 @@ interface DataTablePaginationProps<TData> {
    *
    * Defaults to 'VisibleCount'.
    */
-  additionalInformation?: 'SelectedCount' | 'VisibleCount' | 'None';
+  additionalInformation?: "SelectedCount" | "VisibleCount" | "None";
 }
 
 export function DataTablePagination<TData>({
   table,
-  additionalInformation = 'VisibleCount',
+  additionalInformation = "VisibleCount",
 }: DataTablePaginationProps<TData>) {
   const { pageIndex, pageSize } = table.getState().pagination;
 
   return (
     <PagePagination
       information={match(additionalInformation)
-        .with('SelectedCount', () => (
+        .with("SelectedCount", () => (
           <span>
-            {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length}{' '}
-            {table.getFilteredRowModel().rows.length === 1 ? 'row' : 'rows'} selected.
+            {table.getFilteredSelectedRowModel().rows.length} of{" "}
+            {table.getFilteredRowModel().rows.length}{" "}
+            {table.getFilteredRowModel().rows.length === 1 ? "row" : "rows"} selected.
           </span>
         ))
-        .with('VisibleCount', () => <VisibleCount count={table.getFilteredRowModel().rows.length} />)
-        .with('None', () => null)
+        .with("VisibleCount", () => (
+          <VisibleCount count={table.getFilteredRowModel().rows.length} />
+        ))
+        .with("None", () => null)
         .exhaustive()}
       currentPage={pageIndex + 1}
       perPage={pageSize}
@@ -72,7 +75,9 @@ export const ListPagination = ({
 );
 
 const VisibleCount = ({ count }: { count: number }) => (
-  <span data-testid="data-table-count">{count === 1 ? 'Showing 1 result.' : `Showing ${count} results.`}</span>
+  <span data-testid="data-table-count">
+    {count === 1 ? "Showing 1 result." : `Showing ${count} results.`}
+  </span>
 );
 
 type PagePaginationProps = {
@@ -95,13 +100,19 @@ const PagePagination = ({
   const pageCount = totalPages || 1;
 
   return (
-    <Group justify="space-between" gap="md" px="xs" wrap="wrap" style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <Group
+      justify="space-between"
+      gap="md"
+      px="xs"
+      wrap="wrap"
+      style={{ fontVariantNumeric: "tabular-nums" }}
+    >
       <Text size="sm" c="dimmed" style={{ flex: 1 }}>
         {information}
       </Text>
 
       <Group gap="xs" wrap="nowrap">
-        <Text size="sm" fw={500} style={{ whiteSpace: 'nowrap' }}>
+        <Text size="sm" fw={500} style={{ whiteSpace: "nowrap" }}>
           Rows per page
         </Text>
 
@@ -110,7 +121,7 @@ const PagePagination = ({
           w={76}
           aria-label="Rows per page"
           allowDeselect={false}
-          comboboxProps={{ position: 'top' }}
+          comboboxProps={{ position: "top" }}
           data={PAGE_SIZES}
           value={`${perPage}`}
           onChange={(value) => {
@@ -139,4 +150,4 @@ const PagePagination = ({
   );
 };
 
-const PAGE_SIZES = ['10', '20', '30', '40', '50'];
+const PAGE_SIZES = ["10", "20", "30", "40", "50"];

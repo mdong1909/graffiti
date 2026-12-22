@@ -1,24 +1,24 @@
-import { DocumentSignatureType } from '@graffiti/lib/constants/document';
-import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from '@phosphor-icons/react';
-import type { HTMLAttributes } from 'react';
-import { useState } from 'react';
-import { match } from 'ts-pattern';
+import { DocumentSignatureType } from "@graffiti/lib/constants/document";
+import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from "@phosphor-icons/react";
+import type { HTMLAttributes } from "react";
+import { useState } from "react";
+import { match } from "ts-pattern";
 
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { cn } from '../../lib/utils';
-import { SignaturePadDraw } from './signature-pad-draw';
-import { SignaturePadType } from './signature-pad-type';
-import { SignaturePadUpload } from './signature-pad-upload';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './signature-tabs';
-import classes from './signature-pad.module.css';
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { cn } from "../../lib/utils";
+import { SignaturePadDraw } from "./signature-pad-draw";
+import { SignaturePadType } from "./signature-pad-type";
+import { SignaturePadUpload } from "./signature-pad-upload";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./signature-tabs";
+import classes from "./signature-pad.module.css";
 
 type SignaturePadValue = {
   type: DocumentSignatureType;
   value: string;
 };
 
-export type SignaturePadProps = Omit<HTMLAttributes<HTMLCanvasElement>, 'onChange'> & {
+export type SignaturePadProps = Omit<HTMLAttributes<HTMLCanvasElement>, "onChange"> & {
   fullName?: string;
   value?: string;
   onChange?: (_value: SignaturePadValue) => void;
@@ -34,16 +34,16 @@ export type SignaturePadProps = Omit<HTMLAttributes<HTMLCanvasElement>, 'onChang
 
 export const SignaturePad = ({
   fullName,
-  value = '',
+  value = "",
   onChange,
   disabled = false,
   typedSignatureEnabled = true,
   uploadSignatureEnabled = true,
   drawSignatureEnabled = true,
 }: SignaturePadProps) => {
-  const [imageSignature, setImageSignature] = useState(isBase64Image(value) ? value : '');
-  const [drawSignature, setDrawSignature] = useState(isBase64Image(value) ? value : '');
-  const [typedSignature, setTypedSignature] = useState(isBase64Image(value) ? '' : value);
+  const [imageSignature, setImageSignature] = useState(isBase64Image(value) ? value : "");
+  const [drawSignature, setDrawSignature] = useState(isBase64Image(value) ? value : "");
+  const [typedSignature, setTypedSignature] = useState(isBase64Image(value) ? "" : value);
 
   /**
    * This is cooked.
@@ -52,34 +52,34 @@ export const SignaturePad = ({
    * the first enabled tab.
    */
   const [tab, setTab] = useState(
-    ((): 'draw' | 'text' | 'image' => {
+    ((): "draw" | "text" | "image" => {
       // First passthrough to check to see if there's a signature for a given tab.
       if (drawSignatureEnabled && drawSignature) {
-        return 'draw';
+        return "draw";
       }
 
       if (typedSignatureEnabled && typedSignature) {
-        return 'text';
+        return "text";
       }
 
       if (uploadSignatureEnabled && imageSignature) {
-        return 'image';
+        return "image";
       }
 
       // Second passthrough to just select the first avaliable tab.
       if (drawSignatureEnabled) {
-        return 'draw';
+        return "draw";
       }
 
       if (typedSignatureEnabled) {
-        return 'text';
+        return "text";
       }
 
       if (uploadSignatureEnabled) {
-        return 'image';
+        return "image";
       }
 
-      throw new Error('No signature enabled');
+      throw new Error("No signature enabled");
     })(),
   );
 
@@ -110,7 +110,7 @@ export const SignaturePad = ({
     });
   };
 
-  const onTabChange = (value: 'draw' | 'text' | 'image') => {
+  const onTabChange = (value: "draw" | "text" | "image") => {
     if (disabled) {
       return;
     }
@@ -118,13 +118,13 @@ export const SignaturePad = ({
     setTab(value);
 
     match(value)
-      .with('draw', () => {
+      .with("draw", () => {
         onDrawSignatureChange(drawSignature);
       })
-      .with('text', () => {
+      .with("text", () => {
         onTypedSignatureChange(typedSignature);
       })
-      .with('image', () => {
+      .with("image", () => {
         onImageSignatureChange(imageSignature);
       })
       .exhaustive();
@@ -138,7 +138,7 @@ export const SignaturePad = ({
     <Tabs
       defaultValue={tab}
       className={cn(disabled && classes.disabled)}
-      onValueChange={(value) => onTabChange(parseOneOf(['draw', 'text', 'image'], value))}
+      onValueChange={(value) => onTabChange(parseOneOf(["draw", "text", "image"], value))}
     >
       <TabsList>
         {drawSignatureEnabled && (
@@ -164,14 +164,25 @@ export const SignaturePad = ({
       </TabsList>
 
       <TabsContent value="draw" className={classes.panel}>
-        <SignaturePadDraw className={classes.fill} onChange={onDrawSignatureChange} value={drawSignature} />
+        <SignaturePadDraw
+          className={classes.fill}
+          onChange={onDrawSignatureChange}
+          value={drawSignature}
+        />
       </TabsContent>
 
       <TabsContent value="text" className={classes.panel}>
-        <SignaturePadType value={typedSignature} defaultValue={fullName} onChange={onTypedSignatureChange} />
+        <SignaturePadType
+          value={typedSignature}
+          defaultValue={fullName}
+          onChange={onTypedSignatureChange}
+        />
       </TabsContent>
 
-      <TabsContent value="image" className={cn(classes.panel, imageSignature && classes.panelFilled)}>
+      <TabsContent
+        value="image"
+        className={cn(classes.panel, imageSignature && classes.panelFilled)}
+      >
         <SignaturePadUpload value={imageSignature} onChange={onImageSignatureChange} />
       </TabsContent>
     </Tabs>

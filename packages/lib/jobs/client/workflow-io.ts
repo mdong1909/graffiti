@@ -1,8 +1,8 @@
-import { withEmailIdempotencyScope } from '@graffiti/email/idempotency-scope';
+import { withEmailIdempotencyScope } from "@graffiti/email/idempotency-scope";
 
-import type { JobRunIO, SimpleTriggerJobOptions } from './_internal/job';
-import { createJobLogger } from './_internal/job-logger';
-import { buildJobInstanceId } from './ids';
+import type { JobRunIO, SimpleTriggerJobOptions } from "./_internal/job";
+import { createJobLogger } from "./_internal/job-logger";
+import { buildJobInstanceId } from "./ids";
 
 /**
  * The slice of a Cloudflare `WorkflowStep` the jobs use, so this file needs no `void/*` types.
@@ -28,11 +28,18 @@ type StepResult = {
   value: unknown;
 };
 
-export const createWorkflowJobIo = ({ instanceId, step, startJob }: CreateWorkflowJobIoOptions): JobRunIO => ({
+export const createWorkflowJobIo = ({
+  instanceId,
+  step,
+  startJob,
+}: CreateWorkflowJobIoOptions): JobRunIO => ({
   // Results are wrapped so a task that returns nothing still persists as an object.
   runTask: async (cacheKey, callback) => {
     const result = await step.do<StepResult>(cacheKey, async () => {
-      const value = await withEmailIdempotencyScope(buildJobInstanceId(instanceId, cacheKey), callback);
+      const value = await withEmailIdempotencyScope(
+        buildJobInstanceId(instanceId, cacheKey),
+        callback,
+      );
 
       return { value: value ?? null };
     });

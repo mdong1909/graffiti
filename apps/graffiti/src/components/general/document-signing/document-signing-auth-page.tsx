@@ -1,18 +1,21 @@
-import { formatPath } from '@graffiti/lib/constants/app';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Stack } from '@mantine/core';
-import { LockSimpleIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { auth } from 'void/client';
+import { formatPath } from "@graffiti/lib/constants/app";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { Stack } from "@mantine/core";
+import { LockSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { auth } from "void/client";
 
 export type DocumentSigningAuthPageViewProps = {
   email?: string;
   emailHasAccount?: boolean;
 };
 
-export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: DocumentSigningAuthPageViewProps) => {
+export const DocumentSigningAuthPageView = ({
+  email,
+  emailHasAccount,
+}: DocumentSigningAuthPageViewProps) => {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
@@ -21,17 +24,19 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
       setIsSigningOut(true);
       setSignOutError(null);
 
-      let redirectPath = formatPath('/signin');
+      let redirectPath = formatPath("/signin");
 
       if (email) {
-        redirectPath = emailHasAccount ? formatPath(`/signin#email=${email}`) : formatPath(`/signup#email=${email}`);
+        redirectPath = emailHasAccount
+          ? formatPath(`/signin#email=${email}`)
+          : formatPath(`/signup#email=${email}`);
       }
 
       await auth.signOut();
 
       window.location.assign(redirectPath);
     } catch {
-      setSignOutError('We were unable to log you out at this time.');
+      setSignOutError("We were unable to log you out at this time.");
     }
 
     setIsSigningOut(false);
@@ -44,7 +49,12 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
       title="Authentication required"
       actions={
         <Stack gap={6} align="center">
-          <Button type="button" size="sm" onClick={async () => handleChangeAccount(email)} loading={isSigningOut}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={async () => handleChangeAccount(email)}
+            loading={isSigningOut}
+          >
             {emailHasAccount ? <>Login</> : <>Sign up</>}
           </Button>
 

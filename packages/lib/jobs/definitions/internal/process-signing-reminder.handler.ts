@@ -1,4 +1,4 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 import {
   DocumentDistributionMethod,
   DocumentStatus,
@@ -6,30 +6,39 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
-import { DocumentReminderEmailTemplate } from '@graffiti/email/templates/document-reminder';
-import { and, eq, exists, gt, isNull, ne, or, sql } from 'drizzle-orm';
-import { createElement } from 'react';
+} from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes, recipients } from "@graffiti/db/schema";
+import { DocumentReminderEmailTemplate } from "@graffiti/email/templates/document-reminder";
+import { and, eq, exists, gt, isNull, ne, or, sql } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
-import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
-import { updateRecipientNextReminder } from '../../../server-only/recipient/update-recipient-next-reminder';
-import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
-import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from '../../../types/document-audit-logs';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
-import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TProcessSigningReminderJobDefinition } from './process-signing-reminder';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { RECIPIENT_ROLES_DESCRIPTION } from "../../../constants/recipient-roles";
+import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { updateRecipientNextReminder } from "../../../server-only/recipient/update-recipient-next-reminder";
+import { triggerWebhook } from "../../../server-only/webhooks/trigger/trigger-webhook";
+import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from "../../../types/document-audit-logs";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { WEBHOOK_EVENT_TYPE } from "../../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../../types/webhook-payload";
+import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
+import { renderCustomEmailTemplate } from "../../../utils/render-custom-email-template";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TProcessSigningReminderJobDefinition } from "./process-signing-reminder";
 
-export const run = async ({ payload, io }: { payload: TProcessSigningReminderJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TProcessSigningReminderJobDefinition;
+  io: JobRunIO;
+}) => {
   const { recipientId } = payload;
   const now = new Date();
 
@@ -124,19 +133,22 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     return;
   }
 
-  const { branding, teamType, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
-    source: {
-      type: 'team',
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { branding, teamType, replyToEmail, teamId, claims, emailsDisabled } =
+    await getEmailContext({
+      emailType: "RECIPIENT",
+      source: {
+        type: "team",
+        teamId: envelope.teamId,
+      },
+      meta: envelope.documentMeta,
+    });
 
   // Don't send reminders if the owner is disabled (e.g. banned) or the team
   // has email sending disabled.
   if (envelope.user.banned || emailsDisabled) {
-    io.logger.info(`Envelope ${envelope.id} skipping reminder: owner disabled or team emails disabled`);
+    io.logger.info(
+      `Envelope ${envelope.id} skipping reminder: owner disabled or team emails disabled`,
+    );
     return;
   }
 
@@ -149,20 +161,23 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
   }
 
   const customEmailTemplate = {
-    'signer.name': recipient.name,
-    'signer.email': recipient.email,
-    'document.name': envelope.title,
+    "signer.name": recipient.name,
+    "signer.email": recipient.email,
+    "document.name": envelope.title,
   };
 
   if (envelope.documentMeta.subject) {
-    emailSubject = renderCustomEmailTemplate(`Reminder: ${envelope.documentMeta.subject}`, customEmailTemplate);
+    emailSubject = renderCustomEmailTemplate(
+      `Reminder: ${envelope.documentMeta.subject}`,
+      customEmailTemplate,
+    );
   }
 
   const emailMessage = envelope.documentMeta.message
     ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
     : undefined;
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
   const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
@@ -172,13 +187,13 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
   const isRateLimited = await assertTeamRatesAndLimits({
     teamId,
     teamClaim: claims,
-    type: 'email',
+    type: "email",
     count: 1,
   })
     .then(() => false)
     .catch((error: unknown) => {
       io.logger.warn({
-        msg: 'Signing reminder dropped: org email limit exceeded',
+        msg: "Signing reminder dropped: org email limit exceeded",
         teamId,
         recipientId: recipient.id,
         envelopeId: envelope.id,

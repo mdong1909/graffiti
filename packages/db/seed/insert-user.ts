@@ -1,7 +1,7 @@
-import { hashPassword } from '@graffiti/lib/server-only/auth/password-hash';
+import { hashPassword } from "@graffiti/lib/server-only/auth/password-hash";
 
-import { db } from '../src/client';
-import { accounts, users } from '../src/schema';
+import { db } from "../src/client";
+import { accounts, users } from "../src/schema";
 
 type InsertSeedUserOptions = {
   name: string;
@@ -31,7 +31,7 @@ export const insertSeedUser = async ({
         name,
         email: email.toLowerCase(),
         emailVerified: isEmailVerified,
-        role: isAdmin ? 'admin' : 'user',
+        role: isAdmin ? "admin" : "user",
         createdAt: now,
         updatedAt: now,
         lastSignedIn: now,
@@ -40,7 +40,7 @@ export const insertSeedUser = async ({
 
     await tx.insert(accounts).values({
       accountId: String(user.id),
-      providerId: 'credential',
+      providerId: "credential",
       userId: user.id,
       password: hashPassword(password),
       createdAt: now,

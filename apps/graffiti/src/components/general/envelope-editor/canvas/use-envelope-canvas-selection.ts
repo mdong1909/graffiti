@@ -1,17 +1,17 @@
-import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
-import type { TransformerSelectionConfig } from '@graffiti/lib/universal/konva/transformer';
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
+import type { TransformerSelectionConfig } from "@graffiti/lib/universal/konva/transformer";
 import {
   boundTransformerBoxToPage,
   boundTransformerBoxToPageKeepingRatio,
   DEFAULT_TRANSFORMER_SELECTION_CONFIG,
-} from '@graffiti/lib/universal/konva/transformer';
-import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
-import Konva from 'konva';
-import type { Transformer } from 'konva/lib/shapes/Transformer';
-import { useCallback, useMemo, useRef, useState } from 'react';
+} from "@graffiti/lib/universal/konva/transformer";
+import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+import Konva from "konva";
+import type { Transformer } from "konva/lib/shapes/Transformer";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import type { EnvelopeCanvasSelection, EnvelopeCanvasSelectionKind } from './envelope-canvas-types';
-import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
+import type { EnvelopeCanvasSelection, EnvelopeCanvasSelectionKind } from "./envelope-canvas-types";
+import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
 
 // Stable so consumers of an unselected kind don't re-render on every selection change.
 const EMPTY_GROUPS: Array<Konva.Group> = [];
@@ -19,7 +19,10 @@ const EMPTY_GROUPS: Array<Konva.Group> = [];
 const TRANSFORMER_ANCHOR_HIT_STROKE_PX = 24;
 
 type UseEnvelopeCanvasSelectionOptions = {
-  getTransformerConfig: (kind: EnvelopeCanvasSelectionKind, groups: Array<Konva.Group>) => TransformerSelectionConfig;
+  getTransformerConfig: (
+    kind: EnvelopeCanvasSelectionKind,
+    groups: Array<Konva.Group>,
+  ) => TransformerSelectionConfig;
 
   onChange: (selection: EnvelopeCanvasSelection) => void;
 };
@@ -28,7 +31,10 @@ type UseEnvelopeCanvasSelectionOptions = {
  * The exposed functions are stable and read their options through refs, so
  * they are safe to call from Konva handlers bound once at stage creation.
  */
-export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: UseEnvelopeCanvasSelectionOptions) => {
+export const useEnvelopeCanvasSelection = ({
+  getTransformerConfig,
+  onChange,
+}: UseEnvelopeCanvasSelectionOptions) => {
   const transformerRef = useRef<Transformer | null>(null);
 
   const [selection, setSelectionState] = useState<EnvelopeCanvasSelection>(null);
@@ -38,16 +44,19 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
   const getTransformerConfigRef = useLatestRef(getTransformerConfig);
   const onChangeRef = useLatestRef(onChange);
 
-  const applyTransformerConfig = useCallback((transformer: Transformer, currentSelection: EnvelopeCanvasSelection) => {
-    const config = currentSelection
-      ? getTransformerConfigRef.current(currentSelection.kind, currentSelection.groups)
-      : DEFAULT_TRANSFORMER_SELECTION_CONFIG;
+  const applyTransformerConfig = useCallback(
+    (transformer: Transformer, currentSelection: EnvelopeCanvasSelection) => {
+      const config = currentSelection
+        ? getTransformerConfigRef.current(currentSelection.kind, currentSelection.groups)
+        : DEFAULT_TRANSFORMER_SELECTION_CONFIG;
 
-    transformer.enabledAnchors(config.enabledAnchors);
-    transformer.rotateEnabled(config.rotateEnabled);
-    transformer.keepRatio(config.keepRatio);
-    transformer.borderEnabled(config.borderEnabled);
-  }, []);
+      transformer.enabledAnchors(config.enabledAnchors);
+      transformer.rotateEnabled(config.rotateEnabled);
+      transformer.keepRatio(config.keepRatio);
+      transformer.borderEnabled(config.borderEnabled);
+    },
+    [],
+  );
 
   const selectionRef = useLatestRef(selection);
 
@@ -115,7 +124,12 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
       const currentNodes = transformerRef.current?.nodes() ?? [];
       const isAlreadySelected = currentNodes.includes(node);
 
-      select(kind, isAlreadySelected ? currentNodes.filter((current) => current !== node) : [...currentNodes, node]);
+      select(
+        kind,
+        isAlreadySelected
+          ? currentNodes.filter((current) => current !== node)
+          : [...currentNodes, node],
+      );
     },
     [select],
   );
@@ -155,7 +169,7 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
   );
 
   const attach = useCallback((layer: Konva.Layer) => {
-    const selectionColor = getRecipientCanvasColors('green').baseRing;
+    const selectionColor = getRecipientCanvasColors("green").baseRing;
 
     const transformer = new Konva.Transformer({
       ...DEFAULT_TRANSFORMER_SELECTION_CONFIG,
@@ -203,17 +217,23 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
     // Konva fires transform events (resize and rotate) directly on the
     // transformer and its nodes without bubbling, so they cannot be observed
     // on the stage.
-    transformer.on('transformstart', () => setIsTransforming(true));
-    transformer.on('transformend', () => setIsTransforming(false));
+    transformer.on("transformstart", () => setIsTransforming(true));
+    transformer.on("transformend", () => setIsTransforming(false));
 
     transformerRef.current = transformer;
 
     return transformer;
   }, []);
 
-  const fieldGroups = useMemo(() => (selection?.kind === 'field' ? selection.groups : EMPTY_GROUPS), [selection]);
+  const fieldGroups = useMemo(
+    () => (selection?.kind === "field" ? selection.groups : EMPTY_GROUPS),
+    [selection],
+  );
 
-  const contentGroups = useMemo(() => (selection?.kind === 'content' ? selection.groups : EMPTY_GROUPS), [selection]);
+  const contentGroups = useMemo(
+    () => (selection?.kind === "content" ? selection.groups : EMPTY_GROUPS),
+    [selection],
+  );
 
   return {
     selection,

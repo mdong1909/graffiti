@@ -1,14 +1,14 @@
-import { SigningStatus } from '@graffiti/db/enums';
-import type { Recipient } from '@graffiti/db/types';
+import { SigningStatus } from "@graffiti/db/enums";
+import type { Recipient } from "@graffiti/db/types";
 
-import type { PositionedRecipient } from './recipients';
+import type { PositionedRecipient } from "./recipients";
 import {
   hasSigningOrder,
   isCcRecipient,
   isRecipientBefore,
   isSameSigningStep,
   sortRecipientsBySigningPosition,
-} from './recipients';
+} from "./recipients";
 
 /**
  * A recipient "step" is the set of non-CC recipients sharing a signing order.
@@ -20,16 +20,20 @@ import {
  * ones (see `PositionedRecipient`), with the next free order as its step order.
  */
 
-type GroupableRecipient = Pick<Recipient, 'role'> & PositionedRecipient;
+type GroupableRecipient = Pick<Recipient, "role"> & PositionedRecipient;
 
 export type RecipientStep<T> = {
   order: number;
   members: Array<T>;
 };
 
-export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(recipients: Array<T>) => {
+export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(
+  recipients: Array<T>,
+) => {
   const ccRecipients = recipients.filter((recipient) => isCcRecipient(recipient));
-  const nonCcRecipients = sortRecipientsBySigningPosition(recipients.filter((recipient) => !isCcRecipient(recipient)));
+  const nonCcRecipients = sortRecipientsBySigningPosition(
+    recipients.filter((recipient) => !isCcRecipient(recipient)),
+  );
 
   const steps: Array<RecipientStep<T>> = [];
 
@@ -59,7 +63,8 @@ export const getLastLockedStepIndex = <T extends GroupableRecipient>(
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ): number =>
   steps.reduce(
-    (lastIndex, step, index) => (step.members.some((member) => !canUpdateRecipient(member)) ? index : lastIndex),
+    (lastIndex, step, index) =>
+      step.members.some((member) => !canUpdateRecipient(member)) ? index : lastIndex,
     -1,
   );
 
@@ -98,7 +103,9 @@ export const normalizeGroupedSigningOrders = <T extends GroupableRecipient>(
   });
 
   return [
-    ...normalizedSteps.flatMap((step) => step.members.map((member) => ({ ...member, signingOrder: step.order }))),
+    ...normalizedSteps.flatMap((step) =>
+      step.members.map((member) => ({ ...member, signingOrder: step.order })),
+    ),
     ...ccRecipients.map((recipient) => ({ ...recipient, signingOrder: undefined })),
   ];
 };
@@ -153,9 +160,14 @@ export const mergeSteps = <T extends EditorRecipient>(
   // Source members join after the target step's existing members.
   const remaining = prepared.recipients.filter((recipient) => !sourceFormIds.has(recipient.formId));
   const lastMemberFormId = targetStep.members.at(-1)?.formId;
-  const insertAfterIndex = remaining.findIndex((recipient) => recipient.formId === lastMemberFormId);
+  const insertAfterIndex = remaining.findIndex(
+    (recipient) => recipient.formId === lastMemberFormId,
+  );
 
-  const movedMembers = sourceStep.members.map((member) => ({ ...member, signingOrder: targetStep.order }));
+  const movedMembers = sourceStep.members.map((member) => ({
+    ...member,
+    signingOrder: targetStep.order,
+  }));
 
   const updated = [
     ...remaining.slice(0, insertAfterIndex + 1),
@@ -179,14 +191,19 @@ export const moveRecipientToStep = <T extends EditorRecipient>(
 
   const targetStep = prepared.steps[targetStepIndex];
   const mover = prepared.recipients.find((recipient) => recipient.formId === formId);
-  const moverStepIndex = prepared.steps.findIndex((step) => step.members.some((member) => member.formId === formId));
+  const moverStepIndex = prepared.steps.findIndex((step) =>
+    step.members.some((member) => member.formId === formId),
+  );
 
   if (!targetStep || !mover || isCcRecipient(mover)) {
     return prepared.recipients;
   }
 
   // Neither the recipient nor the destination may sit in the locked region.
-  if (targetStepIndex <= prepared.lastLockedStepIndex || moverStepIndex <= prepared.lastLockedStepIndex) {
+  if (
+    targetStepIndex <= prepared.lastLockedStepIndex ||
+    moverStepIndex <= prepared.lastLockedStepIndex
+  ) {
     return prepared.recipients;
   }
 
@@ -196,7 +213,9 @@ export const moveRecipientToStep = <T extends EditorRecipient>(
 
   const remaining = prepared.recipients.filter((recipient) => recipient.formId !== formId);
   const lastMemberFormId = targetStep.members.at(-1)?.formId;
-  const insertAfterIndex = remaining.findIndex((recipient) => recipient.formId === lastMemberFormId);
+  const insertAfterIndex = remaining.findIndex(
+    (recipient) => recipient.formId === lastMemberFormId,
+  );
 
   const updated = [
     ...remaining.slice(0, insertAfterIndex + 1),
@@ -227,17 +246,26 @@ export const extractRecipientToNewStep = <T extends EditorRecipient>(
     return prepared.recipients;
   }
 
-  const currentStepIndex = prepared.steps.findIndex((step) => step.members.some((member) => member.formId === formId));
-  const isSoloStep = currentStepIndex !== -1 && prepared.steps[currentStepIndex].members.length === 1;
+  const currentStepIndex = prepared.steps.findIndex((step) =>
+    step.members.some((member) => member.formId === formId),
+  );
+  const isSoloStep =
+    currentStepIndex !== -1 && prepared.steps[currentStepIndex].members.length === 1;
 
   // Dropping a solo step into the gap directly above or below itself is a no-op.
-  if (isSoloStep && (insertStepIndex === currentStepIndex || insertStepIndex === currentStepIndex + 1)) {
+  if (
+    isSoloStep &&
+    (insertStepIndex === currentStepIndex || insertStepIndex === currentStepIndex + 1)
+  ) {
     return prepared.recipients;
   }
 
   // Gap N sits before step N, so inserting at or before the last locked step
   // would land the recipient inside the locked region.
-  if (insertStepIndex <= prepared.lastLockedStepIndex || currentStepIndex <= prepared.lastLockedStepIndex) {
+  if (
+    insertStepIndex <= prepared.lastLockedStepIndex ||
+    currentStepIndex <= prepared.lastLockedStepIndex
+  ) {
     return prepared.recipients;
   }
 
@@ -337,7 +365,7 @@ export const ungroupStep = <T extends EditorRecipient>(
   return normalizeGroupedSigningOrders(updated, canUpdateRecipient);
 };
 
-type SignableRecipient = Pick<Recipient, 'role' | 'signingStatus'> & PositionedRecipient;
+type SignableRecipient = Pick<Recipient, "role" | "signingStatus"> & PositionedRecipient;
 
 type SequencingOptions = {
   /**
@@ -382,7 +410,10 @@ export const getRecipientsInActiveSigningStep = <T extends SignableRecipient>(
   options: SequencingOptions = {},
 ): Array<T> => {
   const pendingRecipients = sortRecipientsBySigningPosition(
-    recipients.filter((recipient) => !isCcRecipient(recipient) && recipient.signingStatus === SigningStatus.NOT_SIGNED),
+    recipients.filter(
+      (recipient) =>
+        !isCcRecipient(recipient) && recipient.signingStatus === SigningStatus.NOT_SIGNED,
+    ),
   );
 
   const [first] = pendingRecipients;
@@ -413,7 +444,7 @@ export const getRecipientsInActiveSigningStep = <T extends SignableRecipient>(
  * - the current recipient must be the last unsigned member of their step, and
  * - the next step must contain exactly one pending recipient.
  */
-export const getNextDictatableRecipient = <T extends SignableRecipient & Pick<Recipient, 'id'>>({
+export const getNextDictatableRecipient = <T extends SignableRecipient & Pick<Recipient, "id">>({
   recipients,
   currentRecipientId,
 }: {
@@ -440,7 +471,9 @@ export const getNextDictatableRecipient = <T extends SignableRecipient & Pick<Re
 
   // Only the step matters here; `getRecipientsInActiveSigningStep` drops
   // CCs and anyone who has already signed or rejected.
-  const laterRecipients = recipients.filter((recipient) => isRecipientBefore(currentRecipient, recipient));
+  const laterRecipients = recipients.filter((recipient) =>
+    isRecipientBefore(currentRecipient, recipient),
+  );
 
   const nextStep = getRecipientsInActiveSigningStep(laterRecipients);
 

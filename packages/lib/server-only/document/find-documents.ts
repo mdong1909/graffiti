@@ -1,5 +1,5 @@
-import { db } from '@graffiti/db';
-import type { DocumentSource } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import type { DocumentSource } from "@graffiti/db/enums";
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -7,22 +7,22 @@ import {
   RecipientRole,
   SigningStatus,
   TeamMemberRole,
-} from '@graffiti/db/enums';
-import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { envelopes, recipients, users } from '@graffiti/db/schema';
-import type { Envelope, Team, TeamEmail } from '@graffiti/db/types';
-import type { SQL } from 'drizzle-orm';
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or } from 'drizzle-orm';
-import { DateTime } from 'luxon';
-import { match } from 'ts-pattern';
+} from "@graffiti/db/enums";
+import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
+import { envelopes, recipients, users } from "@graffiti/db/schema";
+import type { Envelope, Team, TeamEmail } from "@graffiti/db/types";
+import type { SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm";
+import { DateTime } from "luxon";
+import { match } from "ts-pattern";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { FindResultResponse } from '../../types/search-params';
-import { maskRecipientTokensForDocument } from '../../utils/mask-recipient-tokens-for-document';
-import { hasExpiredRecipient, recipientExists, senderEmailIs } from '../envelope/query-helpers';
-import { getTeamById } from '../team/get-team';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { FindResultResponse } from "../../types/search-params";
+import { maskRecipientTokensForDocument } from "../../utils/mask-recipient-tokens-for-document";
+import { hasExpiredRecipient, recipientExists, senderEmailIs } from "../envelope/query-helpers";
+import { getTeamById } from "../team/get-team";
 
-export type PeriodSelectorValue = '' | '7d' | '14d' | '30d';
+export type PeriodSelectorValue = "" | "7d" | "14d" | "30d";
 
 export type FindDocumentsOptions = {
   userId: number;
@@ -32,8 +32,8 @@ export type FindDocumentsOptions = {
   page?: number;
   perPage?: number;
   orderBy?: {
-    column: keyof Pick<Envelope, 'createdAt'>;
-    direction: 'asc' | 'desc';
+    column: keyof Pick<Envelope, "createdAt">;
+    direction: "asc" | "desc";
   };
   period?: PeriodSelectorValue;
   senderIds?: Array<number>;
@@ -84,7 +84,7 @@ export const findDocuments = async ({
   orderBy,
   period,
   senderIds,
-  query = '',
+  query = "",
   folderId,
   includeAllFolders = false,
   hasExpiredRecipients,
@@ -97,7 +97,7 @@ export const findDocuments = async ({
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
@@ -107,8 +107,8 @@ export const findDocuments = async ({
     team = await getTeamById({ userId, teamId });
   }
 
-  const orderByColumn = orderBy?.column ?? 'createdAt';
-  const orderByDirection = orderBy?.direction ?? 'desc';
+  const orderByColumn = orderBy?.column ?? "createdAt";
+  const orderByDirection = orderBy?.direction ?? "desc";
   const searchQuery = query.trim();
 
   const hasSearch = searchQuery.length > 0;
@@ -124,13 +124,15 @@ export const findDocuments = async ({
 
     // Folder filter
     if (!includeAllFolders) {
-      conditions.push(folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId));
+      conditions.push(
+        folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId),
+      );
     }
 
     // Period filter
     if (period) {
-      const daysAgo = Number.parseInt(period.replace(/d$/, ''), 10);
-      const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf('day');
+      const daysAgo = Number.parseInt(period.replace(/d$/, ""), 10);
+      const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf("day");
 
       conditions.push(gte(envelopes.createdAt, startOfPeriod.toJSDate()));
     }
@@ -157,7 +159,9 @@ export const findDocuments = async ({
             db
               .selectDistinct({ envelopeId: recipients.envelopeId })
               .from(recipients)
-              .where(or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)))
+              .where(
+                or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)),
+              )
               .limit(RECIPIENT_SEARCH_CAP),
           ),
         ),
@@ -189,7 +193,11 @@ export const findDocuments = async ({
           or(
             eq(envelopes.userId, user.id),
             and(
-              inArray(envelopes.status, [DocumentStatus.COMPLETED, DocumentStatus.PENDING, DocumentStatus.CANCELLED]),
+              inArray(envelopes.status, [
+                DocumentStatus.COMPLETED,
+                DocumentStatus.PENDING,
+                DocumentStatus.CANCELLED,
+              ]),
               recipientExists(user.email),
             ),
           ),
@@ -213,7 +221,11 @@ export const findDocuments = async ({
         ),
       )
       .with(ExtendedDocumentStatus.DRAFT, () =>
-        and(eq(envelopes.userId, user.id), isNull(envelopes.deletedAt), eq(envelopes.status, DocumentStatus.DRAFT)),
+        and(
+          eq(envelopes.userId, user.id),
+          isNull(envelopes.deletedAt),
+          eq(envelopes.status, DocumentStatus.DRAFT),
+        ),
       )
       .with(ExtendedDocumentStatus.PENDING, () =>
         and(
@@ -223,7 +235,10 @@ export const findDocuments = async ({
             eq(envelopes.userId, user.id),
             recipientExists(
               user.email,
-              and(eq(recipients.signingStatus, SigningStatus.SIGNED), ne(recipients.role, RecipientRole.CC)),
+              and(
+                eq(recipients.signingStatus, SigningStatus.SIGNED),
+                ne(recipients.role, RecipientRole.CC),
+              ),
             ),
           ),
         ),
@@ -276,7 +291,10 @@ export const findDocuments = async ({
         DocumentVisibility.MANAGER_AND_ABOVE,
         DocumentVisibility.ADMIN,
       ])
-      .with(TeamMemberRole.MANAGER, () => [DocumentVisibility.EVERYONE, DocumentVisibility.MANAGER_AND_ABOVE])
+      .with(TeamMemberRole.MANAGER, () => [
+        DocumentVisibility.EVERYONE,
+        DocumentVisibility.MANAGER_AND_ABOVE,
+      ])
       .otherwise(() => [DocumentVisibility.EVERYONE]);
 
     // Visibility: meets role threshold OR directly involved
@@ -353,7 +371,10 @@ export const findDocuments = async ({
             senderEmailIs(email),
             recipientExists(
               email,
-              and(eq(recipients.signingStatus, SigningStatus.SIGNED), ne(recipients.role, RecipientRole.CC)),
+              and(
+                eq(recipients.signingStatus, SigningStatus.SIGNED),
+                ne(recipients.role, RecipientRole.CC),
+              ),
             ),
           ]),
         ),
@@ -415,7 +436,7 @@ export const findDocuments = async ({
 
   const offset = Math.max(page - 1, 0) * perPage;
 
-  const orderFn = orderByDirection === 'asc' ? asc : desc;
+  const orderFn = orderByDirection === "asc" ? asc : desc;
 
   // Data query: paginated, keeping the id tie-breaker so pages are stable.
   const dataQuery = db
@@ -430,8 +451,10 @@ export const findDocuments = async ({
   const baseCountQuery = db.select({ id: envelopes.id }).from(envelopes).where(whereClause);
 
   const countQuery = useWindowedCount
-    ? db.select({ total: count() }).from(baseCountQuery.limit(offset + COUNT_WINDOW_SIZE * perPage + 1).as('windowed'))
-    : db.select({ total: count() }).from(baseCountQuery.as('filtered'));
+    ? db
+        .select({ total: count() })
+        .from(baseCountQuery.limit(offset + COUNT_WINDOW_SIZE * perPage + 1).as("windowed"))
+    : db.select({ total: count() }).from(baseCountQuery.as("filtered"));
 
   const [dataResult, [countResult]] = await Promise.all([dataQuery, countQuery]);
 

@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { teamEmailVerifications } from '@graffiti/db/schema';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { createTokenVerification } from '@graffiti/lib/utils/token-verification';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamEmailVerifications } from "@graffiti/db/schema";
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { createTokenVerification } from "@graffiti/lib/utils/token-verification";
+import { eq } from "drizzle-orm";
 
-import { sendTeamEmailVerificationEmail } from './create-team-email-verification';
-import { buildTeamAccessCondition } from './team-access';
+import { sendTeamEmailVerificationEmail } from "./create-team-email-verification";
+import { buildTeamAccessCondition } from "./team-access";
 
 export type ResendTeamMemberInvitationOptions = {
   userId: number;
@@ -25,7 +25,7 @@ export const resendTeamEmailVerification = async ({
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       emailVerification: true,
@@ -33,16 +33,16 @@ export const resendTeamEmailVerification = async ({
   });
 
   if (!team) {
-    throw new AppError('TeamNotFound', {
-      message: 'User is not a member of the team.',
+    throw new AppError("TeamNotFound", {
+      message: "User is not a member of the team.",
     });
   }
 
   const { emailVerification } = team;
 
   if (!emailVerification) {
-    throw new AppError('VerificationNotFound', {
-      message: 'No team email verification exists for this team.',
+    throw new AppError("VerificationNotFound", {
+      message: "No team email verification exists for this team.",
     });
   }
 

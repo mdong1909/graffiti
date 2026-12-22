@@ -1,16 +1,16 @@
-import { Body, Container, Head, Html, Preview, Section } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
-import type { TemplateForgotPasswordProps } from '../template-components/template-forgot-password';
-import { TemplateForgotPassword } from '../template-components/template-forgot-password';
+import { Body, Container, Head, Html, Preview, Section } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
+import type { TemplateForgotPasswordProps } from "../template-components/template-forgot-password";
+import { TemplateForgotPassword } from "../template-components/template-forgot-password";
 
 export type ForgotPasswordTemplateProps = Partial<TemplateForgotPasswordProps>;
 
 export const ForgotPasswordTemplate = ({
-  resetPasswordLink = 'https://example.com',
-  assetBaseUrl = 'http://localhost:3002',
+  resetPasswordLink = "https://example.com",
+  assetBaseUrl = "http://localhost:3002",
 }: ForgotPasswordTemplateProps) => {
-  const previewText = 'Password Reset Requested';
+  const previewText = "Password Reset Requested";
 
   return (
     <Html>
@@ -24,7 +24,10 @@ export const ForgotPasswordTemplate = ({
             <Section>
               <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
 
-              <TemplateForgotPassword resetPasswordLink={resetPasswordLink} assetBaseUrl={assetBaseUrl} />
+              <TemplateForgotPassword
+                resetPasswordLink={resetPasswordLink}
+                assetBaseUrl={assetBaseUrl}
+              />
             </Section>
           </Container>
 

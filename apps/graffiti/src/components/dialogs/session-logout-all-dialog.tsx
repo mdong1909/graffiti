@@ -1,9 +1,9 @@
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { SignOutIcon } from '@phosphor-icons/react';
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { SignOutIcon } from "@phosphor-icons/react";
 
-import { authClient } from '../../client/auth-client';
+import { authClient } from "../../client/auth-client";
 
 type SessionLogoutAllDialogProps = {
   onSuccess?: () => Promise<void>;
@@ -25,7 +25,7 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
     } catch (error) {
       logger.error(error);
 
-      return 'Failed to sign out all sessions';
+      return "Failed to sign out all sessions";
     }
   };
 
@@ -41,8 +41,8 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
       action="Revoke"
       onConfirm={revokeOtherSessions}
     >
-      This will sign you out of all other devices. You will need to sign in again on those devices to continue using
-      your account.
+      This will sign you out of all other devices. You will need to sign in again on those devices
+      to continue using your account.
     </ConfirmDialog>
   );
 };

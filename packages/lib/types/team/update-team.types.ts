@@ -1,7 +1,7 @@
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { z } from 'zod';
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { z } from "zod";
 
-import { ZTeamUrlSchema } from './schema';
+import { ZTeamUrlSchema } from "./schema";
 
 export const MAX_PROFILE_BIO_LENGTH = 256;
 

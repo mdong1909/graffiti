@@ -1,5 +1,5 @@
-import { Img } from '../components';
-import { getEmailAssetUrl } from '../utils/asset-url';
+import { Img } from "../components";
+import { getEmailAssetUrl } from "../utils/asset-url";
 
 interface TemplateImageProps {
   assetBaseUrl: string;
@@ -8,5 +8,11 @@ interface TemplateImageProps {
 }
 
 export const TemplateImage = ({ assetBaseUrl, className, staticAsset }: TemplateImageProps) => {
-  return <Img className={className} src={getEmailAssetUrl(assetBaseUrl, `static/${staticAsset}`)} alt="" />;
+  return (
+    <Img
+      className={className}
+      src={getEmailAssetUrl(assetBaseUrl, `static/${staticAsset}`)}
+      alt=""
+    />
+  );
 };

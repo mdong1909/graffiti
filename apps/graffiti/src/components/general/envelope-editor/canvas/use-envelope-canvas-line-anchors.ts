@@ -1,19 +1,19 @@
-import type { TLocalContent } from '@graffiti/lib/client-only/hooks/use-editor-contents';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import { resolveLineMetaFromPoints } from '@graffiti/lib/universal/content-renderer/content-geometry';
+import type { TLocalContent } from "@graffiti/lib/client-only/hooks/use-editor-contents";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import { resolveLineMetaFromPoints } from "@graffiti/lib/universal/content-renderer/content-geometry";
 import {
   CONTENT_LINE_NODE_NAME,
   calculateContentLineGeometry,
-} from '@graffiti/lib/universal/content-renderer/content-renderer';
-import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
-import Konva from 'konva';
-import { useEffect, useMemo, useState } from 'react';
+} from "@graffiti/lib/universal/content-renderer/content-renderer";
+import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
+import Konva from "konva";
+import { useEffect, useMemo, useState } from "react";
 
-import type { EnvelopeCanvas } from './envelope-canvas-types';
-import type { EnvelopeCanvasSelectionApi } from './use-envelope-canvas-selection';
+import type { EnvelopeCanvas } from "./envelope-canvas-types";
+import type { EnvelopeCanvasSelectionApi } from "./use-envelope-canvas-selection";
 
-const LINE_ANCHOR_NODE_NAME = 'content-line-anchor';
+const LINE_ANCHOR_NODE_NAME = "content-line-anchor";
 
 const LINE_ANCHOR_RADIUS = 5;
 
@@ -75,12 +75,21 @@ export const useEnvelopeCanvasLineAnchors = ({
 
     const contentMeta = selectedLineContent?.contentMeta;
 
-    if (!selectedLineContent || contentMeta?.type !== EnvelopeContentType.LINE || !isEditable || isTransforming) {
+    if (
+      !selectedLineContent ||
+      contentMeta?.type !== EnvelopeContentType.LINE ||
+      !isEditable ||
+      isTransforming
+    ) {
       layer.batchDraw();
       return;
     }
 
-    const geometry = calculateContentLineGeometry(contentMeta, unscaledViewport.width, unscaledViewport.height);
+    const geometry = calculateContentLineGeometry(
+      contentMeta,
+      unscaledViewport.width,
+      unscaledViewport.height,
+    );
 
     const findLineNodes = () => {
       const lineGroup = layer.findOne(`#${selectedLineContent.formId}`);
@@ -111,8 +120,8 @@ export const useEnvelopeCanvasLineAnchors = ({
         // Compensate for the stage scale so the anchors keep a constant
         // screen size, mirroring the transformer anchors.
         radius: LINE_ANCHOR_RADIUS / scale,
-        fill: '#ffffff',
-        stroke: getRecipientCanvasColors('green').baseRing,
+        fill: "#ffffff",
+        stroke: getRecipientCanvasColors("green").baseRing,
         strokeWidth: 1.5,
         strokeScaleEnabled: false,
         draggable: true,
@@ -122,9 +131,9 @@ export const useEnvelopeCanvasLineAnchors = ({
         }),
       });
 
-      anchor.on('dragstart', () => setIsDragging(true));
+      anchor.on("dragstart", () => setIsDragging(true));
 
-      anchor.on('dragmove', () => {
+      anchor.on("dragmove", () => {
         const lineNodes = findLineNodes();
 
         if (!lineNodes) {
@@ -143,7 +152,7 @@ export const useEnvelopeCanvasLineAnchors = ({
 
       // The reconcile effect re-renders the normalized geometry and recreates
       // the anchors.
-      anchor.on('dragend', () => {
+      anchor.on("dragend", () => {
         setIsDragging(false);
 
         const lineNodes = findLineNodes();

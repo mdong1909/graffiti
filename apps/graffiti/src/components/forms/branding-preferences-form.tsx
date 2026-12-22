@@ -1,17 +1,22 @@
-import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { getAppUrl } from '@graffiti/lib/constants/app';
+import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { getAppUrl } from "@graffiti/lib/constants/app";
 import {
   BRANDING_LOGO_ALLOWED_TYPES,
   BRANDING_LOGO_MAX_SIZE_BYTES,
   BRANDING_LOGO_MAX_SIZE_MB,
-} from '@graffiti/lib/constants/branding';
-import { DEFAULT_BRAND_COLORS, DEFAULT_BRAND_RADIUS } from '@graffiti/lib/constants/theme';
-import { ZCssVarsSchema } from '@graffiti/lib/types/css-vars';
-import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
+} from "@graffiti/lib/constants/branding";
+import { DEFAULT_BRAND_COLORS, DEFAULT_BRAND_RADIUS } from "@graffiti/lib/constants/theme";
+import { ZCssVarsSchema } from "@graffiti/lib/types/css-vars";
+import { normalizeBrandingColors } from "@graffiti/lib/utils/normalize-branding-colors";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@graffiti/ui/primitives/accordion";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -20,26 +25,32 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, SimpleGrid, Stack } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, SimpleGrid, Stack } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { BrandingPreferencesResetDialog } from '~/components/dialogs/branding-preferences-reset-dialog';
-import { useCurrentTeam } from '~/providers/team';
-import { useCspNonce } from '~/utils/nonce';
+import { BrandingPreferencesResetDialog } from "~/components/dialogs/branding-preferences-reset-dialog";
+import { useCurrentTeam } from "~/providers/team";
+import { useCspNonce } from "~/utils/nonce";
 
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './branding-preferences-form.module.css';
-import formClasses from './form.module.css';
-import preferencesClasses from './preferences-form.module.css';
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./branding-preferences-form.module.css";
+import formClasses from "./form.module.css";
+import preferencesClasses from "./preferences-form.module.css";
 
 const ZBrandingPreferencesFormSchema = z.object({
   brandingEnabled: z.boolean(),
@@ -49,19 +60,30 @@ const ZBrandingPreferencesFormSchema = z.object({
       (file) => file.size <= BRANDING_LOGO_MAX_SIZE_BYTES,
       `File size must be less than ${BRANDING_LOGO_MAX_SIZE_MB}MB`,
     )
-    .refine((file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type), 'Only .jpg, .png, and .webp files are accepted')
+    .refine(
+      (file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type),
+      "Only .jpg, .png, and .webp files are accepted",
+    )
     .nullish(),
-  brandingUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
-  brandingCompanyDetails: z.string().max(500, 'Brand details must be less than 500 characters').optional(),
+  brandingUrl: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  brandingCompanyDetails: z
+    .string()
+    .max(500, "Brand details must be less than 500 characters")
+    .optional(),
   brandingColors: ZCssVarsSchema.default({}),
-  brandingCss: z.string().max(10_000, 'Custom CSS must be less than 10,000 characters').default(''),
+  brandingCss: z.string().max(10_000, "Custom CSS must be less than 10,000 characters").default(""),
 });
 
 export type TBrandingPreferencesFormSchema = z.infer<typeof ZBrandingPreferencesFormSchema>;
 
 type SettingsSubset = Pick<
   TeamGlobalSettings,
-  'brandingEnabled' | 'brandingLogo' | 'brandingUrl' | 'brandingCompanyDetails' | 'brandingColors' | 'brandingCss'
+  | "brandingEnabled"
+  | "brandingLogo"
+  | "brandingUrl"
+  | "brandingCompanyDetails"
+  | "brandingColors"
+  | "brandingCss"
 >;
 
 export type BrandingPreferencesFormProps = {
@@ -70,12 +92,16 @@ export type BrandingPreferencesFormProps = {
   onFormSubmit: (data: TBrandingPreferencesFormSchema) => Promise<void>;
 };
 
-export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormSubmit }: BrandingPreferencesFormProps) {
+export function BrandingPreferencesForm({
+  hasAdvancedBranding,
+  settings,
+  onFormSubmit,
+}: BrandingPreferencesFormProps) {
   const nonce = useCspNonce();
 
   const team = useCurrentTeam();
 
-  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [previewUrl, setPreviewUrl] = useState<string>("");
   const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
   const [colorPickerKey, setColorPickerKey] = useState(0);
 
@@ -86,19 +112,23 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
   // the explicit target for a Reset (see handleReset).
   const savedValues: TBrandingPreferencesFormSchema = {
     brandingEnabled: settings.brandingEnabled,
-    brandingUrl: settings.brandingUrl ?? '',
+    brandingUrl: settings.brandingUrl ?? "",
     brandingLogo: undefined,
-    brandingCompanyDetails: settings.brandingCompanyDetails ?? '',
+    brandingCompanyDetails: settings.brandingCompanyDetails ?? "",
     brandingColors: initialColors,
-    brandingCss: settings.brandingCss ?? '',
+    brandingCss: settings.brandingCss ?? "",
   };
 
-  const form = useForm<z.input<typeof ZBrandingPreferencesFormSchema>, unknown, TBrandingPreferencesFormSchema>({
+  const form = useForm<
+    z.input<typeof ZBrandingPreferencesFormSchema>,
+    unknown,
+    TBrandingPreferencesFormSchema
+  >({
     values: savedValues,
     resolver: zodResolver(ZBrandingPreferencesFormSchema),
   });
 
-  const isBrandingEnabled = form.watch('brandingEnabled');
+  const isBrandingEnabled = form.watch("brandingEnabled");
 
   const hasResetBrandingColors =
     settings.brandingColors === null ||
@@ -119,26 +149,26 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
     const data: TBrandingPreferencesFormSchema = {
       brandingEnabled: false,
       brandingLogo: null,
-      brandingUrl: '',
-      brandingCompanyDetails: '',
+      brandingUrl: "",
+      brandingCompanyDetails: "",
       brandingColors: {},
-      brandingCss: '',
+      brandingCss: "",
     };
 
     await onFormSubmit(data);
 
-    if (previewUrl.startsWith('blob:')) {
+    if (previewUrl.startsWith("blob:")) {
       URL.revokeObjectURL(previewUrl);
     }
 
-    setPreviewUrl('');
+    setPreviewUrl("");
     setColorPickerKey((key) => key + 1);
     form.reset(data);
   };
 
   const getSavedLogoPreviewUrl = () => {
     if (!settings.brandingLogo) {
-      return '';
+      return "";
     }
 
     return `${getAppUrl()}/api/branding/logo/team/${team.id}?v=${Date.now()}`;
@@ -186,7 +216,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
   // Cleanup ObjectURL on unmount or when previewUrl changes
   useEffect(() => {
     return () => {
-      if (previewUrl.startsWith('blob:')) {
+      if (previewUrl.startsWith("blob:")) {
         URL.revokeObjectURL(previewUrl);
       }
     };
@@ -195,7 +225,11 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={formClasses.stack}
+          disabled={form.formState.isSubmitting}
+        >
           <Sections>
             <Section title="Branding" card>
               <FormField
@@ -214,7 +248,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             {...field}
                             aria-describedby={descriptionId}
                             value={field.value.toString()}
-                            onValueChange={(value) => field.onChange(value === 'true')}
+                            onValueChange={(value) => field.onChange(value === "true")}
                           >
                             <SelectTrigger
                               aria-labelledby={labelId}
@@ -251,7 +285,11 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                       <Stack gap="md">
                         <div className={classes.logoPreview}>
                           {previewUrl ? (
-                            <img src={previewUrl} alt="Logo preview" className={classes.logoImage} />
+                            <img
+                              src={previewUrl}
+                              alt="Logo preview"
+                              className={classes.logoImage}
+                            />
                           ) : hasLoadedPreview ? (
                             <div className={classes.logoEmpty}>Please upload a logo</div>
                           ) : (
@@ -263,13 +301,13 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                           <FormControl>
                             <Input
                               type="file"
-                              accept={BRANDING_LOGO_ALLOWED_TYPES.join(',')}
+                              accept={BRANDING_LOGO_ALLOWED_TYPES.join(",")}
                               disabled={!isBrandingEnabled}
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
 
                                 if (file) {
-                                  if (previewUrl.startsWith('blob:')) {
+                                  if (previewUrl.startsWith("blob:")) {
                                     URL.revokeObjectURL(previewUrl);
                                   }
 
@@ -292,7 +330,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                               size="sm"
                               className={classes.fileRemoveButton}
                               onClick={() => {
-                                setPreviewUrl('');
+                                setPreviewUrl("");
                                 onChange(null);
                               }}
                             >
@@ -301,7 +339,9 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                           </div>
                         </div>
 
-                        <FormDescription>Upload your brand logo (max 5MB, JPG, PNG, or WebP)</FormDescription>
+                        <FormDescription>
+                          Upload your brand logo (max 5MB, JPG, PNG, or WebP)
+                        </FormDescription>
 
                         <FormMessage />
                       </Stack>
@@ -316,7 +356,12 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                     <FormItem>
                       <FormLabel>Brand Website</FormLabel>
                       <FormControl>
-                        <Input type="url" placeholder="https://example.com" disabled={!isBrandingEnabled} {...field} />
+                        <Input
+                          type="url"
+                          placeholder="https://example.com"
+                          disabled={!isBrandingEnabled}
+                          {...field}
+                        />
                       </FormControl>
 
                       <FormDescription>Your brand website URL</FormDescription>
@@ -341,7 +386,9 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                         />
                       </FormControl>
 
-                      <FormDescription>Additional brand information to display at the bottom of emails</FormDescription>
+                      <FormDescription>
+                        Additional brand information to display at the bottom of emails
+                      </FormDescription>
 
                       <FormMessage />
                     </FormItem>
@@ -351,7 +398,10 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
             </Section>
 
             {hasAdvancedBranding && (
-              <Section title="Colours" description="Customise the colours used on your signing pages.">
+              <Section
+                title="Colours"
+                description="Customise the colours used on your signing pages."
+              >
                 <div className={classes.section}>
                   {!isBrandingEnabled && <div className={classes.disabledVeil} />}
 
@@ -367,7 +417,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`background-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.background}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -387,7 +437,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`foreground-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.foreground}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -407,7 +457,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`primary-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.primary}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -427,7 +477,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`primary-foreground-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.primaryForeground}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -447,7 +497,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`border-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.border}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -467,7 +517,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                             <ColorPicker
                               key={`ring-${colorPickerKey}`}
                               nonce={nonce}
-                              value={field.value ?? ''}
+                              value={field.value ?? ""}
                               defaultValue={DEFAULT_BRAND_COLORS.ring}
                               onChange={(color) => field.onChange(color)}
                             />
@@ -487,11 +537,13 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                           <Input
                             type="text"
                             placeholder={DEFAULT_BRAND_RADIUS}
-                            value={field.value ?? ''}
+                            value={field.value ?? ""}
                             onChange={(e) => field.onChange(e.target.value)}
                           />
                         </FormControl>
-                        <FormDescription>Border radius size in REM units (e.g. 0.5rem).</FormDescription>
+                        <FormDescription>
+                          Border radius size in REM units (e.g. 0.5rem).
+                        </FormDescription>
 
                         <FormMessage />
                       </FormItem>
@@ -508,7 +560,9 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
 
                   <Accordion type="single" collapsible>
                     <AccordionItem value="custom-css" className={classes.cssItem}>
-                      <AccordionTrigger className={classes.cssTrigger}>Advanced — Custom CSS</AccordionTrigger>
+                      <AccordionTrigger className={classes.cssTrigger}>
+                        Advanced — Custom CSS
+                      </AccordionTrigger>
 
                       <AccordionContent className={classes.cssContent}>
                         <FormField
@@ -524,14 +578,14 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
 }`}
                                   className={classes.cssTextarea}
                                   {...field}
-                                  value={field.value ?? ''}
+                                  value={field.value ?? ""}
                                 />
                               </FormControl>
 
                               <FormDescription>
-                                Custom CSS is sanitised on save. Layout-breaking properties, remote URLs, and
-                                pseudo-elements are stripped automatically. Any rules dropped during sanitisation will
-                                be shown after you save.
+                                Custom CSS is sanitised on save. Layout-breaking properties, remote
+                                URLs, and pseudo-elements are stripped automatically. Any rules
+                                dropped during sanitisation will be shown after you save.
                               </FormDescription>
 
                               <FormMessage />

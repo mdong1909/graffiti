@@ -5,7 +5,7 @@
     max-width: 350px;
   }
 
-  [data-mantine-color-scheme='dark'] .logo {
+  [data-mantine-color-scheme="dark"] .logo {
     filter: invert(1);
   }
 

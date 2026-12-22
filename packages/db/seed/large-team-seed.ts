@@ -1,5 +1,5 @@
-import { closeNodeDb } from '../src/client';
-import { seedTeam } from './teams';
+import { closeNodeDb } from "../src/client";
+import { seedTeam } from "./teams";
 
 /**
  * One-off seed script: creates a team with a large number of members.
@@ -30,7 +30,7 @@ const main = async () => {
   try {
     await seedLargeTeam();
   } catch (error) {
-    console.error('[SEEDING]: Failed to seed large team.');
+    console.error("[SEEDING]: Failed to seed large team.");
     console.error(error);
     process.exitCode = 1;
   } finally {

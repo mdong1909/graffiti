@@ -1,31 +1,31 @@
-import { createTeamEmailVerification } from '@graffiti/lib/server-only/team/create-team-email-verification';
-import { deleteTeamEmail } from '@graffiti/lib/server-only/team/delete-team-email';
-import { deleteTeamEmailVerification } from '@graffiti/lib/server-only/team/delete-team-email-verification';
-import { resendTeamEmailVerification } from '@graffiti/lib/server-only/team/resend-team-email-verification';
-import { updateTeamEmail } from '@graffiti/lib/server-only/team/update-team-email';
+import { createTeamEmailVerification } from "@graffiti/lib/server-only/team/create-team-email-verification";
+import { deleteTeamEmail } from "@graffiti/lib/server-only/team/delete-team-email";
+import { deleteTeamEmailVerification } from "@graffiti/lib/server-only/team/delete-team-email-verification";
+import { resendTeamEmailVerification } from "@graffiti/lib/server-only/team/resend-team-email-verification";
+import { updateTeamEmail } from "@graffiti/lib/server-only/team/update-team-email";
 import {
   ZCreateTeamEmailVerificationMutationSchema,
   ZDeleteTeamEmailMutationSchema,
   ZDeleteTeamEmailVerificationMutationSchema,
   ZResendTeamEmailVerificationMutationSchema,
   ZUpdateTeamEmailMutationSchema,
-} from '@graffiti/lib/types/team/schema';
-import { dataView } from '@nkzw/fate/server';
+} from "@graffiti/lib/types/team/schema";
+import { dataView } from "@nkzw/fate/server";
 
-import { readRecord, viewerMutation } from '../define';
-import { readTeamId } from '../team/mutations';
+import { readRecord, viewerMutation } from "../define";
+import { readTeamId } from "../team/mutations";
 
 /**
  * A team email a write touched, by its team's id alone. Deleting one is allowed both to the team's managers and to
  * the person whose address it is, who may not belong to the team.
  */
-const teamEmailIdDataView = dataView<{ id: number }>('TeamEmail')({
+const teamEmailIdDataView = dataView<{ id: number }>("TeamEmail")({
   id: true,
 });
 
 export const teamEmailMutations = {
-  'teamEmail.update': viewerMutation({
-    type: 'Team',
+  "teamEmail.update": viewerMutation({
+    type: "Team",
     input: ZUpdateTeamEmailMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       await updateTeamEmail({
@@ -37,8 +37,8 @@ export const teamEmailMutations = {
     },
   }),
 
-  'teamEmail.delete': viewerMutation({
-    type: 'TeamEmail',
+  "teamEmail.delete": viewerMutation({
+    type: "TeamEmail",
     input: ZDeleteTeamEmailMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId } = input;
@@ -53,8 +53,8 @@ export const teamEmailMutations = {
     },
   }),
 
-  'teamEmail.sendVerification': viewerMutation({
-    type: 'Team',
+  "teamEmail.sendVerification": viewerMutation({
+    type: "Team",
     input: ZCreateTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, email, name } = input;
@@ -72,8 +72,8 @@ export const teamEmailMutations = {
     },
   }),
 
-  'teamEmail.resendVerification': viewerMutation({
-    type: 'Team',
+  "teamEmail.resendVerification": viewerMutation({
+    type: "Team",
     input: ZResendTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId } = input;
@@ -87,8 +87,8 @@ export const teamEmailMutations = {
     },
   }),
 
-  'teamEmail.deleteVerification': viewerMutation({
-    type: 'Team',
+  "teamEmail.deleteVerification": viewerMutation({
+    type: "Team",
     input: ZDeleteTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId } = input;

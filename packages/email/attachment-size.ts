@@ -20,8 +20,14 @@ type FitsInMessageOptions = {
  * `void/email` rejects any message above 5 MiB once encoded with `MIME_ERROR`, so decide before
  * sending whether the attachments can travel with the message.
  */
-export const attachmentsFitInMessage = ({ attachmentByteLengths, bodyByteLength }: FitsInMessageOptions) => {
-  const attachmentBytes = attachmentByteLengths.reduce((total, length) => total + getBase64MimeSize(length), 0);
+export const attachmentsFitInMessage = ({
+  attachmentByteLengths,
+  bodyByteLength,
+}: FitsInMessageOptions) => {
+  const attachmentBytes = attachmentByteLengths.reduce(
+    (total, length) => total + getBase64MimeSize(length),
+    0,
+  );
 
   return attachmentBytes + bodyByteLength * 2 + MIME_OVERHEAD_BYTES <= MAX_ENCODED_MESSAGE_BYTES;
 };

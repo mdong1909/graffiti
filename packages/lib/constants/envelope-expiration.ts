@@ -1,9 +1,9 @@
-import type { DurationLikeObject } from 'luxon';
-import { Duration } from 'luxon';
-import { z } from 'zod';
+import type { DurationLikeObject } from "luxon";
+import { Duration } from "luxon";
+import { z } from "zod";
 
 export const ZEnvelopeExpirationDurationPeriod = z.object({
-  unit: z.enum(['day', 'week', 'month', 'year']),
+  unit: z.enum(["day", "week", "month", "year"]),
   amount: z.number().int().min(1),
 });
 
@@ -19,15 +19,18 @@ export const ZEnvelopeExpirationPeriod = z.union([
 export type TEnvelopeExpirationPeriod = z.infer<typeof ZEnvelopeExpirationPeriod>;
 export type TEnvelopeExpirationDurationPeriod = z.infer<typeof ZEnvelopeExpirationDurationPeriod>;
 
-const UNIT_TO_LUXON_KEY: Record<TEnvelopeExpirationDurationPeriod['unit'], keyof DurationLikeObject> = {
-  day: 'days',
-  week: 'weeks',
-  month: 'months',
-  year: 'years',
+const UNIT_TO_LUXON_KEY: Record<
+  TEnvelopeExpirationDurationPeriod["unit"],
+  keyof DurationLikeObject
+> = {
+  day: "days",
+  week: "weeks",
+  month: "months",
+  year: "years",
 };
 
 export const DEFAULT_ENVELOPE_EXPIRATION_PERIOD: TEnvelopeExpirationDurationPeriod = {
-  unit: 'month',
+  unit: "month",
   amount: 3,
 };
 
@@ -51,7 +54,7 @@ export const resolveExpiresAt = (rawPeriod: unknown): Date | null => {
 
   const parsed = ZEnvelopeExpirationPeriod.parse(rawPeriod);
 
-  if ('disabled' in parsed) {
+  if ("disabled" in parsed) {
     return null;
   }
 

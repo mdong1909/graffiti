@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZExternal2FAEndpointDataSchema } from "@graffiti/lib/types/external-2fa-endpoint";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -19,18 +19,18 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { External2faEndpointView } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { External2faEndpointView } from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 const ZEditExternal2FAEndpointFormSchema = ZExternal2FAEndpointDataSchema;
 
@@ -41,7 +41,10 @@ export type External2FAEndpointEditDialogProps = {
   trigger: React.ReactNode;
 };
 
-export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2FAEndpointEditDialogProps) => {
+export const External2FAEndpointEditDialog = ({
+  webhookUrl,
+  trigger,
+}: External2FAEndpointEditDialogProps) => {
   const team = useCurrentTeam();
   const fate = useFateClient();
 
@@ -71,13 +74,13 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
+        form.setError("webhookUrl", { message: "The URL must use HTTPS." });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We could not update the endpoint. Please try again later.',
+      form.setError("root", {
+        message: "We could not update the endpoint. Please try again later.",
       });
     }
   };
@@ -87,7 +90,7 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
       return;
     }
 
-    form.clearErrors('root');
+    form.clearErrors("root");
     setOpen(value);
   };
 

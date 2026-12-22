@@ -1,12 +1,15 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import type { TAdminSearchResponse, TAdminSearchResultType } from '@graffiti/lib/types/admin/admin-search';
-import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from '@graffiti/lib/types/admin/admin-search';
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useState } from 'react';
-import type { PromptCategory, PromptItem } from './app-command-menu.types';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import type {
+  TAdminSearchResponse,
+  TAdminSearchResultType,
+} from "@graffiti/lib/types/admin/admin-search";
+import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from "@graffiti/lib/types/admin/admin-search";
+import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import type { PromptCategory, PromptItem } from "./app-command-menu.types";
 
 /**
  * The maximum number of results the admin search returns per resource type.
@@ -14,10 +17,10 @@ import type { PromptCategory, PromptItem } from './app-command-menu.types';
 const ADMIN_SEARCH_RESULTS_CAP = 5;
 
 const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, string> = {
-  document: 'Documents',
-  user: 'Users',
-  team: 'Teams',
-  recipient: 'Recipients',
+  document: "Documents",
+  user: "Users",
+  team: "Teams",
+  recipient: "Recipients",
 };
 
 const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, Icon> = {
@@ -31,12 +34,13 @@ const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, Icon> = {
  * Admin list pages which support prefilling their search from the URL, used
  * for the "View all results" links on capped groups.
  */
-const ADMIN_GROUP_LIST_PATHS: Partial<Record<TAdminSearchResultType, (_query: string) => string>> = {
-  document: (query) => `/admin/documents?term=${encodeURIComponent(query)}`,
-  user: (query) => `/admin/users?query=${encodeURIComponent(query)}`,
-  team: (query) => `/admin/teams?query=${encodeURIComponent(query)}`,
-  recipient: (query) => `/admin/documents?term=${encodeURIComponent(`recipient:${query}`)}`,
-};
+const ADMIN_GROUP_LIST_PATHS: Partial<Record<TAdminSearchResultType, (_query: string) => string>> =
+  {
+    document: (query) => `/admin/documents?term=${encodeURIComponent(query)}`,
+    user: (query) => `/admin/users?query=${encodeURIComponent(query)}`,
+    team: (query) => `/admin/teams?query=${encodeURIComponent(query)}`,
+    recipient: (query) => `/admin/documents?term=${encodeURIComponent(`recipient:${query}`)}`,
+  };
 
 export type UseAdminSearchCategoriesOptions = {
   /**
@@ -63,7 +67,9 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
   // the endpoint's length limit are skipped entirely instead of being sent
   // and rejected.
   const hasValidAdminSearch =
-    isUserAdmin && query.length <= ADMIN_SEARCH_MAX_QUERY_LENGTH && (query.length > 3 || /^\d+$/.test(query));
+    isUserAdmin &&
+    query.length <= ADMIN_SEARCH_MAX_QUERY_LENGTH &&
+    (query.length > 3 || /^\d+$/.test(query));
 
   const {
     data: adminSearchData,
@@ -89,7 +95,10 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
         sublabel: result.sublabel,
         path: result.path,
         icon: ADMIN_GROUP_ICONS[group.type],
-        initials: group.type === 'user' || group.type === 'recipient' ? extractInitials(result.label) : undefined,
+        initials:
+          group.type === "user" || group.type === "recipient"
+            ? extractInitials(result.label)
+            : undefined,
       }));
 
       // Capped groups link to the full admin list page with the search
@@ -97,7 +106,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
       if (isCapped && buildListPath) {
         items.push({
           id: `admin-${group.type}-view-all`,
-          label: 'View all results',
+          label: "View all results",
           path: buildListPath(query),
           icon: ArrowRightIcon,
         });

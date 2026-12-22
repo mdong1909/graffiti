@@ -1,31 +1,31 @@
-import { db } from '@graffiti/db';
-import { envelopeContents, envelopeItems, envelopes, recipients } from '@graffiti/db/schema';
-import type { DataContent, DocumentData, EnvelopeItem } from '@graffiti/db/types';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { DataContentType } from '@graffiti/lib/types/data-content-meta';
-import type { DocumentDataVersion } from '@graffiti/lib/types/document';
-import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { logger } from '@graffiti/lib/utils/logger';
-import { and, eq, exists } from 'drizzle-orm';
-import type { Context } from 'hono';
+import { db } from "@graffiti/db";
+import { envelopeContents, envelopeItems, envelopes, recipients } from "@graffiti/db/schema";
+import type { DataContent, DocumentData, EnvelopeItem } from "@graffiti/db/types";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { DataContentType } from "@graffiti/lib/types/data-content-meta";
+import type { DocumentDataVersion } from "@graffiti/lib/types/document";
+import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { logger } from "@graffiti/lib/utils/logger";
+import { and, eq, exists } from "drizzle-orm";
+import type { Context } from "hono";
 
-import { getOptionalSessionState } from '../require-session';
-import { getEtag } from './etag';
-import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from './files.helpers';
+import { getOptionalSessionState } from "../require-session";
+import { getEtag } from "./etag";
+import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from "./files.helpers";
 
-type FileVersion = 'signed' | 'original' | 'pending';
+type FileVersion = "signed" | "original" | "pending";
 
-const isPdfVersion = (version: string | undefined): version is 'initial' | 'current' => {
-  return version === 'initial' || version === 'current';
+const isPdfVersion = (version: string | undefined): version is "initial" | "current" => {
+  return version === "initial" || version === "current";
 };
 
 const isFileVersion = (version: string | undefined): version is FileVersion => {
-  return version === 'signed' || version === 'original' || version === 'pending';
+  return version === "signed" || version === "original" || version === "pending";
 };
 
 const hasTokenAccessToEnvelope = (token: string) => {
-  return token.startsWith('qr_')
+  return token.startsWith("qr_")
     ? eq(envelopes.qrToken, token)
     : exists(
         db
@@ -61,20 +61,25 @@ const findEnvelopeItemByToken = async (options: { token: string; envelopeItemId:
  */
 export const handleSessionEnvelopeItemFile = async (
   c: Context,
-  options: { envelopeId: string; envelopeItemId: string; version: string | undefined; isDownload: boolean },
+  options: {
+    envelopeId: string;
+    envelopeItemId: string;
+    version: string | undefined;
+    isDownload: boolean;
+  },
 ) => {
   const { envelopeId, envelopeItemId, isDownload } = options;
 
-  const version = options.version ?? 'signed';
+  const version = options.version ?? "signed";
 
   if (!isFileVersion(version)) {
-    return c.json({ error: 'Invalid version' }, 400);
+    return c.json({ error: "Invalid version" }, 400);
   }
 
   const session = getOptionalSessionState();
 
   if (!session) {
-    return c.json({ error: 'Unauthorized' }, 401);
+    return c.json({ error: "Unauthorized" }, 401);
   }
 
   const envelope = await db.query.envelopes.findFirst({
@@ -96,13 +101,13 @@ export const handleSessionEnvelopeItemFile = async (
   });
 
   if (!envelope) {
-    return c.json({ error: 'Envelope not found' }, 404);
+    return c.json({ error: "Envelope not found" }, 404);
   }
 
   const [envelopeItem] = envelope.envelopeItems;
 
   if (!envelopeItem) {
-    return c.json({ error: 'Envelope item not found' }, 404);
+    return c.json({ error: "Envelope item not found" }, 404);
   }
 
   const hasAccess = await checkEnvelopeFileAccess({
@@ -111,11 +116,14 @@ export const handleSessionEnvelopeItemFile = async (
   });
 
   if (!hasAccess) {
-    return c.json({ error: 'User does not have access to the team that this envelope is associated with' }, 403);
+    return c.json(
+      { error: "User does not have access to the team that this envelope is associated with" },
+      403,
+    );
   }
 
   if (!envelopeItem.documentData) {
-    return c.json({ error: 'Document data not found' }, 404);
+    return c.json({ error: "Document data not found" }, 404);
   }
 
   if (!isDownload) {
@@ -123,7 +131,7 @@ export const handleSessionEnvelopeItemFile = async (
       title: envelopeItem.title,
       status: envelope.status,
       documentData: envelopeItem.documentData,
-      version: 'signed',
+      version: "signed",
       isDownload: false,
       context: c,
     });
@@ -136,7 +144,7 @@ export const handleSessionEnvelopeItemFile = async (
     context: c,
   } as const;
 
-  if (version === 'pending') {
+  if (version === "pending") {
     return await handleEnvelopeItemFileRequest({
       ...baseOptions,
       version,
@@ -165,14 +173,19 @@ export const handleSessionEnvelopeItemFile = async (
  */
 export const handleTokenEnvelopeItemFile = async (
   c: Context,
-  options: { token: string; envelopeItemId: string; version: string | undefined; isDownload: boolean },
+  options: {
+    token: string;
+    envelopeItemId: string;
+    version: string | undefined;
+    isDownload: boolean;
+  },
 ) => {
   const { token, envelopeItemId, isDownload } = options;
 
-  const version = options.version ?? 'signed';
+  const version = options.version ?? "signed";
 
-  if (version !== 'signed' && version !== 'original') {
-    return c.json({ error: 'Invalid version' }, 400);
+  if (version !== "signed" && version !== "original") {
+    return c.json({ error: "Invalid version" }, 400);
   }
 
   const envelopeItem = await findEnvelopeItemByToken({
@@ -181,18 +194,18 @@ export const handleTokenEnvelopeItemFile = async (
   });
 
   if (!envelopeItem) {
-    return c.json({ error: 'Envelope item not found' }, 404);
+    return c.json({ error: "Envelope item not found" }, 404);
   }
 
   if (!envelopeItem.documentData) {
-    return c.json({ error: 'Document data not found' }, 404);
+    return c.json({ error: "Document data not found" }, 404);
   }
 
   return await handleEnvelopeItemFileRequest({
     title: envelopeItem.title,
     status: envelopeItem.envelope.status,
     documentData: envelopeItem.documentData,
-    version: isDownload ? version : 'signed',
+    version: isDownload ? version : "signed",
     isDownload,
     context: c,
   });
@@ -209,11 +222,11 @@ type EnvelopeItemPdfOptions = {
 // Hard cached by documentDataId, which changes whenever the document does.
 const respondWithEnvelopeItemPdf = async ({ c, envelopeItem, version }: EnvelopeItemPdfOptions) => {
   const documentDataToUse =
-    version === 'current' ? envelopeItem.documentData.data : envelopeItem.documentData.initialData;
+    version === "current" ? envelopeItem.documentData.data : envelopeItem.documentData.initialData;
 
   const etag = getEtag(documentDataToUse);
 
-  if (c.req.header('If-None-Match') === etag) {
+  if (c.req.header("If-None-Match") === etag) {
     return c.body(null, 304);
   }
 
@@ -226,30 +239,35 @@ const respondWithEnvelopeItemPdf = async ({ c, envelopeItem, version }: Envelope
   });
 
   if (!file) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
-  c.header('Content-Type', 'application/pdf');
-  c.header('ETag', etag);
-  c.header('Cache-Control', 'private, max-age=31536000, immutable');
+  c.header("Content-Type", "application/pdf");
+  c.header("ETag", etag);
+  c.header("Cache-Control", "private, max-age=31536000, immutable");
 
   return c.body(toArrayBufferBytes(file));
 };
 
 export const handleSessionEnvelopeItemPdf = async (
   c: Context,
-  options: { envelopeId: string; envelopeItemId: string; documentDataId: string; version: string | undefined },
+  options: {
+    envelopeId: string;
+    envelopeItemId: string;
+    documentDataId: string;
+    version: string | undefined;
+  },
 ) => {
   const { envelopeId, envelopeItemId, documentDataId, version } = options;
 
   if (!isPdfVersion(version)) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const session = getOptionalSessionState();
 
   if (!session) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const envelopeItem = await db.query.envelopeItems.findFirst({
@@ -272,7 +290,7 @@ export const handleSessionEnvelopeItemPdf = async (
   });
 
   if (!envelopeItem) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const hasAccess = await checkEnvelopeFileAccess({
@@ -281,7 +299,7 @@ export const handleSessionEnvelopeItemPdf = async (
   });
 
   if (!hasAccess) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   return await respondWithEnvelopeItemPdf({
@@ -304,7 +322,7 @@ export const handleTokenEnvelopeItemPdf = async (
   const { token, envelopeId, envelopeItemId, documentDataId, version } = options;
 
   if (!isPdfVersion(version)) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const envelopeItem = await db.query.envelopeItems.findFirst({
@@ -317,7 +335,11 @@ export const handleTokenEnvelopeItemPdf = async (
             .select({ id: envelopes.id })
             .from(envelopes)
             .where(
-              and(eq(envelopes.id, envelopeId), eq(envelopes.id, items.envelopeId), hasTokenAccessToEnvelope(token)),
+              and(
+                eq(envelopes.id, envelopeId),
+                eq(envelopes.id, items.envelopeId),
+                hasTokenAccessToEnvelope(token),
+              ),
             ),
         ),
       ),
@@ -327,7 +349,7 @@ export const handleTokenEnvelopeItemPdf = async (
   });
 
   if (!envelopeItem) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   return await respondWithEnvelopeItemPdf({
@@ -341,12 +363,12 @@ export const handleTokenEnvelopeItemPdf = async (
 // metadata and is never sniffed.
 const respondWithDataContentImage = async (c: Context, dataContent: DataContent) => {
   if (dataContent.metadata.type !== DataContentType.IMAGE) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const etag = getEtag(dataContent.data);
 
-  if (c.req.header('If-None-Match') === etag) {
+  if (c.req.header("If-None-Match") === etag) {
     return c.body(null, 304);
   }
 
@@ -359,13 +381,13 @@ const respondWithDataContentImage = async (c: Context, dataContent: DataContent)
   });
 
   if (!file) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
-  c.header('Content-Type', dataContent.metadata.mimeType);
-  c.header('X-Content-Type-Options', 'nosniff');
-  c.header('ETag', etag);
-  c.header('Cache-Control', 'private, max-age=31536000, immutable');
+  c.header("Content-Type", dataContent.metadata.mimeType);
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("ETag", etag);
+  c.header("Cache-Control", "private, max-age=31536000, immutable");
 
   return c.body(toArrayBufferBytes(file));
 };
@@ -379,11 +401,14 @@ export const handleSessionDataContentImage = async (
   const session = getOptionalSessionState();
 
   if (!session) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const envelopeContent = await db.query.envelopeContents.findFirst({
-    where: and(eq(envelopeContents.envelopeId, envelopeId), eq(envelopeContents.dataContentId, dataContentId)),
+    where: and(
+      eq(envelopeContents.envelopeId, envelopeId),
+      eq(envelopeContents.dataContentId, dataContentId),
+    ),
     with: {
       dataContent: true,
       envelope: {
@@ -397,7 +422,7 @@ export const handleSessionDataContentImage = async (
   });
 
   if (!envelopeContent?.dataContent) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   const { dataContent, envelope } = envelopeContent;
@@ -408,7 +433,7 @@ export const handleSessionDataContentImage = async (
   });
 
   if (!hasAccess) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   return await respondWithDataContentImage(c, dataContent);
@@ -438,7 +463,7 @@ export const handleTokenDataContentImage = async (
   });
 
   if (!envelopeContent?.dataContent) {
-    return c.json({ error: 'Not found' }, 404);
+    return c.json({ error: "Not found" }, 404);
   }
 
   return await respondWithDataContentImage(c, envelopeContent.dataContent);

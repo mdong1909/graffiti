@@ -1,20 +1,20 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { db } from '@graffiti/db/node';
-import { envelopeItems, envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { and, asc, desc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { db } from "@graffiti/db/node";
+import { envelopeItems, envelopes } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 test.use({
   storageState: {
@@ -23,51 +23,62 @@ test.use({
   },
 });
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
+const examplePdfBuffer = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
 
-const multiPagePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/field-font-alignment.pdf'));
+const multiPagePdfBuffer = fs.readFileSync(
+  path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+);
 
 // --- Shared helpers ---
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
+  await surface.root.getByRole("button", { name: "Update" }).click();
 
-  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 const getEditButton = (root: Page, index: number) =>
   root.locator('[data-testid^="envelope-item-edit-button-"]').nth(index);
 
-const getEditDialog = (root: Page) => root.getByRole('dialog');
+const getEditDialog = (root: Page) => root.getByRole("dialog");
 
-const getEditDialogTitleInput = (root: Page) => root.locator('[data-testid="envelope-item-edit-title-input"]');
+const getEditDialogTitleInput = (root: Page) =>
+  root.locator('[data-testid="envelope-item-edit-title-input"]');
 
-const getEditDialogDropzone = (root: Page) => root.locator('[data-testid="envelope-item-edit-dropzone"]');
+const getEditDialogDropzone = (root: Page) =>
+  root.locator('[data-testid="envelope-item-edit-dropzone"]');
 
-const getEditDialogSelectedFile = (root: Page) => root.locator('[data-testid="envelope-item-edit-selected-file"]');
+const getEditDialogSelectedFile = (root: Page) =>
+  root.locator('[data-testid="envelope-item-edit-selected-file"]');
 
-const getEditDialogClearFileButton = (root: Page) => root.locator('[data-testid="envelope-item-edit-clear-file"]');
+const getEditDialogClearFileButton = (root: Page) =>
+  root.locator('[data-testid="envelope-item-edit-clear-file"]');
 
-const getEditDialogUpdateButton = (root: Page) => root.locator('[data-testid="envelope-item-edit-update-button"]');
+const getEditDialogUpdateButton = (root: Page) =>
+  root.locator('[data-testid="envelope-item-edit-update-button"]');
 
 const assertPdfPageCount = async (root: Page, expectedCount: number) => {
-  await expect(root.locator('[data-pdf-content]').first()).toHaveAttribute('data-page-count', String(expectedCount), {
-    timeout: 15_000,
-  });
+  await expect(root.locator("[data-pdf-content]").first()).toHaveAttribute(
+    "data-page-count",
+    String(expectedCount),
+    {
+      timeout: 15_000,
+    },
+  );
 };
 
 const navigateToFieldsPage = async (surface: TEnvelopeEditorSurface) => {
   // Set up a recipient first so the fields page is functional.
   await clickAddMyselfButton(surface.root);
 
-  await clickEnvelopeEditorStep(surface.root, 'addFields');
+  await clickEnvelopeEditorStep(surface.root, "addFields");
 
   // Wait for the file selector to be visible on the fields page.
   await expect(getEditButton(surface.root, 0)).toBeAttached({ timeout: 10_000 });
@@ -95,7 +106,7 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(titleInput).toBeVisible();
 
   await titleInput.clear();
-  await titleInput.fill('Renamed Document');
+  await titleInput.fill("Renamed Document");
 
   // Update button should be disabled without a replacement file.
   await expect(getEditDialogUpdateButton(surface.root)).toBeDisabled();
@@ -106,8 +117,8 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
 
   const fileInput = dropzone.locator('input[type="file"]');
   await fileInput.setInputFiles({
-    name: 'example.pdf',
-    mimeType: 'application/pdf',
+    name: "example.pdf",
+    mimeType: "application/pdf",
     buffer: examplePdfBuffer,
   });
 
@@ -139,8 +150,8 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
 
   const fileInput = dropzone.locator('input[type="file"]');
   await fileInput.setInputFiles({
-    name: 'field-font-alignment.pdf',
-    mimeType: 'application/pdf',
+    name: "field-font-alignment.pdf",
+    mimeType: "application/pdf",
     buffer: multiPagePdfBuffer,
   });
 
@@ -171,8 +182,8 @@ const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
 
   const fileInput = dropzone.locator('input[type="file"]');
   await fileInput.setInputFiles({
-    name: 'to-be-cleared.pdf',
-    mimeType: 'application/pdf',
+    name: "to-be-cleared.pdf",
+    mimeType: "application/pdf",
     buffer: examplePdfBuffer,
   });
 
@@ -212,29 +223,29 @@ const assertRenamePersistedInDatabase = async ({
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.envelopeItems.length).toBeGreaterThanOrEqual(1);
-  expect(envelope.envelopeItems[0].title).toBe('Renamed Document');
+  expect(envelope.envelopeItems[0].title).toBe("Renamed Document");
 };
 
 // --- Tests ---
 
-test.describe('document editor', () => {
-  test('should rename an envelope item from the fields page', async ({ page }) => {
+test.describe("document editor", () => {
+  test("should rename an envelope item from the fields page", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runRenameFlow(surface);
 
     await assertRenamePersistedInDatabase({ surface, ...result });
   });
 
-  test('should replace a PDF from the fields page', async ({ page }) => {
+  test("should replace a PDF from the fields page", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runReplacePdfFlow(surface);
   });
 
-  test('should clear a selected file before submitting', async ({ page }) => {
+  test("should clear a selected file before submitting", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runClearFileSelectionFlow(surface);
   });

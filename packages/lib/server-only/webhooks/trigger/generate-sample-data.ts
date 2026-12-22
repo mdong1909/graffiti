@@ -8,24 +8,27 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@graffiti/db/enums';
+} from "@graffiti/db/enums";
 
-import type { TWebhookDocumentEventType } from '../../../types/webhook-event';
-import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
-import type { TWebhookDocument } from '../../../types/webhook-payload';
+import type { TWebhookDocumentEventType } from "../../../types/webhook-event";
+import { WEBHOOK_EVENT_TYPE } from "../../../types/webhook-event";
+import type { TWebhookDocument } from "../../../types/webhook-payload";
 
-type TWebhookRecipient = TWebhookDocument['recipients'][number];
+type TWebhookRecipient = TWebhookDocument["recipients"][number];
 
 /**
  * The document a test delivery carries, shaped like a real one for the event.
  */
-export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, now = new Date()): TWebhookDocument => {
+export const generateSampleWebhookDocument = (
+  event: TWebhookDocumentEventType,
+  now = new Date(),
+): TWebhookDocument => {
   const signer: TWebhookRecipient = {
     id: 51,
-    envelopeId: 'env_123',
-    email: 'signer@example.com',
-    name: 'Signer',
-    token: 'SIGNING_TOKEN',
+    envelopeId: "env_123",
+    email: "signer@example.com",
+    name: "Signer",
+    token: "SIGNING_TOKEN",
     documentDeletedAt: null,
     expiresAt: null,
     expirationNotifiedAt: null,
@@ -52,13 +55,13 @@ export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, 
   };
 
   const document: TWebhookDocument = {
-    envelopeId: 'env_123',
+    envelopeId: "env_123",
     externalId: null,
     userId: 1,
     authOptions: null,
     formValues: null,
     visibility: DocumentVisibility.EVERYONE,
-    title: 'contract.pdf',
+    title: "contract.pdf",
     status: DocumentStatus.DRAFT,
     createdAt: now,
     updatedAt: now,
@@ -67,18 +70,18 @@ export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, 
     teamId: null,
     source: DocumentSource.DOCUMENT,
     documentMeta: {
-      id: 'doc_meta_123',
-      subject: 'Please sign this document',
-      message: 'Hello, please review and sign this document.',
-      timezone: 'Etc/UTC',
-      dateFormat: 'yyyy-MM-dd hh:mm a',
+      id: "doc_meta_123",
+      subject: "Please sign this document",
+      message: "Hello, please review and sign this document.",
+      timezone: "Etc/UTC",
+      dateFormat: "yyyy-MM-dd hh:mm a",
       redirectUrl: null,
       signingOrder: DocumentSigningOrder.PARALLEL,
       allowDictateNextSigner: false,
       typedSignatureEnabled: true,
       uploadSignatureEnabled: true,
       drawSignatureEnabled: true,
-      language: 'en',
+      language: "en",
       distributionMethod: DocumentDistributionMethod.EMAIL,
       emailSettings: null,
     },
@@ -122,7 +125,7 @@ export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, 
           signedAt: now,
           readStatus: ReadStatus.OPENED,
           signingStatus: SigningStatus.REJECTED,
-          rejectionReason: 'I do not agree with the terms',
+          rejectionReason: "I do not agree with the terms",
         },
       ],
     }),
@@ -138,10 +141,10 @@ export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, 
         expiresAt: new Date(now.getTime() - 60_000),
         expirationNotifiedAt: now,
       }),
-    [WEBHOOK_EVENT_TYPE.TEMPLATE_CREATED]: () => template('My Template'),
-    [WEBHOOK_EVENT_TYPE.TEMPLATE_UPDATED]: () => template('My Updated Template'),
-    [WEBHOOK_EVENT_TYPE.TEMPLATE_DELETED]: () => template('Deleted Template'),
-    [WEBHOOK_EVENT_TYPE.TEMPLATE_USED]: () => template('Document from Template'),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_CREATED]: () => template("My Template"),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_UPDATED]: () => template("My Updated Template"),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_DELETED]: () => template("Deleted Template"),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_USED]: () => template("Document from Template"),
   };
 
   return samples[event]();

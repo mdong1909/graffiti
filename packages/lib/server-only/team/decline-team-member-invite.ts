@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { TeamMemberInviteStatus } from '@graffiti/db/enums';
-import { teamMemberInvites } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { TeamMemberInviteStatus } from "@graffiti/db/enums";
+import { teamMemberInvites } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 type DeclineTeamMemberInviteOptions = {
   token: string;

@@ -5,17 +5,24 @@ import {
   FIELD_DEFAULT_LETTER_SPACING,
   FIELD_DEFAULT_LINE_HEIGHT,
   ZTextFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TTextFieldMeta as TextFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { Box, Group } from '@mantine/core';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TTextFieldMeta as TextFieldMeta } from "@graffiti/lib/types/field-meta";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Box, Group } from "@mantine/core";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 import {
   EditorGenericFontSizeField,
   EditorGenericLetterSpacingField,
@@ -24,8 +31,8 @@ import {
   EditorGenericRequiredField,
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
-} from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZTextFieldFormSchema = ZTextFieldMeta.pick({
   label: true,
@@ -45,8 +52,8 @@ const ZTextFieldFormSchema = ZTextFieldMeta.pick({
     return !data.readOnly || (data.text && data.text.length > 0);
   },
   {
-    message: 'A read-only field must have text',
-    path: ['text'],
+    message: "A read-only field must have text",
+    path: ["text"],
   },
 );
 
@@ -59,17 +66,17 @@ type EditorFieldTextFormProps = {
 
 export const EditorFieldTextForm = ({
   value = {
-    type: 'text',
+    type: "text",
   },
   onValueChange,
 }: EditorFieldTextFormProps) => {
   const form = useForm<TTextFieldFormSchema>({
     resolver: zodFormResolver<TTextFieldFormSchema>(ZTextFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
-      label: value.label || '',
-      placeholder: value.placeholder || '',
-      text: value.text || '',
+      label: value.label || "",
+      placeholder: value.placeholder || "",
+      text: value.text || "",
       characterLimit: value.characterLimit || 0,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
@@ -92,12 +99,12 @@ export const EditorFieldTextForm = ({
     const validatedFormValues = ZTextFieldFormSchema.safeParse(formValues);
 
     if (formValues.readOnly && !formValues.text) {
-      void form.trigger('text');
+      void form.trigger("text");
     }
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'text',
+        type: "text",
         ...validatedFormValues.data,
       });
     }
@@ -136,7 +143,11 @@ export const EditorFieldTextForm = ({
               <FormItem>
                 <FormLabel>Placeholder</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-placeholder" placeholder="Field placeholder" {...field} />
+                  <Input
+                    data-testid="field-form-placeholder"
+                    placeholder="Field placeholder"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -185,17 +196,17 @@ export const EditorFieldTextForm = ({
                     data-testid="field-form-characterLimit"
                     placeholder="Character limit"
                     {...field}
-                    value={field.value || ''}
+                    value={field.value || ""}
                     onChange={(e) => {
                       const values = form.getValues();
                       const characterLimit = Number.parseInt(e.target.value, 10) || 0;
 
-                      field.onChange(characterLimit || '');
+                      field.onChange(characterLimit || "");
 
-                      const textValue = values.text || '';
+                      const textValue = values.text || "";
 
                       if (characterLimit > 0 && textValue.length > characterLimit) {
-                        form.setValue('text', textValue.slice(0, characterLimit));
+                        form.setValue("text", textValue.slice(0, characterLimit));
                       }
                     }}
                   />

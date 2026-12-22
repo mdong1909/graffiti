@@ -1,14 +1,20 @@
-import { ActionIcon, Alert, Loader } from '@mantine/core';
-import type { AlertProps, MantineColor } from '@mantine/core';
-import { CheckCircleIcon, InfoIcon, WarningIcon, WarningOctagonIcon, XIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { isValidElement } from 'react';
-import type { ReactElement, ReactNode } from 'react';
+import { ActionIcon, Alert, Loader } from "@mantine/core";
+import type { AlertProps, MantineColor } from "@mantine/core";
+import {
+  CheckCircleIcon,
+  InfoIcon,
+  WarningIcon,
+  WarningOctagonIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { isValidElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { POSITIVE_COLOR } from '../gravity/base/color';
-import classes from './notice.module.css';
+import { POSITIVE_COLOR } from "../gravity/base/color";
+import classes from "./notice.module.css";
 
-type NoticeTone = 'info' | 'warning' | 'danger' | 'positive' | 'neutral';
+type NoticeTone = "info" | "warning" | "danger" | "positive" | "neutral";
 
 type NoticeProps = {
   tone: NoticeTone;
@@ -23,7 +29,7 @@ type NoticeProps = {
   onDismiss?: () => void;
   dismissLabel?: string;
   className?: string;
-  'data-testid'?: string;
+  "data-testid"?: string;
   children?: ReactNode;
 };
 
@@ -38,9 +44,9 @@ export const Notice = ({
   isRunning = false,
   action,
   onDismiss,
-  dismissLabel = 'Dismiss',
+  dismissLabel = "Dismiss",
   className,
-  'data-testid': testId,
+  "data-testid": testId,
   children,
 }: NoticeProps) => {
   const ToneIcon = icon === undefined || isValidElement(icon) ? TONE_ICONS[tone] : icon;
@@ -60,7 +66,7 @@ export const Notice = ({
           <ToneIcon size={16} weight="fill" aria-hidden />
         )
       }
-      role={tone === 'danger' || tone === 'warning' ? 'alert' : 'status'}
+      role={tone === "danger" || tone === "warning" ? "alert" : "status"}
       classNames={ALERT_CLASSES}
       className={className}
       data-testid={testId}
@@ -69,7 +75,13 @@ export const Notice = ({
         <div className={classes.text}>{children}</div>
         {action && <span className={classes.action}>{action}</span>}
         {onDismiss && (
-          <ActionIcon size="sm" variant="transparent" c="inherit" aria-label={dismissLabel} onClick={onDismiss}>
+          <ActionIcon
+            size="sm"
+            variant="transparent"
+            c="inherit"
+            aria-label={dismissLabel}
+            onClick={onDismiss}
+          >
             <XIcon size={14} />
           </ActionIcon>
         )}
@@ -87,13 +99,13 @@ const TONE_ICONS: Record<NoticeTone, Icon> = {
 };
 
 const TONE_COLORS: Record<NoticeTone, MantineColor> = {
-  info: 'blue',
-  warning: 'yellow',
-  danger: 'red',
+  info: "blue",
+  warning: "yellow",
+  danger: "red",
   positive: POSITIVE_COLOR,
-  neutral: 'gray',
+  neutral: "gray",
 };
 
 const ALERT_CLASSES = {
   icon: classes.icon,
-} satisfies AlertProps['classNames'];
+} satisfies AlertProps["classNames"];

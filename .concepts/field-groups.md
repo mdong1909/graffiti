@@ -5,6 +5,7 @@
 Allows recipient fields on a V2 envelope to share a Group ID, so they act as a single field when signing.
 
 Conditions for a group to be valid:
+
 - All fields in the group must be of the same type.
 - All fields in the group must belong to the same recipient.
 - All fields in the group must share the same validation settings.

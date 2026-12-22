@@ -1,28 +1,28 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, signatures } from '@graffiti/db/schema';
-import { seedContentAlignmentTestDocument } from '@graffiti/db/seed/initial-seed';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { createCanvas } from '@napi-rs/canvas';
-import { eq } from 'drizzle-orm';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pixelMatch from 'pixelmatch';
-import { PNG } from 'pngjs';
-import type { APIRequestContext, Page, TestInfo } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, signatures } from "@graffiti/db/schema";
+import { seedContentAlignmentTestDocument } from "@graffiti/db/seed/initial-seed";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { createCanvas } from "@napi-rs/canvas";
+import { eq } from "drizzle-orm";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pixelMatch from "pixelmatch";
+import { PNG } from "pngjs";
+import type { APIRequestContext, Page, TestInfo } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { apiDistributeEnvelopeRaw, apiSignInAs } from '../fixtures/api-seeds';
-import { getAppUrl } from '../fixtures/app-url';
-import { apiSignin } from '../fixtures/authentication';
+import { apiDistributeEnvelopeRaw, apiSignInAs } from "../fixtures/api-seeds";
+import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 
-const VISUAL_REGRESSION_DIR = path.join(__dirname, '../../visual-regression');
-const ITEM_TITLE = 'content-alignment-pdf';
+const VISUAL_REGRESSION_DIR = path.join(__dirname, "../../visual-regression");
+const ITEM_TITLE = "content-alignment-pdf";
 
-test.describe.configure({ mode: 'parallel', timeout: 90_000 });
+test.describe.configure({ mode: "parallel", timeout: 90_000 });
 
 /**
  * Seed the content alignment document, then run it through distribution and
@@ -30,7 +30,13 @@ test.describe.configure({ mode: 'parallel', timeout: 90_000 });
  *
  * Returns the sealed PDF bytes.
  */
-const sealContentAlignmentDocument = async ({ page, request }: { page: Page; request: APIRequestContext }) => {
+const sealContentAlignmentDocument = async ({
+  page,
+  request,
+}: {
+  page: Page;
+  request: APIRequestContext;
+}) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
@@ -38,7 +44,7 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
   const envelope = await seedContentAlignmentTestDocument({
     userId: user.id,
     teamId: team.id,
-    recipientName: user.name || '',
+    recipientName: user.name || "",
     recipientEmail: user.email,
     status: DocumentStatus.DRAFT,
   });
@@ -53,21 +59,21 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
     await db.query.fields.findFirst({
       where: eq(fields.envelopeId, envelope.id),
     }),
-    'field',
+    "field",
   );
 
   await db
     .update(fields)
     .set({
       inserted: true,
-      customText: '',
+      customText: "",
     })
     .where(eq(fields.id, signatureField.id));
 
   await db.insert(signatures).values({
     fieldId: signatureField.id,
     recipientId: envelope.recipients[0].id,
-    typedSignature: 'Content Alignment',
+    typedSignature: "Content Alignment",
   });
 
   // Sign as the recipient so the seal job runs.
@@ -76,10 +82,10 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
 
   await apiSignin({ page, email: user.email, redirectPath: signUrl });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -87,7 +93,7 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -104,22 +110,24 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const documentUrl = getEnvelopeItemPdfUrl({
-    type: 'download',
+    type: "download",
     envelopeItem: completed.envelopeItems[0],
     token: recipientToken,
-    version: 'signed',
+    version: "signed",
   });
 
-  const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+  const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+    async (res) => await res.arrayBuffer(),
+  );
 
   return new Uint8Array(pdfData);
 };
 
-test('content placement visual regression', async ({ page, request }, testInfo) => {
+test("content placement visual regression", async ({ page, request }, testInfo) => {
   const pdfData = await sealContentAlignmentDocument({ page, request });
 
   const storedImages = fs
@@ -128,7 +136,10 @@ test('content placement visual regression', async ({ page, request }, testInfo) 
     .sort()
     .map((image) => fs.readFileSync(path.join(VISUAL_REGRESSION_DIR, image)));
 
-  expect(storedImages.length, 'Reference images missing, run the "download" test to generate them').toBeGreaterThan(0);
+  expect(
+    storedImages.length,
+    'Reference images missing, run the "download" test to generate them',
+  ).toBeGreaterThan(0);
 
   await compareSealedPdfWithImages({ id: ITEM_TITLE, pdfData, images: storedImages, testInfo });
 });
@@ -139,14 +150,17 @@ test('content placement visual regression', async ({ page, request }, testInfo) 
  *
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip('download content alignment images', async ({ page, request }) => {
+test.skip("download content alignment images", async ({ page, request }) => {
   const pdfData = await sealContentAlignmentDocument({ page, request });
 
   const pdfImages = await renderPdfToImage(pdfData);
 
   // The last page is the dynamic certificate, which is not compared.
   for (const [index, { image }] of pdfImages.slice(0, -1).entries()) {
-    fs.writeFileSync(path.join(VISUAL_REGRESSION_DIR, `${ITEM_TITLE}-${index}.png`), new Uint8Array(image));
+    fs.writeFileSync(
+      path.join(VISUAL_REGRESSION_DIR, `${ITEM_TITLE}-${index}.png`),
+      new Uint8Array(image),
+    );
   }
 });
 
@@ -163,7 +177,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       const viewport = page.getViewport({ scale });
 
       const canvas = createCanvas(viewport.width, viewport.height);
-      const canvasContext = canvas.getContext('2d');
+      const canvasContext = canvas.getContext("2d");
 
       canvasContext.imageSmoothingEnabled = false;
 
@@ -176,7 +190,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       }).promise;
 
       return {
-        image: await canvas.encode('png'),
+        image: await canvas.encode("png"),
         width: Math.floor(viewport.width),
         height: Math.floor(viewport.height),
       };
@@ -204,7 +218,12 @@ const hasInk = (rgba: Uint8Array) => {
   return false;
 };
 
-const compareSealedPdfWithImages = async ({ id, pdfData, images, testInfo }: CompareSealedPdfWithImagesOptions) => {
+const compareSealedPdfWithImages = async ({
+  id,
+  pdfData,
+  images,
+  testInfo,
+}: CompareSealedPdfWithImagesOptions) => {
   const renderedImages = await renderPdfToImage(pdfData);
 
   // Every content page must have a reference.
@@ -215,7 +234,10 @@ const compareSealedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
 
     const newImage = new Uint8Array(PNG.sync.read(image).data);
 
-    fs.writeFileSync(path.join(testInfo.outputPath(), `${id}-${index}-new.png`), new Uint8Array(image));
+    fs.writeFileSync(
+      path.join(testInfo.outputPath(), `${id}-${index}-new.png`),
+      new Uint8Array(image),
+    );
 
     if (isCertificate) {
       // The certificate is dynamic (dates, ids), so only assert it rendered.
@@ -226,12 +248,20 @@ const compareSealedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
     const diff = new PNG({ width, height });
     const oldImage = new Uint8Array(PNG.sync.read(images[index]).data);
 
-    const comparison = pixelMatch(oldImage, newImage, diff.data, width, height, { threshold: 0.25 });
+    const comparison = pixelMatch(oldImage, newImage, diff.data, width, height, {
+      threshold: 0.25,
+    });
 
     console.log(`${id}-${index}: ${comparison}`);
 
-    fs.writeFileSync(path.join(testInfo.outputPath(), `${id}-${index}-diff.png`), new Uint8Array(PNG.sync.write(diff)));
-    fs.writeFileSync(path.join(testInfo.outputPath(), `${id}-${index}-old.png`), new Uint8Array(images[index]));
+    fs.writeFileSync(
+      path.join(testInfo.outputPath(), `${id}-${index}-diff.png`),
+      new Uint8Array(PNG.sync.write(diff)),
+    );
+    fs.writeFileSync(
+      path.join(testInfo.outputPath(), `${id}-${index}-old.png`),
+      new Uint8Array(images[index]),
+    );
 
     expect(comparison).toBe(0);
   }

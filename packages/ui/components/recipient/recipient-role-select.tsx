@@ -1,14 +1,14 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { ROLE_ICONS } from '@graffiti/ui/primitives/recipient-role-icons';
-import type { SelectProps } from '@graffiti/ui/primitives/select';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@graffiti/ui/primitives/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { InfoIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
-import { forwardRef } from 'react';
+import { RecipientRole } from "@graffiti/db/enums";
+import { ROLE_ICONS } from "@graffiti/ui/primitives/recipient-role-icons";
+import type { SelectProps } from "@graffiti/ui/primitives/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@graffiti/ui/primitives/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { InfoIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { forwardRef } from "react";
 
-import { isOneOf } from '@graffiti/lib/utils/one-of';
-import classes from './recipient-role-select.module.css';
+import { isOneOf } from "@graffiti/lib/utils/one-of";
+import classes from "./recipient-role-select.module.css";
 
 export type RecipientRoleSelectProps = SelectProps & {
   hideAssistantRole?: boolean;
@@ -20,7 +20,17 @@ export type RecipientRoleSelectProps = SelectProps & {
 };
 
 export const RecipientRoleSelect = forwardRef<HTMLButtonElement, RecipientRoleSelectProps>(
-  ({ hideAssistantRole, hideCCerRole, hideViewerRole, hideApproverRole, isAssistantEnabled = true, ...props }, ref) => (
+  (
+    {
+      hideAssistantRole,
+      hideCCerRole,
+      hideViewerRole,
+      hideApproverRole,
+      isAssistantEnabled = true,
+      ...props
+    },
+    ref,
+  ) => (
     <Select {...props}>
       <SelectTrigger ref={ref} className={classes.trigger} title={props.value}>
         {isOneOf(Object.values(RecipientRole), props.value) ? ROLE_ICONS[props.value] : null}
@@ -52,8 +62,8 @@ export const RecipientRoleSelect = forwardRef<HTMLButtonElement, RecipientRoleSe
         {!hideCCerRole && (
           <SelectItem value={RecipientRole.CC}>
             <RoleOption role={RecipientRole.CC} label="Receives copy">
-              The recipient is not required to take any action and receives a copy of the document after it is
-              completed.
+              The recipient is not required to take any action and receives a copy of the document
+              after it is completed.
             </RoleOption>
           </SelectItem>
         )}
@@ -62,8 +72,8 @@ export const RecipientRoleSelect = forwardRef<HTMLButtonElement, RecipientRoleSe
           <SelectItem value={RecipientRole.ASSISTANT} disabled={!isAssistantEnabled}>
             <RoleOption role={RecipientRole.ASSISTANT} label="Can prepare">
               {isAssistantEnabled
-                ? 'The recipient can prepare the document for later signers by pre-filling suggest values.'
-                : 'Assistant role is only available when the document is in sequential signing mode.'}
+                ? "The recipient can prepare the document for later signers by pre-filling suggest values."
+                : "Assistant role is only available when the document is in sequential signing mode."}
             </RoleOption>
           </SelectItem>
         )}
@@ -72,7 +82,7 @@ export const RecipientRoleSelect = forwardRef<HTMLButtonElement, RecipientRoleSe
   ),
 );
 
-RecipientRoleSelect.displayName = 'RecipientRoleSelect';
+RecipientRoleSelect.displayName = "RecipientRoleSelect";
 
 type RoleOptionProps = {
   role: RecipientRole;

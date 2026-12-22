@@ -1,25 +1,25 @@
-import { DocumentStatus, EnvelopeType, RecipientRole, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients } from '@graffiti/db/schema';
+import { DocumentStatus, EnvelopeType, RecipientRole, TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients } from "@graffiti/db/schema";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
-} from '@graffiti/db/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { and, eq } from 'drizzle-orm';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+} from "@graffiti/db/seed/documents";
+import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { and, eq } from "drizzle-orm";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
-import { apiSignin, apiSignout } from '../../fixtures/authentication';
-import type { FateDocumentRow } from '../../fixtures/fate-envelope';
-import { fateErrorCode, fateInbox } from '../../fixtures/fate-envelope';
+import { apiSignin, apiSignout } from "../../fixtures/authentication";
+import type { FateDocumentRow } from "../../fixtures/fate-envelope";
+import { fateErrorCode, fateInbox } from "../../fixtures/fate-envelope";
 
 test.describe.configure({
-  mode: 'parallel',
+  mode: "parallel",
 });
 
 type InboxFindInput = {
@@ -35,40 +35,43 @@ type InboxFindInput = {
  */
 const inboxFind = async (page: Page, input: InboxFindInput) => await fateInbox(page, input);
 
-const titlesOf = (data: { data: Array<FateDocumentRow> } | null) => (data?.data ?? []).map((doc) => doc.title);
+const titlesOf = (data: { data: Array<FateDocumentRow> } | null) =>
+  (data?.data ?? []).map((doc) => doc.title);
 
 // ─── Recipient scoping ───────────────────────────────────────────────────────
 
-test.describe('Inbox Find - Recipient Scoping', () => {
-  test('should not return documents the user is not a recipient of, even when searched by title', async ({ page }) => {
+test.describe("Inbox Find - Recipient Scoping", () => {
+  test("should not return documents the user is not a recipient of, even when searched by title", async ({
+    page,
+  }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: victim } = await seedUser();
     const { user: attacker } = await seedUser();
 
     await seedPendingDocument(sender, senderTeam.id, [victim], {
-      createDocumentOptions: { title: 'Confidential Merger Agreement' },
+      createDocumentOptions: { title: "Confidential Merger Agreement" },
     });
 
     await seedCompletedDocument(sender, senderTeam.id, [victim], {
-      createDocumentOptions: { title: 'Confidential Severance Package' },
+      createDocumentOptions: { title: "Confidential Severance Package" },
     });
 
     // Positive control: the actual recipient can find them.
     await apiSignin({ page, email: victim.email, redirectPath: null });
 
-    const victimPending = await inboxFind(page, { query: 'Confidential', status: 'PENDING' });
-    expect(titlesOf(victimPending.data)).toEqual(['Confidential Merger Agreement']);
+    const victimPending = await inboxFind(page, { query: "Confidential", status: "PENDING" });
+    expect(titlesOf(victimPending.data)).toEqual(["Confidential Merger Agreement"]);
 
-    const victimCompleted = await inboxFind(page, { query: 'Confidential', status: 'COMPLETED' });
-    expect(titlesOf(victimCompleted.data)).toEqual(['Confidential Severance Package']);
+    const victimCompleted = await inboxFind(page, { query: "Confidential", status: "COMPLETED" });
+    expect(titlesOf(victimCompleted.data)).toEqual(["Confidential Severance Package"]);
 
     await apiSignout({ page, redirectPath: null });
 
     // The attacker knows the exact title but is not a recipient.
     await apiSignin({ page, email: attacker.email, redirectPath: null });
 
-    for (const status of ['PENDING', 'COMPLETED', undefined]) {
-      const { result, data } = await inboxFind(page, { query: 'Confidential', status });
+    for (const status of ["PENDING", "COMPLETED", undefined]) {
+      const { result, data } = await inboxFind(page, { query: "Confidential", status });
 
       expect(result.ok).toBeTruthy();
       expect(data?.count).toBe(0);
@@ -78,12 +81,12 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should not return documents where the user is only a CC recipient', async ({ page }) => {
+  test("should not return documents where the user is only a CC recipient", async ({ page }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient } = await seedUser();
 
     const ccDocument = await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'CC Only Contract' },
+      createDocumentOptions: { title: "CC Only Contract" },
     });
 
     await db
@@ -95,21 +98,23 @@ test.describe('Inbox Find - Recipient Scoping', () => {
 
     // Positive control on the same account.
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Signer Contract' },
+      createDocumentOptions: { title: "Signer Contract" },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const unfiltered = await inboxFind(page, {});
-    expect(titlesOf(unfiltered.data)).toEqual(['Signer Contract']);
+    expect(titlesOf(unfiltered.data)).toEqual(["Signer Contract"]);
 
-    const searched = await inboxFind(page, { query: 'CC Only' });
+    const searched = await inboxFind(page, { query: "CC Only" });
     expect(titlesOf(searched.data)).toEqual([]);
 
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should not expose team documents to team members who are not recipients', async ({ page }) => {
+  test("should not expose team documents to team members who are not recipients", async ({
+    page,
+  }) => {
     const { team, owner } = await seedTeam();
     const { user: outsideRecipient } = await seedUser();
 
@@ -118,19 +123,19 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     const teamAdmin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
 
     await seedPendingDocument(owner, team.id, [outsideRecipient], {
-      createDocumentOptions: { title: 'Team Payroll Summary' },
+      createDocumentOptions: { title: "Team Payroll Summary" },
     });
 
     await seedCompletedDocument(owner, team.id, [outsideRecipient], {
-      createDocumentOptions: { title: 'Team Board Minutes' },
+      createDocumentOptions: { title: "Team Board Minutes" },
     });
 
     await apiSignin({ page, email: teamAdmin.email, redirectPath: null });
 
-    const pending = await inboxFind(page, { query: 'Team', status: 'PENDING' });
+    const pending = await inboxFind(page, { query: "Team", status: "PENDING" });
     expect(titlesOf(pending.data)).toEqual([]);
 
-    const completed = await inboxFind(page, { query: 'Team', status: 'COMPLETED' });
+    const completed = await inboxFind(page, { query: "Team", status: "COMPLETED" });
     expect(titlesOf(completed.data)).toEqual([]);
 
     await apiSignout({ page, redirectPath: null });
@@ -138,24 +143,24 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     // The document owner is also not a recipient, so it should not be in their inbox either.
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const ownerResult = await inboxFind(page, { query: 'Team' });
+    const ownerResult = await inboxFind(page, { query: "Team" });
     expect(titlesOf(ownerResult.data)).toEqual([]);
 
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should mask signing tokens of other recipients', async ({ page }) => {
+  test("should mask signing tokens of other recipients", async ({ page }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient } = await seedUser();
     const { user: otherRecipient } = await seedUser();
 
     await seedPendingDocument(sender, senderTeam.id, [recipient, otherRecipient], {
-      createDocumentOptions: { title: 'Shared Token Document' },
+      createDocumentOptions: { title: "Shared Token Document" },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const { data } = await inboxFind(page, { query: 'Shared Token', status: 'PENDING' });
+    const { data } = await inboxFind(page, { query: "Shared Token", status: "PENDING" });
 
     expect(data?.data).toHaveLength(1);
 
@@ -165,7 +170,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     const foreignRecipient = document?.recipients.find((r) => r.email === otherRecipient.email);
 
     expect(ownRecipient?.token).toBeTruthy();
-    expect(foreignRecipient?.token).toBe('');
+    expect(foreignRecipient?.token).toBe("");
 
     await apiSignout({ page, redirectPath: null });
   });
@@ -173,8 +178,8 @@ test.describe('Inbox Find - Recipient Scoping', () => {
 
 // ─── Search hardening ────────────────────────────────────────────────────────
 
-test.describe('Inbox Find - Search Hardening', () => {
-  test('should keep wildcard searches scoped to the recipient inbox', async ({ page }) => {
+test.describe("Inbox Find - Search Hardening", () => {
+  test("should keep wildcard searches scoped to the recipient inbox", async ({ page }) => {
     // SQL LIKE wildcards ("%" and "_") are intentionally passed through so
     // users can do advanced searches. That must only ever widen the title
     // match, never the recipient scoping.
@@ -183,29 +188,38 @@ test.describe('Inbox Find - Search Hardening', () => {
     const { user: attacker } = await seedUser();
 
     await seedPendingDocument(sender, senderTeam.id, [victim], {
-      createDocumentOptions: { title: 'Victim Alpha Report' },
+      createDocumentOptions: { title: "Victim Alpha Report" },
     });
 
     await seedCompletedDocument(sender, senderTeam.id, [victim], {
-      createDocumentOptions: { title: 'Victim Beta Report' },
+      createDocumentOptions: { title: "Victim Beta Report" },
     });
 
     // The attacker has one document of their own so we can prove wildcards
     // return their inbox and nothing more.
     await seedPendingDocument(sender, senderTeam.id, [attacker], {
-      createDocumentOptions: { title: 'Attacker Own Report' },
+      createDocumentOptions: { title: "Attacker Own Report" },
     });
 
-    const wildcardQueries = ['%', '_', '%%%', '%Report%', 'Victim%', 'Victim _lpha%', '\\', '%victim%'];
+    const wildcardQueries = [
+      "%",
+      "_",
+      "%%%",
+      "%Report%",
+      "Victim%",
+      "Victim _lpha%",
+      "\\",
+      "%victim%",
+    ];
 
     // Positive control: wildcards work for the actual recipient.
     await apiSignin({ page, email: victim.email, redirectPath: null });
 
-    const victimAll = await inboxFind(page, { query: '%' });
-    expect(titlesOf(victimAll.data).sort()).toEqual(['Victim Alpha Report', 'Victim Beta Report']);
+    const victimAll = await inboxFind(page, { query: "%" });
+    expect(titlesOf(victimAll.data).sort()).toEqual(["Victim Alpha Report", "Victim Beta Report"]);
 
-    const victimPattern = await inboxFind(page, { query: 'Victim _lpha%' });
-    expect(titlesOf(victimPattern.data)).toEqual(['Victim Alpha Report']);
+    const victimPattern = await inboxFind(page, { query: "Victim _lpha%" });
+    expect(titlesOf(victimPattern.data)).toEqual(["Victim Alpha Report"]);
 
     await apiSignout({ page, redirectPath: null });
 
@@ -219,46 +233,51 @@ test.describe('Inbox Find - Search Hardening', () => {
 
       const titles = titlesOf(data);
 
-      expect(titles, `query "${query}"`).not.toContain('Victim Alpha Report');
-      expect(titles, `query "${query}"`).not.toContain('Victim Beta Report');
+      expect(titles, `query "${query}"`).not.toContain("Victim Alpha Report");
+      expect(titles, `query "${query}"`).not.toContain("Victim Beta Report");
       expect(
-        titles.every((title) => title === 'Attacker Own Report'),
+        titles.every((title) => title === "Attacker Own Report"),
         `query "${query}"`,
       ).toBe(true);
     }
 
     // Wildcards combined with the status filter still cannot escape the scope.
-    for (const status of ['PENDING', 'COMPLETED', 'REJECTED', 'CANCELLED']) {
-      const { data } = await inboxFind(page, { query: '%', status });
+    for (const status of ["PENDING", "COMPLETED", "REJECTED", "CANCELLED"]) {
+      const { data } = await inboxFind(page, { query: "%", status });
 
-      expect(titlesOf(data), `status "${status}"`).not.toContain('Victim Alpha Report');
-      expect(titlesOf(data), `status "${status}"`).not.toContain('Victim Beta Report');
+      expect(titlesOf(data), `status "${status}"`).not.toContain("Victim Alpha Report");
+      expect(titlesOf(data), `status "${status}"`).not.toContain("Victim Beta Report");
     }
 
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should only match against the document title', async ({ page }) => {
+  test("should only match against the document title", async ({ page }) => {
     // Explicit names so the negative queries below are deterministic.
-    const { user: sender, team: senderTeam } = await seedUser({ name: 'Sender Person' });
-    const { user: recipient } = await seedUser({ name: 'Recipient Person' });
+    const { user: sender, team: senderTeam } = await seedUser({ name: "Sender Person" });
+    const { user: recipient } = await seedUser({ name: "Recipient Person" });
 
-    await seedPendingDocument(sender, senderTeam.id, ['zebra-person@test.graffiti.test', recipient], {
-      createDocumentOptions: {
-        title: 'Plain Title',
-        externalId: 'ext-hidden-identifier',
+    await seedPendingDocument(
+      sender,
+      senderTeam.id,
+      ["zebra-person@test.graffiti.test", recipient],
+      {
+        createDocumentOptions: {
+          title: "Plain Title",
+          externalId: "ext-hidden-identifier",
+        },
       },
-    });
+    );
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     // Positive control.
-    const byTitle = await inboxFind(page, { query: 'Plain' });
-    expect(titlesOf(byTitle.data)).toEqual(['Plain Title']);
+    const byTitle = await inboxFind(page, { query: "Plain" });
+    expect(titlesOf(byTitle.data)).toEqual(["Plain Title"]);
 
     // External IDs, sender details and other recipients must not be probeable
     // through the inbox search.
-    for (const query of ['ext-hidden', sender.email, 'Sender Person', 'zebra-person']) {
+    for (const query of ["ext-hidden", sender.email, "Sender Person", "zebra-person"]) {
       const { data } = await inboxFind(page, { query });
 
       expect(titlesOf(data), `query "${query}"`).toEqual([]);
@@ -267,12 +286,14 @@ test.describe('Inbox Find - Search Hardening', () => {
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should not surface deleted, draft or template envelopes through search', async ({ page }) => {
+  test("should not surface deleted, draft or template envelopes through search", async ({
+    page,
+  }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient } = await seedUser();
 
     const deletedDocument = await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Hidden Deleted Document' },
+      createDocumentOptions: { title: "Hidden Deleted Document" },
     });
 
     await db
@@ -283,24 +304,24 @@ test.describe('Inbox Find - Search Hardening', () => {
       .where(eq(envelopes.id, deletedDocument.id));
 
     await seedDraftDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Hidden Draft Document' },
+      createDocumentOptions: { title: "Hidden Draft Document" },
     });
 
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Hidden Template Envelope', type: EnvelopeType.TEMPLATE },
+      createDocumentOptions: { title: "Hidden Template Envelope", type: EnvelopeType.TEMPLATE },
     });
 
     // Positive control.
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Hidden Visible Document' },
+      createDocumentOptions: { title: "Hidden Visible Document" },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const unfiltered = await inboxFind(page, { query: 'Hidden' });
-    expect(titlesOf(unfiltered.data)).toEqual(['Hidden Visible Document']);
+    const unfiltered = await inboxFind(page, { query: "Hidden" });
+    expect(titlesOf(unfiltered.data)).toEqual(["Hidden Visible Document"]);
 
-    for (const query of ['Hidden Deleted', 'Hidden Draft', 'Hidden Template']) {
+    for (const query of ["Hidden Deleted", "Hidden Draft", "Hidden Template"]) {
       const { data } = await inboxFind(page, { query });
       expect(titlesOf(data)).toEqual([]);
     }
@@ -311,27 +332,29 @@ test.describe('Inbox Find - Search Hardening', () => {
 
 // ─── Status filter hardening ─────────────────────────────────────────────────
 
-test.describe('Inbox Find - Status Filter Hardening', () => {
-  test('should reject draft and virtual status values', async ({ page }) => {
+test.describe("Inbox Find - Status Filter Hardening", () => {
+  test("should reject draft and virtual status values", async ({ page }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient } = await seedUser();
 
     // A recipient on a draft must never be able to pull it out via the status filter.
     await seedDraftDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Unsent Draft Document' },
+      createDocumentOptions: { title: "Unsent Draft Document" },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    for (const status of ['DRAFT', 'EXPIRED', 'INBOX', 'ALL', 'pending', 'draft', '']) {
+    for (const status of ["DRAFT", "EXPIRED", "INBOX", "ALL", "pending", "draft", ""]) {
       const { result, data } = await inboxFind(page, { status });
 
-      expect(fateErrorCode(result), `status "${status}" should be rejected`).toBe(AppErrorCode.INVALID_BODY);
+      expect(fateErrorCode(result), `status "${status}" should be rejected`).toBe(
+        AppErrorCode.INVALID_BODY,
+      );
       expect(data).toBeNull();
     }
 
     // Sanity check that the valid filters, and the unfiltered view, never include the draft.
-    for (const status of ['PENDING', 'COMPLETED', 'REJECTED', 'CANCELLED', undefined]) {
+    for (const status of ["PENDING", "COMPLETED", "REJECTED", "CANCELLED", undefined]) {
       const { result, data } = await inboxFind(page, { status });
 
       expect(result.ok, `status "${status}" should be accepted`).toBeTruthy();
@@ -341,24 +364,24 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should scope each status filter to exactly that status', async ({ page }) => {
+  test("should scope each status filter to exactly that status", async ({ page }) => {
     const { user: sender, team: senderTeam } = await seedUser();
     const { user: recipient } = await seedUser();
 
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Scoped Pending Document' },
+      createDocumentOptions: { title: "Scoped Pending Document" },
     });
 
     await seedCompletedDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Scoped Completed Document' },
+      createDocumentOptions: { title: "Scoped Completed Document" },
     });
 
     await seedCancelledDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Scoped Cancelled Document' },
+      createDocumentOptions: { title: "Scoped Cancelled Document" },
     });
 
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
-      createDocumentOptions: { title: 'Scoped Rejected Document', status: DocumentStatus.REJECTED },
+      createDocumentOptions: { title: "Scoped Rejected Document", status: DocumentStatus.REJECTED },
     });
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
@@ -366,16 +389,20 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
     const expectations = [
       {
         status: undefined,
-        expected: ['Scoped Completed Document', 'Scoped Pending Document', 'Scoped Rejected Document'],
+        expected: [
+          "Scoped Completed Document",
+          "Scoped Pending Document",
+          "Scoped Rejected Document",
+        ],
       },
-      { status: 'PENDING', expected: ['Scoped Pending Document'] },
-      { status: 'COMPLETED', expected: ['Scoped Completed Document'] },
-      { status: 'CANCELLED', expected: ['Scoped Cancelled Document'] },
-      { status: 'REJECTED', expected: ['Scoped Rejected Document'] },
+      { status: "PENDING", expected: ["Scoped Pending Document"] },
+      { status: "COMPLETED", expected: ["Scoped Completed Document"] },
+      { status: "CANCELLED", expected: ["Scoped Cancelled Document"] },
+      { status: "REJECTED", expected: ["Scoped Rejected Document"] },
     ];
 
     for (const { status, expected } of expectations) {
-      const { data } = await inboxFind(page, { query: 'Scoped', status });
+      const { data } = await inboxFind(page, { query: "Scoped", status });
 
       expect(titlesOf(data).sort(), `status "${status}"`).toEqual(expected);
     }
@@ -383,7 +410,7 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
     await apiSignout({ page, redirectPath: null });
   });
 
-  test('should reject pagination values outside of the allowed range', async ({ page }) => {
+  test("should reject pagination values outside of the allowed range", async ({ page }) => {
     const { user } = await seedUser();
 
     await apiSignin({ page, email: user.email, redirectPath: null });
@@ -403,10 +430,10 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
 
 // ─── Authentication ──────────────────────────────────────────────────────────
 
-test.describe('Inbox Find - Authentication', () => {
-  test('should reject unauthenticated requests', async ({ page }) => {
-    const { result } = await inboxFind(page, { query: 'anything', status: 'PENDING' });
+test.describe("Inbox Find - Authentication", () => {
+  test("should reject unauthenticated requests", async ({ page }) => {
+    const { result } = await inboxFind(page, { query: "anything", status: "PENDING" });
 
-    expect(fateErrorCode(result)).toBe('UNAUTHORIZED');
+    expect(fateErrorCode(result)).toBe("UNAUTHORIZED");
   });
 });

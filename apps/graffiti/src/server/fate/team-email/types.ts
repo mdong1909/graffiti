@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { teamEmails } from '@graffiti/db/schema';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { teamEmails } from "@graffiti/db/schema";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { requireViewer } from '../context';
-import { fateType } from '../define';
+import { requireViewer } from "../context";
+import { fateType } from "../define";
 
 /**
  * A team's verified email address. The id is the team's id: a team has at most one.
@@ -18,7 +18,7 @@ export type TeamEmailRecord = {
   teamUrl: string;
 };
 
-export const teamEmailDataView = dataView<TeamEmailRecord>('TeamEmail')({
+export const teamEmailDataView = dataView<TeamEmailRecord>("TeamEmail")({
   id: true,
   email: true,
   name: true,
@@ -26,7 +26,7 @@ export const teamEmailDataView = dataView<TeamEmailRecord>('TeamEmail')({
   teamUrl: true,
 });
 
-export type TeamEmail = Entity<typeof teamEmailDataView, 'TeamEmail'>;
+export type TeamEmail = Entity<typeof teamEmailDataView, "TeamEmail">;
 
 /**
  * The team email that is the viewer's own address, which a team uses to send as them. The viewer need not belong
@@ -58,7 +58,7 @@ export const teamEmailType = fateType<TeamEmailRecord>({
     }));
   },
   root: {
-    name: 'viewerTeamEmail',
+    name: "viewerTeamEmail",
     id: async (ctx) => {
       const teamEmail = await db.query.teamEmails.findFirst({
         where: eq(teamEmails.email, requireViewer(ctx).email),

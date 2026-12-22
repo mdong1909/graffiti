@@ -1,20 +1,20 @@
-import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { seedCancelledDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes } from "@graffiti/db/schema";
+import { seedCancelledDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "../fixtures/app-url";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { checkDocumentCounts, selectDocumentStatusFilter } from '../fixtures/documents';
-import { clickDropdownMenuItem, openDropdownMenu } from '../fixtures/generic';
+import { apiSignin, apiSignout } from "../fixtures/authentication";
+import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
+import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: "serial" });
 
 const seedCancelDocumentsTestRequirements = async () => {
   const [sender, recipientA, recipientB] = await Promise.all([
@@ -23,9 +23,14 @@ const seedCancelDocumentsTestRequirements = async () => {
     seedUser({ setTeamEmailAsOwner: true }),
   ]);
 
-  const pendingDocument = await seedPendingDocument(sender.user, sender.team.id, [recipientA.user, recipientB.user], {
-    createDocumentOptions: { title: 'Document 1 - Pending' },
-  });
+  const pendingDocument = await seedPendingDocument(
+    sender.user,
+    sender.team.id,
+    [recipientA.user, recipientB.user],
+    {
+      createDocumentOptions: { title: "Document 1 - Pending" },
+    },
+  );
 
   return {
     sender,
@@ -35,20 +40,24 @@ const seedCancelDocumentsTestRequirements = async () => {
 };
 
 const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: string) => {
-  const documentActionBtn = page.locator('tr', { hasText: documentTitle }).getByTestId('document-table-action-btn');
+  const documentActionBtn = page
+    .locator("tr", { hasText: documentTitle })
+    .getByTestId("document-table-action-btn");
 
-  await clickDropdownMenuItem(page, documentActionBtn, 'Cancel');
+  await clickDropdownMenuItem(page, documentActionBtn, "Cancel");
 
-  await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
 
   if (reason) {
-    await page.getByPlaceholder('Add an optional reason for cancelling this document').fill(reason);
+    await page.getByPlaceholder("Add an optional reason for cancelling this document").fill(reason);
   }
 
-  await page.getByRole('button', { name: 'Cancel document' }).click();
+  await page.getByRole("button", { name: "Cancel document" }).click();
 };
 
-test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard as cancelled', async ({ page }) => {
+test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard as cancelled", async ({
+  page,
+}) => {
   const { sender, pendingDocument } = await seedCancelDocumentsTestRequirements();
 
   await apiSignin({
@@ -57,16 +66,16 @@ test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
     redirectPath: `/t/${sender.team.url}/documents`,
   });
 
-  await cancelDocumentViaUi(page, 'Document 1 - Pending', 'No longer required');
+  await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   // The document must remain in the dashboard, unlike deleting a pending document.
   await checkDocumentCounts(page, { inbox: 0, pending: 0, cancelled: 1, all: 1 });
 
   // The cancelled document is still listed.
-  await selectDocumentStatusFilter(page, 'Cancelled');
-  await expect(page.getByRole('link', { name: 'Document 1 - Pending' })).toBeVisible();
+  await selectDocumentStatusFilter(page, "Cancelled");
+  await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
 
   // The envelope status is persisted as CANCELLED.
   const envelope = assertFound(
@@ -78,7 +87,7 @@ test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
         deletedAt: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
@@ -86,7 +95,7 @@ test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   expect(envelope.deletedAt).toBeNull();
 });
 
-test('[DOCUMENTS]: cancelling a pending document retains it for recipients', async ({ page }) => {
+test("[DOCUMENTS]: cancelling a pending document retains it for recipients", async ({ page }) => {
   const { sender, recipients } = await seedCancelDocumentsTestRequirements();
 
   await apiSignin({
@@ -95,9 +104,9 @@ test('[DOCUMENTS]: cancelling a pending document retains it for recipients', asy
     redirectPath: `/t/${sender.team.url}/documents`,
   });
 
-  await cancelDocumentViaUi(page, 'Document 1 - Pending');
+  await cancelDocumentViaUi(page, "Document 1 - Pending");
 
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   await apiSignout({ page });
 
@@ -109,13 +118,13 @@ test('[DOCUMENTS]: cancelling a pending document retains it for recipients', asy
       redirectPath: `/t/${recipient.team.url}/documents`,
     });
 
-    await expect(page.getByRole('link', { name: 'Document 1 - Pending' })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
 
     await apiSignout({ page });
   }
 });
 
-test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner without removing it', async ({
+test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner without removing it", async ({
   page,
 }) => {
   const { sender, recipients, pendingDocument } = await seedCancelDocumentsTestRequirements();
@@ -126,24 +135,24 @@ test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
     redirectPath: `/t/${sender.team.url}/documents`,
   });
 
-  await cancelDocumentViaUi(page, 'Document 1 - Pending');
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await cancelDocumentViaUi(page, "Document 1 - Pending");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   // Delete the now-cancelled document. Being terminal, it should soft delete (hide).
-  await selectDocumentStatusFilter(page, 'Cancelled');
+  await selectDocumentStatusFilter(page, "Cancelled");
 
   const documentActionBtn = page
-    .locator('tr', { hasText: 'Document 1 - Pending' })
-    .getByTestId('document-table-action-btn');
-  await clickDropdownMenuItem(page, documentActionBtn, 'Delete');
+    .locator("tr", { hasText: "Document 1 - Pending" })
+    .getByTestId("document-table-action-btn");
+  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
 
-  await page.getByPlaceholder("Type 'delete' to confirm").fill('delete');
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
+  await page.getByRole("button", { name: "Delete" }).click();
 
   // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
-  await expect(page.getByRole('row', { name: /Document 1 - Pending/ })).not.toBeVisible();
+  await expect(page.getByRole("row", { name: /Document 1 - Pending/ })).not.toBeVisible();
 
   // The envelope is soft deleted, not hard deleted.
   const envelope = assertFound(
@@ -154,7 +163,7 @@ test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
         deletedAt: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
@@ -169,12 +178,14 @@ test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
     redirectPath: `/t/${recipients[0].team.url}/documents`,
   });
 
-  await expect(page.getByRole('link', { name: 'Document 1 - Pending' })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
 });
 
 // ─── Visibility: a cancelled document must respect team document visibility ───
 
-test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEMBER', async ({ page }) => {
+test("[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEMBER", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
 
   const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
@@ -183,8 +194,8 @@ test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEM
 
   await seedCancelledDocument(owner, team.id, [], {
     createDocumentOptions: {
-      visibility: 'ADMIN',
-      title: 'Cancelled Admin Only Document',
+      visibility: "ADMIN",
+      title: "Cancelled Admin Only Document",
     },
   });
 
@@ -195,11 +206,15 @@ test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEM
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).not.toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
+  ).not.toBeVisible();
 
   // Also confirm it doesn't leak via the ALL tab.
   await page.goto(`${getAppUrl()}/t/${team.url}/documents`);
-  await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).not.toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
+  ).not.toBeVisible();
 
   await apiSignout({ page });
 
@@ -210,7 +225,9 @@ test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEM
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).not.toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
+  ).not.toBeVisible();
 
   await apiSignout({ page });
 
@@ -221,10 +238,14 @@ test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEM
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
+  ).toBeVisible();
 });
 
-test('[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidden from a MEMBER', async ({ page }) => {
+test("[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidden from a MEMBER", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
 
   const managerUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
@@ -232,8 +253,8 @@ test('[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidde
 
   await seedCancelledDocument(owner, team.id, [], {
     createDocumentOptions: {
-      visibility: 'MANAGER_AND_ABOVE',
-      title: 'Cancelled Manager Document',
+      visibility: "MANAGER_AND_ABOVE",
+      title: "Cancelled Manager Document",
     },
   });
 
@@ -244,7 +265,9 @@ test('[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidde
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Manager Document', exact: true })).not.toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Manager Document", exact: true }),
+  ).not.toBeVisible();
 
   await apiSignout({ page });
 
@@ -255,10 +278,14 @@ test('[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidde
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Manager Document', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Manager Document", exact: true }),
+  ).toBeVisible();
 });
 
-test('[DOCUMENTS]: a recipient sees a cancelled document regardless of restricted visibility', async ({ page }) => {
+test("[DOCUMENTS]: a recipient sees a cancelled document regardless of restricted visibility", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
 
   // A MEMBER who is also a recipient on an ADMIN-visibility document.
@@ -266,8 +293,8 @@ test('[DOCUMENTS]: a recipient sees a cancelled document regardless of restricte
 
   await seedCancelledDocument(owner, team.id, [memberRecipient], {
     createDocumentOptions: {
-      visibility: 'ADMIN',
-      title: 'Cancelled Admin Doc With Recipient',
+      visibility: "ADMIN",
+      title: "Cancelled Admin Doc With Recipient",
     },
   });
 
@@ -279,12 +306,16 @@ test('[DOCUMENTS]: a recipient sees a cancelled document regardless of restricte
     redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
   });
 
-  await expect(page.getByRole('link', { name: 'Cancelled Admin Doc With Recipient', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Cancelled Admin Doc With Recipient", exact: true }),
+  ).toBeVisible();
 });
 
 // ─── UI gating: only privileged members see the Cancel action ────────────────
 
-test('[DOCUMENTS]: a MEMBER does not see the Cancel action on a pending document', async ({ page }) => {
+test("[DOCUMENTS]: a MEMBER does not see the Cancel action on a pending document", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
 
   const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -292,7 +323,7 @@ test('[DOCUMENTS]: a MEMBER does not see the Cancel action on a pending document
   const { user: recipient } = await seedUser();
 
   await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: 'Member Gating Pending Document', visibility: 'EVERYONE' },
+    createDocumentOptions: { title: "Member Gating Pending Document", visibility: "EVERYONE" },
   });
 
   await apiSignin({
@@ -302,16 +333,18 @@ test('[DOCUMENTS]: a MEMBER does not see the Cancel action on a pending document
   });
 
   const documentActionBtn = page
-    .locator('tr', { hasText: 'Member Gating Pending Document' })
-    .getByTestId('document-table-action-btn');
+    .locator("tr", { hasText: "Member Gating Pending Document" })
+    .getByTestId("document-table-action-btn");
   await openDropdownMenu(page, documentActionBtn);
 
   // The dropdown must render (Edit is always there) but Cancel must be absent.
-  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Cancel' })).not.toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Cancel" })).not.toBeVisible();
 });
 
-test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document they do not own', async ({ page }) => {
+test("[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document they do not own", async ({
+  page,
+}) => {
   const { team, owner } = await seedTeam();
 
   const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
@@ -319,7 +352,7 @@ test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
   const { user: recipient } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: 'Admin Cancellable Document', visibility: 'EVERYONE' },
+    createDocumentOptions: { title: "Admin Cancellable Document", visibility: "EVERYONE" },
   });
 
   await apiSignin({
@@ -328,9 +361,9 @@ test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
     redirectPath: `/t/${team.url}/documents?status=PENDING`,
   });
 
-  await cancelDocumentViaUi(page, 'Admin Cancellable Document');
+  await cancelDocumentViaUi(page, "Admin Cancellable Document");
 
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -339,7 +372,7 @@ test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
         status: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);

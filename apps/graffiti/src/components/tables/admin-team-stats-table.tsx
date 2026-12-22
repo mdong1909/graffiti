@@ -1,14 +1,14 @@
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { TableCell } from '@graffiti/ui/primitives/table';
-import { Skeleton, Text } from '@mantine/core';
-import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useMemo } from 'react';
-import { useListView, useView, useViews } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
+import { DataTable } from "@graffiti/ui/primitives/data-table";
+import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { TableCell } from "@graffiti/ui/primitives/table";
+import { Skeleton, Text } from "@mantine/core";
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useMemo } from "react";
+import { useListView, useView, useViews } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
 import {
   TeamStatListView,
@@ -16,11 +16,11 @@ import {
   TeamStatView,
   teamStatsRequest,
   parseTeamStatsSearchParams,
-} from '~/client/admin/teams-views';
-import type { TTeamStatsOrderByColumn } from '~/client/admin/teams-views';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './tables.module.css';
+} from "~/client/admin/teams-views";
+import type { TTeamStatsOrderByColumn } from "~/client/admin/teams-views";
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import classes from "./tables.module.css";
 
 type OrderByColumn = TTeamStatsOrderByColumn;
 
@@ -36,7 +36,7 @@ const getPeriodDivisor = (period: string): number => {
     return new Date().getUTCDate();
   }
 
-  const [yearStr, monthStr] = period.split('-');
+  const [yearStr, monthStr] = period.split("-");
   const year = Number(yearStr);
   const month = Number(monthStr);
 
@@ -48,13 +48,13 @@ const getPeriodDivisor = (period: string): number => {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 };
 
-export type TeamStatsDisplayMode = 'usage' | 'quotas' | 'averages';
+export type TeamStatsDisplayMode = "usage" | "quotas" | "averages";
 
 type AdminTeamStatsTableProps = {
   displayMode?: TeamStatsDisplayMode;
 };
 
-export const AdminTeamStatsTable = ({ displayMode = 'usage' }: AdminTeamStatsTableProps) => (
+export const AdminTeamStatsTable = ({ displayMode = "usage" }: AdminTeamStatsTableProps) => (
   <Suspense fallback={<StatsDataTable displayMode={displayMode} isLoading />}>
     <LoadedAdminTeamStatsTable displayMode={displayMode} />
   </Suspense>
@@ -63,7 +63,9 @@ export const AdminTeamStatsTable = ({ displayMode = 'usage' }: AdminTeamStatsTab
 const LoadedAdminTeamStatsTable = ({ displayMode }: AdminTeamStatsTableProps) => {
   const [searchParams] = useSearchParams();
 
-  const { adminTeamStats: pageRef } = usePageRequest(teamStatsRequest(parseTeamStatsSearchParams(searchParams)));
+  const { adminTeamStats: pageRef } = usePageRequest(
+    teamStatsRequest(parseTeamStatsSearchParams(searchParams)),
+  );
 
   const statsPage = useView(TeamStatsPageView, pageRef);
   const [items = []] = useListView(TeamStatListView, statsPage?.stats);
@@ -110,7 +112,7 @@ type StatsDataTableProps = AdminTeamStatsTableProps & {
 };
 
 const StatsDataTable = ({
-  displayMode = 'usage',
+  displayMode = "usage",
   results = {
     data: [],
     perPage: 10,
@@ -132,7 +134,7 @@ const StatsDataTable = ({
   };
 
   const handleColumnSort = (column: OrderByColumn) => {
-    const nextDirection = orderByColumn === column && orderByDirection === 'desc' ? 'asc' : 'desc';
+    const nextDirection = orderByColumn === column && orderByDirection === "desc" ? "asc" : "desc";
 
     // Use the functional updater so we merge onto the latest params. Reading the
     // captured `searchParams` here would drop filters (e.g. claimId) that changed
@@ -140,9 +142,9 @@ const StatsDataTable = ({
     void setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
 
-      next.set('orderByColumn', column);
-      next.set('orderByDirection', nextDirection);
-      next.set('page', '1');
+      next.set("orderByColumn", column);
+      next.set("orderByDirection", nextDirection);
+      next.set("page", "1");
 
       return next;
     });
@@ -159,14 +161,14 @@ const StatsDataTable = ({
     };
 
     const renderUsageCell = (used: number, quota: number | null) => {
-      if (displayMode === 'averages') {
+      if (displayMode === "averages") {
         return formatPerDay(used);
       }
 
-      if (displayMode === 'quotas') {
+      if (displayMode === "quotas") {
         return (
           <span>
-            {used}/{quota === null ? '∞' : quota}
+            {used}/{quota === null ? "∞" : quota}
           </span>
         );
       }
@@ -178,7 +180,7 @@ const StatsDataTable = ({
       <button type="button" className={classes.sortHeader} onClick={() => handleColumnSort(column)}>
         {label}
         {orderByColumn === column ? (
-          orderByDirection === 'asc' ? (
+          orderByDirection === "asc" ? (
             <CaretUpIcon size={16} className={classes.sortIcon} />
           ) : (
             <CaretDownIcon size={16} className={classes.sortIcon} />
@@ -191,8 +193,8 @@ const StatsDataTable = ({
 
     return [
       {
-        header: 'Team',
-        accessorKey: 'teamName',
+        header: "Team",
+        accessorKey: "teamName",
         cell: ({ row }) => (
           <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
             {row.original.teamName}
@@ -200,17 +202,17 @@ const StatsDataTable = ({
         ),
       },
       {
-        header: 'Claim',
-        accessorKey: 'originalClaimId',
+        header: "Claim",
+        accessorKey: "originalClaimId",
         cell: ({ row }) => (
           <Text span c="dimmed" size="sm">
-            {row.original.originalClaimId ?? '—'}
+            {row.original.originalClaimId ?? "—"}
           </Text>
         ),
       },
       {
-        header: 'Period',
-        accessorKey: 'period',
+        header: "Period",
+        accessorKey: "period",
         cell: ({ row }) => (
           <Text span size="sm">
             {row.original.period}
@@ -218,35 +220,35 @@ const StatsDataTable = ({
         ),
       },
       {
-        header: () => sortableHeader('Documents', 'documentCount'),
-        accessorKey: 'documentCount',
+        header: () => sortableHeader("Documents", "documentCount"),
+        accessorKey: "documentCount",
         cell: ({ row }) => renderUsageCell(row.original.documentCount, row.original.documentQuota),
       },
       {
-        header: () => sortableHeader('Emails', 'emailCount'),
-        accessorKey: 'emailCount',
+        header: () => sortableHeader("Emails", "emailCount"),
+        accessorKey: "emailCount",
         cell: ({ row }) => renderUsageCell(row.original.emailCount, row.original.emailQuota),
       },
       {
-        header: () => sortableHeader('API', 'apiCount'),
-        accessorKey: 'apiCount',
+        header: () => sortableHeader("API", "apiCount"),
+        accessorKey: "apiCount",
         cell: ({ row }) => renderUsageCell(row.original.apiCount, row.original.apiQuota),
       },
       {
-        header: () => sortableHeader('Reports', 'emailReports'),
-        accessorKey: 'emailReports',
+        header: () => sortableHeader("Reports", "emailReports"),
+        accessorKey: "emailReports",
         cell: ({ row }) => row.original.emailReports,
       },
       {
-        header: () => sortableHeader('Total', 'totalCount'),
-        accessorKey: 'totalCount',
+        header: () => sortableHeader("Total", "totalCount"),
+        accessorKey: "totalCount",
         cell: ({ row }) => (
           <Text span fw={500} inherit>
             {row.original.totalCount}
           </Text>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
     // `searchParams` must be a dependency: `handleColumnSort` closes over `setSearchParams`,
     // whose functional updater is bound to the `searchParams` captured at creation time.
     // Without this, changing a filter (e.g. claimId) wouldn't refresh the memoised handler,

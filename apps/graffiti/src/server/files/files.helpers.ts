@@ -1,20 +1,20 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import type { RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopeContents, fields as fieldsTable } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { generatePartialSignedPdf } from '@graffiti/lib/server-only/pdf/generate-partial-signed-pdf';
-import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
-import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { removePdfExtension } from '@graffiti/lib/utils/envelope';
-import contentDisposition from 'content-disposition';
-import { and, asc, eq } from 'drizzle-orm';
-import type { Context } from 'hono';
-import { match } from 'ts-pattern';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import type { RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopeContents, fields as fieldsTable } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { generatePartialSignedPdf } from "@graffiti/lib/server-only/pdf/generate-partial-signed-pdf";
+import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
+import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
+import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
+import { removePdfExtension } from "@graffiti/lib/utils/envelope";
+import contentDisposition from "content-disposition";
+import { and, asc, eq } from "drizzle-orm";
+import type { Context } from "hono";
+import { match } from "ts-pattern";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { getEtag } from './etag';
+import { logger } from "@graffiti/lib/utils/logger";
+import { getEtag } from "./etag";
 
 type DocumentDataInput = {
   data: string;
@@ -43,11 +43,11 @@ type HandleEnvelopeItemFileRequestOptions = {
   context: Context;
 } & (
   | {
-      version: 'signed' | 'original';
+      version: "signed" | "original";
       status: DocumentStatus;
     }
   | {
-      version: 'pending';
+      version: "pending";
       envelopeItemId: string;
       envelope: EnvelopeForPendingDownload;
     }
@@ -60,15 +60,20 @@ type HandleEnvelopeItemFileRequestOptions = {
  * - `signed` / `original`: returns the stored PDF bytes as-is.
  * - `pending`: generates an on-demand PDF with all currently-inserted fields burned in.
  */
-export const handleEnvelopeItemFileRequest = async (options: HandleEnvelopeItemFileRequestOptions) => {
-  if (options.version === 'pending') {
+export const handleEnvelopeItemFileRequest = async (
+  options: HandleEnvelopeItemFileRequestOptions,
+) => {
+  if (options.version === "pending") {
     return handlePendingFileRequest(options);
   }
 
   return handleStaticFileRequest(options);
 };
 
-type StaticFileRequestOptions = Extract<HandleEnvelopeItemFileRequestOptions, { version: 'signed' | 'original' }>;
+type StaticFileRequestOptions = Extract<
+  HandleEnvelopeItemFileRequestOptions,
+  { version: "signed" | "original" }
+>;
 
 const handleStaticFileRequest = async ({
   title,
@@ -78,11 +83,11 @@ const handleStaticFileRequest = async ({
   isDownload,
   context: c,
 }: StaticFileRequestOptions) => {
-  const documentDataToUse = version === 'signed' ? documentData.data : documentData.initialData;
+  const documentDataToUse = version === "signed" ? documentData.data : documentData.initialData;
 
   const etag = getEtag(documentDataToUse);
 
-  if (c.req.header('If-None-Match') === etag && !isDownload) {
+  if (c.req.header("If-None-Match") === etag && !isDownload) {
     return c.body(null, 304);
   }
 
@@ -95,38 +100,41 @@ const handleStaticFileRequest = async ({
   });
 
   if (!file) {
-    return c.json({ error: 'File not found' }, 404);
+    return c.json({ error: "File not found" }, 404);
   }
 
-  c.header('Content-Type', 'application/pdf');
-  c.header('ETag', etag);
+  c.header("Content-Type", "application/pdf");
+  c.header("ETag", etag);
 
   if (!isDownload) {
     if (status === DocumentStatus.COMPLETED) {
-      c.header('Cache-Control', 'public, max-age=31536000, immutable');
+      c.header("Cache-Control", "public, max-age=31536000, immutable");
     } else {
-      c.header('Cache-Control', 'public, max-age=0, must-revalidate');
+      c.header("Cache-Control", "public, max-age=0, must-revalidate");
     }
   }
 
   if (isDownload) {
     // Generate filename following the pattern from envelope-download-dialog.tsx
     const baseTitle = removePdfExtension(title);
-    const suffix = version === 'signed' ? '_signed.pdf' : '.pdf';
+    const suffix = version === "signed" ? "_signed.pdf" : ".pdf";
     const filename = `${baseTitle}${suffix}`;
 
-    c.header('Content-Disposition', contentDisposition(filename));
+    c.header("Content-Disposition", contentDisposition(filename));
 
     // For downloads, prevent caching to ensure fresh data
-    c.header('Cache-Control', 'no-cache, no-store, must-revalidate');
-    c.header('Pragma', 'no-cache');
-    c.header('Expires', '0');
+    c.header("Cache-Control", "no-cache, no-store, must-revalidate");
+    c.header("Pragma", "no-cache");
+    c.header("Expires", "0");
   }
 
   return c.body(toArrayBufferBytes(file));
 };
 
-type PendingFileRequestOptions = Extract<HandleEnvelopeItemFileRequestOptions, { version: 'pending' }>;
+type PendingFileRequestOptions = Extract<
+  HandleEnvelopeItemFileRequestOptions,
+  { version: "pending" }
+>;
 
 const handlePendingFileRequest = async ({
   title,
@@ -168,9 +176,9 @@ const handlePendingFileRequest = async ({
     }),
   );
 
-  if (c.req.header('If-None-Match') === etag) {
-    c.header('ETag', etag);
-    c.header('Cache-Control', 'no-store, private');
+  if (c.req.header("If-None-Match") === etag) {
+    c.header("ETag", etag);
+    c.header("Cache-Control", "no-store, private");
 
     return c.body(null, 304);
   }
@@ -184,7 +192,7 @@ const handlePendingFileRequest = async ({
   });
 
   if (!file) {
-    return c.json({ error: 'File not found' }, 404);
+    return c.json({ error: "File not found" }, 404);
   }
 
   const contents = await db.query.envelopeContents.findMany({
@@ -198,21 +206,21 @@ const handlePendingFileRequest = async ({
   });
 
   logger.info({
-    source: 'pendingPdfDownload',
+    source: "pendingPdfDownload",
     envelopeId: envelope.id,
     envelopeItemId,
     insertedFieldCount: fields.length,
     etag,
   });
 
-  c.header('Content-Type', 'application/pdf');
-  c.header('Cache-Control', 'no-store, private');
-  c.header('ETag', etag);
+  c.header("Content-Type", "application/pdf");
+  c.header("Cache-Control", "no-store, private");
+  c.header("ETag", etag);
 
   const baseTitle = removePdfExtension(title);
   const filename = `${baseTitle}_pending.pdf`;
 
-  c.header('Content-Disposition', contentDisposition(filename));
+  c.header("Content-Disposition", contentDisposition(filename));
 
   return c.body(toArrayBufferBytes(pdf));
 };
@@ -225,7 +233,10 @@ type CheckEnvelopeFileAccessOptions = {
 /**
  * Whether the user belongs to the team that owns the envelope.
  */
-export const checkEnvelopeFileAccess = async ({ userId, teamId }: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
+export const checkEnvelopeFileAccess = async ({
+  userId,
+  teamId,
+}: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
   const team = await getTeamById({ userId, teamId }).catch(() => null);
 
   return team !== null;

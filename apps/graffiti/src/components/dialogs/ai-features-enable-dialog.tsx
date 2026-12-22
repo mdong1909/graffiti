@@ -1,13 +1,19 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Stack, Text } from '@mantine/core';
-import { useState } from 'react';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Stack, Text } from "@mantine/core";
+import { useState } from "react";
 
-import { useUpdateTeamSettings } from '~/client/team/use-team-settings';
-import { useCurrentTeam } from '~/providers/team';
+import { useUpdateTeamSettings } from "~/client/team/use-team-settings";
+import { useCurrentTeam } from "~/providers/team";
 
 type AiFeaturesEnableDialogProps = {
   open: boolean;
@@ -15,7 +21,11 @@ type AiFeaturesEnableDialogProps = {
   onEnabled: () => void;
 };
 
-export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeaturesEnableDialogProps) => {
+export const AiFeaturesEnableDialog = ({
+  open,
+  onOpenChange,
+  onEnabled,
+}: AiFeaturesEnableDialogProps) => {
   const team = useCurrentTeam();
 
   const canEnableAiFeatures = team.currentTeamRole === TeamMemberRole.ADMIN;
@@ -46,9 +56,11 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
       onEnabled();
       onOpenChange(false);
     } catch (error_) {
-      logger.error({ err: error_ }, 'Failed to enable AI features');
+      logger.error({ err: error_ }, "Failed to enable AI features");
       setError(
-        error_ instanceof Error ? error_.message : `We couldn't enable AI features right now. Please try again.`,
+        error_ instanceof Error
+          ? error_.message
+          : `We couldn't enable AI features right now. Please try again.`,
       );
     }
   };
@@ -62,19 +74,19 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
         <Stack gap="md">
           <Text c="dimmed" size="sm">
-            Turn on AI detection to automatically find recipients and fields in your documents. AI providers do not
-            retain your data for training.
+            Turn on AI detection to automatically find recipients and fields in your documents. AI
+            providers do not retain your data for training.
           </Text>
 
           <Notice tone="neutral">
-            Your document content will be sent securely to our AI provider solely for detection and will not be stored
-            or used for training.
+            Your document content will be sent securely to our AI provider solely for detection and
+            will not be stored or used for training.
           </Notice>
 
           {canEnableAiFeatures ? (
             <Text c="dimmed" size="sm">
-              You're an admin. You can enable AI features for this team right away. Everyone on the team will see AI
-              detection once enabled.
+              You're an admin. You can enable AI features for this team right away. Everyone on the
+              team will see AI detection once enabled.
             </Text>
           ) : (
             <Text c="dimmed" size="sm">

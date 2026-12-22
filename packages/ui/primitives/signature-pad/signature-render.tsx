@@ -1,10 +1,10 @@
-import { isBase64Image, SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
-import { useEffect, useRef } from 'react';
+import { isBase64Image, SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
+import { useEffect, useRef } from "react";
 
-import { cn } from '../../lib/utils';
-import classes from './signature-pad.module.css';
+import { cn } from "../../lib/utils";
+import classes from "./signature-pad.module.css";
 
-const SIGNATURE_FONT_FAMILY = 'Caveat';
+const SIGNATURE_FONT_FAMILY = "Caveat";
 
 export type SignatureRenderProps = {
   className?: string;
@@ -23,7 +23,7 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
       return;
     }
 
-    const ctx = $el.current.getContext('2d');
+    const ctx = $el.current.getContext("2d");
 
     if (!ctx) {
       return;
@@ -35,8 +35,8 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
     const canvasHeight = $el.current.height;
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     // ctx.fillStyle = selectedColor; // Todo: Color not implemented...
 
     // Calculate the desired width (25ch)
@@ -47,7 +47,7 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
     ctx.font = `${fontSize}px ${SIGNATURE_FONT_FAMILY}`;
 
     // Measure 10 characters and calculate scale factor
-    const characterWidth = ctx.measureText('m'.repeat(10)).width;
+    const characterWidth = ctx.measureText("m".repeat(10)).width;
     const scaleFactor = desiredWidth / characterWidth;
 
     // Apply scale factor to font size
@@ -68,11 +68,11 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
   };
 
   const renderImageSignature = () => {
-    if (!$el.current || typeof value !== 'string') {
+    if (!$el.current || typeof value !== "string") {
       return;
     }
 
-    const ctx = $el.current.getContext('2d');
+    const ctx = $el.current.getContext("2d");
 
     if (!ctx) {
       return;
@@ -137,6 +137,10 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
   }, [value]);
 
   return (
-    <canvas ref={$el} className={cn(classes.fill, classes.invertOnDark, className)} style={{ touchAction: 'none' }} />
+    <canvas
+      ref={$el}
+      className={cn(classes.fill, classes.invertOnDark, className)}
+      style={{ touchAction: "none" }}
+    />
   );
 };

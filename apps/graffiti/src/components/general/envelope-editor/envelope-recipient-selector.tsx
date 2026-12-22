@@ -1,21 +1,29 @@
-import type { RecipientRole } from '@graffiti/db/enums';
-import { SendStatus } from '@graffiti/db/enums';
-import type { Field } from '@graffiti/db/types';
-import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@graffiti/lib/constants/recipient-roles';
-import type { TRecipientLite } from '@graffiti/lib/types/recipient';
-import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
-import { matchesSearch } from '@graffiti/ui/lib/search-match';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { SearchEmpty, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { CaretUpDownIcon, CheckIcon, InfoIcon } from '@phosphor-icons/react';
-import { useCallback, useState } from 'react';
-import { sortBy } from 'remeda';
+import type { RecipientRole } from "@graffiti/db/enums";
+import { SendStatus } from "@graffiti/db/enums";
+import type { Field } from "@graffiti/db/types";
+import {
+  RECIPIENT_ROLES_DESCRIPTION,
+  DISPLAYED_SIGNING_ROLES,
+} from "@graffiti/lib/constants/recipient-roles";
+import type { TRecipientLite } from "@graffiti/lib/types/recipient";
+import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
+import { matchesSearch } from "@graffiti/ui/lib/search-match";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import {
+  SearchEmpty,
+  SearchGroup,
+  SearchList,
+  SearchOption,
+} from "@graffiti/ui/primitives/search-list";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { CaretUpDownIcon, CheckIcon, InfoIcon } from "@phosphor-icons/react";
+import { useCallback, useState } from "react";
+import { sortBy } from "remeda";
 
-import classes from './envelope-recipient-selector.module.css';
+import classes from "./envelope-recipient-selector.module.css";
 
 export interface EnvelopeRecipientSelectorProps {
   className?: string;
@@ -23,7 +31,7 @@ export interface EnvelopeRecipientSelectorProps {
   onSelectedRecipientChange: (recipient: TRecipientLite) => void;
   recipients: Array<TRecipientLite>;
   fields: Array<Field>;
-  align?: 'center' | 'end' | 'start';
+  align?: "center" | "end" | "start";
 }
 
 export const EnvelopeRecipientSelector = ({
@@ -32,7 +40,7 @@ export const EnvelopeRecipientSelector = ({
   onSelectedRecipientChange,
   recipients,
   fields,
-  align = 'start',
+  align = "start",
 }: EnvelopeRecipientSelectorProps) => {
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
@@ -50,11 +58,14 @@ export const EnvelopeRecipientSelector = ({
           role="combobox"
           className={cn(
             classes.trigger,
-            getRecipientColorStyles(recipients.findIndex((r) => r.id === selectedRecipient?.id)).comboBoxTrigger,
+            getRecipientColorStyles(recipients.findIndex((r) => r.id === selectedRecipient?.id))
+              .comboBoxTrigger,
             className,
           )}
         >
-          {selectedRecipient && <span className={classes.triggerLabel}>{getRecipientLabel(selectedRecipient)}</span>}
+          {selectedRecipient && (
+            <span className={classes.triggerLabel}>{getRecipientLabel(selectedRecipient)}</span>
+          )}
 
           <CaretUpDownIcon className={classes.triggerIcon} size={16} />
         </Button>
@@ -86,7 +97,7 @@ type EnvelopeRecipientPickerProps = {
   recipients: Array<TRecipientLite>;
   fields: Array<Field>;
   placeholder?: string;
-  size?: 'sm' | 'lg';
+  size?: "sm" | "lg";
 };
 
 /** The recipients by role, searched by name and email, for a popover or a dialog. */
@@ -98,9 +109,9 @@ export const EnvelopeRecipientPicker = ({
   recipients,
   fields,
   placeholder,
-  size = 'sm',
+  size = "sm",
 }: EnvelopeRecipientPickerProps) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const recipientsByRole = useCallback(() => {
     const recipientsByRole: Record<RecipientRole, Array<TRecipientLite>> = {
@@ -123,7 +134,11 @@ export const EnvelopeRecipientPicker = ({
 
     return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TRecipientLite>] => [
       role,
-      sortBy(roles[role], [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
+      sortBy(
+        roles[role],
+        [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, "asc"],
+        [(r) => r.id, "asc"],
+      ),
     ]);
   }, [recipientsByRole]);
 
@@ -142,12 +157,16 @@ export const EnvelopeRecipientPicker = ({
     [recipients],
   );
 
-  const isSearching = query.trim() !== '';
+  const isSearching = query.trim() !== "";
 
   const shownRoles = recipientsByRoleToDisplay().flatMap(([role, roleRecipients]) => {
-    const shownRecipients = roleRecipients.filter((recipient) => matchesSearch(query, [getRecipientLabel(recipient)]));
+    const shownRecipients = roleRecipients.filter((recipient) =>
+      matchesSearch(query, [getRecipientLabel(recipient)]),
+    );
 
-    return isSearching && shownRecipients.length === 0 ? [] : [{ role, recipients: shownRecipients }];
+    return isSearching && shownRecipients.length === 0
+      ? []
+      : [{ role, recipients: shownRecipients }];
   });
 
   const onOptionSubmit = (value: string) => {
@@ -168,11 +187,15 @@ export const EnvelopeRecipientPicker = ({
       onOptionSubmit={onOptionSubmit}
       onEscape={onEscape}
     >
-      {shownRoles.length === 0 && <SearchEmpty>No recipient matching this description was found.</SearchEmpty>}
+      {shownRoles.length === 0 && (
+        <SearchEmpty>No recipient matching this description was found.</SearchEmpty>
+      )}
 
       {shownRoles.map(({ role, recipients: roleRecipients }) => (
         <SearchGroup key={role} label={RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}>
-          {roleRecipients.length === 0 && <div className={classes.roleEmpty}>No recipients with this role</div>}
+          {roleRecipients.length === 0 && (
+            <div className={classes.roleEmpty}>No recipients with this role</div>
+          )}
 
           {roleRecipients.map((recipient) => (
             <SearchOption
@@ -183,10 +206,14 @@ export const EnvelopeRecipientPicker = ({
               data-locked={isRecipientDisabled(recipient.id) || undefined}
               className={cn(
                 classes.item,
-                getRecipientColorStyles(recipients.findIndex((r) => r.id === recipient.id)).comboBoxItem,
+                getRecipientColorStyles(recipients.findIndex((r) => r.id === recipient.id))
+                  .comboBoxItem,
               )}
             >
-              <span data-selected={recipient.id === selectedRecipient?.id || undefined} className={classes.itemLabel}>
+              <span
+                data-selected={recipient.id === selectedRecipient?.id || undefined}
+                className={classes.itemLabel}
+              >
                 {getRecipientLabel(recipient)}
               </span>
 
@@ -205,7 +232,8 @@ export const EnvelopeRecipientPicker = ({
                     </TooltipTrigger>
 
                     <TooltipContent className={classes.tooltip}>
-                      This document has already been sent to this recipient. You can no longer edit this recipient.
+                      This document has already been sent to this recipient. You can no longer edit
+                      this recipient.
                     </TooltipContent>
                   </Tooltip>
                 )}

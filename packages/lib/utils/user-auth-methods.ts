@@ -1,5 +1,5 @@
-import { UserAuthMethod } from '../types/user-auth-method';
-import type { TUserAuthMethod } from '../types/user-auth-method';
+import { UserAuthMethod } from "../types/user-auth-method";
+import type { TUserAuthMethod } from "../types/user-auth-method";
 
 type DeriveUserAuthMethodsOptions = {
   /**

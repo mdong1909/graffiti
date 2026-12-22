@@ -1,3 +1,3 @@
-import { defineHead } from 'void';
+import { defineHead } from "void";
 
-export const head = defineHead(() => ({ title: 'Forgot Password' }));
+export const head = defineHead(() => ({ title: "Forgot Password" }));

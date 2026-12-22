@@ -1,8 +1,8 @@
-import { DocumentDistributionMethod, DocumentStatus } from '@graffiti/db/enums';
+import { DocumentDistributionMethod, DocumentStatus } from "@graffiti/db/enums";
 /**
  * Workaround for E2E tests to not import `msg`.
  */
-import { DocumentSignatureType } from '@graffiti/lib/utils/teams';
+import { DocumentSignatureType } from "@graffiti/lib/utils/teams";
 
 export { DocumentSignatureType };
 
@@ -16,19 +16,19 @@ export const DOCUMENT_STATUS: {
   [status in DocumentStatus]: { description: string };
 } = {
   [DocumentStatus.COMPLETED]: {
-    description: 'Completed',
+    description: "Completed",
   },
   [DocumentStatus.REJECTED]: {
-    description: 'Rejected',
+    description: "Rejected",
   },
   [DocumentStatus.CANCELLED]: {
-    description: 'Cancelled',
+    description: "Cancelled",
   },
   [DocumentStatus.DRAFT]: {
-    description: 'Draft',
+    description: "Draft",
   },
   [DocumentStatus.PENDING]: {
-    description: 'Pending',
+    description: "Pending",
   },
 };
 
@@ -40,11 +40,11 @@ type DocumentDistributionMethodTypeData = {
 export const DOCUMENT_DISTRIBUTION_METHODS: Record<string, DocumentDistributionMethodTypeData> = {
   [DocumentDistributionMethod.EMAIL]: {
     value: DocumentDistributionMethod.EMAIL,
-    description: 'Email',
+    description: "Email",
   },
   [DocumentDistributionMethod.NONE]: {
     value: DocumentDistributionMethod.NONE,
-    description: 'None',
+    description: "None",
   },
 } satisfies Record<DocumentDistributionMethod, DocumentDistributionMethodTypeData>;
 

@@ -1,13 +1,18 @@
-import { ONE_DAY, ONE_SECOND } from '@graffiti/lib/constants/time';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { Stack } from '@mantine/core';
-import { WarningIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { auth } from 'void/client';
+import { ONE_DAY, ONE_SECOND } from "@graffiti/lib/constants/time";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@graffiti/ui/primitives/dialog";
+import { Stack } from "@mantine/core";
+import { WarningIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { auth } from "void/client";
 
-import classes from './verify-email-banner.module.css';
+import classes from "./verify-email-banner.module.css";
 
 export type VerifyEmailBannerProps = {
   email: string;
@@ -32,14 +37,14 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
     try {
       setIsButtonDisabled(true);
-      await auth.sendVerificationEmail({ email, callbackURL: '/' });
+      await auth.sendVerificationEmail({ email, callbackURL: "/" });
 
       setIsOpen(false);
       setTimeout(() => setIsButtonDisabled(false), RESEND_CONFIRMATION_EMAIL_TIMEOUT);
     } catch {
       setIsButtonDisabled(false);
 
-      setSendError('Something went wrong while sending the confirmation email.');
+      setSendError("Something went wrong while sending the confirmation email.");
     }
 
     setIsPending(false);
@@ -49,7 +54,9 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
     // Check localStorage to see if we've recently automatically displayed the dialog
     // if it was within the past 24 hours, don't show it again
     // otherwise, show it again and update the localStorage timestamp
-    const emailVerificationDialogLastShown = localStorage.getItem('emailVerificationDialogLastShown');
+    const emailVerificationDialogLastShown = localStorage.getItem(
+      "emailVerificationDialogLastShown",
+    );
 
     if (emailVerificationDialogLastShown) {
       const lastShownTimestamp = Number.parseInt(emailVerificationDialogLastShown);
@@ -61,7 +68,7 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
     setIsOpen(true);
 
-    localStorage.setItem('emailVerificationDialogLastShown', Date.now().toString());
+    localStorage.setItem("emailVerificationDialogLastShown", Date.now().toString());
   }, []);
 
   return (
@@ -92,12 +99,16 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
           <DialogTitle>Verify your email address</DialogTitle>
 
           <DialogDescription>
-            We've sent a confirmation email to <strong>{email}</strong>. Please check your inbox and click the link in
-            the email to verify your account.
+            We've sent a confirmation email to <strong>{email}</strong>. Please check your inbox and
+            click the link in the email to verify your account.
           </DialogDescription>
 
           <Stack gap={6} align="flex-start">
-            <Button disabled={isButtonDisabled} loading={isPending} onClick={onResendConfirmationEmail}>
+            <Button
+              disabled={isButtonDisabled}
+              loading={isPending}
+              onClick={onResendConfirmationEmail}
+            >
               {isPending ? <>Sending...</> : <>Resend Confirmation Email</>}
             </Button>
 

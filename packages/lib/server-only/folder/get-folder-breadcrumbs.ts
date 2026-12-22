@@ -1,12 +1,12 @@
-import { db } from '@graffiti/db';
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { folders } from '@graffiti/db/schema';
-import { and, eq, inArray, or } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import { db } from "@graffiti/db";
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { folders } from "@graffiti/db/schema";
+import { and, eq, inArray, or } from "drizzle-orm";
+import { match } from "ts-pattern";
 
-import { DocumentVisibility } from '../../types/document-visibility';
-import type { TFolderType } from '../../types/folder-type';
-import { getTeamById } from '../team/get-team';
+import { DocumentVisibility } from "../../types/document-visibility";
+import type { TFolderType } from "../../types/folder-type";
+import { getTeamById } from "../team/get-team";
 
 export interface GetFolderBreadcrumbsOptions {
   userId: number;
@@ -15,7 +15,12 @@ export interface GetFolderBreadcrumbsOptions {
   type?: TFolderType;
 }
 
-export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: GetFolderBreadcrumbsOptions) => {
+export const getFolderBreadcrumbs = async ({
+  userId,
+  teamId,
+  folderId,
+  type,
+}: GetFolderBreadcrumbsOptions) => {
   const team = await getTeamById({ userId, teamId });
 
   const visibilityFilters = match(team.currentTeamRole)
@@ -27,7 +32,10 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
       ]),
     )
     .with(TeamMemberRole.MANAGER, () =>
-      inArray(folders.visibility, [DocumentVisibility.EVERYONE, DocumentVisibility.MANAGER_AND_ABOVE]),
+      inArray(folders.visibility, [
+        DocumentVisibility.EVERYONE,
+        DocumentVisibility.MANAGER_AND_ABOVE,
+      ]),
     )
     .otherwise(() => eq(folders.visibility, DocumentVisibility.EVERYONE));
 

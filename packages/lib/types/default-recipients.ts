@@ -1,7 +1,7 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import { z } from 'zod';
+import { RecipientRole } from "@graffiti/db/enums";
+import { z } from "zod";
 
-import { zEmail } from '../utils/zod';
+import { zEmail } from "../utils/zod";
 
 const ZDefaultRecipientSchema = z.object({
   email: zEmail(),

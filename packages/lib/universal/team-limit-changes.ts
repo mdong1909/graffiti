@@ -8,12 +8,12 @@ export type TeamLimits = {
 };
 
 const TEAM_LIMIT_KEYS = [
-  'documentQuota',
-  'emailQuota',
-  'apiQuota',
-  'memberCount',
-  'recipientCount',
-  'envelopeItemCount',
+  "documentQuota",
+  "emailQuota",
+  "apiQuota",
+  "memberCount",
+  "recipientCount",
+  "envelopeItemCount",
 ] as const satisfies Array<keyof TeamLimits>;
 
 export const hasTeamLimitsChanged = (previous: TeamLimits, next: Partial<TeamLimits>): boolean => {

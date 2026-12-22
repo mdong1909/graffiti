@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTspEnvelope } from '../../types/signature-level';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTspEnvelope } from "../../types/signature-level";
 
 type AssertCompatibleDictateNextSignerOptions = {
   signatureLevel: string;

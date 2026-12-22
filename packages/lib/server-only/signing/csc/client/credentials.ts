@@ -1,14 +1,14 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 
-import type { JsonObject } from '@graffiti/lib/types/json';
-import { cscJsonPost, joinCscUrl } from './http';
-import { ZCscCredentialsInfoResponseSchema, ZCscCredentialsListResponseSchema } from './types';
+import type { JsonObject } from "@graffiti/lib/types/json";
+import { cscJsonPost, joinCscUrl } from "./http";
+import { ZCscCredentialsInfoResponseSchema, ZCscCredentialsListResponseSchema } from "./types";
 import type {
   TCscCredentialsInfoRequest,
   TCscCredentialsInfoResponse,
   TCscCredentialsListRequest,
   TCscCredentialsListResponse,
-} from './types';
+} from "./types";
 
 type CscCredentialsListOptions = TCscCredentialsListRequest & {
   baseUrl: string;
@@ -29,7 +29,9 @@ type CscCredentialsListOptions = TCscCredentialsListRequest & {
  * (true for OAuth `service` scope, which is V1's only flow). The spec rejects
  * the call with `invalid_request` if both are present.
  */
-export const cscCredentialsList = async (opts: CscCredentialsListOptions): Promise<TCscCredentialsListResponse> => {
+export const cscCredentialsList = async (
+  opts: CscCredentialsListOptions,
+): Promise<TCscCredentialsListResponse> => {
   const { baseUrl, accessToken, signal, userID, maxResults, pageToken, clientData } = opts;
 
   const body: JsonObject = {};
@@ -52,7 +54,7 @@ export const cscCredentialsList = async (opts: CscCredentialsListOptions): Promi
 
   const response = await cscJsonPost(
     {
-      url: joinCscUrl({ baseUrl, path: 'credentials/list' }),
+      url: joinCscUrl({ baseUrl, path: "credentials/list" }),
       body,
       accessToken,
       signal,
@@ -63,7 +65,7 @@ export const cscCredentialsList = async (opts: CscCredentialsListOptions): Promi
   if (response.credentialIDs.length === 0) {
     throw new AppError(AppErrorCode.CSC_CREDENTIAL_LIST_EMPTY, {
       message:
-        'CSC provider returned no credentials for the authenticated user. Recipient must enrol with the TSP before signing.',
+        "CSC provider returned no credentials for the authenticated user. Recipient must enrol with the TSP before signing.",
     });
   }
 
@@ -85,8 +87,20 @@ type CscCredentialsInfoOptions = TCscCredentialsInfoRequest & {
  * SCAL semantics are enforced by `csc/algorithm-resolver.ts` — that lives
  * outside the client because it's domain logic, not transport.
  */
-export const cscCredentialsInfo = async (opts: CscCredentialsInfoOptions): Promise<TCscCredentialsInfoResponse> => {
-  const { baseUrl, accessToken, signal, credentialID, certificates, certInfo, authInfo, lang, clientData } = opts;
+export const cscCredentialsInfo = async (
+  opts: CscCredentialsInfoOptions,
+): Promise<TCscCredentialsInfoResponse> => {
+  const {
+    baseUrl,
+    accessToken,
+    signal,
+    credentialID,
+    certificates,
+    certInfo,
+    authInfo,
+    lang,
+    clientData,
+  } = opts;
 
   const body: JsonObject = { credentialID };
 
@@ -112,7 +126,7 @@ export const cscCredentialsInfo = async (opts: CscCredentialsInfoOptions): Promi
 
   return await cscJsonPost(
     {
-      url: joinCscUrl({ baseUrl, path: 'credentials/info' }),
+      url: joinCscUrl({ baseUrl, path: "credentials/info" }),
       body,
       accessToken,
       signal,

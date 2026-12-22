@@ -1,4 +1,4 @@
-import { getAppUrl } from '../constants/app';
+import { getAppUrl } from "../constants/app";
 
 /**
  * Better Auth's SSO plugin signs in through an `ssoProvider` row. One provider per team, under this fixed id,

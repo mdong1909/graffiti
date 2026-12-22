@@ -1,16 +1,16 @@
-import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { z } from 'zod';
+import { EnvelopeType, RecipientRole } from "@graffiti/db/enums";
+import { z } from "zod";
 
-import { zEmail } from '../../utils/zod';
+import { zEmail } from "../../utils/zod";
 import {
   ZDocumentAccessAuthTypesSchema,
   ZDocumentActionAuthTypesSchema,
   ZRecipientAccessAuthTypesSchema,
   ZRecipientActionAuthTypesSchema,
-} from '../document-auth';
-import { ZDocumentFormValuesSchema } from '../document-form-values';
-import { ZDocumentMetaCreateSchema } from '../document-meta';
-import { ZEnvelopeAttachmentTypeSchema } from '../envelope-attachment';
+} from "../document-auth";
+import { ZDocumentFormValuesSchema } from "../document-form-values";
+import { ZDocumentMetaCreateSchema } from "../document-meta";
+import { ZEnvelopeAttachmentTypeSchema } from "../envelope-attachment";
 import {
   refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
@@ -20,10 +20,14 @@ import {
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
   ZFieldPageNumberSchema,
-} from '../field';
-import { ZEnvelopeFieldAndMetaSchema } from '../field-meta';
-import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from '../recipient';
-import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from './envelope-schema';
+} from "../field";
+import { ZEnvelopeFieldAndMetaSchema } from "../field-meta";
+import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from "../recipient";
+import {
+  ZDocumentExternalIdSchema,
+  ZDocumentTitleSchema,
+  ZDocumentVisibilitySchema,
+} from "./envelope-schema";
 
 const ZCreateEnvelopeRecipientSchema = z.object({
   email: ZRecipientEmailSchema,
@@ -40,7 +44,9 @@ const ZCreateEnvelopeRecipientSchema = z.object({
 export const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,
   type: z.nativeEnum(EnvelopeType),
-  delegatedDocumentOwner: zEmail().describe('The email of the user who will own the document.').optional(),
+  delegatedDocumentOwner: zEmail()
+    .describe("The email of the user who will own the document.")
+    .optional(),
   externalId: ZDocumentExternalIdSchema.optional(),
   visibility: ZDocumentVisibilitySchema.optional(),
   globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
@@ -49,7 +55,7 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   folderId: z
     .string()
     .describe(
-      'The ID of the folder to create the document in. If not provided, the document will be created in the root folder.',
+      "The ID of the folder to create the document in. If not provided, the document will be created in the root folder.",
     )
     .optional(),
   recipients: z
@@ -60,7 +66,7 @@ export const ZCreateEnvelopePayloadSchema = z.object({
             identifier: z
               .union([z.string(), z.number().int().min(0)])
               .describe(
-                'Either the filename or the zero-based index of the file that was uploaded to attach the field to.',
+                "Either the filename or the zero-based index of the file that was uploaded to attach the field to.",
               )
               .optional(),
             page: ZFieldPageNumberSchema,
@@ -82,9 +88,9 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   attachments: z
     .array(
       z.object({
-        label: z.string().min(1, 'Label is required'),
-        data: z.string().url('Must be a valid URL'),
-        type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
+        label: z.string().min(1, "Label is required"),
+        data: z.string().url("Must be a valid URL"),
+        type: ZEnvelopeAttachmentTypeSchema.optional().default("link"),
       }),
     )
     .optional(),

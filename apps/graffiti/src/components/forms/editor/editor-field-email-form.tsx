@@ -3,16 +3,19 @@ import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   FIELD_EMAIL_META_DEFAULT_VALUES,
   ZEmailFieldMeta,
-} from '@graffiti/lib/types/field-meta';
-import type { TEmailFieldMeta as EmailFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form } from '@graffiti/ui/primitives/form/form';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/lib/types/field-meta";
+import type { TEmailFieldMeta as EmailFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Form } from "@graffiti/ui/primitives/form/form";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
-import { EditorGenericFontSizeField, EditorGenericTextAlignField } from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
+import {
+  EditorGenericFontSizeField,
+  EditorGenericTextAlignField,
+} from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZEmailFieldFormSchema = ZEmailFieldMeta.pick({
   fontSize: true,
@@ -29,13 +32,13 @@ type EditorFieldEmailFormProps = {
 
 export const EditorFieldEmailForm = ({
   value = {
-    type: 'email',
+    type: "email",
   },
   onValueChange,
 }: EditorFieldEmailFormProps) => {
   const form = useForm<TEmailFieldFormSchema>({
     resolver: zodFormResolver<TEmailFieldFormSchema>(ZEmailFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
       textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
@@ -55,7 +58,7 @@ export const EditorFieldEmailForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'email',
+        type: "email",
         ...validatedFormValues.data,
       });
     }

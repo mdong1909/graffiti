@@ -1,6 +1,6 @@
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
 
 type TeamLimitsUpdatedEmailProps = {
   assetBaseUrl: string;
@@ -8,8 +8,8 @@ type TeamLimitsUpdatedEmailProps = {
 };
 
 export const TeamLimitsUpdatedEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  teamName = 'Team Name',
+  assetBaseUrl = "http://localhost:3002",
+  teamName = "Team Name",
 }: TeamLimitsUpdatedEmailProps) => {
   return (
     <Html>
@@ -22,16 +22,21 @@ export const TeamLimitsUpdatedEmailTemplate = ({
             <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6 p-2" />
 
             <Section className="p-2 text-muted-foreground">
-              <Text className="text-center font-medium text-foreground text-lg">{TEAM_LIMITS_UPDATED_SUBJECT}</Text>
+              <Text className="text-center font-medium text-foreground text-lg">
+                {TEAM_LIMITS_UPDATED_SUBJECT}
+              </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
                 {teamName}
               </div>
 
-              <Text className="text-center text-base">We've updated the usage limits for your team.</Text>
+              <Text className="text-center text-base">
+                We've updated the usage limits for your team.
+              </Text>
 
               <Text className="text-center text-base">
-                If you recently received an email regarding your usage limits, this change was made in response to that.
+                If you recently received an email regarding your usage limits, this change was made
+                in response to that.
               </Text>
             </Section>
           </Container>
@@ -47,4 +52,4 @@ export const TeamLimitsUpdatedEmailTemplate = ({
   );
 };
 
-export const TEAM_LIMITS_UPDATED_SUBJECT = 'Your team limits have been updated';
+export const TEAM_LIMITS_UPDATED_SUBJECT = "Your team limits have been updated";

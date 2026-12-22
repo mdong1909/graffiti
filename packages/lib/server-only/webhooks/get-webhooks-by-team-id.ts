@@ -1,23 +1,23 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { webhooks } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { webhooks } from "@graffiti/db/schema";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { findTeamWithAccess } from './team-access';
-import { isTeamWebhookCondition } from './webhook';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { findTeamWithAccess } from "./team-access";
+import { isTeamWebhookCondition } from "./webhook";
 
 export const getWebhooksByTeamId = async (teamId: number, userId: number) => {
   const team = await findTeamWithAccess({
     teamId,
     userId,
-    roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+    roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
   });
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

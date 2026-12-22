@@ -1,8 +1,8 @@
-import type { Context } from 'hono';
-import { setSignedCookie } from 'hono/cookie';
-import { parseSigned } from 'hono/utils/cookie';
+import type { Context } from "hono";
+import { setSignedCookie } from "hono/cookie";
+import { parseSigned } from "hono/utils/cookie";
 
-import { getCscSadSessionCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
+import { getCscSadSessionCookieName, getCscCookieBaseOptions, getCscCookieSecret } from "./shared";
 
 /**
  * `csc_sad_session` — HMAC-signed `CscSession` cuid. Set after the
@@ -21,7 +21,9 @@ type SetCscSadSessionCookieOptions = {
   expiresAt: Date;
 };
 
-export const setCscSadSessionCookie = async (options: SetCscSadSessionCookieOptions): Promise<void> => {
+export const setCscSadSessionCookie = async (
+  options: SetCscSadSessionCookieOptions,
+): Promise<void> => {
   const { c, sessionId, expiresAt } = options;
 
   await setSignedCookie(c, getCscSadSessionCookieName(), sessionId, getCscCookieSecret(), {
@@ -36,14 +38,18 @@ export const setCscSadSessionCookie = async (options: SetCscSadSessionCookieOpti
  * `getCscSadSessionCookie` but works outside Hono's `Context`.
  */
 export const readCscSadSessionFromRequest = async (request: Request): Promise<string | null> => {
-  const cookieHeader = request.headers.get('cookie');
+  const cookieHeader = request.headers.get("cookie");
 
   if (!cookieHeader) {
     return null;
   }
 
-  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), getCscSadSessionCookieName());
+  const parsed = await parseSigned(
+    cookieHeader,
+    getCscCookieSecret(),
+    getCscSadSessionCookieName(),
+  );
   const value = parsed[getCscSadSessionCookieName()];
 
-  return typeof value === 'string' ? value : null;
+  return typeof value === "string" ? value : null;
 };

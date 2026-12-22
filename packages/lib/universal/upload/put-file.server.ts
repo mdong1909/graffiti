@@ -1,11 +1,11 @@
-import { PDF } from '@libpdf/core';
+import { PDF } from "@libpdf/core";
 
-import { AppError } from '../../errors/app-error';
-import { createDocumentData } from '../../server-only/document-data/create-document-data';
-import { normalizePdf } from '../../server-only/pdf/normalize-pdf';
-import { logger } from '../../utils/logger';
-import { toArrayBufferBytes } from '../bytes';
-import { getStorageProvider } from './providers';
+import { AppError } from "../../errors/app-error";
+import { createDocumentData } from "../../server-only/document-data/create-document-data";
+import { normalizePdf } from "../../server-only/pdf/normalize-pdf";
+import { logger } from "../../utils/logger";
+import { toArrayBufferBytes } from "../bytes";
+import { getStorageProvider } from "./providers";
 
 type File = {
   name: string;
@@ -23,16 +23,18 @@ export const putPdfFileServerSide = async (file: File, initialData?: string) => 
   const arrayBuffer = await file.arrayBuffer();
 
   const pdf = await PDF.load(new Uint8Array(arrayBuffer)).catch((error: unknown) => {
-    logger.error(`PDF upload parse error: ${error instanceof Error ? error.message : String(error)}`);
+    logger.error(
+      `PDF upload parse error: ${error instanceof Error ? error.message : String(error)}`,
+    );
 
-    throw new AppError('INVALID_DOCUMENT_FILE');
+    throw new AppError("INVALID_DOCUMENT_FILE");
   });
 
   if (!isEncryptedDocumentsAllowed && pdf.isEncrypted) {
-    throw new AppError('INVALID_DOCUMENT_FILE');
+    throw new AppError("INVALID_DOCUMENT_FILE");
   }
 
-  if (!file.name.endsWith('.pdf')) {
+  if (!file.name.endsWith(".pdf")) {
     file.name = `${file.name}.pdf`;
   }
 
@@ -62,11 +64,11 @@ export const putNormalizedPdfFileServerSide = async (
 
   const { pdf: normalized, pageCount } = await normalizePdf(buffer, normalizePdfOptions);
 
-  const fileName = file.name.endsWith('.pdf') ? file.name : `${file.name}.pdf`;
+  const fileName = file.name.endsWith(".pdf") ? file.name : `${file.name}.pdf`;
 
   const uploadedFile = await putFileServerSide({
     name: fileName,
-    type: 'application/pdf',
+    type: "application/pdf",
     arrayBuffer: async () => normalized,
   });
 

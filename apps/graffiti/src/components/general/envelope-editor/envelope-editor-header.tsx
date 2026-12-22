@@ -1,25 +1,30 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { getEnvelopeItemPermissions, removePdfExtension } from '@graffiti/lib/utils/envelope';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { ArrowsClockwiseIcon, GearIcon, PaperPlaneTiltIcon, WarningIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useEffect, useMemo, useState } from 'react';
-import { match } from 'ts-pattern';
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { getEnvelopeItemPermissions, removePdfExtension } from "@graffiti/lib/utils/envelope";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Separator } from "@graffiti/ui/primitives/separator";
+import {
+  ArrowsClockwiseIcon,
+  GearIcon,
+  PaperPlaneTiltIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useEffect, useMemo, useState } from "react";
+import { match } from "ts-pattern";
 
-import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
-import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
-import { BrandingLogo } from '~/components/general/branding-logo';
-import { DocumentAttachmentsPopover } from '~/components/general/document/document-attachments-popover';
-import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
+import { EnvelopeDistributeDialog } from "~/components/dialogs/envelope-distribute-dialog";
+import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
+import { BrandingLogo } from "~/components/general/branding-logo";
+import { DocumentAttachmentsPopover } from "~/components/general/document/document-attachments-popover";
+import { EnvelopeEditorSettingsDialog } from "~/components/general/envelope-editor/envelope-editor-settings-dialog";
 
-import { EnvelopeItemMatchTitlePopover } from './envelope-editor-match-title-popover';
-import type { EnvelopeItemMatchTitlePrompt } from './envelope-editor-match-title-popover';
-import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
+import { EnvelopeItemMatchTitlePopover } from "./envelope-editor-match-title-popover";
+import type { EnvelopeItemMatchTitlePrompt } from "./envelope-editor-match-title-popover";
+import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
 
-import classes from './envelope-editor-header.module.css';
+import classes from "./envelope-editor-header.module.css";
 
 export default function EnvelopeEditorHeader() {
   const { envelope, isDocument, updateEnvelope, autosaveError, relativePath, editorConfig } =
@@ -35,7 +40,9 @@ export default function EnvelopeEditorHeader() {
     [envelope, envelope.recipients],
   );
 
-  const [matchTitlePrompt, setMatchTitlePrompt] = useState<EnvelopeItemMatchTitlePrompt | null>(null);
+  const [matchTitlePrompt, setMatchTitlePrompt] = useState<EnvelopeItemMatchTitlePrompt | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!matchTitlePrompt) {
@@ -44,7 +51,10 @@ export default function EnvelopeEditorHeader() {
 
     const [envelopeItem] = envelope.envelopeItems;
 
-    if (envelope.envelopeItems.length !== 1 || envelopeItem.id !== matchTitlePrompt.envelopeItemId) {
+    if (
+      envelope.envelopeItems.length !== 1 ||
+      envelopeItem.id !== matchTitlePrompt.envelopeItemId
+    ) {
       setMatchTitlePrompt(null);
       return;
     }
@@ -92,10 +102,15 @@ export default function EnvelopeEditorHeader() {
           <Separator orientation="vertical" className={classes.separator} />
 
           <div className={classes.title}>
-            <EnvelopeItemMatchTitlePopover prompt={matchTitlePrompt} onClose={() => setMatchTitlePrompt(null)}>
+            <EnvelopeItemMatchTitlePopover
+              prompt={matchTitlePrompt}
+              onClose={() => setMatchTitlePrompt(null)}
+            >
               <EnvelopeItemTitleInput
                 dataTestId="envelope-title-input"
-                disabled={!envelopeItemPermissions.canTitleBeChanged || !allowConfigureEnvelopeTitle}
+                disabled={
+                  !envelopeItemPermissions.canTitleBeChanged || !allowConfigureEnvelopeTitle
+                }
                 value={envelope.title}
                 onChange={(title) => {
                   updateEnvelope({
@@ -163,7 +178,9 @@ export default function EnvelopeEditorHeader() {
         </div>
 
         <div className={classes.end}>
-          {allowAttachments && <DocumentAttachmentsPopover envelopeId={envelope.id} buttonSize="sm" />}
+          {allowAttachments && (
+            <DocumentAttachmentsPopover envelopeId={envelope.id} buttonSize="sm" />
+          )}
 
           {editorConfig.settings && (
             <EnvelopeEditorSettingsDialog

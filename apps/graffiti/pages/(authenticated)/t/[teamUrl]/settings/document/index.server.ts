@@ -1,9 +1,9 @@
-import { defineHandler, defineHead } from 'void';
-import type { InferProps } from 'void';
+import { defineHandler, defineHead } from "void";
+import type { InferProps } from "void";
 
-import { teamMembersRequest, teamSettingsRequest } from '../../../../../../src/client/team/views';
-import { loadFatePage } from '../../../../../../src/server/fate/page-reads';
-import { requireTeamSettingsAccess } from '../../../../../../src/server/team-settings-access';
+import { teamMembersRequest, teamSettingsRequest } from "../../../../../../src/client/team/views";
+import { loadFatePage } from "../../../../../../src/server/fate/page-reads";
+import { requireTeamSettingsAccess } from "../../../../../../src/server/team-settings-access";
 
 export type Props = InferProps<typeof loader>;
 
@@ -17,7 +17,7 @@ export const loader = defineHandler(async (c) => {
       fate.request(
         teamMembersRequest({
           teamId: team.id,
-          query: '',
+          query: "",
           page: 1,
           perPage: 100,
         }),
@@ -32,5 +32,5 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const head = defineHead(() => ({
-  title: 'Document Preferences',
+  title: "Document Preferences",
 }));

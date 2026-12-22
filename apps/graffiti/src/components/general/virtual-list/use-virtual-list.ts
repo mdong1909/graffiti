@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export type ScrollTarget = React.RefObject<HTMLElement | null> | 'window';
+export type ScrollTarget = React.RefObject<HTMLElement | null> | "window";
 
 export type VirtualListOptions = {
   scrollRef: ScrollTarget;
@@ -91,17 +91,17 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
 
   // Track scroll container dimensions with ResizeObserver
   useEffect(() => {
-    if (scrollRef === 'window') {
+    if (scrollRef === "window") {
       const handleResize = () => {
         setViewportHeight(window.innerHeight);
       };
 
-      window.addEventListener('resize', handleResize);
+      window.addEventListener("resize", handleResize);
 
       // Set initial height
       setViewportHeight(window.innerHeight);
 
-      return () => window.removeEventListener('resize', handleResize);
+      return () => window.removeEventListener("resize", handleResize);
     }
 
     const el = scrollRef.current;
@@ -128,7 +128,7 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
 
   // Handle scroll events and calculate content offset
   useEffect(() => {
-    if (scrollRef === 'window') {
+    if (scrollRef === "window") {
       const calculateOffset = () => {
         const contentEl = contentRef?.current;
 
@@ -150,14 +150,14 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
         setScrollTop(adjustedScrollTop);
       };
 
-      window.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener("scroll", handleScroll, { passive: true });
 
       // Set initial values
       calculateOffset();
       const adjustedScrollTop = Math.max(0, window.scrollY - contentOffsetRef.current);
       setScrollTop(adjustedScrollTop);
 
-      return () => window.removeEventListener('scroll', handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
     }
 
     const scrollEl = scrollRef.current;
@@ -189,20 +189,20 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
       setScrollTop(adjustedScrollTop);
     };
 
-    scrollEl.addEventListener('scroll', handleScroll, { passive: true });
+    scrollEl.addEventListener("scroll", handleScroll, { passive: true });
 
     // Set initial values
     calculateOffset();
     const adjustedScrollTop = Math.max(0, scrollEl.scrollTop - contentOffsetRef.current);
     setScrollTop(adjustedScrollTop);
 
-    return () => scrollEl.removeEventListener('scroll', handleScroll);
+    return () => scrollEl.removeEventListener("scroll", handleScroll);
   }, [scrollRef, contentRef]);
 
   // Get item size helper
   const getItemSize = useCallback(
     (index: number): number => {
-      if (typeof itemSize === 'function') {
+      if (typeof itemSize === "function") {
         return itemSize(index, constraintWidth);
       }
 
@@ -289,7 +289,16 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
     }
 
     return items;
-  }, [itemCount, constraintWidth, scrollTop, viewportHeight, overscan, offsets, getItemSize, findStartIndex]);
+  }, [
+    itemCount,
+    constraintWidth,
+    scrollTop,
+    viewportHeight,
+    overscan,
+    offsets,
+    getItemSize,
+    findStartIndex,
+  ]);
 
   /**
    * Imperatively scroll the scroll container so that the item at the given
@@ -303,13 +312,13 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
 
       const itemOffset = offsets[index] ?? 0;
 
-      if (scrollRef === 'window') {
+      if (scrollRef === "window") {
         const contentEl = contentRef?.current;
         const contentTop = contentEl ? contentEl.getBoundingClientRect().top + window.scrollY : 0;
 
         window.scrollTo({
           top: contentTop + itemOffset,
-          behavior: 'smooth',
+          behavior: "smooth",
         });
       } else {
         const scrollEl = scrollRef.current;
@@ -330,7 +339,7 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
 
         scrollEl.scrollTo({
           top: contentOffset + itemOffset,
-          behavior: 'smooth',
+          behavior: "smooth",
         });
       }
     },

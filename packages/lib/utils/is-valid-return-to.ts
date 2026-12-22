@@ -1,4 +1,4 @@
-import { getBasePath, getAppUrl } from '@graffiti/lib/constants/app';
+import { getBasePath, getAppUrl } from "@graffiti/lib/constants/app";
 
 /**
  * The origin of the web app, ignoring any sub-path getAppUrl carries.

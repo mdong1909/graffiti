@@ -21,8 +21,10 @@ const toSafeDataUrl = (value: string | null | undefined) => {
   return value;
 };
 
-export const getShareImageSignature = (recipientOrSender: ShareImageSender | ShareImageRecipient) => {
-  if ('signatures' in recipientOrSender) {
+export const getShareImageSignature = (
+  recipientOrSender: ShareImageSender | ShareImageRecipient,
+) => {
+  if ("signatures" in recipientOrSender) {
     return {
       isRecipient: true,
       signatureImage: toSafeDataUrl(recipientOrSender.signatures[0]?.signatureImageAsBase64),

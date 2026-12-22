@@ -72,16 +72,16 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 ### Common commands
 
-| Command              | What it does                                                         |
-| -------------------- | -------------------------------------------------------------------- |
-| `pnpm run dev`       | Start the Void dev server (`vp dev` in `apps/graffiti`)              |
-| `pnpm run db:seed`   | Reset the local database, apply the migrations and seed it           |
-| `pnpm run dx:down`   | Stop the local Postgres                                              |
-| `pnpm run typecheck` | Type-check the app and every package                                 |
-| `pnpm run lint`      | Check formatting and lint (`vp check`)                               |
-| `pnpm test`          | Run the unit tests                                                   |
-| `pnpm run knip`      | Find unused files, exports and dependencies                          |
-| `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000               |
+| Command              | What it does                                               |
+| -------------------- | ---------------------------------------------------------- |
+| `pnpm run dev`       | Start the Void dev server (`vp dev` in `apps/graffiti`)    |
+| `pnpm run db:seed`   | Reset the local database, apply the migrations and seed it |
+| `pnpm run dx:down`   | Stop the local Postgres                                    |
+| `pnpm run typecheck` | Type-check the app and every package                       |
+| `pnpm run lint`      | Check formatting and lint (`vp check`)                     |
+| `pnpm test`          | Run the unit tests                                         |
+| `pnpm run knip`      | Find unused files, exports and dependencies                |
+| `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000     |
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest, including schema changes and running a single E2E spec.
 

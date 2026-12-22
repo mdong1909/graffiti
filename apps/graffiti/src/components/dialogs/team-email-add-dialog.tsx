@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZCreateTeamEmailVerificationMutationSchema } from '@graffiti/lib/types/team/schema';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZCreateTeamEmailVerificationMutationSchema } from "@graffiti/lib/types/team/schema";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogContent,
@@ -11,25 +11,32 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { PlusIcon } from '@phosphor-icons/react';
-import { useRouter } from '@void/react';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { PlusIcon } from "@phosphor-icons/react";
+import { useRouter } from "@void/react";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamEmailAddDialogProps = {
   teamId: number;
   trigger?: React.ReactNode;
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 const ZCreateTeamEmailFormSchema = ZCreateTeamEmailVerificationMutationSchema.pick({
   name: true,
@@ -46,8 +53,8 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
   const form = useForm<TCreateTeamEmailFormSchema>({
     resolver: zodResolver(ZCreateTeamEmailFormSchema),
     defaultValues: {
-      name: '',
-      email: '',
+      name: "",
+      email: "",
     },
   });
 
@@ -74,16 +81,17 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
-        form.setError('email', {
-          type: 'manual',
-          message: 'This email is already being used by another team.',
+        form.setError("email", {
+          type: "manual",
+          message: "This email is already being used by another team.",
         });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We encountered an unknown error while attempting to add this email. Please try again later.',
+      form.setError("root", {
+        message:
+          "We encountered an unknown error while attempting to add this email. Please try again later.",
       });
     }
   };
@@ -95,7 +103,11 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
   }, [open, form]);
 
   return (
-    <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
+    <Dialog
+      {...props}
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
+    >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button variant="outline" loading={isPending}>

@@ -1,26 +1,26 @@
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Group } from '@mantine/core';
-import { PencilSimpleIcon, TerminalIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useView } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Group } from "@mantine/core";
+import { PencilSimpleIcon, TerminalIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useView } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
 
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { External2faEndpointView, external2faEndpointRequest } from '~/client/team/views';
-import { WebhookView, webhookRequest } from '~/client/webhook/views';
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { External2faEndpointView, external2faEndpointRequest } from "~/client/team/views";
+import { WebhookView, webhookRequest } from "~/client/webhook/views";
 
-import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
-import { WebhookTestDialog } from '~/components/dialogs/webhook-test-dialog';
-import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { SettingsHeader } from '~/components/general/settings-header';
-import { WebhookCallsTable } from '~/components/tables/webhook-calls-table';
-import { useCurrentTeam } from '~/providers/team';
-import pageClasses from '~/components/pages/page.module.css';
+import { WebhookEditDialog } from "~/components/dialogs/webhook-edit-dialog";
+import { WebhookTestDialog } from "~/components/dialogs/webhook-test-dialog";
+import { GenericErrorLayout } from "~/components/general/generic-error-layout";
+import { SettingsHeader } from "~/components/general/settings-header";
+import { WebhookCallsTable } from "~/components/tables/webhook-calls-table";
+import { useCurrentTeam } from "~/providers/team";
+import pageClasses from "~/components/pages/page.module.css";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
 export default function WebhookPage({ webhookId, ...page }: Props) {
   return (
@@ -37,15 +37,22 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
   const webhook = useView(WebhookView, webhookRef);
 
   // The team webhook reads leave out the external 2FA endpoint, which has its own root.
-  const { external2faEndpoint: external2FAEndpointRef } = usePageRequest(external2faEndpointRequest(team.id), {
-    mode,
-  });
+  const { external2faEndpoint: external2FAEndpointRef } = usePageRequest(
+    external2faEndpointRequest(team.id),
+    {
+      mode,
+    },
+  );
   const external2FAEndpoint = useView(External2faEndpointView, external2FAEndpointRef);
 
   if (!webhook && external2FAEndpoint?.webhookId === webhookId) {
     return (
       <div>
-        <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />
+        <SettingsHeader
+          hideDivider
+          title="External 2FA codes"
+          subtitle={external2FAEndpoint.webhookUrl}
+        />
 
         <Sections>
           <Section>
@@ -63,9 +70,10 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: 'Webhook not found',
-            subHeading: '404 Webhook not found',
-            message: 'The webhook you are looking for may have been removed, renamed or may have never existed.',
+            heading: "Webhook not found",
+            subHeading: "404 Webhook not found",
+            message:
+              "The webhook you are looking for may have been removed, renamed or may have never existed.",
           },
         }}
         primaryButton={
@@ -84,7 +92,7 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
         hideDivider
         title="Webhook"
         badge={
-          <Badge variant={webhook.enabled ? 'default' : 'secondary'}>
+          <Badge variant={webhook.enabled ? "default" : "secondary"}>
             {webhook.enabled ? <>Enabled</> : <>Disabled</>}
           </Badge>
         }

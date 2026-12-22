@@ -1,16 +1,16 @@
-import { db } from '@graffiti/db/node';
-import { teamClaims, teamMonthlyStats } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { teamClaims, teamMonthlyStats } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import { INTERNAL_CLAIM_ID } from "@graffiti/lib/types/subscription";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
-const BANNER_EXCEEDED_TEXT = 'Your team has exceeded a fair use limit';
-const BANNER_NEARING_TEXT = 'Your team is approaching a fair use limit';
+const BANNER_EXCEEDED_TEXT = "Your team has exceeded a fair use limit";
+const BANNER_NEARING_TEXT = "Your team is approaching a fair use limit";
 
 type SeedQuotaStateOptions = {
   teamId: number;
@@ -49,7 +49,7 @@ const seedQuotaState = async ({
   await db
     .insert(teamMonthlyStats)
     .values({
-      id: generateDatabaseId('team_monthly_stat'),
+      id: generateDatabaseId("team_monthly_stat"),
       teamId,
       period,
       documentCount,
@@ -62,7 +62,7 @@ const seedQuotaState = async ({
     });
 };
 
-test('[QUOTA BANNER]: shows the approaching state when a quota is nearing', async ({ page }) => {
+test("[QUOTA BANNER]: shows the approaching state when a quota is nearing", async ({ page }) => {
   const { user, team } = await seedUser();
 
   // ceil(10 * 0.8) = 8 → nearing, but not yet exceeded.
@@ -84,7 +84,7 @@ test('[QUOTA BANNER]: shows the approaching state when a quota is nearing', asyn
   await expect(page.getByText(BANNER_EXCEEDED_TEXT)).toBeHidden();
 });
 
-test('[QUOTA BANNER]: shows the exceeded state when a quota is reached', async ({ page }) => {
+test("[QUOTA BANNER]: shows the exceeded state when a quota is reached", async ({ page }) => {
   const { user, team } = await seedUser();
 
   // usage >= quota → exceeded.
@@ -106,7 +106,7 @@ test('[QUOTA BANNER]: shows the exceeded state when a quota is reached', async (
   await expect(page.getByText(BANNER_NEARING_TEXT)).toBeHidden();
 });
 
-test('[QUOTA BANNER]: learn more dialog lists the affected counter', async ({ page }) => {
+test("[QUOTA BANNER]: learn more dialog lists the affected counter", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await seedQuotaState({
@@ -123,15 +123,15 @@ test('[QUOTA BANNER]: learn more dialog lists the affected counter', async ({ pa
     redirectPath: `/t/${team.url}/settings/general`,
   });
 
-  await page.getByRole('button', { name: 'Learn more' }).click();
+  await page.getByRole("button", { name: "Learn more" }).click();
 
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole("dialog");
 
-  await expect(dialog.getByText('Fair use limit exceeded')).toBeVisible();
-  await expect(dialog.getByText('Document creation has been temporarily paused')).toBeVisible();
+  await expect(dialog.getByText("Fair use limit exceeded")).toBeVisible();
+  await expect(dialog.getByText("Document creation has been temporarily paused")).toBeVisible();
 });
 
-test('[QUOTA BANNER]: is hidden for free-claim teams', async ({ page }) => {
+test("[QUOTA BANNER]: is hidden for free-claim teams", async ({ page }) => {
   const { user, team } = await seedUser();
 
   // Usage is exceeded, but a free-claim team must never see the banner.
@@ -150,8 +150,8 @@ test('[QUOTA BANNER]: is hidden for free-claim teams', async ({ page }) => {
   });
 
   // Anchor on a stable element so banner-absence is meaningful (page fully loaded).
-  await expect(page.getByLabel('Team Name*')).toBeVisible();
+  await expect(page.getByLabel("Team Name*")).toBeVisible();
 
   await expect(page.getByText(BANNER_EXCEEDED_TEXT)).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Learn more' })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Learn more" })).toBeHidden();
 });

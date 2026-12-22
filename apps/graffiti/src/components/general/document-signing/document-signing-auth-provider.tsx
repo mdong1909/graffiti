@@ -1,22 +1,22 @@
-import { FieldType } from '@graffiti/db/enums';
-import type { Envelope, Recipient } from '@graffiti/db/types';
+import { FieldType } from "@graffiti/db/enums";
+import type { Envelope, Recipient } from "@graffiti/db/types";
 import type {
   TDocumentAuthOptions,
   TRecipientAccessAuthTypes,
   TRecipientActionAuthTypes,
   TRecipientAuthOptions,
-} from '@graffiti/lib/types/document-auth';
-import { DocumentAuth } from '@graffiti/lib/types/document-auth';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+} from "@graffiti/lib/types/document-auth";
+import { DocumentAuth } from "@graffiti/lib/types/document-auth";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-import { useAuthClientData } from '~/client/use-auth-client-data';
-import { listUserPasskeys } from '~/utils/passkeys';
-import type { PasskeySummary } from '~/utils/passkeys';
+import { useAuthClientData } from "~/client/use-auth-client-data";
+import { listUserPasskeys } from "~/utils/passkeys";
+import type { PasskeySummary } from "~/utils/passkeys";
 
-import type { DocumentSigningAuthDialogProps } from './document-signing-auth-dialog';
-import { DocumentSigningAuthDialog } from './document-signing-auth-dialog';
+import type { DocumentSigningAuthDialogProps } from "./document-signing-auth-dialog";
+import { DocumentSigningAuthDialog } from "./document-signing-auth-dialog";
 
 type PasskeyData = {
   passkeys: Array<PasskeySummary>;
@@ -25,13 +25,16 @@ type PasskeyData = {
   isError: boolean;
 };
 
-type SigningAuthRecipient = Pick<Recipient, 'authOptions' | 'email' | 'role' | 'name' | 'token' | 'id'>;
+type SigningAuthRecipient = Pick<
+  Recipient,
+  "authOptions" | "email" | "role" | "name" | "token" | "id"
+>;
 
 type DocumentSigningAuthContextValue = {
   executeActionAuthProcedure: (_value: ExecuteActionAuthProcedureOptions) => Promise<void>;
-  documentAuthOptions: Envelope['authOptions'];
+  documentAuthOptions: Envelope["authOptions"];
   documentAuthOption: TDocumentAuthOptions;
-  setDocumentAuthOptions: (_value: Envelope['authOptions']) => void;
+  setDocumentAuthOptions: (_value: Envelope["authOptions"]) => void;
   recipient: SigningAuthRecipient;
   recipientAuthOption: TRecipientAuthOptions;
   setRecipient: (_value: SigningAuthRecipient) => void;
@@ -57,14 +60,14 @@ export const useRequiredDocumentSigningAuthContext = () => {
   const context = useDocumentSigningAuthContext();
 
   if (!context) {
-    throw new Error('Document signing auth context is required');
+    throw new Error("Document signing auth context is required");
   }
 
   return context;
 };
 
 export interface DocumentSigningAuthProviderProps {
-  documentAuthOptions: Envelope['authOptions'];
+  documentAuthOptions: Envelope["authOptions"];
   recipient: SigningAuthRecipient;
   user?: SessionUser | null;
   children: React.ReactNode;
@@ -82,7 +85,12 @@ export const DocumentSigningAuthProvider = ({
   const [isCurrentlyAuthenticating, setIsCurrentlyAuthenticating] = useState(false);
   const [preferredPasskeyId, setPreferredPasskeyId] = useState<number | null>(null);
 
-  const { documentAuthOption, recipientAuthOption, derivedRecipientAccessAuth, derivedRecipientActionAuth } = useMemo(
+  const {
+    documentAuthOption,
+    recipientAuthOption,
+    derivedRecipientAccessAuth,
+    derivedRecipientActionAuth,
+  } = useMemo(
     () =>
       extractDocumentAuthMethods({
         documentAuth: documentAuthOptions,
@@ -102,9 +110,8 @@ export const DocumentSigningAuthProvider = ({
     isError: passkeyQuery.isError,
   };
 
-  const [documentAuthDialogPayload, setDocumentAuthDialogPayload] = useState<ExecuteActionAuthProcedureOptions | null>(
-    null,
-  );
+  const [documentAuthDialogPayload, setDocumentAuthDialogPayload] =
+    useState<ExecuteActionAuthProcedureOptions | null>(null);
 
   /**
    * The pre calculated auth payload if the current user is authenticated correctly
@@ -124,7 +131,10 @@ export const DocumentSigningAuthProvider = ({
       };
     }
 
-    if (derivedRecipientActionAuth.includes(DocumentAuth.ACCOUNT) && user?.email === recipient.email) {
+    if (
+      derivedRecipientActionAuth.includes(DocumentAuth.ACCOUNT) &&
+      user?.email === recipient.email
+    ) {
       return {
         type: DocumentAuth.ACCOUNT,
       };
@@ -212,7 +222,7 @@ export const DocumentSigningAuthProvider = ({
 
 type ExecuteActionAuthProcedureOptions = Omit<
   DocumentSigningAuthDialogProps,
-  'open' | 'onOpenChange' | 'documentAuthType' | 'recipientRole' | 'availableAuthTypes'
+  "open" | "onOpenChange" | "documentAuthType" | "recipientRole" | "availableAuthTypes"
 >;
 
-DocumentSigningAuthProvider.displayName = 'DocumentSigningAuthProvider';
+DocumentSigningAuthProvider.displayName = "DocumentSigningAuthProvider";

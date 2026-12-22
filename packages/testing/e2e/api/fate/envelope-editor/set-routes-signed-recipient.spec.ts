@@ -1,19 +1,19 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { fields, recipients } from '@graffiti/db/schema';
-import { seedTestEmail } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import type { Recipient } from '@graffiti/db/types';
-import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { and, asc, eq } from 'drizzle-orm';
-import { expect, test } from '../../../fixtures/test';
-import type { Page } from '../../../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { fields, recipients } from "@graffiti/db/schema";
+import { seedTestEmail } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import type { Recipient } from "@graffiti/db/types";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { and, asc, eq } from "drizzle-orm";
+import { expect, test } from "../../../fixtures/test";
+import type { Page } from "../../../fixtures/test";
 
-import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
-import { apiSignin } from '../../../fixtures/authentication';
-import { fateSetFields, fateSetRecipients } from '../../../fixtures/fate-editor';
-import { postSignRoute } from '../../../fixtures/signing';
+import { apiSeedPendingDocument } from "../../../fixtures/api-seeds";
+import { apiSignin } from "../../../fixtures/authentication";
+import { fateSetFields, fateSetRecipients } from "../../../fixtures/fate-editor";
+import { postSignRoute } from "../../../fixtures/signing";
 
 const signatureFieldAt = (positionY: number) => ({
   type: FieldType.SIGNATURE,
@@ -75,8 +75,8 @@ const seedPartlySignedDocument = async (page: Page) => {
 
   const { envelope, user, team } = await apiSeedPendingDocument({
     recipients: [
-      { email: seedTestEmail(), name: 'Signer A' },
-      { email: seedTestEmail(), name: 'Signer B' },
+      { email: seedTestEmail(), name: "Signer A" },
+      { email: seedTestEmail(), name: "Signer B" },
     ],
     fieldsPerRecipient: [[signatureFieldAt(5)], [signatureFieldAt(20), signatureFieldAt(35)]],
   });
@@ -91,20 +91,20 @@ const seedPartlySignedDocument = async (page: Page) => {
           },
         },
       }),
-      'recipient',
+      "recipient",
     );
 
-  const signerA = await findSigner('Signer A');
-  const signerB = await findSigner('Signer B');
+  const signerA = await findSigner("Signer A");
+  const signerB = await findSigner("Signer B");
 
   const [signatureA] = signerA.fields;
 
-  const signResponse = await postSignRoute(request, signerA.token, 'field', {
+  const signResponse = await postSignRoute(request, signerA.token, "field", {
     fieldId: signatureA.id,
-    fieldValue: { type: FieldType.SIGNATURE, value: 'Signature A' },
+    fieldValue: { type: FieldType.SIGNATURE, value: "Signature A" },
   });
 
-  const completeResponse = await postSignRoute(request, signerA.token, 'complete', {
+  const completeResponse = await postSignRoute(request, signerA.token, "complete", {
     envelopeId: envelope.id,
   });
 
@@ -115,7 +115,7 @@ const seedPartlySignedDocument = async (page: Page) => {
     .update(recipients)
     .set({
       authOptions: createRecipientAuthOptions({
-        accessAuth: ['ACCOUNT'],
+        accessAuth: ["ACCOUNT"],
         actionAuth: [],
       }),
     })
@@ -129,14 +129,24 @@ const seedPartlySignedDocument = async (page: Page) => {
     signerB,
     signatureA,
     saveFields: async (fields: Array<ReturnType<typeof toFieldPayload>>) =>
-      await fateSetFields(page, { teamId: team.id, envelopeId: envelope.id, envelopeType: 'DOCUMENT', fields }),
+      await fateSetFields(page, {
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeType: "DOCUMENT",
+        fields,
+      }),
     saveRecipients: async (recipients: Array<ReturnType<typeof toRecipientPayload>>) =>
-      await fateSetRecipients(page, { teamId: team.id, envelopeId: envelope.id, envelopeType: 'DOCUMENT', recipients }),
+      await fateSetRecipients(page, {
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeType: "DOCUMENT",
+        recipients,
+      }),
   };
 };
 
-test.describe('envelope.setFields on a partly signed document', () => {
-  test('accepts the unchanged list the editor autosaves', async ({ page }) => {
+test.describe("envelope.setFields on a partly signed document", () => {
+  test("accepts the unchanged list the editor autosaves", async ({ page }) => {
     const { envelopeId, saveFields } = await seedPartlySignedDocument(page);
 
     const fieldsBefore = await findFields(envelopeId);
@@ -147,19 +157,23 @@ test.describe('envelope.setFields on a partly signed document', () => {
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 
-  test('refuses a list which leaves out a field of the signed recipient', async ({ page }) => {
+  test("refuses a list which leaves out a field of the signed recipient", async ({ page }) => {
     const { envelopeId, signatureA, saveFields } = await seedPartlySignedDocument(page);
 
     const fieldsBefore = await findFields(envelopeId);
 
-    const response = await saveFields(fieldsBefore.filter((field) => field.id !== signatureA.id).map(toFieldPayload));
+    const response = await saveFields(
+      fieldsBefore.filter((field) => field.id !== signatureA.id).map(toFieldPayload),
+    );
 
     expect(response.ok).toBe(false);
-    expect(JSON.stringify(response)).toContain('Recipient has already interacted with the document');
+    expect(JSON.stringify(response)).toContain(
+      "Recipient has already interacted with the document",
+    );
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 
-  test('deletes a field of the unsigned recipient which the list leaves out', async ({ page }) => {
+  test("deletes a field of the unsigned recipient which the list leaves out", async ({ page }) => {
     const { envelopeId, signerB, saveFields } = await seedPartlySignedDocument(page);
 
     const fieldsBefore = await findFields(envelopeId);
@@ -171,7 +185,7 @@ test.describe('envelope.setFields on a partly signed document', () => {
     expect(await findFields(envelopeId)).toEqual(keptFields);
   });
 
-  test('refuses to move a signed field to the unsigned recipient', async ({ page }) => {
+  test("refuses to move a signed field to the unsigned recipient", async ({ page }) => {
     const { envelopeId, signerB, signatureA, saveFields } = await seedPartlySignedDocument(page);
 
     const fieldsBefore = await findFields(envelopeId);
@@ -180,11 +194,15 @@ test.describe('envelope.setFields on a partly signed document', () => {
     const response = await saveFields(
       fieldsBefore
         .map(toFieldPayload)
-        .map((field) => (field.id === signatureA.id ? { ...field, recipientId: signerB.id, positionY: 50 } : field)),
+        .map((field) =>
+          field.id === signatureA.id ? { ...field, recipientId: signerB.id, positionY: 50 } : field,
+        ),
     );
 
     expect(response.ok).toBe(false);
-    expect(JSON.stringify(response)).toContain('Cannot modify a field where the recipient has already interacted');
+    expect(JSON.stringify(response)).toContain(
+      "Cannot modify a field where the recipient has already interacted",
+    );
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 });
@@ -197,8 +215,8 @@ const toIdentity = ({ id, token, signingStatus, authOptions }: Recipient) => ({
   authOptions,
 });
 
-test.describe('envelope.setRecipients on a partly signed document', () => {
-  test('accepts the unchanged list the editor autosaves', async ({ page }) => {
+test.describe("envelope.setRecipients on a partly signed document", () => {
+  test("accepts the unchanged list the editor autosaves", async ({ page }) => {
     const { envelopeId, saveRecipients } = await seedPartlySignedDocument(page);
 
     const recipientsBefore = await findRecipients(envelopeId);
@@ -207,10 +225,12 @@ test.describe('envelope.setRecipients on a partly signed document', () => {
 
     expect(response.ok, JSON.stringify(response)).toBe(true);
 
-    expect((await findRecipients(envelopeId)).map(toIdentity)).toEqual(recipientsBefore.map(toIdentity));
+    expect((await findRecipients(envelopeId)).map(toIdentity)).toEqual(
+      recipientsBefore.map(toIdentity),
+    );
   });
 
-  test('refuses a list which leaves out the signed recipient', async ({ page }) => {
+  test("refuses a list which leaves out the signed recipient", async ({ page }) => {
     const { envelopeId, signerA, saveRecipients } = await seedPartlySignedDocument(page);
 
     const recipientsBefore = await findRecipients(envelopeId);
@@ -221,12 +241,14 @@ test.describe('envelope.setRecipients on a partly signed document', () => {
     );
 
     expect(response.ok).toBe(false);
-    expect(JSON.stringify(response)).toContain('Recipient has already interacted with the document');
+    expect(JSON.stringify(response)).toContain(
+      "Recipient has already interacted with the document",
+    );
     expect(await findRecipients(envelopeId)).toEqual(recipientsBefore);
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 
-  test('deletes the unsigned recipient when the list leaves them out', async ({ page }) => {
+  test("deletes the unsigned recipient when the list leaves them out", async ({ page }) => {
     const { envelopeId, signerA, signerB, saveRecipients } = await seedPartlySignedDocument(page);
 
     const recipientsBefore = await findRecipients(envelopeId);
@@ -236,6 +258,8 @@ test.describe('envelope.setRecipients on a partly signed document', () => {
     );
 
     expect(response.ok, JSON.stringify(response)).toBe(true);
-    expect((await findRecipients(envelopeId)).map((recipient) => recipient.id)).toEqual([signerA.id]);
+    expect((await findRecipients(envelopeId)).map((recipient) => recipient.id)).toEqual([
+      signerA.id,
+    ]);
   });
 });

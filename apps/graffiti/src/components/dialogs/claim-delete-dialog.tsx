@@ -1,6 +1,6 @@
-import { logger } from '@graffiti/lib/utils/logger';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
+import { logger } from "@graffiti/lib/utils/logger";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
 import {
   Dialog,
   DialogClose,
@@ -10,13 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Text } from '@mantine/core';
-import { LockIcon } from '@phosphor-icons/react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Text } from "@mantine/core";
+import { LockIcon } from "@phosphor-icons/react";
+import { useFateClient } from "react-fate";
 
-import { AdminResultView } from '~/client/admin/teams-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { AdminResultView } from "~/client/admin/teams-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
 export type ClaimDeleteDialogProps = {
   claimId: string;
@@ -26,7 +26,13 @@ export type ClaimDeleteDialogProps = {
   onSuccess?: () => Promise<void>;
 };
 
-export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, onSuccess }: ClaimDeleteDialogProps) => {
+export const ClaimDeleteDialog = ({
+  claimId,
+  claimName,
+  claimLocked,
+  trigger,
+  onSuccess,
+}: ClaimDeleteDialogProps) => {
   const fate = useFateClient();
 
   const deleteClaim = async () => {
@@ -44,7 +50,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
     } catch (error) {
       logger.error(error);
 
-      return 'Failed to delete subscription claim.';
+      return "Failed to delete subscription claim.";
     }
   };
 
@@ -60,7 +66,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
             <DialogDescription>
               <Text span fw={600}>
                 {claimName}
-              </Text>{' '}
+              </Text>{" "}
               is locked.
             </DialogDescription>
           </DialogHeader>
@@ -78,10 +84,15 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
   }
 
   return (
-    <ConfirmDialog trigger={trigger} title="Delete this claim?" action="Delete" onConfirm={deleteClaim}>
+    <ConfirmDialog
+      trigger={trigger}
+      title="Delete this claim?"
+      action="Delete"
+      onConfirm={deleteClaim}
+    >
       <Text span fw={600}>
         {claimName}
-      </Text>{' '}
+      </Text>{" "}
       will be deleted.
     </ConfirmDialog>
   );

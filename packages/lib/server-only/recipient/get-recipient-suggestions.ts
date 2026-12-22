@@ -1,7 +1,7 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients, teamMembers, users } from '@graffiti/db/schema';
-import { and, desc, eq, exists, ilike, ne, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, recipients, teamMembers, users } from "@graffiti/db/schema";
+import { and, desc, eq, exists, ilike, ne, or } from "drizzle-orm";
 
 export type GetRecipientSuggestionsOptions = {
   userId: number;
@@ -9,7 +9,11 @@ export type GetRecipientSuggestionsOptions = {
   query: string;
 };
 
-export const getRecipientSuggestions = async ({ userId, teamId, query }: GetRecipientSuggestionsOptions) => {
+export const getRecipientSuggestions = async ({
+  userId,
+  teamId,
+  query,
+}: GetRecipientSuggestionsOptions) => {
   const trimmedQuery = query.trim();
 
   const recipientNameEmailFilter = trimmedQuery
@@ -42,7 +46,7 @@ export const getRecipientSuggestions = async ({ userId, teamId, query }: GetReci
       ),
     )
     .orderBy(recipients.email, desc(envelopes.createdAt), desc(recipients.id))
-    .as('latest_per_email');
+    .as("latest_per_email");
 
   const recentRecipients = await db
     .select({
@@ -64,7 +68,9 @@ export const getRecipientSuggestions = async ({ userId, teamId, query }: GetReci
       .where(and(eq(teamMembers.teamId, teamId), userNameEmailFilter, ne(users.id, userId)))
       .limit(5);
 
-    const uniqueTeamMember = otherTeamMembers.find((member) => !recentRecipients.some((r) => r.email === member.email));
+    const uniqueTeamMember = otherTeamMembers.find(
+      (member) => !recentRecipients.some((r) => r.email === member.email),
+    );
 
     if (uniqueTeamMember) {
       const teamMemberSuggestion = {

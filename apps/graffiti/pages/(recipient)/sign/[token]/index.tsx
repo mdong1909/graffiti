@@ -1,26 +1,26 @@
-import { DocumentStatus } from '@graffiti/db/enums';
-import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { Anchor, Text } from '@mantine/core';
-import { FileXIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
+import { DocumentStatus } from "@graffiti/db/enums";
+import { EnvelopeRenderProvider } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { useOptionalSession } from "@graffiti/lib/client-only/providers/session";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Anchor, Text } from "@mantine/core";
+import { FileXIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
 
-import { CscRecipientBlockedPage } from '~/components/general/document-signing/csc-recipient-blocked-page';
-import { CscRecipientSigningInProgressPage } from '~/components/general/document-signing/csc-recipient-signing-in-progress-page';
-import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
-import { DocumentSigningAuthProvider } from '~/components/general/document-signing/document-signing-auth-provider';
-import { DocumentSigningPageViewV2 } from '~/components/general/document-signing/document-signing-page-view-v2';
-import { DocumentSigningSenderDisabledPage } from '~/components/general/document-signing/document-signing-sender-disabled-page';
-import { EnvelopeSigningProvider } from '~/components/general/document-signing/envelope-signing-provider';
-import { SigningDocumentName } from '~/components/general/document-signing/signing-document-name';
-import { RecipientBranding } from '~/components/general/recipient-branding';
-import { useCspNonce } from '~/utils/nonce';
+import { CscRecipientBlockedPage } from "~/components/general/document-signing/csc-recipient-blocked-page";
+import { CscRecipientSigningInProgressPage } from "~/components/general/document-signing/csc-recipient-signing-in-progress-page";
+import { DocumentSigningAuthPageView } from "~/components/general/document-signing/document-signing-auth-page";
+import { DocumentSigningAuthProvider } from "~/components/general/document-signing/document-signing-auth-provider";
+import { DocumentSigningPageViewV2 } from "~/components/general/document-signing/document-signing-page-view-v2";
+import { DocumentSigningSenderDisabledPage } from "~/components/general/document-signing/document-signing-sender-disabled-page";
+import { EnvelopeSigningProvider } from "~/components/general/document-signing/envelope-signing-provider";
+import { SigningDocumentName } from "~/components/general/document-signing/signing-document-name";
+import { RecipientBranding } from "~/components/general/recipient-branding";
+import { useCspNonce } from "~/utils/nonce";
 
-import type { Props } from './index.server';
+import type { Props } from "./index.server";
 
-type SigningPayload = Extract<Props, { isSenderDisabled: false }>['payload'];
+type SigningPayload = Extract<Props, { isSenderDisabled: false }>["payload"];
 
 export default function SigningPage(data: Props) {
   const cspNonce = useCspNonce();
@@ -42,14 +42,24 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
   const user = sessionData?.user;
 
   if (!data.isDocumentAccessValid) {
-    return <DocumentSigningAuthPageView email={data.recipientEmail} emailHasAccount={!!data.recipientHasAccount} />;
+    return (
+      <DocumentSigningAuthPageView
+        email={data.recipientEmail}
+        emailHasAccount={!!data.recipientHasAccount}
+      />
+    );
   }
 
-  if ('csc' in data && data.csc?.state === 'blocked') {
-    return <CscRecipientBlockedPage code={data.csc.code} recipientToken={data.envelopeForSigning.recipient.token} />;
+  if ("csc" in data && data.csc?.state === "blocked") {
+    return (
+      <CscRecipientBlockedPage
+        code={data.csc.code}
+        recipientToken={data.envelopeForSigning.recipient.token}
+      />
+    );
   }
 
-  if ('csc' in data && data.csc?.state === 'signing-in-progress') {
+  if ("csc" in data && data.csc?.state === "signing-in-progress") {
     return (
       <CscRecipientSigningInProgressPage
         sessionId={data.csc.sessionId}
@@ -76,7 +86,7 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
         footer={
           !user && (
             <Text size="xs" c="dimmed">
-              Want to send slick signing links like this one?{' '}
+              Want to send slick signing links like this one?{" "}
               <Anchor component={Link} href="/" inherit>
                 Check out Graffiti
               </Anchor>
@@ -97,7 +107,11 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
       fullName={user?.email === recipient.email ? user?.name : recipient.name}
       signature={user?.email === recipient.email ? user?.signature : undefined}
     >
-      <DocumentSigningAuthProvider documentAuthOptions={envelope.authOptions} recipient={recipient} user={user}>
+      <DocumentSigningAuthProvider
+        documentAuthOptions={envelope.authOptions}
+        recipient={recipient}
+        user={user}
+      >
         <EnvelopeRenderProvider
           version="current"
           envelope={envelope}

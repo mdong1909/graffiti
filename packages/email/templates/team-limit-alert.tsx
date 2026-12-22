@@ -1,24 +1,25 @@
-import { match } from 'ts-pattern';
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
-import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import { TemplateFooter } from '../template-components/template-footer';
+import { match } from "ts-pattern";
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
+import { TemplateFooter } from "../template-components/template-footer";
 
 type TeamLimitAlertEmailProps = {
   assetBaseUrl: string;
   teamName: string;
-  counter: 'document' | 'email' | 'api';
-  kind: 'rateLimit' | 'quota' | 'quotaNearing';
+  counter: "document" | "email" | "api";
+  kind: "rateLimit" | "quota" | "quotaNearing";
   period: string;
 };
 
 export const TeamLimitAlertEmailTemplate = ({
-  assetBaseUrl = 'http://localhost:3002',
-  teamName = 'Team Name',
-  counter = 'email',
-  kind = 'quota',
-  period = '2026-05',
+  assetBaseUrl = "http://localhost:3002",
+  teamName = "Team Name",
+  counter = "email",
+  kind = "quota",
+  period = "2026-05",
 }: TeamLimitAlertEmailProps) => {
-  const previewText = kind === 'quotaNearing' ? 'Approaching Your Plan Limits' : 'Team Review Required';
+  const previewText =
+    kind === "quotaNearing" ? "Approaching Your Plan Limits" : "Team Review Required";
 
   return (
     <Html>
@@ -32,7 +33,11 @@ export const TeamLimitAlertEmailTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                {kind === 'quotaNearing' ? <>Approaching Your Plan Limits</> : <>Team Review Required</>}
+                {kind === "quotaNearing" ? (
+                  <>Approaching Your Plan Limits</>
+                ) : (
+                  <>Team Review Required</>
+                )}
               </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
@@ -40,74 +45,79 @@ export const TeamLimitAlertEmailTemplate = ({
               </div>
 
               {match(kind)
-                .with('quota', () => (
+                .with("quota", () => (
                   <Text className="text-center text-base">
                     {match(counter)
-                      .with('document', () => (
+                      .with("document", () => (
                         <>
-                          We've noticed document activity on your account that exceeds the fair use limits of your
-                          current plan. As a precaution, new document activity has been temporarily paused pending
-                          review.
+                          We've noticed document activity on your account that exceeds the fair use
+                          limits of your current plan. As a precaution, new document activity has
+                          been temporarily paused pending review.
                         </>
                       ))
-                      .with('email', () => (
+                      .with("email", () => (
                         <>
-                          We've noticed email sending activity on your account that exceeds the fair use limits of your
-                          current plan. As a precaution, new email activity has been temporarily paused pending review.
+                          We've noticed email sending activity on your account that exceeds the fair
+                          use limits of your current plan. As a precaution, new email activity has
+                          been temporarily paused pending review.
                         </>
                       ))
-                      .with('api', () => (
+                      .with("api", () => (
                         <>
-                          We've noticed API activity on your account that exceeds the fair use limits of your current
-                          plan. As a precaution, new API activity has been temporarily paused pending review.
+                          We've noticed API activity on your account that exceeds the fair use
+                          limits of your current plan. As a precaution, new API activity has been
+                          temporarily paused pending review.
                         </>
                       ))
                       .exhaustive()}
                   </Text>
                 ))
-                .with('rateLimit', () => (
+                .with("rateLimit", () => (
                   <Text className="text-center text-base">
                     {match(counter)
-                      .with('document', () => (
+                      .with("document", () => (
                         <>
-                          Your team is generating documents faster than normal, so some requests are being temporarily
-                          throttled.
+                          Your team is generating documents faster than normal, so some requests are
+                          being temporarily throttled.
                         </>
                       ))
-                      .with('email', () => (
+                      .with("email", () => (
                         <>
-                          Your team is generating emails faster than normal, so some requests are being temporarily
-                          throttled.
+                          Your team is generating emails faster than normal, so some requests are
+                          being temporarily throttled.
                         </>
                       ))
-                      .with('api', () => (
+                      .with("api", () => (
                         <>
-                          Your team is generating API requests faster than normal, so some requests are being
-                          temporarily throttled.
+                          Your team is generating API requests faster than normal, so some requests
+                          are being temporarily throttled.
                         </>
                       ))
                       .exhaustive()}
                   </Text>
                 ))
-                .with('quotaNearing', () => (
+                .with("quotaNearing", () => (
                   <Text className="text-center text-base">
                     {match(counter)
-                      .with('document', () => (
+                      .with("document", () => (
                         <>
-                          Your team is nearing its fair use limits for creating documents on your current plan. Once the
-                          limit is reached, new document activity will be temporarily paused.
+                          Your team is nearing its fair use limits for creating documents on your
+                          current plan. Once the limit is reached, new document activity will be
+                          temporarily paused.
                         </>
                       ))
-                      .with('email', () => (
+                      .with("email", () => (
                         <>
-                          Your team is nearing its fair use limits for sending email on your current plan. Once the
-                          limit is reached, new email activity will be temporarily paused.
+                          Your team is nearing its fair use limits for sending email on your current
+                          plan. Once the limit is reached, new email activity will be temporarily
+                          paused.
                         </>
                       ))
-                      .with('api', () => (
+                      .with("api", () => (
                         <>
-                          Your team is nearing its fair use limits for making API requests on your current plan. Once
-                          the limit is reached, new API activity will be temporarily paused.
+                          Your team is nearing its fair use limits for making API requests on your
+                          current plan. Once the limit is reached, new API activity will be
+                          temporarily paused.
                         </>
                       ))
                       .exhaustive()}

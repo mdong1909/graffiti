@@ -1,7 +1,7 @@
-import { cn } from '@graffiti/ui/lib/utils';
-import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
+import { cn } from "@graffiti/ui/lib/utils";
+import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
 
-import classes from './pdf-viewer.module.css';
+import classes from "./pdf-viewer.module.css";
 
 export const PdfViewerLoadingState = () => {
   return (

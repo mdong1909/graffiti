@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -9,19 +9,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Label } from '@graffiti/ui/primitives/label';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
+} from "@graffiti/ui/primitives/dialog";
+import { Label } from "@graffiti/ui/primitives/label";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { EnvelopeIdView } from '~/client/envelope/views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { EnvelopeIdView } from "~/client/envelope/views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 export type EnvelopeCancelDialogProps = {
   id: string;
@@ -30,13 +30,18 @@ export type EnvelopeCancelDialogProps = {
   onCancel?: () => Promise<void> | void;
 };
 
-export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeCancelDialogProps) => {
+export const EnvelopeCancelDialog = ({
+  id,
+  title,
+  trigger,
+  onCancel,
+}: EnvelopeCancelDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
 
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const [cancelEnvelope, isPending] = usePendingAction(async () => {
@@ -54,7 +59,7 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
         }),
       );
     } catch {
-      setError('This document could not be cancelled at this time. Please try again.');
+      setError("This document could not be cancelled at this time. Please try again.");
 
       return;
     }
@@ -68,7 +73,7 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
 
   useEffect(() => {
     if (open) {
-      setReason('');
+      setReason("");
       setError(null);
     }
   }, [open]);
@@ -120,7 +125,12 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
             </Button>
           </DialogClose>
 
-          <Button type="button" loading={isPending} onClick={() => void cancelEnvelope()} variant="destructive">
+          <Button
+            type="button"
+            loading={isPending}
+            onClick={() => void cancelEnvelope()}
+            variant="destructive"
+          >
             Cancel document
           </Button>
         </DialogFooter>

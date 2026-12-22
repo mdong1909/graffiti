@@ -50,6 +50,7 @@ Whatever plan you choose, you can upgrade later.
 ### Use a test card
 
 To upgrade to a paid plan, you can use a test card. Example:
+
 ```
 Card number: 4242 4242 4242 4242
 Expiry date: 02/2030 (or any valid future date)

@@ -1,6 +1,6 @@
-import type Konva from 'konva';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import type Konva from "konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   getCanvasBox,
@@ -8,9 +8,13 @@ import {
   interactWithCanvasPastActionBar,
   placeContentOnPdf,
   selectEditorTab,
-} from '../fixtures/contents';
-import { clickAddMyselfButton, clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
-import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
+} from "../fixtures/contents";
+import {
+  clickAddMyselfButton,
+  clickEnvelopeEditorStep,
+  openDocumentEnvelopeEditor,
+} from "../fixtures/envelope-editor";
+import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 
 /**
  * A selected item's resize handles reach a little into the item, so they are
@@ -26,10 +30,12 @@ const clickResizeHandle = async (page: Page) => {
   const handle = await page.evaluate(() => {
     const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
-    const anchor = konva.stages.find((stage) => stage.attrs.id === 'page-1')?.findOne('.bottom-center');
+    const anchor = konva.stages
+      .find((stage) => stage.attrs.id === "page-1")
+      ?.findOne(".bottom-center");
 
     if (!anchor) {
-      throw new Error('The selection has no bottom middle resize handle');
+      throw new Error("The selection has no bottom middle resize handle");
     }
 
     const rect = anchor.getClientRect();
@@ -64,14 +70,16 @@ const expectEmptyClickDeselects = async (page: Page) => {
   await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(0);
 };
 
-test('clicking a content resize handle without dragging keeps the content selected', async ({ page }) => {
+test("clicking a content resize handle without dragging keeps the content selected", async ({
+  page,
+}) => {
   await openDocumentEnvelopeEditor(page);
-  await clickEnvelopeEditorStep(page, 'addFields');
+  await clickEnvelopeEditorStep(page, "addFields");
   await expect(getPageCanvas(page)).toBeVisible();
-  await selectEditorTab(page, 'Contents');
+  await selectEditorTab(page, "Contents");
 
   // A newly placed content is selected.
-  await placeContentOnPdf(page, 'Text', { x: 160, y: 160 });
+  await placeContentOnPdf(page, "Text", { x: 160, y: 160 });
   await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(1);
 
   await clickResizeHandle(page);
@@ -80,14 +88,16 @@ test('clicking a content resize handle without dragging keeps the content select
   await expectEmptyClickDeselects(page);
 });
 
-test('clicking a field resize handle without dragging keeps the field selected', async ({ page }) => {
+test("clicking a field resize handle without dragging keeps the field selected", async ({
+  page,
+}) => {
   await openDocumentEnvelopeEditor(page);
   await clickAddMyselfButton(page);
-  await clickEnvelopeEditorStep(page, 'addFields');
+  await clickEnvelopeEditorStep(page, "addFields");
   await expect(getPageCanvas(page)).toBeVisible();
 
   // A newly placed field is selected.
-  await page.getByRole('button', { name: 'Signature', exact: true }).click();
+  await page.getByRole("button", { name: "Signature", exact: true }).click();
   await getPageCanvas(page).click({ position: { x: 160, y: 160 } });
   await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(1);
 

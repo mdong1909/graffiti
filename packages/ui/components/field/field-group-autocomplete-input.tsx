@@ -1,14 +1,14 @@
-import { Combobox, Text, useCombobox } from '@mantine/core';
-import { PlusIcon } from '@phosphor-icons/react';
-import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { Combobox, Text, useCombobox } from "@mantine/core";
+import { PlusIcon } from "@phosphor-icons/react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { FLOATING_Z_INDEX } from '../../primitives/floating';
-import { Input } from '../../primitives/input';
-import { SearchOption } from '../../primitives/search-list';
-import classes from './field.module.css';
+import { FLOATING_Z_INDEX } from "../../primitives/floating";
+import { Input } from "../../primitives/input";
+import { SearchOption } from "../../primitives/search-list";
+import classes from "./field.module.css";
 
-const CREATE_GROUP_OPTION_VALUE = '__create_group__';
+const CREATE_GROUP_OPTION_VALUE = "__create_group__";
 
 export type FieldGroupAutoCompleteOption = {
   groupId: string;
@@ -39,7 +39,10 @@ type FieldGroupAutoCompleteInputProps = {
 };
 
 type CombinedProps = FieldGroupAutoCompleteInputProps &
-  Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof FieldGroupAutoCompleteInputProps | 'onChange' | 'onBlur'>;
+  Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    keyof FieldGroupAutoCompleteInputProps | "onChange" | "onBlur"
+  >;
 
 export const FieldGroupAutoCompleteInput = ({
   value,
@@ -72,7 +75,9 @@ export const FieldGroupAutoCompleteInput = ({
 
   const trimmedQuery = searchQuery.trim();
 
-  const filteredOptions = options.filter((option) => option.groupId.toLowerCase().includes(trimmedQuery.toLowerCase()));
+  const filteredOptions = options.filter((option) =>
+    option.groupId.toLowerCase().includes(trimmedQuery.toLowerCase()),
+  );
 
   const commit = (groupId: string) => {
     const trimmedGroupId = groupId.trim();
@@ -109,17 +114,21 @@ export const FieldGroupAutoCompleteInput = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     // A suggestion picked with the arrow keys is the combobox's to submit; otherwise Enter commits what's typed.
-    if (event.key === 'Enter' && combobox.dropdownOpened && combobox.getSelectedOptionIndex() !== -1) {
+    if (
+      event.key === "Enter" &&
+      combobox.dropdownOpened &&
+      combobox.getSelectedOptionIndex() !== -1
+    ) {
       return;
     }
 
-    if (event.key === 'Enter') {
+    if (event.key === "Enter") {
       event.preventDefault();
       commit(trimmedQuery);
       inputRef.current?.blur();
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === "Escape") {
       event.preventDefault();
       setSearchQuery(value);
       combobox.closeDropdown();
@@ -155,7 +164,11 @@ export const FieldGroupAutoCompleteInput = ({
       <Combobox.Dropdown className={classes.autocompleteDropdown}>
         <Combobox.Options className={classes.autocompleteOptions}>
           {filteredOptions.map((option) => (
-            <SearchOption key={option.groupId} value={option.groupId} className={classes.autocompleteOption}>
+            <SearchOption
+              key={option.groupId}
+              value={option.groupId}
+              className={classes.autocompleteOption}
+            >
               <Text span fw={500} size="sm">
                 {option.groupId}
               </Text>

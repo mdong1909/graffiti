@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
@@ -15,10 +15,10 @@ export const isPrivateUrl = (url: string): boolean => {
     const hostname = parsed.hostname.toLowerCase();
 
     // Strip IPv6 brackets.
-    const bare = hostname.startsWith('[') ? hostname.slice(1, -1) : hostname;
-    const normalizedHost = bare.replace(/\.+$/, '');
+    const bare = hostname.startsWith("[") ? hostname.slice(1, -1) : hostname;
+    const normalizedHost = bare.replace(/\.+$/, "");
 
-    if (normalizedHost === 'localhost') {
+    if (normalizedHost === "localhost") {
       return true;
     }
 
@@ -28,41 +28,41 @@ export const isPrivateUrl = (url: string): boolean => {
       return false;
     }
 
-    if (normalizedHost === '::1' || normalizedHost === '::') {
+    if (normalizedHost === "::1" || normalizedHost === "::") {
       return true;
     }
 
-    if (normalizedHost === '0.0.0.0') {
+    if (normalizedHost === "0.0.0.0") {
       return true;
     }
 
-    if (normalizedHost.startsWith('127.')) {
+    if (normalizedHost.startsWith("127.")) {
       return true;
     }
 
-    if (normalizedHost.startsWith('10.')) {
+    if (normalizedHost.startsWith("10.")) {
       return true;
     }
 
-    if (normalizedHost.startsWith('192.168.')) {
+    if (normalizedHost.startsWith("192.168.")) {
       return true;
     }
 
-    if (normalizedHost.startsWith('169.254.')) {
+    if (normalizedHost.startsWith("169.254.")) {
       return true;
     }
 
-    if (normalizedHost.startsWith('fe80:')) {
+    if (normalizedHost.startsWith("fe80:")) {
       return true;
     }
 
-    if (normalizedHost.startsWith('fc') || normalizedHost.startsWith('fd')) {
+    if (normalizedHost.startsWith("fc") || normalizedHost.startsWith("fd")) {
       return true;
     }
 
     // 172.16.0.0/12
-    if (normalizedHost.startsWith('172.')) {
-      const second = Number.parseInt(normalizedHost.split('.')[1], 10);
+    if (normalizedHost.startsWith("172.")) {
+      const second = Number.parseInt(normalizedHost.split(".")[1], 10);
 
       if (second >= 16 && second <= 31) {
         return true;
@@ -85,7 +85,7 @@ export const isPrivateUrl = (url: string): boolean => {
     if (v4MappedHex) {
       const high = Number.parseInt(v4MappedHex[1], 16);
       const low = Number.parseInt(v4MappedHex[2], 16);
-      const ipv4 = [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
+      const ipv4 = [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
 
       return isPrivateUrl(`http://${ipv4}`);
     }

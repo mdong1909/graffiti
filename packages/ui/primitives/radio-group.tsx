@@ -1,12 +1,15 @@
-import type { MantineStyleProp } from '@mantine/core';
-import { createScopedKeydownHandler, Radio, SegmentedControl, UnstyledButton } from '@mantine/core';
-import { useUncontrolled } from '@mantine/hooks';
-import * as React from 'react';
+import type { MantineStyleProp } from "@mantine/core";
+import { createScopedKeydownHandler, Radio, SegmentedControl, UnstyledButton } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import classes from './radio-group.module.css';
+import { cn } from "../lib/utils";
+import classes from "./radio-group.module.css";
 
-type RadioGroupProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+type RadioGroupProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "dir"
+> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -49,9 +52,9 @@ const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
   },
 );
 
-RadioGroup.displayName = 'RadioGroup';
+RadioGroup.displayName = "RadioGroup";
 
-type RadioGroupItemProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value'> & {
+type RadioGroupItemProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> & {
   value: string;
 };
 
@@ -60,7 +63,7 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
     const context = React.useContext(RadioGroupContext);
 
     if (!context) {
-      throw new Error('RadioGroupItem must be used within <RadioGroup>');
+      throw new Error("RadioGroupItem must be used within <RadioGroup>");
     }
 
     const isChecked = context.value === value;
@@ -72,7 +75,7 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
         type="button"
         role="radio"
         aria-checked={isChecked}
-        data-state={isChecked ? 'checked' : 'unchecked'}
+        data-state={isChecked ? "checked" : "unchecked"}
         disabled={isDisabled}
         tabIndex={isChecked || context.value === undefined ? 0 : -1}
         className={cn(classes.item, className)}
@@ -85,7 +88,7 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
           parentSelector: '[role="radiogroup"]',
           activateOnFocus: true,
           loop: true,
-          orientation: 'vertical',
+          orientation: "vertical",
           onKeyDown,
         })}
         {...props}
@@ -96,9 +99,12 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
   },
 );
 
-RadioGroupItem.displayName = 'RadioGroupItem';
+RadioGroupItem.displayName = "RadioGroupItem";
 
-type RadioGroupSegmentedProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+type RadioGroupSegmentedProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange" | "dir"
+> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -135,7 +141,7 @@ const RadioGroupSegmented = React.forwardRef<HTMLDivElement, RadioGroupSegmented
   },
 );
 
-RadioGroupSegmented.displayName = 'RadioGroupSegmented';
+RadioGroupSegmented.displayName = "RadioGroupSegmented";
 
 type RadioGroupSegmentedItemProps = {
   value: string;
@@ -149,4 +155,6 @@ const RadioGroupSegmentedItem = (_props: RadioGroupSegmentedItemProps) => null;
 export { RadioGroup, RadioGroupItem, RadioGroupSegmented, RadioGroupSegmentedItem };
 
 // The theme gives a `Radio` the accent's contrast color for its dot, but not a bare indicator.
-const ACCENT_MARK: MantineStyleProp = { '--radio-icon-color': 'var(--mantine-primary-color-contrast)' };
+const ACCENT_MARK: MantineStyleProp = {
+  "--radio-icon-color": "var(--mantine-primary-color-contrast)",
+};

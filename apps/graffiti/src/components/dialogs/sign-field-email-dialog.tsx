@@ -1,5 +1,5 @@
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { Button } from '@graffiti/ui/primitives/button';
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
   DialogContent,
@@ -7,18 +7,24 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { createCallable } from 'react-call';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createCallable } from "react-call";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import shared from './dialogs.module.css';
+import shared from "./dialogs.module.css";
 
 const ZSignFieldEmailFormSchema = z.object({
-  email: zEmail().min(1, { message: 'Email is required' }),
+  email: zEmail().min(1, { message: "Email is required" }),
 });
 
 type TSignFieldEmailFormSchema = z.infer<typeof ZSignFieldEmailFormSchema>;
@@ -32,7 +38,7 @@ export const SignFieldEmailDialog = createCallable<SignFieldEmailDialogProps, st
     const form = useForm<TSignFieldEmailFormSchema>({
       resolver: zodResolver(ZSignFieldEmailFormSchema),
       defaultValues: {
-        email: placeholderEmail || '',
+        email: placeholderEmail || "",
       },
     });
 
@@ -42,7 +48,9 @@ export const SignFieldEmailDialog = createCallable<SignFieldEmailDialogProps, st
           <DialogHeader>
             <DialogTitle>Enter Email</DialogTitle>
 
-            <DialogDescription className={shared.spaced}>Please enter your email address</DialogDescription>
+            <DialogDescription className={shared.spaced}>
+              Please enter your email address
+            </DialogDescription>
           </DialogHeader>
 
           <Form {...form}>

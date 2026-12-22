@@ -1,8 +1,8 @@
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { StatusPage } from '@graffiti/ui/primitives/centered-page';
-import { WarningCircleIcon } from '@phosphor-icons/react';
-import { match } from 'ts-pattern';
+import { AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { WarningCircleIcon } from "@phosphor-icons/react";
+import { match } from "ts-pattern";
 
 export type CscRecipientBlockedPageProps = {
   code: string;
@@ -47,8 +47,8 @@ const getCscRecipientBlockedCopy = (code: string) =>
       title: <>No signing credentials available</>,
       description: (
         <>
-          Your signing provider returned no usable credentials for this account. Contact your administrator or signing
-          provider for assistance.
+          Your signing provider returned no usable credentials for this account. Contact your
+          administrator or signing provider for assistance.
         </>
       ),
     }))
@@ -56,8 +56,8 @@ const getCscRecipientBlockedCopy = (code: string) =>
       title: <>Signing certificate is invalid</>,
       description: (
         <>
-          Your signing certificate is invalid, expired, or missing a required key. Contact your administrator or signing
-          provider for assistance.
+          Your signing certificate is invalid, expired, or missing a required key. Contact your
+          administrator or signing provider for assistance.
         </>
       ),
     }))
@@ -65,12 +65,14 @@ const getCscRecipientBlockedCopy = (code: string) =>
       title: <>Signing algorithm is not supported</>,
       description: (
         <>
-          Your signing provider does not advertise a signing algorithm this document accepts. Contact your administrator
-          or signing provider for assistance.
+          Your signing provider does not advertise a signing algorithm this document accepts.
+          Contact your administrator or signing provider for assistance.
         </>
       ),
     }))
     .otherwise(() => ({
       title: <>Unable to start the signing flow</>,
-      description: <>Something went wrong while preparing the remote signature. Please try again.</>,
+      description: (
+        <>Something went wrong while preparing the remote signature. Please try again.</>
+      ),
     }));

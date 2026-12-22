@@ -1,12 +1,17 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, DocumentVisibility, EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
-import { envelopes as envelopesTable, recipients, teamMembers, users } from '@graffiti/db/schema';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import type { SQL } from 'drizzle-orm';
-import { and, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import { db } from "@graffiti/db";
+import {
+  DocumentStatus,
+  DocumentVisibility,
+  EnvelopeType,
+  TeamMemberRole,
+} from "@graffiti/db/enums";
+import { envelopes as envelopesTable, recipients, teamMembers, users } from "@graffiti/db/schema";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import type { SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
+import { match } from "ts-pattern";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 export type SearchDocumentsWithKeywordOptions = {
   query: string;
@@ -15,9 +20,16 @@ export type SearchDocumentsWithKeywordOptions = {
 };
 
 const hasRecipientWith = (condition: SQL | undefined) =>
-  inArray(envelopesTable.id, db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(condition));
+  inArray(
+    envelopesTable.id,
+    db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(condition),
+  );
 
-export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: SearchDocumentsWithKeywordOptions) => {
+export const searchDocumentsWithKeyword = async ({
+  query,
+  userId,
+  limit = 20,
+}: SearchDocumentsWithKeywordOptions) => {
   if (!query.trim()) {
     return [];
   }
@@ -37,11 +49,13 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
-  const teamRoleByTeamId = new Map(memberships.map((membership) => [membership.teamId, membership.role]));
+  const teamRoleByTeamId = new Map(
+    memberships.map((membership) => [membership.teamId, membership.role]),
+  );
   const teamIds = [...teamRoleByTeamId.keys()];
 
   // The term is matched literally, so the LIKE wildcards are escaped.
@@ -67,7 +81,9 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
 
   // Team documents the user has access to.
   if (teamIds.length > 0) {
-    filters.push(and(inArray(envelopesTable.teamId, teamIds), isNull(envelopesTable.deletedAt), matchesQuery));
+    filters.push(
+      and(inArray(envelopesTable.teamId, teamIds), isNull(envelopesTable.deletedAt), matchesQuery),
+    );
   }
 
   const envelopes = await db.query.envelopes.findMany({
@@ -122,7 +138,10 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
   // A recipient outside the team, or one whose role cannot see the document, reaches it through their own
   // signing link instead of the team's documents page.
   const getSigningToken = (envelope: (typeof envelopes)[number]) => {
-    if (envelope.status !== DocumentStatus.PENDING && envelope.status !== DocumentStatus.COMPLETED) {
+    if (
+      envelope.status !== DocumentStatus.PENDING &&
+      envelope.status !== DocumentStatus.COMPLETED
+    ) {
       return undefined;
     }
 
@@ -157,7 +176,7 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
     .map(({ envelope, path }) => ({
       title: envelope.title,
       path,
-      value: [envelope.id, envelope.title, ...envelope.recipients.map((r) => r.email)].join(' '),
+      value: [envelope.id, envelope.title, ...envelope.recipients.map((r) => r.email)].join(" "),
     }));
 
   return results;

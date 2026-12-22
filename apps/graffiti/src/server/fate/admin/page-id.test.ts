@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test';
-import { z } from 'zod';
+import { describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
-import { createPageId } from './page-id';
+import { createPageId } from "./page-id";
 
 const usersPageId = createPageId(
   z.object({
@@ -10,43 +10,43 @@ const usersPageId = createPageId(
   }),
 );
 
-describe('createPageId', () => {
-  it('gives the same filters the same id, whatever order they came in', () => {
+describe("createPageId", () => {
+  it("gives the same filters the same id, whatever order they came in", () => {
     expect(
       usersPageId.fromArgs({
         page: 2,
-        query: 'a',
+        query: "a",
       }),
     ).toBe(
       usersPageId.fromArgs({
-        query: 'a',
+        query: "a",
         page: 2,
       }),
     );
   });
 
-  it('reads back the filters an id was made from', () => {
+  it("reads back the filters an id was made from", () => {
     const id = usersPageId.fromArgs({
-      query: 'a',
+      query: "a",
       page: 2,
     });
 
     expect(id && usersPageId.parse(id)).toEqual({
-      query: 'a',
+      query: "a",
       page: 2,
     });
   });
 
-  it('falls back to the defaults for bad filters', () => {
+  it("falls back to the defaults for bad filters", () => {
     expect(
       usersPageId.fromArgs({
-        query: 'far too long a query',
+        query: "far too long a query",
         page: -1,
       }),
     ).toBe('{"page":1}');
   });
 
-  it('refuses an id that is not JSON', () => {
-    expect(usersPageId.parse('not json')).toBeNull();
+  it("refuses an id that is not JSON", () => {
+    expect(usersPageId.parse("not json")).toBeNull();
   });
 });

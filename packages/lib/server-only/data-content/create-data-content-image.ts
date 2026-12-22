@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { dataContents } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DataContentType, ZDataContentMetaSchema } from '../../types/data-content-meta';
-import { generateDatabaseId } from '../../universal/id';
-import { putFileServerSide } from '../../universal/upload/put-file.server';
-import { getNormalizedImageFileName, normalizeImage } from './normalize-image';
-import type { NormalizeImageOptions } from './normalize-image';
+import { db } from "@graffiti/db";
+import { dataContents } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { DataContentType, ZDataContentMetaSchema } from "../../types/data-content-meta";
+import { generateDatabaseId } from "../../universal/id";
+import { putFileServerSide } from "../../universal/upload/put-file.server";
+import { getNormalizedImageFileName, normalizeImage } from "./normalize-image";
+import type { NormalizeImageOptions } from "./normalize-image";
 
 export type CreateDataContentImageOptions = {
   file: {
@@ -15,7 +15,10 @@ export type CreateDataContentImageOptions = {
   normalizeOptions?: NormalizeImageOptions;
 };
 
-export const createDataContentImage = async ({ file, normalizeOptions }: CreateDataContentImageOptions) => {
+export const createDataContentImage = async ({
+  file,
+  normalizeOptions,
+}: CreateDataContentImageOptions) => {
   const normalized = await normalizeImage(Buffer.from(await file.arrayBuffer()), normalizeOptions);
 
   const fileName = getNormalizedImageFileName(file.name, normalized.mimeType);
@@ -33,7 +36,7 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
 
   if (!parsedMetadata.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid image meta',
+      message: "Invalid image meta",
     });
   }
 
@@ -46,7 +49,7 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
   const [dataContent] = await db
     .insert(dataContents)
     .values({
-      id: generateDatabaseId('data'),
+      id: generateDatabaseId("data"),
       data,
       metadata: parsedMetadata.data,
     })

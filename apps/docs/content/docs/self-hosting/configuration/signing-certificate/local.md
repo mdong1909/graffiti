@@ -18,6 +18,7 @@ Create a self-signed certificate using OpenSSL. These commands work on Linux, ma
 ### Generate a private key
 
 Create a 2048-bit RSA private key:
+
 ```bash
 openssl genrsa -out private.key 2048
 ```
@@ -29,6 +30,7 @@ openssl genrsa -out private.key 2048
 ### Create a self-signed certificate
 
 Generate a certificate valid for one year:
+
 ```bash
 openssl req -new -x509 -key private.key -out certificate.crt -days 365
 ```
@@ -52,6 +54,7 @@ When prompted, enter your company details:
 ### Create the .p12 certificate
 
 Combine the private key and certificate into a PKCS#12 (.p12) file:
+
 ```bash
 openssl pkcs12 -export -out certificate.p12 -inkey private.key -in certificate.crt
 ```
@@ -62,6 +65,7 @@ the error "Failed to get private key bags".
 :::
 
 To set the password non-interactively:
+
 ```bash
 # Set password securely (won't appear in command history)
 read -s -p "Enter certificate password: " CERT_PASS
@@ -78,6 +82,7 @@ openssl pkcs12 -export -out certificate.p12 -inkey private.key -in certificate.c
 ### Clean up
 
 Remove the intermediate files:
+
 ```bash
 rm private.key certificate.crt
 ```
@@ -95,6 +100,7 @@ If you have an existing certificate from a CA, convert it to PKCS#12 format.
 **From PEM files**
 
 If you have separate certificate and key files:
+
 ```bash
 openssl pkcs12 -export -out certificate.p12 \
     -inkey private.key \
@@ -107,6 +113,7 @@ Include `-certfile chain.crt` if you have intermediate certificates.
 **From other formats**
 
 **Convert from DER to PEM first:**
+
 ```bash
 openssl x509 -inform DER -in certificate.der -out certificate.crt
 openssl rsa -inform DER -in private.der -out private.key
@@ -117,6 +124,7 @@ openssl rsa -inform DER -in private.der -out private.key
 ## Certificate Validation
 
 Verify your certificate is valid:
+
 ```bash
 # Check certificate details
 openssl pkcs12 -in certificate.p12 -info -nokeys
@@ -137,6 +145,7 @@ openssl pkcs12 -in certificate.p12 -noout
 ## Using File Path
 
 Mount the certificate file and set the path:
+
 ```bash
 NEXT_PRIVATE_SIGNING_TRANSPORT=local
 NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH=/opt/documenso/cert.p12
@@ -144,6 +153,7 @@ NEXT_PRIVATE_SIGNING_PASSPHRASE=your-certificate-password
 ```
 
 **Docker example:**
+
 ```bash
 docker run -d \
   -v /path/to/certificate.p12:/opt/documenso/cert.p12:ro \
@@ -155,12 +165,14 @@ docker run -d \
 ## Using Base64-Encoded Contents
 
 For environments where file mounting is not available (e.g., Railway, Vercel):
+
 ```bash
 # Encode the certificate
 base64 -i certificate.p12
 ```
 
 Set the encoded string as an environment variable:
+
 ```bash
 NEXT_PRIVATE_SIGNING_TRANSPORT=local
 NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS=MIIKEQIBAzCCCdcGCSqGSIb3DQEHAaCCCcg...
@@ -175,6 +187,7 @@ The `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS` variable takes precedence over
 ## Docker File Permissions
 
 When running in Docker, the application runs as user 1001. The certificate file must be readable:
+
 ```bash
 # On the host, before mounting
 sudo chown 1001 certificate.p12
@@ -182,6 +195,7 @@ chmod 400 certificate.p12
 ```
 
 Or mount as read-only and ensure group readability:
+
 ```bash
 chmod 440 certificate.p12
 ```

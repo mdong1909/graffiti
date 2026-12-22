@@ -1,7 +1,7 @@
-import { DocumentSigningOrder } from '@graffiti/db/enums';
+import { DocumentSigningOrder } from "@graffiti/db/enums";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTspEnvelope } from '../../types/signature-level';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTspEnvelope } from "../../types/signature-level";
 
 type AssertCompatibleSigningOrderOptions = {
   signatureLevel: string;

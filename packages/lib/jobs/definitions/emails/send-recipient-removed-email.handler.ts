@@ -1,19 +1,25 @@
-import { db } from '@graffiti/db';
-import { envelopes } from '@graffiti/db/schema';
-import { RecipientRemovedFromDocumentTemplate } from '@graffiti/email/templates/recipient-removed-from-document';
-import { eq } from 'drizzle-orm';
-import { createElement } from 'react';
+import { db } from "@graffiti/db";
+import { envelopes } from "@graffiti/db/schema";
+import { RecipientRemovedFromDocumentTemplate } from "@graffiti/email/templates/recipient-removed-from-document";
+import { eq } from "drizzle-orm";
+import { createElement } from "react";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendRecipientRemovedEmailJobDefinition } from './send-recipient-removed-email';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { isRecipientEmailValidForSending } from "../../../utils/recipients";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendRecipientRemovedEmailJobDefinition } from "./send-recipient-removed-email";
 
-export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendRecipientRemovedEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, recipientEmail, recipientName, inviterName } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
@@ -31,16 +37,18 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
 
   // Re-checked at send time (not just at enqueue) so the email honors the
   // document's current "recipient removed" setting.
-  const isRecipientRemovedEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).recipientRemoved;
+  const isRecipientRemovedEmailEnabled = extractDerivedDocumentEmailSettings(
+    envelope.documentMeta,
+  ).recipientRemoved;
 
   if (!isRecipientRemovedEmailEnabled) {
     return;
   }
 
   const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
+    emailType: "RECIPIENT",
     source: {
-      type: 'team',
+      type: "team",
       teamId: envelope.teamId,
     },
     meta: envelope.documentMeta,
@@ -58,12 +66,12 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     await assertTeamRatesAndLimits({
       teamId,
       teamClaim: claims,
-      type: 'email',
+      type: "email",
       count: 1,
     });
   } catch {
     io.logger.warn({
-      msg: 'Recipient removed email dropped: org email limit exceeded',
+      msg: "Recipient removed email dropped: org email limit exceeded",
       teamId,
       envelopeId: envelope.id,
     });
@@ -71,7 +79,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     return;
   }
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
   const template = createElement(RecipientRemovedFromDocumentTemplate, {
     documentName: envelope.title,
@@ -79,14 +87,14 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     assetBaseUrl,
   });
 
-  await io.runTask('send-recipient-removed-email', async () => {
+  await io.runTask("send-recipient-removed-email", async () => {
     await sendMail({
       to: {
         address: recipientEmail,
         name: recipientName,
       },
       replyTo: replyToEmail,
-      subject: 'You have been removed from a document',
+      subject: "You have been removed from a document",
       react: template,
       branding,
     });

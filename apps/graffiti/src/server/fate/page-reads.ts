@@ -1,6 +1,6 @@
-import { prefetchPage } from 'void-fate/server';
+import { prefetchPage } from "void-fate/server";
 
-import type { FatePageLoaderData } from '../../shared/fate-page';
+import type { FatePageLoaderData } from "../../shared/fate-page";
 
 type PageContext = Parameters<typeof prefetchPage>[0];
 
@@ -19,13 +19,13 @@ export const loadFatePage = async <T>(
 
   if (!result) {
     return {
-      status: 'navigated',
+      status: "navigated",
       snapshot: null,
     };
   }
 
   return {
-    status: 'found',
+    status: "found",
     snapshot: result.snapshot,
   };
 };

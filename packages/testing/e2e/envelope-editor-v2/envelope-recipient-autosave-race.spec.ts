@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { asc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { asc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
@@ -12,8 +12,8 @@ import {
   openDocumentEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 /**
  * Reproduction for the recipient autosave race condition.
@@ -41,19 +41,19 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
  * it is RED while the bug exists and GREEN once the autosave hook is fixed.
  */
 
-const RECIPIENT_SET_MUTATION = 'envelope.setRecipients';
+const RECIPIENT_SET_MUTATION = "envelope.setRecipients";
 
 // How long to hold the first recipient autosave "in-flight" to emulate prod lag.
 const SIMULATED_NETWORK_LAG_MS = 5000;
 
 const FIRST_RECIPIENT = {
-  name: 'Alice Author',
-  email: 'alice-autosave-race@example.com',
+  name: "Alice Author",
+  email: "alice-autosave-race@example.com",
 };
 
 const SECOND_RECIPIENT = {
-  name: 'Bob Builder',
-  email: 'bob-autosave-race@example.com',
+  name: "Bob Builder",
+  email: "bob-autosave-race@example.com",
 };
 
 type RecipientSetLagHandle = {
@@ -73,24 +73,33 @@ type RecipientSetLagHandle = {
  * (e.g. the follow-up save the fixed hook issues) are forwarded immediately so the
  * test does not pay the lag twice.
  */
-const installRecipientSetLag = async (page: Page, lagMs: number): Promise<RecipientSetLagHandle> => {
-  const { promise: firstRecipientSetInFlight, resolve: markFirstInFlight } = Promise.withResolvers<void>();
+const installRecipientSetLag = async (
+  page: Page,
+  lagMs: number,
+): Promise<RecipientSetLagHandle> => {
+  const { promise: firstRecipientSetInFlight, resolve: markFirstInFlight } =
+    Promise.withResolvers<void>();
 
   const recipientSetRequestBodies: Array<string> = [];
 
-  await page.route('**/fate', async (route) => {
+  await page.route("**/fate", async (route) => {
     const request = route.request();
 
-    if (request.method() !== 'POST' || !(request.postData() ?? '').includes(`"${RECIPIENT_SET_MUTATION}"`)) {
+    if (
+      request.method() !== "POST" ||
+      !(request.postData() ?? "").includes(`"${RECIPIENT_SET_MUTATION}"`)
+    ) {
       await route.continue();
       return;
     }
 
     const callIndex = recipientSetRequestBodies.length + 1;
-    recipientSetRequestBodies.push(request.postData() ?? '');
+    recipientSetRequestBodies.push(request.postData() ?? "");
 
     if (callIndex === 1) {
-      console.log(`[test] holding first ${RECIPIENT_SET_MUTATION} for ${lagMs}ms (simulated network lag)`);
+      console.log(
+        `[test] holding first ${RECIPIENT_SET_MUTATION} for ${lagMs}ms (simulated network lag)`,
+      );
 
       // The empty save is now in-flight from the client's perspective.
       markFirstInFlight();
@@ -110,7 +119,7 @@ const installRecipientSetLag = async (page: Page, lagMs: number): Promise<Recipi
 
 const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface) => {
   if (!surface.envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   const envelope = assertFound(
@@ -122,13 +131,13 @@ const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const persistedEmails = envelope.recipients.map((recipient) => recipient.email).filter(Boolean);
 
   console.log(
-    '[test] persisted recipients:',
+    "[test] persisted recipients:",
     JSON.stringify(
       envelope.recipients.map((recipient) => ({ name: recipient.name, email: recipient.email })),
       null,
@@ -140,8 +149,8 @@ const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface
   expect(persistedEmails).toContain(SECOND_RECIPIENT.email);
 };
 
-test.describe('envelope editor recipient autosave race (network lag)', () => {
-  test('document editor: typed recipient survives navigation to Add Fields', async ({ page }) => {
+test.describe("envelope editor recipient autosave race (network lag)", () => {
+  test("document editor: typed recipient survives navigation to Add Fields", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     const { firstRecipientSetInFlight, recipientSetRequestBodies } = await installRecipientSetLag(
@@ -168,28 +177,32 @@ test.describe('envelope editor recipient autosave race (network lag)', () => {
     // 4. Immediately navigate to Add Fields (before the typed data's debounce
     //    fires). flushAutosave() awaits the in-flight EMPTY save; with the bug
     //    present it returns without ever committing the typed data.
-    await clickEnvelopeEditorStep(surface.root, 'addFields');
+    await clickEnvelopeEditorStep(surface.root, "addFields");
 
     // 5. Wait for the Add Fields page to render (after the lagged flush resolves).
-    await expect(surface.root.getByText('Selected Recipient')).toBeVisible({
+    await expect(surface.root.getByText("Selected Recipient")).toBeVisible({
       timeout: SIMULATED_NETWORK_LAG_MS + 15_000,
     });
 
     // Diagnostics - the request bodies show what actually reached the server.
     // Buggy: only the first (empty) save is ever sent. Fixed: a follow-up save
     // carrying the typed recipients is sent too.
-    console.log('\n===== AUTOSAVE RACE DIAGNOSTICS =====');
+    console.log("\n===== AUTOSAVE RACE DIAGNOSTICS =====");
     console.log(`setRecipients requests sent to server: ${recipientSetRequestBodies.length}`);
     console.log(
       `server ever received "${FIRST_RECIPIENT.email}": ${recipientSetRequestBodies.some((body) => body.includes(FIRST_RECIPIENT.email))}`,
     );
-    console.log('=====================================\n');
+    console.log("=====================================\n");
 
     // 6. THE USER-VISIBLE BUG: the selected recipient must be the one we typed
     //    (Alice), not the default "Recipient 1" placeholder.
-    const selectedRecipientSection = surface.root.locator('section').filter({ hasText: 'Selected Recipient' });
+    const selectedRecipientSection = surface.root
+      .locator("section")
+      .filter({ hasText: "Selected Recipient" });
 
-    await expect(selectedRecipientSection.getByRole('combobox')).toContainText(FIRST_RECIPIENT.name);
+    await expect(selectedRecipientSection.getByRole("combobox")).toContainText(
+      FIRST_RECIPIENT.name,
+    );
 
     // 7. THE DATA LOSS: the typed recipients must actually be persisted.
     await assertEnvelopeRecipientsPersisted(surface);

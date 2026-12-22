@@ -3,9 +3,10 @@
    * Gravity's theme keeps a bare ActionIcon bare when disabled; graffiti draws its icon-only and
    * ghost buttons with Button, so they get the same rule instead of Mantine's grey plate.
    */
-  .root:where([data-variant='subtle'], [data-variant='transparent']):where(:disabled, [data-disabled]):not(
-      [data-loading]
-    ) {
+  .root:where([data-variant="subtle"], [data-variant="transparent"]):where(
+      :disabled,
+      [data-disabled]
+    ):not([data-loading]) {
     background: transparent;
   }
 }

@@ -1,13 +1,13 @@
-import { db } from '@graffiti/db';
-import { recipients } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
-import { defineHandler } from 'void';
-import type { InferProps } from 'void';
+import { db } from "@graffiti/db";
+import { recipients } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
+import { defineHandler } from "void";
+import type { InferProps } from "void";
 
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler(async (c) => {
-  const token = c.req.param('token');
+  const token = c.req.param("token");
 
   if (!token) {
     return c.notFound();

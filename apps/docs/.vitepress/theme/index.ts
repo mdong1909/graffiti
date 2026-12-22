@@ -1,19 +1,19 @@
-import { useRoute } from 'vitepress';
-import type { Theme } from 'vitepress';
-import DefaultTheme from 'vitepress/theme';
-import { nextTick, onMounted, watch } from 'vue';
+import { useRoute } from "vitepress";
+import type { Theme } from "vitepress";
+import DefaultTheme from "vitepress/theme";
+import { nextTick, onMounted, watch } from "vue";
 
-import './custom.css';
+import "./custom.css";
 
 const renderMermaid = async () => {
-  const blocks = document.querySelectorAll<HTMLElement>('pre.mermaid:not([data-processed])');
+  const blocks = document.querySelectorAll<HTMLElement>("pre.mermaid:not([data-processed])");
   if (!blocks.length) {
     return;
   }
-  const { default: mermaid } = await import('mermaid');
+  const { default: mermaid } = await import("mermaid");
   mermaid.initialize({
     startOnLoad: false,
-    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+    theme: document.documentElement.classList.contains("dark") ? "dark" : "default",
   });
   await mermaid.run({ nodes: [...blocks] });
 };

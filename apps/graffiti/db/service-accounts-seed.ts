@@ -1,5 +1,5 @@
-import { deletedAccountServiceAccount } from '@graffiti/lib/server-only/user/service-accounts/deleted-account';
-import { setConfigSource } from '@graffiti/lib/utils/config';
+import { deletedAccountServiceAccount } from "@graffiti/lib/server-only/user/service-accounts/deleted-account";
+import { setConfigSource } from "@graffiti/lib/utils/config";
 
 // The app creates this account on first use; seeding it keeps a seeded database's ids stable.
 export const seedDeletedServiceAccount = async () => {

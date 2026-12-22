@@ -1,7 +1,7 @@
-import { CSC_INSTANCE_SIGNATURE_LEVEL, IS_INSTANCE_CSC_MODE } from '../../constants/app';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { SignatureLevel } from '../../types/signature-level';
-import type { TSignatureLevel } from '../../types/signature-level';
+import { CSC_INSTANCE_SIGNATURE_LEVEL, IS_INSTANCE_CSC_MODE } from "../../constants/app";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { SignatureLevel } from "../../types/signature-level";
+import type { TSignatureLevel } from "../../types/signature-level";
 
 type ResolveSignatureLevelOptions = {
   /**
@@ -70,7 +70,9 @@ export const resolveSignatureLevel = ({
     return instanceDefault;
   }
 
-  const isCompatible = isCscInstance ? requested !== SignatureLevel.SES : requested === SignatureLevel.SES;
+  const isCompatible = isCscInstance
+    ? requested !== SignatureLevel.SES
+    : requested === SignatureLevel.SES;
 
   if (isCompatible) {
     return requested;

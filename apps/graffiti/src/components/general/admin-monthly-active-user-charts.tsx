@@ -1,11 +1,11 @@
-import type { GetMonthlyActiveUsersResult } from '@graffiti/lib/server-only/admin/get-users-stats';
-import { Stack, Text, Title } from '@mantine/core';
-import { DateTime } from 'luxon';
-import type { TooltipProps } from 'recharts';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
+import type { GetMonthlyActiveUsersResult } from "@graffiti/lib/server-only/admin/get-users-stats";
+import { Stack, Text, Title } from "@mantine/core";
+import { DateTime } from "luxon";
+import type { TooltipProps } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 
-import classes from './admin-chart.module.css';
+import classes from "./admin-chart.module.css";
 
 export type MonthlyActiveUsersChartProps = {
   className?: string;
@@ -20,9 +20,9 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<ValueType, NameT
       <Stack gap={4} className={classes.tooltip}>
         <p>{label}</p>
         <Text c="accent">
-          {payload[0].name === 'cume_count' ? 'Cumulative MAU' : 'Monthly Active Users'}:{' '}
+          {payload[0].name === "cume_count" ? "Cumulative MAU" : "Monthly Active Users"}:{" "}
           <Text component="span" inherit c="bright">
-            {Number(payload[0].value).toLocaleString('en-US')}
+            {Number(payload[0].value).toLocaleString("en-US")}
           </Text>
         </Text>
       </Stack>
@@ -40,7 +40,7 @@ export const MonthlyActiveUsersChart = ({
 }: MonthlyActiveUsersChartProps) => {
   const formattedData = [...data].reverse().map(({ month, count, cume_count }) => {
     return {
-      month: DateTime.fromFormat(month, 'yyyy-MM').toFormat('MMM yyyy'),
+      month: DateTime.fromFormat(month, "yyyy-MM").toFormat("MMM yyyy"),
       count: Number(count),
       cume_count: Number(cume_count),
     };
@@ -60,14 +60,17 @@ export const MonthlyActiveUsersChart = ({
             <XAxis dataKey="month" />
             <YAxis />
 
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--mantine-primary-color-light)' }} />
+            <Tooltip
+              content={<CustomTooltip />}
+              cursor={{ fill: "var(--mantine-primary-color-light)" }}
+            />
 
             <Bar
-              dataKey={cummulative ? 'cume_count' : 'count'}
+              dataKey={cummulative ? "cume_count" : "count"}
               fill="var(--mantine-primary-color-filled)"
               radius={[4, 4, 0, 0]}
               maxBarSize={60}
-              label={cummulative ? 'Cumulative MAU' : 'Monthly Active Users'}
+              label={cummulative ? "Cumulative MAU" : "Monthly Active Users"}
             />
           </BarChart>
         </ResponsiveContainer>

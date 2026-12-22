@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Debounced autosave for the envelope editor (recipients, fields, settings).
@@ -102,9 +102,9 @@ export function useEnvelopeAutosave<T>(saveFn: (data: T) => Promise<void>, delay
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [flush]);
 
   return { triggerSave, flush, isPending, isCommiting };

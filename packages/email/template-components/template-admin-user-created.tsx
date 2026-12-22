@@ -1,12 +1,15 @@
-import { Button, Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Button, Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export type TemplateAdminUserCreatedProps = {
   resetPasswordLink: string;
   assetBaseUrl: string;
 };
 
-export const TemplateAdminUserCreated = ({ resetPasswordLink, assetBaseUrl }: TemplateAdminUserCreatedProps) => {
+export const TemplateAdminUserCreated = ({
+  resetPasswordLink,
+  assetBaseUrl,
+}: TemplateAdminUserCreatedProps) => {
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />
@@ -32,7 +35,8 @@ export const TemplateAdminUserCreated = ({ resetPasswordLink, assetBaseUrl }: Te
             Set Password
           </Button>
           <Text className="mt-8 text-center text-muted-foreground text-sm italic">
-            You can also copy and paste this link into your browser: {resetPasswordLink} (link expires in 24 hours)
+            You can also copy and paste this link into your browser: {resetPasswordLink} (link
+            expires in 24 hours)
           </Text>
         </Section>
       </Section>

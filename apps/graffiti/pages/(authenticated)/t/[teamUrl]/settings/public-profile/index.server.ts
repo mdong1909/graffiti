@@ -1,8 +1,8 @@
-import { getTeamPublicProfile } from '@graffiti/lib/server-only/team/get-team-public-profile';
-import { defineHandler, defineHead } from 'void';
-import type { InferProps } from 'void';
+import { getTeamPublicProfile } from "@graffiti/lib/server-only/team/get-team-public-profile";
+import { defineHandler, defineHead } from "void";
+import type { InferProps } from "void";
 
-import { requireTeamSettingsAccess } from '../../../../../../src/server/team-settings-access';
+import { requireTeamSettingsAccess } from "../../../../../../src/server/team-settings-access";
 
 export type Props = InferProps<typeof loader>;
 
@@ -18,5 +18,5 @@ export const loader = defineHandler(async (c) => {
 });
 
 export const head = defineHead(() => ({
-  title: 'Public Profile',
+  title: "Public Profile",
 }));

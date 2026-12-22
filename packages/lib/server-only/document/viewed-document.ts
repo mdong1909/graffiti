@@ -1,16 +1,19 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, ReadStatus, SendStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType, ReadStatus, SendStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes, recipients } from "@graffiti/db/schema";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TDocumentAccessAuthTypes } from '../../types/document-auth';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TDocumentAccessAuthTypes } from "../../types/document-auth";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type ViewedDocumentOptions = {
   token: string;
@@ -18,13 +21,20 @@ export type ViewedDocumentOptions = {
   requestMetadata?: RequestMetadata;
 };
 
-export const viewedDocument = async ({ token, recipientAccessAuth, requestMetadata }: ViewedDocumentOptions) => {
+export const viewedDocument = async ({
+  token,
+  recipientAccessAuth,
+  requestMetadata,
+}: ViewedDocumentOptions) => {
   const recipient = await db.query.recipients.findFirst({
     where: and(
       eq(recipients.token, token),
       inArray(
         recipients.envelopeId,
-        db.select({ id: envelopes.id }).from(envelopes).where(eq(envelopes.type, EnvelopeType.DOCUMENT)),
+        db
+          .select({ id: envelopes.id })
+          .from(envelopes)
+          .where(eq(envelopes.type, EnvelopeType.DOCUMENT)),
       ),
     ),
   });
@@ -102,7 +112,7 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 

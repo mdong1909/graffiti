@@ -1,8 +1,8 @@
-import { db } from '@graffiti/db';
+import { db } from "@graffiti/db";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamAccessCondition } from './team-access';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { buildTeamAccessCondition } from "./team-access";
 
 type GetTeamAuthenticationPortalOptions = {
   userId: number;
@@ -13,13 +13,16 @@ type GetTeamAuthenticationPortalOptions = {
  * The team's SSO portal settings, for its managers when its claim allows a portal. The client secret is never
  * returned, only whether one is stored.
  */
-export const getTeamAuthenticationPortal = async ({ userId, teamId }: GetTeamAuthenticationPortalOptions) => {
+export const getTeamAuthenticationPortal = async ({
+  userId,
+  teamId,
+}: GetTeamAuthenticationPortalOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
         teamId,
         userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"],
       }),
     with: {
       teamClaim: true,
@@ -40,13 +43,13 @@ export const getTeamAuthenticationPortal = async ({ userId, teamId }: GetTeamAut
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
   if (!team.teamClaim.flags.authenticationPortal) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Authentication portal not found',
+      message: "Authentication portal not found",
     });
   }
 

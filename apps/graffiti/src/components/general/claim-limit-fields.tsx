@@ -1,11 +1,17 @@
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Stack, Text, Title } from '@mantine/core';
-import type { ReactNode } from 'react';
-import type { Control, FieldValues, Path } from 'react-hook-form';
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Stack, Text, Title } from "@mantine/core";
+import type { ReactNode } from "react";
+import type { Control, FieldValues, Path } from "react-hook-form";
 
-import { RateLimitArrayInput } from './rate-limit-array-input';
-import classes from './claim-limit-fields.module.css';
+import { RateLimitArrayInput } from "./rate-limit-array-input";
+import classes from "./claim-limit-fields.module.css";
 
 /**
  * The rate-limit editor renders its own per-row inline errors, but a submit
@@ -29,7 +35,7 @@ type LimitGroup = {
 
 export const ClaimLimitFields = <T extends FieldValues>({
   control,
-  prefix = '',
+  prefix = "",
   disabled,
 }: ClaimLimitFieldsProps<T>) => {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The prefix points at a claim limits object inside T; react-hook-form cannot resolve paths through a generic.
@@ -38,18 +44,18 @@ export const ClaimLimitFields = <T extends FieldValues>({
   const limitGroups: Array<LimitGroup> = [
     {
       title: <>Documents</>,
-      quotaKey: 'documentQuota',
-      rateLimitKey: 'documentRateLimits',
+      quotaKey: "documentQuota",
+      rateLimitKey: "documentRateLimits",
     },
     {
       title: <>Emails</>,
-      quotaKey: 'emailQuota',
-      rateLimitKey: 'emailRateLimits',
+      quotaKey: "emailQuota",
+      rateLimitKey: "emailRateLimits",
     },
     {
       title: <>API</>,
-      quotaKey: 'apiQuota',
-      rateLimitKey: 'apiRateLimits',
+      quotaKey: "apiQuota",
+      rateLimitKey: "apiRateLimits",
     },
   ];
 
@@ -65,9 +71,11 @@ export const ClaimLimitFields = <T extends FieldValues>({
               type="number"
               min={0}
               disabled={disabled}
-              value={field.value === null || field.value === undefined ? '' : field.value}
+              value={field.value === null || field.value === undefined ? "" : field.value}
               placeholder="Unlimited"
-              onChange={(e) => field.onChange(e.target.value === '' ? null : Number.parseInt(e.target.value, 10))}
+              onChange={(e) =>
+                field.onChange(e.target.value === "" ? null : Number.parseInt(e.target.value, 10))
+              }
             />
           </FormControl>
           <FormMessage />
@@ -83,7 +91,11 @@ export const ClaimLimitFields = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem>
           <FormControl>
-            <RateLimitArrayInput value={field.value ?? []} onChange={field.onChange} disabled={disabled} />
+            <RateLimitArrayInput
+              value={field.value ?? []}
+              onChange={field.onChange}
+              disabled={disabled}
+            />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -98,7 +110,8 @@ export const ClaimLimitFields = <T extends FieldValues>({
           Limits
         </Title>
         <Text mt={4} size="sm" c="dimmed">
-          Empty quota means unlimited, 0 blocks the resource. Rate limit windows accept values like 5m, 1h or 24h.
+          Empty quota means unlimited, 0 blocks the resource. Rate limit windows accept values like
+          5m, 1h or 24h.
         </Text>
       </div>
 

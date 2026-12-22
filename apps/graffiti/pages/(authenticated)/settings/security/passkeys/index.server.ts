@@ -1,8 +1,8 @@
-import { defineHandler, defineHead } from 'void';
+import { defineHandler, defineHead } from "void";
 
-import { requireSession } from '../../../../../src/server/require-session';
+import { requireSession } from "../../../../../src/server/require-session";
 
-export const head = defineHead(() => ({ title: 'Manage passkeys' }));
+export const head = defineHead(() => ({ title: "Manage passkeys" }));
 
 export const loader = defineHandler(async (c) => {
   requireSession(c);

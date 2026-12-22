@@ -1,6 +1,6 @@
-import type { PdfContext } from './context';
-import { createContext } from './context';
-import { unsupported } from './errors';
+import type { PdfContext } from "./context";
+import { createContext } from "./context";
+import { unsupported } from "./errors";
 
 export type PdfCanvas = {
   width: number;
@@ -38,14 +38,14 @@ export const createPdfCanvas = (width = 300, height = 300): PdfCanvas => {
     },
     style: {},
     getContext: (type) => {
-      if (type !== '2d') {
+      if (type !== "2d") {
         return unsupported(`getContext('${type}')`);
       }
 
       return context;
     },
-    toDataURL: () => unsupported('toDataURL()'),
-    toString: () => '[object HTMLCanvasElement]',
+    toDataURL: () => unsupported("toDataURL()"),
+    toString: () => "[object HTMLCanvasElement]",
   };
 
   return canvas;

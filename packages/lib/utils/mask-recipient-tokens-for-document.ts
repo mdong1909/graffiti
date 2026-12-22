@@ -1,9 +1,9 @@
-import type { EnvelopeWithRecipients } from '@graffiti/db/types';
-import type { User } from '@graffiti/db/types';
+import type { EnvelopeWithRecipients } from "@graffiti/db/types";
+import type { User } from "@graffiti/db/types";
 
 export type MaskRecipientTokensForDocumentOptions<T extends EnvelopeWithRecipients> = {
   document: T;
-  user?: Pick<User, 'id' | 'email'>;
+  user?: Pick<User, "id" | "email">;
   token?: string;
 };
 
@@ -27,7 +27,7 @@ export const maskRecipientTokensForDocument = <T extends EnvelopeWithRecipients>
 
     return {
       ...recipient,
-      token: '',
+      token: "",
     };
   });
 

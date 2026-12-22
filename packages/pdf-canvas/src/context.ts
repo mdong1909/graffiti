@@ -1,14 +1,14 @@
-import type { EmbeddedFont } from '@libpdf/core';
-import { PdfArray, PdfNumber, PdfString, ops } from '@libpdf/core';
-import { colord, extend } from 'colord';
-import namesPlugin from 'colord/plugins/names';
+import type { EmbeddedFont } from "@libpdf/core";
+import { PdfArray, PdfNumber, PdfString, ops } from "@libpdf/core";
+import { colord, extend } from "colord";
+import namesPlugin from "colord/plugins/names";
 
-import { unsupported } from './errors';
-import type { Face, ParsedFont } from './fonts';
-import { getPrimaryFace, layoutText, parseFont } from './fonts';
-import type { PdfImage } from './image';
-import type { Matrix } from './matrix';
-import { IDENTITY, applyToPoint, invert, multiply } from './matrix';
+import { unsupported } from "./errors";
+import type { Face, ParsedFont } from "./fonts";
+import { getPrimaryFace, layoutText, parseFont } from "./fonts";
+import type { PdfImage } from "./image";
+import type { Matrix } from "./matrix";
+import { IDENTITY, applyToPoint, invert, multiply } from "./matrix";
 
 export type Operator = ReturnType<typeof ops.fill>;
 
@@ -55,9 +55,9 @@ type State = {
 };
 
 type PathSegment =
-  | { type: 'M' | 'L'; x: number; y: number }
-  | { type: 'C'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
-  | { type: 'Z' };
+  | { type: "M" | "L"; x: number; y: number }
+  | { type: "C"; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
+  | { type: "Z" };
 
 type Point = { x: number; y: number };
 
@@ -83,21 +83,21 @@ const initialState = (): State => ({
   fillStyle: BLACK,
   strokeStyle: BLACK,
   lineWidth: 1,
-  lineCap: 'butt',
-  lineJoin: 'miter',
+  lineCap: "butt",
+  lineJoin: "miter",
   miterLimit: 10,
   lineDash: [],
   lineDashOffset: 0,
   globalAlpha: 1,
-  font: '10px sans-serif',
-  textAlign: 'start',
-  textBaseline: 'alphabetic',
+  font: "10px sans-serif",
+  textAlign: "start",
+  textBaseline: "alphabetic",
   letterSpacing: 0,
   pdf: initialPdfState(),
 });
 
 const parseColor = (value: string): Rgb | null => {
-  if (value.trim().toLowerCase() === 'transparent') {
+  if (value.trim().toLowerCase() === "transparent") {
     return { r: 0, g: 0, b: 0, a: 0 };
   }
 
@@ -166,7 +166,7 @@ export const createContext = (options: {
   const moveTo = (x: number, y: number) => {
     const point = toBase(x, y);
 
-    segments.push({ type: 'M', ...point });
+    segments.push({ type: "M", ...point });
     current = point;
     subpathStart = point;
   };
@@ -179,7 +179,7 @@ export const createContext = (options: {
 
     const point = toBase(x, y);
 
-    segments.push({ type: 'L', ...point });
+    segments.push({ type: "L", ...point });
     current = point;
   };
 
@@ -192,7 +192,7 @@ export const createContext = (options: {
     const c2 = toBase(x2, y2);
     const end = toBase(x, y);
 
-    segments.push({ type: 'C', x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, x: end.x, y: end.y });
+    segments.push({ type: "C", x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, x: end.x, y: end.y });
     current = end;
   };
 
@@ -218,7 +218,7 @@ export const createContext = (options: {
       return;
     }
 
-    segments.push({ type: 'Z' });
+    segments.push({ type: "Z" });
     current = subpathStart;
   };
 
@@ -231,7 +231,7 @@ export const createContext = (options: {
     counterclockwise = false,
   ) => {
     if (radius < 0) {
-      throw new RangeError('The radius provided is negative');
+      throw new RangeError("The radius provided is negative");
     }
 
     let delta = endAngle - startAngle;
@@ -285,7 +285,7 @@ export const createContext = (options: {
 
   const arcTo = (x1: number, y1: number, x2: number, y2: number, radius: number) => {
     if (radius < 0) {
-      throw new RangeError('The radius provided is negative');
+      throw new RangeError("The radius provided is negative");
     }
 
     if (!current) {
@@ -349,15 +349,15 @@ export const createContext = (options: {
     const result: Array<Operator> = [];
 
     for (const segment of segments) {
-      if (segment.type === 'M') {
+      if (segment.type === "M") {
         const [x, y] = toPdf(segment.x, segment.y);
 
         result.push(ops.moveTo(x, y));
-      } else if (segment.type === 'L') {
+      } else if (segment.type === "L") {
         const [x, y] = toPdf(segment.x, segment.y);
 
         result.push(ops.lineTo(x, y));
-      } else if (segment.type === 'C') {
+      } else if (segment.type === "C") {
         const [x1, y1] = toPdf(segment.x1, segment.y1);
         const [x2, y2] = toPdf(segment.x2, segment.y2);
         const [x, y] = toPdf(segment.x, segment.y);
@@ -422,17 +422,22 @@ export const createContext = (options: {
       pdf.miterLimit = state.miterLimit;
     }
 
-    const dashKey = `${state.lineDash.join(',')}@${state.lineDashOffset}`;
+    const dashKey = `${state.lineDash.join(",")}@${state.lineDashOffset}`;
 
     if (pdf.dash !== dashKey) {
-      emit(ops.setDashPattern(new PdfArray(state.lineDash.map((value) => PdfNumber.of(value))), state.lineDashOffset));
+      emit(
+        ops.setDashPattern(
+          new PdfArray(state.lineDash.map((value) => PdfNumber.of(value))),
+          state.lineDashOffset,
+        ),
+      );
       pdf.dash = dashKey;
     }
   };
 
   const fill = (rule?: unknown) => {
-    if (rule !== undefined && rule !== 'nonzero' && rule !== 'evenodd') {
-      return unsupported('fill() with a Path2D');
+    if (rule !== undefined && rule !== "nonzero" && rule !== "evenodd") {
+      return unsupported("fill() with a Path2D");
     }
 
     const color = state.fillStyle;
@@ -448,12 +453,12 @@ export const createContext = (options: {
       emit(operator);
     }
 
-    emit(rule === 'evenodd' ? ops.fillEvenOdd() : ops.fill());
+    emit(rule === "evenodd" ? ops.fillEvenOdd() : ops.fill());
   };
 
   const stroke = (path?: unknown) => {
     if (path !== undefined) {
-      return unsupported('stroke() with a Path2D');
+      return unsupported("stroke() with a Path2D");
     }
 
     const color = state.strokeStyle;
@@ -474,15 +479,15 @@ export const createContext = (options: {
   };
 
   const clip = (rule?: unknown) => {
-    if (rule !== undefined && rule !== 'nonzero' && rule !== 'evenodd') {
-      return unsupported('clip() with a Path2D');
+    if (rule !== undefined && rule !== "nonzero" && rule !== "evenodd") {
+      return unsupported("clip() with a Path2D");
     }
 
     for (const operator of buildPathOperators()) {
       emit(operator);
     }
 
-    emit(rule === 'evenodd' ? ops.clipEvenOdd() : ops.clip());
+    emit(rule === "evenodd" ? ops.clipEvenOdd() : ops.clip());
     emit(ops.endPath());
   };
 
@@ -495,7 +500,7 @@ export const createContext = (options: {
     const inverse = invert(state.matrix);
 
     if (!inverse) {
-      return unsupported('setTransform() after a singular transform');
+      return unsupported("setTransform() after a singular transform");
     }
 
     const [ra, rb, rc, rd, re, rf] = multiply(inverse, [a, b, c, d, e, f]);
@@ -510,26 +515,26 @@ export const createContext = (options: {
     const descent = face.descent * parsed.size;
 
     switch (state.textBaseline) {
-      case 'top':
+      case "top":
         return ascent;
-      case 'hanging':
+      case "hanging":
         return ascent * 0.8;
-      case 'middle':
+      case "middle":
         return (ascent - descent) / 2;
-      case 'bottom':
-      case 'ideographic':
+      case "bottom":
+      case "ideographic":
         return -descent;
       default:
         return 0;
     }
   };
 
-  const drawText = (text: string, x: number, y: number, mode: 'fill' | 'stroke') => {
+  const drawText = (text: string, x: number, y: number, mode: "fill" | "stroke") => {
     const parsed = parseFont(state.font);
     const { runs, width: glyphWidth } = layoutText(text, parsed);
     const glyphCount = runs.reduce((total, run) => total + run.glyphs.length, 0);
     const width = glyphWidth + state.letterSpacing * glyphCount;
-    const color = mode === 'fill' ? state.fillStyle : state.strokeStyle;
+    const color = mode === "fill" ? state.fillStyle : state.strokeStyle;
 
     if (runs.length === 0 || color.a * state.globalAlpha === 0) {
       return;
@@ -537,15 +542,15 @@ export const createContext = (options: {
 
     let startX = x;
 
-    if (state.textAlign === 'center') {
+    if (state.textAlign === "center") {
       startX = x - width / 2;
-    } else if (state.textAlign === 'right' || state.textAlign === 'end') {
+    } else if (state.textAlign === "right" || state.textAlign === "end") {
       startX = x - width;
     }
 
     const baselineY = y + baselineOffset(parsed);
 
-    if (mode === 'fill') {
+    if (mode === "fill") {
       syncFill(color);
       syncAlpha(color.a * state.globalAlpha, state.pdf.strokeAlpha);
     } else {
@@ -560,7 +565,7 @@ export const createContext = (options: {
     emit((resources) => {
       const result: Array<Operator> = [ops.beginText()];
 
-      if (mode === 'stroke') {
+      if (mode === "stroke") {
         result.push(ops.setTextRenderMode(1));
       }
 
@@ -575,7 +580,14 @@ export const createContext = (options: {
           markGlyphUsed(font, glyph.gid, glyph.codePoint);
 
           result.push(
-            ops.setTextMatrix(1, 0, 0, -1, cursor + glyph.xOffset * size, baselineY - glyph.yOffset * size),
+            ops.setTextMatrix(
+              1,
+              0,
+              0,
+              -1,
+              cursor + glyph.xOffset * size,
+              baselineY - glyph.yOffset * size,
+            ),
             ops.showText(PdfString.fromBytes(Uint8Array.of(glyph.gid >> 8, glyph.gid & 255))),
           );
 
@@ -583,7 +595,7 @@ export const createContext = (options: {
         }
       }
 
-      if (mode === 'stroke') {
+      if (mode === "stroke") {
         result.push(ops.setTextRenderMode(0));
       }
 
@@ -594,8 +606,8 @@ export const createContext = (options: {
   };
 
   const drawImage = (image: unknown, ...args: Array<number>) => {
-    if (!image || typeof image !== 'object' || !('bytes' in image) || !('format' in image)) {
-      return unsupported('drawImage() with anything other than a PdfImage');
+    if (!image || typeof image !== "object" || !("bytes" in image) || !("format" in image)) {
+      return unsupported("drawImage() with anything other than a PdfImage");
     }
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Checked above that this is a PdfImage.
@@ -611,7 +623,7 @@ export const createContext = (options: {
       source = [args[0], args[1], args[2], args[3]];
       destination = [args[4], args[5], args[6], args[7]];
     } else {
-      return unsupported('drawImage() with this many arguments');
+      return unsupported("drawImage() with this many arguments");
     }
 
     const [sx, sy, sw, sh] = source;
@@ -627,7 +639,8 @@ export const createContext = (options: {
     const fullHeight = pdfImage.height * scaleY;
     const originX = dx - sx * scaleX;
     const originY = dy - sy * scaleY;
-    const isCropped = source[0] !== 0 || source[1] !== 0 || sw !== pdfImage.width || sh !== pdfImage.height;
+    const isCropped =
+      source[0] !== 0 || source[1] !== 0 || sw !== pdfImage.width || sh !== pdfImage.height;
 
     const savedPdfState = { ...state.pdf };
 
@@ -651,7 +664,7 @@ export const createContext = (options: {
     const coversCanvas = x <= 0 && y <= 0 && x + width >= canvasWidth && y + height >= canvasHeight;
 
     if (!coversCanvas || stack.length > 0) {
-      return unsupported('clearRect() other than a full clear at the top level');
+      return unsupported("clearRect() other than a full clear at the top level");
     }
 
     // Konva clears the whole layer before every redraw, including the ones it batches onto a timer
@@ -708,9 +721,9 @@ export const createContext = (options: {
     };
   };
 
-  const setColor = (key: 'fillStyle' | 'strokeStyle', value: unknown) => {
-    if (typeof value !== 'string') {
-      return unsupported('gradients and patterns');
+  const setColor = (key: "fillStyle" | "strokeStyle", value: unknown) => {
+    if (typeof value !== "string") {
+      return unsupported("gradients and patterns");
     }
 
     const color = parseColor(value);
@@ -733,7 +746,7 @@ export const createContext = (options: {
       }).toRgbString();
     },
     set fillStyle(value: unknown) {
-      setColor('fillStyle', value);
+      setColor("fillStyle", value);
     },
     get strokeStyle(): string {
       return colord({
@@ -744,7 +757,7 @@ export const createContext = (options: {
       }).toRgbString();
     },
     set strokeStyle(value: unknown) {
-      setColor('strokeStyle', value);
+      setColor("strokeStyle", value);
     },
     get lineWidth() {
       return state.lineWidth;
@@ -793,10 +806,10 @@ export const createContext = (options: {
       }
     },
     get globalCompositeOperation() {
-      return 'source-over';
+      return "source-over";
     },
     set globalCompositeOperation(value: string) {
-      if (value !== 'source-over') {
+      if (value !== "source-over") {
         unsupported(`globalCompositeOperation ${value}`);
       }
     },
@@ -825,9 +838,9 @@ export const createContext = (options: {
     set letterSpacing(value: string) {
       state.letterSpacing = Number.parseFloat(value) || 0;
     },
-    direction: 'ltr',
+    direction: "ltr",
     imageSmoothingEnabled: true,
-    imageSmoothingQuality: 'low',
+    imageSmoothingQuality: "low",
     save,
     restore,
     reset,
@@ -869,13 +882,13 @@ export const createContext = (options: {
     getLineDash: () => [...state.lineDash],
     fillText: (text: string, x: number, y: number, maxWidth?: number) => {
       if (maxWidth !== undefined && measureText(text).width > maxWidth) {
-        return unsupported('fillText() squeezed to maxWidth');
+        return unsupported("fillText() squeezed to maxWidth");
       }
 
-      drawText(text, x, y, 'fill');
+      drawText(text, x, y, "fill");
     },
     strokeText: (text: string, x: number, y: number) => {
-      drawText(text, x, y, 'stroke');
+      drawText(text, x, y, "stroke");
     },
     measureText,
     drawImage,
@@ -894,14 +907,14 @@ export const createContext = (options: {
     },
     isPointInPath: () => false,
     isPointInStroke: () => false,
-    ellipse: () => unsupported('ellipse()'),
-    roundRect: () => unsupported('roundRect()'),
-    createLinearGradient: () => unsupported('gradients'),
-    createRadialGradient: () => unsupported('gradients'),
-    createPattern: () => unsupported('patterns'),
-    getImageData: () => unsupported('getImageData()'),
-    putImageData: () => unsupported('putImageData()'),
-    createImageData: () => unsupported('createImageData()'),
+    ellipse: () => unsupported("ellipse()"),
+    roundRect: () => unsupported("roundRect()"),
+    createLinearGradient: () => unsupported("gradients"),
+    createRadialGradient: () => unsupported("gradients"),
+    createPattern: () => unsupported("patterns"),
+    getImageData: () => unsupported("getImageData()"),
+    putImageData: () => unsupported("putImageData()"),
+    createImageData: () => unsupported("createImageData()"),
     getCommands: (): Array<Command> => commands,
   };
 

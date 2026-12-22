@@ -1,5 +1,5 @@
-import { Section, Text } from '../components';
-import { TemplateDocumentImage } from './template-document-image';
+import { Section, Text } from "../components";
+import { TemplateDocumentImage } from "./template-document-image";
 
 export interface TemplateDocumentCancelProps {
   inviterName: string;
@@ -25,12 +25,18 @@ export const TemplateDocumentCancel = ({
           <br />"{documentName}"
         </Text>
 
-        <Text className="my-1 text-center text-base text-muted-foreground">All signatures have been voided.</Text>
+        <Text className="my-1 text-center text-base text-muted-foreground">
+          All signatures have been voided.
+        </Text>
 
-        <Text className="my-1 text-center text-base text-muted-foreground">You don't need to sign it anymore.</Text>
+        <Text className="my-1 text-center text-base text-muted-foreground">
+          You don't need to sign it anymore.
+        </Text>
 
         {cancellationReason && (
-          <Text className="mt-4 text-center text-base">Reason for cancellation: {cancellationReason}</Text>
+          <Text className="mt-4 text-center text-base">
+            Reason for cancellation: {cancellationReason}
+          </Text>
         )}
       </Section>
     </>

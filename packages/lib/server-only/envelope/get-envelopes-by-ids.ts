@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db';
-import type { DocumentVisibility, EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, users } from '@graffiti/db/schema';
-import type { SQL } from 'drizzle-orm';
-import { and, eq, inArray, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { DocumentVisibility, EnvelopeType } from "@graffiti/db/enums";
+import { envelopes, users } from "@graffiti/db/schema";
+import type { SQL } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdsOptions } from '../../utils/envelope';
-import { unsafeBuildEnvelopeIdsQuery } from '../../utils/envelope';
-import { logger } from '../../utils/logger';
-import { getTeamById } from '../team/get-team';
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdsOptions } from "../../utils/envelope";
+import { unsafeBuildEnvelopeIdsQuery } from "../../utils/envelope";
+import { logger } from "../../utils/logger";
+import { getTeamById } from "../team/get-team";
 
 /**
  * Fetches multiple envelopes by their IDs with proper access control.
@@ -22,9 +22,15 @@ import { getTeamById } from '../team/get-team';
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
 const unsafeBuildEnvelopeIdsCondition = (ids: EnvelopeIdsOptions, type: EnvelopeType | null) => {
-  const query: { id: { in: Array<string> }; type?: EnvelopeType } = unsafeBuildEnvelopeIdsQuery(ids, type);
+  const query: { id: { in: Array<string> }; type?: EnvelopeType } = unsafeBuildEnvelopeIdsQuery(
+    ids,
+    type,
+  );
 
-  return and(inArray(envelopes.id, query.id.in), query.type ? eq(envelopes.type, query.type) : undefined);
+  return and(
+    inArray(envelopes.id, query.id.in),
+    query.type ? eq(envelopes.type, query.type) : undefined,
+  );
 };
 
 export type GetMultipleEnvelopeWhereInputOptions = {
@@ -58,13 +64,18 @@ export type GetMultipleEnvelopeWhereInputOptions = {
  *
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
-export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: GetMultipleEnvelopeWhereInputOptions) => {
+export const getMultipleEnvelopeWhere = async ({
+  ids,
+  userId,
+  teamId,
+  type,
+}: GetMultipleEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
   if (!ids.ids || !userId || !teamId || type === undefined) {
     logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
 
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope IDs not found',
+      message: "Envelope IDs not found",
     });
   }
 
@@ -76,7 +87,10 @@ export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: Ge
     eq(envelopes.userId, userId),
     // Or, if they belong to the team that the document is associated with.
     and(
-      inArray(envelopes.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole] as Array<DocumentVisibility>),
+      inArray(
+        envelopes.visibility,
+        TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole] as Array<DocumentVisibility>,
+      ),
       eq(envelopes.teamId, team.id),
     ),
   ];
@@ -84,7 +98,10 @@ export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: Ge
   // Allow access to documents sent from the team email.
   if (team.teamEmail) {
     envelopeOrInput.push(
-      inArray(envelopes.userId, db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email))),
+      inArray(
+        envelopes.userId,
+        db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email)),
+      ),
     );
   }
 
@@ -93,12 +110,15 @@ export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: Ge
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `or` is given a non-empty list, so `and` always returns a condition.
-  const envelopeWhere = and(unsafeBuildEnvelopeIdsCondition(ids, type), or(...envelopeOrInput)) as SQL;
+  const envelopeWhere = and(
+    unsafeBuildEnvelopeIdsCondition(ids, type),
+    or(...envelopeOrInput),
+  ) as SQL;
 
   // Final backup validation incase something goes wrong.
   if (envelopeOrInput.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Query not valid',
+      message: "Query not valid",
     });
   }
 

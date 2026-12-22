@@ -1,15 +1,18 @@
-import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '@graffiti/lib/constants/pdf';
-import { FIELD_SIGNATURE_META_DEFAULT_VALUES, ZSignatureFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { TSignatureFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Form } from '@graffiti/ui/primitives/form/form';
-import { Text } from '@mantine/core';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import type { z } from 'zod';
+import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from "@graffiti/lib/constants/pdf";
+import {
+  FIELD_SIGNATURE_META_DEFAULT_VALUES,
+  ZSignatureFieldMeta,
+} from "@graffiti/lib/types/field-meta";
+import type { TSignatureFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Form } from "@graffiti/ui/primitives/form/form";
+import { Text } from "@mantine/core";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
-import { EditorGenericFontSizeField } from './editor-field-generic-field-forms';
-import classes from './editor-form.module.css';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
+import { EditorGenericFontSizeField } from "./editor-field-generic-field-forms";
+import classes from "./editor-form.module.css";
 
 const ZSignatureFieldFormSchema = ZSignatureFieldMeta.pick({
   fontSize: true,
@@ -25,13 +28,13 @@ type EditorFieldSignatureFormProps = {
 
 export const EditorFieldSignatureForm = ({
   value = {
-    type: 'signature',
+    type: "signature",
   },
   onValueChange,
 }: EditorFieldSignatureFormProps) => {
   const form = useForm<TSignatureFieldFormSchema>({
     resolver: zodFormResolver<TSignatureFieldFormSchema>(ZSignatureFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
       overflow: value.overflow || FIELD_SIGNATURE_META_DEFAULT_VALUES.overflow,
       fontSize: value.fontSize || DEFAULT_SIGNATURE_TEXT_FONT_SIZE,
@@ -50,7 +53,7 @@ export const EditorFieldSignatureForm = ({
 
     if (validatedFormValues.success) {
       onValueChange({
-        type: 'signature',
+        type: "signature",
         ...validatedFormValues.data,
       });
     }

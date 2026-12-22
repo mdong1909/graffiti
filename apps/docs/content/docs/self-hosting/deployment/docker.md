@@ -19,6 +19,7 @@ Before starting, ensure you have:
 - At least 1GB of available RAM
 
 Verify Docker is installed:
+
 ```bash
 docker --version
 ```
@@ -26,6 +27,7 @@ docker --version
 ## Pulling the Docker Image
 
 The Documenso image is available on both DockerHub and GitHub Container Registry:
+
 ```bash
 # DockerHub
 docker pull documenso/documenso:latest
@@ -52,17 +54,17 @@ Pin to a specific version tag in production to avoid unexpected updates.
 
 These variables must be set for Documenso to start:
 
-| Variable                                | Description                                                                 | Default                       |
-| --------------------------------------- | --------------------------------------------------------------------------- | ----------------------------- |
-| `NEXTAUTH_SECRET`                       | Secret key for session encryption. Generate with `openssl rand -base64 32`  | -                             |
-| `NEXT_PRIVATE_ENCRYPTION_KEY`           | Primary encryption key (minimum 32 characters)                              | -                             |
-| `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` | Secondary encryption key (minimum 32 characters)                            | -                             |
-| `NEXT_PUBLIC_WEBAPP_URL`                | Public URL where Documenso is accessible (e.g., `https://sign.example.com`) | -                             |
+| Variable                                | Description                                                                 | Default                          |
+| --------------------------------------- | --------------------------------------------------------------------------- | -------------------------------- |
+| `NEXTAUTH_SECRET`                       | Secret key for session encryption. Generate with `openssl rand -base64 32`  | -                                |
+| `NEXT_PRIVATE_ENCRYPTION_KEY`           | Primary encryption key (minimum 32 characters)                              | -                                |
+| `NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY` | Secondary encryption key (minimum 32 characters)                            | -                                |
+| `NEXT_PUBLIC_WEBAPP_URL`                | Public URL where Documenso is accessible (e.g., `https://sign.example.com`) | -                                |
 | `NEXT_PRIVATE_INTERNAL_WEBAPP_URL`      | Internal URL the app uses to call itself (for background jobs)              | Same as `NEXT_PUBLIC_WEBAPP_URL` |
-| `NEXT_PRIVATE_DATABASE_URL`             | PostgreSQL connection string                                                | -                             |
-| `NEXT_PRIVATE_SMTP_TRANSPORT`           | Email transport: `smtp-auth`, `smtp-api`, `resend`, or `mailchannels`       | `smtp-auth`                   |
-| `NEXT_PRIVATE_SMTP_FROM_NAME`           | Sender name for outgoing emails                                             | -                             |
-| `NEXT_PRIVATE_SMTP_FROM_ADDRESS`        | Sender email address                                                        | -                             |
+| `NEXT_PRIVATE_DATABASE_URL`             | PostgreSQL connection string                                                | -                                |
+| `NEXT_PRIVATE_SMTP_TRANSPORT`           | Email transport: `smtp-auth`, `smtp-api`, `resend`, or `mailchannels`       | `smtp-auth`                      |
+| `NEXT_PRIVATE_SMTP_FROM_NAME`           | Sender name for outgoing emails                                             | -                                |
+| `NEXT_PRIVATE_SMTP_FROM_ADDRESS`        | Sender email address                                                        | -                                |
 
 ### Database Connection
 
@@ -74,6 +76,7 @@ Documenso requires two database connection strings:
 | `NEXT_PRIVATE_DIRECT_DATABASE_URL` | When pooling | `NEXT_PRIVATE_DATABASE_URL` | Direct connection for migrations  |
 
 Connection string format:
+
 ```
 postgresql://user:password@host:5432/database
 ```
@@ -96,31 +99,32 @@ See [Email Configuration](/docs/self-hosting/configuration/email) for other tran
 
 ### Optional Variables
 
-| Variable                                    | Description                                                    | Default                   |
-| ------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
-| `PORT`                                      | Port the application listens on                                | `3000`                    |
-| `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH`      | Path to signing certificate inside container — set to the volume-mount path (e.g. `/opt/documenso/cert.p12`). Only Docker Compose defaults this; plain `docker run` must set it explicitly | -                         |
-| `NEXT_PRIVATE_SIGNING_PASSPHRASE`           | Passphrase for the signing certificate                         | -                         |
-| `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS`  | Base64-encoded `.p12` certificate (alternative to file path)   | -                         |
-| `NEXT_PUBLIC_UPLOAD_TRANSPORT`              | Document storage: `database` or `s3`                           | `database`                |
-| `NEXT_PUBLIC_DISABLE_SIGNUP`                | Master switch — disable all signup methods                     | `false`                   |
-| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP` | Disable email/password signup only                             | `false`                   |
-| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP`         | Block new accounts via Google OAuth                            | `false`                   |
-| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP`      | Block new accounts via Microsoft OAuth                         | `false`                   |
-| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`           | Block new accounts via OIDC (incl. team SSO portal)             | `false`                   |
-| `NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS`       | Comma-separated list of allowed signup email domains           |                           |
-| `NEXT_PUBLIC_DISABLE_SIGNIN`                | Master switch — disable all signin methods                     | `false`                   |
-| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN` | Disable email/password signin only                             | `false`                   |
-| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN`         | Hide the Google signin button                                  | `false`                   |
-| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN`      | Hide the Microsoft signin button                               | `false`                   |
-| `NEXT_PUBLIC_DISABLE_OIDC_SIGNIN`           | Hide the OIDC signin button                                    | `false`                   |
-| `NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT`    | Disable auto-redirect to OIDC when it is the only transport     | `false`                   |
+| Variable                                    | Description                                                                                                                                                                                | Default    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| `PORT`                                      | Port the application listens on                                                                                                                                                            | `3000`     |
+| `NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH`      | Path to signing certificate inside container — set to the volume-mount path (e.g. `/opt/documenso/cert.p12`). Only Docker Compose defaults this; plain `docker run` must set it explicitly | -          |
+| `NEXT_PRIVATE_SIGNING_PASSPHRASE`           | Passphrase for the signing certificate                                                                                                                                                     | -          |
+| `NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS`  | Base64-encoded `.p12` certificate (alternative to file path)                                                                                                                               | -          |
+| `NEXT_PUBLIC_UPLOAD_TRANSPORT`              | Document storage: `database` or `s3`                                                                                                                                                       | `database` |
+| `NEXT_PUBLIC_DISABLE_SIGNUP`                | Master switch — disable all signup methods                                                                                                                                                 | `false`    |
+| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP` | Disable email/password signup only                                                                                                                                                         | `false`    |
+| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP`         | Block new accounts via Google OAuth                                                                                                                                                        | `false`    |
+| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP`      | Block new accounts via Microsoft OAuth                                                                                                                                                     | `false`    |
+| `NEXT_PUBLIC_DISABLE_OIDC_SIGNUP`           | Block new accounts via OIDC (incl. team SSO portal)                                                                                                                                        | `false`    |
+| `NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS`       | Comma-separated list of allowed signup email domains                                                                                                                                       |            |
+| `NEXT_PUBLIC_DISABLE_SIGNIN`                | Master switch — disable all signin methods                                                                                                                                                 | `false`    |
+| `NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN` | Disable email/password signin only                                                                                                                                                         | `false`    |
+| `NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN`         | Hide the Google signin button                                                                                                                                                              | `false`    |
+| `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN`      | Hide the Microsoft signin button                                                                                                                                                           | `false`    |
+| `NEXT_PUBLIC_DISABLE_OIDC_SIGNIN`           | Hide the OIDC signin button                                                                                                                                                                | `false`    |
+| `NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT`    | Disable auto-redirect to OIDC when it is the only transport                                                                                                                                | `false`    |
 
 For the complete list, see [Environment Variables](/docs/self-hosting/configuration/environment).
 
 ## Running with Docker
 
 ### Minimum Example
+
 ```bash
 docker run -d \
   --name documenso \
@@ -172,6 +176,7 @@ See [Signing Certificate Configuration](/docs/self-hosting/configuration/signing
 For easier management, use an environment file:
 
 Create `.env`:
+
 ```bash
 NEXTAUTH_SECRET=your-secret-here
 NEXT_PRIVATE_ENCRYPTION_KEY=your-encryption-key-min-32-chars
@@ -192,6 +197,7 @@ NEXT_PRIVATE_SMTP_FROM_ADDRESS=noreply@example.com
 ```
 
 Run with the environment file:
+
 ```bash
 docker run -d \
   --name documenso \
@@ -218,15 +224,16 @@ example certificate as a fallback.
 
 Both endpoints return a JSON response with a `status` field:
 
-| Status      | Meaning                                                              |
-| ----------- | -------------------------------------------------------------------- |
-| `"ok"`      | Everything is working properly                                       |
-| `"warning"` | Application is running but there are certificate issues              |
-| `"error"`   | Critical issues (database unreachable, missing configuration, etc.)  |
+| Status      | Meaning                                                             |
+| ----------- | ------------------------------------------------------------------- |
+| `"ok"`      | Everything is working properly                                      |
+| `"warning"` | Application is running but there are certificate issues             |
+| `"error"`   | Critical issues (database unreachable, missing configuration, etc.) |
 
 ### Docker Health Check
 
 Add a health check to your container:
+
 ```bash
 docker run -d \
   --name documenso \
@@ -240,6 +247,7 @@ docker run -d \
 ```
 
 Check container health status:
+
 ```bash
 docker inspect --format='{{.State.Health.Status}}' documenso
 ```
@@ -253,6 +261,7 @@ To update Documenso to a new version:
 <div class="step">
 
 ### Pull the new image
+
 ```bash
 docker pull documenso/documenso:latest
 ```
@@ -262,6 +271,7 @@ docker pull documenso/documenso:latest
 <div class="step">
 
 ### Stop and remove the existing container
+
 ```bash
 docker stop documenso
 docker rm documenso
@@ -272,6 +282,7 @@ docker rm documenso
 <div class="step">
 
 ### Start a new container with the same configuration
+
 ```bash
 docker run -d \
   --name documenso \

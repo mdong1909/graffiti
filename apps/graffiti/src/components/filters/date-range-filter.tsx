@@ -1,9 +1,15 @@
-import type { DateRange } from '@graffiti/lib/types/search-params';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Group } from '@mantine/core';
-import { useTransition } from 'react';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
-import classes from './date-range-filter.module.css';
+import type { DateRange } from "@graffiti/lib/types/search-params";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Group } from "@mantine/core";
+import { useTransition } from "react";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+import classes from "./date-range-filter.module.css";
 
 type DateRangeFilterProps = {
   currentRange: DateRange;

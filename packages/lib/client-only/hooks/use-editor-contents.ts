@@ -1,19 +1,23 @@
-import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from "@graffiti/lib/types/envelope-content-meta";
 import {
   EnvelopeContentType,
   getContentRotation,
   normalizeContentRotation,
   ZEnvelopeContentMetaSchema,
-} from '@graffiti/lib/types/envelope-content-meta';
-import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import { getLocalContentOrderId, getNextContentZIndex, isContentOnTop } from '@graffiti/lib/utils/envelope-content';
-import type { PercentageBox } from '@graffiti/lib/utils/geometry';
-import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from '@graffiti/lib/utils/geometry';
-import { useCallback } from 'react';
-import { match } from 'ts-pattern';
-import { z } from 'zod';
-import { EDITOR_DUPLICATE_ITEM_OFFSET } from '../../constants/envelope-editor';
-import { createLocalFormId, useEditorFormArray } from './use-editor-form-array';
+} from "@graffiti/lib/types/envelope-content-meta";
+import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import {
+  getLocalContentOrderId,
+  getNextContentZIndex,
+  isContentOnTop,
+} from "@graffiti/lib/utils/envelope-content";
+import type { PercentageBox } from "@graffiti/lib/utils/geometry";
+import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/lib/utils/geometry";
+import { useCallback } from "react";
+import { match } from "ts-pattern";
+import { z } from "zod";
+import { EDITOR_DUPLICATE_ITEM_OFFSET } from "../../constants/envelope-editor";
+import { createLocalFormId, useEditorFormArray } from "./use-editor-form-array";
 
 const ZLocalContentSchema = z.object({
   id: z.string().optional(),
@@ -37,7 +41,7 @@ type UseEditorContentsResponse = {
   selectedContent: TLocalContent | undefined;
   setSelectedContent: (formId: string | null) => void;
 
-  addContent: (content: Omit<TLocalContent, 'formId' | 'dataContentId'>) => TLocalContent;
+  addContent: (content: Omit<TLocalContent, "formId" | "dataContentId">) => TLocalContent;
   setContentPersistedIds: (
     formId: string,
     persisted: { id: string; dataContentId: string | null },
@@ -60,14 +64,14 @@ type UseEditorContentsResponse = {
 
   bringContentToFront: (formId: string) => void;
 
-  resetForm: (contents?: TEditorEnvelope['contents']) => void;
+  resetForm: (contents?: TEditorEnvelope["contents"]) => void;
 };
 
 export const useEditorContents = ({
   envelope,
   handleContentsUpdate,
 }: EditorContentsProps): UseEditorContentsResponse => {
-  const contentsArray = useEditorFormArray<TLocalContent, TEditorEnvelope['contents'][number]>({
+  const contentsArray = useEditorFormArray<TLocalContent, TEditorEnvelope["contents"][number]>({
     schema: ZLocalContentSchema,
     sources: envelope.contents,
     mapSource: (content) => ({
@@ -79,7 +83,10 @@ export const useEditorContents = ({
     onChange: handleContentsUpdate,
   });
 
-  const getPageSiblings = (content: Pick<TLocalContent, 'envelopeItemId' | 'contentMeta'>, excludeFormId?: string) =>
+  const getPageSiblings = (
+    content: Pick<TLocalContent, "envelopeItemId" | "contentMeta">,
+    excludeFormId?: string,
+  ) =>
     contentsArray
       .getItems()
       .filter(
@@ -89,11 +96,16 @@ export const useEditorContents = ({
           candidate.contentMeta.page === content.contentMeta.page,
       );
 
-  const getTopZIndex = (content: Pick<TLocalContent, 'envelopeItemId' | 'contentMeta'>, excludeFormId?: string) =>
-    getNextContentZIndex(getPageSiblings(content, excludeFormId).map((sibling) => sibling.contentMeta.zIndex));
+  const getTopZIndex = (
+    content: Pick<TLocalContent, "envelopeItemId" | "contentMeta">,
+    excludeFormId?: string,
+  ) =>
+    getNextContentZIndex(
+      getPageSiblings(content, excludeFormId).map((sibling) => sibling.contentMeta.zIndex),
+    );
 
   const addContent = useCallback(
-    (contentData: Omit<TLocalContent, 'formId' | 'dataContentId'>): TLocalContent => {
+    (contentData: Omit<TLocalContent, "formId" | "dataContentId">): TLocalContent => {
       const content: TLocalContent = {
         ...contentData,
         formId: createLocalFormId(),
@@ -133,7 +145,9 @@ export const useEditorContents = ({
         const currentDataContentId = current.dataContentId;
 
         const nextDataContentId =
-          currentDataContentId === sentDataContentId ? persisted.dataContentId : currentDataContentId;
+          currentDataContentId === sentDataContentId
+            ? persisted.dataContentId
+            : currentDataContentId;
 
         if (persisted.id === current.id && nextDataContentId === currentDataContentId) {
           return current;
@@ -199,7 +213,10 @@ export const useEditorContents = ({
         const page = getPageSiblings(content);
 
         const isAlreadyOnTop = isContentOnTop(
-          page.map((candidate) => ({ id: getLocalContentOrderId(candidate), zIndex: candidate.contentMeta.zIndex })),
+          page.map((candidate) => ({
+            id: getLocalContentOrderId(candidate),
+            zIndex: candidate.contentMeta.zIndex,
+          })),
           getLocalContentOrderId(content),
         );
 
@@ -236,7 +253,8 @@ export const useEditorContents = ({
   };
 };
 
-const clampContentPercentage = (value: number) => roundTo(clampPercentage(value), FIVE_DECIMAL_PLACES);
+const clampContentPercentage = (value: number) =>
+  roundTo(clampPercentage(value), FIVE_DECIMAL_PLACES);
 
 const clampContentPercentageBox = <T extends PercentageBox>(box: T): T => ({
   ...box,
@@ -291,7 +309,11 @@ const restrictContentMetaPosValues = (contentMeta: TEnvelopeContentMeta): TEnvel
     .exhaustive();
 };
 
-const restrictBoxToPage = <T extends Exclude<TEnvelopeContentMeta, { type: EnvelopeContentType.LINE }>>(meta: T): T => {
+const restrictBoxToPage = <
+  T extends Exclude<TEnvelopeContentMeta, { type: EnvelopeContentType.LINE }>,
+>(
+  meta: T,
+): T => {
   const clamped = clampContentPercentageBox(meta);
 
   if (getContentRotation(clamped) !== 0) {

@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from 'drizzle-orm';
-import { DateTime } from 'luxon';
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from "drizzle-orm";
+import { DateTime } from "luxon";
 
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSealDocumentSweepJobDefinition } from './seal-document-sweep';
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSealDocumentSweepJobDefinition } from "./seal-document-sweep";
 
 export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io: JobRunIO }) => {
   // Find all PENDING envelopes that should have been sealed but weren't.
@@ -18,7 +18,7 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
   // and 6 hours ago. The lower bound avoids racing with the normal seal-document
   // job that fires on completion. The upper bound stops us from endlessly retrying
   // documents that are stuck due to a deeper issue (e.g. corrupt PDF).
-  const unsealedEnvelopes = await io.runTask('find-unsealed-envelopes', async () => {
+  const unsealedEnvelopes = await io.runTask("find-unsealed-envelopes", async () => {
     const now = DateTime.now();
     const fifteenMinutesAgo = now.minus({ minutes: 15 }).toJSDate();
     const sixHoursAgo = now.minus({ hours: 6 }).toJSDate();
@@ -61,7 +61,10 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
                 .select({ one: sql`1` })
                 .from(recipients)
                 .where(
-                  and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED)),
+                  and(
+                    eq(recipients.envelopeId, envelopes.id),
+                    eq(recipients.signingStatus, SigningStatus.REJECTED),
+                  ),
                 ),
             ),
           ),
@@ -71,7 +74,12 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
             db
               .select({ one: sql`1` })
               .from(recipients)
-              .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, fifteenMinutesAgo))),
+              .where(
+                and(
+                  eq(recipients.envelopeId, envelopes.id),
+                  gt(recipients.signedAt, fifteenMinutesAgo),
+                ),
+              ),
           ),
           // Exclude envelopes where all activity is older than 6 hours.
           // These are likely stuck due to a deeper issue and should not be retried.
@@ -79,7 +87,9 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
             db
               .select({ one: sql`1` })
               .from(recipients)
-              .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, sixHoursAgo))),
+              .where(
+                and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, sixHoursAgo)),
+              ),
           ),
         ),
       )
@@ -87,7 +97,7 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
   });
 
   if (unsealedEnvelopes.length === 0) {
-    io.logger.info('No unsealed documents found');
+    io.logger.info("No unsealed documents found");
     return;
   }
 
@@ -98,7 +108,7 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
       io.logger.info(`Triggering seal for document ${envelope.id}`);
 
       await io.triggerJob(`seal-document-${envelope.id}`, {
-        name: 'internal.seal-document',
+        name: "internal.seal-document",
         payload: {
           envelopeId: envelope.id,
           isResealing: true,

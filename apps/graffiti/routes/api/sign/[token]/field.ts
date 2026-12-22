@@ -1,10 +1,10 @@
-import { signEnvelopeField } from '@graffiti/lib/server-only/field/sign-envelope-field';
+import { signEnvelopeField } from "@graffiti/lib/server-only/field/sign-envelope-field";
 import {
   ZSignEnvelopeFieldRequestSchema,
   ZSignEnvelopeFieldResponseSchema,
-} from '@graffiti/lib/types/signing/sign-envelope-field';
+} from "@graffiti/lib/types/signing/sign-envelope-field";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**
  * Inserts or clears one field's value. Answers `{ signedFields }`: every field the request changed.

@@ -1,7 +1,7 @@
-import type { EnvelopeItem } from '@graffiti/db/types';
-import type { DocumentDataVersion } from '@graffiti/lib/types/document';
+import type { EnvelopeItem } from "@graffiti/db/types";
+import type { DocumentDataVersion } from "@graffiti/lib/types/document";
 
-import { formatPath } from '../constants/app';
+import { formatPath } from "../constants/app";
 
 // The browser fetches these, so they are paths on the page's own origin. An absolute URL from APP_URL
 // breaks whenever the page is served from another host or port, such as `vp dev` on its own port.
@@ -12,14 +12,14 @@ import { formatPath } from '../constants/app';
  */
 export type EnvelopeItemPdfUrlOptions =
   | {
-      type: 'download';
-      envelopeItem: Pick<EnvelopeItem, 'id' | 'envelopeId'>;
+      type: "download";
+      envelopeItem: Pick<EnvelopeItem, "id" | "envelopeId">;
       token: string | undefined;
-      version: 'original' | 'signed' | 'pending';
+      version: "original" | "signed" | "pending";
     }
   | {
-      type: 'view';
-      envelopeItem: Pick<EnvelopeItem, 'id' | 'envelopeId'>;
+      type: "view";
+      envelopeItem: Pick<EnvelopeItem, "id" | "envelopeId">;
       token: string | undefined;
     };
 
@@ -28,7 +28,7 @@ export const getEnvelopeItemPdfUrl = (options: EnvelopeItemPdfUrlOptions) => {
 
   const { id, envelopeId } = envelopeItem;
 
-  if (type === 'download') {
+  if (type === "download") {
     const version = options.version;
 
     return token

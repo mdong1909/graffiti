@@ -1,7 +1,10 @@
-import type { Field } from '@graffiti/db/types';
-import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
-import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import { useCallback, useEffect, useState } from 'react';
+import type { Field } from "@graffiti/db/types";
+import { getBoundingClientRect } from "@graffiti/lib/client-only/get-bounding-client-rect";
+import {
+  PDF_VIEWER_CONTENT_SELECTOR,
+  PDF_VIEWER_PAGE_SELECTOR,
+} from "@graffiti/lib/constants/pdf-viewer";
+import { useCallback, useEffect, useState } from "react";
 
 type UseFieldPageCoordsOptions = {
   /**
@@ -12,7 +15,7 @@ type UseFieldPageCoordsOptions = {
 };
 
 export const useFieldPageCoords = (
-  field: Pick<Field, 'positionX' | 'positionY' | 'width' | 'height' | 'page'>,
+  field: Pick<Field, "positionX" | "positionY" | "width" | "height" | "page">,
   { relativeToPage = false }: UseFieldPageCoordsOptions = {},
 ) => {
   const [coords, setCoords] = useState({
@@ -23,7 +26,9 @@ export const useFieldPageCoords = (
   });
 
   const calculateCoords = useCallback(() => {
-    const $page = document.querySelector<HTMLElement>(`${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`);
+    const $page = document.querySelector<HTMLElement>(
+      `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
+    );
 
     if (!$page) {
       return;
@@ -58,10 +63,10 @@ export const useFieldPageCoords = (
       calculateCoords();
     };
 
-    window.addEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
 
     return () => {
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener("resize", onResize);
     };
   }, [calculateCoords]);
 

@@ -1,9 +1,9 @@
-import { isDeepEqual } from 'remeda';
+import { isDeepEqual } from "remeda";
 
-import { reconcileFieldGroup } from '../utils/field-group-reconciliation';
-import type { TLocalField } from './hooks/use-editor-fields';
+import { reconcileFieldGroup } from "../utils/field-group-reconciliation";
+import type { TLocalField } from "./hooks/use-editor-fields";
 
-export type EditorFieldUpdates = Partial<Omit<TLocalField, 'formId'>>;
+export type EditorFieldUpdates = Partial<Omit<TLocalField, "formId">>;
 
 export type EditorFieldUpdate = {
   formId: string;
@@ -55,7 +55,8 @@ export const resolveEditorFieldGroupChanges = ({
 }: ResolveEditorFieldGroupChangesOptions): ResolveEditorFieldGroupChangesResult => {
   const previousFieldsByFormId = new Map(previousFields.map((field) => [field.formId, field]));
 
-  const getPreviousGroupId = (formId: string) => previousFieldsByFormId.get(formId)?.groupId ?? null;
+  const getPreviousGroupId = (formId: string) =>
+    previousFieldsByFormId.get(formId)?.groupId ?? null;
 
   // Step 1: Block invalid joins.
   // Every field in a group must have the same type and recipient. A field that tries to
@@ -65,7 +66,9 @@ export const resolveEditorFieldGroupChanges = ({
 
   // The fields already in a group decide what matches it. For a brand new group, the
   // first field to join decides.
-  const existingGroupFields = requestedNextFields.filter((field) => field.groupId && !isJoiningGroup(field));
+  const existingGroupFields = requestedNextFields.filter(
+    (field) => field.groupId && !isJoiningGroup(field),
+  );
   const referenceFieldByGroupId = new Map<string, TLocalField>();
 
   for (const field of [...existingGroupFields, ...requestedNextFields]) {
@@ -110,7 +113,7 @@ export const resolveEditorFieldGroupChanges = ({
     }
   }
 
-  const reconciledMetaByFormId = new Map<string, TLocalField['fieldMeta']>();
+  const reconciledMetaByFormId = new Map<string, TLocalField["fieldMeta"]>();
   const validationRemovedGroupIds = new Set<string>();
   const validationRemovedLeavingFields: Array<{ formId: string; groupId: string }> = [];
 
@@ -141,7 +144,9 @@ export const resolveEditorFieldGroupChanges = ({
         !isDeepEqual(previousFieldsByFormId.get(field.formId)?.fieldMeta, field.fieldMeta),
     );
 
-    const hasJoiningField = items.some((field) => changedFormIds.has(field.formId) && !wasInGroup(field));
+    const hasJoiningField = items.some(
+      (field) => changedFormIds.has(field.formId) && !wasInGroup(field),
+    );
 
     let sourceFormId = editedField?.formId;
 

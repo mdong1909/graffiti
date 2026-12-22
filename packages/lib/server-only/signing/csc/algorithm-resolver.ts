@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 
-import { isOneOf } from '@graffiti/lib/utils/one-of';
-import type { TCscCredentialsInfoResponse } from './client/types';
+import { isOneOf } from "@graffiti/lib/utils/one-of";
+import type { TCscCredentialsInfoResponse } from "./client/types";
 
 /**
  * CSC QES V1 algorithm policy.
@@ -19,13 +19,13 @@ import type { TCscCredentialsInfoResponse } from './client/types';
  * through `CscCredential`.
  */
 
-type CscKeyType = 'RSA' | 'ECDSA';
+type CscKeyType = "RSA" | "ECDSA";
 
-export const CSC_DIGESTS = ['SHA-256', 'SHA-384', 'SHA-512'] as const;
+export const CSC_DIGESTS = ["SHA-256", "SHA-384", "SHA-512"] as const;
 
 export type CscDigest = (typeof CSC_DIGESTS)[number];
 
-type CscEcdsaCurve = 'P-256' | 'P-384' | 'P-521';
+type CscEcdsaCurve = "P-256" | "P-384" | "P-521";
 
 export type CscAlgorithmPolicy = {
   keyType: CscKeyType;
@@ -44,12 +44,12 @@ export type CscAlgorithmPolicy = {
  * (plain `rsaEncryption` / RSASSA-PSS). SHA-256 matches the CSC §11.9
  * sample and is universally TSP-supported.
  */
-const DEFAULT_RSA_DIGEST: CscDigest = 'SHA-256';
+const DEFAULT_RSA_DIGEST: CscDigest = "SHA-256";
 
 const HASH_OID_FOR_DIGEST: Record<CscDigest, string> = {
-  'SHA-256': '2.16.840.1.101.3.4.2.1',
-  'SHA-384': '2.16.840.1.101.3.4.2.2',
-  'SHA-512': '2.16.840.1.101.3.4.2.3',
+  "SHA-256": "2.16.840.1.101.3.4.2.1",
+  "SHA-384": "2.16.840.1.101.3.4.2.2",
+  "SHA-512": "2.16.840.1.101.3.4.2.3",
 };
 
 /**
@@ -61,12 +61,14 @@ const HASH_OID_FOR_DIGEST: Record<CscDigest, string> = {
 export const hashOidForDigest = (digest: CscDigest): string => HASH_OID_FOR_DIGEST[digest];
 
 const DIGEST_STRENGTH: Record<CscDigest, number> = {
-  'SHA-256': 256,
-  'SHA-384': 384,
-  'SHA-512': 512,
+  "SHA-256": 256,
+  "SHA-384": 384,
+  "SHA-512": 512,
 };
 
-type AlgoOidInfo = { family: 'RSA' | 'ECDSA'; boundDigest: CscDigest | 'SHA-1' | 'MD5' | null } | { family: 'DSA' };
+type AlgoOidInfo =
+  | { family: "RSA" | "ECDSA"; boundDigest: CscDigest | "SHA-1" | "MD5" | null }
+  | { family: "DSA" };
 
 /**
  * Source-of-truth registry for `key.algo` entries (§11.5). Anything not
@@ -74,37 +76,37 @@ type AlgoOidInfo = { family: 'RSA' | 'ECDSA'; boundDigest: CscDigest | 'SHA-1' |
  */
 const KEY_ALGO_OID_REGISTRY: Record<string, AlgoOidInfo> = {
   // Hash-agnostic RSA — caller picks the hash via `hashAlgo`.
-  '1.2.840.113549.1.1.1': { family: 'RSA', boundDigest: null }, // rsaEncryption
-  '1.2.840.113549.1.1.10': { family: 'RSA', boundDigest: null }, // RSASSA-PSS
+  "1.2.840.113549.1.1.1": { family: "RSA", boundDigest: null }, // rsaEncryption
+  "1.2.840.113549.1.1.10": { family: "RSA", boundDigest: null }, // RSASSA-PSS
 
   // Hash-bound legacy RSA combos.
-  '1.2.840.113549.1.1.4': { family: 'RSA', boundDigest: 'MD5' }, // md5WithRSAEncryption
-  '1.2.840.113549.1.1.5': { family: 'RSA', boundDigest: 'SHA-1' }, // sha1WithRSAEncryption
-  '1.2.840.113549.1.1.11': { family: 'RSA', boundDigest: 'SHA-256' }, // sha256WithRSAEncryption
-  '1.2.840.113549.1.1.12': { family: 'RSA', boundDigest: 'SHA-384' }, // sha384WithRSAEncryption
-  '1.2.840.113549.1.1.13': { family: 'RSA', boundDigest: 'SHA-512' }, // sha512WithRSAEncryption
+  "1.2.840.113549.1.1.4": { family: "RSA", boundDigest: "MD5" }, // md5WithRSAEncryption
+  "1.2.840.113549.1.1.5": { family: "RSA", boundDigest: "SHA-1" }, // sha1WithRSAEncryption
+  "1.2.840.113549.1.1.11": { family: "RSA", boundDigest: "SHA-256" }, // sha256WithRSAEncryption
+  "1.2.840.113549.1.1.12": { family: "RSA", boundDigest: "SHA-384" }, // sha384WithRSAEncryption
+  "1.2.840.113549.1.1.13": { family: "RSA", boundDigest: "SHA-512" }, // sha512WithRSAEncryption
 
   // ECDSA with SHA-x (hash is always bound).
-  '1.2.840.10045.4.1': { family: 'ECDSA', boundDigest: 'SHA-1' }, // ecdsa-with-SHA1
-  '1.2.840.10045.4.3.2': { family: 'ECDSA', boundDigest: 'SHA-256' },
-  '1.2.840.10045.4.3.3': { family: 'ECDSA', boundDigest: 'SHA-384' },
-  '1.2.840.10045.4.3.4': { family: 'ECDSA', boundDigest: 'SHA-512' },
+  "1.2.840.10045.4.1": { family: "ECDSA", boundDigest: "SHA-1" }, // ecdsa-with-SHA1
+  "1.2.840.10045.4.3.2": { family: "ECDSA", boundDigest: "SHA-256" },
+  "1.2.840.10045.4.3.3": { family: "ECDSA", boundDigest: "SHA-384" },
+  "1.2.840.10045.4.3.4": { family: "ECDSA", boundDigest: "SHA-512" },
 
   // DSA — refused outright.
-  '1.2.840.10040.4.1': { family: 'DSA' },
-  '1.2.840.10040.4.3': { family: 'DSA' }, // dsa-with-SHA1
+  "1.2.840.10040.4.1": { family: "DSA" },
+  "1.2.840.10040.4.3": { family: "DSA" }, // dsa-with-SHA1
 };
 
 /**
  * ECDSA named-curve OID registry. Policy verdict (allow/refuse) is decided
  * by the resolver from the resolved curve name, not encoded here.
  */
-const CURVE_OID_REGISTRY: Record<string, CscEcdsaCurve | 'P-192' | 'P-224'> = {
-  '1.2.840.10045.3.1.7': 'P-256', // secp256r1
-  '1.3.132.0.34': 'P-384', // secp384r1
-  '1.3.132.0.35': 'P-521', // secp521r1
-  '1.2.840.10045.3.1.1': 'P-192', // secp192r1
-  '1.3.132.0.33': 'P-224', // secp224r1
+const CURVE_OID_REGISTRY: Record<string, CscEcdsaCurve | "P-192" | "P-224"> = {
+  "1.2.840.10045.3.1.7": "P-256", // secp256r1
+  "1.3.132.0.34": "P-384", // secp384r1
+  "1.3.132.0.35": "P-521", // secp521r1
+  "1.2.840.10045.3.1.1": "P-192", // secp192r1
+  "1.3.132.0.33": "P-224", // secp224r1
 };
 
 /**
@@ -121,10 +123,12 @@ const CURVE_OID_REGISTRY: Record<string, CscEcdsaCurve | 'P-192' | 'P-224'> = {
  *   missing `key.len`, RSA `< 2048`, ECDSA without an allowed curve, DSA, no
  *   acceptable digest advertised in `key.algo`).
  */
-export const resolveCscAlgorithmPolicy = (credentialInfo: TCscCredentialsInfoResponse): CscAlgorithmPolicy => {
+export const resolveCscAlgorithmPolicy = (
+  credentialInfo: TCscCredentialsInfoResponse,
+): CscAlgorithmPolicy => {
   assertCertValid(credentialInfo.cert);
 
-  if (credentialInfo.key.status !== 'enabled') {
+  if (credentialInfo.key.status !== "enabled") {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
       message: `CSC credential key status is '${credentialInfo.key.status}'.`,
     });
@@ -132,13 +136,13 @@ export const resolveCscAlgorithmPolicy = (credentialInfo: TCscCredentialsInfoRes
 
   if (credentialInfo.key.len === undefined) {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
-      message: 'CSC credential omits required key.len (REQUIRED per §11.5).',
+      message: "CSC credential omits required key.len (REQUIRED per §11.5).",
     });
   }
 
   const choice = pickAlgorithmChoice(credentialInfo.key.algo);
 
-  if (choice.family === 'RSA') {
+  if (choice.family === "RSA") {
     if (credentialInfo.key.len < 2048) {
       throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
         message: `CSC RSA credential keyLen ${credentialInfo.key.len} < 2048.`,
@@ -146,7 +150,7 @@ export const resolveCscAlgorithmPolicy = (credentialInfo: TCscCredentialsInfoRes
     }
 
     return {
-      keyType: 'RSA',
+      keyType: "RSA",
       keyLenBits: credentialInfo.key.len,
       digestAlgorithm: choice.digest,
       signAlgoOid: choice.signAlgoOid,
@@ -157,7 +161,7 @@ export const resolveCscAlgorithmPolicy = (credentialInfo: TCscCredentialsInfoRes
   const curve = resolveEcdsaCurve(credentialInfo.key.curve);
 
   return {
-    keyType: 'ECDSA',
+    keyType: "ECDSA",
     keyLenBits: credentialInfo.key.len,
     digestAlgorithm: choice.digest,
     signAlgoOid: choice.signAlgoOid,
@@ -167,7 +171,7 @@ export const resolveCscAlgorithmPolicy = (credentialInfo: TCscCredentialsInfoRes
 };
 
 type AlgorithmChoice = {
-  family: 'RSA' | 'ECDSA';
+  family: "RSA" | "ECDSA";
   signAlgoOid: string;
   digest: CscDigest;
 };
@@ -191,7 +195,7 @@ const pickAlgorithmChoice = (algoOids: ReadonlyArray<string>): AlgorithmChoice =
       continue;
     }
 
-    if (info.family === 'DSA') {
+    if (info.family === "DSA") {
       continue;
     }
 
@@ -215,13 +219,13 @@ const pickAlgorithmChoice = (algoOids: ReadonlyArray<string>): AlgorithmChoice =
 
   if (candidates.length === 0) {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
-      message: `CSC credential advertises no policy-compliant key.algo OIDs (got: ${algoOids.join(', ') || '<empty>'}).`,
+      message: `CSC credential advertises no policy-compliant key.algo OIDs (got: ${algoOids.join(", ") || "<empty>"}).`,
     });
   }
 
   candidates.sort((a, b) => {
     if (a.family !== b.family) {
-      return a.family === 'ECDSA' ? -1 : 1;
+      return a.family === "ECDSA" ? -1 : 1;
     }
 
     return DIGEST_STRENGTH[b.digest] - DIGEST_STRENGTH[a.digest];
@@ -231,27 +235,27 @@ const pickAlgorithmChoice = (algoOids: ReadonlyArray<string>): AlgorithmChoice =
 };
 
 const resolveEcdsaCurve = (curveOid: string | undefined): CscEcdsaCurve => {
-  if (curveOid === undefined || curveOid === '') {
+  if (curveOid === undefined || curveOid === "") {
     throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
-      message: 'CSC ECDSA credential omits required key.curve.',
+      message: "CSC ECDSA credential omits required key.curve.",
     });
   }
 
   const named = CURVE_OID_REGISTRY[curveOid];
 
-  if (named === 'P-256' || named === 'P-384' || named === 'P-521') {
+  if (named === "P-256" || named === "P-384" || named === "P-521") {
     return named;
   }
 
-  const detail = named ? `, named=${named}` : '';
+  const detail = named ? `, named=${named}` : "";
 
   throw new AppError(AppErrorCode.CSC_ALGORITHM_REFUSED, {
     message: `CSC ECDSA credential uses refused curve (oid=${curveOid}${detail}).`,
   });
 };
 
-const assertCertValid = (cert: TCscCredentialsInfoResponse['cert']): void => {
-  if (cert.status !== undefined && cert.status !== 'valid') {
+const assertCertValid = (cert: TCscCredentialsInfoResponse["cert"]): void => {
+  if (cert.status !== undefined && cert.status !== "valid") {
     throw new AppError(AppErrorCode.CSC_CERT_INVALID, {
       message: `CSC credential certificate status is '${cert.status}'.`,
     });
@@ -259,7 +263,7 @@ const assertCertValid = (cert: TCscCredentialsInfoResponse['cert']): void => {
 
   if (!cert.validFrom || !cert.validTo) {
     throw new AppError(AppErrorCode.CSC_CERT_INVALID, {
-      message: 'CSC credential certificate omits validFrom/validTo (malformed).',
+      message: "CSC credential certificate omits validFrom/validTo (malformed).",
     });
   }
 
@@ -313,8 +317,8 @@ const parseGeneralizedTime = (value: string): number | null => {
  * appropriately for the chosen key.
  */
 export type LibpdfSignerAlgo = {
-  keyType: 'RSA' | 'EC';
-  signatureAlgorithm: 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' | 'ECDSA';
+  keyType: "RSA" | "EC";
+  signatureAlgorithm: "RSASSA-PKCS1-v1_5" | "RSA-PSS" | "ECDSA";
   digestAlgorithm: CscDigest;
   keyLenBits: number;
 };
@@ -325,10 +329,10 @@ export type LibpdfSignerAlgo = {
  * else maps directly from `keyType` + `digestAlgorithm`.
  */
 export const policyToLibpdfSignerAlgo = (policy: CscAlgorithmPolicy): LibpdfSignerAlgo => {
-  if (policy.keyType === 'ECDSA') {
+  if (policy.keyType === "ECDSA") {
     return {
-      keyType: 'EC',
-      signatureAlgorithm: 'ECDSA',
+      keyType: "EC",
+      signatureAlgorithm: "ECDSA",
       digestAlgorithm: policy.digestAlgorithm,
       keyLenBits: policy.keyLenBits,
     };
@@ -336,11 +340,11 @@ export const policyToLibpdfSignerAlgo = (policy: CscAlgorithmPolicy): LibpdfSign
 
   // RSA — distinguish PKCS1-v1.5 from PSS by the resolved sign-algo OID.
   // RSASSA-PSS OID: '1.2.840.113549.1.1.10'.
-  const signatureAlgorithm: 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' =
-    policy.signAlgoOid === '1.2.840.113549.1.1.10' ? 'RSA-PSS' : 'RSASSA-PKCS1-v1_5';
+  const signatureAlgorithm: "RSASSA-PKCS1-v1_5" | "RSA-PSS" =
+    policy.signAlgoOid === "1.2.840.113549.1.1.10" ? "RSA-PSS" : "RSASSA-PKCS1-v1_5";
 
   return {
-    keyType: 'RSA',
+    keyType: "RSA",
     signatureAlgorithm,
     digestAlgorithm: policy.digestAlgorithm,
     keyLenBits: policy.keyLenBits,

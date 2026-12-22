@@ -1,10 +1,10 @@
-import { findAttachmentsByToken } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-token';
+import { findAttachmentsByToken } from "@graffiti/lib/server-only/envelope-attachment/find-attachments-by-token";
 import {
   ZAttachmentsByTokenResponseSchema,
   ZEnvelopeIdQuerySchema,
-} from '@graffiti/lib/types/signing/recipient-signing';
+} from "@graffiti/lib/types/signing/recipient-signing";
 
-import { defineSignTokenHandler } from '~/server/signing/sign-token-route';
+import { defineSignTokenHandler } from "~/server/signing/sign-token-route";
 
 /**
  * The attachments of the recipient's document: `?envelopeId=`. Answers `{ data }`. Signed-in users read them through

@@ -1,36 +1,39 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from "@graffiti/db/enums";
 import {
   documentAuditLogs,
   envelopes,
   fields as fieldsTable,
   recipients as recipientsTable,
   users,
-} from '@graffiti/db/schema';
-import type { Recipient } from '@graffiti/db/types';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
-import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import type { TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { createDocumentAuditLogData, diffRecipientChanges } from '@graffiti/lib/utils/document-audit-logs';
-import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { and, eq, inArray } from 'drizzle-orm';
-import { isDeepEqual } from 'remeda';
+} from "@graffiti/db/schema";
+import type { Recipient } from "@graffiti/db/types";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { TRecipientAccessAuthTypes } from "@graffiti/lib/types/document-auth";
+import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
+import type { TRecipientActionAuthTypes } from "@graffiti/lib/types/document-auth";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { nanoid } from "@graffiti/lib/universal/id";
+import {
+  createDocumentAuditLogData,
+  diffRecipientChanges,
+} from "@graffiti/lib/utils/document-audit-logs";
+import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
+import { and, eq, inArray } from "drizzle-orm";
+import { isDeepEqual } from "remeda";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertRecipientIdsUnique } from '../../utils/fields';
-import { canRecipientBeModified, isRecipientEmailValidForSending } from '../../utils/recipients';
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
-import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
-import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
-import { resolveReplacedRecipientSigningOrders } from './assign-omitted-recipient-signing-orders';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertRecipientIdsUnique } from "../../utils/fields";
+import { canRecipientBeModified, isRecipientEmailValidForSending } from "../../utils/recipients";
+import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { lockEnvelope } from "../envelope/lock-envelope";
+import { assertCompatibleRecipientGrouping } from "../signature-level/assert-compatible-recipient-grouping";
+import { assertCompatibleRecipientRole } from "../signature-level/assert-compatible-recipient-role";
+import { resolveReplacedRecipientSigningOrders } from "./assign-omitted-recipient-signing-orders";
 
 export interface SetDocumentRecipientsOptions {
   userId: number;
@@ -80,18 +83,18 @@ export const setDocumentRecipients = async ({
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
+      message: "User not found",
     });
   }
 
   if (!envelope) {
-    throw new Error('Document not found');
+    throw new Error("Document not found");
   }
 
   await assertEnvelopeMutable(envelope);
 
   if (envelope.completedAt) {
-    throw new Error('Document already complete');
+    throw new Error("Document already complete");
   }
 
   const recipientsHaveActionAuth = recipients.some(
@@ -101,7 +104,7 @@ export const setDocumentRecipients = async ({
   // Check if user has permission to set the global action auth.
   if (recipientsHaveActionAuth && !envelope.team.teamClaim.flags.cfr21) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You do not have permission to set the action auth',
+      message: "You do not have permission to set the action auth",
     });
   }
 
@@ -112,222 +115,241 @@ export const setDocumentRecipients = async ({
     });
   }
 
-  const { existingRecipients, removedRecipients, persistedRecipients } = await db.transaction(async (tx) => {
-    await lockEnvelope(tx, envelope.id);
+  const { existingRecipients, removedRecipients, persistedRecipients } = await db.transaction(
+    async (tx) => {
+      await lockEnvelope(tx, envelope.id);
 
-    const lockedEnvelope = await tx.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelope.id),
-      with: {
-        recipients: true,
-        fields: true,
-      },
-    });
-
-    if (!lockedEnvelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document not found',
+      const lockedEnvelope = await tx.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelope.id),
+        with: {
+          recipients: true,
+          fields: true,
+        },
       });
-    }
 
-    await assertEnvelopeMutable(lockedEnvelope);
-
-    if (lockedEnvelope.completedAt) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Document already complete',
-      });
-    }
-
-    const existingRecipients = lockedEnvelope.recipients;
-
-    const { recipients: normalizedRecipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
-      recipients: recipients.map((recipient) => ({
-        ...recipient,
-        email: recipient.email.toLowerCase(),
-      })),
-      existingRecipients,
-    });
-
-    assertCompatibleRecipientGrouping({
-      signatureLevel: envelope.signatureLevel,
-      recipients: requestedOrderRecipients,
-      existingRecipients: normalizedRecipients.filter((recipient) => !requestedOrderRecipients.includes(recipient)),
-    });
-
-    const removedRecipients = existingRecipients.filter(
-      (existingRecipient) => !normalizedRecipients.some((recipient) => recipient.id === existingRecipient.id),
-    );
-
-    for (const removedRecipient of removedRecipients) {
-      if (!canRecipientBeModified(removedRecipient, lockedEnvelope.fields)) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Recipient has already interacted with the document.',
-        });
-      }
-    }
-
-    const linkedRecipients = normalizedRecipients.map((recipient) => {
-      const existing = existingRecipients.find((existingRecipient) => existingRecipient.id === recipient.id);
-
-      const canPersistedRecipientBeModified = existing && canRecipientBeModified(existing, lockedEnvelope.fields);
-
-      if (
-        existing &&
-        hasRecipientBeenChanged(existing, recipient) &&
-        !canRecipientBeModified(existing, lockedEnvelope.fields)
-      ) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Cannot modify a recipient who has already interacted with the document',
+      if (!lockedEnvelope) {
+        throw new AppError(AppErrorCode.NOT_FOUND, {
+          message: "Document not found",
         });
       }
 
-      return {
-        ...recipient,
-        _persisted: existing,
-        canPersistedRecipientBeModified,
-      };
-    });
+      await assertEnvelopeMutable(lockedEnvelope);
 
-    const persistedRecipients = await Promise.all(
-      linkedRecipients.map(async (recipient) => {
-        let authOptions = ZRecipientAuthOptionsSchema.parse(recipient._persisted?.authOptions);
+      if (lockedEnvelope.completedAt) {
+        throw new AppError(AppErrorCode.INVALID_REQUEST, {
+          message: "Document already complete",
+        });
+      }
 
-        if (recipient.actionAuth !== undefined || recipient.accessAuth !== undefined) {
-          authOptions = createRecipientAuthOptions({
-            accessAuth: recipient.accessAuth || authOptions.accessAuth,
-            actionAuth: recipient.actionAuth || authOptions.actionAuth,
+      const existingRecipients = lockedEnvelope.recipients;
+
+      const { recipients: normalizedRecipients, requestedOrderRecipients } =
+        resolveReplacedRecipientSigningOrders({
+          recipients: recipients.map((recipient) => ({
+            ...recipient,
+            email: recipient.email.toLowerCase(),
+          })),
+          existingRecipients,
+        });
+
+      assertCompatibleRecipientGrouping({
+        signatureLevel: envelope.signatureLevel,
+        recipients: requestedOrderRecipients,
+        existingRecipients: normalizedRecipients.filter(
+          (recipient) => !requestedOrderRecipients.includes(recipient),
+        ),
+      });
+
+      const removedRecipients = existingRecipients.filter(
+        (existingRecipient) =>
+          !normalizedRecipients.some((recipient) => recipient.id === existingRecipient.id),
+      );
+
+      for (const removedRecipient of removedRecipients) {
+        if (!canRecipientBeModified(removedRecipient, lockedEnvelope.fields)) {
+          throw new AppError(AppErrorCode.INVALID_REQUEST, {
+            message: "Recipient has already interacted with the document.",
           });
         }
+      }
 
-        if (recipient._persisted && !recipient.canPersistedRecipientBeModified) {
-          return {
-            ...recipient._persisted,
-            clientId: recipient.clientId,
-          };
-        }
+      const linkedRecipients = normalizedRecipients.map((recipient) => {
+        const existing = existingRecipients.find(
+          (existingRecipient) => existingRecipient.id === recipient.id,
+        );
 
-        const recipientValues = {
-          name: recipient.name,
-          email: recipient.email,
-          role: recipient.role,
-          signingOrder: recipient.signingOrder,
-          envelopeId: envelope.id,
-          sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
-          signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
-          authOptions,
-        };
+        const canPersistedRecipientBeModified =
+          existing && canRecipientBeModified(existing, lockedEnvelope.fields);
 
-        const [upsertedRecipient] = recipient._persisted
-          ? await tx
-              .update(recipientsTable)
-              .set(recipientValues)
-              .where(and(eq(recipientsTable.id, recipient._persisted.id), eq(recipientsTable.envelopeId, envelope.id)))
-              .returning()
-          : await tx
-              .insert(recipientsTable)
-              .values({
-                ...recipientValues,
-                token: nanoid(),
-              })
-              .returning();
-
-        if (!upsertedRecipient) {
-          throw new AppError(AppErrorCode.NOT_FOUND, {
-            message: `Recipient ${recipient.id} not found`,
-          });
-        }
-
-        const recipientId = upsertedRecipient.id;
-
-        // Clear all fields if the recipient role is changed to a type that cannot have fields.
         if (
-          recipient._persisted &&
-          recipient._persisted.role !== recipient.role &&
-          (recipient.role === RecipientRole.CC || recipient.role === RecipientRole.VIEWER)
+          existing &&
+          hasRecipientBeenChanged(existing, recipient) &&
+          !canRecipientBeModified(existing, lockedEnvelope.fields)
         ) {
-          await tx.delete(fieldsTable).where(eq(fieldsTable.recipientId, recipientId));
-        }
-
-        const baseAuditLog = {
-          recipientEmail: upsertedRecipient.email,
-          recipientName: upsertedRecipient.name,
-          recipientId,
-          recipientRole: upsertedRecipient.role,
-        };
-
-        const changes = recipient._persisted ? diffRecipientChanges(recipient._persisted, upsertedRecipient) : [];
-
-        // Handle recipient updated audit log.
-        if (recipient._persisted && changes.length > 0) {
-          await tx.insert(documentAuditLogs).values(
-            createDocumentAuditLogData({
-              type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
-              envelopeId: envelope.id,
-              metadata: requestMetadata,
-              data: {
-                changes,
-                ...baseAuditLog,
-              },
-            }),
-          );
-        }
-
-        // Handle recipient created audit log.
-        if (!recipient._persisted) {
-          await tx.insert(documentAuditLogs).values(
-            createDocumentAuditLogData({
-              type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
-              envelopeId: envelope.id,
-              metadata: requestMetadata,
-              data: {
-                ...baseAuditLog,
-                accessAuth: recipient.accessAuth || [],
-                actionAuth: recipient.actionAuth || [],
-              },
-            }),
-          );
+          throw new AppError(AppErrorCode.INVALID_REQUEST, {
+            message: "Cannot modify a recipient who has already interacted with the document",
+          });
         }
 
         return {
-          ...upsertedRecipient,
-          clientId: recipient.clientId,
+          ...recipient,
+          _persisted: existing,
+          canPersistedRecipientBeModified,
         };
-      }),
-    );
+      });
 
-    if (removedRecipients.length > 0) {
-      await tx.delete(recipientsTable).where(
-        inArray(
-          recipientsTable.id,
-          removedRecipients.map((recipient) => recipient.id),
-        ),
-      );
+      const persistedRecipients = await Promise.all(
+        linkedRecipients.map(async (recipient) => {
+          let authOptions = ZRecipientAuthOptionsSchema.parse(recipient._persisted?.authOptions);
 
-      await tx.insert(documentAuditLogs).values(
-        removedRecipients.map((recipient) =>
-          createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
+          if (recipient.actionAuth !== undefined || recipient.accessAuth !== undefined) {
+            authOptions = createRecipientAuthOptions({
+              accessAuth: recipient.accessAuth || authOptions.accessAuth,
+              actionAuth: recipient.actionAuth || authOptions.actionAuth,
+            });
+          }
+
+          if (recipient._persisted && !recipient.canPersistedRecipientBeModified) {
+            return {
+              ...recipient._persisted,
+              clientId: recipient.clientId,
+            };
+          }
+
+          const recipientValues = {
+            name: recipient.name,
+            email: recipient.email,
+            role: recipient.role,
+            signingOrder: recipient.signingOrder,
             envelopeId: envelope.id,
-            metadata: requestMetadata,
-            data: {
-              recipientEmail: recipient.email,
-              recipientName: recipient.name,
-              recipientId: recipient.id,
-              recipientRole: recipient.role,
-            },
-          }),
-        ),
-      );
-    }
+            sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
+            signingStatus:
+              recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
+            authOptions,
+          };
 
-    return {
-      existingRecipients,
-      removedRecipients,
-      persistedRecipients,
-    };
-  });
+          const [upsertedRecipient] = recipient._persisted
+            ? await tx
+                .update(recipientsTable)
+                .set(recipientValues)
+                .where(
+                  and(
+                    eq(recipientsTable.id, recipient._persisted.id),
+                    eq(recipientsTable.envelopeId, envelope.id),
+                  ),
+                )
+                .returning()
+            : await tx
+                .insert(recipientsTable)
+                .values({
+                  ...recipientValues,
+                  token: nanoid(),
+                })
+                .returning();
+
+          if (!upsertedRecipient) {
+            throw new AppError(AppErrorCode.NOT_FOUND, {
+              message: `Recipient ${recipient.id} not found`,
+            });
+          }
+
+          const recipientId = upsertedRecipient.id;
+
+          // Clear all fields if the recipient role is changed to a type that cannot have fields.
+          if (
+            recipient._persisted &&
+            recipient._persisted.role !== recipient.role &&
+            (recipient.role === RecipientRole.CC || recipient.role === RecipientRole.VIEWER)
+          ) {
+            await tx.delete(fieldsTable).where(eq(fieldsTable.recipientId, recipientId));
+          }
+
+          const baseAuditLog = {
+            recipientEmail: upsertedRecipient.email,
+            recipientName: upsertedRecipient.name,
+            recipientId,
+            recipientRole: upsertedRecipient.role,
+          };
+
+          const changes = recipient._persisted
+            ? diffRecipientChanges(recipient._persisted, upsertedRecipient)
+            : [];
+
+          // Handle recipient updated audit log.
+          if (recipient._persisted && changes.length > 0) {
+            await tx.insert(documentAuditLogs).values(
+              createDocumentAuditLogData({
+                type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
+                envelopeId: envelope.id,
+                metadata: requestMetadata,
+                data: {
+                  changes,
+                  ...baseAuditLog,
+                },
+              }),
+            );
+          }
+
+          // Handle recipient created audit log.
+          if (!recipient._persisted) {
+            await tx.insert(documentAuditLogs).values(
+              createDocumentAuditLogData({
+                type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+                envelopeId: envelope.id,
+                metadata: requestMetadata,
+                data: {
+                  ...baseAuditLog,
+                  accessAuth: recipient.accessAuth || [],
+                  actionAuth: recipient.actionAuth || [],
+                },
+              }),
+            );
+          }
+
+          return {
+            ...upsertedRecipient,
+            clientId: recipient.clientId,
+          };
+        }),
+      );
+
+      if (removedRecipients.length > 0) {
+        await tx.delete(recipientsTable).where(
+          inArray(
+            recipientsTable.id,
+            removedRecipients.map((recipient) => recipient.id),
+          ),
+        );
+
+        await tx.insert(documentAuditLogs).values(
+          removedRecipients.map((recipient) =>
+            createDocumentAuditLogData({
+              type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
+              envelopeId: envelope.id,
+              metadata: requestMetadata,
+              data: {
+                recipientEmail: recipient.email,
+                recipientName: recipient.name,
+                recipientId: recipient.id,
+                recipientRole: recipient.role,
+              },
+            }),
+          ),
+        );
+      }
+
+      return {
+        existingRecipients,
+        removedRecipients,
+        persistedRecipients,
+      };
+    },
+  );
 
   if (removedRecipients.length > 0) {
-    const isRecipientRemovedEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).recipientRemoved;
+    const isRecipientRemovedEmailEnabled = extractDerivedDocumentEmailSettings(
+      envelope.documentMeta,
+    ).recipientRemoved;
 
     if (isRecipientRemovedEmailEnabled) {
       await Promise.all(
@@ -341,7 +363,7 @@ export const setDocumentRecipients = async ({
           }
 
           await jobs.triggerJob({
-            name: 'send.recipient.removed.email',
+            name: "send.recipient.removed.email",
             payload: {
               envelopeId: envelope.id,
               recipientEmail: recipient.email,
@@ -355,12 +377,18 @@ export const setDocumentRecipients = async ({
   }
 
   // Filter out recipients that have been removed or have been updated.
-  const filteredRecipients: Array<RecipientDataWithClientId> = existingRecipients.filter((recipient) => {
-    const isRemoved = removedRecipients.find((removedRecipient) => removedRecipient.id === recipient.id);
-    const isUpdated = persistedRecipients.find((persistedRecipient) => persistedRecipient.id === recipient.id);
+  const filteredRecipients: Array<RecipientDataWithClientId> = existingRecipients.filter(
+    (recipient) => {
+      const isRemoved = removedRecipients.find(
+        (removedRecipient) => removedRecipient.id === recipient.id,
+      );
+      const isUpdated = persistedRecipients.find(
+        (persistedRecipient) => persistedRecipient.id === recipient.id,
+      );
 
-    return !isRemoved && !isUpdated;
-  });
+      return !isRemoved && !isUpdated;
+    },
+  );
 
   return {
     recipients: [...filteredRecipients, ...persistedRecipients],
@@ -391,9 +419,11 @@ const hasRecipientBeenChanged = (recipient: Recipient, newRecipientData: Recipie
   // Omitted auth keeps the stored value when written, so it is not a change. The editors never
   // send `accessAuth`, which would otherwise lock every save once a recipient with it has signed.
   const hasAccessAuthChanged =
-    newRecipientData.accessAuth !== undefined && !isDeepEqual(authOptions.accessAuth, newRecipientData.accessAuth);
+    newRecipientData.accessAuth !== undefined &&
+    !isDeepEqual(authOptions.accessAuth, newRecipientData.accessAuth);
   const hasActionAuthChanged =
-    newRecipientData.actionAuth !== undefined && !isDeepEqual(authOptions.actionAuth, newRecipientData.actionAuth);
+    newRecipientData.actionAuth !== undefined &&
+    !isDeepEqual(authOptions.actionAuth, newRecipientData.actionAuth);
 
   return (
     recipient.email !== newRecipientData.email ||

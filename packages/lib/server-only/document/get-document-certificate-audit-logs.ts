@@ -1,15 +1,17 @@
-import { db } from '@graffiti/db';
-import { documentAuditLogs } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { documentAuditLogs } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from '../../types/document-audit-logs';
-import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
+import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from "../../types/document-audit-logs";
+import { parseDocumentAuditLogData } from "../../utils/document-audit-logs";
 
 export type GetDocumentCertificateAuditLogsOptions = {
   envelopeId: string;
 };
 
-export const getDocumentCertificateAuditLogs = async ({ envelopeId }: GetDocumentCertificateAuditLogsOptions) => {
+export const getDocumentCertificateAuditLogs = async ({
+  envelopeId,
+}: GetDocumentCertificateAuditLogsOptions) => {
   const rawAuditLogs = await db.query.documentAuditLogs.findMany({
     where: and(
       eq(documentAuditLogs.envelopeId, envelopeId),

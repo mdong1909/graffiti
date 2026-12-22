@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus } from '@graffiti/db/enums';
-import { envelopeAttachments } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus } from "@graffiti/db/enums";
+import { envelopeAttachments } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
 
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 
 export type DeleteAttachmentOptions = {
   id: string;
@@ -22,12 +22,12 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
 
   if (!attachment) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Attachment not found',
+      message: "Attachment not found",
     });
   }
 
   const { envelopeWhere } = await getEnvelopeWhere({
-    id: { type: 'envelopeId', id: attachment.envelopeId },
+    id: { type: "envelopeId", id: attachment.envelopeId },
     userId,
     teamId,
     type: null,
@@ -40,7 +40,7 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Attachment not found',
+      message: "Attachment not found",
     });
   }
 
@@ -49,7 +49,7 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
     attachment.envelope.status === DocumentStatus.REJECTED
   ) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Attachments can not be modified after the document has been completed or rejected',
+      message: "Attachments can not be modified after the document has been completed or rejected",
     });
   }
 

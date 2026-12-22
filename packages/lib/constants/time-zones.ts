@@ -1,5 +1,5 @@
-import { timeZonesNames } from '@vvo/tzdb';
+import { timeZonesNames } from "@vvo/tzdb";
 
-export const DEFAULT_DOCUMENT_TIME_ZONE = 'Etc/UTC';
+export const DEFAULT_DOCUMENT_TIME_ZONE = "Etc/UTC";
 
-export const TIME_ZONES = ['Etc/UTC', ...timeZonesNames];
+export const TIME_ZONES = ["Etc/UTC", ...timeZonesNames];

@@ -3,7 +3,8 @@
     padding: 0;
     color: inherit;
     font: inherit;
-    text-decoration: underline dotted color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent);
+    text-decoration: underline dotted
+      color-mix(in srgb, var(--mantine-color-dimmed) 50%, transparent);
     text-underline-offset: 4px;
     background: none;
     border: 0;

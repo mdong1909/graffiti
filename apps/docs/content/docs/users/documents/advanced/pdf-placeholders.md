@@ -24,6 +24,7 @@ The placeholder text is automatically hidden after fields are created, so your f
 ## Placeholder Format
 
 The basic format is:
+
 ```
 {{FIELD_TYPE, RECIPIENT, option1=value1, option2=value2}}
 ```
@@ -111,8 +112,8 @@ You can customize fields by adding options after the recipient identifier:
 
 ### Initials Field Options
 
-| Option       | Values                      | Description                                        |
-| ------------ | --------------------------- | -------------------------------------------------- |
+| Option       | Values                      | Description                                         |
+| ------------ | --------------------------- | --------------------------------------------------- |
 | `fontFamily` | `sans-serif`, `handwriting` | Font family, `handwriting` defaults to font size 18 |
 
 ::: info
@@ -121,6 +122,7 @@ sans-serif.
 :::
 
 ### Examples with Options
+
 ```
 {{text, r1, required=true, label=Company Name}}
 {{number, r1, minValue=0, maxValue=100, value=50}}
@@ -137,6 +139,7 @@ recipient.
 ## Multiple Recipients Example
 
 Here's how a document might look with placeholders for two signers:
+
 ```
 AGREEMENT
 
@@ -181,7 +184,7 @@ created fields in the document editor before sending.
 
 ::: details Wrong Field Position
 - The field is placed at the exact location of the placeholder text - If the position seems off,
-check that your PDF wasn't scaled or reformatted when exported
+  check that your PDF wasn't scaled or reformatted when exported
 :::
 
 ::: details Placeholder Text Still Visible

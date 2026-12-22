@@ -137,7 +137,7 @@
     height: var(--row-title-line);
   }
 
-  .placeholder[data-line='summary'] {
+  .placeholder[data-line="summary"] {
     height: var(--row-summary-line);
   }
 }

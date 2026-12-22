@@ -1,25 +1,31 @@
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
-import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { isAdmin } from "@graffiti/lib/utils/is-admin";
+import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
+import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@graffiti/ui/primitives/dropdown-menu';
-import { CaretUpDownIcon, GearIcon, PlusIcon, SlidersHorizontalIcon, UsersIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { useMemo, useState } from 'react';
-import { auth } from 'void/client';
+} from "@graffiti/ui/primitives/dropdown-menu";
+import {
+  CaretUpDownIcon,
+  GearIcon,
+  PlusIcon,
+  SlidersHorizontalIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { useMemo, useState } from "react";
+import { auth } from "void/client";
 
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { useOptionalCurrentTeam } from "~/providers/team";
 
-import classes from './team-menu-switcher.module.css';
+import classes from "./team-menu-switcher.module.css";
 
 export const TeamMenuSwitcher = () => {
   const { user, teams } = useSession();
@@ -30,7 +36,8 @@ export const TeamMenuSwitcher = () => {
 
   const currentTeam = useOptionalCurrentTeam();
 
-  const canAccessTeamSettings = currentTeam && canExecuteTeamAction('MANAGE_TEAM', currentTeam.currentTeamRole);
+  const canAccessTeamSettings =
+    currentTeam && canExecuteTeamAction("MANAGE_TEAM", currentTeam.currentTeamRole);
 
   const formatAvatarFallback = (name?: string) => {
     if (name !== undefined) {
@@ -54,7 +61,7 @@ export const TeamMenuSwitcher = () => {
       avatarSrc: formatAvatarUrl(user.avatarImageId),
       avatarFallback: formatAvatarFallback(user.name ?? user.email),
       primaryText: user.name,
-      secondaryText: 'Personal Account',
+      secondaryText: "Personal Account",
     };
   }, [currentTeam, user]);
 
@@ -85,17 +92,27 @@ export const TeamMenuSwitcher = () => {
             <div className={classes.columnBody}>
               {teams.map((team) => (
                 <div className={classes.row} key={team.id}>
-                  <DropdownMenuItem className={classes.item} data-highlighted={team.id === currentTeam?.id} asChild>
+                  <DropdownMenuItem
+                    className={classes.item}
+                    data-highlighted={team.id === currentTeam?.id}
+                    asChild
+                  >
                     <Link href={`/t/${team.url}`} className={classes.itemLink}>
-                      <span className={classes.itemName} data-selected={team.id === currentTeam?.id}>
+                      <span
+                        className={classes.itemName}
+                        data-selected={team.id === currentTeam?.id}
+                      >
                         {team.name}
                       </span>
                     </Link>
                   </DropdownMenuItem>
 
-                  {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
+                  {canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
                     <div className={classes.settingsLinkWrapper}>
-                      <Link href={`/t/${team.url}/settings/general`} className={classes.settingsLink}>
+                      <Link
+                        href={`/t/${team.url}/settings/general`}
+                        className={classes.settingsLink}
+                      >
                         <SlidersHorizontalIcon size={14} />
                       </Link>
                     </div>
@@ -127,7 +144,13 @@ export const TeamMenuSwitcher = () => {
               )}
 
               <DropdownMenuItem className={classes.item} asChild>
-                <Link href={canAccessTeamSettings ? `/t/${currentTeam.url}/settings/general` : '/settings/profile'}>
+                <Link
+                  href={
+                    canAccessTeamSettings
+                      ? `/t/${currentTeam.url}/settings/general`
+                      : "/settings/profile"
+                  }
+                >
                   Settings
                 </Link>
               </DropdownMenuItem>

@@ -1,20 +1,23 @@
-import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import type { DocumentDistributionMethod, DocumentSigningOrder } from '@graffiti/db/enums';
-import { documentAuditLogs, documentMetas } from '@graffiti/db/schema';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData, diffDocumentMetaChanges } from '@graffiti/lib/utils/document-audit-logs';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { EnvelopeType } from "@graffiti/db/enums";
+import type { DocumentDistributionMethod, DocumentSigningOrder } from "@graffiti/db/enums";
+import { documentAuditLogs, documentMetas } from "@graffiti/db/schema";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import {
+  createDocumentAuditLogData,
+  diffDocumentMetaChanges,
+} from "@graffiti/lib/utils/document-audit-logs";
+import { eq } from "drizzle-orm";
 
-import type { SupportedLanguageCodes } from '../../constants/locales';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TDocumentEmailSettings } from '../../types/document-email';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertCompatibleDictateNextSigner } from '../signature-level/assert-compatible-dictate-next-signer';
-import { assertCompatibleSigningOrder } from '../signature-level/assert-compatible-signing-order';
+import type { SupportedLanguageCodes } from "../../constants/locales";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TDocumentEmailSettings } from "../../types/document-email";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";
+import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
+import { assertCompatibleDictateNextSigner } from "../signature-level/assert-compatible-dictate-next-signer";
+import { assertCompatibleSigningOrder } from "../signature-level/assert-compatible-signing-order";
 
 export type CreateDocumentMetaOptions = {
   userId: number;
@@ -73,7 +76,7 @@ export const updateDocumentMeta = async ({
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
+      message: "Document not found",
     });
   }
 
@@ -119,12 +122,16 @@ export const updateDocumentMeta = async ({
 
     // Drizzle throws "No values to set" when every value is undefined, so nothing to write means nothing to update.
     const [upsertedDocumentMeta] = hasMetaValues
-      ? await tx.update(documentMetas).set(metaValues).where(eq(documentMetas.id, envelope.documentMetaId)).returning()
+      ? await tx
+          .update(documentMetas)
+          .set(metaValues)
+          .where(eq(documentMetas.id, envelope.documentMetaId))
+          .returning()
       : [originalDocumentMeta];
 
     if (!upsertedDocumentMeta) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Document meta not found',
+        message: "Document meta not found",
       });
     }
 

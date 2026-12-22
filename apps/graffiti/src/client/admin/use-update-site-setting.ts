@@ -1,9 +1,9 @@
-import type { TSiteSettingSchema } from '@graffiti/lib/server-only/site-settings/schema';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
+import type { TSiteSettingSchema } from "@graffiti/lib/server-only/site-settings/schema";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '../fate/unwrap-mutation';
-import { AdminResultView } from './users-views';
+import { unwrapMutation } from "../fate/unwrap-mutation";
+import { AdminResultView } from "./users-views";
 
 /**
  * Saves one site setting (the banner, the email blocklist). The site settings page reads them in its loader, so

@@ -1,7 +1,7 @@
-import { SignUpForm } from '~/components/forms/signup';
-import classes from '~/components/pages/unauthenticated/auth-page.module.css';
+import { SignUpForm } from "~/components/forms/signup";
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
-import type { Props } from './signup.server';
+import type { Props } from "./signup.server";
 
 export default function SignUp({
   isGoogleSignupEnabled,

@@ -1,6 +1,6 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { TeamClaimSchema, TeamEmailSchema, TeamSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { TeamClaimSchema, TeamEmailSchema, TeamSchema } from "@graffiti/db/zod";
+import { z } from "zod";
 
 export const ZGetTeamsSessionResponseSchema = TeamSchema.pick({
   id: true,

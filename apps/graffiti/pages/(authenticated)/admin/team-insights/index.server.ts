@@ -1,38 +1,40 @@
-import { getTeamInsights } from '@graffiti/lib/server-only/admin/get-signing-volume';
-import type { DateRange } from '@graffiti/lib/types/search-params';
-import { DATE_RANGES } from '@graffiti/lib/types/search-params';
-import { isOneOf } from '@graffiti/lib/utils/one-of';
-import type { InferProps } from 'void';
-import { defineHandler, defineHead } from 'void';
+import { getTeamInsights } from "@graffiti/lib/server-only/admin/get-signing-volume";
+import type { DateRange } from "@graffiti/lib/types/search-params";
+import { DATE_RANGES } from "@graffiti/lib/types/search-params";
+import { isOneOf } from "@graffiti/lib/utils/one-of";
+import type { InferProps } from "void";
+import { defineHandler, defineHead } from "void";
 
-import type { TeamOverview } from '../../../../src/components/tables/admin-team-overview-table';
-import { requireAdmin } from '../../../../src/server/require-admin';
+import type { TeamOverview } from "../../../../src/components/tables/admin-team-overview-table";
+import { requireAdmin } from "../../../../src/server/require-admin";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: 'Team Insights' }));
+export const head = defineHead(() => ({ title: "Team Insights" }));
 
-const isSortBy = (value: string): value is 'name' | 'createdAt' | 'signingVolume' =>
-  value === 'name' || value === 'createdAt' || value === 'signingVolume';
+const isSortBy = (value: string): value is "name" | "createdAt" | "signingVolume" =>
+  value === "name" || value === "createdAt" || value === "signingVolume";
 
-const isSortOrder = (value: string): value is 'asc' | 'desc' => value === 'asc' || value === 'desc';
+const isSortOrder = (value: string): value is "asc" | "desc" => value === "asc" || value === "desc";
 
 export const loader = defineHandler(async (c) => {
   requireAdmin(c);
 
   const query = new URL(c.req.url).searchParams;
 
-  const rawSortBy = query.get('sortBy') || 'signingVolume';
-  const rawSortOrder = query.get('sortOrder') || 'desc';
+  const rawSortBy = query.get("sortBy") || "signingVolume";
+  const rawSortOrder = query.get("sortOrder") || "desc";
 
-  const sortOrder: 'asc' | 'desc' = isSortOrder(rawSortOrder) ? rawSortOrder : 'desc';
-  const sortBy: 'name' | 'createdAt' | 'signingVolume' = isSortBy(rawSortBy) ? rawSortBy : 'signingVolume';
+  const sortOrder: "asc" | "desc" = isSortOrder(rawSortOrder) ? rawSortOrder : "desc";
+  const sortBy: "name" | "createdAt" | "signingVolume" = isSortBy(rawSortBy)
+    ? rawSortBy
+    : "signingVolume";
 
-  const page = Number(query.get('page')) || 1;
-  const perPage = Number(query.get('perPage')) || 10;
-  const search = query.get('search') || '';
-  const dateRangeParam = query.get('dateRange');
-  const dateRange: DateRange = isOneOf(DATE_RANGES, dateRangeParam) ? dateRangeParam : 'last30days';
+  const page = Number(query.get("page")) || 1;
+  const perPage = Number(query.get("perPage")) || 10;
+  const search = query.get("search") || "";
+  const dateRangeParam = query.get("dateRange");
+  const dateRange: DateRange = isOneOf(DATE_RANGES, dateRangeParam) ? dateRangeParam : "last30days";
 
   const { teams, totalPages } = await getTeamInsights({
     search,
@@ -45,7 +47,7 @@ export const loader = defineHandler(async (c) => {
 
   const typedTeams: Array<TeamOverview> = teams.map((item) => ({
     id: item.id,
-    name: item.name || '',
+    name: item.name || "",
     signingVolume: item.signingVolume || 0,
     createdAt: item.createdAt || new Date(),
     memberCount: item.memberCount || 0,

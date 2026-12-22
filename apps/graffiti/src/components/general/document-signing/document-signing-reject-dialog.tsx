@@ -1,5 +1,5 @@
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -8,20 +8,27 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Textarea } from '@graffiti/ui/primitives/textarea';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Stack } from '@mantine/core';
-import { ProhibitIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { rejectSigning } from '~/client/signing/sign-routes';
-import { useSearchParams } from '../../../../src/client/use-search-params';
+} from "@graffiti/ui/primitives/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Stack } from "@mantine/core";
+import { ProhibitIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { rejectSigning } from "~/client/signing/sign-routes";
+import { useSearchParams } from "../../../../src/client/use-search-params";
 
 const ZRejectDocumentFormSchema = z.object({
-  reason: z.string().max(500, 'Reason must be less than 500 characters'),
+  reason: z.string().max(500, "Reason must be less than 500 characters"),
 });
 
 type TRejectDocumentFormSchema = z.infer<typeof ZRejectDocumentFormSchema>;
@@ -47,7 +54,7 @@ export function DocumentSigningRejectDialog({
   const form = useForm<TRejectDocumentFormSchema>({
     resolver: zodResolver(ZRejectDocumentFormSchema),
     defaultValues: {
-      reason: '',
+      reason: "",
     },
   });
 
@@ -68,12 +75,12 @@ export function DocumentSigningRejectDialog({
         window.location.href = `/sign/${token}/rejected`;
       }
     } catch {
-      setRejectError('An error occurred while rejecting the document. Please try again.');
+      setRejectError("An error occurred while rejecting the document. Please try again.");
     }
   };
 
   useEffect(() => {
-    if (searchParams?.get('reject') === 'true') {
+    if (searchParams?.get("reject") === "true") {
       setIsOpen(true);
     }
   }, []);
@@ -87,7 +94,9 @@ export function DocumentSigningRejectDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>{trigger ?? <Button variant="outline">Reject Document</Button>}</DialogTrigger>
+      <DialogTrigger asChild>
+        {trigger ?? <Button variant="outline">Reject Document</Button>}
+      </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader icon={ProhibitIcon}>

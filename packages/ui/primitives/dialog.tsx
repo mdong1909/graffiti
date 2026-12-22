@@ -1,11 +1,11 @@
-import { FocusTrap, Modal, Text } from '@mantine/core';
-import type { Icon } from '@phosphor-icons/react';
-import * as React from 'react';
-import { Slot } from './slot';
+import { FocusTrap, Modal, Text } from "@mantine/core";
+import type { Icon } from "@phosphor-icons/react";
+import * as React from "react";
+import { Slot } from "./slot";
 
-import { cn } from '../lib/utils';
-import { useHideOthers } from './use-hide-others';
-import classes from './dialog.module.css';
+import { cn } from "../lib/utils";
+import { useHideOthers } from "./use-hide-others";
+import classes from "./dialog.module.css";
 
 type DialogContextValue = {
   isOpen: boolean;
@@ -50,7 +50,7 @@ const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogButtonProps>(
   ({ asChild = false, onClick, ...props }, ref) => {
     const { isOpen, setIsOpen } = useDialogContext();
 
-    const Component = asChild ? Slot : 'button';
+    const Component = asChild ? Slot : "button";
 
     return (
       <Component
@@ -71,13 +71,13 @@ const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogButtonProps>(
   },
 );
 
-DialogTrigger.displayName = 'DialogTrigger';
+DialogTrigger.displayName = "DialogTrigger";
 
 const DialogClose = React.forwardRef<HTMLButtonElement, DialogButtonProps>(
   ({ asChild = false, onClick, ...props }, ref) => {
     const { setIsOpen } = useDialogContext();
 
-    const Component = asChild ? Slot : 'button';
+    const Component = asChild ? Slot : "button";
 
     return (
       <Component
@@ -96,11 +96,11 @@ const DialogClose = React.forwardRef<HTMLButtonElement, DialogButtonProps>(
   },
 );
 
-DialogClose.displayName = 'DialogClose';
+DialogClose.displayName = "DialogClose";
 
-type DialogContentProps = Omit<React.HTMLAttributes<HTMLElement>, 'onKeyDown'> & {
+type DialogContentProps = Omit<React.HTMLAttributes<HTMLElement>, "onKeyDown"> & {
   /** Where the dialog sits on a phone. From 640px up every dialog is centred. */
-  position?: 'start' | 'end' | 'center';
+  position?: "start" | "end" | "center";
   hideClose?: boolean;
   overlayClassName?: string;
   /** Call `preventDefault()` to keep the focus where the handler puts it. */
@@ -113,7 +113,7 @@ type DialogContentProps = Omit<React.HTMLAttributes<HTMLElement>, 'onKeyDown'> &
   onPointerDownOutside?: (event: Event) => void;
 };
 
-const INITIAL_FOCUS_MARK = '[data-dialog-initial-focus]';
+const INITIAL_FOCUS_MARK = "[data-dialog-initial-focus]";
 
 const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
   (
@@ -121,7 +121,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       className,
       children,
       overlayClassName,
-      position = 'start',
+      position = "start",
       hideClose = false,
       onOpenAutoFocus,
       onEscapeKeyDown,
@@ -141,7 +141,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       (node: HTMLElement | null) => {
         setContentNode(node);
 
-        if (typeof forwardedRef === 'function') {
+        if (typeof forwardedRef === "function") {
           forwardedRef(node);
         } else if (forwardedRef) {
           forwardedRef.current = node;
@@ -157,7 +157,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       }
 
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape' || event.isComposing || isEscapeForInnerLayer(event)) {
+        if (event.key !== "Escape" || event.isComposing || isEscapeForInnerLayer(event)) {
           return;
         }
 
@@ -172,9 +172,9 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
         setIsOpen(false);
       };
 
-      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener("keydown", onKeyDown, true);
 
-      return () => window.removeEventListener('keydown', onKeyDown, true);
+      return () => window.removeEventListener("keydown", onKeyDown, true);
     }, [isOpen, onEscapeKeyDown, setIsOpen]);
 
     const onOpenAutoFocusRef = React.useRef(onOpenAutoFocus);
@@ -191,13 +191,15 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
       }
 
       const runOpenAutoFocus = () => {
-        const event = new CustomEvent('dialog.openAutoFocus', { cancelable: true });
+        const event = new CustomEvent("dialog.openAutoFocus", { cancelable: true });
 
         onOpenAutoFocusRef.current?.(event);
 
         if (!event.defaultPrevented) {
           contentNode
-            .querySelector<HTMLElement>('input, textarea, select, button, [tabindex]:not([tabindex="-1"])')
+            .querySelector<HTMLElement>(
+              'input, textarea, select, button, [tabindex]:not([tabindex="-1"])',
+            )
             ?.focus();
         }
       };
@@ -208,15 +210,15 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
         }
       };
 
-      contentNode.addEventListener('focusin', onFocusIn);
+      contentNode.addEventListener("focusin", onFocusIn);
 
       runOpenAutoFocus();
 
-      return () => contentNode.removeEventListener('focusin', onFocusIn);
+      return () => contentNode.removeEventListener("focusin", onFocusIn);
     }, [isOpen, hasOpenAutoFocus, contentNode]);
 
     const onOverlayClick = () => {
-      const event = new CustomEvent('dialog.interactOutside', { cancelable: true });
+      const event = new CustomEvent("dialog.interactOutside", { cancelable: true });
 
       onPointerDownOutside?.(event);
       onInteractOutside?.(event);
@@ -234,22 +236,28 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
         closeOnClickOutside={false}
         zIndex={1000}
         classNames={{ inner: classes.inner }}
-        attributes={{ inner: { 'data-position': position } }}
+        attributes={{ inner: { "data-position": position } }}
       >
         <Modal.Overlay className={overlayClassName} onClick={onOverlayClick} />
-        <Modal.Content ref={setRefs} classNames={{ content: cn(classes.content, className) }} {...props}>
+        <Modal.Content
+          ref={setRefs}
+          classNames={{ content: cn(classes.content, className) }}
+          {...props}
+        >
           {onOpenAutoFocus && <FocusTrap.InitialFocus data-dialog-initial-focus />}
 
           {children}
 
-          {!hideClose && <Modal.CloseButton size="sm" data-testid="btn-dialog-close" className={classes.close} />}
+          {!hideClose && (
+            <Modal.CloseButton size="sm" data-testid="btn-dialog-close" className={classes.close} />
+          )}
         </Modal.Content>
       </Modal.Root>
     );
   },
 );
 
-DialogContent.displayName = 'DialogContent';
+DialogContent.displayName = "DialogContent";
 
 type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement> & {
   /** What the dialog is about, drawn bare before the title as gravity's dialogs do. */
@@ -264,25 +272,30 @@ const DialogHeader = ({ className, icon: HeaderIcon, children, ...props }: Dialo
   </div>
 );
 
-DialogHeader.displayName = 'DialogHeader';
+DialogHeader.displayName = "DialogHeader";
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn(classes.footer, className)} {...props} />
 );
 
-DialogFooter.displayName = 'DialogFooter';
+DialogFooter.displayName = "DialogFooter";
 
 const DialogTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => <Modal.Title ref={ref} className={cn(classes.title, className)} {...props} />,
+  ({ className, ...props }, ref) => (
+    <Modal.Title ref={ref} className={cn(classes.title, className)} {...props} />
+  ),
 );
 
-DialogTitle.displayName = 'DialogTitle';
+DialogTitle.displayName = "DialogTitle";
 
-const DialogDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => <Text ref={ref} className={cn(classes.description, className)} {...props} />,
-);
+const DialogDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(({ className, ...props }, ref) => (
+  <Text ref={ref} className={cn(classes.description, className)} {...props} />
+));
 
-DialogDescription.displayName = 'DialogDescription';
+DialogDescription.displayName = "DialogDescription";
 
 export {
   Dialog,
@@ -299,7 +312,7 @@ const useDialogContext = () => {
   const context = React.useContext(DialogContext);
 
   if (!context) {
-    throw new Error('Dialog parts must be rendered inside <Dialog>');
+    throw new Error("Dialog parts must be rendered inside <Dialog>");
   }
 
   return context;
@@ -312,4 +325,5 @@ const useDialogContext = () => {
  * read before the inner layer closes and drops it.
  */
 const isEscapeForInnerLayer = (event: KeyboardEvent) =>
-  event.target instanceof Element && event.target.closest('[data-mantine-stop-propagation="true"]') !== null;
+  event.target instanceof Element &&
+  event.target.closest('[data-mantine-stop-propagation="true"]') !== null;

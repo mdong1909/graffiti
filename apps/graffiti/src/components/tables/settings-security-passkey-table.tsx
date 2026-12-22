@@ -1,13 +1,13 @@
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { KeyIcon } from '@phosphor-icons/react';
-import { DateTime } from 'luxon';
-import { authClient } from '../../client/auth-client';
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
+import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { KeyIcon } from "@phosphor-icons/react";
+import { DateTime } from "luxon";
+import { authClient } from "../../client/auth-client";
 
-import { SettingsSecurityPasskeyTableActions } from './settings-security-passkey-table-actions';
+import { SettingsSecurityPasskeyTableActions } from "./settings-security-passkey-table-actions";
 
 export type SettingsSecurityPasskeyTableProps = {
   passkeys: Array<UserPasskey> | undefined;
@@ -50,16 +50,16 @@ export const SettingsSecurityPasskeyTable = ({
         <ListRow
           key={passkey.id}
           mark={<Mark color="gray" icon={KeyIcon} />}
-          title={passkey.name ?? 'Unnamed passkey'}
+          title={passkey.name ?? "Unnamed passkey"}
           summary={
             passkey.createdAt
               ? `Created ${DateTime.fromJSDate(new Date(passkey.createdAt)).toRelative()}`
-              : 'Created at an unknown time'
+              : "Created at an unknown time"
           }
           end={
             <SettingsSecurityPasskeyTableActions
               passkeyId={passkey.id}
-              passkeyName={passkey.name ?? 'Unnamed passkey'}
+              passkeyName={passkey.name ?? "Unnamed passkey"}
               onChange={onChange}
             />
           }

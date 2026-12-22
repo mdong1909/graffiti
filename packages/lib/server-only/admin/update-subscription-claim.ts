@@ -1,13 +1,13 @@
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { subscriptionClaims } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { subscriptionClaims } from "@graffiti/db/schema";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
-import type { TSubscriptionClaimData } from '../../types/admin/subscription-claim';
-import type { TClaimFlags } from '../../types/subscription';
-import { ZClaimFlagsSchema } from '../../types/subscription';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
+import type { TSubscriptionClaimData } from "../../types/admin/subscription-claim";
+import type { TClaimFlags } from "../../types/subscription";
+import { ZClaimFlagsSchema } from "../../types/subscription";
 
 type UpdateSubscriptionClaimOptions = {
   id: string;
@@ -24,17 +24,21 @@ export const updateSubscriptionClaim = async ({ id, data }: UpdateSubscriptionCl
 
   if (!existingClaim) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Subscription claim not found',
+      message: "Subscription claim not found",
     });
   }
 
   const newlyEnabledFlags = getNewTruthyFlags(existingClaim.flags, data.flags);
 
-  const [claim] = await db.update(subscriptionClaims).set(data).where(eq(subscriptionClaims.id, id)).returning();
+  const [claim] = await db
+    .update(subscriptionClaims)
+    .set(data)
+    .where(eq(subscriptionClaims.id, id))
+    .returning();
 
   if (Object.keys(newlyEnabledFlags).length > 0) {
     await jobs.triggerJob({
-      name: 'internal.backport-subscription-claims',
+      name: "internal.backport-subscription-claims",
       payload: {
         subscriptionClaimId: id,
         flags: newlyEnabledFlags,

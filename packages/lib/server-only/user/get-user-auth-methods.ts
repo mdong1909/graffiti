@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { accounts, passkeys } from '@graffiti/db/schema';
-import { count, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { accounts, passkeys } from "@graffiti/db/schema";
+import { count, eq } from "drizzle-orm";
 
-import type { TUserAuthMethod } from '../../types/user-auth-method';
-import { deriveUserAuthMethods } from '../../utils/user-auth-methods';
+import type { TUserAuthMethod } from "../../types/user-auth-method";
+import { deriveUserAuthMethods } from "../../utils/user-auth-methods";
 
 export type GetUserAuthMethodsOptions = {
   userId: number;
@@ -13,7 +13,9 @@ export type GetUserAuthMethodsOptions = {
  * Get the distinct sign in methods available to a user, such as password,
  * passkey or linked OAuth providers.
  */
-export const getUserAuthMethods = async ({ userId }: GetUserAuthMethodsOptions): Promise<Array<TUserAuthMethod>> => {
+export const getUserAuthMethods = async ({
+  userId,
+}: GetUserAuthMethodsOptions): Promise<Array<TUserAuthMethod>> => {
   const [userAccounts, [{ passkeyCount }]] = await Promise.all([
     db
       .select({
@@ -32,8 +34,8 @@ export const getUserAuthMethods = async ({ userId }: GetUserAuthMethodsOptions):
   const providers = userAccounts.map((account) => account.providerId);
 
   return deriveUserAuthMethods({
-    hasPassword: providers.includes('credential'),
+    hasPassword: providers.includes("credential"),
     passkeyCount,
-    accountProviders: providers.filter((provider) => provider !== 'credential'),
+    accountProviders: providers.filter((provider) => provider !== "credential"),
   });
 };

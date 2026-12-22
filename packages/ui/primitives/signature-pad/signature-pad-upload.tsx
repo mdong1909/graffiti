@@ -1,18 +1,22 @@
-import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
-import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
-import { AppError } from '@graffiti/lib/errors/app-error';
-import { VisuallyHidden } from '@mantine/core';
-import { CloudArrowUpIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
-import type { PointerEvent } from 'react';
-import { useRef, useState } from 'react';
-import { match } from 'ts-pattern';
+import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
+import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
+import { AppError } from "@graffiti/lib/errors/app-error";
+import { VisuallyHidden } from "@mantine/core";
+import {
+  CloudArrowUpIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+} from "@phosphor-icons/react";
+import { motion } from "framer-motion";
+import type { PointerEvent } from "react";
+import { useRef, useState } from "react";
+import { match } from "ts-pattern";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { cn } from '../../lib/utils';
-import { ControlNote } from '../control-note';
-import { checkSignatureValidity } from './helper';
-import classes from './signature-pad.module.css';
+import { logger } from "@graffiti/lib/utils/logger";
+import { cn } from "../../lib/utils";
+import { ControlNote } from "../control-note";
+import { checkSignatureValidity } from "./helper";
+import classes from "./signature-pad.module.css";
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 4;
@@ -21,15 +25,15 @@ const ZOOM_STEP = 1.1;
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const SignatureUploadErrorCode = {
-  InvalidFileType: 'INVALID_FILE_TYPE',
-  FileTooLarge: 'FILE_TOO_LARGE',
-  InvalidImageDimensions: 'INVALID_IMAGE_DIMENSIONS',
-  ImageLoadFailed: 'IMAGE_LOAD_FAILED',
+  InvalidFileType: "INVALID_FILE_TYPE",
+  FileTooLarge: "FILE_TOO_LARGE",
+  InvalidImageDimensions: "INVALID_IMAGE_DIMENSIONS",
+  ImageLoadFailed: "IMAGE_LOAD_FAILED",
 } as const;
 
 const loadImage = (file: File): Promise<HTMLImageElement> => {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith("image/")) {
       throw new AppError(SignatureUploadErrorCode.InvalidFileType);
     }
 
@@ -85,7 +89,12 @@ export type SignaturePadUploadProps = {
 const getFitScale = (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
   Math.min(canvas.width / image.width, canvas.height / image.height);
 
-export const SignaturePadUpload = ({ className, value, onChange, ...props }: SignaturePadUploadProps) => {
+export const SignaturePadUpload = ({
+  className,
+  value,
+  onChange,
+  ...props
+}: SignaturePadUploadProps) => {
   const $el = useRef<HTMLCanvasElement>(null);
   const $fileInput = useRef<HTMLInputElement>(null);
 
@@ -113,7 +122,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
       return;
     }
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
 
     if (!ctx) {
       return;
@@ -132,7 +141,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = "high";
 
     ctx.drawImage(image, x, y, drawWidth, drawHeight);
   };
@@ -164,7 +173,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
 
     setIsSignatureValid(isValid);
 
-    onChange?.(isValid ? $el.current.toDataURL() : '');
+    onChange?.(isValid ? $el.current.toDataURL() : "");
   };
 
   const applyZoom = (nextZoom: number) => {
@@ -223,8 +232,10 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
 
     event.preventDefault();
 
-    $transform.current.offsetX = drag.startOffsetX + (event.clientX - drag.startClientX) * drag.clientToCanvasScale;
-    $transform.current.offsetY = drag.startOffsetY + (event.clientY - drag.startClientY) * drag.clientToCanvasScale;
+    $transform.current.offsetX =
+      drag.startOffsetX + (event.clientX - drag.startClientX) * drag.clientToCanvasScale;
+    $transform.current.offsetY =
+      drag.startOffsetY + (event.clientY - drag.startClientY) * drag.clientToCanvasScale;
 
     requestDraw();
   };
@@ -237,7 +248,8 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
     }
 
     const hasMoved =
-      $transform.current.offsetX !== drag.startOffsetX || $transform.current.offsetY !== drag.startOffsetY;
+      $transform.current.offsetX !== drag.startOffsetX ||
+      $transform.current.offsetY !== drag.startOffsetY;
 
     $drag.current = null;
     setIsDragging(false);
@@ -264,7 +276,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
     const file = event.target.files?.[0];
 
     // Allow re-selecting the same file to trigger another change event.
-    event.target.value = '';
+    event.target.value = "";
 
     if (!file) {
       return;
@@ -284,13 +296,13 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
       const error = AppError.parseError(error_);
 
       const description = match(error.code)
-        .with(SignatureUploadErrorCode.InvalidFileType, () => 'Please upload a valid image file.')
-        .with(SignatureUploadErrorCode.FileTooLarge, () => 'The image must be smaller than 5MB.')
+        .with(SignatureUploadErrorCode.InvalidFileType, () => "Please upload a valid image file.")
+        .with(SignatureUploadErrorCode.FileTooLarge, () => "The image must be smaller than 5MB.")
         .with(
           SignatureUploadErrorCode.InvalidImageDimensions,
-          () => 'This image is invalid, please upload a valid image file.',
+          () => "This image is invalid, please upload a valid image file.",
         )
-        .otherwise(() => 'The image could not be loaded. Please try again.');
+        .otherwise(() => "The image could not be loaded. Please try again.");
 
       setUploadError(`Unable to upload image. ${description}`);
 
@@ -367,7 +379,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
           hasImage && !isDragging && classes.grab,
           isDragging && classes.grabbing,
         )}
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: "none" }}
         {...props}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -411,7 +423,11 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
 
       {hasImage && (
         <div className={classes.bottomRight}>
-          <button type="button" className={classes.ghostButton} onClick={() => $fileInput.current?.click()}>
+          <button
+            type="button"
+            className={classes.ghostButton}
+            onClick={() => $fileInput.current?.click()}
+          >
             Upload New Image
           </button>
         </div>

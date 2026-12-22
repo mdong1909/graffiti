@@ -1,7 +1,7 @@
-import { DocumentSigningOrder } from '@graffiti/db/enums';
+import { DocumentSigningOrder } from "@graffiti/db/enums";
 
-import { isTspEnvelope } from '../../types/signature-level';
-import { assertCompatibleSigningOrder } from './assert-compatible-signing-order';
+import { isTspEnvelope } from "../../types/signature-level";
+import { assertCompatibleSigningOrder } from "./assert-compatible-signing-order";
 
 type ResolveSigningOrderOptions = {
   signatureLevel: string;
@@ -32,5 +32,7 @@ export const resolveSigningOrder = ({
     return requested;
   }
 
-  return isTspEnvelope({ signatureLevel }) ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL;
+  return isTspEnvelope({ signatureLevel })
+    ? DocumentSigningOrder.SEQUENTIAL
+    : DocumentSigningOrder.PARALLEL;
 };

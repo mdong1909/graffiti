@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { ZExternal2FAEndpointDataSchema } from "@graffiti/lib/types/external-2fa-endpoint";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -18,20 +18,20 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
 
-import { External2FAEndpointTestButton } from '../general/external-2fa-endpoint-test-button';
-import { WebhookSigningSecret } from '../general/webhook-signing-secret';
-import classes from './dialogs.module.css';
+import { External2FAEndpointTestButton } from "../general/external-2fa-endpoint-test-button";
+import { WebhookSigningSecret } from "../general/webhook-signing-secret";
+import classes from "./dialogs.module.css";
 
 type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZExternal2FAEndpointDataSchema>;
 
@@ -54,7 +54,7 @@ export const External2FAEndpointCreateDialog = ({
   const form = useForm<TCreateExternal2FAEndpointFormSchema>({
     resolver: zodResolver(ZExternal2FAEndpointDataSchema),
     defaultValues: {
-      webhookUrl: '',
+      webhookUrl: "",
     },
   });
 
@@ -76,13 +76,13 @@ export const External2FAEndpointCreateDialog = ({
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
+        form.setError("webhookUrl", { message: "The URL must use HTTPS." });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We could not set up the endpoint. Please try again later.',
+      form.setError("root", {
+        message: "We could not set up the endpoint. Please try again later.",
       });
     }
   };
@@ -95,7 +95,10 @@ export const External2FAEndpointCreateDialog = ({
   }, [open, form]);
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && onOpenChange(value)}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => !form.formState.isSubmitting && onOpenChange(value)}
+    >
       <DialogContent
         position="center"
         onInteractOutside={(event) => {
@@ -110,7 +113,9 @@ export const External2FAEndpointCreateDialog = ({
             <DialogHeader>
               <DialogTitle>Signing secret</DialogTitle>
 
-              <DialogDescription>Copy it now to verify requests. You won't be able to see it again.</DialogDescription>
+              <DialogDescription>
+                Copy it now to verify requests. You won't be able to see it again.
+              </DialogDescription>
             </DialogHeader>
 
             <WebhookSigningSecret secret={createdSecret} />
@@ -147,7 +152,9 @@ export const External2FAEndpointCreateDialog = ({
                           <Input placeholder="https://" {...field} />
                         </FormControl>
 
-                        <FormDescription>Must use HTTPS and respond within 5 seconds.</FormDescription>
+                        <FormDescription>
+                          Must use HTTPS and respond within 5 seconds.
+                        </FormDescription>
 
                         <FormMessage />
                       </FormItem>

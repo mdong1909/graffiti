@@ -120,7 +120,7 @@ Packages duplicated across 3+ workspaces are prime candidates:
 | `nanoid`                                        | 4          | Yes                    |
 | `@lingui/core` / `macro` / `react`              | 2-3        | Yes                    |
 | `@simplewebauthn/server`                        | 3          | Yes                    |
-| `@graffiti/*` (internal)                       | varies     | No (use `workspace:*`) |
+| `@graffiti/*` (internal)                        | varies     | No (use `workspace:*`) |
 | `@aws-sdk/*`                                    | 2          | Yes                    |
 | `hono`                                          | 2          | Yes                    |
 | `posthog-node` / `posthog-js`                   | 2          | Yes                    |
@@ -153,26 +153,26 @@ catalog:
   superjson: ^2.2.5
 
   # AWS
-  '@aws-sdk/client-s3': ^3.998.0
-  '@aws-sdk/client-sesv2': ^3.998.0
-  '@aws-sdk/cloudfront-signer': ^3.998.0
-  '@aws-sdk/s3-request-presigner': ^3.998.0
-  '@aws-sdk/signature-v4-crt': ^3.998.0
+  "@aws-sdk/client-s3": ^3.998.0
+  "@aws-sdk/client-sesv2": ^3.998.0
+  "@aws-sdk/cloudfront-signer": ^3.998.0
+  "@aws-sdk/s3-request-presigner": ^3.998.0
+  "@aws-sdk/signature-v4-crt": ^3.998.0
 
   # Framework
   hono: 4.12.2
-  '@tanstack/react-query': <current-version>
-  '@trpc/client': 11.8.1
-  '@trpc/react-query': 11.8.1
-  '@trpc/server': 11.8.1
+  "@tanstack/react-query": <current-version>
+  "@trpc/client": 11.8.1
+  "@trpc/react-query": 11.8.1
+  "@trpc/server": 11.8.1
 
   # i18n
-  '@lingui/core': ^5.6.0
-  '@lingui/macro': ^5.6.0
-  '@lingui/react': ^5.6.0
+  "@lingui/core": ^5.6.0
+  "@lingui/macro": ^5.6.0
+  "@lingui/react": ^5.6.0
 
   # Auth
-  '@simplewebauthn/server': <current-version>
+  "@simplewebauthn/server": <current-version>
 
   # Observability
   posthog-node: 4.18.0
@@ -180,14 +180,14 @@ catalog:
 
   # Database
   kysely: <current-version>
-  '@prisma/client': ^6.19.0
+  "@prisma/client": ^6.19.0
   prisma: ^6.19.0
 
   # Types
-  '@types/react': <current-version>
-  '@types/react-dom': <current-version>
-  '@types/node': ^20
-  '@types/luxon': <current-version>
+  "@types/react": <current-version>
+  "@types/react-dom": <current-version>
+  "@types/node": ^20
+  "@types/luxon": <current-version>
 ```
 
 #### Step 10: Update workspace `package.json` files

@@ -1,4 +1,4 @@
-const ALLOWED_PROTOCOLS = new Set(['http', 'https']);
+const ALLOWED_PROTOCOLS = new Set(["http", "https"]);
 
 /**
  * Returns true only when `value` parses as an absolute URL using the http or

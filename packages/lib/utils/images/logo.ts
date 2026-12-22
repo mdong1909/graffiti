@@ -1,14 +1,14 @@
-import { transformImage } from './images';
+import { transformImage } from "./images";
 
 export const loadLogo = async (file: Uint8Array) => {
   const content = await transformImage(file, {
     output: {
-      format: 'image/png',
+      format: "image/png",
     },
   });
 
   return {
-    contentType: 'image/png',
+    contentType: "image/png",
     content: new Uint8Array(content),
   };
 };
@@ -23,10 +23,10 @@ export const optimiseBrandingLogo = async (input: Buffer | Uint8Array): Promise<
     transform: {
       width: 512,
       height: 512,
-      fit: 'scale-down',
+      fit: "scale-down",
     },
     output: {
-      format: 'image/png',
+      format: "image/png",
     },
   });
 

@@ -1,20 +1,27 @@
-import { SigningStatus } from '@graffiti/db/enums';
-import { LocalTime } from '@graffiti/ui/components/common/local-time';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@graffiti/ui/primitives/table';
-import { Box } from '@mantine/core';
-import { CaretDownIcon } from '@phosphor-icons/react';
-import { Fragment, useState } from 'react';
-import { match } from 'ts-pattern';
+import { SigningStatus } from "@graffiti/db/enums";
+import { LocalTime } from "@graffiti/ui/components/common/local-time";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@graffiti/ui/primitives/table";
+import { Box } from "@mantine/core";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { Fragment, useState } from "react";
+import { match } from "ts-pattern";
 
-import { AdminDocumentRecipientItemTable } from './admin-document-recipient-item-table';
-import type { RecipientItemProps } from './admin-document-recipient-item-table';
-import classes from './tables.module.css';
+import { AdminDocumentRecipientItemTable } from "./admin-document-recipient-item-table";
+import type { RecipientItemProps } from "./admin-document-recipient-item-table";
+import classes from "./tables.module.css";
 
 export type AdminDocumentRecipientsTableProps = {
   envelopeId: string;
   isDocumentCompleted: boolean;
-  recipients: Array<RecipientItemProps['recipient']>;
+  recipients: Array<RecipientItemProps["recipient"]>;
 };
 
 export const AdminDocumentRecipientsTable = ({
@@ -60,10 +67,10 @@ export const AdminDocumentRecipientsTable = ({
               <Fragment key={recipient.id}>
                 <TableRow
                   className={classes.clickableRow}
-                  data-state={isExpanded ? 'open' : 'closed'}
+                  data-state={isExpanded ? "open" : "closed"}
                   onClick={() => toggleRecipient(recipient.id)}
                 >
-                  <TableCell className={classes.strong}>{recipient.name || '-'}</TableCell>
+                  <TableCell className={classes.strong}>{recipient.name || "-"}</TableCell>
                   <TableCell>{recipient.email}</TableCell>
                   <TableCell>
                     <Badge size="small" variant="secondary">
@@ -82,11 +89,15 @@ export const AdminDocumentRecipientsTable = ({
                     {recipient.signingStatus === SigningStatus.SIGNED && recipient.signedAt ? (
                       <LocalTime date={recipient.signedAt} />
                     ) : (
-                      '-'
+                      "-"
                     )}
                   </TableCell>
                   <TableCell>
-                    <CaretDownIcon size={16} className={classes.expandIcon} data-expanded={isExpanded || undefined} />
+                    <CaretDownIcon
+                      size={16}
+                      className={classes.expandIcon}
+                      data-expanded={isExpanded || undefined}
+                    />
                   </TableCell>
                 </TableRow>
 

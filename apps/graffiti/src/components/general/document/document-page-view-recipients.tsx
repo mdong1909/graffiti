@@ -1,17 +1,22 @@
-import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { formatDate } from '@graffiti/lib/utils/format-date';
-import { formatSigningLink, isRecipientExpired } from '@graffiti/lib/utils/recipients';
-import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { PopoverHover } from '@graffiti/ui/primitives/popover';
-import { ListRow, RowList } from '@graffiti/ui/primitives/row-list';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { ActionIcon } from '@mantine/core';
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { formatDate } from "@graffiti/lib/utils/format-date";
+import { formatSigningLink, isRecipientExpired } from "@graffiti/lib/utils/recipients";
+import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
+import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { PopoverHover } from "@graffiti/ui/primitives/popover";
+import { ListRow, RowList } from "@graffiti/ui/primitives/row-list";
+import { Section } from "@graffiti/ui/primitives/section";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@graffiti/ui/primitives/tooltip";
+import { ActionIcon } from "@mantine/core";
 import {
   CheckIcon,
   ClockIcon,
@@ -23,23 +28,26 @@ import {
   UserIcon,
   UsersIcon,
   WarningIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { DateTime } from 'luxon';
-import { useEffect, useState } from 'react';
-import { match } from 'ts-pattern';
-import type { TDocumentPageEnvelope } from '~/client/envelope/records';
-import { toHref } from '~/client/href';
-import { useSearchParams } from '../../../../src/client/use-search-params';
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { DateTime } from "luxon";
+import { useEffect, useState } from "react";
+import { match } from "ts-pattern";
+import type { TDocumentPageEnvelope } from "~/client/envelope/records";
+import { toHref } from "~/client/href";
+import { useSearchParams } from "../../../../src/client/use-search-params";
 
-import classes from './document-page-view-recipients.module.css';
+import classes from "./document-page-view-recipients.module.css";
 
 export type DocumentPageViewRecipientsProps = {
   envelope: TDocumentPageEnvelope;
   documentRootPath: string;
 };
 
-export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: DocumentPageViewRecipientsProps) => {
+export const DocumentPageViewRecipients = ({
+  envelope,
+  documentRootPath,
+}: DocumentPageViewRecipientsProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const recipients = envelope.recipients;
@@ -47,14 +55,14 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 
   // Check for action=view-tokens query parameter and set highlighting state
   useEffect(() => {
-    const hasViewTokensAction = searchParams.get('action') === 'copy-links';
+    const hasViewTokensAction = searchParams.get("action") === "copy-links";
 
     if (hasViewTokensAction) {
       setShouldHighlightCopyButtons(true);
 
       // Remove the query parameter immediately
       const params = new URLSearchParams(searchParams);
-      params.delete('action');
+      params.delete("action");
       void setSearchParams(params);
     }
   }, [searchParams, setSearchParams]);
@@ -70,7 +78,10 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
             aria-label="Modify recipients"
             title="Modify recipients"
             renderRoot={(props) => (
-              <Link href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)} {...props} />
+              <Link
+                href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)}
+                {...props}
+              />
             )}
           >
             {recipients.length === 0 ? <PlusIcon size={16} /> : <PencilSimpleIcon size={16} />}
@@ -94,7 +105,9 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
               }
               title={recipient.email}
               summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-              status={<RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />}
+              status={
+                <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
+              }
               end={
                 envelope.status === DocumentStatus.PENDING &&
                 recipient.signingStatus === SigningStatus.NOT_SIGNED &&
@@ -128,8 +141,8 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 };
 
 type RecipientStatusBadgeProps = {
-  envelopeStatus: TDocumentPageEnvelope['status'];
-  recipient: TDocumentPageEnvelope['recipients'][number];
+  envelopeStatus: TDocumentPageEnvelope["status"];
+  recipient: TDocumentPageEnvelope["recipients"][number];
 };
 
 const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadgeProps) => {
@@ -139,15 +152,15 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
 
   if (recipient.signingStatus === SigningStatus.SIGNED) {
     const { icon: SignedIcon, label } = match(recipient.role)
-      .with(RecipientRole.APPROVER, () => ({ icon: CheckIcon, label: 'Approved' }))
+      .with(RecipientRole.APPROVER, () => ({ icon: CheckIcon, label: "Approved" }))
       .with(RecipientRole.CC, () =>
         envelopeStatus === DocumentStatus.COMPLETED
-          ? { icon: EnvelopeIcon, label: 'Sent' }
-          : { icon: CheckIcon, label: 'Ready' },
+          ? { icon: EnvelopeIcon, label: "Sent" }
+          : { icon: CheckIcon, label: "Ready" },
       )
-      .with(RecipientRole.SIGNER, () => ({ icon: SignatureIcon, label: 'Signed' }))
-      .with(RecipientRole.VIEWER, () => ({ icon: EnvelopeOpenIcon, label: 'Viewed' }))
-      .with(RecipientRole.ASSISTANT, () => ({ icon: UserIcon, label: 'Assisted' }))
+      .with(RecipientRole.SIGNER, () => ({ icon: SignatureIcon, label: "Signed" }))
+      .with(RecipientRole.VIEWER, () => ({ icon: EnvelopeOpenIcon, label: "Viewed" }))
+      .with(RecipientRole.ASSISTANT, () => ({ icon: UserIcon, label: "Assisted" }))
       .exhaustive();
 
     return (
@@ -193,7 +206,9 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
 
   return (
     <PopoverHover trigger={pending}>
-      <p className={classes.expires}>Expires {formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}</p>
+      <p className={classes.expires}>
+        Expires {formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}
+      </p>
     </PopoverHover>
   );
 };

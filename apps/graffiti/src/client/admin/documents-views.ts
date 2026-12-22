@@ -1,7 +1,7 @@
-import { ZDocumentAuditLogSchema } from '@graffiti/lib/types/document-audit-logs';
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { view } from 'react-fate';
-import { z } from 'zod';
+import { ZDocumentAuditLogSchema } from "@graffiti/lib/types/document-audit-logs";
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import { view } from "react-fate";
+import { z } from "zod";
 
 import type {
   AdminDocument,
@@ -11,7 +11,7 @@ import type {
   AdminResult,
   AdminUnsealedDocument,
   AdminUnsealedDocumentsPage,
-} from '../../server/fate/server';
+} from "../../server/fate/server";
 
 export const AdminResultView = view<AdminResult>()({
   id: true,
@@ -46,7 +46,15 @@ export const AdminDocumentsPageView = view<AdminDocumentsPage>()({
 /**
  * A page of every document, searched by title or by `recipient:`, `team:` and `user:` prefixes.
  */
-export const adminDocumentsRequest = ({ query, page, perPage }: { query?: string; page?: number; perPage?: number }) =>
+export const adminDocumentsRequest = ({
+  query,
+  page,
+  perPage,
+}: {
+  query?: string;
+  page?: number;
+  perPage?: number;
+}) =>
   ({
     adminDocuments: {
       args: {
@@ -89,7 +97,13 @@ export const AdminUnsealedDocumentsPageView = view<AdminUnsealedDocumentsPage>()
 /**
  * A page of the documents every recipient finished but nothing sealed.
  */
-export const adminUnsealedDocumentsRequest = ({ page, perPage }: { page?: number; perPage?: number }) =>
+export const adminUnsealedDocumentsRequest = ({
+  page,
+  perPage,
+}: {
+  page?: number;
+  perPage?: number;
+}) =>
   ({
     adminUnsealedDocuments: {
       args: {

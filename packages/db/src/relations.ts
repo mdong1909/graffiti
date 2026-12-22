@@ -1,6 +1,6 @@
-import { relations } from 'drizzle-orm';
+import { relations } from "drizzle-orm";
 
-import * as schema from './schema';
+import * as schema from "./schema";
 
 export const usersRelations = relations(schema.users, ({ many, one }) => ({
   accounts: many(schema.accounts),
@@ -14,16 +14,25 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
   siteSettings: many(schema.siteSettings),
   passkeys: many(schema.passkeys),
   twoFactors: many(schema.twoFactors),
-  avatarImage: one(schema.avatarImages, { fields: [schema.users.avatarImageId], references: [schema.avatarImages.id] }),
+  avatarImage: one(schema.avatarImages, {
+    fields: [schema.users.avatarImageId],
+    references: [schema.avatarImages.id],
+  }),
 }));
 
 export const teamProfilesRelations = relations(schema.teamProfiles, ({ one }) => ({
   team: one(schema.teams, { fields: [schema.teamProfiles.teamId], references: [schema.teams.id] }),
 }));
 
-export const userSecurityAuditLogsRelations = relations(schema.userSecurityAuditLogs, ({ one }) => ({
-  user: one(schema.users, { fields: [schema.userSecurityAuditLogs.userId], references: [schema.users.id] }),
-}));
+export const userSecurityAuditLogsRelations = relations(
+  schema.userSecurityAuditLogs,
+  ({ one }) => ({
+    user: one(schema.users, {
+      fields: [schema.userSecurityAuditLogs.userId],
+      references: [schema.users.id],
+    }),
+  }),
+);
 
 export const passkeysRelations = relations(schema.passkeys, ({ one }) => ({
   user: one(schema.users, { fields: [schema.passkeys.userId], references: [schema.users.id] }),
@@ -40,7 +49,10 @@ export const webhooksRelations = relations(schema.webhooks, ({ many, one }) => (
 }));
 
 export const webhookCallsRelations = relations(schema.webhookCalls, ({ one }) => ({
-  webhook: one(schema.webhooks, { fields: [schema.webhookCalls.webhookId], references: [schema.webhooks.id] }),
+  webhook: one(schema.webhooks, {
+    fields: [schema.webhookCalls.webhookId],
+    references: [schema.webhooks.id],
+  }),
 }));
 
 export const teamClaimsRelations = relations(schema.teamClaims, ({ one }) => ({
@@ -68,10 +80,10 @@ export const foldersRelations = relations(schema.folders, ({ many, one }) => ({
   parent: one(schema.folders, {
     fields: [schema.folders.parentId],
     references: [schema.folders.id],
-    relationName: 'FolderToFolder',
+    relationName: "FolderToFolder",
   }),
   envelopes: many(schema.envelopes),
-  subfolders: many(schema.folders, { relationName: 'FolderToFolder' }),
+  subfolders: many(schema.folders, { relationName: "FolderToFolder" }),
 }));
 
 export const envelopesRelations = relations(schema.envelopes, ({ many, one }) => ({
@@ -83,7 +95,10 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
   auditLogs: many(schema.documentAuditLogs),
   user: one(schema.users, { fields: [schema.envelopes.userId], references: [schema.users.id] }),
   team: one(schema.teams, { fields: [schema.envelopes.teamId], references: [schema.teams.id] }),
-  folder: one(schema.folders, { fields: [schema.envelopes.folderId], references: [schema.folders.id] }),
+  folder: one(schema.folders, {
+    fields: [schema.envelopes.folderId],
+    references: [schema.folders.id],
+  }),
   documentMeta: one(schema.documentMetas, {
     fields: [schema.envelopes.documentMetaId],
     references: [schema.documentMetas.id],
@@ -96,13 +111,19 @@ export const envelopeItemsRelations = relations(schema.envelopeItems, ({ many, o
     fields: [schema.envelopeItems.documentDataId],
     references: [schema.documentDatas.id],
   }),
-  envelope: one(schema.envelopes, { fields: [schema.envelopeItems.envelopeId], references: [schema.envelopes.id] }),
+  envelope: one(schema.envelopes, {
+    fields: [schema.envelopeItems.envelopeId],
+    references: [schema.envelopes.id],
+  }),
   field: many(schema.fields),
   contents: many(schema.envelopeContents),
 }));
 
 export const documentAuditLogsRelations = relations(schema.documentAuditLogs, ({ one }) => ({
-  envelope: one(schema.envelopes, { fields: [schema.documentAuditLogs.envelopeId], references: [schema.envelopes.id] }),
+  envelope: one(schema.envelopes, {
+    fields: [schema.documentAuditLogs.envelopeId],
+    references: [schema.envelopes.id],
+  }),
 }));
 
 export const documentDatasRelations = relations(schema.documentDatas, ({ one }) => ({
@@ -121,7 +142,10 @@ export const envelopeAttachmentsRelations = relations(schema.envelopeAttachments
 }));
 
 export const recipientsRelations = relations(schema.recipients, ({ many, one }) => ({
-  envelope: one(schema.envelopes, { fields: [schema.recipients.envelopeId], references: [schema.envelopes.id] }),
+  envelope: one(schema.envelopes, {
+    fields: [schema.recipients.envelopeId],
+    references: [schema.envelopes.id],
+  }),
   fields: many(schema.fields),
   signatures: many(schema.signatures),
   cscCredential: one(schema.cscCredentials),
@@ -133,8 +157,14 @@ export const fieldsRelations = relations(schema.fields, ({ one }) => ({
     fields: [schema.fields.envelopeItemId],
     references: [schema.envelopeItems.id],
   }),
-  envelope: one(schema.envelopes, { fields: [schema.fields.envelopeId], references: [schema.envelopes.id] }),
-  recipient: one(schema.recipients, { fields: [schema.fields.recipientId], references: [schema.recipients.id] }),
+  envelope: one(schema.envelopes, {
+    fields: [schema.fields.envelopeId],
+    references: [schema.envelopes.id],
+  }),
+  recipient: one(schema.recipients, {
+    fields: [schema.fields.recipientId],
+    references: [schema.recipients.id],
+  }),
   signature: one(schema.signatures),
 }));
 
@@ -143,7 +173,10 @@ export const envelopeContentsRelations = relations(schema.envelopeContents, ({ o
     fields: [schema.envelopeContents.envelopeItemId],
     references: [schema.envelopeItems.id],
   }),
-  envelope: one(schema.envelopes, { fields: [schema.envelopeContents.envelopeId], references: [schema.envelopes.id] }),
+  envelope: one(schema.envelopes, {
+    fields: [schema.envelopeContents.envelopeId],
+    references: [schema.envelopes.id],
+  }),
   dataContent: one(schema.dataContents, {
     fields: [schema.envelopeContents.dataContentId],
     references: [schema.dataContents.id],
@@ -155,8 +188,14 @@ export const dataContentsRelations = relations(schema.dataContents, ({ many }) =
 }));
 
 export const signaturesRelations = relations(schema.signatures, ({ one }) => ({
-  recipient: one(schema.recipients, { fields: [schema.signatures.recipientId], references: [schema.recipients.id] }),
-  field: one(schema.fields, { fields: [schema.signatures.fieldId], references: [schema.fields.id] }),
+  recipient: one(schema.recipients, {
+    fields: [schema.signatures.recipientId],
+    references: [schema.recipients.id],
+  }),
+  field: one(schema.fields, {
+    fields: [schema.signatures.fieldId],
+    references: [schema.fields.id],
+  }),
 }));
 
 export const cscCredentialsRelations = relations(schema.cscCredentials, ({ one }) => ({
@@ -167,7 +206,10 @@ export const cscCredentialsRelations = relations(schema.cscCredentials, ({ one }
 }));
 
 export const cscSessionsRelations = relations(schema.cscSessions, ({ one }) => ({
-  recipient: one(schema.recipients, { fields: [schema.cscSessions.recipientId], references: [schema.recipients.id] }),
+  recipient: one(schema.recipients, {
+    fields: [schema.cscSessions.recipientId],
+    references: [schema.recipients.id],
+  }),
 }));
 
 export const documentShareLinksRelations = relations(schema.documentShareLinks, ({ one }) => ({
@@ -183,7 +225,10 @@ export const teamMembersRelations = relations(schema.teamMembers, ({ one }) => (
 }));
 
 export const teamMemberInvitesRelations = relations(schema.teamMemberInvites, ({ one }) => ({
-  team: one(schema.teams, { fields: [schema.teamMemberInvites.teamId], references: [schema.teams.id] }),
+  team: one(schema.teams, {
+    fields: [schema.teamMemberInvites.teamId],
+    references: [schema.teams.id],
+  }),
 }));
 
 export const teamGlobalSettingsRelations = relations(schema.teamGlobalSettings, ({ one }) => ({
@@ -193,7 +238,10 @@ export const teamGlobalSettingsRelations = relations(schema.teamGlobalSettings, 
 export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
   teamEmail: one(schema.teamEmails),
   emailVerification: one(schema.teamEmailVerifications),
-  avatarImage: one(schema.avatarImages, { fields: [schema.teams.avatarImageId], references: [schema.avatarImages.id] }),
+  avatarImage: one(schema.avatarImages, {
+    fields: [schema.teams.avatarImageId],
+    references: [schema.avatarImages.id],
+  }),
   profile: one(schema.teamProfiles),
   envelopes: many(schema.envelopes),
   folders: many(schema.folders),
@@ -220,9 +268,15 @@ export const teamEmailsRelations = relations(schema.teamEmails, ({ one }) => ({
   team: one(schema.teams, { fields: [schema.teamEmails.teamId], references: [schema.teams.id] }),
 }));
 
-export const teamEmailVerificationsRelations = relations(schema.teamEmailVerifications, ({ one }) => ({
-  team: one(schema.teams, { fields: [schema.teamEmailVerifications.teamId], references: [schema.teams.id] }),
-}));
+export const teamEmailVerificationsRelations = relations(
+  schema.teamEmailVerifications,
+  ({ one }) => ({
+    team: one(schema.teams, {
+      fields: [schema.teamEmailVerifications.teamId],
+      references: [schema.teams.id],
+    }),
+  }),
+);
 
 export const siteSettingsRelations = relations(schema.siteSettings, ({ one }) => ({
   lastModifiedByUser: one(schema.users, {
@@ -236,6 +290,9 @@ export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) =
   user: many(schema.users),
 }));
 
-export const teamAuthenticationPortalsRelations = relations(schema.teamAuthenticationPortals, ({ one }) => ({
-  team: one(schema.teams),
-}));
+export const teamAuthenticationPortalsRelations = relations(
+  schema.teamAuthenticationPortals,
+  ({ one }) => ({
+    team: one(schema.teams),
+  }),
+);

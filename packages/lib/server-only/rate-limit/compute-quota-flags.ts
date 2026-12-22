@@ -1,4 +1,4 @@
-import { isQuotaExceeded, isQuotaNearing } from '../../universal/quota-usage';
+import { isQuotaExceeded, isQuotaNearing } from "../../universal/quota-usage";
 
 export type QuotaFlags = {
   isDocumentQuotaExceeded: boolean;

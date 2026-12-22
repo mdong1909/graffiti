@@ -1,10 +1,10 @@
-import { Popover as MantinePopover } from '@mantine/core';
-import { useMergedRef, useUncontrolled } from '@mantine/hooks';
-import * as React from 'react';
-import { Slot } from './slot';
+import { Popover as MantinePopover } from "@mantine/core";
+import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import * as React from "react";
+import { Slot } from "./slot";
 
-import { cn } from '../lib/utils';
-import type { FloatingPlacement } from './floating';
+import { cn } from "../lib/utils";
+import type { FloatingPlacement } from "./floating";
 import {
   FLOATING_Z_INDEX,
   getRadixMiddlewares,
@@ -14,8 +14,8 @@ import {
   useDismissOnOutside,
   usePlacement,
   useReportPlacement,
-} from './floating';
-import classes from './floating.module.css';
+} from "./floating";
+import classes from "./floating.module.css";
 
 type PopoverContextValue = {
   isOpen: boolean;
@@ -55,7 +55,7 @@ const Popover = ({ open, defaultOpen, onOpenChange, children }: PopoverProps) =>
       <MantinePopover
         opened={isOpen}
         onChange={setIsOpen}
-        position={toFloatingPosition(placement, 'bottom')}
+        position={toFloatingPosition(placement, "bottom")}
         offset={placement.sideOffset ?? 4}
         middlewares={getRadixMiddlewares(placement)}
         withRoles={false}
@@ -79,7 +79,7 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
 
     const mergedRef = useMergedRef(ref, triggerRef);
 
-    const Component = asChild ? Slot : 'button';
+    const Component = asChild ? Slot : "button";
 
     return (
       <MantinePopover.Target>
@@ -88,7 +88,7 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
           type="button"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          data-state={isOpen ? 'open' : 'closed'}
+          data-state={isOpen ? "open" : "closed"}
           // Escape here closes the popover, not a dialog it sits in (see `Dialog`).
           data-mantine-stop-propagation={isOpen || undefined}
           {...props}
@@ -105,26 +105,28 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
   },
 );
 
-PopoverTrigger.displayName = 'PopoverTrigger';
+PopoverTrigger.displayName = "PopoverTrigger";
 
 type PopoverAnchorProps = React.HTMLAttributes<HTMLDivElement> & {
   asChild?: boolean;
 };
 
 /** Positions the popover against something other than its trigger, such as the input it suggests for. */
-const PopoverAnchor = React.forwardRef<HTMLDivElement, PopoverAnchorProps>(({ asChild = false, ...props }, ref) => {
-  const { isOpen } = usePopoverContext();
+const PopoverAnchor = React.forwardRef<HTMLDivElement, PopoverAnchorProps>(
+  ({ asChild = false, ...props }, ref) => {
+    const { isOpen } = usePopoverContext();
 
-  const Component = asChild ? Slot : 'div';
+    const Component = asChild ? Slot : "div";
 
-  return (
-    <MantinePopover.Target>
-      <Component ref={ref} data-mantine-stop-propagation={isOpen || undefined} {...props} />
-    </MantinePopover.Target>
-  );
-});
+    return (
+      <MantinePopover.Target>
+        <Component ref={ref} data-mantine-stop-propagation={isOpen || undefined} {...props} />
+      </MantinePopover.Target>
+    );
+  },
+);
 
-PopoverAnchor.displayName = 'PopoverAnchor';
+PopoverAnchor.displayName = "PopoverAnchor";
 
 type PopoverContentProps = React.HTMLAttributes<HTMLDivElement> &
   FloatingPlacement & {
@@ -139,7 +141,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
     {
       className,
       side,
-      align = 'center',
+      align = "center",
       sideOffset = 4,
       collisionPadding,
       onOpenAutoFocus,
@@ -180,7 +182,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       const onKeyDown = (event: KeyboardEvent) => {
         // A dialog that took this Escape first has already closed by now, since React flushes between listeners.
         if (
-          event.key !== 'Escape' ||
+          event.key !== "Escape" ||
           event.isComposing ||
           event.defaultPrevented ||
           !(event.target instanceof Element)
@@ -188,7 +190,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
           return;
         }
 
-        const ownNodes = [triggerRef.current, panel].filter((node): node is HTMLElement => node !== null);
+        const ownNodes = [triggerRef.current, panel].filter(
+          (node): node is HTMLElement => node !== null,
+        );
 
         const stopper = event.target.closest('[data-mantine-stop-propagation="true"]');
 
@@ -204,9 +208,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
         setIsOpen(false);
       };
 
-      document.addEventListener('keydown', onKeyDown, true);
+      document.addEventListener("keydown", onKeyDown, true);
 
-      return () => document.removeEventListener('keydown', onKeyDown, true);
+      return () => document.removeEventListener("keydown", onKeyDown, true);
     }, [isOpen, panel, setIsOpen, triggerRef]);
 
     React.useEffect(() => {
@@ -215,7 +219,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       }
 
       const frame = requestAnimationFrame(() => {
-        const event = new CustomEvent('popover.openAutoFocus', { cancelable: true });
+        const event = new CustomEvent("popover.openAutoFocus", { cancelable: true });
 
         onOpenAutoFocusRef.current?.(event);
 
@@ -251,12 +255,16 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
     }, [isOpen, panel, triggerRef]);
 
     return (
-      <MantinePopover.Dropdown className={classes.shell} style={{ zIndex }} data-mantine-stop-propagation>
+      <MantinePopover.Dropdown
+        className={classes.shell}
+        style={{ zIndex }}
+        data-mantine-stop-propagation
+      >
         <div
           ref={panelRef}
           role="dialog"
           tabIndex={-1}
-          data-state={isOpen ? 'open' : 'closed'}
+          data-state={isOpen ? "open" : "closed"}
           className={cn(classes.panel, classes.popover, className)}
           {...props}
         >
@@ -267,16 +275,16 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
   },
 );
 
-PopoverContent.displayName = 'PopoverContent';
+PopoverContent.displayName = "PopoverContent";
 
 type PopoverHoverProps = {
   trigger: React.ReactNode;
-  side?: 'top' | 'bottom' | 'left' | 'right';
+  side?: "top" | "bottom" | "left" | "right";
   children: React.ReactNode;
   contentProps?: React.ComponentPropsWithoutRef<typeof PopoverContent>;
 };
 
-const PopoverHover = ({ trigger, children, contentProps, side = 'top' }: PopoverHoverProps) => {
+const PopoverHover = ({ trigger, children, contentProps, side = "top" }: PopoverHoverProps) => {
   const [open, setOpen] = React.useState(false);
 
   const isControlled = React.useRef(false);
@@ -312,11 +320,20 @@ const PopoverHover = ({ trigger, children, contentProps, side = 'top' }: Popover
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger className={classes.trigger} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+      <PopoverTrigger
+        className={classes.trigger}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
         {trigger}
       </PopoverTrigger>
 
-      <PopoverContent side={side} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} {...contentProps}>
+      <PopoverContent
+        side={side}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        {...contentProps}
+      >
         {children}
       </PopoverContent>
     </Popover>
@@ -329,7 +346,7 @@ const usePopoverContext = () => {
   const context = React.useContext(PopoverContext);
 
   if (!context) {
-    throw new Error('Popover parts must be rendered inside <Popover>');
+    throw new Error("Popover parts must be rendered inside <Popover>");
   }
 
   return context;
@@ -342,6 +359,6 @@ const FOCUSABLE = 'input, textarea, select, button, a[href], [tabindex]:not([tab
  * takes Escape first, even before focus has moved into it.
  */
 const isBehindOpenModal = (ownNodes: Array<Element>) =>
-  Array.from(document.querySelectorAll('.mantine-Modal-content, .mantine-Drawer-content')).some(
+  Array.from(document.querySelectorAll(".mantine-Modal-content, .mantine-Drawer-content")).some(
     (modal) => !ownNodes.some((node) => modal.contains(node)),
   );

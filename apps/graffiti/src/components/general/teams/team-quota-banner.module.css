@@ -4,7 +4,7 @@
     color: var(--mantine-color-yellow-9);
   }
 
-  [data-mantine-color-scheme='dark'] .banner {
+  [data-mantine-color-scheme="dark"] .banner {
     background-color: var(--mantine-color-yellow-4);
   }
 
@@ -13,7 +13,7 @@
     color: var(--mantine-color-white);
   }
 
-  [data-mantine-color-scheme='dark'] .exceeded {
+  [data-mantine-color-scheme="dark"] .exceeded {
     background-color: var(--mantine-color-red-filled);
   }
 
@@ -47,7 +47,7 @@
     background-color: var(--mantine-color-yellow-1);
   }
 
-  [data-mantine-color-scheme='dark'] .banner .button:hover {
+  [data-mantine-color-scheme="dark"] .banner .button:hover {
     background-color: var(--mantine-color-yellow-5);
   }
 

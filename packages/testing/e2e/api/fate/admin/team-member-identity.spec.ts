@@ -1,14 +1,19 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { teamMembers } from '@graffiti/db/schema';
-import { seedTeam, seedTeamForOwner, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { and, eq } from 'drizzle-orm';
-import { expect, test } from '../../../fixtures/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { teamMembers } from "@graffiti/db/schema";
+import {
+  seedTeam,
+  seedTeamForOwner,
+  seedTeamMember,
+  seedTeamMembers,
+} from "@graffiti/db/seed/teams";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { and, eq } from "drizzle-orm";
+import { expect, test } from "../../../fixtures/test";
 
-import { apiSignin } from '../../../fixtures/authentication';
-import { callFate } from '../../../fixtures/fate';
+import { apiSignin } from "../../../fixtures/authentication";
+import { callFate } from "../../../fixtures/fate";
 
 type TeamMemberNode = {
   id: string;
@@ -16,7 +21,7 @@ type TeamMemberNode = {
   teamRole: TeamMemberRole;
 };
 
-test('[ADMIN][FATE][TEAM_MEMBERS]: one member in two teams is a separate record per team, each with its own role', async ({
+test("[ADMIN][FATE][TEAM_MEMBERS]: one member in two teams is a separate record per team, each with its own role", async ({
   page,
 }) => {
   const { owner, team: teamA } = await seedTeam();
@@ -27,7 +32,7 @@ test('[ADMIN][FATE][TEAM_MEMBERS]: one member in two teams is a separate record 
 
   const teamB = await seedTeamForOwner({
     ownerUserId: owner.id,
-    name: 'Team B',
+    name: "Team B",
     url: `${teamA.url}-b`,
   });
 
@@ -46,7 +51,7 @@ test('[ADMIN][FATE][TEAM_MEMBERS]: one member in two teams is a separate record 
       await db.query.teamMembers.findFirst({
         where: and(eq(teamMembers.userId, member.id), eq(teamMembers.teamId, teamId)),
       }),
-      'team member',
+      "team member",
     );
 
     return teamMember.id;
@@ -61,17 +66,19 @@ test('[ADMIN][FATE][TEAM_MEMBERS]: one member in two teams is a separate record 
 
   const readMember = async (teamId: number) => {
     const result = await callFate(page, {
-      kind: 'query',
-      name: 'adminTeam',
+      kind: "query",
+      name: "adminTeam",
       args: {
         id: teamId,
       },
-      select: ['members.id', 'members.userId', 'members.teamRole'],
+      select: ["members.id", "members.userId", "members.teamRole"],
     });
 
     expect(result.ok).toBe(true);
 
-    const data = (result.ok ? result.data : null) as { members: { items: Array<{ node: TeamMemberNode }> } };
+    const data = (result.ok ? result.data : null) as {
+      members: { items: Array<{ node: TeamMemberNode }> };
+    };
 
     return data.members.items.map(({ node }) => node).find((node) => node.userId === member.id);
   };

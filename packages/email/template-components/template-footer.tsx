@@ -1,8 +1,8 @@
-import { Fragment } from 'react';
+import { Fragment } from "react";
 
-import { Link, Section, Text } from '../components';
-import { useBranding } from '../providers/branding';
-import { getSafeBrandingUrl } from '../utils/branding-url';
+import { Link, Section, Text } from "../components";
+import { useBranding } from "../providers/branding";
+import { getSafeBrandingUrl } from "../utils/branding-url";
 
 export type TemplateFooterProps = {
   isDocument?: boolean;
@@ -12,13 +12,15 @@ export type TemplateFooterProps = {
 export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterProps) => {
   const branding = useBranding();
 
-  const safeBrandingUrl = branding.brandingEnabled ? getSafeBrandingUrl(branding.brandingUrl) : null;
+  const safeBrandingUrl = branding.brandingEnabled
+    ? getSafeBrandingUrl(branding.brandingUrl)
+    : null;
 
   return (
     <Section>
       {reportUrl && (
         <Text className="my-4 text-base text-muted-foreground">
-          Did not expect this email?{' '}
+          Did not expect this email?{" "}
           <Link className="text-primary" href={reportUrl}>
             Click here to report the sender
           </Link>
@@ -28,7 +30,7 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
 
       {isDocument && !branding.brandingHidePoweredBy && (
         <Text className="my-4 text-base text-muted-foreground">
-          This document was sent using{' '}
+          This document was sent using{" "}
           <Link className="text-primary" href="https://documen.so/mail-footer">
             Graffiti
           </Link>
@@ -38,7 +40,7 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
 
       {branding.brandingEnabled && branding.brandingCompanyDetails && (
         <Text className="my-8 text-muted-foreground text-sm">
-          {branding.brandingCompanyDetails.split('\n').map((line, idx) => {
+          {branding.brandingCompanyDetails.split("\n").map((line, idx) => {
             return (
               <Fragment key={idx}>
                 {idx > 0 && <br />}

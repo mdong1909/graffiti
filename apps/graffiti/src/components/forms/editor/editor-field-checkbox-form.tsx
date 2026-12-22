@@ -1,31 +1,48 @@
-import { validateCheckboxLength } from '@graffiti/lib/advanced-fields-validation/validate-checkbox';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { TCheckboxFieldMeta as CheckboxFieldMeta } from '@graffiti/lib/types/field-meta';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { validateCheckboxLength } from "@graffiti/lib/advanced-fields-validation/validate-checkbox";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/lib/types/field-meta";
+import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/lib/types/field-meta";
+import { Checkbox } from "@graffiti/ui/primitives/checkbox";
 import {
   checkboxValidationLength,
   checkboxValidationRules,
   checkboxValidationSigns,
-} from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Box, Group } from '@mantine/core';
-import { useEffect, useMemo } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { Box, Group } from "@mantine/core";
+import { useEffect, useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
-import { zodFormResolver } from '~/utils/zod-form-resolver';
+import { zodFormResolver } from "~/utils/zod-form-resolver";
 import {
   EditorGenericFontSizeField,
   EditorGenericHideLabelField,
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
-} from './editor-field-generic-field-forms';
-import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
-import classes from './editor-form.module.css';
+} from "./editor-field-generic-field-forms";
+import {
+  EditorFormRemoveValueButton,
+  EditorFormValueList,
+  EditorFormValuesSection,
+} from "./editor-form-parts";
+import classes from "./editor-form.module.css";
 
 const ZCheckboxFieldFormSchema = ZCheckboxFieldMeta.pick({
   label: true,
@@ -53,8 +70,8 @@ const ZCheckboxFieldFormSchema = ZCheckboxFieldMeta.pick({
       return true;
     },
     {
-      message: 'You need to specify both the validation rule and the number of options',
-      path: ['validationRule'],
+      message: "You need to specify both the validation rule and the number of options",
+      path: ["validationRule"],
     },
   );
 
@@ -67,8 +84,8 @@ type EditorFieldCheckboxFormProps = {
 
 export const EditorFieldCheckboxForm = ({
   value = {
-    type: 'checkbox',
-    direction: 'vertical',
+    type: "checkbox",
+    direction: "vertical",
   },
   onValueChange,
 }: EditorFieldCheckboxFormProps) => {
@@ -86,20 +103,22 @@ export const EditorFieldCheckboxForm = ({
         field.groupId === selectedField.groupId &&
         field.recipientId === selectedField.recipientId;
 
-      return isSibling && field.fieldMeta?.type === 'checkbox' ? (field.fieldMeta.values ?? []) : [];
+      return isSibling && field.fieldMeta?.type === "checkbox"
+        ? (field.fieldMeta.values ?? [])
+        : [];
     });
   }, [localFields, selectedField?.formId, selectedField?.groupId, selectedField?.recipientId]);
 
   const form = useForm<TCheckboxFieldFormSchema>({
     resolver: zodFormResolver<TCheckboxFieldFormSchema>(ZCheckboxFieldFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
-      label: value.label || '',
+      label: value.label || "",
       hideLabel: value.hideLabel ?? false,
-      direction: value.direction || 'vertical',
-      validationRule: value.validationRule || '',
+      direction: value.direction || "vertical",
+      validationRule: value.validationRule || "",
       validationLength: value.validationLength || 0,
-      values: value.values || [{ id: 1, checked: false, value: '' }],
+      values: value.values || [{ id: 1, checked: false, value: "" }],
       required: value.required || false,
       readOnly: value.readOnly || false,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
@@ -113,20 +132,20 @@ export const EditorFieldCheckboxForm = ({
   });
 
   const addValue = (numberOfValues: number = 1) => {
-    const currentValues = form.getValues('values') || [];
+    const currentValues = form.getValues("values") || [];
     const currentMaxId = Math.max(...currentValues.map((val) => val.id));
 
     const newValues = Array.from({ length: numberOfValues }, (_, index) => ({
       id: currentMaxId + index + 1,
       checked: false,
-      value: '',
+      value: "",
     }));
 
-    form.setValue('values', [...currentValues, ...newValues]);
+    form.setValue("values", [...currentValues, ...newValues]);
   };
 
   const removeValue = (index: number) => {
-    const currentValues = form.getValues('values') || [];
+    const currentValues = form.getValues("values") || [];
 
     if (currentValues.length === 1) {
       return;
@@ -135,7 +154,7 @@ export const EditorFieldCheckboxForm = ({
     const newValues = [...currentValues];
     newValues.splice(index, 1);
 
-    form.setValue('values', newValues);
+    form.setValue("values", newValues);
   };
 
   useEffect(() => {
@@ -150,16 +169,24 @@ export const EditorFieldCheckboxForm = ({
   }, [formValues]);
 
   const isValidationRuleMetForPreselectedValues = useMemo(() => {
-    const preselectedValues = [...(formValues.values || []), ...siblingValues].filter((value) => value?.checked);
+    const preselectedValues = [...(formValues.values || []), ...siblingValues].filter(
+      (value) => value?.checked,
+    );
 
     if (formValues.validationLength && formValues.validationRule && preselectedValues.length > 0) {
-      const validationRule = checkboxValidationSigns.find((sign) => sign.label === formValues.validationRule);
+      const validationRule = checkboxValidationSigns.find(
+        (sign) => sign.label === formValues.validationRule,
+      );
 
       if (!validationRule) {
         return false;
       }
 
-      return validateCheckboxLength(preselectedValues.length, validationRule.value, formValues.validationLength);
+      return validateCheckboxLength(
+        preselectedValues.length,
+        validationRule.value,
+        formValues.validationLength,
+      );
     }
 
     return true;
@@ -228,7 +255,7 @@ export const EditorFieldCheckboxForm = ({
                   <FormItem>
                     <FormControl>
                       <Select
-                        value={field.value ? String(field.value) : ''}
+                        value={field.value ? String(field.value) : ""}
                         onValueChange={(value) => {
                           const validationNumber = Number(value);
 
@@ -238,7 +265,7 @@ export const EditorFieldCheckboxForm = ({
                             validationNumber - currentValues.length - siblingValues.length;
 
                           if (!formValues.validationRule) {
-                            form.setValue('validationRule', checkboxValidationRules[0]);
+                            form.setValue("validationRule", checkboxValidationRules[0]);
                           }
 
                           if (minimumNumberOfValuesRequired > 0) {

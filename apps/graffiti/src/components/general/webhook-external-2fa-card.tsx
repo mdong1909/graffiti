@@ -1,30 +1,30 @@
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Section } from '@graffiti/ui/primitives/section';
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { SkeletonBlock } from '@graffiti/ui/primitives/skeletons';
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Section } from "@graffiti/ui/primitives/section";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
 import {
   SplitButton,
   SplitButtonAction,
   SplitButtonDropdown,
   SplitButtonDropdownItem,
-} from '@graffiti/ui/primitives/split-button';
-import { Text } from '@mantine/core';
-import { PaperPlaneTiltIcon, ScrollIcon, TrashIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useState } from 'react';
-import { useRefetch, useView } from 'react-fate';
-import { usePageRequest } from 'void-fate/react';
+} from "@graffiti/ui/primitives/split-button";
+import { Text } from "@mantine/core";
+import { PaperPlaneTiltIcon, ScrollIcon, TrashIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useState } from "react";
+import { useRefetch, useView } from "react-fate";
+import { usePageRequest } from "void-fate/react";
 
-import { External2faEndpointView, external2faEndpointRequest } from '~/client/team/views';
-import { useCurrentTeam } from '~/providers/team';
-import { External2FAEndpointCreateDialog } from '../dialogs/external-2fa-endpoint-create-dialog';
-import { External2FAEndpointDeleteDialog } from '../dialogs/external-2fa-endpoint-delete-dialog';
-import { External2FAEndpointEditDialog } from '../dialogs/external-2fa-endpoint-edit-dialog';
+import { External2faEndpointView, external2faEndpointRequest } from "~/client/team/views";
+import { useCurrentTeam } from "~/providers/team";
+import { External2FAEndpointCreateDialog } from "../dialogs/external-2fa-endpoint-create-dialog";
+import { External2FAEndpointDeleteDialog } from "../dialogs/external-2fa-endpoint-delete-dialog";
+import { External2FAEndpointEditDialog } from "../dialogs/external-2fa-endpoint-edit-dialog";
 
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { useExternal2FAEndpointTest } from './external-2fa-endpoint-test-button';
-import classes from './webhook-external-2fa-card.module.css';
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { useExternal2FAEndpointTest } from "./external-2fa-endpoint-test-button";
+import classes from "./webhook-external-2fa-card.module.css";
 
 export const WebhookExternal2FACard = () => {
   return (
@@ -54,7 +54,7 @@ const WebhookExternal2FACardContent = () => {
     <SettingsRow
       label="Endpoint"
       badge={
-        <Badge variant={endpoint ? 'default' : 'neutral'} size="small">
+        <Badge variant={endpoint ? "default" : "neutral"} size="small">
           {endpoint ? <>Active</> : <>Not set up</>}
         </Badge>
       }
@@ -68,7 +68,7 @@ const WebhookExternal2FACardContent = () => {
             {testResult && <ControlNote tone={testResult.tone}>{testResult.message}</ControlNote>}
           </>
         ) : (
-          'Send 2FA codes to your recipients through your own channel, such as SMS.'
+          "Send 2FA codes to your recipients through your own channel, such as SMS."
         )
       }
       actions={

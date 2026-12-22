@@ -8,6 +8,7 @@ description: Configure your public profile and link templates for others to disc
 Configure your public profile and link templates for others to discover.
 
 Your public profile allows others to view your information and access templates you share publicly. Your profile is accessible at:
+
 ```
 https://app.documenso.com/p/<your-username>
 ```

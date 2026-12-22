@@ -1,6 +1,6 @@
-import { getSecondaryEncryptionKey } from '@graffiti/lib/constants/crypto';
-import { ZEncryptedDataSchema } from '@graffiti/lib/server-only/crypto/encrypt';
-import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
+import { getSecondaryEncryptionKey } from "@graffiti/lib/constants/crypto";
+import { ZEncryptedDataSchema } from "@graffiti/lib/server-only/crypto/encrypt";
+import { symmetricDecrypt } from "@graffiti/lib/universal/crypto";
 
 /**
  * Decrypt the passed in data. This uses the secondary encrypt key for miscellaneous data.
@@ -12,7 +12,7 @@ export const decryptSecondaryData = (encryptedData: string): string | null => {
   const key = getSecondaryEncryptionKey();
 
   if (!key) {
-    throw new Error('Missing encryption key');
+    throw new Error("Missing encryption key");
   }
 
   try {
@@ -21,7 +21,7 @@ export const decryptSecondaryData = (encryptedData: string): string | null => {
       data: encryptedData,
     });
 
-    const decryptedValue = Buffer.from(decryptedBufferValue).toString('utf8');
+    const decryptedValue = Buffer.from(decryptedBufferValue).toString("utf8");
     const result = ZEncryptedDataSchema.safeParse(JSON.parse(decryptedValue));
 
     if (!result.success) {

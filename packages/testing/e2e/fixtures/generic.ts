@@ -1,6 +1,6 @@
-import type { Locator } from '@playwright/test';
-import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 export const expectTextToBeVisible = async (page: Page, text: string) => {
   await expect(page.getByText(text).first()).toBeVisible();
@@ -18,11 +18,11 @@ const DROPDOWN_OPEN_ATTEMPTS = 3;
  * item fails with "outside of the viewport". Reopen until the menu is on screen.
  */
 export const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
-  const menu = page.getByRole('menu');
+  const menu = page.getByRole("menu");
 
   for (let attempt = 1; attempt <= DROPDOWN_OPEN_ATTEMPTS; attempt++) {
     await dropdownButton.focus();
-    await page.keyboard.press('Enter');
+    await page.keyboard.press("Enter");
 
     try {
       await expect(menu).toBeInViewport({ timeout: 2000 });
@@ -33,7 +33,7 @@ export const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
         throw error;
       }
 
-      await page.keyboard.press('Escape');
+      await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();
     }
   }
@@ -44,7 +44,7 @@ export const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
  * opened, which closes it again; a click that finds the menu gone reopens it and tries again.
  */
 export const clickDropdownMenuItem = async (page: Page, dropdownButton: Locator, name: string) => {
-  const item = page.getByRole('menu').getByRole('menuitem', { name });
+  const item = page.getByRole("menu").getByRole("menuitem", { name });
 
   await expect(async () => {
     if (!(await item.isVisible())) {

@@ -1,18 +1,23 @@
-import { createWebhook } from '@graffiti/lib/server-only/webhooks/create-webhook';
-import { deleteWebhookById } from '@graffiti/lib/server-only/webhooks/delete-webhook-by-id';
-import { editWebhook } from '@graffiti/lib/server-only/webhooks/edit-webhook';
-import { getWebhookById } from '@graffiti/lib/server-only/webhooks/get-webhook-by-id';
-import { resendWebhookCall } from '@graffiti/lib/server-only/webhooks/resend-webhook-call';
-import { triggerTestWebhook } from '@graffiti/lib/server-only/webhooks/trigger-test-webhook';
-import { WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { createWebhook } from "@graffiti/lib/server-only/webhooks/create-webhook";
+import { deleteWebhookById } from "@graffiti/lib/server-only/webhooks/delete-webhook-by-id";
+import { editWebhook } from "@graffiti/lib/server-only/webhooks/edit-webhook";
+import { getWebhookById } from "@graffiti/lib/server-only/webhooks/get-webhook-by-id";
+import { resendWebhookCall } from "@graffiti/lib/server-only/webhooks/resend-webhook-call";
+import { triggerTestWebhook } from "@graffiti/lib/server-only/webhooks/trigger-test-webhook";
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from "@graffiti/lib/types/webhook-event";
+import { ZWebhookDataSchema } from "@graffiti/lib/types/webhook-request";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { readRecord, viewerMutation } from '../define';
-import { toWebhookCallRecord, toWebhookRecord, webhookCallDataView, webhookDataView } from './types';
-import type { Webhook, WebhookRecord } from './types';
+import { readRecord, viewerMutation } from "../define";
+import {
+  toWebhookCallRecord,
+  toWebhookRecord,
+  webhookCallDataView,
+  webhookDataView,
+} from "./types";
+import type { Webhook, WebhookRecord } from "./types";
 
 export type CreatedWebhookRecord = {
   id: string;
@@ -26,13 +31,17 @@ export type CreatedWebhookRecord = {
 /**
  * What creating a webhook answers: the webhook, and its signing secret once. Never readable by id.
  */
-export const createdWebhookDataView = dataView<CreatedWebhookRecord>('CreatedWebhook')({
+export const createdWebhookDataView = dataView<CreatedWebhookRecord>("CreatedWebhook")({
   id: true,
   secret: true,
   webhook: webhookDataView,
 });
 
-export type CreatedWebhook = Entity<typeof createdWebhookDataView, 'CreatedWebhook', { webhook: Webhook }>;
+export type CreatedWebhook = Entity<
+  typeof createdWebhookDataView,
+  "CreatedWebhook",
+  { webhook: Webhook }
+>;
 
 const ZTeamWebhookSchema = z.object({
   teamId: z.number().int(),
@@ -58,8 +67,8 @@ export const ZResendWebhookCallInputSchema = z.object({
 });
 
 export const webhookMutations = {
-  'webhook.create': viewerMutation({
-    type: 'CreatedWebhook',
+  "webhook.create": viewerMutation({
+    type: "CreatedWebhook",
     input: ZCreateWebhookInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, webhookUrl, events, enabled } = input;
@@ -77,7 +86,7 @@ export const webhookMutations = {
         createdWebhookDataView,
         {
           id: webhook.id,
-          secret: webhook.secret ?? '',
+          secret: webhook.secret ?? "",
           webhook: toWebhookRecord(webhook),
         },
         selection,
@@ -85,8 +94,8 @@ export const webhookMutations = {
     },
   }),
 
-  'webhook.edit': viewerMutation({
-    type: 'Webhook',
+  "webhook.edit": viewerMutation({
+    type: "Webhook",
     input: ZEditWebhookInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, id, data } = input;
@@ -102,8 +111,8 @@ export const webhookMutations = {
     },
   }),
 
-  'webhook.delete': viewerMutation({
-    type: 'Webhook',
+  "webhook.delete": viewerMutation({
+    type: "Webhook",
     input: ZTeamWebhookSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, id } = input;
@@ -118,8 +127,8 @@ export const webhookMutations = {
     },
   }),
 
-  'webhook.test': viewerMutation({
-    type: 'Webhook',
+  "webhook.test": viewerMutation({
+    type: "Webhook",
     input: ZTestWebhookInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, id, event } = input;
@@ -141,8 +150,8 @@ export const webhookMutations = {
     },
   }),
 
-  'webhook.resendCall': viewerMutation({
-    type: 'WebhookCall',
+  "webhook.resendCall": viewerMutation({
+    type: "WebhookCall",
     input: ZResendWebhookCallInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, webhookId, webhookCallId } = input;
@@ -154,7 +163,12 @@ export const webhookMutations = {
         webhookCallId,
       });
 
-      return await readRecord(ctx, webhookCallDataView, toWebhookCallRecord(webhookCall), selection);
+      return await readRecord(
+        ctx,
+        webhookCallDataView,
+        toWebhookCallRecord(webhookCall),
+        selection,
+      );
     },
   }),
 };

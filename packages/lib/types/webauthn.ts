@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const ZClientExtensionResults = z.object({
   appid: z.boolean().optional(),
@@ -19,9 +19,9 @@ export const ZAuthenticationResponseJSONSchema = z.object({
     signature: z.string(),
     userHandle: z.string().optional(),
   }),
-  authenticatorAttachment: z.union([z.literal('cross-platform'), z.literal('platform')]).optional(),
+  authenticatorAttachment: z.union([z.literal("cross-platform"), z.literal("platform")]).optional(),
   clientExtensionResults: ZClientExtensionResults,
-  type: z.literal('public-key'),
+  type: z.literal("public-key"),
 });
 
 export type TAuthenticationResponseJSONSchema = z.infer<typeof ZAuthenticationResponseJSONSchema>;

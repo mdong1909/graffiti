@@ -1,6 +1,6 @@
-import { setPdfFontSource } from '@graffiti/lib/server-only/pdf/fonts';
-import { setImagesBinding } from '@graffiti/lib/utils/images/images';
-import { createAssetFontSource } from '@graffiti/pdf-canvas';
+import { setPdfFontSource } from "@graffiti/lib/server-only/pdf/fonts";
+import { setImagesBinding } from "@graffiti/lib/utils/images/images";
+import { createAssetFontSource } from "@graffiti/pdf-canvas";
 
 type WorkerBindings = {
   IMAGES: Parameters<typeof setImagesBinding>[0];
@@ -11,7 +11,7 @@ type WorkerBindings = {
 
 // Static assets ignore the host of the request they are given, but `vp dev` runs the request through
 // Vite's host check, which answers 403 to any host other than localhost.
-const ASSET_ORIGIN = 'http://localhost';
+const ASSET_ORIGIN = "http://localhost";
 
 /**
  * Hands packages the bindings a render needs: the Images binding and the font files in static
@@ -20,5 +20,9 @@ const ASSET_ORIGIN = 'http://localhost';
 export const applyWorkerBindings = (bindings: WorkerBindings) => {
   setImagesBinding(bindings.IMAGES);
 
-  setPdfFontSource(createAssetFontSource((path) => bindings.ASSETS.fetch(new Request(new URL(path, ASSET_ORIGIN)))));
+  setPdfFontSource(
+    createAssetFontSource((path) =>
+      bindings.ASSETS.fetch(new Request(new URL(path, ASSET_ORIGIN))),
+    ),
+  );
 };

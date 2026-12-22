@@ -1,16 +1,22 @@
-import { db } from '@graffiti/db';
-import { webhooks } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Webhook } from '@graffiti/lib/server-only/webhooks/webhook';
+import { db } from "@graffiti/db";
+import { webhooks } from "@graffiti/db/schema";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Webhook } from "@graffiti/lib/server-only/webhooks/webhook";
 
-import { eq } from 'drizzle-orm';
+import { eq } from "drizzle-orm";
 
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TExecuteWebhookJobDefinition } from './execute-webhook';
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TExecuteWebhookJobDefinition } from "./execute-webhook";
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
 
-export const run = async ({ payload, io }: { payload: TExecuteWebhookJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TExecuteWebhookJobDefinition;
+  io: JobRunIO;
+}) => {
   const { webhookId, event } = payload;
 
   // Each attempt is its own step, so a webhook that answers with an error is retried with backoff

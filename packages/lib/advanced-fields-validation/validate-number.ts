@@ -1,6 +1,6 @@
-import { numberFormatValues } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
+import { numberFormatValues } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
 
-import type { TNumberFieldMeta as NumberFieldMeta } from '../types/field-meta';
+import type { TNumberFieldMeta as NumberFieldMeta } from "../types/field-meta";
 
 /**
  * The smallest and largest number a value can be read as, or null when it is not a number.
@@ -9,14 +9,17 @@ import type { TNumberFieldMeta as NumberFieldMeta } from '../types/field-meta';
  * 1500. The value is stored as typed, so a limit must hold for every reading: check a maximum
  * against `max` and a minimum against `min`.
  */
-const parseNumberFieldValue = (value: string, numberFormat?: string | null): NumberFieldReadings | null => {
+const parseNumberFieldValue = (
+  value: string,
+  numberFormat?: string | null,
+): NumberFieldReadings | null => {
   const format = numberFormatValues.find((item) => item.value === numberFormat);
 
   // A trailing separator matches only one notation, which would hide the other reading:
   // `1,500.` is still 1.5 or 1500.
   const readings = format
     ? readNumbers(value, [format])
-    : readNumbers(value.trim().replace(/[.,]$/, ''), UNFORMATTED_NOTATIONS);
+    : readNumbers(value.trim().replace(/[.,]$/, ""), UNFORMATTED_NOTATIONS);
 
   if (readings.length === 0) {
     return null;
@@ -37,20 +40,20 @@ export const validateNumberField = (
 
   const { minValue, maxValue, readOnly, required, fontSize } = fieldMeta || {};
 
-  if (typeof minValue === 'number' && typeof maxValue === 'number' && minValue > maxValue) {
-    errors.push('Minimum value cannot be greater than maximum value');
+  if (typeof minValue === "number" && typeof maxValue === "number" && minValue > maxValue) {
+    errors.push("Minimum value cannot be greater than maximum value");
   }
 
-  if (typeof maxValue === 'number' && typeof minValue === 'number' && maxValue < minValue) {
-    errors.push('Maximum value cannot be less than minimum value');
+  if (typeof maxValue === "number" && typeof minValue === "number" && maxValue < minValue) {
+    errors.push("Maximum value cannot be less than minimum value");
   }
 
   if (readOnly && required) {
-    errors.push('A field cannot be both read-only and required');
+    errors.push("A field cannot be both read-only and required");
   }
 
   if (fontSize && (fontSize < 8 || fontSize > 96)) {
-    errors.push('Font size must be between 8 and 96.');
+    errors.push("Font size must be between 8 and 96.");
   }
 
   return errors;
@@ -68,7 +71,8 @@ export const validateNumberFieldValue = (
   const readings = parseNumberFieldValue(value, numberFormat);
 
   const isKnownFormat = numberFormatValues.some((item) => item.value === numberFormat);
-  const isOutsideFormat = Boolean(numberFormat) && isKnownFormat && value.length > 0 && readings === null;
+  const isOutsideFormat =
+    Boolean(numberFormat) && isKnownFormat && value.length > 0 && readings === null;
 
   if (numberFormat && value.length > 0 && !isKnownFormat) {
     errors.push(`Invalid number format - ${numberFormat}`);
@@ -79,7 +83,7 @@ export const validateNumberFieldValue = (
   }
 
   if (isSigningPage && required && !value) {
-    errors.push('Value is required');
+    errors.push("Value is required");
   }
 
   if ((isSigningPage || value.length > 0) && readings === null && !isOutsideFormat) {
@@ -92,7 +96,7 @@ export const validateNumberFieldValue = (
 
   let hasReadingsOnBothSidesOfALimit = false;
 
-  if (typeof minValue === 'number' && minValue > 0 && readings.min < minValue) {
+  if (typeof minValue === "number" && minValue > 0 && readings.min < minValue) {
     if (readings.max < minValue) {
       errors.push(`Value ${value} is less than the minimum value of ${minValue}`);
     } else {
@@ -100,7 +104,7 @@ export const validateNumberFieldValue = (
     }
   }
 
-  if (typeof maxValue === 'number' && maxValue > 0 && readings.max > maxValue) {
+  if (typeof maxValue === "number" && maxValue > 0 && readings.max > maxValue) {
     if (readings.min > maxValue) {
       errors.push(`Value ${value} is greater than the maximum value of ${maxValue}`);
     } else {
@@ -110,14 +114,14 @@ export const validateNumberFieldValue = (
 
   if (hasReadingsOnBothSidesOfALimit) {
     const advice = isSigningPage
-      ? 'Write the number without a thousands separator.'
-      : 'Write the number without a thousands separator, or select a format for this field.';
+      ? "Write the number without a thousands separator."
+      : "Write the number without a thousands separator, or select a format for this field.";
 
     errors.push(`Value ${value} could be read as ${readings.min} or ${readings.max}. ${advice}`);
   }
 
   if (readOnly && readings.min <= 0) {
-    errors.push('A read-only field must have a value greater than 0');
+    errors.push("A read-only field must have a value greater than 0");
   }
 
   return errors;
@@ -126,7 +130,11 @@ export const validateNumberFieldValue = (
 const readNumbers = (value: string, notations: Array<NumberNotation>) =>
   notations.flatMap((notation) =>
     notation.regex.test(value)
-      ? [Number(value.split(notation.groupSeparator).join('').replace(notation.decimalSeparator, '.'))]
+      ? [
+          Number(
+            value.split(notation.groupSeparator).join("").replace(notation.decimalSeparator, "."),
+          ),
+        ]
       : [],
   );
 
@@ -135,13 +143,13 @@ const readNumbers = (value: string, notations: Array<NumberNotation>) =>
 const UNFORMATTED_NOTATIONS: Array<NumberNotation> = [
   {
     regex: /^(?:(?:0*\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)$/,
-    groupSeparator: ',',
-    decimalSeparator: '.',
+    groupSeparator: ",",
+    decimalSeparator: ".",
   },
   {
     regex: /^(?:(?:0*\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?|,\d+)$/,
-    groupSeparator: '.',
-    decimalSeparator: ',',
+    groupSeparator: ".",
+    decimalSeparator: ",",
   },
 ];
 

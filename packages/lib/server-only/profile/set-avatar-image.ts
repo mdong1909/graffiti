@@ -1,21 +1,21 @@
-import { db } from '@graffiti/db';
-import { avatarImages, teamMembers, teams, users } from '@graffiti/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { avatarImages, teamMembers, teams, users } from "@graffiti/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
-import { AppError } from '../../errors/app-error';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
-import { getStorageProvider } from '../../universal/upload/providers';
-import { optimiseAvatar } from '../../utils/images/avatar';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
+import { AppError } from "../../errors/app-error";
+import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
+import { getStorageProvider } from "../../universal/upload/providers";
+import { optimiseAvatar } from "../../utils/images/avatar";
 
 export type SetAvatarImageOptions = {
   userId: number;
   target:
     | {
-        type: 'user';
+        type: "user";
       }
     | {
-        type: 'team';
+        type: "team";
         teamId: number;
       };
   bytes?: string | null;
@@ -25,10 +25,15 @@ export type SetAvatarImageOptions = {
 /**
  * Pretty nasty but will do for now.
  */
-export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }: SetAvatarImageOptions) => {
+export const setAvatarImage = async ({
+  userId,
+  target,
+  bytes,
+  requestMetadata,
+}: SetAvatarImageOptions) => {
   let oldAvatarImageId: string | null;
 
-  if (target.type === 'team') {
+  if (target.type === "team") {
     const [team] = await db
       .select({
         avatarImageId: teams.avatarImageId,
@@ -39,13 +44,13 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
         and(
           eq(teams.id, target.teamId),
           eq(teamMembers.userId, userId),
-          inArray(teamMembers.role, TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM']),
+          inArray(teamMembers.role, TEAM_MEMBER_ROLE_PERMISSIONS_MAP["MANAGE_TEAM"]),
         ),
       )
       .limit(1);
 
     if (!team) {
-      throw new AppError('TEAM_NOT_FOUND', {
+      throw new AppError("TEAM_NOT_FOUND", {
         statusCode: 404,
       });
     }
@@ -57,7 +62,7 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
     });
 
     if (!user) {
-      throw new AppError('USER_NOT_FOUND', {
+      throw new AppError("USER_NOT_FOUND", {
         statusCode: 404,
       });
     }
@@ -66,7 +71,10 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
   }
 
   if (oldAvatarImageId) {
-    const [deleted] = await db.delete(avatarImages).where(eq(avatarImages.id, oldAvatarImageId)).returning();
+    const [deleted] = await db
+      .delete(avatarImages)
+      .where(eq(avatarImages.id, oldAvatarImageId))
+      .returning();
 
     if (deleted) {
       await getStorageProvider().deleteFile(deleted.key);
@@ -79,8 +87,8 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
     const optimisedBytes = await optimiseAvatar(bytes);
 
     const { key } = await getStorageProvider().uploadFile({
-      name: 'avatar.jpg',
-      type: 'image/jpeg',
+      name: "avatar.jpg",
+      type: "image/jpeg",
       body: optimisedBytes,
     });
 
@@ -96,7 +104,7 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
 
   // TODO: Audit Logs
 
-  if (target.type === 'team') {
+  if (target.type === "team") {
     await db
       .update(teams)
       .set({

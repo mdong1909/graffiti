@@ -16,7 +16,7 @@
     padding-inline-end: 0.75rem;
   }
 
-  .root[data-size='lg'] .input {
+  .root[data-size="lg"] .input {
     height: 3.25rem;
     font-size: var(--mantine-font-size-md);
   }
@@ -35,7 +35,7 @@
     outline: none;
   }
 
-  .root[data-size='lg'] .list {
+  .root[data-size="lg"] .list {
     max-height: min(26rem, 60vh);
   }
 

@@ -1,5 +1,5 @@
-import { TeamMemberRole } from '@graffiti/db/enums';
-import { describe, expect, it } from 'vite-plus/test';
+import { TeamMemberRole } from "@graffiti/db/enums";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   findActiveSettingsNav,
@@ -7,27 +7,27 @@ import {
   getAdminNavGroups,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
-} from './settings-nav';
-import type { SettingsNavGroup, SettingsNavItem } from './settings-nav';
+} from "./settings-nav";
+import type { SettingsNavGroup, SettingsNavItem } from "./settings-nav";
 
-describe('findActiveSettingsNavItem', () => {
+describe("findActiveSettingsNavItem", () => {
   const adminItems = getAdminNavGroups().flatMap((group) => group.items);
 
-  it('matches sub-routes and extra paths of an item but not paths that only share its prefix', () => {
-    expect(findActiveSettingsNavItem(adminItems, '/admin/users/42')?.key).toBe('users');
-    expect(findActiveSettingsNavItem(adminItems, '/admin/teams/7')?.key).toBe('teams');
-    expect(findActiveSettingsNavItem(adminItems, '/admin/usersettings')).toBeNull();
+  it("matches sub-routes and extra paths of an item but not paths that only share its prefix", () => {
+    expect(findActiveSettingsNavItem(adminItems, "/admin/users/42")?.key).toBe("users");
+    expect(findActiveSettingsNavItem(adminItems, "/admin/teams/7")?.key).toBe("teams");
+    expect(findActiveSettingsNavItem(adminItems, "/admin/usersettings")).toBeNull();
   });
 });
 
 const getCrumbMessages = (groups: Array<SettingsNavGroup>, pathname: string) =>
   getSettingsNavCrumbs(findActiveSettingsNav(groups, pathname));
 
-describe('getSettingsNavCrumbs', () => {
-  it('prefixes sub-nav pages with their parent, which shares its first child path', () => {
+describe("getSettingsNavCrumbs", () => {
+  it("prefixes sub-nav pages with their parent, which shares its first child path", () => {
     const { team } = getSettingsNavGroups({
       team: {
-        url: 'acme',
+        url: "acme",
         currentTeamRole: TeamMemberRole.ADMIN,
         teamClaim: {
           flags: {},
@@ -37,20 +37,29 @@ describe('getSettingsNavCrumbs', () => {
 
     const groups = team ? [team] : [];
 
-    expect(getCrumbMessages(groups, '/t/acme/settings/branding')).toEqual(['Preferences', 'Branding']);
-    expect(getCrumbMessages(groups, '/t/acme/settings/document')).toEqual(['Preferences', 'General']);
-    expect(getCrumbMessages(groups, '/t/acme/settings/members')).toEqual(['Members']);
+    expect(getCrumbMessages(groups, "/t/acme/settings/branding")).toEqual([
+      "Preferences",
+      "Branding",
+    ]);
+    expect(getCrumbMessages(groups, "/t/acme/settings/document")).toEqual([
+      "Preferences",
+      "General",
+    ]);
+    expect(getCrumbMessages(groups, "/t/acme/settings/members")).toEqual(["Members"]);
   });
 
-  it('uses the nearest parent when a list has several sub-nav sections', () => {
+  it("uses the nearest parent when a list has several sub-nav sections", () => {
     const items: Array<SettingsNavItem> = [
-      { key: 'first', path: '/first', label: 'First', isSubNavParent: true },
-      { key: 'first-child', path: '/first', label: 'First child', isSubNav: true },
-      { key: 'flat', path: '/flat', label: 'Flat' },
-      { key: 'second', path: '/second', label: 'Second', isSubNavParent: true },
-      { key: 'second-child', path: '/second', label: 'Second child', isSubNav: true },
+      { key: "first", path: "/first", label: "First", isSubNavParent: true },
+      { key: "first-child", path: "/first", label: "First child", isSubNav: true },
+      { key: "flat", path: "/flat", label: "Flat" },
+      { key: "second", path: "/second", label: "Second", isSubNavParent: true },
+      { key: "second-child", path: "/second", label: "Second child", isSubNav: true },
     ];
 
-    expect(getCrumbMessages([{ scope: 'admin', items }], '/second')).toEqual(['Second', 'Second child']);
+    expect(getCrumbMessages([{ scope: "admin", items }], "/second")).toEqual([
+      "Second",
+      "Second child",
+    ]);
   });
 });

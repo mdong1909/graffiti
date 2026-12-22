@@ -1,18 +1,21 @@
-import { db } from '@graffiti/db';
-import { dataContents } from '@graffiti/db/schema';
-import type { EnvelopeContent } from '@graffiti/db/types';
-import { createPdfImage, pdfImageToDomImage } from '@graffiti/pdf-canvas';
-import { inArray } from 'drizzle-orm';
-import pMap from 'p-map';
+import { db } from "@graffiti/db";
+import { dataContents } from "@graffiti/db/schema";
+import type { EnvelopeContent } from "@graffiti/db/types";
+import { createPdfImage, pdfImageToDomImage } from "@graffiti/pdf-canvas";
+import { inArray } from "drizzle-orm";
+import pMap from "p-map";
 
-import { DataContentType } from '../../types/data-content-meta';
-import type { ContentImageMap, ContentImageSource } from '../../universal/content-renderer/content-renderer';
-import { getFileServerSide } from '../../universal/upload/get-file.server';
-import { getDataContentIds } from '../../utils/envelope-content';
-import { readImageInfo, transformImage } from '../../utils/images/images';
+import { DataContentType } from "../../types/data-content-meta";
+import type {
+  ContentImageMap,
+  ContentImageSource,
+} from "../../universal/content-renderer/content-renderer";
+import { getFileServerSide } from "../../universal/upload/get-file.server";
+import { getDataContentIds } from "../../utils/envelope-content";
+import { readImageInfo, transformImage } from "../../utils/images/images";
 
 export const loadContentImages = async (
-  contents: Array<Pick<EnvelopeContent, 'dataContentId'>>,
+  contents: Array<Pick<EnvelopeContent, "dataContentId">>,
 ): Promise<ContentImageMap> => {
   const dataContentIds = getDataContentIds(contents);
 
@@ -47,13 +50,13 @@ export const loadContentImages = async (
 const toEmbeddableImage = async (bytes: Uint8Array) => {
   const { format } = await readImageInfo(bytes);
 
-  if (format === 'image/png' || format === 'image/jpeg') {
+  if (format === "image/png" || format === "image/jpeg") {
     return bytes;
   }
 
   return await transformImage(bytes, {
     output: {
-      format: 'image/png',
+      format: "image/png",
     },
   });
 };

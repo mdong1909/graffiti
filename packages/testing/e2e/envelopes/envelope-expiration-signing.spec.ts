@@ -1,26 +1,26 @@
-import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, recipients as recipientsTable } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { clickSigningField, waitForSigningCanvas } from '../fixtures/envelope-signing';
-import { expect, test } from '../fixtures/test';
+import { FieldType } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, recipients as recipientsTable } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import { clickSigningField, waitForSigningCanvas } from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
 
-import { apiSeedPendingDocument } from '../fixtures/api-seeds';
-import { apiSignin } from '../fixtures/authentication';
-import { signSignaturePad } from '../fixtures/signature';
-import { postSignRoute } from '../fixtures/signing';
+import { apiSeedPendingDocument } from "../fixtures/api-seeds";
+import { apiSignin } from "../fixtures/authentication";
+import { signSignaturePad } from "../fixtures/signature";
+import { postSignRoute } from "../fixtures/signing";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
-test('[ENVELOPE_EXPIRATION]: expired recipient is redirected to expired page', async ({ page }) => {
+test("[ENVELOPE_EXPIRATION]: expired recipient is redirected to expired page", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
-    recipients: ['expired-recipient@test.graffiti.test'],
+    recipients: ["expired-recipient@test.graffiti.test"],
     teamId: team.id,
   });
 
@@ -37,16 +37,16 @@ test('[ENVELOPE_EXPIRATION]: expired recipient is redirected to expired page', a
   await page.goto(`/sign/${recipient.token}`);
   await page.waitForURL(`/sign/${recipient.token}/expired`);
 
-  await expect(page.getByText('Signing Deadline Expired')).toBeVisible();
-  await expect(page.getByText('The signing deadline for this document has passed')).toBeVisible();
+  await expect(page.getByText("Signing Deadline Expired")).toBeVisible();
+  await expect(page.getByText("The signing deadline for this document has passed")).toBeVisible();
 });
 
-test('[ENVELOPE_EXPIRATION]: non-expired recipient can access signing page', async ({ page }) => {
+test("[ENVELOPE_EXPIRATION]: non-expired recipient can access signing page", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
-    recipients: ['active-recipient@test.graffiti.test'],
+    recipients: ["active-recipient@test.graffiti.test"],
     teamId: team.id,
   });
 
@@ -62,15 +62,15 @@ test('[ENVELOPE_EXPIRATION]: non-expired recipient can access signing page', asy
 
   await page.goto(`/sign/${recipient.token}`);
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 });
 
-test('[ENVELOPE_EXPIRATION]: recipient with null expiresAt can sign normally', async ({ page }) => {
+test("[ENVELOPE_EXPIRATION]: recipient with null expiresAt can sign normally", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
-    recipients: ['null-expiry@test.graffiti.test'],
+    recipients: ["null-expiry@test.graffiti.test"],
     teamId: team.id,
   });
 
@@ -81,17 +81,17 @@ test('[ENVELOPE_EXPIRATION]: recipient with null expiresAt can sign normally', a
     await db.query.recipients.findFirst({
       where: eq(recipientsTable.id, recipient.id),
     }),
-    'recipient',
+    "recipient",
   );
 
   expect(dbRecipient.expiresAt).toBeNull();
 
   await page.goto(`/sign/${recipient.token}`);
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 });
 
-test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async ({ page }) => {
+test("[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing", async ({ page }) => {
   const { user, team } = await seedUser();
 
   // Use only a SIGNATURE field to simplify the signing flow.
@@ -110,7 +110,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
     redirectPath: `/sign/${recipient.token}`,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   // Now expire the recipient while they're on the signing page.
   await db
@@ -138,7 +138,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
         await db.query.fields.findFirst({
           where: eq(fields.id, signatureField.id),
         }),
-        'field',
+        "field",
       );
 
       expect(field.inserted).toBe(false);
@@ -151,14 +151,16 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
  * bypasses. This covers the `envelope.field.sign` route, which must reject on the
  * server regardless of the UI.
  */
-test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 API', async ({ request }) => {
+test("[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 API", async ({
+  request,
+}) => {
   const { envelope, distributeResult } = await apiSeedPendingDocument({
-    title: '[TEST] Expired recipient V2 signing',
+    title: "[TEST] Expired recipient V2 signing",
     recipients: [
       {
         email: `expired-v2-${Date.now()}@test.graffiti.test`,
-        name: 'Expired Signer',
-        role: 'SIGNER',
+        name: "Expired Signer",
+        role: "SIGNER",
         signingOrder: 1,
       },
     ],
@@ -179,19 +181,19 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
         fields: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const textField = seededEnvelope.fields.find((field) => field.type === FieldType.TEXT);
 
   if (!textField) {
-    throw new Error('TEXT field not found on the seeded envelope');
+    throw new Error("TEXT field not found on the seeded envelope");
   }
 
   // Sanity check: the recipient can sign while the signing window is open.
-  const beforeExpiry = await postSignRoute(request, recipient.token, 'field', {
+  const beforeExpiry = await postSignRoute(request, recipient.token, "field", {
     fieldId: textField.id,
-    fieldValue: { type: FieldType.TEXT, value: 'before' },
+    fieldValue: { type: FieldType.TEXT, value: "before" },
   });
 
   expect(beforeExpiry.ok()).toBeTruthy();
@@ -200,7 +202,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
     .update(fields)
     .set({
       inserted: false,
-      customText: '',
+      customText: "",
     })
     .where(eq(fields.id, textField.id));
 
@@ -211,9 +213,9 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
     })
     .where(eq(recipientsTable.id, recipient.id));
 
-  const afterExpiry = await postSignRoute(request, recipient.token, 'field', {
+  const afterExpiry = await postSignRoute(request, recipient.token, "field", {
     fieldId: textField.id,
-    fieldValue: { type: FieldType.TEXT, value: 'after' },
+    fieldValue: { type: FieldType.TEXT, value: "after" },
   });
 
   expect(afterExpiry.ok()).toBeFalsy();
@@ -222,9 +224,9 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
     await db.query.fields.findFirst({
       where: eq(fields.id, textField.id),
     }),
-    'field',
+    "field",
   );
 
   expect(fieldAfter.inserted).toBe(false);
-  expect(fieldAfter.customText).toBe('');
+  expect(fieldAfter.customText).toBe("");
 });

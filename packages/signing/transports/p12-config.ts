@@ -32,16 +32,18 @@ export const resolveP12Config = async ({
   if (p12Base64) {
     return {
       p12: decodeBase64(p12Base64),
-      passphrase: passphrase ?? '',
+      passphrase: passphrase ?? "",
     };
   }
 
   if (!loadDevCertificate) {
-    throw new Error('SIGNING_P12_BASE64 is not set: the local signing transport has no certificate');
+    throw new Error(
+      "SIGNING_P12_BASE64 is not set: the local signing transport has no certificate",
+    );
   }
 
   return {
     p12: await loadDevCertificate(),
-    passphrase: passphrase ?? '',
+    passphrase: passphrase ?? "",
   };
 };

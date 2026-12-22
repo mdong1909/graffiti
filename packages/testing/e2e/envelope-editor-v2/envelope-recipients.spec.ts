@@ -1,11 +1,11 @@
-import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { and, asc, desc, eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, recipients } from "@graffiti/db/schema";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   assertRecipientRole,
@@ -24,8 +24,8 @@ import {
   setRecipientRole,
   toggleAllowDictateSigners,
   toggleSigningOrder,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 type RecipientFlowResult = {
   externalId: string;
@@ -40,34 +40,34 @@ type RecipientFlowResult = {
 
 const TEST_RECIPIENT_VALUES = {
   secondRecipient: {
-    email: 'recipient-two@example.com',
-    name: 'Recipient Two',
+    email: "recipient-two@example.com",
+    name: "Recipient Two",
   },
   thirdRecipient: {
-    email: 'recipient-three@example.com',
-    name: 'Recipient Three',
+    email: "recipient-three@example.com",
+    name: "Recipient Three",
   },
 };
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
 const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
   await openSettingsDialog(surface.root);
   await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole('button', { name: 'Update' }).click();
+  await surface.root.getByRole("button", { name: "Update" }).click();
 
-  await expect(surface.root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 const navigateToAddFieldsAndBack = async (root: Page) => {
-  await clickEnvelopeEditorStep(root, 'addFields');
-  await expect(root.getByText('Selected Recipient')).toBeVisible();
+  await clickEnvelopeEditorStep(root, "addFields");
+  await expect(root.getByText("Selected Recipient")).toBeVisible();
 
-  await clickEnvelopeEditorStep(root, 'upload');
-  await expect(root.getByRole('heading', { name: 'Recipients' })).toBeVisible();
+  await clickEnvelopeEditorStep(root, "upload");
+  await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
 };
 
 const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<RecipientFlowResult> => {
@@ -75,7 +75,7 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
 
   await updateExternalId(surface, externalId);
 
-  await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toBeVisible();
+  await expect(surface.root.getByRole("button", { name: "Add Myself" })).toBeVisible();
   await clickAddMyselfButton(surface.root);
 
   const primaryRecipient = {
@@ -94,14 +94,14 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await setRecipientEmail(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.email);
   await setRecipientName(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.name);
 
-  await setRecipientRole(surface.root, 1, 'Needs to approve');
-  await setRecipientRole(surface.root, 2, 'Receives copy');
+  await setRecipientRole(surface.root, 1, "Needs to approve");
+  await setRecipientRole(surface.root, 2, "Receives copy");
 
   // The role selects must reflect the change immediately, without requiring a
   // navigation or reload (regression: leaf controllers going stale after a
   // root-level signers array update).
-  await assertRecipientRole(surface.root, 1, 'Needs to approve');
-  await assertRecipientRole(surface.root, 2, 'Receives copy');
+  await assertRecipientRole(surface.root, 1, "Needs to approve");
+  await assertRecipientRole(surface.root, 2, "Receives copy");
 
   await getRecipientRemoveButtons(surface.root).nth(2).click();
   await expect(getRecipientEmailInputs(surface.root)).toHaveCount(2);
@@ -121,7 +121,10 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
 
   await navigateToAddFieldsAndBack(surface.root);
 
-  const [firstRecipient, secondRecipient] = [TEST_RECIPIENT_VALUES.secondRecipient, primaryRecipient];
+  const [firstRecipient, secondRecipient] = [
+    TEST_RECIPIENT_VALUES.secondRecipient,
+    primaryRecipient,
+  ];
 
   await expect(getRecipientEmailInputs(surface.root)).toHaveCount(2);
   await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(firstRecipient.email);
@@ -130,13 +133,16 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await expect(getRecipientNameInputs(surface.root).nth(0)).toHaveValue(firstRecipient.name);
   await expect(getRecipientNameInputs(surface.root).nth(1)).toHaveValue(secondRecipient.name);
 
-  await assertRecipientRole(surface.root, 0, 'Needs to approve');
-  await assertRecipientRole(surface.root, 1, 'Needs to sign');
+  await assertRecipientRole(surface.root, 0, "Needs to approve");
+  await assertRecipientRole(surface.root, 1, "Needs to sign");
 
-  await expect(surface.root.locator('#signingOrder')).toHaveAttribute('aria-checked', 'true');
-  await expect(surface.root.locator('#allowDictateNextSigner')).toHaveAttribute('aria-checked', 'true');
-  await expect(surface.root.getByText('Group 1', { exact: true })).toBeVisible();
-  await expect(surface.root.getByText('Group 2', { exact: true })).toBeVisible();
+  await expect(surface.root.locator("#signingOrder")).toHaveAttribute("aria-checked", "true");
+  await expect(surface.root.locator("#allowDictateNextSigner")).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(surface.root.getByText("Group 1", { exact: true })).toBeVisible();
+  await expect(surface.root.getByText("Group 2", { exact: true })).toBeVisible();
 
   return {
     externalId,
@@ -166,7 +172,7 @@ const assertRecipientsPersistedInDatabase = async ({
 }: {
   surface: TEnvelopeEditorSurface;
   externalId: string;
-  expectedRecipientsBySigningOrder: RecipientFlowResult['expectedRecipientsBySigningOrder'];
+  expectedRecipientsBySigningOrder: RecipientFlowResult["expectedRecipientsBySigningOrder"];
   removedRecipientEmail: string;
 }) => {
   const envelope = assertFound(
@@ -185,7 +191,7 @@ const assertRecipientsPersistedInDatabase = async ({
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   expect(envelope.recipients).toHaveLength(expectedRecipientsBySigningOrder.length);
@@ -201,11 +207,13 @@ const assertRecipientsPersistedInDatabase = async ({
     expect(recipient.signingOrder).toBe(expectedRecipient.signingOrder);
   });
 
-  expect(envelope.recipients.some((recipient) => recipient.email === removedRecipientEmail)).toBe(false);
+  expect(envelope.recipients.some((recipient) => recipient.email === removedRecipientEmail)).toBe(
+    false,
+  );
 };
 
-test.describe('document editor', () => {
-  test('add myself, CRUD, roles, signing order and dictate signers', async ({ page }) => {
+test.describe("document editor", () => {
+  test("add myself, CRUD, roles, signing order and dictate signers", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runRecipientFlow(surface);
 

@@ -1,28 +1,33 @@
-import { db } from '@graffiti/db';
-import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, fields, recipients, signatures } from '@graffiti/db/schema';
-import { DocumentMetaSchema } from '@graffiti/db/zod';
-import { EnvelopeItemSchema } from '@graffiti/db/zod';
-import { EnvelopeSchema } from '@graffiti/db/zod';
-import { SignatureSchema } from '@graffiti/db/zod';
-import { TeamSchema } from '@graffiti/db/zod';
-import { UserSchema } from '@graffiti/db/zod';
-import { and, asc, eq, inArray, ne } from 'drizzle-orm';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import {
+  DocumentSigningOrder,
+  DocumentStatus,
+  EnvelopeType,
+  SigningStatus,
+} from "@graffiti/db/enums";
+import { envelopes, fields, recipients, signatures } from "@graffiti/db/schema";
+import { DocumentMetaSchema } from "@graffiti/db/zod";
+import { EnvelopeItemSchema } from "@graffiti/db/zod";
+import { EnvelopeSchema } from "@graffiti/db/zod";
+import { SignatureSchema } from "@graffiti/db/zod";
+import { TeamSchema } from "@graffiti/db/zod";
+import { UserSchema } from "@graffiti/db/zod";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { z } from "zod";
 
-import { ZSignatureLevelSchema } from '../../types/signature-level';
+import { ZSignatureLevelSchema } from "../../types/signature-level";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TDocumentAuthMethods } from '../../types/document-auth';
-import { ZEnvelopeContentSchema } from '../../types/envelope-content';
-import { ZFieldSchema } from '../../types/field';
-import { ZRecipientLiteSchema } from '../../types/recipient';
-import { isTspEnvelope } from '../../types/signature-level';
-import { isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
-import { isRecipientExpired } from '../../utils/recipients';
-import { isRecipientAuthorized } from '../document/is-recipient-authorized';
-import { getTeamSettings } from '../team/get-team-settings';
-import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TDocumentAuthMethods } from "../../types/document-auth";
+import { ZEnvelopeContentSchema } from "../../types/envelope-content";
+import { ZFieldSchema } from "../../types/field";
+import { ZRecipientLiteSchema } from "../../types/recipient";
+import { isTspEnvelope } from "../../types/signature-level";
+import { isRecipientTurnBySigningOrder } from "../../utils/recipient-groups";
+import { isRecipientExpired } from "../../utils/recipients";
+import { isRecipientAuthorized } from "../document/is-recipient-authorized";
+import { getTeamSettings } from "../team/get-team-settings";
+import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
 
 export type GetRecipientEnvelopeByTokenOptions = {
   token: string;
@@ -164,7 +169,7 @@ export const getEnvelopeForRecipientSigning = async ({
 }: GetRecipientEnvelopeByTokenOptions): Promise<EnvelopeForSigningResponse> => {
   if (!token) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Missing token',
+      message: "Missing token",
     });
   }
 
@@ -174,7 +179,10 @@ export const getEnvelopeForRecipientSigning = async ({
       ne(envelopes.status, DocumentStatus.DRAFT),
       inArray(
         envelopes.id,
-        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+        db
+          .select({ envelopeId: recipients.envelopeId })
+          .from(recipients)
+          .where(eq(recipients.token, token)),
       ),
     ),
     with: {
@@ -219,20 +227,20 @@ export const getEnvelopeForRecipientSigning = async ({
 
   if (!envelope || !recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 
   if (envelope.envelopeItems.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope has no items',
+      message: "Envelope has no items",
     });
   }
 
   await assertSenderNotDisabled({ userId: envelope.userId });
 
   const documentAccessValid = await isRecipientAuthorized({
-    type: 'ACCESS',
+    type: "ACCESS",
     documentAuthOptions: envelope.authOptions,
     recipient,
     userId,
@@ -241,7 +249,7 @@ export const getEnvelopeForRecipientSigning = async ({
 
   if (!documentAccessValid) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Invalid access values',
+      message: "Invalid access values",
     });
   }
 
@@ -262,16 +270,18 @@ export const getEnvelopeForRecipientSigning = async ({
 
   const isRecipientsTurn =
     envelope.documentMeta.signingOrder !== DocumentSigningOrder.SEQUENTIAL ||
-    isRecipientTurnBySigningOrder(envelope.recipients, recipient, { strictlySequential: isTspEnvelope(envelope) });
+    isRecipientTurnBySigningOrder(envelope.recipients, recipient, {
+      strictlySequential: isTspEnvelope(envelope),
+    });
 
   const sender = settings.includeSenderDetails
     ? {
         email: envelope.user.email,
-        name: envelope.user.name || '',
+        name: envelope.user.name || "",
       }
     : {
-        email: envelope.team.teamEmail?.email || '',
-        name: envelope.team.name || '',
+        email: envelope.team.teamEmail?.email || "",
+        name: envelope.team.name || "",
       };
 
   return ZEnvelopeForSigningResponse.parse({
@@ -284,8 +294,12 @@ export const getEnvelopeForRecipientSigning = async ({
     recipient,
     recipientSignature,
     isRecipientsTurn,
-    isCompleted: recipient.signingStatus === SigningStatus.SIGNED || envelope.status === DocumentStatus.COMPLETED,
-    isRejected: recipient.signingStatus === SigningStatus.REJECTED || envelope.status === DocumentStatus.REJECTED,
+    isCompleted:
+      recipient.signingStatus === SigningStatus.SIGNED ||
+      envelope.status === DocumentStatus.COMPLETED,
+    isRejected:
+      recipient.signingStatus === SigningStatus.REJECTED ||
+      envelope.status === DocumentStatus.REJECTED,
     isExpired: isRecipientExpired(recipient),
     sender,
     settings: {

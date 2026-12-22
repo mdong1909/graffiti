@@ -1,29 +1,45 @@
-import { db } from '@graffiti/db';
-import { DocumentSource, DocumentStatus, EnvelopeType, TeamType, RecipientRole, SendStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
-import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
-import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { and, eq } from 'drizzle-orm';
-import { createElement } from 'react';
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { buildEnvelopeIdWhere } from '../_envelope-id-where';
+import { db } from "@graffiti/db";
+import {
+  DocumentSource,
+  DocumentStatus,
+  EnvelopeType,
+  TeamType,
+  RecipientRole,
+  SendStatus,
+} from "@graffiti/db/enums";
+import { documentAuditLogs, envelopes, recipients, users } from "@graffiti/db/schema";
+import { DocumentInviteEmailTemplate } from "@graffiti/email/templates/document-invite";
+import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
+import { and, eq } from "drizzle-orm";
+import { createElement } from "react";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from '@graffiti/email/mailer';
-import { getAppUrl } from '../../../constants/app';
-import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
-import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
-import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
-import { updateRecipientNextReminder } from '../../../server-only/recipient/update-recipient-next-reminder';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
-import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
-import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendSigningEmailJobDefinition } from './send-signing-email';
+import { sendMail } from "@graffiti/email/mailer";
+import { getAppUrl } from "../../../constants/app";
+import {
+  RECIPIENT_ROLE_TO_EMAIL_TYPE,
+  RECIPIENT_ROLES_DESCRIPTION,
+} from "../../../constants/recipient-roles";
+import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";
+import { getEmailContext } from "../../../server-only/email/get-email-context";
+import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
+import { updateRecipientNextReminder } from "../../../server-only/recipient/update-recipient-next-reminder";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";
+import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
+import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
+import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
+import { renderCustomEmailTemplate } from "../../../utils/render-custom-email-template";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendSigningEmailJobDefinition } from "./send-signing-email";
 
-export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSendSigningEmailJobDefinition;
+  io: JobRunIO;
+}) => {
   const { userId, envelopeId, recipientId, requestMetadata } = payload;
 
   const [user, envelope, recipient] = await Promise.all([
@@ -42,7 +58,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         buildEnvelopeIdWhere(
           unsafeBuildEnvelopeIdQuery(
             {
-              type: 'envelopeId',
+              type: "envelopeId",
               id: envelopeId,
             },
             EnvelopeType.DOCUMENT,
@@ -75,15 +91,15 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   ]);
 
   if (!user) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'User not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "User not found" });
   }
 
   if (!envelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
   if (!recipient) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Recipient not found" });
   }
 
   const { documentMeta, team } = envelope;
@@ -100,14 +116,15 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     return;
   }
 
-  const { branding, settings, teamType, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
-    emailType: 'RECIPIENT',
-    source: {
-      type: 'team',
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { branding, settings, teamType, replyToEmail, teamId, claims, emailsDisabled } =
+    await getEmailContext({
+      emailType: "RECIPIENT",
+      source: {
+        type: "team",
+        teamId: envelope.teamId,
+      },
+      meta: envelope.documentMeta,
+    });
 
   // Don't send signing invitations if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -124,7 +141,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-  let emailMessage = customEmail?.message || '';
+  let emailMessage = customEmail?.message || "";
   let emailSubject = `Please ${recipientActionVerb} this document`;
 
   if (selfSigner) {
@@ -139,10 +156,10 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
   if (teamType === TeamType.TEAM) {
     emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
-    emailMessage = customEmail?.message ?? '';
+    emailMessage = customEmail?.message ?? "";
 
     if (!emailMessage) {
-      const inviterName = user.name || '';
+      const inviterName = user.name || "";
 
       emailMessage = settings.includeSenderDetails
         ? `${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
@@ -151,12 +168,12 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   }
 
   const customEmailTemplate = {
-    'signer.name': name,
-    'signer.email': email,
-    'document.name': envelope.title,
+    "signer.name": name,
+    "signer.email": email,
+    "document.name": envelope.title,
   };
 
-  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
   const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
@@ -181,12 +198,12 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
       await assertTeamRatesAndLimits({
         teamId,
         teamClaim: claims,
-        type: 'email',
+        type: "email",
         count: 1,
       });
     } catch {
       io.logger.warn({
-        msg: 'Recipient signing email dropped: org rate limit exceeded',
+        msg: "Recipient signing email dropped: org rate limit exceeded",
         teamId,
         recipientId: recipient.id,
         envelopeId: envelope.id,
@@ -196,14 +213,17 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
       return;
     }
 
-    await io.runTask('send-signing-email', async () => {
+    await io.runTask("send-signing-email", async () => {
       await sendMail({
         to: {
           name: recipient.name,
           address: recipient.email,
         },
         replyTo: replyToEmail,
-        subject: renderCustomEmailTemplate(documentMeta?.subject || emailSubject, customEmailTemplate),
+        subject: renderCustomEmailTemplate(
+          documentMeta?.subject || emailSubject,
+          customEmailTemplate,
+        ),
         react: template,
         branding,
         headers: buildEnvelopeEmailHeaders({
@@ -217,7 +237,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
   const sentAt = new Date();
 
-  await io.runTask('update-recipient', async () => {
+  await io.runTask("update-recipient", async () => {
     await db
       .update(recipients)
       .set({

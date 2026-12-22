@@ -1,10 +1,10 @@
-import { Indicator, ThemeIcon } from '@mantine/core';
-import { IconContext } from '@phosphor-icons/react';
-import type { Icon, IconProps } from '@phosphor-icons/react';
-import type { CSSProperties, ReactNode } from 'react';
+import { Indicator, ThemeIcon } from "@mantine/core";
+import { IconContext } from "@phosphor-icons/react";
+import type { Icon, IconProps } from "@phosphor-icons/react";
+import type { CSSProperties, ReactNode } from "react";
 
-import { readableText } from '../gravity/base/color';
-import type { PositiveColor, ToolColor } from '../gravity/base/color';
+import { readableText } from "../gravity/base/color";
+import type { PositiveColor, ToolColor } from "../gravity/base/color";
 
 const MARK_SIZES = {
   xs: { box: 20, glyph: 12, font: 9 },
@@ -15,15 +15,15 @@ const MARK_SIZES = {
 
 type MarkSize = keyof typeof MARK_SIZES;
 
-export type MarkColor = ToolColor | 'gray' | PositiveColor;
+export type MarkColor = ToolColor | "gray" | PositiveColor;
 
 // Bold in the small marks and duotone in the large one, an empty or error page's state icon.
 // A glyph in the children that sets its own weight or size keeps it.
 const MARK_ICONS = {
-  xs: { size: MARK_SIZES.xs.glyph, weight: 'bold' },
-  sm: { size: MARK_SIZES.sm.glyph, weight: 'bold' },
-  md: { size: MARK_SIZES.md.glyph, weight: 'bold' },
-  lg: { size: MARK_SIZES.lg.glyph, weight: 'duotone' },
+  xs: { size: MARK_SIZES.xs.glyph, weight: "bold" },
+  sm: { size: MARK_SIZES.sm.glyph, weight: "bold" },
+  md: { size: MARK_SIZES.md.glyph, weight: "bold" },
+  lg: { size: MARK_SIZES.lg.glyph, weight: "duotone" },
 } satisfies Record<MarkSize, IconProps>;
 
 type MarkProps = {
@@ -47,7 +47,7 @@ type MarkProps = {
 export const Mark = ({
   color,
   icon: MarkIcon,
-  size = 'sm',
+  size = "sm",
   label,
   unread = false,
   className,
@@ -58,7 +58,7 @@ export const Mark = ({
 
   // A label is words, so it takes the colour's readable shade: the icon shade falls under 4.5:1
   // on yellow's tint in light mode.
-  const isWords = !MarkIcon && (typeof children === 'string' || typeof children === 'number');
+  const isWords = !MarkIcon && (typeof children === "string" || typeof children === "number");
 
   const mark = (
     <ThemeIcon
@@ -67,15 +67,17 @@ export const Mark = ({
       size={box}
       radius="md"
       fw={700}
-      c={isWords && color !== 'gray' ? readableText(color) : undefined}
+      c={isWords && color !== "gray" ? readableText(color) : undefined}
       className={className}
-      style={{ flex: 'none', fontSize: font, fontVariantNumeric: 'tabular-nums', ...style }}
+      style={{ flex: "none", fontSize: font, fontVariantNumeric: "tabular-nums", ...style }}
       data-mark
-      role={label ? 'img' : undefined}
+      role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <IconContext.Provider value={MARK_ICONS[size]}>{MarkIcon ? <MarkIcon /> : children}</IconContext.Provider>
+      <IconContext.Provider value={MARK_ICONS[size]}>
+        {MarkIcon ? <MarkIcon /> : children}
+      </IconContext.Provider>
     </ThemeIcon>
   );
 
@@ -84,7 +86,15 @@ export const Mark = ({
   }
 
   return (
-    <Indicator inline display="inline-flex" size={7} offset={1} color="red" zIndex={1} style={{ flex: 'none' }}>
+    <Indicator
+      inline
+      display="inline-flex"
+      size={7}
+      offset={1}
+      color="red"
+      zIndex={1}
+      style={{ flex: "none" }}
+    >
       {mark}
     </Indicator>
   );

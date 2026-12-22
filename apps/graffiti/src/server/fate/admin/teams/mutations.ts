@@ -1,32 +1,40 @@
-import { TeamType } from '@graffiti/db/enums';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { adminDeleteTeam } from '@graffiti/lib/server-only/admin/admin-delete-team';
-import { adminDeleteTeamMember } from '@graffiti/lib/server-only/admin/admin-delete-team-member';
-import { adminUpdateTeam } from '@graffiti/lib/server-only/admin/admin-update-team';
-import { adminUpdateTeamMemberRole } from '@graffiti/lib/server-only/admin/admin-update-team-member-role';
-import { createSubscriptionClaim } from '@graffiti/lib/server-only/admin/create-subscription-claim';
-import { deleteSubscriptionClaim } from '@graffiti/lib/server-only/admin/delete-subscription-claim';
-import { resetTeamMonthlyStat } from '@graffiti/lib/server-only/admin/reset-team-monthly-stat';
-import { updateSubscriptionClaim } from '@graffiti/lib/server-only/admin/update-subscription-claim';
-import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { ZSubscriptionClaimDataSchema } from '@graffiti/lib/types/admin/subscription-claim';
-import { ZAdminTeamDataSchema, ZAdminTeamRoleSelectionSchema } from '@graffiti/lib/types/admin/team';
-import { ZNameSchema } from '@graffiti/lib/types/name';
-import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { ZTeamUrlSchema } from '@graffiti/lib/types/team-url';
-import { prefixedId } from '@graffiti/lib/universal/id';
-import { dataView } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import { TeamType } from "@graffiti/db/enums";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { adminDeleteTeam } from "@graffiti/lib/server-only/admin/admin-delete-team";
+import { adminDeleteTeamMember } from "@graffiti/lib/server-only/admin/admin-delete-team-member";
+import { adminUpdateTeam } from "@graffiti/lib/server-only/admin/admin-update-team";
+import { adminUpdateTeamMemberRole } from "@graffiti/lib/server-only/admin/admin-update-team-member-role";
+import { createSubscriptionClaim } from "@graffiti/lib/server-only/admin/create-subscription-claim";
+import { deleteSubscriptionClaim } from "@graffiti/lib/server-only/admin/delete-subscription-claim";
+import { resetTeamMonthlyStat } from "@graffiti/lib/server-only/admin/reset-team-monthly-stat";
+import { updateSubscriptionClaim } from "@graffiti/lib/server-only/admin/update-subscription-claim";
+import { getSubscriptionClaim } from "@graffiti/lib/server-only/subscription/get-subscription-claim";
+import { createTeam } from "@graffiti/lib/server-only/team/create-team";
+import { ZSubscriptionClaimDataSchema } from "@graffiti/lib/types/admin/subscription-claim";
+import {
+  ZAdminTeamDataSchema,
+  ZAdminTeamRoleSelectionSchema,
+} from "@graffiti/lib/types/admin/team";
+import { ZNameSchema } from "@graffiti/lib/types/name";
+import { INTERNAL_CLAIM_ID } from "@graffiti/lib/types/subscription";
+import { ZTeamUrlSchema } from "@graffiti/lib/types/team-url";
+import { prefixedId } from "@graffiti/lib/universal/id";
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import type { FateContext } from '../../context';
-import { readRecord } from '../../define';
-import type { FateSelection } from '../../define';
-import { adminMutation } from '../guard';
-import { adminResultDataView } from '../result';
-import { adminTeamDataView, loadAdminTeamRecord, subscriptionClaimDataView, toSubscriptionClaimRecord } from './types';
-import type { AdminTeam, AdminTeamRecord } from './types';
+import type { FateContext } from "../../context";
+import { readRecord } from "../../define";
+import type { FateSelection } from "../../define";
+import { adminMutation } from "../guard";
+import { adminResultDataView } from "../result";
+import {
+  adminTeamDataView,
+  loadAdminTeamRecord,
+  subscriptionClaimDataView,
+  toSubscriptionClaimRecord,
+} from "./types";
+import type { AdminTeam, AdminTeamRecord } from "./types";
 
 export type AdminTeamUpdateRecord = {
   id: number;
@@ -40,13 +48,17 @@ export type AdminTeamUpdateRecord = {
 /**
  * What updating a team answers: the team as it now is, and whether its owner was notified.
  */
-export const adminTeamUpdateDataView = dataView<AdminTeamUpdateRecord>('AdminTeamUpdate')({
+export const adminTeamUpdateDataView = dataView<AdminTeamUpdateRecord>("AdminTeamUpdate")({
   id: true,
   isNotificationSent: true,
   team: adminTeamDataView,
 });
 
-export type AdminTeamUpdate = Entity<typeof adminTeamUpdateDataView, 'AdminTeamUpdate', { team: AdminTeam }>;
+export type AdminTeamUpdate = Entity<
+  typeof adminTeamUpdateDataView,
+  "AdminTeamUpdate",
+  { team: AdminTeam }
+>;
 
 export const ZCreateAdminTeamInputSchema = z.object({
   ownerUserId: z.number(),
@@ -70,7 +82,7 @@ export const ZDeleteAdminTeamInputSchema = z.object({
 
 export const ZResetTeamMonthlyStatInputSchema = z.object({
   teamId: z.number().min(1),
-  counter: z.enum(['document', 'email', 'api']),
+  counter: z.enum(["document", "email", "api"]),
 });
 
 export const ZPromoteMemberToOwnerInputSchema = z.object({
@@ -99,8 +111,8 @@ export const ZDeleteSubscriptionClaimInputSchema = z.object({
 });
 
 export const adminTeamMutations = {
-  'adminTeam.create': adminMutation({
-    type: 'AdminResult',
+  "adminTeam.create": adminMutation({
+    type: "AdminResult",
     input: ZCreateAdminTeamInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { ownerUserId, data } = input;
@@ -110,7 +122,7 @@ export const adminTeamMutations = {
       const team = await createTeam({
         userId: ownerUserId,
         teamName: data.name,
-        teamUrl: data.url ?? prefixedId('team'),
+        teamUrl: data.url ?? prefixedId("team"),
         type: TeamType.TEAM,
         claim: freeSubscriptionClaim,
       });
@@ -126,8 +138,8 @@ export const adminTeamMutations = {
     },
   }),
 
-  'adminTeam.update': adminMutation({
-    type: 'AdminTeamUpdate',
+  "adminTeam.update": adminMutation({
+    type: "AdminTeamUpdate",
     input: ZUpdateAdminTeamInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { teamId, data, notifyTeam } = input;
@@ -151,8 +163,8 @@ export const adminTeamMutations = {
     },
   }),
 
-  'adminTeam.delete': adminMutation({
-    type: 'AdminResult',
+  "adminTeam.delete": adminMutation({
+    type: "AdminResult",
     input: ZDeleteAdminTeamInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, teamName, sendEmailToOwner } = input;
@@ -175,8 +187,8 @@ export const adminTeamMutations = {
     },
   }),
 
-  'adminTeam.resetMonthlyStat': adminMutation({
-    type: 'AdminTeam',
+  "adminTeam.resetMonthlyStat": adminMutation({
+    type: "AdminTeam",
     input: ZResetTeamMonthlyStatInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { teamId, counter } = input;
@@ -190,8 +202,8 @@ export const adminTeamMutations = {
     },
   }),
 
-  'adminTeamMember.promoteToOwner': adminMutation({
-    type: 'AdminTeam',
+  "adminTeamMember.promoteToOwner": adminMutation({
+    type: "AdminTeam",
     input: ZPromoteMemberToOwnerInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { teamId, userId } = input;
@@ -199,15 +211,15 @@ export const adminTeamMutations = {
       await adminUpdateTeamMemberRole({
         teamId,
         userId,
-        role: 'OWNER',
+        role: "OWNER",
       });
 
       return await readAdminTeam(ctx, teamId, selection);
     },
   }),
 
-  'adminTeamMember.updateRole': adminMutation({
-    type: 'AdminTeam',
+  "adminTeamMember.updateRole": adminMutation({
+    type: "AdminTeam",
     input: ZUpdateAdminTeamMemberRoleInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { teamId, userId, role } = input;
@@ -222,8 +234,8 @@ export const adminTeamMutations = {
     },
   }),
 
-  'adminTeamMember.delete': adminMutation({
-    type: 'AdminTeam',
+  "adminTeamMember.delete": adminMutation({
+    type: "AdminTeam",
     input: ZDeleteAdminTeamMemberInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { teamId, memberId } = input;
@@ -237,18 +249,23 @@ export const adminTeamMutations = {
     },
   }),
 
-  'subscriptionClaim.create': adminMutation({
-    type: 'SubscriptionClaim',
+  "subscriptionClaim.create": adminMutation({
+    type: "SubscriptionClaim",
     input: ZSubscriptionClaimDataSchema,
     resolve: async ({ ctx, input, selection }) => {
       const claim = await createSubscriptionClaim(input);
 
-      return await readRecord(ctx, subscriptionClaimDataView, toSubscriptionClaimRecord(claim), selection);
+      return await readRecord(
+        ctx,
+        subscriptionClaimDataView,
+        toSubscriptionClaimRecord(claim),
+        selection,
+      );
     },
   }),
 
-  'subscriptionClaim.update': adminMutation({
-    type: 'SubscriptionClaim',
+  "subscriptionClaim.update": adminMutation({
+    type: "SubscriptionClaim",
     input: ZUpdateSubscriptionClaimInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { id, data } = input;
@@ -258,12 +275,17 @@ export const adminTeamMutations = {
         data,
       });
 
-      return await readRecord(ctx, subscriptionClaimDataView, toSubscriptionClaimRecord(claim), selection);
+      return await readRecord(
+        ctx,
+        subscriptionClaimDataView,
+        toSubscriptionClaimRecord(claim),
+        selection,
+      );
     },
   }),
 
-  'subscriptionClaim.delete': adminMutation({
-    type: 'AdminResult',
+  "subscriptionClaim.delete": adminMutation({
+    type: "AdminResult",
     input: ZDeleteSubscriptionClaimInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       const { id } = input;
@@ -289,7 +311,7 @@ const requireAdminTeamRecord = async (teamId: number) => {
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 

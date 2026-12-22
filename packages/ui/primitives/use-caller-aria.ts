@@ -1,5 +1,5 @@
-import { useMergedRef } from '@mantine/hooks';
-import * as React from 'react';
+import { useMergedRef } from "@mantine/hooks";
+import * as React from "react";
 
 type AriaValue = string | boolean | undefined;
 
@@ -10,7 +10,7 @@ type AriaValue = string | boolean | undefined;
  */
 export const useCallerAria = <T extends HTMLElement>(
   forwardedRef: React.ForwardedRef<T>,
-  aria: { 'aria-describedby'?: string; 'aria-invalid'?: AriaValue },
+  aria: { "aria-describedby"?: string; "aria-invalid"?: AriaValue },
 ) => {
   const ownRef = React.useRef<T | null>(null);
 
@@ -22,7 +22,7 @@ export const useCallerAria = <T extends HTMLElement>(
     }
 
     for (const [name, value] of Object.entries(aria)) {
-      if (value === undefined || value === '') {
+      if (value === undefined || value === "") {
         node.removeAttribute(name);
       } else {
         node.setAttribute(name, String(value));

@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-const ZAdminSearchResultTypeSchema = z.enum(['document', 'user', 'team', 'recipient']);
+const ZAdminSearchResultTypeSchema = z.enum(["document", "user", "team", "recipient"]);
 
 const ZAdminSearchResultSchema = z.object({
   label: z.string(),

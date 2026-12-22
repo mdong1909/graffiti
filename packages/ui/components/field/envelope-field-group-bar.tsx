@@ -1,22 +1,22 @@
-import type { Field } from '@graffiti/db/types';
-import { VisuallyHidden } from '@mantine/core';
-import { CaretDownIcon, CaretUpIcon, LinkIcon } from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
+import type { Field } from "@graffiti/db/types";
+import { VisuallyHidden } from "@mantine/core";
+import { CaretDownIcon, CaretUpIcon, LinkIcon } from "@phosphor-icons/react";
+import { motion } from "framer-motion";
 
-import { getRecipientColorStyles } from '../../lib/recipient-color-classes';
-import type { TRecipientColor } from '../../lib/recipient-colors';
-import { cn } from '../../lib/utils';
-import classes from './field.module.css';
+import { getRecipientColorStyles } from "../../lib/recipient-color-classes";
+import type { TRecipientColor } from "../../lib/recipient-colors";
+import { cn } from "../../lib/utils";
+import classes from "./field.module.css";
 
 const BAR_OFFSET_PX = 4;
 
 /**
  * Marks the bar so clicks inside it can be told apart from clicks elsewhere on the page.
  */
-export const FIELD_GROUP_BAR_DATA_ATTRIBUTE = 'data-field-group-bar';
+export const FIELD_GROUP_BAR_DATA_ATTRIBUTE = "data-field-group-bar";
 
 export type EnvelopeFieldGroupBarProps = {
-  field: Pick<Field, 'id' | 'positionX' | 'positionY' | 'width'>;
+  field: Pick<Field, "id" | "positionX" | "positionY" | "width">;
   /**
    * One based position of the field within its group.
    */
@@ -68,7 +68,7 @@ export const EnvelopeFieldGroupBar = ({
       <motion.div
         data-testid="field-group-bar"
         data-field-id={field.id}
-        {...{ [FIELD_GROUP_BAR_DATA_ATTRIBUTE]: '' }}
+        {...{ [FIELD_GROUP_BAR_DATA_ATTRIBUTE]: "" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0 } }}
         exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -77,7 +77,12 @@ export const EnvelopeFieldGroupBar = ({
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}
       >
-        <LinkIcon className={classes.groupBarIcon} size={16} style={{ color: ringColor }} aria-hidden="true" />
+        <LinkIcon
+          className={classes.groupBarIcon}
+          size={16}
+          style={{ color: ringColor }}
+          aria-hidden="true"
+        />
 
         <span>Grouped field</span>
 
@@ -95,7 +100,12 @@ export const EnvelopeFieldGroupBar = ({
           <VisuallyHidden>Previous field in group</VisuallyHidden>
         </button>
 
-        <button type="button" data-testid="field-group-bar-next" className={classes.groupBarButton} onClick={onNext}>
+        <button
+          type="button"
+          data-testid="field-group-bar-next"
+          className={classes.groupBarButton}
+          onClick={onNext}
+        >
           <CaretDownIcon size={16} />
           <VisuallyHidden>Next field in group</VisuallyHidden>
         </button>

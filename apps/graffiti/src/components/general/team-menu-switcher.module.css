@@ -92,7 +92,7 @@
     color: var(--mantine-color-dimmed);
   }
 
-  .item[data-highlighted='true'] {
+  .item[data-highlighted="true"] {
     background-color: var(--mantine-color-default-hover);
   }
 
@@ -112,7 +112,7 @@
     white-space: nowrap;
   }
 
-  .itemName[data-selected='true'] {
+  .itemName[data-selected="true"] {
     font-weight: 600;
   }
 

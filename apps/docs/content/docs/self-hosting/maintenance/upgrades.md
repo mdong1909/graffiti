@@ -57,6 +57,7 @@ kubectl get deployment documenso -n documenso -o jsonpath='{.spec.template.spec.
 ### Check for New Releases
 
 View available releases on GitHub:
+
 ```bash
 curl -s https://api.github.com/repos/documenso/documenso/releases/latest | grep tag_name
 ```
@@ -103,6 +104,7 @@ kubectl exec -n documenso deploy/postgres -- pg_dump -U documenso documenso > ba
 **External Database**
 
 Use your database provider's backup tools or `pg_dump`:
+
 ```bash
 pg_dump "postgresql://user:password@host:5432/documenso" > backup-$(date +%Y%m%d-%H%M%S).sql
 ```
@@ -120,6 +122,7 @@ cp .env .env.backup-$(date +%Y%m%d)
 **Kubernetes**
 
 Export your secrets and configmaps:
+
 ```bash
 kubectl get secret documenso-secrets -n documenso -o yaml > secrets-backup.yaml
 kubectl get configmap documenso-config -n documenso -o yaml > configmap-backup.yaml
@@ -136,6 +139,7 @@ See [Backups](/docs/self-hosting/maintenance/backups) for automated backup strat
 <div class="step">
 
 ### Pull the new image
+
 ```bash
 docker pull documenso/documenso:<version>
 ```
@@ -147,6 +151,7 @@ Replace `<version>` with your target version.
 <div class="step">
 
 ### Stop the current container
+
 ```bash
 docker stop documenso
 docker rm documenso
@@ -157,6 +162,7 @@ docker rm documenso
 <div class="step">
 
 ### Start with the new image
+
 ```bash
 docker run -d \
   --name documenso \
@@ -171,6 +177,7 @@ docker run -d \
 <div class="step">
 
 ### Verify the upgrade
+
 ```bash
 docker logs -f documenso
 ```
@@ -178,6 +185,7 @@ docker logs -f documenso
 Wait for "Ready" or "Listening on port 3000" in the output.
 
 Test the health endpoint:
+
 ```bash
 curl http://localhost:3000/api/health
 ```
@@ -195,6 +203,7 @@ curl http://localhost:3000/api/health
 ### Update the image tag
 
 Edit `compose.yml` or your `.env` file to specify the new version:
+
 ```yaml
 services:
   documenso:
@@ -202,10 +211,12 @@ services:
 ```
 
 Or if using environment variable substitution:
+
 ```bash
 # In .env
 DOCUMENSO_VERSION=<version>
 ```
+
 ```yaml
 # In compose.yml
 services:
@@ -218,6 +229,7 @@ services:
 <div class="step">
 
 ### Pull the new image
+
 ```bash
 docker compose pull
 ```
@@ -227,6 +239,7 @@ docker compose pull
 <div class="step">
 
 ### Apply the update
+
 ```bash
 docker compose --env-file .env up -d
 ```
@@ -238,6 +251,7 @@ Docker Compose recreates containers that have changed images.
 <div class="step">
 
 ### Verify the upgrade
+
 ```bash
 docker compose ps
 docker compose logs -f documenso
@@ -258,6 +272,7 @@ Confirm the container is running and healthy.
 ### Update the deployment image
 
 Edit the deployment directly:
+
 ```bash
 kubectl set image deployment/documenso \
   documenso=documenso/documenso:<version> \
@@ -265,6 +280,7 @@ kubectl set image deployment/documenso \
 ```
 
 Or update your manifest file:
+
 ```yaml
 spec:
   template:
@@ -275,6 +291,7 @@ spec:
 ```
 
 Then apply:
+
 ```bash
 kubectl apply -f deployment.yaml
 ```
@@ -284,11 +301,13 @@ kubectl apply -f deployment.yaml
 <div class="step">
 
 ### Monitor the rollout
+
 ```bash
 kubectl rollout status deployment/documenso -n documenso
 ```
 
 Watch pods transition:
+
 ```bash
 kubectl get pods -n documenso -w
 ```
@@ -300,11 +319,13 @@ kubectl get pods -n documenso -w
 ### Verify the upgrade
 
 Check the new pods are running:
+
 ```bash
 kubectl get pods -n documenso -o wide
 ```
 
 Test the health endpoint:
+
 ```bash
 kubectl port-forward svc/documenso 3000:80 -n documenso &
 curl http://localhost:3000/api/health
@@ -401,6 +422,7 @@ Consider running migrations manually before upgrading (see Manual Migration belo
 ### Manual Migration (Advanced)
 
 To run migrations manually before upgrading:
+
 ```bash
 # Pull the new image
 docker pull documenso/documenso:<version>
@@ -480,6 +502,7 @@ Plan for potential downtime.
 ### Environment Variable Changes
 
 Compare your current environment with the latest example:
+
 ```bash
 # Download latest example
 curl -O https://raw.githubusercontent.com/documenso/documenso/main/.env.example
@@ -556,6 +579,7 @@ psql "postgresql://user:password@host:5432/documenso" < backup-20240115-120000.s
 **Check logs:** `docker logs documenso`
 
 **Common causes:**
+
 - Missing env variable: check release notes for new required variables
 - Database connection error: verify database is accessible and credentials are valid
 - Migration failure: check logs for the specific migration error
@@ -564,12 +588,14 @@ psql "postgresql://user:password@host:5432/documenso" < backup-20240115-120000.s
 
 ::: details Migration errors
 **What to do:**
+
 - Check the specific error in the logs
 - Verify database connectivity
 - Ensure the database user has `ALTER` permissions
 - Check for sufficient disk space on the database server
 
 **Test connectivity:**
+
 ```bash
 docker run --rm postgres:15 psql "postgresql://user:password@host:5432/documenso" -c "SELECT 1"
 ```
@@ -577,6 +603,7 @@ docker run --rm postgres:15 psql "postgresql://user:password@host:5432/documenso
 
 ::: details Application errors after upgrade
 **If the application starts but behaves unexpectedly:**
+
 - Clear browser cache and cookies
 - Check for new environment variables in release notes
 - Verify all environment variables are correctly set
@@ -589,6 +616,7 @@ docker logs documenso 2>&1 | grep -i -E "(warn|error)"
 
 ::: details Performance issues after upgrade
 **If performance degrades:**
+
 - New indexes being created can cause temporary slowdown (normal)
 - Monitor database CPU and memory usage
 - Review release notes for known performance impacts
@@ -597,6 +625,7 @@ docker logs documenso 2>&1 | grep -i -E "(warn|error)"
 
 ::: details Rollback failed
 **If rollback also fails:**
+
 - Verify the old image tag exists and is accessible
 - Check that your backup is valid and complete
 - Review environment configuration for any changes

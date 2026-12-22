@@ -1,31 +1,34 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, fields, recipients, signatures } from '@graffiti/db/schema';
-import type { Field, Recipient } from '@graffiti/db/types';
-import { isFieldGroupValueShared } from '@graffiti/lib/constants/field-groups';
-import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { validateFieldAuth } from '@graffiti/lib/server-only/document/validate-field-auth';
-import { lockFieldForSigning } from '@graffiti/lib/server-only/field/lock-field-for-signing';
-import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { db } from "@graffiti/db";
+import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, fields, recipients, signatures } from "@graffiti/db/schema";
+import type { Field, Recipient } from "@graffiti/db/types";
+import { isFieldGroupValueShared } from "@graffiti/lib/constants/field-groups";
+import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { validateFieldAuth } from "@graffiti/lib/server-only/document/validate-field-auth";
+import { lockFieldForSigning } from "@graffiti/lib/server-only/field/lock-field-for-signing";
+import { assertSenderNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
 import {
   extractFieldInsertionValues,
   extractGroupedCheckboxInsertionValues,
   extractGroupedRadioInsertionValues,
-} from '@graffiti/lib/utils/envelope-signing';
-import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@graffiti/lib/utils/envelope-signing';
-import { getRecipientFieldsCondition } from '@graffiti/lib/utils/recipient-conditions';
-import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
-import { and, asc, eq, inArray } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+} from "@graffiti/lib/utils/envelope-signing";
+import type {
+  ExtractFieldInsertionValuesOptions,
+  FieldInsertionValues,
+} from "@graffiti/lib/utils/envelope-signing";
+import { getRecipientFieldsCondition } from "@graffiti/lib/utils/recipient-conditions";
+import { assertRecipientNotExpired } from "@graffiti/lib/utils/recipients";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { match } from "ts-pattern";
 
 import type {
   TSignEnvelopeFieldRequest,
   TSignEnvelopeFieldValue,
-} from '@graffiti/lib/types/signing/sign-envelope-field';
-import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+} from "@graffiti/lib/types/signing/sign-envelope-field";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
 
 export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
   /**
@@ -119,7 +122,10 @@ export const signEnvelopeField = async ({
   assertRecipientNotExpired(recipient);
   assertRecipientNotExpired(field.recipient);
 
-  if (recipient.signingStatus === SigningStatus.SIGNED || field.recipient.signingStatus === SigningStatus.SIGNED) {
+  if (
+    recipient.signingStatus === SigningStatus.SIGNED ||
+    field.recipient.signingStatus === SigningStatus.SIGNED
+  ) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Recipient ${recipient.id} has already signed`,
     });
@@ -159,7 +165,8 @@ export const signEnvelopeField = async ({
 
     assertFieldAcceptsValue({ recipient: lockedRecipient, field: lockedField, fieldValue });
 
-    const assistant = lockedRecipient.role === RecipientRole.ASSISTANT ? lockedRecipient : undefined;
+    const assistant =
+      lockedRecipient.role === RecipientRole.ASSISTANT ? lockedRecipient : undefined;
 
     let groupFields: Array<Field> = [lockedField];
 
@@ -189,14 +196,21 @@ export const signEnvelopeField = async ({
     const fieldIdsToLog = new Set(
       fieldInsertionValues
         .filter((insertionValues) => {
-          const previousField = groupFields.find((groupField) => groupField.id === insertionValues.fieldId);
+          const previousField = groupFields.find(
+            (groupField) => groupField.id === insertionValues.fieldId,
+          );
 
-          return insertionValues.fieldId === lockedField.id || insertionValues.customText !== previousField?.customText;
+          return (
+            insertionValues.fieldId === lockedField.id ||
+            insertionValues.customText !== previousField?.customText
+          );
         })
         .map((insertionValues) => insertionValues.fieldId),
     );
 
-    const isUninserting = fieldInsertionValues.every((insertionValues) => !insertionValues.inserted);
+    const isUninserting = fieldInsertionValues.every(
+      (insertionValues) => !insertionValues.inserted,
+    );
 
     if (isUninserting) {
       const updatedFields = await Promise.all(
@@ -204,7 +218,7 @@ export const signEnvelopeField = async ({
           const [updatedField] = await tx
             .update(fields)
             .set({
-              customText: '',
+              customText: "",
               inserted: false,
             })
             .where(eq(fields.id, insertionValues.fieldId))
@@ -220,7 +234,9 @@ export const signEnvelopeField = async ({
 
       await tx.delete(signatures).where(eq(signatures.fieldId, lockedField.id));
 
-      const uninsertedFields = updatedFields.filter((updatedField) => fieldIdsToLog.has(updatedField.id));
+      const uninsertedFields = updatedFields.filter((updatedField) =>
+        fieldIdsToLog.has(updatedField.id),
+      );
 
       if (!assistant && uninsertedFields.length > 0) {
         await tx.insert(documentAuditLogs).values(
@@ -275,7 +291,7 @@ export const signEnvelopeField = async ({
     const updatedField = updatedFields.find((currentField) => currentField.id === lockedField.id);
 
     if (!updatedField) {
-      throw new Error('Not possible');
+      throw new Error("Not possible");
     }
 
     // Update the signature and mutate the response to contain
@@ -305,7 +321,8 @@ export const signEnvelopeField = async ({
     }
 
     const isOptionGroup =
-      Boolean(lockedField.groupId) && (lockedField.type === FieldType.RADIO || lockedField.type === FieldType.CHECKBOX);
+      Boolean(lockedField.groupId) &&
+      (lockedField.type === FieldType.RADIO || lockedField.type === FieldType.CHECKBOX);
 
     // A field of a radio or checkbox group can lose its value while its group stays answered,
     // such as a radio whose selection moved to another field of the group. It is logged as
@@ -346,16 +363,29 @@ export const signEnvelopeField = async ({
               field: match(insertedField.type)
                 .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
                   type,
-                  data: signatureImageAsBase64 || typedSignature || '',
+                  data: signatureImageAsBase64 || typedSignature || "",
                 }))
-                .with(FieldType.DATE, FieldType.EMAIL, FieldType.NAME, FieldType.TEXT, FieldType.INITIALS, (type) => ({
-                  type,
-                  data: insertedField.customText,
-                }))
-                .with(FieldType.NUMBER, FieldType.RADIO, FieldType.CHECKBOX, FieldType.DROPDOWN, (type) => ({
-                  type,
-                  data: insertedField.customText,
-                }))
+                .with(
+                  FieldType.DATE,
+                  FieldType.EMAIL,
+                  FieldType.NAME,
+                  FieldType.TEXT,
+                  FieldType.INITIALS,
+                  (type) => ({
+                    type,
+                    data: insertedField.customText,
+                  }),
+                )
+                .with(
+                  FieldType.NUMBER,
+                  FieldType.RADIO,
+                  FieldType.CHECKBOX,
+                  FieldType.DROPDOWN,
+                  (type) => ({
+                    type,
+                    data: insertedField.customText,
+                  }),
+                )
                 .exhaustive(),
               fieldSecurity: derivedRecipientActionAuth
                 ? {
@@ -397,12 +427,16 @@ export const signEnvelopeField = async ({
 };
 
 type AssertFieldAcceptsValueOptions = {
-  recipient: Pick<Recipient, 'id' | 'role'>;
-  field: Pick<Field, 'id' | 'type' | 'recipientId' | 'fieldMeta'>;
+  recipient: Pick<Recipient, "id" | "role">;
+  field: Pick<Field, "id" | "type" | "recipientId" | "fieldMeta">;
   fieldValue: TSignEnvelopeFieldValue;
 };
 
-const assertFieldAcceptsValue = ({ recipient, field, fieldValue }: AssertFieldAcceptsValueOptions) => {
+const assertFieldAcceptsValue = ({
+  recipient,
+  field,
+  fieldValue,
+}: AssertFieldAcceptsValueOptions) => {
   if (
     field.type === FieldType.SIGNATURE &&
     recipient.id !== field.recipientId &&
@@ -415,7 +449,7 @@ const assertFieldAcceptsValue = ({ recipient, field, fieldValue }: AssertFieldAc
 
   if (fieldValue.type !== field.type) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Selected values do not match the field values',
+      message: "Selected values do not match the field values",
     });
   }
 
@@ -431,7 +465,7 @@ type ExtractSignedFieldInsertionValuesOptions = {
   /** Every field in the field's group, or only the field itself if it is not grouped. */
   groupFields: Array<Field>;
   fieldValue: TSignEnvelopeFieldValue;
-  documentMeta: ExtractFieldInsertionValuesOptions['documentMeta'];
+  documentMeta: ExtractFieldInsertionValuesOptions["documentMeta"];
 };
 
 const extractSignedFieldInsertionValues = ({
@@ -444,7 +478,7 @@ const extractSignedFieldInsertionValues = ({
     .with({ type: FieldType.RADIO, isGrouped: true }, () => {
       if (fieldValue.type !== FieldType.RADIO) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Selected values do not match the field values',
+          message: "Selected values do not match the field values",
         });
       }
 
@@ -457,7 +491,7 @@ const extractSignedFieldInsertionValues = ({
     .with({ type: FieldType.CHECKBOX, isGrouped: true }, () => {
       if (fieldValue.type !== FieldType.CHECKBOX) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Selected values do not match the field values',
+          message: "Selected values do not match the field values",
         });
       }
 
@@ -471,7 +505,8 @@ const extractSignedFieldInsertionValues = ({
       const insertionValues = extractFieldInsertionValues({ fieldValue, field, documentMeta });
 
       // Shared value groups apply the same value to every field.
-      const fieldsToUpdate = field.groupId && isFieldGroupValueShared(field.type) ? groupFields : [field];
+      const fieldsToUpdate =
+        field.groupId && isFieldGroupValueShared(field.type) ? groupFields : [field];
 
       return fieldsToUpdate.map((fieldToUpdate) => ({
         fieldId: fieldToUpdate.id,

@@ -1,16 +1,21 @@
-import { matchesSearch } from '@graffiti/ui/lib/search-match';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { SearchEmpty, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { Group } from '@mantine/core';
-import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { matchesSearch } from "@graffiti/ui/lib/search-match";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import {
+  SearchEmpty,
+  SearchGroup,
+  SearchList,
+  SearchOption,
+} from "@graffiti/ui/primitives/search-list";
+import { Separator } from "@graffiti/ui/primitives/separator";
+import { Group } from "@mantine/core";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 
-import classes from './filter-pill.module.css';
+import classes from "./filter-pill.module.css";
 
 export type FilterPillOption = {
   value: string;
@@ -59,10 +64,19 @@ export type FilterPillProps = FilterPillSingleProps | FilterPillMultipleProps;
  * selections followed by a "+N more" chip.
  */
 export const FilterPill = (props: FilterPillProps) => {
-  const { icon: Icon, label, options, enableSearch, searchPlaceholder, loading, clearable = true, testId } = props;
+  const {
+    icon: Icon,
+    label,
+    options,
+    enableSearch,
+    searchPlaceholder,
+    loading,
+    clearable = true,
+    testId,
+  } = props;
 
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const selectedValues = props.multiple ? props.value : props.value === null ? [] : [props.value];
 
@@ -74,14 +88,17 @@ export const FilterPill = (props: FilterPillProps) => {
   const extraCount = selectedOptions.length - 2;
 
   const shownOptions = options.filter((option) =>
-    matchesSearch(query, [typeof option.label === 'string' ? option.label : null, ...(option.keywords ?? [])]),
+    matchesSearch(query, [
+      typeof option.label === "string" ? option.label : null,
+      ...(option.keywords ?? []),
+    ]),
   );
 
   const onOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
 
     if (!isOpen) {
-      setQuery('');
+      setQuery("");
     }
   };
 
@@ -146,7 +163,9 @@ export const FilterPill = (props: FilterPillProps) => {
                   )}
                 </Group>
               ) : (
-                <span className={classes.selected}>{props.selectedLabel ?? selectedOptions[0].label}</span>
+                <span className={classes.selected}>
+                  {props.selectedLabel ?? selectedOptions[0].label}
+                </span>
               )}
             </>
           )}
@@ -157,7 +176,7 @@ export const FilterPill = (props: FilterPillProps) => {
 
       <PopoverContent className={classes.content} align="start">
         <SearchList
-          label={searchPlaceholder ?? 'Search options'}
+          label={searchPlaceholder ?? "Search options"}
           placeholder={searchPlaceholder}
           searchable={Boolean(enableSearch)}
           query={query}
@@ -178,7 +197,9 @@ export const FilterPill = (props: FilterPillProps) => {
 
               {option.label}
 
-              {option.trailing !== undefined && <span className={classes.trailing}>{option.trailing}</span>}
+              {option.trailing !== undefined && (
+                <span className={classes.trailing}>{option.trailing}</span>
+              )}
             </SearchOption>
           ))}
 
@@ -195,4 +216,4 @@ export const FilterPill = (props: FilterPillProps) => {
   );
 };
 
-const CLEAR_VALUE = '__clear__';
+const CLEAR_VALUE = "__clear__";

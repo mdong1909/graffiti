@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogContent,
@@ -9,19 +9,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useRouter } from '@void/react';
-import { useState, useTransition } from 'react';
-import { useFateClient } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useRouter } from "@void/react";
+import { useState, useTransition } from "react";
+import { useFateClient } from "react-fate";
+import { match } from "ts-pattern";
 
-import { SettingsRow } from '@graffiti/ui/primitives/settings-row';
-import { AdminResultView } from '~/client/admin/users-views';
-import type { TAdminUser } from '~/client/admin/users-views';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import classes from './dialogs.module.css';
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { AdminResultView } from "~/client/admin/users-views";
+import type { TAdminUser } from "~/client/admin/users-views";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import classes from "./dialogs.module.css";
 
 export type AdminUserDeleteDialogProps = {
   className?: string;
@@ -30,7 +30,7 @@ export type AdminUserDeleteDialogProps = {
 
 export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialogProps) => {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -49,14 +49,14 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         }),
       );
 
-      await router.visit('/admin/users');
+      await router.visit("/admin/users");
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
-        .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to delete this user.')
-        .otherwise(() => 'An error occurred while deleting the user.');
+        .with(AppErrorCode.NOT_FOUND, () => "User not found.")
+        .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to delete this user.")
+        .otherwise(() => "An error occurred while deleting the user.");
 
       setError(errorMessage);
     }
@@ -105,8 +105,8 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         }
         description={
           <>
-            Delete the users account and all its contents. This action is irreversible and will cancel their
-            subscription, so proceed with caution.
+            Delete the users account and all its contents. This action is irreversible and will
+            cancel their subscription, so proceed with caution.
           </>
         }
       />

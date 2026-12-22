@@ -1,35 +1,38 @@
-import type { FieldType } from '@graffiti/db/enums';
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import type { TLocalField } from '@graffiti/lib/client-only/hooks/use-editor-fields';
-import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import type { EnvelopePageItemsVisibility } from '@graffiti/lib/types/envelope-page-items-visibility';
-import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
-import { syncFieldGroupHighlight } from '@graffiti/lib/universal/field-renderer/field-generic-items';
-import type { FieldGroupHighlightLevel } from '@graffiti/lib/universal/field-renderer/field-generic-items';
-import { MIN_FIELD_HEIGHT_PX, MIN_FIELD_WIDTH_PX } from '@graffiti/lib/universal/field-renderer/field-renderer';
-import { renderField } from '@graffiti/lib/universal/field-renderer/render-field';
-import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
-import { getOverlappingFieldPairs } from '@graffiti/lib/utils/fields-overlap';
-import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect, useMemo, useState } from 'react';
+import type { FieldType } from "@graffiti/db/enums";
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import type { TLocalField } from "@graffiti/lib/client-only/hooks/use-editor-fields";
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import type { EnvelopePageItemsVisibility } from "@graffiti/lib/types/envelope-page-items-visibility";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
+import { syncFieldGroupHighlight } from "@graffiti/lib/universal/field-renderer/field-generic-items";
+import type { FieldGroupHighlightLevel } from "@graffiti/lib/universal/field-renderer/field-generic-items";
+import {
+  MIN_FIELD_HEIGHT_PX,
+  MIN_FIELD_WIDTH_PX,
+} from "@graffiti/lib/universal/field-renderer/field-renderer";
+import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
+import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
+import { getOverlappingFieldPairs } from "@graffiti/lib/utils/fields-overlap";
+import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
+import { useEffect, useMemo, useState } from "react";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import type { EnvelopeCanvas, EnvelopeCanvasBox } from './envelope-canvas-types';
-import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
+import { logger } from "@graffiti/lib/utils/logger";
+import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
+import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
 import {
   getLiveEnvelopeCanvasGroups,
   reconcileEnvelopeCanvasGroups,
   syncEditorSelectionToCanvas,
-} from './reconcile-envelope-canvas-groups';
-import { findEnvelopeCanvasGroupsInBox } from './use-envelope-canvas-marquee';
-import { useEnvelopeCanvasPendingCreation } from './use-envelope-canvas-pending-creation';
-import type { EnvelopeCanvasSelectionApi } from './use-envelope-canvas-selection';
+} from "./reconcile-envelope-canvas-groups";
+import { findEnvelopeCanvasGroupsInBox } from "./use-envelope-canvas-marquee";
+import { useEnvelopeCanvasPendingCreation } from "./use-envelope-canvas-pending-creation";
+import type { EnvelopeCanvasSelectionApi } from "./use-envelope-canvas-selection";
 
-const PENDING_FIELD_NODE_NAME = 'pending-field-creation';
+const PENDING_FIELD_NODE_NAME = "pending-field-creation";
 
 type UseEnvelopeCanvasFieldsLayerOptions = {
   canvas: EnvelopeCanvas;
@@ -101,7 +104,9 @@ export const useEnvelopeCanvasFieldsLayer = ({
 
     const { selectedField } = editorFields;
 
-    const hoveredGroupId = localPageFields.find((field) => field.formId === hoveredGroupedFieldFormId)?.groupId;
+    const hoveredGroupId = localPageFields.find(
+      (field) => field.formId === hoveredGroupedFieldFormId,
+    )?.groupId;
 
     for (const field of localPageFields) {
       if (!field.groupId) {
@@ -109,9 +114,12 @@ export const useEnvelopeCanvasFieldsLayer = ({
       }
 
       if (field.groupId === hoveredGroupId && field.formId !== hoveredGroupedFieldFormId) {
-        levels.set(field.formId, 'primary');
-      } else if (field.groupId === selectedField?.groupId && field.formId !== selectedField.formId) {
-        levels.set(field.formId, 'secondary');
+        levels.set(field.formId, "primary");
+      } else if (
+        field.groupId === selectedField?.groupId &&
+        field.formId !== selectedField.formId
+      ) {
+        levels.set(field.formId, "secondary");
       }
     }
 
@@ -123,7 +131,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
   const groupHighlightLevelsRef = useLatestRef(groupHighlightLevels);
 
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
-    const isDragEvent = event.type === 'dragend';
+    const isDragEvent = event.type === "dragend";
 
     const fieldGroup = event.target;
 
@@ -168,7 +176,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     editorFields.updateFieldByFormId(fieldFormId, fieldUpdates);
 
     if (isDragEvent && !selection.isSelected(fieldGroup)) {
-      selection.select('field', [fieldGroup]);
+      selection.select("field", [fieldGroup]);
     }
 
     pageLayer.current?.batchDraw();
@@ -180,7 +188,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
    * every render and would otherwise clobber a direct stroke change).
    */
   const syncOverlapHighlight = (fieldGroup: Konva.Group, isOverlapping: boolean) => {
-    const existingHighlight = fieldGroup.findOne('.field-overlap-highlight');
+    const existingHighlight = fieldGroup.findOne(".field-overlap-highlight");
 
     // Skip while a field is actively being dragged/resized. The highlight is driven
     // by debounced field data, so it would lag behind and distort during the gesture.
@@ -190,7 +198,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    const fieldRect = fieldGroup.findOne('.field-rect');
+    const fieldRect = fieldGroup.findOne(".field-rect");
 
     if (!fieldRect) {
       return;
@@ -201,7 +209,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
       y: 0,
       width: fieldRect.width(),
       height: fieldRect.height(),
-      stroke: '#f59e0b',
+      stroke: "#f59e0b",
       strokeWidth: 2,
       dash: [6, 4],
       cornerRadius: 2,
@@ -216,7 +224,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     }
 
     const highlight = new Konva.Rect({
-      name: 'field-overlap-highlight',
+      name: "field-overlap-highlight",
       ...highlightAttrs,
     });
 
@@ -229,12 +237,14 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    const isMuted = fieldsVisibility === 'muted';
+    const isMuted = fieldsVisibility === "muted";
 
     const recipient = envelope.recipients.find((r) => r.id === field.recipientId);
 
     const isFieldEditable =
-      !isMuted && recipient !== undefined && canRecipientFieldsBeModified(recipient, envelope.fields);
+      !isMuted &&
+      recipient !== undefined &&
+      canRecipientFieldsBeModified(recipient, envelope.fields);
 
     const { fieldGroup } = renderField({
       scale,
@@ -242,16 +252,16 @@ export const useEnvelopeCanvasFieldsLayer = ({
       field: {
         renderId: field.formId,
         ...field,
-        customText: '',
+        customText: "",
         inserted: false,
         fieldMeta: field.fieldMeta,
       },
       translations: FIELD_TYPE_LABELS,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
-      color: isMuted ? 'readOnly' : getRecipientColorKey(field.recipientId),
+      color: isMuted ? "readOnly" : getRecipientColorKey(field.recipientId),
       editable: isFieldEditable,
-      mode: 'edit',
+      mode: "edit",
     });
 
     syncOverlapHighlight(fieldGroup, overlappingFieldFormIds.has(field.formId));
@@ -264,24 +274,24 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    fieldGroup.off('click');
-    fieldGroup.off('transformend');
-    fieldGroup.off('dragend');
+    fieldGroup.off("click");
+    fieldGroup.off("transformend");
+    fieldGroup.off("dragend");
 
-    fieldGroup.on('click', (event) => {
+    fieldGroup.on("click", (event) => {
       pending.clearPending();
 
       if (event.evt.shiftKey) {
-        selection.toggle('field', fieldGroup);
+        selection.toggle("field", fieldGroup);
       } else {
-        selection.select('field', [fieldGroup]);
+        selection.select("field", [fieldGroup]);
       }
 
       pageLayer.current?.batchDraw();
     });
 
-    fieldGroup.on('transformend', handleResizeOrMove);
-    fieldGroup.on('dragend', handleResizeOrMove);
+    fieldGroup.on("transformend", handleResizeOrMove);
+    fieldGroup.on("dragend", handleResizeOrMove);
   };
 
   const renderFieldOnLayer = (field: TLocalField) => {
@@ -307,13 +317,17 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    if (fieldsVisibility !== 'visible') {
+    if (fieldsVisibility !== "visible") {
       return;
     }
 
-    const groupsInBox = findEnvelopeCanvasGroupsInBox(currentStage, ENVELOPE_CANVAS_GROUP_NAMES.field, box);
+    const groupsInBox = findEnvelopeCanvasGroupsInBox(
+      currentStage,
+      ENVELOPE_CANVAS_GROUP_NAMES.field,
+      box,
+    );
 
-    selection.select('field', groupsInBox);
+    selection.select("field", groupsInBox);
 
     const unscaledBoxWidth = box.width / scale;
     const unscaledBoxHeight = box.height / scale;
@@ -369,12 +383,12 @@ export const useEnvelopeCanvasFieldsLayer = ({
     const liveSelectedGroups = getLiveEnvelopeCanvasGroups(selectedGroups, isOnPage);
 
     if (liveSelectedGroups.length !== selectedGroups.length) {
-      selection.select('field', liveSelectedGroups);
+      selection.select("field", liveSelectedGroups);
     }
 
     syncEditorSelectionToCanvas({
       layer,
-      kind: 'field',
+      kind: "field",
       editorFormId: editorFields.selectedField?.formId ?? null,
       isOnPage,
       selectedGroups,
@@ -420,7 +434,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
 
   // Otherwise the transformer and floating toolbars would remain anchored to hidden fields.
   useEffect(() => {
-    if (fieldsVisibility !== 'visible' && (selectedGroups.length > 0 || pending.pendingCreation)) {
+    if (fieldsVisibility !== "visible" && (selectedGroups.length > 0 || pending.pendingCreation)) {
       pending.clearPending();
       selection.clear();
       pageLayer.current?.batchDraw();
@@ -428,7 +442,9 @@ export const useEnvelopeCanvasFieldsLayer = ({
   }, [fieldsVisibility, selectedGroups, pending.pendingCreation]);
 
   const getSelectedFields = () =>
-    selectedGroups.map((group) => editorFields.getFieldByFormId(group.id())).filter((field) => field !== undefined);
+    selectedGroups
+      .map((group) => editorFields.getFieldByFormId(group.id()))
+      .filter((field) => field !== undefined);
 
   const deleteSelected = () => {
     editorFields.removeFieldsByFormId(selectedGroups.map((group) => group.id()));
@@ -454,7 +470,10 @@ export const useEnvelopeCanvasFieldsLayer = ({
     const fieldsToUpdate = getSelectedFields().filter((field) => field.recipientId !== recipientId);
 
     editorFields.updateFieldsByFormId(
-      fieldsToUpdate.map((field) => ({ formId: field.formId, updates: { recipientId, id: undefined } })),
+      fieldsToUpdate.map((field) => ({
+        formId: field.formId,
+        updates: { recipientId, id: undefined },
+      })),
     );
   };
 
@@ -464,7 +483,11 @@ export const useEnvelopeCanvasFieldsLayer = ({
     editorFields.updateFieldsByFormId(
       fieldsToUpdate.map((field) => ({
         formId: field.formId,
-        updates: { type, fieldMeta: structuredClone(FIELD_META_DEFAULT_VALUES[type]), id: undefined },
+        updates: {
+          type,
+          fieldMeta: structuredClone(FIELD_META_DEFAULT_VALUES[type]),
+          id: undefined,
+        },
       })),
     );
   };

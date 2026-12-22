@@ -1,13 +1,13 @@
-import { IANAZone } from 'luxon';
-import { z } from 'zod';
+import { IANAZone } from "luxon";
+import { z } from "zod";
 
 /** Preset date ranges supported by analytics, plus a custom [from, to] window. */
-const ZTeamAnalyticsRangeSchema = z.enum(['7d', '30d', '90d', '12m', 'custom']);
+const ZTeamAnalyticsRangeSchema = z.enum(["7d", "30d", "90d", "12m", "custom"]);
 
 export type TTeamAnalyticsRange = z.infer<typeof ZTeamAnalyticsRangeSchema>;
 
 /** Calendar date in the request timezone, formatted yyyy-MM-dd. */
-const ZAnalyticsDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected yyyy-MM-dd');
+const ZAnalyticsDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected yyyy-MM-dd");
 
 /** How far back a custom range may start: one year and one day before today. */
 export const ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK = { years: 1, days: 1 } as const;
@@ -20,15 +20,15 @@ export const ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK = { years: 1, days: 1 } as cons
  * this object stays extendable.
  */
 const ZAnalyticsRangeFieldsSchema = z.object({
-  range: ZTeamAnalyticsRangeSchema.default('30d'),
+  range: ZTeamAnalyticsRangeSchema.default("30d"),
   from: ZAnalyticsDateSchema.optional(),
   to: ZAnalyticsDateSchema.optional(),
   /** IANA timezone used to resolve day boundaries and buckets. */
   timezone: z
     .string()
     .min(1)
-    .refine((timezone) => IANAZone.isValidZone(timezone), { message: 'Invalid timezone' })
-    .default('UTC'),
+    .refine((timezone) => IANAZone.isValidZone(timezone), { message: "Invalid timezone" })
+    .default("UTC"),
 });
 
 /** Base request shared by every team analytics procedure. */
@@ -49,7 +49,7 @@ const ZTeamAnalyticsResolvedRangeSchema = z.object({
   end: z.date(),
   previousStart: z.date(),
   previousEnd: z.date(),
-  bucket: z.enum(['day', 'month']),
+  bucket: z.enum(["day", "month"]),
 });
 
 export type TTeamAnalyticsResolvedRange = z.infer<typeof ZTeamAnalyticsResolvedRangeSchema>;
@@ -84,8 +84,12 @@ const ZGetTeamAnalyticsOverviewResponseSchema = z.object({
   }),
 });
 
-export type TGetTeamAnalyticsOverviewRequest = z.infer<typeof ZGetTeamAnalyticsOverviewRequestSchema>;
-export type TGetTeamAnalyticsOverviewResponse = z.infer<typeof ZGetTeamAnalyticsOverviewResponseSchema>;
+export type TGetTeamAnalyticsOverviewRequest = z.infer<
+  typeof ZGetTeamAnalyticsOverviewRequestSchema
+>;
+export type TGetTeamAnalyticsOverviewResponse = z.infer<
+  typeof ZGetTeamAnalyticsOverviewResponseSchema
+>;
 
 // -----------------------------------------------------------------------------
 // team.analytics.getDocumentsOverTime
@@ -105,7 +109,9 @@ const ZGetTeamAnalyticsDocumentsOverTimeResponseSchema = z.object({
   ),
 });
 
-export type TGetTeamAnalyticsDocumentsOverTimeRequest = z.infer<typeof ZGetTeamAnalyticsDocumentsOverTimeRequestSchema>;
+export type TGetTeamAnalyticsDocumentsOverTimeRequest = z.infer<
+  typeof ZGetTeamAnalyticsDocumentsOverTimeRequestSchema
+>;
 export type TGetTeamAnalyticsDocumentsOverTimeResponse = z.infer<
   typeof ZGetTeamAnalyticsDocumentsOverTimeResponseSchema
 >;
@@ -127,8 +133,12 @@ const ZGetTeamAnalyticsStatusBreakdownResponseSchema = z.object({
   cancelled: ZCountSchema,
 });
 
-export type TGetTeamAnalyticsStatusBreakdownRequest = z.infer<typeof ZGetTeamAnalyticsStatusBreakdownRequestSchema>;
-export type TGetTeamAnalyticsStatusBreakdownResponse = z.infer<typeof ZGetTeamAnalyticsStatusBreakdownResponseSchema>;
+export type TGetTeamAnalyticsStatusBreakdownRequest = z.infer<
+  typeof ZGetTeamAnalyticsStatusBreakdownRequestSchema
+>;
+export type TGetTeamAnalyticsStatusBreakdownResponse = z.infer<
+  typeof ZGetTeamAnalyticsStatusBreakdownResponseSchema
+>;
 
 // -----------------------------------------------------------------------------
 // team.analytics.getMemberActivity
@@ -163,5 +173,9 @@ const ZGetTeamAnalyticsMemberActivityResponseSchema = z.object({
   ),
 });
 
-export type TGetTeamAnalyticsMemberActivityRequest = z.infer<typeof ZGetTeamAnalyticsMemberActivityRequestSchema>;
-export type TGetTeamAnalyticsMemberActivityResponse = z.infer<typeof ZGetTeamAnalyticsMemberActivityResponseSchema>;
+export type TGetTeamAnalyticsMemberActivityRequest = z.infer<
+  typeof ZGetTeamAnalyticsMemberActivityRequestSchema
+>;
+export type TGetTeamAnalyticsMemberActivityResponse = z.infer<
+  typeof ZGetTeamAnalyticsMemberActivityResponseSchema
+>;

@@ -1,7 +1,7 @@
-import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { match } from 'ts-pattern';
+import { checkboxValidationSigns } from "@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants";
+import { match } from "ts-pattern";
 
-import type { TCheckboxFieldMeta } from '../types/field-meta';
+import type { TCheckboxFieldMeta } from "../types/field-meta";
 
 export const validateCheckboxField = (
   values: Array<string>,
@@ -13,27 +13,27 @@ export const validateCheckboxField = (
   const { readOnly, required, validationRule, validationLength } = fieldMeta;
 
   if (readOnly && required) {
-    errors.push('A field cannot be both read-only and required');
+    errors.push("A field cannot be both read-only and required");
   }
 
   if (values.length === 0) {
-    errors.push('At least one option must be added');
+    errors.push("At least one option must be added");
   }
 
   if (readOnly && values.length === 0) {
-    errors.push('A read-only field must have at least one value');
+    errors.push("A read-only field must have at least one value");
   }
 
   if (isSigningPage && required && values.length === 0) {
-    errors.push('Selecting an option is required');
+    errors.push("Selecting an option is required");
   }
 
   if (validationRule && !validationLength) {
-    errors.push('You need to specify the number of options for validation');
+    errors.push("You need to specify the number of options for validation");
   }
 
   if (validationLength && !validationRule) {
-    errors.push('You need to specify the validation rule');
+    errors.push("You need to specify the validation rule");
   }
 
   if (validationRule && validationLength) {
@@ -43,14 +43,18 @@ export const validateCheckboxField = (
       let lengthCondition = false;
 
       switch (validation.value) {
-        case '=':
-          lengthCondition = isSigningPage ? values.length !== validationLength : values.length < validationLength;
+        case "=":
+          lengthCondition = isSigningPage
+            ? values.length !== validationLength
+            : values.length < validationLength;
           break;
-        case '>=':
+        case ">=":
           lengthCondition = values.length < validationLength;
           break;
-        case '<=':
-          lengthCondition = isSigningPage ? values.length > validationLength : values.length < validationLength;
+        case "<=":
+          lengthCondition = isSigningPage
+            ? values.length > validationLength
+            : values.length < validationLength;
           break;
       }
 
@@ -60,7 +64,7 @@ export const validateCheckboxField = (
           errorMessage = `You need to ${validationRule.toLowerCase()} ${validationLength} options`;
         } else {
           errorMessage =
-            validation.value === '<='
+            validation.value === "<="
               ? `You need to select at least ${validationLength} options`
               : `You need to add at least ${validationLength} options`;
         }
@@ -75,12 +79,12 @@ export const validateCheckboxField = (
 
 export const validateCheckboxLength = (
   numberOfSelectedOptions: number,
-  validationRule: '>=' | '=' | '<=',
+  validationRule: ">=" | "=" | "<=",
   validationLength: number,
 ) => {
   return match(validationRule)
-    .with('>=', () => numberOfSelectedOptions >= validationLength)
-    .with('=', () => numberOfSelectedOptions === validationLength)
-    .with('<=', () => numberOfSelectedOptions <= validationLength)
+    .with(">=", () => numberOfSelectedOptions >= validationLength)
+    .with("=", () => numberOfSelectedOptions === validationLength)
+    .with("<=", () => numberOfSelectedOptions <= validationLength)
     .exhaustive();
 };

@@ -1,8 +1,8 @@
-import { count } from 'drizzle-orm';
+import { count } from "drizzle-orm";
 
-import { db } from '@graffiti/db';
-import { ReadStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
+import { db } from "@graffiti/db";
+import { ReadStatus, SendStatus, SigningStatus } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
 
 export const getRecipientsStats = async () => {
   const results = await db

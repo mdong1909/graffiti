@@ -86,7 +86,7 @@ PDF readers validate signatures against their list of trusted Certificate Author
 | **Self-signed**  | Warning that the certificate is not from a trusted source              |
 
 ::: info
-  A self-signed certificate still provides integrity verification. The document cannot be modified without invalidating the signature. The warning only indicates that a third-party CA has not verified the certificate issuer's identity.
+A self-signed certificate still provides integrity verification. The document cannot be modified without invalidating the signature. The warning only indicates that a third-party CA has not verified the certificate issuer's identity.
 
 For most use cases, self-signed certificates are sufficient. The signature still proves the document came from your Documenso instance and has not been tampered with.
 :::

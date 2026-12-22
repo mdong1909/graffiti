@@ -111,12 +111,12 @@
   }
 
   .tab:hover,
-  .tab[data-active='true'] {
+  .tab[data-active="true"] {
     color: var(--mantine-color-text);
   }
 
-  .tab[data-active='true']::after {
-    content: '';
+  .tab[data-active="true"]::after {
+    content: "";
     position: absolute;
     right: 0;
     bottom: 0;

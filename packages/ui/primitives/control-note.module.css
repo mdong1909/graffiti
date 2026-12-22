@@ -5,15 +5,15 @@
     color: var(--mantine-color-dimmed);
   }
 
-  .note[data-tone='error'] {
+  .note[data-tone="error"] {
     color: var(--mantine-color-error);
   }
 
-  .note[data-tone='warning'] {
+  .note[data-tone="warning"] {
     color: var(--mantine-color-orange-text);
   }
 
-  .note[data-tone='positive'] {
+  .note[data-tone="positive"] {
     color: var(--mantine-color-green-text);
   }
 

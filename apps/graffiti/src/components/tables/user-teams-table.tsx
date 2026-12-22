@@ -1,27 +1,32 @@
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ListPagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { ListRow, PlaceholderRows, RowList } from '@graffiti/ui/primitives/row-list';
-import { SkeletonLine } from '@graffiti/ui/primitives/skeletons';
-import { Stack } from '@mantine/core';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense, useCallback } from 'react';
-import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { getAppUrl } from "@graffiti/lib/constants/app";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { canExecuteTeamAction } from "@graffiti/lib/utils/teams";
+import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
+import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { Stack } from "@mantine/core";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense, useCallback } from "react";
+import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
 
-import { useSearchParams } from '~/client/use-search-params';
-import { useUpdateSearchParams } from '~/client/use-update-search-params';
-import { parseTeamTableSearchParams } from '~/shared/team-table-search-params';
+import { useSearchParams } from "~/client/use-search-params";
+import { useUpdateSearchParams } from "~/client/use-update-search-params";
+import { parseTeamTableSearchParams } from "~/shared/team-table-search-params";
 
-import { TeamSummaryListView, TeamSummaryView, TeamsPageView, teamsRequest } from '../../client/team/views';
-import { TeamLeaveDialog } from '../dialogs/team-leave-dialog';
+import {
+  TeamSummaryListView,
+  TeamSummaryView,
+  TeamsPageView,
+  teamsRequest,
+} from "../../client/team/views";
+import { TeamLeaveDialog } from "../dialogs/team-leave-dialog";
 
 export const UserTeamsTable = () => (
   <Suspense fallback={<UserTeamsSkeleton />}>
@@ -72,7 +77,13 @@ type UserTeamsListProps = {
   onTeamLeft: () => void;
 };
 
-const UserTeamsList = ({ teams, perPage = 10, currentPage = 1, totalPages = 1, onTeamLeft }: UserTeamsListProps) => {
+const UserTeamsList = ({
+  teams,
+  perPage = 10,
+  currentPage = 1,
+  totalPages = 1,
+  onTeamLeft,
+}: UserTeamsListProps) => {
   const { user } = useSession();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -104,10 +115,12 @@ const UserTeamsList = ({ teams, perPage = 10, currentPage = 1, totalPages = 1, o
               }
               title={team.name}
               summary={`${getAppUrl()}/t/${team.url}`}
-              time={team.ownerUserId === user.id ? 'Owner' : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
+              time={
+                team.ownerUserId === user.id ? "Owner" : TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]
+              }
               end={
                 <>
-                  {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
+                  {canExecuteTeamAction("MANAGE_TEAM", team.currentTeamRole) && (
                     <Button variant="outline" size="sm" asChild>
                       <Link href={`/t/${team.url}/settings/general`}>Manage</Link>
                     </Button>

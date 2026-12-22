@@ -1,12 +1,15 @@
-import Konva from 'konva';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Konva from "konva";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
-import { resolvePageItemsVisibility } from '../../types/envelope-page-items-visibility';
-import { areContentImagesReady, hasFailedContentImage } from '../../universal/content-renderer/content-image-status';
-import { createPageItemsVisibilityApplier } from '../../universal/konva/page-items-visibility';
-import type { PageRenderData } from '../providers/envelope-render-provider';
-import { useCurrentEnvelopeRender } from '../providers/envelope-render-provider';
+import type { EnvelopePageItemsVisibility } from "../../types/envelope-page-items-visibility";
+import { resolvePageItemsVisibility } from "../../types/envelope-page-items-visibility";
+import {
+  areContentImagesReady,
+  hasFailedContentImage,
+} from "../../universal/content-renderer/content-image-status";
+import { createPageItemsVisibilityApplier } from "../../universal/konva/page-items-visibility";
+import type { PageRenderData } from "../providers/envelope-render-provider";
+import { useCurrentEnvelopeRender } from "../providers/envelope-render-provider";
 
 type RenderFunction = (props: { stage: Konva.Stage; pageLayer: Konva.Layer }) => void;
 
@@ -23,13 +26,17 @@ export const usePageRenderer = (
 ) => {
   const { pageWidth, pageHeight, scale, imageLoadingState, pageNumber, onReadyChange } = pageData;
 
-  const { viewerControls, contents, contentImages, currentEnvelopeItem, pageSizes } = useCurrentEnvelopeRender();
+  const { viewerControls, contents, contentImages, currentEnvelopeItem, pageSizes } =
+    useCurrentEnvelopeRender();
 
   const konvaContainer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (currentEnvelopeItem) {
-      pageSizes.register(currentEnvelopeItem.id, pageNumber, { width: pageWidth, height: pageHeight });
+      pageSizes.register(currentEnvelopeItem.id, pageNumber, {
+        width: pageWidth,
+        height: pageHeight,
+      });
     }
   }, [currentEnvelopeItem?.id, pageNumber, pageWidth, pageHeight]);
 
@@ -38,7 +45,7 @@ export const usePageRenderer = (
     loadingStatuses: contentImages.loadingStatuses,
     requestedDataContentIds: contentImages.requestedDataContentIds,
     pageNumber,
-    envelopeItemId: currentEnvelopeItem?.id ?? '',
+    envelopeItemId: currentEnvelopeItem?.id ?? "",
   };
 
   const hasFailedImage = hasFailedContentImage(pageContentImagesOptions);
@@ -54,7 +61,7 @@ export const usePageRenderer = (
     hasBeenReady.current = true;
   }
 
-  const isReady = imageLoadingState === 'loaded' && hasBeenReady.current;
+  const isReady = imageLoadingState === "loaded" && hasBeenReady.current;
 
   useEffect(() => {
     onReadyChange?.(isReady);
@@ -65,12 +72,12 @@ export const usePageRenderer = (
 
   const fieldsVisibility = resolvePageItemsVisibility(
     viewerControls.fieldsVisibility,
-    options.fieldsVisibility ?? 'visible',
+    options.fieldsVisibility ?? "visible",
   );
 
   const contentsVisibility = resolvePageItemsVisibility(
     viewerControls.contentsVisibility,
-    options.contentsVisibility ?? 'visible',
+    options.contentsVisibility ?? "visible",
   );
 
   // One applier per item kind, since each tracks its own muted state for the
@@ -90,8 +97,8 @@ export const usePageRenderer = (
       return;
     }
 
-    applyFieldsVisibility(layer.find('.field-group'), fieldsVisibility);
-    applyContentsVisibility(layer.find('.content-group'), contentsVisibility);
+    applyFieldsVisibility(layer.find(".field-group"), fieldsVisibility);
+    applyContentsVisibility(layer.find(".content-group"), contentsVisibility);
 
     layer.batchDraw();
   }, [fieldsVisibility, contentsVisibility]);

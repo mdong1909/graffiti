@@ -1,10 +1,10 @@
-import { EmptyState, Group, Loader, Text } from '@mantine/core';
-import type { Icon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { EmptyState, Group, Loader, Text } from "@mantine/core";
+import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
-import { Mark } from './mark';
-import type { MarkColor } from './mark';
-import classes from './centered-page.module.css';
+import { Mark } from "./mark";
+import type { MarkColor } from "./mark";
+import classes from "./centered-page.module.css";
 
 type StatusPageProps = {
   /** What happened, drawn large and duotone in a `Mark`. */
@@ -21,8 +21,8 @@ type StatusPageProps = {
   /** Under the actions, set apart: a note, or a form such as signing up. */
   footer?: ReactNode;
   /** `alert` for a failure, so it's announced; `status` for news. */
-  role?: 'alert' | 'status';
-  'data-testid'?: string;
+  role?: "alert" | "status";
+  "data-testid"?: string;
   /** The message under the title: a sentence, or paragraphs of their own. */
   children?: ReactNode;
 };
@@ -34,14 +34,14 @@ type StatusPageProps = {
  */
 export const StatusPage = ({
   icon,
-  color = 'gray',
+  color = "gray",
   isRunning = false,
   eyebrow,
   title,
   actions,
   footer,
   role,
-  'data-testid': testId,
+  "data-testid": testId,
   children,
 }: StatusPageProps) => {
   return (
@@ -63,12 +63,23 @@ export const StatusPage = ({
 
         {eyebrow && <div className={classes.eyebrow}>{eyebrow}</div>}
 
-        <EmptyState.Title order={1} fz="xl" lh={1.25} c="var(--mantine-color-text)" className={classes.title}>
+        <EmptyState.Title
+          order={1}
+          fz="xl"
+          lh={1.25}
+          c="var(--mantine-color-text)"
+          className={classes.title}
+        >
           {title}
         </EmptyState.Title>
 
         {children && (
-          <Text component={typeof children === 'string' ? 'p' : 'div'} size="sm" c="dimmed" className={classes.message}>
+          <Text
+            component={typeof children === "string" ? "p" : "div"}
+            size="sm"
+            c="dimmed"
+            className={classes.message}
+          >
             {children}
           </Text>
         )}
@@ -95,5 +106,5 @@ const CenteredPage = ({ children }: { children: ReactNode }) => {
 
 // EmptyState spaces its items evenly; here each item sets its own space, so the mark stands apart and
 // the eyebrow sits close to the title. The body spans the column, so a footer form can fill it.
-const SPACE_BY_ITEM = () => ({ root: { '--empty-state-gap': '0px' } });
-const FULL_WIDTH_BODY = { body: { width: '100%' } };
+const SPACE_BY_ITEM = () => ({ root: { "--empty-state-gap": "0px" } });
+const FULL_WIDTH_BODY = { body: { width: "100%" } };

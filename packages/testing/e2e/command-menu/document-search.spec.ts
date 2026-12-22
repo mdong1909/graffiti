@@ -1,13 +1,13 @@
-import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '../fixtures/test';
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { openCommandMenu } from '../fixtures/command-menu';
+import { apiSignin } from "../fixtures/authentication";
+import { openCommandMenu } from "../fixtures/command-menu";
 
-const COMMAND_MENU_PLACEHOLDER = 'Type a command or search...';
+const COMMAND_MENU_PLACEHOLDER = "Type a command or search...";
 
-test('[COMMAND_MENU]: should see sent documents', async ({ page }) => {
+test("[COMMAND_MENU]: should see sent documents", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: recipient } = await seedUser();
   const document = await seedPendingDocument(user, team.id, [recipient]);
@@ -20,10 +20,10 @@ test('[COMMAND_MENU]: should see sent documents', async ({ page }) => {
   await openCommandMenu(page, COMMAND_MENU_PLACEHOLDER);
 
   await page.getByPlaceholder(COMMAND_MENU_PLACEHOLDER).first().fill(document.title);
-  await expect(page.getByRole('option', { name: document.title })).toBeVisible();
+  await expect(page.getByRole("option", { name: document.title })).toBeVisible();
 });
 
-test('[COMMAND_MENU]: should see received documents', async ({ page }) => {
+test("[COMMAND_MENU]: should see received documents", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: recipient } = await seedUser();
   const document = await seedPendingDocument(user, team.id, [recipient]);
@@ -36,10 +36,10 @@ test('[COMMAND_MENU]: should see received documents', async ({ page }) => {
   await openCommandMenu(page, COMMAND_MENU_PLACEHOLDER);
 
   await page.getByPlaceholder(COMMAND_MENU_PLACEHOLDER).first().fill(document.title);
-  await expect(page.getByRole('option', { name: document.title })).toBeVisible();
+  await expect(page.getByRole("option", { name: document.title })).toBeVisible();
 });
 
-test('[COMMAND_MENU]: should be able to search by recipient', async ({ page }) => {
+test("[COMMAND_MENU]: should be able to search by recipient", async ({ page }) => {
   const { user, team } = await seedUser();
   const { user: recipient } = await seedUser();
   const document = await seedPendingDocument(user, team.id, [recipient]);
@@ -52,5 +52,5 @@ test('[COMMAND_MENU]: should be able to search by recipient', async ({ page }) =
   await openCommandMenu(page, COMMAND_MENU_PLACEHOLDER);
 
   await page.getByPlaceholder(COMMAND_MENU_PLACEHOLDER).first().fill(recipient.email);
-  await expect(page.getByRole('option', { name: document.title })).toBeVisible();
+  await expect(page.getByRole("option", { name: document.title })).toBeVisible();
 });

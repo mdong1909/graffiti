@@ -1,15 +1,15 @@
-import { db } from '@graffiti/db';
-import type { EnvelopeType } from '@graffiti/db/enums';
-import { envelopeItems, envelopes, recipients, users } from '@graffiti/db/schema';
-import type { SQL } from 'drizzle-orm';
-import { and, asc, eq, inArray, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { EnvelopeType } from "@graffiti/db/enums";
+import { envelopeItems, envelopes, recipients, users } from "@graffiti/db/schema";
+import type { SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
 
-import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
-import { logger } from '../../utils/logger';
-import { getTeamById } from '../team/get-team';
+import { TEAM_DOCUMENT_VISIBILITY_MAP } from "../../constants/teams";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { EnvelopeIdOptions } from "../../utils/envelope";
+import { unsafeBuildEnvelopeIdQuery } from "../../utils/envelope";
+import { logger } from "../../utils/logger";
+import { getTeamById } from "../team/get-team";
 
 export type GetEnvelopeByIdOptions = {
   id: EnvelopeIdOptions;
@@ -74,7 +74,7 @@ export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeB
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope could not be found',
+      message: "Envelope could not be found",
     });
   }
 
@@ -82,7 +82,7 @@ export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeB
     ...envelope,
     user: {
       id: envelope.user.id,
-      name: envelope.user.name || '',
+      name: envelope.user.name || "",
       email: envelope.user.email,
     },
   };
@@ -114,11 +114,17 @@ export type GetEnvelopeWhereInputOptions = {
  *
  * This is UNSAFE because it does not validate access, it just builds the condition for ID and TYPE.
  */
-export const unsafeBuildEnvelopeIdCondition = (id: EnvelopeIdOptions, type: EnvelopeType | null) => {
+export const unsafeBuildEnvelopeIdCondition = (
+  id: EnvelopeIdOptions,
+  type: EnvelopeType | null,
+) => {
   const query: { id: string; type?: EnvelopeType } = unsafeBuildEnvelopeIdQuery(id, type);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the id part is always set, so `and` returns a condition.
-  return and(eq(envelopes.id, query.id), query.type !== undefined ? eq(envelopes.type, query.type) : undefined) as SQL;
+  return and(
+    eq(envelopes.id, query.id),
+    query.type !== undefined ? eq(envelopes.type, query.type) : undefined,
+  ) as SQL;
 };
 
 /**
@@ -130,13 +136,18 @@ export const unsafeBuildEnvelopeIdCondition = (id: EnvelopeIdOptions, type: Enve
  *
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
-export const getEnvelopeWhere = async ({ id, userId, teamId, type }: GetEnvelopeWhereInputOptions) => {
+export const getEnvelopeWhere = async ({
+  id,
+  userId,
+  teamId,
+  type,
+}: GetEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
   if (!id.id || !userId || !teamId || type === undefined) {
     logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
 
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope ID not found',
+      message: "Envelope ID not found",
     });
   }
 
@@ -156,7 +167,10 @@ export const getEnvelopeWhere = async ({ id, userId, teamId, type }: GetEnvelope
   // Allow access to documents sent from the team email.
   if (team.teamEmail) {
     envelopeOrInput.push(
-      inArray(envelopes.userId, db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email))),
+      inArray(
+        envelopes.userId,
+        db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email)),
+      ),
     );
   }
 
@@ -165,12 +179,15 @@ export const getEnvelopeWhere = async ({ id, userId, teamId, type }: GetEnvelope
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `or` is given a non-empty list, so `and` always returns a condition.
-  const envelopeWhere = and(unsafeBuildEnvelopeIdCondition(id, type), or(...envelopeOrInput)) as SQL;
+  const envelopeWhere = and(
+    unsafeBuildEnvelopeIdCondition(id, type),
+    or(...envelopeOrInput),
+  ) as SQL;
 
   // Final backup validation incase something goes wrong.
   if (envelopeOrInput.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Query not valid',
+      message: "Query not valid",
     });
   }
 

@@ -1,30 +1,36 @@
-import { DocumentSigningOrder, DocumentStatus } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, documentMetas } from '@graffiti/db/schema';
-import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
-import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
-import type { Page } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import { DocumentSigningOrder, DocumentStatus } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, documentMetas } from "@graffiti/db/schema";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { eq } from "drizzle-orm";
+import {
+  getCompleteButton,
+  insertSigningFields,
+  waitForSigningCanvas,
+} from "../fixtures/envelope-signing";
+import type { Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import { signSignaturePad } from '../fixtures/signature';
+import { signSignaturePad } from "../fixtures/signature";
 
-type SeededRecipient = Awaited<ReturnType<typeof seedPendingDocumentWithFullFields>>['recipients'][number];
+type SeededRecipient = Awaited<
+  ReturnType<typeof seedPendingDocumentWithFullFields>
+>["recipients"][number];
 
 const completeSigning = async (page: Page, recipient: SeededRecipient) => {
   const signUrl = `/sign/${recipient.token}`;
 
   await page.goto(signUrl);
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
   await signSignaturePad(page);
 
   await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
   await getCompleteButton(page).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 };
 
@@ -33,7 +39,9 @@ const expectWaiting = async (page: Page, token: string) => {
   await page.waitForURL(`/sign/${token}/waiting`);
 };
 
-test('[SIGNING_GROUPS]: group members sign in any order and gate the next step', async ({ page }) => {
+test("[SIGNING_GROUPS]: group members sign in any order and gate the next step", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
   const { user: signer1 } = await seedUser();
   const { user: signer2a } = await seedUser();
@@ -44,7 +52,12 @@ test('[SIGNING_GROUPS]: group members sign in any order and gate the next step',
     owner: user,
     teamId: team.id,
     recipients: [signer1, signer2a, signer2b, signer3],
-    recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 2 }, { signingOrder: 3 }],
+    recipientsCreateOptions: [
+      { signingOrder: 1 },
+      { signingOrder: 2 },
+      { signingOrder: 2 },
+      { signingOrder: 3 },
+    ],
   });
 
   await db
@@ -83,7 +96,7 @@ test('[SIGNING_GROUPS]: group members sign in any order and gate the next step',
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, document.id),
         }),
-        'envelope',
+        "envelope",
       );
 
       return envelope.status;

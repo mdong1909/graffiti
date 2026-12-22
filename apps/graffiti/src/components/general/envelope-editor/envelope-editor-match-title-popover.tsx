@@ -1,11 +1,11 @@
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { Button } from '@graffiti/ui/primitives/button';
-import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
-import { Group, Text } from '@mantine/core';
-import { ArrowRightIcon } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { Button } from "@graffiti/ui/primitives/button";
+import { Popover, PopoverAnchor, PopoverContent } from "@graffiti/ui/primitives/popover";
+import { Group, Text } from "@mantine/core";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import classes from './envelope-editor-match-title-popover.module.css';
+import classes from "./envelope-editor-match-title-popover.module.css";
 
 export type EnvelopeItemMatchTitlePrompt = {
   envelopeItemId: string;
@@ -23,7 +23,11 @@ export type EnvelopeItemMatchTitlePopoverProps = {
  * Stays open while the user works elsewhere, until answered, dismissed with Escape or the
  * title is edited again.
  */
-export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: EnvelopeItemMatchTitlePopoverProps) => {
+export const EnvelopeItemMatchTitlePopover = ({
+  prompt,
+  onClose,
+  children,
+}: EnvelopeItemMatchTitlePopoverProps) => {
   const { updateEnvelopeItemsAsync } = useCurrentEnvelopeEditor();
 
   const titleId = useId();
@@ -50,7 +54,9 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
     }
 
     // Failures surface through the autosave's sync-failed badge.
-    void updateEnvelopeItemsAsync([{ envelopeItemId: prompt.envelopeItemId, title: prompt.newTitle }]);
+    void updateEnvelopeItemsAsync([
+      { envelopeItemId: prompt.envelopeItemId, title: prompt.newTitle },
+    ]);
 
     onClose();
   };
@@ -142,15 +148,15 @@ const useIsPointerHeld = () => {
       timeout = setTimeout(() => setIsPointerHeld(false));
     };
 
-    document.addEventListener('pointerdown', onPointerDown, true);
-    document.addEventListener('pointerup', onPointerUp, true);
-    document.addEventListener('pointercancel', onPointerUp, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("pointerup", onPointerUp, true);
+    document.addEventListener("pointercancel", onPointerUp, true);
 
     return () => {
       clearTimeout(timeout);
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      document.removeEventListener('pointerup', onPointerUp, true);
-      document.removeEventListener('pointercancel', onPointerUp, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("pointerup", onPointerUp, true);
+      document.removeEventListener("pointercancel", onPointerUp, true);
     };
   }, []);
 

@@ -158,12 +158,12 @@ Click the resend option for the recipient. This sends a new signing link and res
 
 ## Expiration Options Reference
 
-| Unit   | Example         | Description                                 |
-| ------ | --------------- | ------------------------------------------- |
-| Days   | 7 days          | Recipient has 7 days from when the document is sent |
-| Weeks  | 2 weeks         | Recipient has 2 weeks from when the document is sent |
-| Months | 3 months        | Recipient has 3 months from when the document is sent (default) |
-| Years  | 1 year          | Recipient has 1 year from when the document is sent |
+| Unit   | Example  | Description                                                     |
+| ------ | -------- | --------------------------------------------------------------- |
+| Days   | 7 days   | Recipient has 7 days from when the document is sent             |
+| Weeks  | 2 weeks  | Recipient has 2 weeks from when the document is sent            |
+| Months | 3 months | Recipient has 3 months from when the document is sent (default) |
+| Years  | 1 year   | Recipient has 1 year from when the document is sent             |
 
 You can also set expiration to **never expires**, which means the signing link remains valid indefinitely.
 

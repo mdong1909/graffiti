@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * The editor renders the pages in the browser, with the pdfjs it already loads, and uploads them
@@ -19,4 +19,4 @@ export type PageImage = TPageImageMeta & {
 
 export const MAX_PAGE_IMAGES = 200;
 
-export const PAGE_IMAGE_MIME_TYPE = 'image/jpeg';
+export const PAGE_IMAGE_MIME_TYPE = "image/jpeg";

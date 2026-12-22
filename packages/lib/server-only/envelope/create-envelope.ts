@@ -1,6 +1,13 @@
-import { db } from '@graffiti/db';
-import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
-import { DocumentSource, EnvelopeType, FolderType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import type { DocumentVisibility, TemplateType } from "@graffiti/db/enums";
+import {
+  DocumentSource,
+  EnvelopeType,
+  FolderType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+} from "@graffiti/db/enums";
 import {
   documentAuditLogs,
   documentDatas,
@@ -13,51 +20,54 @@ import {
   folders,
   recipients,
   teams,
-} from '@graffiti/db/schema';
-import type { DocumentMeta } from '@graffiti/db/types';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { PlaceholderInfo } from '@graffiti/lib/server-only/pdf/auto-place-fields';
-import { convertPlaceholdersToFieldInputs } from '@graffiti/lib/server-only/pdf/auto-place-fields';
-import { findRecipientByPlaceholder } from '@graffiti/lib/server-only/pdf/helpers';
-import { normalizePdf as makeNormalizedPdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
-import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
-import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
-import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq, inArray } from 'drizzle-orm';
+} from "@graffiti/db/schema";
+import type { DocumentMeta } from "@graffiti/db/types";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { PlaceholderInfo } from "@graffiti/lib/server-only/pdf/auto-place-fields";
+import { convertPlaceholdersToFieldInputs } from "@graffiti/lib/server-only/pdf/auto-place-fields";
+import { findRecipientByPlaceholder } from "@graffiti/lib/server-only/pdf/helpers";
+import { normalizePdf as makeNormalizedPdf } from "@graffiti/lib/server-only/pdf/normalize-pdf";
+import { findUserByProvidedEmail } from "@graffiti/lib/server-only/user/find-user-by-provided-email";
+import { ZDefaultRecipientsSchema } from "@graffiti/lib/types/default-recipients";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { generateDatabaseId, nanoid, prefixedId } from "@graffiti/lib/universal/id";
+import type { CreateDocumentAuditLogDataResponse } from "@graffiti/lib/utils/document-audit-logs";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq, inArray } from "drizzle-orm";
 
 import type {
   TDocumentAccessAuthTypes,
   TDocumentActionAuthTypes,
   TRecipientAccessAuthTypes,
   TRecipientActionAuthTypes,
-} from '../../types/document-auth';
-import type { TDocumentFormValues } from '../../types/document-form-values';
-import type { TEnvelopeAttachmentType } from '../../types/envelope-attachment';
-import { ZEnvelopeContentMetaSchema } from '../../types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '../../types/envelope-content-meta';
-import type { TFieldAndMeta } from '../../types/field-meta';
-import type { TSignatureLevel } from '../../types/signature-level';
-import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
-import { getFileServerSide } from '../../universal/upload/get-file.server';
-import { putPdfFileServerSide } from '../../universal/upload/put-file.server';
-import { extractDerivedDocumentMeta } from '../../utils/document';
-import { createDocumentAuthOptions, createRecipientAuthOptions } from '../../utils/document-auth';
-import { assertEnvelopeContentSaveWithinLimits } from '../../utils/envelope-content';
-import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
-import { isTeamMemberCondition } from '../envelope/team-membership';
-import { assertTeamRatesAndLimits } from '../rate-limit/assert-team-rates-and-limits';
-import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted-recipient-signing-orders';
-import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
-import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
-import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
-import { getTeamSettings } from '../team/get-team-settings';
-import { assertUserNotDisabledById } from '../user/assert-user-not-disabled';
-import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
+} from "../../types/document-auth";
+import type { TDocumentFormValues } from "../../types/document-form-values";
+import type { TEnvelopeAttachmentType } from "../../types/envelope-attachment";
+import { ZEnvelopeContentMetaSchema } from "../../types/envelope-content-meta";
+import type { TEnvelopeContentMetaInput } from "../../types/envelope-content-meta";
+import type { TFieldAndMeta } from "../../types/field-meta";
+import type { TSignatureLevel } from "../../types/signature-level";
+import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../types/webhook-payload";
+import { getFileServerSide } from "../../universal/upload/get-file.server";
+import { putPdfFileServerSide } from "../../universal/upload/put-file.server";
+import { extractDerivedDocumentMeta } from "../../utils/document";
+import { createDocumentAuthOptions, createRecipientAuthOptions } from "../../utils/document-auth";
+import { assertEnvelopeContentSaveWithinLimits } from "../../utils/envelope-content";
+import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from "../../utils/field-groups";
+import { isTeamMemberCondition } from "../envelope/team-membership";
+import { assertTeamRatesAndLimits } from "../rate-limit/assert-team-rates-and-limits";
+import { assignOmittedRecipientSigningOrders } from "../recipient/assign-omitted-recipient-signing-orders";
+import { assertCompatibleRecipientGrouping } from "../signature-level/assert-compatible-recipient-grouping";
+import { assertCompatibleRecipientRole } from "../signature-level/assert-compatible-recipient-role";
+import { resolveSignatureLevel } from "../signature-level/resolve-signature-level";
+import { getTeamSettings } from "../team/get-team-settings";
+import { assertUserNotDisabledById } from "../user/assert-user-not-disabled";
+import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
   documentDataId: string;
@@ -129,7 +139,7 @@ export type CreateEnvelopeOptions = {
     type?: TEnvelopeAttachmentType;
   }>;
 
-  meta?: Partial<Omit<DocumentMeta, 'id'>>;
+  meta?: Partial<Omit<DocumentMeta, "id">>;
   requestMetadata: ApiRequestMetadata;
 };
 
@@ -177,7 +187,7 @@ export const createEnvelope = async ({
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -187,7 +197,7 @@ export const createEnvelope = async ({
     await assertTeamRatesAndLimits({
       teamId: team.id,
       teamClaim: team.teamClaim,
-      type: 'document',
+      type: "document",
       count: 1,
     });
   }
@@ -197,7 +207,10 @@ export const createEnvelope = async ({
     const folder = await db.query.folders.findFirst({
       where: and(
         eq(folders.id, folderId),
-        eq(folders.type, data.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT),
+        eq(
+          folders.type,
+          data.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
+        ),
         inArray(
           folders.teamId,
           db
@@ -210,7 +223,7 @@ export const createEnvelope = async ({
 
     if (!folder) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Folder not found',
+        message: "Folder not found",
       });
     }
   }
@@ -232,7 +245,7 @@ export const createEnvelope = async ({
 
         if (!documentData) {
           throw new AppError(AppErrorCode.NOT_FOUND, {
-            message: 'Document data not found',
+            message: "Document data not found",
           });
         }
 
@@ -246,12 +259,12 @@ export const createEnvelope = async ({
 
         const { documentData: newDocumentData } = await putPdfFileServerSide({
           name: titleToUse,
-          type: 'application/pdf',
+          type: "application/pdf",
           arrayBuffer: async () => normalizedPdf,
         });
 
         return {
-          title: titleToUse.endsWith('.pdf') ? titleToUse.slice(0, -4) : titleToUse,
+          title: titleToUse.endsWith(".pdf") ? titleToUse.slice(0, -4) : titleToUse,
           documentDataId: newDocumentData.id,
           order: item.order,
         };
@@ -269,9 +282,12 @@ export const createEnvelope = async ({
   );
 
   // Check if user has permission to set the global action auth.
-  if ((authOptions.globalActionAuth.length > 0 || recipientsHaveActionAuth) && !team.teamClaim.flags.cfr21) {
+  if (
+    (authOptions.globalActionAuth.length > 0 || recipientsHaveActionAuth) &&
+    !team.teamClaim.flags.cfr21
+  ) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'You do not have permission to set the action auth',
+      message: "You do not have permission to set the action auth",
     });
   }
 
@@ -283,20 +299,26 @@ export const createEnvelope = async ({
     ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
     : [];
 
-  const defaultRecipients: Array<CreateEnvelopeRecipientOptions> = parsedDefaultRecipients.map((recipient) => ({
-    email: recipient.email,
-    name: recipient.name,
-    role: recipient.role,
-  }));
+  const defaultRecipients: Array<CreateEnvelopeRecipientOptions> = parsedDefaultRecipients.map(
+    (recipient) => ({
+      email: recipient.email,
+      name: recipient.name,
+      role: recipient.role,
+    }),
+  );
 
-  const requestedRecipients = [...(data.recipients ?? []), ...defaultRecipients].map((recipient) => ({
-    ...recipient,
-    email: recipient.email.toLowerCase(),
-  }));
+  const requestedRecipients = [...(data.recipients ?? []), ...defaultRecipients].map(
+    (recipient) => ({
+      ...recipient,
+      email: recipient.email.toLowerCase(),
+    }),
+  );
 
   assertCompatibleRecipientGrouping({ signatureLevel, recipients: requestedRecipients });
 
-  const recipientsToCreate = assignOmittedRecipientSigningOrders({ recipients: requestedRecipients });
+  const recipientsToCreate = assignOmittedRecipientSigningOrders({
+    recipients: requestedRecipients,
+  });
 
   // Validate any field groups up front. Recipients don't have IDs yet so their index
   // is used as a stand-in, which is sufficient to enforce that groups don't span recipients.
@@ -333,7 +355,11 @@ export const createEnvelope = async ({
   const timezoneToUse = meta?.timezone || settings.documentTimezone || userTimezone;
 
   const getValidatedDelegatedOwner = async () => {
-    if (!settings.delegateDocumentOwnership || !delegatedDocumentOwner || requestMetadata.source === 'app') {
+    if (
+      !settings.delegateDocumentOwnership ||
+      !delegatedDocumentOwner ||
+      requestMetadata.source === "app"
+    ) {
       return null;
     }
 
@@ -341,7 +367,7 @@ export const createEnvelope = async ({
 
     if (!delegatedOwner) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Delegated document owner must be a member of the team',
+        message: "Delegated document owner must be a member of the team",
       });
     }
 
@@ -351,7 +377,7 @@ export const createEnvelope = async ({
 
     if (!isTeamMember) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Delegated document owner must be a member of the team',
+        message: "Delegated document owner must be a member of the team",
       });
     }
 
@@ -381,11 +407,11 @@ export const createEnvelope = async ({
     const [createdEnvelopeRow] = await tx
       .insert(envelopes)
       .values({
-        id: prefixedId('envelope'),
+        id: prefixedId("envelope"),
         type,
         title,
         signatureLevel,
-        qrToken: prefixedId('qr'),
+        qrToken: prefixedId("qr"),
         externalId,
         userId: envelopeOwnerId,
         teamId,
@@ -409,7 +435,7 @@ export const createEnvelope = async ({
             .insert(envelopeItemsTable)
             .values(
               envelopeItems.map((item, i) => ({
-                id: prefixedId('envelope_item'),
+                id: prefixedId("envelope_item"),
                 envelopeId: createdEnvelopeRow.id,
                 title: item.title || title,
                 order: item.order !== undefined ? item.order : i + 1,
@@ -425,7 +451,7 @@ export const createEnvelope = async ({
           envelopeId: createdEnvelopeRow.id,
           label: attachment.label,
           data: attachment.data,
-          type: attachment.type ?? 'link',
+          type: attachment.type ?? "link",
         })),
       );
     }
@@ -454,7 +480,7 @@ export const createEnvelope = async ({
 
             if (!foundEnvelopeItem) {
               throw new AppError(AppErrorCode.NOT_FOUND, {
-                message: 'Document data not found',
+                message: "Document data not found",
               });
             }
 
@@ -470,7 +496,7 @@ export const createEnvelope = async ({
             positionY: String(field.positionY),
             width: String(field.width),
             height: String(field.height),
-            customText: '',
+            customText: "",
             inserted: false,
             fieldMeta: field.fieldMeta || undefined,
             groupId: field.groupId ?? null,
@@ -488,7 +514,8 @@ export const createEnvelope = async ({
             signingOrder: recipient.signingOrder,
             token: nanoid(),
             sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
-            signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
+            signingStatus:
+              recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
             authOptions: recipientAuthOptions,
           })
           .returning({ id: recipients.id });
@@ -507,16 +534,18 @@ export const createEnvelope = async ({
     // Built up front so the generated IDs can be reused for the audit logs
     // without reading the rows back.
     const contentsToCreate = contents.map((content) => {
-      const envelopeItem = envelope.envelopeItems.find((item) => item.documentDataId === content.documentDataId);
+      const envelopeItem = envelope.envelopeItems.find(
+        (item) => item.documentDataId === content.documentDataId,
+      );
 
       if (!envelopeItem) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Document data not found',
+          message: "Document data not found",
         });
       }
 
       return {
-        id: generateDatabaseId('envelope_content'),
+        id: generateDatabaseId("envelope_content"),
         envelopeId: envelope.id,
         envelopeItemId: envelopeItem.id,
         contentMeta: content.contentMeta,
@@ -529,7 +558,9 @@ export const createEnvelope = async ({
     }
 
     // Create fields from PDF placeholders (extracted at upload time).
-    const itemsWithPlaceholders = envelopeItems.filter((item) => item.placeholders && item.placeholders.length > 0);
+    const itemsWithPlaceholders = envelopeItems.filter(
+      (item) => item.placeholders && item.placeholders.length > 0,
+    );
 
     if (itemsWithPlaceholders.length > 0) {
       // Collect all unique recipient placeholder references (e.g. "r1", "r2").
@@ -559,18 +590,23 @@ export const createEnvelope = async ({
 
       // If recipients were not provided, create placeholder recipients even when defaults exist.
       if (shouldCreatePlaceholderRecipients) {
-        const existingRecipientEmails = new Set(availableRecipients.map((recipient) => recipient.email.toLowerCase()));
+        const existingRecipientEmails = new Set(
+          availableRecipients.map((recipient) => recipient.email.toLowerCase()),
+        );
 
-        const placeholderRecipients = Array.from(uniqueRecipientRefs.entries(), ([recipientIndex, name]) => ({
-          envelopeId: envelope.id,
-          email: `recipient.${recipientIndex}@example.com`,
-          name,
-          role: RecipientRole.SIGNER,
-          signingOrder: recipientIndex,
-          token: nanoid(),
-          sendStatus: SendStatus.NOT_SENT,
-          signingStatus: SigningStatus.NOT_SIGNED,
-        })).filter((recipient) => !existingRecipientEmails.has(recipient.email.toLowerCase()));
+        const placeholderRecipients = Array.from(
+          uniqueRecipientRefs.entries(),
+          ([recipientIndex, name]) => ({
+            envelopeId: envelope.id,
+            email: `recipient.${recipientIndex}@example.com`,
+            name,
+            role: RecipientRole.SIGNER,
+            signingOrder: recipientIndex,
+            token: nanoid(),
+            sendStatus: SendStatus.NOT_SENT,
+            signingStatus: SigningStatus.NOT_SIGNED,
+          }),
+        ).filter((recipient) => !existingRecipientEmails.has(recipient.email.toLowerCase()));
 
         if (placeholderRecipients.length > 0) {
           await tx.insert(recipients).values(placeholderRecipients);
@@ -583,7 +619,9 @@ export const createEnvelope = async ({
       }
 
       for (const item of itemsWithPlaceholders) {
-        const envelopeItem = envelope.envelopeItems.find((ei) => ei.documentDataId === item.documentDataId);
+        const envelopeItem = envelope.envelopeItems.find(
+          (ei) => ei.documentDataId === item.documentDataId,
+        );
 
         if (!envelopeItem) {
           continue;
@@ -597,7 +635,9 @@ export const createEnvelope = async ({
               placeholder,
               data.recipients && data.recipients.length > 0
                 ? data.recipients.map((r) => {
-                    const found = availableRecipients.find((cr) => cr.email === r.email.toLowerCase());
+                    const found = availableRecipients.find(
+                      (cr) => cr.email === r.email.toLowerCase(),
+                    );
 
                     if (!found) {
                       throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -625,7 +665,7 @@ export const createEnvelope = async ({
               positionY: String(field.positionY),
               width: String(field.width),
               height: String(field.height),
-              customText: '',
+              customText: "",
               inserted: false,
               fieldMeta: field.fieldMeta || undefined,
             })),
@@ -652,7 +692,7 @@ export const createEnvelope = async ({
 
     if (!createdEnvelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Envelope not found',
+        message: "Envelope not found",
       });
     }
 
@@ -694,41 +734,46 @@ export const createEnvelope = async ({
         );
       }
 
-      const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map((field) => {
-        const fieldRecipient = createdEnvelope.recipients.find((recipient) => recipient.id === field.recipientId);
+      const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map(
+        (field) => {
+          const fieldRecipient = createdEnvelope.recipients.find(
+            (recipient) => recipient.id === field.recipientId,
+          );
 
-        if (!fieldRecipient) {
-          throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-            message: `Recipient ${field.recipientId} not found for field ${field.id}`,
+          if (!fieldRecipient) {
+            throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
+              message: `Recipient ${field.recipientId} not found for field ${field.id}`,
+            });
+          }
+
+          return createDocumentAuditLogData({
+            type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED,
+            envelopeId: envelope.id,
+            metadata: requestMetadata,
+            data: {
+              fieldId: field.id,
+              fieldRecipientEmail: fieldRecipient.email,
+              fieldRecipientId: fieldRecipient.id,
+              fieldType: field.type,
+            },
           });
-        }
+        },
+      );
 
-        return createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED,
-          envelopeId: envelope.id,
-          metadata: requestMetadata,
-          data: {
-            fieldId: field.id,
-            fieldRecipientEmail: fieldRecipient.email,
-            fieldRecipientId: fieldRecipient.id,
-            fieldType: field.type,
-          },
-        });
-      });
-
-      const contentAuditLogs: Array<CreateDocumentAuditLogDataResponse> = contentsToCreate.map((content) =>
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED,
-          envelopeId: envelope.id,
-          metadata: requestMetadata,
-          data: {
-            contentId: content.id,
-            contentType: content.contentMeta.type,
-            envelopeItemId: content.envelopeItemId,
-            contentMeta: content.contentMeta,
-            dataContentId: content.dataContentId,
-          },
-        }),
+      const contentAuditLogs: Array<CreateDocumentAuditLogDataResponse> = contentsToCreate.map(
+        (content) =>
+          createDocumentAuditLogData({
+            type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED,
+            envelopeId: envelope.id,
+            metadata: requestMetadata,
+            data: {
+              contentId: content.id,
+              contentType: content.contentMeta.type,
+              envelopeItemId: content.envelopeItemId,
+              contentMeta: content.contentMeta,
+              dataContentId: content.dataContentId,
+            },
+          }),
       );
 
       const itemAuditLogs = [...fieldAuditLogs, ...contentAuditLogs];

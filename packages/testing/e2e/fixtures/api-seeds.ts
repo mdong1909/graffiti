@@ -14,25 +14,25 @@
  *   });
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { db } from '@graffiti/db/node';
-import { teams } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import type { TDistributeEnvelopeMeta } from '@graffiti/lib/types/envelope/update-envelope';
-import { expect, request as playwrightRequest } from '@playwright/test';
-import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { eq } from 'drizzle-orm';
-import { getAppUrl } from './app-url';
+import fs from "node:fs";
+import path from "node:path";
+import { db } from "@graffiti/db/node";
+import { teams } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import type { TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import type { TDistributeEnvelopeMeta } from "@graffiti/lib/types/envelope/update-envelope";
+import { expect, request as playwrightRequest } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { getAppUrl } from "./app-url";
 
-import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
-import { WEBAPP_ORIGIN_HEADERS } from './authentication';
-import type { FateResult } from './fate';
-import { callFate } from './fate';
-import { fateGetEditorEnvelope, fateNodes, fateSetFields, fateSetRecipients } from './fate-editor';
-import { readJson } from './json';
+import { FIELD_GROUPS_TEST_FIELDS } from "../../constants/field-groups-pdf";
+import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
+import type { FateResult } from "./fate";
+import { callFate } from "./fate";
+import { fateGetEditorEnvelope, fateNodes, fateSetFields, fateSetRecipients } from "./fate-editor";
+import { readJson } from "./json";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -40,8 +40,12 @@ import { readJson } from './json';
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-export const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
-const fieldGroupsPdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/field-groups.pdf'));
+export const examplePdfBuffer = fs.readFileSync(
+  path.join(__dirname, "../../../../assets/example.pdf"),
+);
+const fieldGroupsPdfBuffer = fs.readFileSync(
+  path.join(__dirname, "../../../../assets/field-groups.pdf"),
+);
 
 // ---------------------------------------------------------------------------
 // Types
@@ -60,7 +64,7 @@ export type TDistributeEnvelopeResponse = {
     name: string;
     email: string;
     token: string;
-    role: TGetEnvelopeResponse['recipients'][number]['role'];
+    role: TGetEnvelopeResponse["recipients"][number]["role"];
     signingOrder: number | null;
     signingUrl: string;
   }>;
@@ -69,7 +73,7 @@ export type TDistributeEnvelopeResponse = {
 export type ApiRecipient = {
   email: string;
   name?: string;
-  role?: 'SIGNER' | 'APPROVER' | 'VIEWER' | 'CC' | 'ASSISTANT';
+  role?: "SIGNER" | "APPROVER" | "VIEWER" | "CC" | "ASSISTANT";
   signingOrder?: number;
   accessAuth?: Array<string>;
   actionAuth?: Array<string>;
@@ -90,22 +94,22 @@ export type ApiField = {
 };
 
 export type ApiSeedContext = {
-  user: Awaited<ReturnType<typeof seedUser>>['user'];
-  team: Awaited<ReturnType<typeof seedUser>>['team'];
+  user: Awaited<ReturnType<typeof seedUser>>["user"];
+  team: Awaited<ReturnType<typeof seedUser>>["team"];
   /** Request context holding the seeded user's session cookie. */
   api: APIRequestContext;
 };
 
 export type ApiSeedEnvelopeOptions = {
   title?: string;
-  type?: 'DOCUMENT';
+  type?: "DOCUMENT";
   externalId?: string;
   visibility?: string;
   globalAccessAuth?: Array<string>;
   globalActionAuth?: Array<string>;
   folderId?: string;
   pdfFile?: { name: string; data: Buffer };
-  meta?: TCreateEnvelopePayload['meta'];
+  meta?: TCreateEnvelopePayload["meta"];
   recipients?: Array<
     ApiRecipient & {
       fields?: Array<{
@@ -132,7 +136,10 @@ export type ApiSeedEnvelopeOptions = {
  * Sign an existing user in and return a request context that sends the session
  * cookie and, when given, the team header on every call.
  */
-export const apiSignInAs = async (user: { email: string }, team?: { id: number }): Promise<APIRequestContext> => {
+export const apiSignInAs = async (
+  user: { email: string },
+  team?: { id: number },
+): Promise<APIRequestContext> => {
   const api = await signInAs(user, team);
 
   if (team) {
@@ -150,7 +157,7 @@ export const apiTeamId = (api: APIRequestContext): number => {
   const teamId = API_TEAM_IDS.get(api);
 
   if (teamId === undefined) {
-    throw new Error('This request context was not signed in with a team.');
+    throw new Error("This request context was not signed in with a team.");
   }
 
   return teamId;
@@ -170,25 +177,28 @@ export const apiTeamUrl = async (api: APIRequestContext): Promise<string> => {
   });
 
   if (!team) {
-    throw new Error('The team this request context signed in with does not exist.');
+    throw new Error("The team this request context signed in with does not exist.");
   }
 
   return team.url;
 };
 
-const signInAs = async (user: { email: string }, team?: { id: number }): Promise<APIRequestContext> => {
+const signInAs = async (
+  user: { email: string },
+  team?: { id: number },
+): Promise<APIRequestContext> => {
   const api = await playwrightRequest.newContext({
     baseURL: WEBAPP_BASE_URL,
     extraHTTPHeaders: {
       ...WEBAPP_ORIGIN_HEADERS,
-      ...(team && { 'x-team-id': String(team.id) }),
+      ...(team && { "x-team-id": String(team.id) }),
     },
   });
 
-  const signInRes = await api.post('/api/auth/sign-in/email', {
+  const signInRes = await api.post("/api/auth/sign-in/email", {
     data: {
       email: user.email,
-      password: 'password',
+      password: "password",
     },
   });
 
@@ -217,8 +227,8 @@ export const apiCreateEnvelope = async (
   options: ApiSeedEnvelopeOptions = {},
 ): Promise<{ id: string }> => {
   const {
-    title = '[TEST] API Seeded Envelope',
-    type = 'DOCUMENT',
+    title = "[TEST] API Seeded Envelope",
+    type = "DOCUMENT",
     externalId,
     visibility,
     globalAccessAuth,
@@ -266,7 +276,7 @@ export const apiCreateEnvelope = async (
       const recipientPayload: Record<string, unknown> = {
         email: r.email,
         name: r.name ?? r.email,
-        role: r.role ?? 'SIGNER',
+        role: r.role ?? "SIGNER",
       };
 
       if (r.signingOrder !== undefined) {
@@ -316,11 +326,11 @@ export const apiCreateEnvelope = async (
     });
   }
 
-  const pdf = pdfFile ?? { name: 'example.pdf', data: examplePdfBuffer };
+  const pdf = pdfFile ?? { name: "example.pdf", data: examplePdfBuffer };
 
   const res = await apiUploadEnvelopeRaw(api, payload, [pdf]);
 
-  return await apiReadUpload<{ id: string }>(res, 'envelope create');
+  return await apiReadUpload<{ id: string }>(res, "envelope create");
 };
 
 /**
@@ -333,17 +343,17 @@ export const apiUploadEnvelopeRaw = async (
   teamId = apiTeamId(api),
 ): Promise<APIResponse> => {
   const formData = new FormData();
-  formData.append('teamId', String(teamId));
-  formData.append('payload', JSON.stringify(payload));
+  formData.append("teamId", String(teamId));
+  formData.append("payload", JSON.stringify(payload));
 
   for (const file of files) {
     formData.append(
-      'files',
-      new File([new Uint8Array(file.data)], file.name, { type: file.type ?? 'application/pdf' }),
+      "files",
+      new File([new Uint8Array(file.data)], file.name, { type: file.type ?? "application/pdf" }),
     );
   }
 
-  return await api.post('/api/files/envelope/create', {
+  return await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 };
@@ -366,23 +376,32 @@ export const apiCreateEnvelopeItem = async (
   fileName: string,
 ): Promise<void> => {
   const formData = new FormData();
-  formData.append('teamId', String(apiTeamId(api)));
-  formData.append('files', new File([new Uint8Array(examplePdfBuffer)], fileName, { type: 'application/pdf' }));
+  formData.append("teamId", String(apiTeamId(api)));
+  formData.append(
+    "files",
+    new File([new Uint8Array(examplePdfBuffer)], fileName, { type: "application/pdf" }),
+  );
 
   const res = await api.post(`/api/files/envelope/${encodeURIComponent(envelopeId)}/items`, {
     multipart: formData,
   });
 
-  await apiReadUpload(res, 'envelope items upload');
+  await apiReadUpload(res, "envelope items upload");
 };
 
-export const apiGetEnvelope = async (api: APIRequestContext, envelopeId: string): Promise<TGetEnvelopeResponse> => {
+export const apiGetEnvelope = async (
+  api: APIRequestContext,
+  envelopeId: string,
+): Promise<TGetEnvelopeResponse> => {
   const { result, envelope } = await fateGetEditorEnvelope(api, {
     teamUrl: await apiTeamUrl(api),
     envelopeId,
   });
 
-  expect(envelope, `reading envelope ${envelopeId} failed: ${JSON.stringify(result)}`).not.toBeNull();
+  expect(
+    envelope,
+    `reading envelope ${envelopeId} failed: ${JSON.stringify(result)}`,
+  ).not.toBeNull();
 
   return envelope as TGetEnvelopeResponse;
 };
@@ -402,7 +421,7 @@ export const apiCreateRecipientsRaw = async (
   return await fateSetRecipients(api, {
     teamId: apiTeamId(api),
     envelopeId,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     recipients: [
       ...existing.map((r) => ({
         id: r.id,
@@ -414,7 +433,7 @@ export const apiCreateRecipientsRaw = async (
       ...recipients.map((r) => ({
         email: r.email,
         name: r.name ?? r.email,
-        role: r.role ?? 'SIGNER',
+        role: r.role ?? "SIGNER",
         signingOrder: r.signingOrder,
         actionAuth: r.actionAuth,
       })),
@@ -438,7 +457,10 @@ const apiCreateRecipients = async (
   expect(result.ok, `envelope.setRecipients failed: ${JSON.stringify(result)}`).toBeTruthy();
 
   return {
-    data: fateNodes<{ id: number; email: string }>(result.ok ? result.data : null, 'recipients').slice(existingCount),
+    data: fateNodes<{ id: number; email: string }>(
+      result.ok ? result.data : null,
+      "recipients",
+    ).slice(existingCount),
   };
 };
 
@@ -475,7 +497,7 @@ export const apiSetFieldsRaw = async (
   return await fateSetFields(api, {
     teamId: apiTeamId(api),
     envelopeId,
-    envelopeType: 'DOCUMENT',
+    envelopeType: "DOCUMENT",
     fields: edit(existing),
   });
 };
@@ -518,14 +540,14 @@ export const apiDistributeEnvelopeRaw = async (
   meta?: TDistributeEnvelopeMeta,
 ): Promise<FateResult> =>
   await callFate(api, {
-    kind: 'mutation',
-    name: 'envelope.distribute',
+    kind: "mutation",
+    name: "envelope.distribute",
     input: {
       teamId: apiTeamId(api),
       envelopeId,
       ...(meta !== undefined && { meta }),
     },
-    select: ['id'],
+    select: ["id"],
   });
 
 /**
@@ -568,9 +590,9 @@ export type ApiSeedResult = {
   /** Authenticated request context for further tRPC calls as the seeded user. */
   api: APIRequestContext;
   /** The seeded user. */
-  user: ApiSeedContext['user'];
+  user: ApiSeedContext["user"];
   /** The seeded team. */
-  team: ApiSeedContext['team'];
+  team: ApiSeedContext["team"];
 };
 
 export type ApiSeedDocumentOptions = {
@@ -603,7 +625,7 @@ export type ApiSeedDocumentOptions = {
   /** Folder ID to place the document in. */
   folderId?: string;
   /** Document meta settings. */
-  meta?: TCreateEnvelopePayload['meta'];
+  meta?: TCreateEnvelopePayload["meta"];
   /** Custom PDF file. Default: example.pdf */
   pdfFile?: { name: string; data: Buffer };
   /** Reuse an existing test context instead of creating a new one. */
@@ -624,13 +646,15 @@ export type ApiSeedDocumentOptions = {
  * });
  * ```
  */
-export const apiSeedDraftDocument = async (options: ApiSeedDocumentOptions = {}): Promise<ApiSeedResult> => {
+export const apiSeedDraftDocument = async (
+  options: ApiSeedDocumentOptions = {},
+): Promise<ApiSeedResult> => {
   const ctx = options.context ?? (await apiCreateTestContext());
 
   // Create the envelope with inline recipients if provided
   const createOptions: ApiSeedEnvelopeOptions = {
-    title: options.title ?? '[TEST] API Document - Draft',
-    type: 'DOCUMENT',
+    title: options.title ?? "[TEST] API Document - Draft",
+    type: "DOCUMENT",
     externalId: options.externalId,
     visibility: options.visibility,
     globalAccessAuth: options.globalAccessAuth,
@@ -644,7 +668,7 @@ export const apiSeedDraftDocument = async (options: ApiSeedDocumentOptions = {})
   if (options.recipients && !options.fieldsPerRecipient) {
     createOptions.recipients = options.recipients.map((r) => ({
       ...r,
-      role: r.role ?? 'SIGNER',
+      role: r.role ?? "SIGNER",
     }));
   }
 
@@ -725,15 +749,15 @@ export const apiSeedPendingDocument = async (
   const recipients = options.recipients ?? [
     {
       email: `signer-${Date.now()}@test.graffiti.test`,
-      name: 'Test Signer',
-      role: 'SIGNER' as const,
+      name: "Test Signer",
+      role: "SIGNER" as const,
     },
   ];
 
   // Create the base envelope
   const { id: envelopeId } = await apiCreateEnvelope(ctx.api, {
-    title: options.title ?? '[TEST] API Document - Pending',
-    type: 'DOCUMENT',
+    title: options.title ?? "[TEST] API Document - Pending",
+    type: "DOCUMENT",
     externalId: options.externalId,
     visibility: options.visibility,
     globalAccessAuth: options.globalAccessAuth,
@@ -773,13 +797,13 @@ export const apiSeedPendingDocument = async (
     const signerFields: Array<ApiField> = [];
 
     for (const [index, r] of recipientsRes.data.entries()) {
-      const role = recipients[index].role ?? 'SIGNER';
+      const role = recipients[index].role ?? "SIGNER";
 
-      if (role === 'SIGNER' || role === 'APPROVER') {
+      if (role === "SIGNER" || role === "APPROVER") {
         signerFields.push({
           recipientId: r.id,
           envelopeItemId: firstItemId,
-          type: 'SIGNATURE',
+          type: "SIGNATURE",
           page: 1,
           positionX: 10,
           positionY: 10 + index * 10,
@@ -823,14 +847,14 @@ export const apiSeedFieldGroupsDocument = async (
 ): Promise<ApiSeedResult & { distributeResult: TDistributeEnvelopeResponse }> => {
   const recipient = options.recipient ?? {
     email: `field-groups-signer-${Date.now()}@test.graffiti.test`,
-    name: 'Field Groups Signer',
-    role: 'SIGNER' as const,
+    name: "Field Groups Signer",
+    role: "SIGNER" as const,
   };
 
   return await apiSeedPendingDocument({
     context: options.context,
-    title: '[TEST] Field groups',
-    pdfFile: { name: 'field-groups.pdf', data: fieldGroupsPdfBuffer },
+    title: "[TEST] Field groups",
+    pdfFile: { name: "field-groups.pdf", data: fieldGroupsPdfBuffer },
     recipients: [recipient],
     fieldsPerRecipient: [
       FIELD_GROUPS_TEST_FIELDS.map((field) => ({

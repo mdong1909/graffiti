@@ -1,5 +1,5 @@
-import { db } from '@graffiti/db';
-import { FieldType } from '@graffiti/db/enums';
+import { db } from "@graffiti/db";
+import { FieldType } from "@graffiti/db/enums";
 import type {
   DocumentSource,
   DocumentStatus,
@@ -10,34 +10,37 @@ import type {
   SendStatus,
   SigningStatus,
   TemplateType,
-} from '@graffiti/db/enums';
-import { fields as fieldsTable } from '@graffiti/db/schema';
-import type { EnvelopeItem as EnvelopeItemRow, Recipient as RecipientRow } from '@graffiti/db/types';
-import { findDocumentAuditLogs } from '@graffiti/lib/server-only/document/find-document-audit-logs';
-import { findDocuments } from '@graffiti/lib/server-only/document/find-documents';
-import { findInbox } from '@graffiti/lib/server-only/document/find-inbox';
-import { getInboxCount } from '@graffiti/lib/server-only/document/get-inbox-count';
-import { getStats } from '@graffiti/lib/server-only/document/get-stats';
-import { findAttachmentsByEnvelopeId } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-envelope-id';
-import { getEditorEnvelopeById } from '@graffiti/lib/server-only/envelope/get-editor-envelope-by-id';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
-import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import type { SessionUser } from '@graffiti/lib/types/session-user';
-import { dataView, hasNestedSelection, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { and, eq } from 'drizzle-orm';
+} from "@graffiti/db/enums";
+import { fields as fieldsTable } from "@graffiti/db/schema";
+import type {
+  EnvelopeItem as EnvelopeItemRow,
+  Recipient as RecipientRow,
+} from "@graffiti/db/types";
+import { findDocumentAuditLogs } from "@graffiti/lib/server-only/document/find-document-audit-logs";
+import { findDocuments } from "@graffiti/lib/server-only/document/find-documents";
+import { findInbox } from "@graffiti/lib/server-only/document/find-inbox";
+import { getInboxCount } from "@graffiti/lib/server-only/document/get-inbox-count";
+import { getStats } from "@graffiti/lib/server-only/document/get-stats";
+import { findAttachmentsByEnvelopeId } from "@graffiti/lib/server-only/envelope-attachment/find-attachments-by-envelope-id";
+import { getEditorEnvelopeById } from "@graffiti/lib/server-only/envelope/get-editor-envelope-by-id";
+import { getEnvelopeWhere } from "@graffiti/lib/server-only/envelope/get-envelope-by-id";
+import { getTeamByUrl } from "@graffiti/lib/server-only/team/get-team";
+import type { TDocumentAuditLog } from "@graffiti/lib/types/document-audit-logs";
+import type { SessionUser } from "@graffiti/lib/types/session-user";
+import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { and, eq } from "drizzle-orm";
 
-import { requireViewer } from '../context';
-import type { FateContext } from '../context';
-import { fateType } from '../define';
+import { requireViewer } from "../context";
+import type { FateContext } from "../context";
+import { fateType } from "../define";
 import {
   envelopeContentDataView,
   fieldDataView,
   fieldSignatureDataView,
   toEnvelopeContentRecord,
   toFieldRecord,
-} from '../envelope-editor/types';
+} from "../envelope-editor/types";
 import type {
   EnvelopeContent,
   EnvelopeContentRecord,
@@ -45,8 +48,8 @@ import type {
   FieldRecord,
   FieldSignature,
   FieldSignatureRecord,
-} from '../envelope-editor/types';
-import { nullWhenNotFound } from '../errors';
+} from "../envelope-editor/types";
+import { nullWhenNotFound } from "../errors";
 import {
   envelopeRecordId,
   pageRecordId,
@@ -56,7 +59,7 @@ import {
   ZDocumentsPageFiltersSchema,
   ZInboxCountFiltersSchema,
   ZInboxPageFiltersSchema,
-} from './record-ids';
+} from "./record-ids";
 
 /**
  * A recipient of an envelope, as the document page shows it. `authOptions` is JSON text.
@@ -80,7 +83,7 @@ export type RecipientRecord = {
   documentDeletedAt: string | null;
 };
 
-export const recipientDataView = dataView<RecipientRecord>('Recipient')({
+export const recipientDataView = dataView<RecipientRecord>("Recipient")({
   id: true,
   envelopeId: true,
   email: true,
@@ -99,7 +102,7 @@ export const recipientDataView = dataView<RecipientRecord>('Recipient')({
   documentDeletedAt: true,
 });
 
-export type Recipient = Entity<typeof recipientDataView, 'Recipient'>;
+export type Recipient = Entity<typeof recipientDataView, "Recipient">;
 
 export type EnvelopeItemRecord = {
   id: string;
@@ -109,7 +112,7 @@ export type EnvelopeItemRecord = {
   documentDataId: string;
 };
 
-export const envelopeItemDataView = dataView<EnvelopeItemRecord>('EnvelopeItem')({
+export const envelopeItemDataView = dataView<EnvelopeItemRecord>("EnvelopeItem")({
   id: true,
   envelopeId: true,
   title: true,
@@ -117,7 +120,7 @@ export const envelopeItemDataView = dataView<EnvelopeItemRecord>('EnvelopeItem')
   documentDataId: true,
 });
 
-export type EnvelopeItem = Entity<typeof envelopeItemDataView, 'EnvelopeItem'>;
+export type EnvelopeItem = Entity<typeof envelopeItemDataView, "EnvelopeItem">;
 
 export type EnvelopeAttachmentRecord = {
   id: string;
@@ -126,14 +129,14 @@ export type EnvelopeAttachmentRecord = {
   data: string;
 };
 
-export const envelopeAttachmentDataView = dataView<EnvelopeAttachmentRecord>('EnvelopeAttachment')({
+export const envelopeAttachmentDataView = dataView<EnvelopeAttachmentRecord>("EnvelopeAttachment")({
   id: true,
   type: true,
   label: true,
   data: true,
 });
 
-export type EnvelopeAttachment = Entity<typeof envelopeAttachmentDataView, 'EnvelopeAttachment'>;
+export type EnvelopeAttachment = Entity<typeof envelopeAttachmentDataView, "EnvelopeAttachment">;
 
 /**
  * An envelope as read in one team (`record-ids.ts`). `envelopeId` is its own id.
@@ -182,7 +185,7 @@ export type EnvelopeRecord = {
   fieldSignatures: Array<FieldSignatureRecord>;
 };
 
-export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
+export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   id: true,
   envelopeId: true,
   teamId: true,
@@ -216,7 +219,7 @@ export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
 
 export type Envelope = Entity<
   typeof envelopeDataView,
-  'Envelope',
+  "Envelope",
   {
     recipients: Array<Recipient>;
     envelopeItems: Array<EnvelopeItem>;
@@ -253,7 +256,7 @@ export type DocumentRowRecord = {
   recipients: string;
 };
 
-export const documentRowDataView = dataView<DocumentRowRecord>('DocumentRow')({
+export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   id: true,
   envelopeId: true,
   teamId: true,
@@ -274,7 +277,7 @@ export const documentRowDataView = dataView<DocumentRowRecord>('DocumentRow')({
   recipients: true,
 });
 
-export type DocumentRow = Entity<typeof documentRowDataView, 'DocumentRow'>;
+export type DocumentRow = Entity<typeof documentRowDataView, "DocumentRow">;
 
 /**
  * A page of a team's documents table, keyed by its filters. `stats` (the count per status tab) is JSON text.
@@ -289,7 +292,7 @@ export type DocumentsPageRecord = {
   stats: string;
 };
 
-export const documentsPageDataView = dataView<DocumentsPageRecord>('DocumentsPage')({
+export const documentsPageDataView = dataView<DocumentsPageRecord>("DocumentsPage")({
   id: true,
   rows: list(documentRowDataView),
   count: true,
@@ -299,7 +302,11 @@ export const documentsPageDataView = dataView<DocumentsPageRecord>('DocumentsPag
   stats: true,
 });
 
-export type DocumentsPage = Entity<typeof documentsPageDataView, 'DocumentsPage', { rows: Array<DocumentRow> }>;
+export type DocumentsPage = Entity<
+  typeof documentsPageDataView,
+  "DocumentsPage",
+  { rows: Array<DocumentRow> }
+>;
 
 /**
  * A page of the documents sent to the viewer's email.
@@ -313,7 +320,7 @@ export type InboxPageRecord = {
   totalPages: number;
 };
 
-export const inboxPageDataView = dataView<InboxPageRecord>('InboxPage')({
+export const inboxPageDataView = dataView<InboxPageRecord>("InboxPage")({
   id: true,
   rows: list(documentRowDataView),
   count: true,
@@ -322,19 +329,19 @@ export const inboxPageDataView = dataView<InboxPageRecord>('InboxPage')({
   totalPages: true,
 });
 
-export type InboxPage = Entity<typeof inboxPageDataView, 'InboxPage', { rows: Array<DocumentRow> }>;
+export type InboxPage = Entity<typeof inboxPageDataView, "InboxPage", { rows: Array<DocumentRow> }>;
 
 export type InboxCountRecord = {
   id: string;
   count: number;
 };
 
-export const inboxCountDataView = dataView<InboxCountRecord>('InboxCount')({
+export const inboxCountDataView = dataView<InboxCountRecord>("InboxCount")({
   id: true,
   count: true,
 });
 
-export type InboxCount = Entity<typeof inboxCountDataView, 'InboxCount'>;
+export type InboxCount = Entity<typeof inboxCountDataView, "InboxCount">;
 
 /**
  * One audit log entry. `data` is the entry's JSON text, which the browser parses back into its typed event.
@@ -352,7 +359,7 @@ export type DocumentAuditLogRecord = {
   createdAt: string;
 };
 
-export const documentAuditLogDataView = dataView<DocumentAuditLogRecord>('DocumentAuditLog')({
+export const documentAuditLogDataView = dataView<DocumentAuditLogRecord>("DocumentAuditLog")({
   id: true,
   envelopeId: true,
   type: true,
@@ -365,7 +372,7 @@ export const documentAuditLogDataView = dataView<DocumentAuditLogRecord>('Docume
   createdAt: true,
 });
 
-export type DocumentAuditLog = Entity<typeof documentAuditLogDataView, 'DocumentAuditLog'>;
+export type DocumentAuditLog = Entity<typeof documentAuditLogDataView, "DocumentAuditLog">;
 
 export type DocumentAuditLogsPageRecord = {
   id: string;
@@ -377,7 +384,9 @@ export type DocumentAuditLogsPageRecord = {
   nextCursor: string | null;
 };
 
-export const documentAuditLogsPageDataView = dataView<DocumentAuditLogsPageRecord>('DocumentAuditLogsPage')({
+export const documentAuditLogsPageDataView = dataView<DocumentAuditLogsPageRecord>(
+  "DocumentAuditLogsPage",
+)({
   id: true,
   logs: list(documentAuditLogDataView),
   count: true,
@@ -389,7 +398,7 @@ export const documentAuditLogsPageDataView = dataView<DocumentAuditLogsPageRecor
 
 export type DocumentAuditLogsPage = Entity<
   typeof documentAuditLogsPageDataView,
-  'DocumentAuditLogsPage',
+  "DocumentAuditLogsPage",
   { logs: Array<DocumentAuditLog> }
 >;
 
@@ -401,8 +410,8 @@ export const envelopeType = fateType<EnvelopeRecord>({
   view: envelopeDataView,
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
-    const withAttachments = hasNestedSelection(plan.selectedPaths, 'attachments');
-    const withFieldSignatures = hasNestedSelection(plan.selectedPaths, 'fieldSignatures');
+    const withAttachments = hasNestedSelection(plan.selectedPaths, "attachments");
+    const withFieldSignatures = hasNestedSelection(plan.selectedPaths, "fieldSignatures");
 
     const envelopes = await Promise.all(
       ids.map(
@@ -419,9 +428,9 @@ export const envelopeType = fateType<EnvelopeRecord>({
     return envelopes.filter((envelope) => envelope !== null);
   },
   root: {
-    name: 'envelope',
+    name: "envelope",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== 'string' || typeof args.id !== 'string') {
+      if (typeof args?.teamUrl !== "string" || typeof args.id !== "string") {
         return null;
       }
 
@@ -509,7 +518,9 @@ const documentsPageType = fateType<DocumentsPageRecord>({
 
         return {
           id,
-          rows: documents.data.map((envelope) => toDocumentRowRecord(envelopeRecordId(teamId, envelope.id), envelope)),
+          rows: documents.data.map((envelope) =>
+            toDocumentRowRecord(envelopeRecordId(teamId, envelope.id), envelope),
+          ),
           count: documents.count,
           currentPage: documents.currentPage,
           perPage: documents.perPage,
@@ -522,9 +533,9 @@ const documentsPageType = fateType<DocumentsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'documents',
+    name: "documents",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== 'string') {
+      if (typeof args?.teamUrl !== "string") {
         return null;
       }
 
@@ -567,7 +578,9 @@ const inboxPageType = fateType<InboxPageRecord>({
 
         return {
           id,
-          rows: result.data.map((envelope) => toDocumentRowRecord(`inbox:${envelope.id}`, envelope)),
+          rows: result.data.map((envelope) =>
+            toDocumentRowRecord(`inbox:${envelope.id}`, envelope),
+          ),
           count: result.count,
           currentPage: result.currentPage,
           perPage: result.perPage,
@@ -579,7 +592,7 @@ const inboxPageType = fateType<InboxPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'inbox',
+    name: "inbox",
     id: (ctx, args) => {
       requireViewer(ctx);
 
@@ -599,7 +612,7 @@ const inboxCountType = fateType<InboxCountRecord>({
 
     const counts = await Promise.all(
       ids.map(async (id) => {
-        const separator = id.indexOf(':');
+        const separator = id.indexOf(":");
 
         if (separator < 0 || Number(id.slice(0, separator)) !== viewer.id) {
           return null;
@@ -624,7 +637,7 @@ const inboxCountType = fateType<InboxCountRecord>({
     return counts.filter((count) => count !== null);
   },
   root: {
-    name: 'inboxCount',
+    name: "inboxCount",
     id: (ctx, args) => `${requireViewer(ctx).id}:${pageRecordId(ZInboxCountFiltersSchema, args)}`,
   },
 });
@@ -646,8 +659,16 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
           return null;
         }
 
-        const { teamId, envelopeId, page, perPage, cursor, filterForRecentActivity, orderByColumn, orderByDirection } =
-          filters;
+        const {
+          teamId,
+          envelopeId,
+          page,
+          perPage,
+          cursor,
+          filterForRecentActivity,
+          orderByColumn,
+          orderByDirection,
+        } = filters;
 
         const result = await findDocumentAuditLogs({
           userId: viewer.id,
@@ -660,7 +681,7 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
           orderBy: orderByColumn
             ? {
                 column: orderByColumn,
-                direction: orderByDirection ?? 'desc',
+                direction: orderByDirection ?? "desc",
               }
             : undefined,
         }).catch(nullWhenNotFound);
@@ -684,9 +705,9 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'documentAuditLogs',
+    name: "documentAuditLogs",
     id: async (ctx, args) => {
-      if (typeof args?.teamUrl !== 'string') {
+      if (typeof args?.teamUrl !== "string") {
         return null;
       }
 
@@ -731,7 +752,7 @@ export const loadEnvelopeRecord = async ({
 
   const envelope = await getEditorEnvelopeById({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     userId: viewer.id,
@@ -806,7 +827,7 @@ const loadFieldSignatures = async ({
 }): Promise<Array<FieldSignatureRecord>> => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id: {
-      type: 'envelopeId',
+      type: "envelopeId",
       id: envelopeId,
     },
     type: null,
@@ -862,22 +883,22 @@ const toIso = (date: Date | null) => (date ? date.toISOString() : null);
 
 type RecipientLiteRow = Pick<
   RecipientRow,
-  | 'id'
-  | 'envelopeId'
-  | 'email'
-  | 'name'
-  | 'role'
-  | 'token'
-  | 'readStatus'
-  | 'signingStatus'
-  | 'sendStatus'
-  | 'signingOrder'
-  | 'rejectionReason'
-  | 'authOptions'
-  | 'signedAt'
-  | 'expiresAt'
-  | 'expirationNotifiedAt'
-  | 'documentDeletedAt'
+  | "id"
+  | "envelopeId"
+  | "email"
+  | "name"
+  | "role"
+  | "token"
+  | "readStatus"
+  | "signingStatus"
+  | "sendStatus"
+  | "signingOrder"
+  | "rejectionReason"
+  | "authOptions"
+  | "signedAt"
+  | "expiresAt"
+  | "expirationNotifiedAt"
+  | "documentDeletedAt"
 >;
 
 export const toRecipientRecord = (row: RecipientLiteRow): RecipientRecord => ({
@@ -943,7 +964,7 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   externalId: envelope.externalId,
   folderId: envelope.folderId,
   userId: envelope.userId,
-  ownerName: envelope.user.name ?? '',
+  ownerName: envelope.user.name ?? "",
   ownerEmail: envelope.user.email,
   createdAt: envelope.createdAt.toISOString(),
   updatedAt: envelope.updatedAt.toISOString(),

@@ -1,10 +1,10 @@
-import { db } from '@graffiti/db/node';
-import { dataContents, envelopeContents } from '@graffiti/db/schema';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { createCanvas } from '@napi-rs/canvas';
-import { eq, inArray } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { dataContents, envelopeContents } from "@graffiti/db/schema";
+import { nanoid } from "@graffiti/lib/universal/id";
+import { createCanvas } from "@napi-rs/canvas";
+import { eq, inArray } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 import {
   getContentActionButton,
@@ -17,14 +17,14 @@ import {
   uploadImage,
   waitForContentsAutosave,
   waitForUploadToLand,
-} from '../fixtures/contents';
+} from "../fixtures/contents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-} from '../fixtures/envelope-editor';
-import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+} from "../fixtures/envelope-editor";
+import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 
 /**
  * Editing a content while its first save is still on the wire must not make
@@ -32,27 +32,31 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
  * from then on because the client kept the id of the deleted row.
  */
 
-const CONTENT_SET_MUTATION = 'envelope.setContents';
+const CONTENT_SET_MUTATION = "envelope.setContents";
 
 /**
  * Hold the first `envelope.setContents` open so an edit can be made while it
  * is in flight. Later saves are forwarded immediately.
  */
 const installContentSetLag = async (page: Page, lagMs: number) => {
-  const { promise: firstContentSetInFlight, resolve: markFirstInFlight } = Promise.withResolvers<void>();
+  const { promise: firstContentSetInFlight, resolve: markFirstInFlight } =
+    Promise.withResolvers<void>();
 
   const requestBodies: Array<string> = [];
 
-  await page.route('**/fate', async (route) => {
+  await page.route("**/fate", async (route) => {
     const request = route.request();
 
-    if (request.method() !== 'POST' || !(request.postData() ?? '').includes(`"${CONTENT_SET_MUTATION}"`)) {
+    if (
+      request.method() !== "POST" ||
+      !(request.postData() ?? "").includes(`"${CONTENT_SET_MUTATION}"`)
+    ) {
       await route.continue();
       return;
     }
 
     const callIndex = requestBodies.length + 1;
-    requestBodies.push(request.postData() ?? '');
+    requestBodies.push(request.postData() ?? "");
 
     if (callIndex === 1) {
       markFirstInFlight();
@@ -72,17 +76,17 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
   await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
   await root.locator('input[name="externalId"]').fill(`e2e-content-race-${nanoid()}`);
-  await root.getByRole('button', { name: 'Update' }).click();
-  await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeHidden();
+  await root.getByRole("button", { name: "Update" }).click();
+  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await clickAddMyselfButton(root);
 
-  await clickEnvelopeEditorStep(root, 'addFields');
+  await clickEnvelopeEditorStep(root, "addFields");
   await expect(getPageCanvas(root)).toBeVisible();
 
-  await selectEditorTab(root, 'Contents');
+  await selectEditorTab(root, "Contents");
 };
 
 const getContentRows = async (envelopeId: string) =>
@@ -101,7 +105,7 @@ const dragContent = async (root: Page, offsetX: number, offsetY: number) => {
   const box = await getPageCanvas(root).boundingBox();
 
   if (!box) {
-    throw new Error('Canvas bounding box not available');
+    throw new Error("Canvas bounding box not available");
   }
 
   const startX = box.x + (content.rect.x + content.rect.width / 2) * scale;
@@ -120,23 +124,23 @@ const dragContent = async (root: Page, offsetX: number, offsetY: number) => {
  * recreated row left the editor pointing at a data content the server had
  * cleaned up, so every later save failed.
  */
-test('editing a duplicated image content mid-save keeps saving', async ({ page }) => {
+test("editing a duplicated image content mid-save keeps saving", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const root = surface.root;
 
   const envelopeId = surface.envelopeId;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   await openContentsTab(surface);
 
-  await placeContentOnPdf(root, 'Image', { x: 150, y: 150 });
+  await placeContentOnPdf(root, "Image", { x: 150, y: 150 });
 
-  const png = await createCanvas(60, 30).encode('png');
+  const png = await createCanvas(60, 30).encode("png");
 
-  await uploadImage(root, { name: 'image.png', mimeType: 'image/png', buffer: png });
+  await uploadImage(root, { name: "image.png", mimeType: "image/png", buffer: png });
   await waitForUploadToLand(root);
 
   await waitForContentsAutosave(surface);
@@ -145,7 +149,7 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
   const { firstContentSetInFlight } = await installContentSetLag(page, 4000);
 
   // The duplicate shares the original's image rather than getting a copy.
-  await getContentActionButton(root, 'Duplicate').click();
+  await getContentActionButton(root, "Duplicate").click();
 
   await firstContentSetInFlight;
 
@@ -157,7 +161,7 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
   await dragContent(root, -20, 15);
   await waitForContentsAutosave(surface);
 
-  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
+  await expect(root.getByText("Sync failed, changes not saved")).toHaveCount(0);
 
   const rows = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelopeId),
@@ -185,19 +189,19 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
  * adopt the ID it gets back. Keeping the old one would make every later save
  * create yet another row.
  */
-test('a content whose row no longer exists recovers on the next save', async ({ page }) => {
+test("a content whose row no longer exists recovers on the next save", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const root = surface.root;
 
   const envelopeId = surface.envelopeId;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   await openContentsTab(surface);
 
-  await placeContentOnPdf(root, 'Text', { x: 150, y: 150 });
+  await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
   await waitForContentsAutosave(surface);
 
   await expect.poll(async () => (await getContentRows(envelopeId)).length).toBe(1);
@@ -222,24 +226,24 @@ test('a content whose row no longer exists recovers on the next save', async ({ 
   expect(rowsAfterEdit).toHaveLength(1);
   expect(rowsAfterEdit[0].id).toBe(recreated[0].id);
 
-  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
+  await expect(root.getByText("Sync failed, changes not saved")).toHaveCount(0);
 });
 
-test('editing a content while its first save is in flight keeps the same row', async ({ page }) => {
+test("editing a content while its first save is in flight keeps the same row", async ({ page }) => {
   const surface = await openDocumentEnvelopeEditor(page);
   const root = surface.root;
 
   const envelopeId = surface.envelopeId;
 
   if (!envelopeId) {
-    throw new Error('Expected the document editor surface to have an envelopeId');
+    throw new Error("Expected the document editor surface to have an envelopeId");
   }
 
   await openContentsTab(surface);
 
   const { firstContentSetInFlight, requestBodies } = await installContentSetLag(page, 4000);
 
-  await placeContentOnPdf(root, 'Text', { x: 150, y: 150 });
+  await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
 
   // Wait until the creating save is actually on the wire, then edit.
   await firstContentSetInFlight;
@@ -260,7 +264,7 @@ test('editing a content while its first save is in flight keeps the same row', a
   expect(rowsAfterEdit).toHaveLength(1);
   expect(rowsAfterEdit[0].id).toBe(afterRace.id);
 
-  await expect(root.getByText('Sync failed, changes not saved')).toHaveCount(0);
+  await expect(root.getByText("Sync failed, changes not saved")).toHaveCount(0);
 
   // The save queued during the race must reference the row the first save
   // created, rather than asking for another one to be created.

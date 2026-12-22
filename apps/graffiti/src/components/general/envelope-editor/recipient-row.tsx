@@ -1,24 +1,24 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { isCcRecipient } from '@graffiti/lib/utils/recipients';
-import { RecipientActionAuthSelect } from '@graffiti/ui/components/recipient/recipient-action-auth-select';
-import { RecipientAutoCompleteInput } from '@graffiti/ui/components/recipient/recipient-autocomplete-input';
-import type { RecipientAutoCompleteOption } from '@graffiti/ui/components/recipient/recipient-autocomplete-input';
-import { RecipientRoleSelect } from '@graffiti/ui/components/recipient/recipient-role-select';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
-import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
-import { DotsSixVerticalIcon, TrashIcon } from '@phosphor-icons/react';
-import { memo } from 'react';
-import { useFormContext } from 'react-hook-form';
-import { useCurrentTeam } from '~/providers/team';
+import { RecipientRole } from "@graffiti/db/enums";
+import type { TEditorRecipientsFormSchema } from "@graffiti/lib/client-only/hooks/use-editor-recipients";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { isCcRecipient } from "@graffiti/lib/utils/recipients";
+import { RecipientActionAuthSelect } from "@graffiti/ui/components/recipient/recipient-action-auth-select";
+import { RecipientAutoCompleteInput } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
+import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
+import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { FormControl, FormField, FormItem, FormMessage } from "@graffiti/ui/primitives/form/form";
+import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
+import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import { memo } from "react";
+import { useFormContext } from "react-hook-form";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './recipient-row.module.css';
+import classes from "./recipient-row.module.css";
 
-type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
+type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 
 export type RecipientRowProps = {
   signerIndex: number;
@@ -65,7 +65,11 @@ const RecipientRowInner = ({
   const rowErrors = form.formState.errors.signers?.[signerIndex];
 
   return (
-    <fieldset data-native-id={signer.id} disabled={isSubmitting || !canBeModified} className={classes.fieldset}>
+    <fieldset
+      data-native-id={signer.id}
+      disabled={isSubmitting || !canBeModified}
+      className={classes.fieldset}
+    >
       <div className={classes.row}>
         {isSequential && !isCcRecipient(signer) && (
           <span
@@ -82,7 +86,9 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.email`}
           render={({ field }) => (
-            <FormItem className={cn(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}>
+            <FormItem
+              className={cn(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}
+            >
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="email"
@@ -111,7 +117,9 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.name`}
           render={({ field }) => (
-            <FormItem className={cn(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}>
+            <FormItem
+              className={cn(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}
+            >
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="text"
@@ -139,7 +147,9 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.role`}
           render={({ field }) => (
-            <FormItem className={cn(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}>
+            <FormItem
+              className={cn(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}
+            >
               <FormControl>
                 <RecipientRoleSelect
                   {...field}
@@ -184,7 +194,11 @@ const RecipientRowInner = ({
               )}
             >
               <FormControl>
-                <RecipientActionAuthSelect {...field} onValueChange={field.onChange} disabled={isFieldDisabled} />
+                <RecipientActionAuthSelect
+                  {...field}
+                  onValueChange={field.onChange}
+                  disabled={isFieldDisabled}
+                />
               </FormControl>
 
               <FormMessage />

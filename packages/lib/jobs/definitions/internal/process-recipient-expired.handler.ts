@@ -1,24 +1,33 @@
-import { db } from '@graffiti/db';
-import { SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, recipients } from '@graffiti/db/schema';
-import { and, eq, isNull, notInArray } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { SigningStatus } from "@graffiti/db/enums";
+import { documentAuditLogs, recipients } from "@graffiti/db/schema";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
-import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
-import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TProcessRecipientExpiredJobDefinition } from './process-recipient-expired';
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { triggerWebhook } from "../../../server-only/webhooks/trigger/trigger-webhook";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";
+import { WEBHOOK_EVENT_TYPE } from "../../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../../types/webhook-payload";
+import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TProcessRecipientExpiredJobDefinition } from "./process-recipient-expired";
 
-export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TProcessRecipientExpiredJobDefinition;
+  io: JobRunIO;
+}) => {
   const { recipientId } = payload;
 
   // Atomic idempotency guard — only one concurrent worker wins.
   // Wrapping in runTask caches the result so that on retry the claim is not
   // re-evaluated and subsequent steps can still proceed.
-  const claimedCount = await io.runTask('claim-recipient', async () => {
+  const claimedCount = await io.runTask("claim-recipient", async () => {
     const claimed = await db
       .update(recipients)
       .set({ expirationNotifiedAt: new Date() })
@@ -52,15 +61,17 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
   });
 
   if (!recipient) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Recipient not found" });
   }
 
   const { envelope } = recipient;
 
-  io.logger.info(`Recipient ${recipientId} (${recipient.email}) expired on envelope ${recipient.envelopeId}`);
+  io.logger.info(
+    `Recipient ${recipientId} (${recipient.email}) expired on envelope ${recipient.envelopeId}`,
+  );
 
   // Create audit log entry — wrapped so a retry skips this if it already succeeded.
-  await io.runTask('create-audit-log', async () => {
+  await io.runTask("create-audit-log", async () => {
     await db.insert(documentAuditLogs).values(
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_EXPIRED,
@@ -83,8 +94,8 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
   });
 
   // Trigger email notification to the document owner.
-  await io.triggerJob('send-owner-recipient-expired-email', {
-    name: 'send.owner.recipient.expired.email',
+  await io.triggerJob("send-owner-recipient-expired-email", {
+    name: "send.owner.recipient.expired.email",
     payload: {
       recipientId: recipient.id,
       envelopeId: recipient.envelopeId,

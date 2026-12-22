@@ -1,7 +1,7 @@
-import { getConfig } from '@graffiti/lib/utils/config';
-import { P12Signer } from '@libpdf/core';
+import { getConfig } from "@graffiti/lib/utils/config";
+import { P12Signer } from "@libpdf/core";
 
-import { resolveP12Config } from './p12-config';
+import { resolveP12Config } from "./p12-config";
 
 export type CreateLocalSignerOptions = {
   /**

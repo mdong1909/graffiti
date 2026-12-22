@@ -1,13 +1,18 @@
-import { db } from '@graffiti/db';
-import { DocumentStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { envelopes, recipients as recipientsTable } from '@graffiti/db/schema';
-import { and, eq, gt, isNull, lte, ne, or } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentStatus, RecipientRole, SendStatus, SigningStatus } from "@graffiti/db/enums";
+import { envelopes, recipients as recipientsTable } from "@graffiti/db/schema";
+import { and, eq, gt, isNull, lte, ne, or } from "drizzle-orm";
 
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSendSigningRemindersSweepJobDefinition } from './send-signing-reminders-sweep';
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSendSigningRemindersSweepJobDefinition } from "./send-signing-reminders-sweep";
 
-export const run = async ({ io }: { payload: TSendSigningRemindersSweepJobDefinition; io: JobRunIO }) => {
-  const recipients = await io.runTask('find-recipients-needing-reminders', async () => {
+export const run = async ({
+  io,
+}: {
+  payload: TSendSigningRemindersSweepJobDefinition;
+  io: JobRunIO;
+}) => {
+  const recipients = await io.runTask("find-recipients-needing-reminders", async () => {
     const now = new Date();
 
     return await db
@@ -35,7 +40,7 @@ export const run = async ({ io }: { payload: TSendSigningRemindersSweepJobDefini
   });
 
   if (recipients.length === 0) {
-    io.logger.info('No recipients need signing reminders');
+    io.logger.info("No recipients need signing reminders");
     return;
   }
 
@@ -44,7 +49,7 @@ export const run = async ({ io }: { payload: TSendSigningRemindersSweepJobDefini
   await Promise.allSettled(
     recipients.map(async (recipient) => {
       await io.triggerJob(`process-signing-reminder-${recipient.id}`, {
-        name: 'internal.process-signing-reminder',
+        name: "internal.process-signing-reminder",
         payload: {
           recipientId: recipient.id,
         },

@@ -75,19 +75,19 @@
     border-radius: 50%;
   }
 
-  .dot[data-status='signed'] {
+  .dot[data-status="signed"] {
     background: var(--mantine-color-green-5);
   }
 
-  .dot[data-status='pending'] {
+  .dot[data-status="pending"] {
     background: var(--mantine-color-yellow-4);
   }
 
-  .statusText[data-status='signed'] {
+  .statusText[data-status="signed"] {
     color: light-dark(var(--mantine-color-green-7), var(--mantine-color-green-4));
   }
 
-  .statusText[data-status='pending'] {
+  .statusText[data-status="pending"] {
     color: light-dark(var(--mantine-color-yellow-7), var(--mantine-color-yellow-4));
   }
 

@@ -1,17 +1,17 @@
-import type { Field } from '@graffiti/db/types';
+import type { Field } from "@graffiti/db/types";
 
-import type { DetectedField } from './schema';
-import type { NormalizedField, RecipientContext } from './types';
+import type { DetectedField } from "./schema";
+import type { NormalizedField, RecipientContext } from "./types";
 
 /**
  * Build a message providing recipient context to the AI.
  */
 export const buildRecipientContextMessage = (recipients: Array<RecipientContext>) => {
   if (recipients.length === 0) {
-    return 'No recipients have been specified for this document. Leave recipientKey empty for all fields.';
+    return "No recipients have been specified for this document. Leave recipientKey empty for all fields.";
   }
 
-  const recipientList = recipients.map((r) => `- ${formatRecipientKey(r)}`).join('\n');
+  const recipientList = recipients.map((r) => `- ${formatRecipientKey(r)}`).join("\n");
 
   return `The following recipients will sign/fill this document. Use their recipientKey when assigning fields:
 
@@ -36,7 +36,10 @@ const formatRecipientKey = (recipient: RecipientContext) => {
  * 3. If no match or empty key, use first recipient
  * 4. If no recipients, return null (caller creates blank recipient)
  */
-export const resolveRecipientFromKey = (recipientKey: string, recipients: Array<RecipientContext>) => {
+export const resolveRecipientFromKey = (
+  recipientKey: string,
+  recipients: Array<RecipientContext>,
+) => {
   if (recipients.length === 0) {
     return null;
   }
@@ -47,7 +50,7 @@ export const resolveRecipientFromKey = (recipientKey: string, recipients: Array<
   }
 
   // Parse the key format: id|name|email
-  const [idStr, name, email] = recipientKey.split('|');
+  const [idStr, name, email] = recipientKey.split("|");
 
   const id = Number(idStr);
 
@@ -97,7 +100,7 @@ export const normalizeDetectedField = (field: DetectedField): NormalizedField =>
  * over them any more (no image library in the Worker), so the model is told where they are.
  */
 export const buildExistingFieldsMessage = (
-  existingFields: Array<Pick<Field, 'positionX' | 'positionY' | 'width' | 'height'>>,
+  existingFields: Array<Pick<Field, "positionX" | "positionY" | "width" | "height">>,
 ) => {
   const boxes = existingFields.map((field) => {
     const yMin = Math.round(Number(field.positionY) * 10);
@@ -108,5 +111,5 @@ export const buildExistingFieldsMessage = (
     return `- [${yMin}, ${xMin}, ${yMax}, ${xMax}]`;
   });
 
-  return `These areas already hold fields, as [yMin, xMin, yMax, xMax] on the 0-1000 scale. Do not detect them again:\n${boxes.join('\n')}`;
+  return `These areas already hold fields, as [yMin, xMin, yMax, xMax] on the 0-1000 scale. Do not detect them again:\n${boxes.join("\n")}`;
 };

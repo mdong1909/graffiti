@@ -1,25 +1,25 @@
-import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
-import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { Button } from '@graffiti/ui/primitives/button';
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { isDocumentCompleted } from "@graffiti/lib/utils/document";
+import { findRecipientByEmail, isRecipientExpired } from "@graffiti/lib/utils/recipients";
+import { formatDocumentsPath } from "@graffiti/lib/utils/teams";
+import { Button } from "@graffiti/ui/primitives/button";
 import {
   CheckCircleIcon,
   DownloadSimpleIcon,
   EyeIcon,
   HourglassSimpleLowIcon,
   PencilSimpleIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { match } from 'ts-pattern';
-import type { TDocumentRow } from '~/client/envelope/records';
-import { toHref } from '~/client/href';
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { match } from "ts-pattern";
+import type { TDocumentRow } from "~/client/envelope/records";
+import { toHref } from "~/client/href";
 
-import { useCurrentTeam } from '~/providers/team';
+import { useCurrentTeam } from "~/providers/team";
 
-import { EnvelopeDownloadDialog } from '../dialogs/envelope-download-dialog';
-import classes from './tables.module.css';
+import { EnvelopeDownloadDialog } from "../dialogs/envelope-download-dialog";
+import classes from "./tables.module.css";
 
 export type DocumentsTableActionButtonProps = {
   row: TDocumentRow;
@@ -64,14 +64,17 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     isExpired,
     isCurrentTeamDocument,
   })
-    .with(isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true }, () => (
-      <Button className={classes.actionButton} asChild>
-        <Link href={toHref(formatPath)}>
-          <PencilSimpleIcon size={16} className={classes.buttonIcon} />
-          Edit
-        </Link>
-      </Button>
-    ))
+    .with(
+      isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true },
+      () => (
+        <Button className={classes.actionButton} asChild>
+          <Link href={toHref(formatPath)}>
+            <PencilSimpleIcon size={16} className={classes.buttonIcon} />
+            Edit
+          </Link>
+        </Button>
+      ),
+    )
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
       <Button className={classes.actionButton} disabled={true}>
         <HourglassSimpleLowIcon size={16} className={classes.buttonIcon} />

@@ -1,44 +1,67 @@
-import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
-import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
-import { Badge } from '@graffiti/ui/primitives/badge';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import { EntityPage } from '@graffiti/ui/primitives/entity-page';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import { Section } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group, Stack } from '@mantine/core';
-import { CheckIcon, EnvelopeSimpleIcon, HashIcon, LockKeyIcon, ShieldIcon, UserIcon } from '@phosphor-icons/react';
-import { Link } from '@void/react';
-import { Suspense } from 'react';
-import { useFateClient, useView } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import { usePageRequest } from 'void-fate/react';
-import type { FatePageMode } from 'void-fate/react';
-import type { z } from 'zod';
+import { ZUpdateUserRequestSchema } from "@graffiti/lib/types/admin/user";
+import { ADMIN_ROLE, isAdmin } from "@graffiti/lib/utils/is-admin";
+import { Badge } from "@graffiti/ui/primitives/badge";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { EntityPage } from "@graffiti/ui/primitives/entity-page";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import { Section } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Group, Stack } from "@mantine/core";
+import {
+  CheckIcon,
+  EnvelopeSimpleIcon,
+  HashIcon,
+  LockKeyIcon,
+  ShieldIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
+import { Suspense } from "react";
+import { useFateClient, useView } from "react-fate";
+import { useForm } from "react-hook-form";
+import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
+import type { z } from "zod";
 
-import { AdminUserView, adminUserRequest } from '~/client/admin/users-views';
-import type { TAdminUser } from '~/client/admin/users-views';
-import { AppFatePage } from '~/client/fate/app-fate-page';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { AdminUserView, adminUserRequest } from "~/client/admin/users-views";
+import type { TAdminUser } from "~/client/admin/users-views";
+import { AppFatePage } from "~/client/fate/app-fate-page";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 
-import { AdminTeamCreateDialog } from '~/components/dialogs/admin-team-create-dialog';
-import { AdminUserDeleteDialog } from '~/components/dialogs/admin-user-delete-dialog';
-import { AdminUserDisableDialog } from '~/components/dialogs/admin-user-disable-dialog';
-import { AdminUserEnableDialog } from '~/components/dialogs/admin-user-enable-dialog';
-import { AdminUserResetTwoFactorDialog } from '~/components/dialogs/admin-user-reset-two-factor-dialog';
-import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import { AdminUserTeamsTable, AdminUserTeamsTableSkeleton } from '~/components/tables/admin-user-teams-table';
-import classes from '~/components/pages/admin/admin-pages.module.css';
+import { AdminTeamCreateDialog } from "~/components/dialogs/admin-team-create-dialog";
+import { AdminUserDeleteDialog } from "~/components/dialogs/admin-user-delete-dialog";
+import { AdminUserDisableDialog } from "~/components/dialogs/admin-user-disable-dialog";
+import { AdminUserEnableDialog } from "~/components/dialogs/admin-user-enable-dialog";
+import { AdminUserResetTwoFactorDialog } from "~/components/dialogs/admin-user-reset-two-factor-dialog";
+import { GenericErrorLayout } from "~/components/general/generic-error-layout";
+import {
+  AdminUserTeamsTable,
+  AdminUserTeamsTableSkeleton,
+} from "~/components/tables/admin-user-teams-table";
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
-import type { Props } from './[id].server';
+import type { Props } from "./[id].server";
 
-const USER_ROLE = 'user';
+const USER_ROLE = "user";
 
 const ZUserFormSchema = ZUpdateUserRequestSchema.omit({ id: true });
 
@@ -62,9 +85,10 @@ const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode 
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: 'User not found',
-            subHeading: '404 User not found',
-            message: 'The user you are looking for may have been removed, renamed or may have never existed.',
+            heading: "User not found",
+            subHeading: "404 User not found",
+            message:
+              "The user you are looking for may have been removed, renamed or may have never existed.",
           },
         }}
         primaryButton={
@@ -87,8 +111,8 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
   const form = useForm<TUserFormSchema>({
     resolver: zodResolver(ZUserFormSchema),
     values: {
-      name: user?.name ?? '',
-      email: user?.email ?? '',
+      name: user?.name ?? "",
+      email: user?.email ?? "",
       role: isAdmin(user) ? ADMIN_ROLE : USER_ROLE,
     },
   });
@@ -109,8 +133,8 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
 
       saved.flash();
     } catch {
-      form.setError('root', {
-        message: 'An error occurred while updating your profile.',
+      form.setError("root", {
+        message: "An error occurred while updating your profile.",
       });
     }
   };
@@ -119,7 +143,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
 
   return (
     <EntityPage
-      mark={<Mark size="lg" color={user.banned ? 'gray' : 'blue'} icon={UserIcon} />}
+      mark={<Mark size="lg" color={user.banned ? "gray" : "blue"} icon={UserIcon} />}
       title={user.name || user.email}
       handle={user.name ? user.email : undefined}
       badge={
@@ -133,33 +157,38 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
       facts={[
         [
           {
-            label: 'User ID',
+            label: "User ID",
             icon: HashIcon,
             value: user.id,
           },
           {
-            label: 'Role',
+            label: "Role",
             icon: ShieldIcon,
-            value: isUserAdmin ? 'Admin' : 'User',
+            value: isUserAdmin ? "Admin" : "User",
           },
         ],
         [
           {
-            label: 'Email verified',
+            label: "Email verified",
             icon: EnvelopeSimpleIcon,
-            value: user.emailVerified ? 'Yes' : 'No',
+            value: user.emailVerified ? "Yes" : "No",
           },
           {
-            label: 'Two-factor',
+            label: "Two-factor",
             icon: LockKeyIcon,
-            value: user.twoFactorEnabled ? 'On' : 'Off',
+            value: user.twoFactorEnabled ? "On" : "Off",
           },
         ],
       ]}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <Stack component="fieldset" w="100%" gap="var(--gravity-section-gap)" className={classes.fieldset}>
+          <Stack
+            component="fieldset"
+            w="100%"
+            gap="var(--gravity-section-gap)"
+            className={classes.fieldset}
+          >
             <Section title="Details">
               <Stack gap="md">
                 <FormField
@@ -169,7 +198,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
                     <FormItem>
                       <FormLabel>Name</FormLabel>
                       <FormControl>
-                        <Input type="text" {...field} value={field.value ?? ''} />
+                        <Input type="text" {...field} value={field.value ?? ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,7 +254,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
             <Group gap="sm" wrap="nowrap">
               <Button type="submit" loading={form.formState.isSubmitting}>
                 {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-                {saved.isOn ? 'Saved' : 'Update user'}
+                {saved.isOn ? "Saved" : "Update user"}
               </Button>
 
               <ControlNote>{form.formState.errors.root?.message}</ControlNote>
@@ -255,7 +284,11 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
 
       <Section title="Account" card>
         {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
-        {user.banned ? <AdminUserEnableDialog userToEnable={user} /> : <AdminUserDisableDialog userToDisable={user} />}
+        {user.banned ? (
+          <AdminUserEnableDialog userToEnable={user} />
+        ) : (
+          <AdminUserDisableDialog userToDisable={user} />
+        )}
         <AdminUserDeleteDialog user={user} />
       </Section>
     </EntityPage>

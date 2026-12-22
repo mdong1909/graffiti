@@ -1,15 +1,15 @@
-import type { TeamMemberRole, TeamType } from '@graffiti/db/enums';
-import { findUserTeams } from '@graffiti/lib/server-only/admin/find-user-teams';
-import { findUsers } from '@graffiti/lib/server-only/admin/find-users';
-import { getUserById } from '@graffiti/lib/server-only/user/get-user-by-id';
-import { ADMIN_ROLE } from '@graffiti/lib/utils/is-admin';
-import { dataView, list } from '@nkzw/fate/server';
-import type { Entity } from '@nkzw/fate/server';
-import { z } from 'zod';
+import type { TeamMemberRole, TeamType } from "@graffiti/db/enums";
+import { findUserTeams } from "@graffiti/lib/server-only/admin/find-user-teams";
+import { findUsers } from "@graffiti/lib/server-only/admin/find-users";
+import { getUserById } from "@graffiti/lib/server-only/user/get-user-by-id";
+import { ADMIN_ROLE } from "@graffiti/lib/utils/is-admin";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
 
-import { nullWhenNotFound } from '../../errors';
-import { adminType } from '../guard';
-import { createPageId } from '../page-id';
+import { nullWhenNotFound } from "../../errors";
+import { adminType } from "../guard";
+import { createPageId } from "../page-id";
 
 export type AdminUserRecord = {
   id: number;
@@ -22,7 +22,7 @@ export type AdminUserRecord = {
   signature: string | null;
 };
 
-export const adminUserDataView = dataView<AdminUserRecord>('AdminUser')({
+export const adminUserDataView = dataView<AdminUserRecord>("AdminUser")({
   id: true,
   name: true,
   email: true,
@@ -33,7 +33,7 @@ export const adminUserDataView = dataView<AdminUserRecord>('AdminUser')({
   signature: true,
 });
 
-export type AdminUser = Entity<typeof adminUserDataView, 'AdminUser'>;
+export type AdminUser = Entity<typeof adminUserDataView, "AdminUser">;
 
 /**
  * A user as the admin users table lists them, with how many documents they own.
@@ -46,7 +46,7 @@ export type AdminUserRowRecord = {
   documentCount: number;
 };
 
-export const adminUserRowDataView = dataView<AdminUserRowRecord>('AdminUserRow')({
+export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")({
   id: true,
   name: true,
   email: true,
@@ -54,7 +54,7 @@ export const adminUserRowDataView = dataView<AdminUserRowRecord>('AdminUserRow')
   documentCount: true,
 });
 
-export type AdminUserRow = Entity<typeof adminUserRowDataView, 'AdminUserRow'>;
+export type AdminUserRow = Entity<typeof adminUserRowDataView, "AdminUserRow">;
 
 export type AdminUsersPageRecord = {
   id: string;
@@ -65,7 +65,7 @@ export type AdminUsersPageRecord = {
   totalPages: number;
 };
 
-export const adminUsersPageDataView = dataView<AdminUsersPageRecord>('AdminUsersPage')({
+export const adminUsersPageDataView = dataView<AdminUsersPageRecord>("AdminUsersPage")({
   id: true,
   users: list(adminUserRowDataView),
   count: true,
@@ -74,7 +74,11 @@ export const adminUsersPageDataView = dataView<AdminUsersPageRecord>('AdminUsers
   totalPages: true,
 });
 
-export type AdminUsersPage = Entity<typeof adminUsersPageDataView, 'AdminUsersPage', { users: Array<AdminUserRow> }>;
+export type AdminUsersPage = Entity<
+  typeof adminUsersPageDataView,
+  "AdminUsersPage",
+  { users: Array<AdminUserRow> }
+>;
 
 /**
  * A team a user belongs to, with their role in it. The id is `<userId>:<teamId>`, since the role is the
@@ -93,7 +97,7 @@ export type AdminUserTeamRecord = {
   type: TeamType;
 };
 
-export const adminUserTeamDataView = dataView<AdminUserTeamRecord>('AdminUserTeam')({
+export const adminUserTeamDataView = dataView<AdminUserTeamRecord>("AdminUserTeam")({
   id: true,
   teamId: true,
   name: true,
@@ -103,7 +107,7 @@ export const adminUserTeamDataView = dataView<AdminUserTeamRecord>('AdminUserTea
   type: true,
 });
 
-export type AdminUserTeam = Entity<typeof adminUserTeamDataView, 'AdminUserTeam'>;
+export type AdminUserTeam = Entity<typeof adminUserTeamDataView, "AdminUserTeam">;
 
 export type AdminUserTeamsPageRecord = {
   id: string;
@@ -114,7 +118,7 @@ export type AdminUserTeamsPageRecord = {
   totalPages: number;
 };
 
-export const adminUserTeamsPageDataView = dataView<AdminUserTeamsPageRecord>('AdminUserTeamsPage')({
+export const adminUserTeamsPageDataView = dataView<AdminUserTeamsPageRecord>("AdminUserTeamsPage")({
   id: true,
   teams: list(adminUserTeamDataView),
   count: true,
@@ -125,7 +129,7 @@ export const adminUserTeamsPageDataView = dataView<AdminUserTeamsPageRecord>('Ad
 
 export type AdminUserTeamsPage = Entity<
   typeof adminUserTeamsPageDataView,
-  'AdminUserTeamsPage',
+  "AdminUserTeamsPage",
   { teams: Array<AdminUserTeam> }
 >;
 
@@ -157,8 +161,9 @@ export const adminUserType = adminType<AdminUserRecord>({
     return users.filter((user) => user !== null);
   },
   root: {
-    name: 'adminUser',
-    id: (_ctx, args) => (Number.isInteger(args?.id) && Number(args?.id) > 0 ? String(args?.id) : null),
+    name: "adminUser",
+    id: (_ctx, args) =>
+      Number.isInteger(args?.id) && Number(args?.id) > 0 ? String(args?.id) : null,
   },
 });
 
@@ -194,7 +199,7 @@ export const adminUsersPageType = adminType<AdminUsersPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'adminUsers',
+    name: "adminUsers",
     id: (_ctx, args) => usersPageId.fromArgs(args),
   },
 });
@@ -239,9 +244,15 @@ export const adminUserTeamsPageType = adminType<AdminUserTeamsPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: 'adminUserTeams',
+    name: "adminUserTeams",
     id: (_ctx, args) => userTeamsPageId.fromArgs(args),
   },
 });
 
-export default [adminUserType, adminUserRowType, adminUsersPageType, adminUserTeamType, adminUserTeamsPageType];
+export default [
+  adminUserType,
+  adminUserRowType,
+  adminUsersPageType,
+  adminUserTeamType,
+  adminUserTeamsPageType,
+];

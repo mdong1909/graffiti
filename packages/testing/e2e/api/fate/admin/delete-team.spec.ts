@@ -1,16 +1,16 @@
-import { db } from '@graffiti/db/node';
-import { teams } from '@graffiti/db/schema';
-import { seedUser } from '@graffiti/db/seed/users';
-import type { APIRequestContext } from '@playwright/test';
-import { eq } from 'drizzle-orm';
-import type { Page } from '../../../fixtures/test';
-import { expect, test } from '../../../fixtures/test';
+import { db } from "@graffiti/db/node";
+import { teams } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
+import type { APIRequestContext } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
-import { newAnonymousApi } from '../../../fixtures/api-contexts';
-import { apiSignin } from '../../../fixtures/authentication';
-import { callFate } from '../../../fixtures/fate';
+import { newAnonymousApi } from "../../../fixtures/api-contexts";
+import { apiSignin } from "../../../fixtures/authentication";
+import { callFate } from "../../../fixtures/fate";
 
-test.describe.configure({ mode: 'parallel' });
+test.describe.configure({ mode: "parallel" });
 
 const findTeam = async (teamId: number) =>
   await db.query.teams.findFirst({
@@ -19,13 +19,13 @@ const findTeam = async (teamId: number) =>
 
 const callDeleteTeam = async (page: Page | APIRequestContext, input: unknown) =>
   await callFate(page, {
-    kind: 'mutation',
-    name: 'adminTeam.delete',
+    kind: "mutation",
+    name: "adminTeam.delete",
     input,
-    select: ['id'],
+    select: ["id"],
   });
 
-test('[ADMIN][FATE][DELETE_TEAM]: unauthenticated request is rejected', async () => {
+test("[ADMIN][FATE][DELETE_TEAM]: unauthenticated request is rejected", async () => {
   const { team } = await seedUser();
 
   const result = await callDeleteTeam(await newAnonymousApi(), {
@@ -37,14 +37,14 @@ test('[ADMIN][FATE][DELETE_TEAM]: unauthenticated request is rejected', async ()
   expect(result).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 
   expect(await findTeam(team.id)).toBeDefined();
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: non-admin authenticated user is rejected', async ({ page }) => {
+test("[ADMIN][FATE][DELETE_TEAM]: non-admin authenticated user is rejected", async ({ page }) => {
   const { user: nonAdminUser } = await seedUser({ isAdmin: false });
   const { team } = await seedUser();
 
@@ -59,14 +59,14 @@ test('[ADMIN][FATE][DELETE_TEAM]: non-admin authenticated user is rejected', asy
   expect(result).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 
   expect(await findTeam(team.id)).toBeDefined();
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: team owner (non-admin) cannot delete their own team via the admin mutation', async ({
+test("[ADMIN][FATE][DELETE_TEAM]: team owner (non-admin) cannot delete their own team via the admin mutation", async ({
   page,
 }) => {
   // Owners can delete through the regular team delete, but the admin mutation must refuse them too.
@@ -83,14 +83,14 @@ test('[ADMIN][FATE][DELETE_TEAM]: team owner (non-admin) cannot delete their own
   expect(result).toMatchObject({
     ok: false,
     error: {
-      code: 'UNAUTHORIZED',
+      code: "UNAUTHORIZED",
     },
   });
 
   expect(await findTeam(team.id)).toBeDefined();
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: admin call with mismatched name is rejected and the team is preserved', async ({
+test("[ADMIN][FATE][DELETE_TEAM]: admin call with mismatched name is rejected and the team is preserved", async ({
   page,
 }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -107,51 +107,53 @@ test('[ADMIN][FATE][DELETE_TEAM]: admin call with mismatched name is rejected an
   expect(result).toMatchObject({
     ok: false,
     error: {
-      message: 'Team name does not match',
+      message: "Team name does not match",
     },
   });
 
   expect(await findTeam(team.id)).toBeDefined();
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: admin call against a non-existent team returns NOT_FOUND', async ({ page }) => {
+test("[ADMIN][FATE][DELETE_TEAM]: admin call against a non-existent team returns NOT_FOUND", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
   const result = await callDeleteTeam(page, {
     teamId: 999_999_999,
-    teamName: 'Anything',
+    teamName: "Anything",
     sendEmailToOwner: true,
   });
 
   expect(result).toMatchObject({
     ok: false,
     error: {
-      code: 'NOT_FOUND',
-      message: 'Team not found',
+      code: "NOT_FOUND",
+      message: "Team not found",
     },
   });
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: malformed input is rejected', async ({ page }) => {
+test("[ADMIN][FATE][DELETE_TEAM]: malformed input is rejected", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
   const result = await callDeleteTeam(page, {
-    teamId: 'whatever',
+    teamId: "whatever",
   });
 
   expect(result).toMatchObject({
     ok: false,
     error: {
-      code: 'VALIDATION_ERROR',
+      code: "VALIDATION_ERROR",
     },
   });
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: admin can delete a team', async ({ page }) => {
+test("[ADMIN][FATE][DELETE_TEAM]: admin can delete a team", async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { team } = await seedUser();
 
@@ -173,7 +175,9 @@ test('[ADMIN][FATE][DELETE_TEAM]: admin can delete a team', async ({ page }) => 
     .toBeUndefined();
 });
 
-test('[ADMIN][FATE][DELETE_TEAM]: a second delete after deletion answers NOT_FOUND', async ({ page }) => {
+test("[ADMIN][FATE][DELETE_TEAM]: a second delete after deletion answers NOT_FOUND", async ({
+  page,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { team } = await seedUser();
 
@@ -199,8 +203,8 @@ test('[ADMIN][FATE][DELETE_TEAM]: a second delete after deletion answers NOT_FOU
   expect(await callDeleteTeam(page, input)).toMatchObject({
     ok: false,
     error: {
-      code: 'NOT_FOUND',
-      message: 'Team not found',
+      code: "NOT_FOUND",
+      message: "Team not found",
     },
   });
 });

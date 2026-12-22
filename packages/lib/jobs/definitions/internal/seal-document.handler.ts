@@ -1,52 +1,66 @@
-import path from 'node:path';
-import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopeItems as envelopeItemsTable, envelopes, recipients } from '@graffiti/db/schema';
-import type { EnvelopeContent, Field } from '@graffiti/db/types';
-import { addRejectionStampToPdf } from '@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf';
-import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
-import { generateCertificatePdf } from '@graffiti/lib/server-only/pdf/generate-certificate-pdf';
-import { getLastPageDimensions } from '@graffiti/lib/server-only/pdf/get-page-size';
-import { finalizeTspEnvelopeCompletion } from '@graffiti/lib/server-only/signing/csc/finalize-tsp-completion';
-import { signPdf } from '@graffiti/signing';
-import { PDF } from '@libpdf/core';
-import { and, eq } from 'drizzle-orm';
-import { nanoid } from 'nanoid';
+import path from "node:path";
+import { db } from "@graffiti/db";
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/db/enums";
+import {
+  documentAuditLogs,
+  envelopeItems as envelopeItemsTable,
+  envelopes,
+  recipients,
+} from "@graffiti/db/schema";
+import type { EnvelopeContent, Field } from "@graffiti/db/types";
+import { addRejectionStampToPdf } from "@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf";
+import { generateAuditLogPdf } from "@graffiti/lib/server-only/pdf/generate-audit-log-pdf";
+import { generateCertificatePdf } from "@graffiti/lib/server-only/pdf/generate-certificate-pdf";
+import { getLastPageDimensions } from "@graffiti/lib/server-only/pdf/get-page-size";
+import { finalizeTspEnvelopeCompletion } from "@graffiti/lib/server-only/signing/csc/finalize-tsp-completion";
+import { signPdf } from "@graffiti/signing";
+import { PDF } from "@libpdf/core";
+import { and, eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
 
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import { loadContentImages } from '../../../server-only/data-content/load-content-images';
-import { createDocumentData } from '../../../server-only/document-data/create-document-data';
-import { insertPageOverlays } from '../../../server-only/pdf/insert-page-overlay';
-import { getTeamSettings } from '../../../server-only/team/get-team-settings';
-import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
-import type { TDocumentAuditLog } from '../../../types/document-audit-logs';
-import { isTspEnvelope } from '../../../types/signature-level';
-import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
-import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
-import { prefixedId } from '../../../universal/id';
-import { getFileServerSide } from '../../../universal/upload/get-file.server';
-import { getStorageProvider } from '../../../universal/upload/providers';
-import { putFileServerSide } from '../../../universal/upload/put-file.server';
-import { isDocumentCompleted } from '../../../utils/document';
-import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { logger } from '../../../utils/logger';
-import { hasIncompleteFields } from '../../../utils/signing-items';
-import type { JobRunIO } from '../../client/_internal/job';
-import type { TSealDocumentJobDefinition } from './seal-document';
+import { AppError, AppErrorCode } from "../../../errors/app-error";
+import { loadContentImages } from "../../../server-only/data-content/load-content-images";
+import { createDocumentData } from "../../../server-only/document-data/create-document-data";
+import { insertPageOverlays } from "../../../server-only/pdf/insert-page-overlay";
+import { getTeamSettings } from "../../../server-only/team/get-team-settings";
+import { triggerWebhook } from "../../../server-only/webhooks/trigger/trigger-webhook";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";
+import type { TDocumentAuditLog } from "../../../types/document-audit-logs";
+import { isTspEnvelope } from "../../../types/signature-level";
+import { WEBHOOK_EVENT_TYPE } from "../../../types/webhook-event";
+import {
+  mapEnvelopeToWebhookDocumentPayload,
+  ZWebhookDocumentSchema,
+} from "../../../types/webhook-payload";
+import { prefixedId } from "../../../universal/id";
+import { getFileServerSide } from "../../../universal/upload/get-file.server";
+import { getStorageProvider } from "../../../universal/upload/providers";
+import { putFileServerSide } from "../../../universal/upload/put-file.server";
+import { isDocumentCompleted } from "../../../utils/document";
+import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
+import { logger } from "../../../utils/logger";
+import { hasIncompleteFields } from "../../../utils/signing-items";
+import type { JobRunIO } from "../../client/_internal/job";
+import type { TSealDocumentJobDefinition } from "./seal-document";
 
 type SealEnvelope = NonNullable<Awaited<ReturnType<typeof loadSealEnvelope>>>;
 
-export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition; io: JobRunIO }) => {
+export const run = async ({
+  payload,
+  io,
+}: {
+  payload: TSealDocumentJobDefinition;
+  io: JobRunIO;
+}) => {
   const { envelopeId, sendEmail = true, isResealing = false, requestMetadata } = payload;
 
   // Every step reads what it needs again and returns only ids, flags and storage keys, because a step
   // result is persisted and a PDF is far too large for that.
-  const prepared = await io.runTask('prepare-seal', async () => {
+  const prepared = await io.runTask("prepare-seal", async () => {
     const envelope = await loadSealEnvelope(envelopeId);
 
     if (envelope.envelopeItems.length === 0) {
-      throw new Error('At least one envelope item required');
+      throw new Error("At least one envelope item required");
     }
 
     // Ensure all CC recipients are marked as signed
@@ -60,16 +74,19 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     const isComplete =
       envelope.recipients.some((recipient) => recipient.signingStatus === SigningStatus.REJECTED) ||
       envelope.recipients.every(
-        (recipient) => recipient.signingStatus === SigningStatus.SIGNED || recipient.role === RecipientRole.CC,
+        (recipient) =>
+          recipient.signingStatus === SigningStatus.SIGNED || recipient.role === RecipientRole.CC,
       );
 
     if (!isComplete) {
       throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-        message: 'Document is not complete',
+        message: "Document is not complete",
       });
     }
 
-    const recipientsWithoutCCers = envelope.recipients.filter((recipient) => recipient.role !== RecipientRole.CC);
+    const recipientsWithoutCCers = envelope.recipients.filter(
+      (recipient) => recipient.role !== RecipientRole.CC,
+    );
 
     // Determine if the document has been rejected by checking if any recipient has rejected it
     const rejectedRecipient = recipientsWithoutCCers.find(
@@ -87,7 +104,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       await db
         .update(envelopes)
         .set({
-          qrToken: prefixedId('qr'),
+          qrToken: prefixedId("qr"),
         })
         .where(eq(envelopes.id, envelope.id));
     }
@@ -96,13 +113,15 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 
     if (isTsp && isResealing) {
       throw new AppError(AppErrorCode.NOT_SETUP, {
-        message: 'Re-sealing TSP envelopes is not supported — recipient signatures cannot be regenerated externally.',
+        message:
+          "Re-sealing TSP envelopes is not supported — recipient signatures cannot be regenerated externally.",
       });
     }
 
     if (isTsp && isRejected) {
       throw new AppError(AppErrorCode.NOT_SETUP, {
-        message: 'TSP envelope rejection is not supported in V1 — rejection stamps would invalidate PAdES signatures.',
+        message:
+          "TSP envelope rejection is not supported in V1 — rejection stamps would invalidate PAdES signatures.",
       });
     }
 
@@ -110,7 +129,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       envelopeId: envelope.id,
       envelopeStatus: envelope.status,
       isRejected,
-      rejectionReason: rejectedRecipient?.rejectionReason ?? '',
+      rejectionReason: rejectedRecipient?.rejectionReason ?? "",
       isTsp,
       transactionId: nanoid(),
       itemIds: envelope.envelopeItems.map((item) => item.id),
@@ -132,7 +151,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     });
 
   if (isTsp) {
-    await io.runTask('finalize-tsp', async () => {
+    await io.runTask("finalize-tsp", async () => {
       const envelope = await loadSealEnvelope(envelopeId);
 
       await finalizeTspEnvelopeCompletion({
@@ -173,7 +192,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       newDocumentData.push(result);
     }
 
-    await io.runTask('finalize-seal', async () => {
+    await io.runTask("finalize-seal", async () => {
       const finalEnvelopeStatus = isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED;
 
       await db.transaction(async (tx) => {
@@ -204,7 +223,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     });
   }
 
-  await io.runTask('trigger-webhooks', async () => {
+  await io.runTask("trigger-webhooks", async () => {
     const updatedEnvelope = await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
       with: {
@@ -214,11 +233,13 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     });
 
     if (!updatedEnvelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
     }
 
     await triggerWebhook({
-      event: isRejected ? WEBHOOK_EVENT_TYPE.DOCUMENT_REJECTED : WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
+      event: isRejected
+        ? WEBHOOK_EVENT_TYPE.DOCUMENT_REJECTED
+        : WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
       userId: updatedEnvelope.userId,
       teamId: updatedEnvelope.teamId ?? undefined,
@@ -232,8 +253,8 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
   }
 
   if (shouldSendCompletedEmail) {
-    await io.triggerJob('send-completed-emails', {
-      name: 'send.document.completed.emails',
+    await io.triggerJob("send-completed-emails", {
+      name: "send.document.completed.emails",
       payload: {
         envelopeId,
         requestMetadata,
@@ -274,7 +295,7 @@ const loadSealEnvelope = async (envelopeId: string) => {
   });
 
   if (!envelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
   return envelope;
@@ -332,7 +353,7 @@ const renderEnvelopeItem = async ({
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- placeholder row used only for rendering the audit log PDF.
       {
         ...completedAuditLog,
-        id: '',
+        id: "",
         createdAt: new Date(),
       } as TDocumentAuditLog,
     ];
@@ -346,7 +367,7 @@ const renderEnvelopeItem = async ({
       fields: envelope.fields,
       envelopeOwner: {
         email: envelope.user.email,
-        name: envelope.user.name || '',
+        name: envelope.user.name || "",
       },
       envelopeItems: envelope.envelopeItems.map((item) => item.title),
       pageWidth,
@@ -375,7 +396,7 @@ const renderEnvelopeItem = async ({
 
   const { data: unsignedKey } = await putFileServerSide({
     name: `${originalEnvelopeItem.id}-unsigned.pdf`,
-    type: 'application/pdf',
+    type: "application/pdf",
     arrayBuffer: async () => unsignedBytes,
   });
 
@@ -389,7 +410,12 @@ type SignEnvelopeItemOptions = {
   isRejected: boolean;
 };
 
-const signEnvelopeItem = async ({ envelope, itemId, unsignedKey, isRejected }: SignEnvelopeItemOptions) => {
+const signEnvelopeItem = async ({
+  envelope,
+  itemId,
+  unsignedKey,
+  isRejected,
+}: SignEnvelopeItemOptions) => {
   const envelopeItem = envelope.envelopeItems.find((item) => item.id === itemId);
 
   if (!envelopeItem) {
@@ -401,8 +427,8 @@ const signEnvelopeItem = async ({ envelope, itemId, unsignedKey, isRejected }: S
   const signedBytes = await signPdf({ pdf: pdfDoc });
 
   const { data: signedKey } = await putFileServerSide({
-    name: `${path.parse(envelopeItem.title).name}${isRejected ? '_rejected.pdf' : '_signed.pdf'}`,
-    type: 'application/pdf',
+    name: `${path.parse(envelopeItem.title).name}${isRejected ? "_rejected.pdf" : "_signed.pdf"}`,
+    type: "application/pdf",
     arrayBuffer: async () => signedBytes,
   });
 
@@ -437,7 +463,7 @@ const storeSealedEnvelopeItem = async ({
   await getStorageProvider()
     .deleteFile(unsignedKey)
     .catch((error: unknown) => {
-      logger.warn({ err: error, unsignedKey }, 'Failed to delete the unsigned PDF');
+      logger.warn({ err: error, unsignedKey }, "Failed to delete the unsigned PDF");
     });
 
   return {
@@ -473,7 +499,7 @@ const decorateEnvelopeItemPdf = async ({
   // Normalize and flatten layers that could cause issues with the signature
   pdfDoc.flattenAll();
   // Upgrade to PDF 1.7 for better compatibility with signing
-  pdfDoc.upgradeVersion('1.7');
+  pdfDoc.upgradeVersion("1.7");
 
   // Taken before the certificate and audit log pages are appended.
   const documentPageCount = pdfDoc.getPageCount();

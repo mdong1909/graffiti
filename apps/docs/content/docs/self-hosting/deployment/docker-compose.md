@@ -18,6 +18,7 @@ Before starting, ensure you have:
 - A domain name (for production deployments)
 
 Verify your installation:
+
 ```bash
 docker --version
 docker compose version
@@ -32,12 +33,14 @@ docker compose version
 ### Download the compose file
 
 Download the production Docker Compose file:
+
 ```bash
 mkdir documenso && cd documenso
 curl -O https://raw.githubusercontent.com/documenso/documenso/release/docker/production/compose.yml
 ```
 
 Alternatively, clone the full repository:
+
 ```bash
 git clone https://github.com/documenso/documenso.git
 cd documenso/docker/production
@@ -50,6 +53,7 @@ cd documenso/docker/production
 ### Create environment file
 
 Create a `.env` file in the same directory as `compose.yml`:
+
 ```bash
 touch .env
 ```
@@ -68,6 +72,7 @@ configuration against the environment variables documented here.
 ## Docker Compose File Overview
 
 The production `compose.yml` includes two services:
+
 ```yaml
 name: documenso-production
 
@@ -79,7 +84,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?err}
       - POSTGRES_DB=${POSTGRES_DB:?err}
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -114,6 +119,7 @@ The Documenso container waits for the database health check to pass before start
 Create a `.env` file with the following variables:
 
 ### Required Variables
+
 ```bash
 # Database (used by both database and documenso services)
 POSTGRES_USER=documenso
@@ -143,6 +149,7 @@ NEXT_PRIVATE_SMTP_FROM_ADDRESS=noreply@example.com
 ```
 
 ### Optional Variables
+
 ```bash
 # Application port (default: 3000)
 PORT=3000
@@ -183,6 +190,7 @@ For the complete list of environment variables, see [Environment Variables](/doc
 ### Generating Secrets
 
 Generate the required secrets:
+
 ```bash
 # Generate NEXTAUTH_SECRET
 echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)"
@@ -200,6 +208,7 @@ echo "POSTGRES_PASSWORD=$(openssl rand -base64 24)"
 A signing certificate is required for document signing. Generate a `.p12` certificate on your host machine and mount it into the container. See [Local Certificate](/docs/self-hosting/configuration/signing-certificate/local) for how to generate one.
 
 Place the certificate on the host and set permissions so the container can read it (UID 1001):
+
 ```bash
 sudo mkdir -p /opt/documenso
 sudo cp /path/to/your/cert.p12 /opt/documenso/cert.p12
@@ -208,6 +217,7 @@ sudo chmod 400 /opt/documenso/cert.p12
 ```
 
 The `compose.yml` mounts this path into the container. Add the passphrase to your `.env` file:
+
 ```bash
 NEXT_PRIVATE_SIGNING_PASSPHRASE=your-certificate-password
 ```
@@ -225,16 +235,19 @@ inconsistent. Always provide the certificate externally.
 ## Starting Services
 
 Start all services:
+
 ```bash
 docker compose --env-file .env up -d
 ```
 
 Check that containers are running:
+
 ```bash
 docker compose ps
 ```
 
 Expected output:
+
 ```
 NAME                             STATUS              PORTS
 documenso-production-database-1  running (healthy)   5432/tcp
@@ -242,6 +255,7 @@ documenso-production-documenso-1 running             0.0.0.0:3000->3000/tcp
 ```
 
 Wait for the database to be healthy and for migrations to complete. Check the logs:
+
 ```bash
 docker compose logs -f documenso
 ```
@@ -274,11 +288,13 @@ signups to specific email domains with
 ### View Logs
 
 View all service logs:
+
 ```bash
 docker compose logs -f
 ```
 
 View logs for a specific service:
+
 ```bash
 docker compose logs -f documenso
 docker compose logs -f database
@@ -287,11 +303,13 @@ docker compose logs -f database
 ### Restart Services
 
 Restart all services:
+
 ```bash
 docker compose --env-file .env restart
 ```
 
 Restart a specific service:
+
 ```bash
 docker compose --env-file .env restart documenso
 ```
@@ -299,16 +317,19 @@ docker compose --env-file .env restart documenso
 ### Stop Services
 
 Stop without removing containers:
+
 ```bash
 docker compose stop
 ```
 
 Stop and remove containers (preserves volumes):
+
 ```bash
 docker compose down
 ```
 
 Stop, remove containers, and delete data:
+
 ```bash
 docker compose down -v
 ```
@@ -324,6 +345,7 @@ Using `down -v` deletes the database volume. Back up your data first.
 <div class="step">
 
     Pull the latest image:
+
 ```bash
 docker compose pull
 ```
@@ -333,6 +355,7 @@ docker compose pull
 <div class="step">
 
     Recreate containers:
+
 ```bash
 docker compose --env-file .env up -d
 ```
@@ -354,6 +377,7 @@ Back up your database before upgrading. See [Backups](/docs/self-hosting/mainten
 For production, place Documenso behind a reverse proxy for SSL termination:
 
 **nginx example:**
+
 ```nginx
 server {
     listen 443 ssl http2;
@@ -377,6 +401,7 @@ server {
 ```
 
 **Caddy example:**
+
 ```
 sign.example.com {
     reverse_proxy localhost:3000
@@ -386,6 +411,7 @@ sign.example.com {
 ### Database Backups
 
 Set up automated database backups:
+
 ```bash
 # Manual backup
 docker compose exec database pg_dump -U documenso documenso > backup.sql
@@ -399,16 +425,17 @@ See [Backups](/docs/self-hosting/maintenance/backups) for automated backup strat
 ### Resource Limits
 
 Add resource limits to prevent container resource exhaustion:
+
 ```yaml
 services:
   documenso:
     deploy:
       resources:
         limits:
-          cpus: '2'
+          cpus: "2"
           memory: 2G
         reservations:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 512M
 ```
 
@@ -427,6 +454,7 @@ Remove the `database` service from `compose.yml`
 <div class="step">
 
     Update environment variables:
+
 ```bash
 NEXT_PRIVATE_DATABASE_URL=postgresql://user:password@your-db-host:5432/documenso
 NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://user:password@your-db-host:5432/documenso
@@ -439,6 +467,7 @@ NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://user:password@your-db-host:5432/do
 ### S3 Storage
 
 For high-volume deployments, configure S3-compatible storage:
+
 ```bash
 NEXT_PUBLIC_UPLOAD_TRANSPORT=s3
 NEXT_PRIVATE_UPLOAD_BUCKET=your-bucket

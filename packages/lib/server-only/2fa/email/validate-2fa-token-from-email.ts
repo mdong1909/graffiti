@@ -1,6 +1,6 @@
-import { generateHOTP } from 'oslo/otp';
+import { generateHOTP } from "oslo/otp";
 
-import { generateTwoFactorCredentialsFromEmail } from './generate-2fa-credentials-from-email';
+import { generateTwoFactorCredentialsFromEmail } from "./generate-2fa-credentials-from-email";
 
 export type ValidateTwoFactorTokenFromEmailOptions = {
   envelopeId: string;

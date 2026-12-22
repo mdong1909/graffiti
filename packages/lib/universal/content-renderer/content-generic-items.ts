@@ -1,17 +1,17 @@
-import Konva from 'konva';
+import Konva from "konva";
 
-import { AppError } from '../../errors/app-error';
-import type { TBoxContentMeta } from '../../types/envelope-content-meta';
-import { getContentRotation, isBoxContentMeta } from '../../types/envelope-content-meta';
-import type { Rect } from '../../utils/geometry';
-import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
-import type { ContentToRender, RenderContentOptions } from './content-renderer';
+import { AppError } from "../../errors/app-error";
+import type { TBoxContentMeta } from "../../types/envelope-content-meta";
+import { getContentRotation, isBoxContentMeta } from "../../types/envelope-content-meta";
+import type { Rect } from "../../utils/geometry";
+import { KONVA_TRANSPARENT_FILL } from "../konva/constants";
+import type { ContentToRender, RenderContentOptions } from "./content-renderer";
 import {
   CONTENT_BOUNDS_NODE_NAME,
   CONTENT_GROUP_NODE_NAME,
   calculateContentBoxGeometry,
   KONVA_CONTENT_HOVER_OUTLINE_COLOR,
-} from './content-renderer';
+} from "./content-renderer";
 
 type ContentGroupPosition = {
   x: number;
@@ -39,7 +39,7 @@ export const renderBoxContent = (
   const meta = content.contentMeta;
 
   if (!isBoxContentMeta(meta)) {
-    throw new AppError('INVALID_CONTENT_TYPE', {
+    throw new AppError("INVALID_CONTENT_TYPE", {
       message: `Expected a box content but got ${meta.type}`,
     });
   }
@@ -77,9 +77,9 @@ export const renderBoxContent = (
  * folding the scale in early leaves unchanged.
  */
 const bindBoxContentResize = (contentGroup: Konva.Group, layoutBox: (box: Rect) => void) => {
-  contentGroup.off('transform.contentBox');
+  contentGroup.off("transform.contentBox");
 
-  contentGroup.on('transform.contentBox', () => {
+  contentGroup.on("transform.contentBox", () => {
     const boundsNode = contentGroup.findOne(`.${CONTENT_BOUNDS_NODE_NAME}`);
 
     if (!boundsNode) {
@@ -115,9 +115,9 @@ export const upsertContentGroup = (
       name: CONTENT_GROUP_NODE_NAME,
     });
 
-  if (contentGroup.getAttr('contentType') !== content.contentMeta.type) {
+  if (contentGroup.getAttr("contentType") !== content.contentMeta.type) {
     contentGroup.destroyChildren();
-    contentGroup.setAttr('contentType', content.contentMeta.type);
+    contentGroup.setAttr("contentType", content.contentMeta.type);
   }
 
   contentGroup.setAttrs({
@@ -250,7 +250,7 @@ const createContentHoverInteraction = (
     `${content.renderId}-hover-outline`,
     () =>
       new Konva.Rect({
-        name: 'content-hover-outline',
+        name: "content-hover-outline",
         listening: false,
         visible: false,
         strokeWidth: 1,
@@ -285,11 +285,11 @@ export const createLineContentHoverInteraction = (
     `${content.renderId}-hover-outline`,
     () =>
       new Konva.Line({
-        name: 'content-hover-outline',
+        name: "content-hover-outline",
         listening: false,
         visible: false,
         dash: [4, 3],
-        lineCap: 'round',
+        lineCap: "round",
         strokeScaleEnabled: false,
       }),
   );
@@ -304,23 +304,27 @@ export const createLineContentHoverInteraction = (
   bindContentHoverOutline(contentGroup, outline, options);
 };
 
-const bindContentHoverOutline = (contentGroup: Konva.Group, outline: Konva.Shape, options: RenderContentOptions) => {
+const bindContentHoverOutline = (
+  contentGroup: Konva.Group,
+  outline: Konva.Shape,
+  options: RenderContentOptions,
+) => {
   outline.moveToTop();
 
-  contentGroup.off('mouseenter.contentHover');
-  contentGroup.off('mouseleave.contentHover');
+  contentGroup.off("mouseenter.contentHover");
+  contentGroup.off("mouseleave.contentHover");
 
-  if (!options.editable || options.mode !== 'edit') {
+  if (!options.editable || options.mode !== "edit") {
     outline.visible(false);
     return;
   }
 
-  contentGroup.on('mouseenter.contentHover', () => {
+  contentGroup.on("mouseenter.contentHover", () => {
     outline.visible(true);
     contentGroup.getLayer()?.batchDraw();
   });
 
-  contentGroup.on('mouseleave.contentHover', () => {
+  contentGroup.on("mouseleave.contentHover", () => {
     outline.visible(false);
     contentGroup.getLayer()?.batchDraw();
   });

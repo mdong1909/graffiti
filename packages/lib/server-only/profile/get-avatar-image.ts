@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { avatarImages } from '@graffiti/db/schema';
-import { eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { avatarImages } from "@graffiti/db/schema";
+import { eq } from "drizzle-orm";
 
-import { getFileServerSide } from '../../universal/upload/get-file.server';
-import { loadAvatar } from '../../utils/images/avatar';
+import { getFileServerSide } from "../../universal/upload/get-file.server";
+import { loadAvatar } from "../../utils/images/avatar";
 
 export type GetAvatarImageOptions = {
   id: string;

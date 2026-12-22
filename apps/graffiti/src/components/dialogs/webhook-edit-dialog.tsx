@@ -1,10 +1,10 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
-import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
-import type { DialogProps } from '@graffiti/ui/primitives/dialog';
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { isWebhookDocumentEventType } from "@graffiti/lib/types/webhook-event";
+import { ZWebhookDataSchema } from "@graffiti/lib/types/webhook-request";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import type { DialogProps } from "@graffiti/ui/primitives/dialog";
 import {
   Dialog,
   DialogClose,
@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
+} from "@graffiti/ui/primitives/dialog";
 import {
   Form,
   FormControl,
@@ -23,23 +23,23 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Switch } from '@graffiti/ui/primitives/switch';
-import { useFlash } from '@graffiti/ui/primitives/use-flash';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Switch } from "@graffiti/ui/primitives/switch";
+import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { WebhookView } from '~/client/webhook/views';
-import { useCurrentTeam } from '~/providers/team';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { WebhookView } from "~/client/webhook/views";
+import { useCurrentTeam } from "~/providers/team";
 
-import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
-import classes from './dialogs.module.css';
+import { WebhookMultiSelectCombobox } from "../general/webhook-multiselect-combobox";
+import classes from "./dialogs.module.css";
 
 type TEditWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
@@ -51,7 +51,7 @@ export type WebhookEditDialogProps = {
     events: ReadonlyArray<string>;
     enabled: boolean;
   };
-} & Omit<DialogProps, 'children'>;
+} & Omit<DialogProps, "children">;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
   const fate = useFateClient();
@@ -87,13 +87,13 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
+        form.setError("webhookUrl", { message: "The URL must use HTTPS." });
 
         return;
       }
 
-      form.setError('root', {
-        message: 'We encountered an error while updating the webhook. Please try again later.',
+      form.setError("root", {
+        message: "We encountered an error while updating the webhook. Please try again later.",
       });
     }
   };
@@ -103,7 +103,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
       return;
     }
 
-    form.clearErrors('root');
+    form.clearErrors("root");
     setOpen(value);
   };
 
@@ -121,7 +121,10 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className={cn(classes.form, classes.formLoose)} disabled={form.formState.isSubmitting}>
+            <fieldset
+              className={cn(classes.form, classes.formLoose)}
+              disabled={form.formState.isSubmitting}
+            >
               <div className={classes.splitRow}>
                 <FormField
                   control={form.control}
@@ -133,7 +136,9 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                         <Input {...field} />
                       </FormControl>
 
-                      <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
+                      <FormDescription>
+                        The HTTPS URL for Graffiti to send webhook events to.
+                      </FormDescription>
 
                       <FormMessage />
                     </FormItem>
@@ -189,7 +194,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
                   {updated.isOn && <CheckIcon size={16} className={classes.iconLeading} />}
-                  {updated.isOn ? 'Updated' : 'Update'}
+                  {updated.isOn ? "Updated" : "Update"}
                 </Button>
               </DialogFooter>
             </fieldset>

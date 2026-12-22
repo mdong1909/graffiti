@@ -1,18 +1,18 @@
-import { db } from '@graffiti/db';
-import type { EnvelopeType } from '@graffiti/db/enums';
-import { documentAuditLogs, envelopeItems } from '@graffiti/db/schema';
-import type { EnvelopeItem } from '@graffiti/db/types';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import type { EnvelopeType } from "@graffiti/db/enums";
+import { documentAuditLogs, envelopeItems } from "@graffiti/db/schema";
+import type { EnvelopeItem } from "@graffiti/db/types";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type { ApiRequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
+import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
+import { AppError, AppErrorCode } from "../../errors/app-error";
 
 type UnsafeUpdateEnvelopeItemsOptions = {
   envelopeId: string;
   envelopeType: EnvelopeType;
-  existingEnvelopeItems: Array<Pick<EnvelopeItem, 'id' | 'title' | 'order'>>;
+  existingEnvelopeItems: Array<Pick<EnvelopeItem, "id" | "title" | "order">>;
   data: Array<{
     envelopeItemId: string;
     order?: number;
@@ -35,7 +35,10 @@ export const UNSAFE_updateEnvelopeItems = async ({
 }: UnsafeUpdateEnvelopeItemsOptions) => {
   const updatedEnvelopeItems = await Promise.all(
     data.map(async ({ envelopeItemId, order, title }) => {
-      const where = and(eq(envelopeItems.envelopeId, envelopeId), eq(envelopeItems.id, envelopeItemId));
+      const where = and(
+        eq(envelopeItems.envelopeId, envelopeId),
+        eq(envelopeItems.id, envelopeItemId),
+      );
 
       const returning = {
         id: envelopeItems.id,
@@ -59,7 +62,7 @@ export const UNSAFE_updateEnvelopeItems = async ({
 
       if (!updatedEnvelopeItem) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Envelope item not found',
+          message: "Envelope item not found",
         });
       }
 
@@ -68,7 +71,7 @@ export const UNSAFE_updateEnvelopeItems = async ({
   );
 
   // Write audit logs for DOCUMENT type envelopes when changes are detected.
-  if (envelopeType === 'DOCUMENT') {
+  if (envelopeType === "DOCUMENT") {
     const auditLogs = data.flatMap((item) => {
       const existing = existingEnvelopeItems.find((e) => e.id === item.envelopeItemId);
 
@@ -80,7 +83,7 @@ export const UNSAFE_updateEnvelopeItems = async ({
 
       if (item.title !== undefined && item.title !== existing.title) {
         changes.push({
-          field: 'title',
+          field: "title",
           from: existing.title,
           to: item.title,
         });

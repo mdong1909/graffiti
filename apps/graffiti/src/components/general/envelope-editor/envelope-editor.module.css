@@ -5,7 +5,7 @@
     background-color: hsl(210 40% 98.04%);
   }
 
-  [data-mantine-color-scheme='dark'] .root {
+  [data-mantine-color-scheme="dark"] .root {
     background-color: hsl(0 0% 14.9%);
   }
 
@@ -140,11 +140,11 @@
     background-color: var(--mantine-color-gray-0);
   }
 
-  [data-mantine-color-scheme='dark'] .step {
+  [data-mantine-color-scheme="dark"] .step {
     border-color: rgb(156 163 175 / 20%);
   }
 
-  [data-mantine-color-scheme='dark'] .step:hover {
+  [data-mantine-color-scheme="dark"] .step:hover {
     background-color: rgb(156 163 175 / 10%);
   }
 
@@ -158,8 +158,8 @@
     background-color: var(--mantine-color-green-0);
   }
 
-  [data-mantine-color-scheme='dark'] .step[data-active],
-  [data-mantine-color-scheme='dark'] .step[data-active]:hover {
+  [data-mantine-color-scheme="dark"] .step[data-active],
+  [data-mantine-color-scheme="dark"] .step[data-active]:hover {
     border-color: rgb(34 197 94 / 20%);
     background-color: rgb(34 197 94 / 10%);
   }
@@ -179,7 +179,7 @@
     color: var(--mantine-color-gray-6);
   }
 
-  [data-mantine-color-scheme='dark'] .stepIcon {
+  [data-mantine-color-scheme="dark"] .stepIcon {
     border-color: rgb(156 163 175 / 20%);
     background-color: rgb(156 163 175 / 10%);
   }
@@ -190,7 +190,7 @@
     color: var(--mantine-color-green-7);
   }
 
-  [data-mantine-color-scheme='dark'] .step[data-active] .stepIcon {
+  [data-mantine-color-scheme="dark"] .step[data-active] .stepIcon {
     border-color: rgb(34 197 94 / 20%);
     background-color: rgb(34 197 94 / 10%);
   }
@@ -201,7 +201,7 @@
     font-weight: 500;
   }
 
-  [data-mantine-color-scheme='dark'] .stepTitle {
+  [data-mantine-color-scheme="dark"] .stepTitle {
     color: var(--mantine-color-dimmed);
   }
 
@@ -209,7 +209,7 @@
     color: var(--mantine-color-green-9);
   }
 
-  [data-mantine-color-scheme='dark'] .step[data-active] .stepTitle {
+  [data-mantine-color-scheme="dark"] .step[data-active] .stepTitle {
     color: var(--mantine-color-green-4);
   }
 

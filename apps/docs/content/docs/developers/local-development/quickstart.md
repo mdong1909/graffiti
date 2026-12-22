@@ -31,6 +31,7 @@ Fork the [Documenso repository](https://docs.github.com/en/pull-requests/collabo
 ### Clone repository
 
 After forking the repository, clone it to your local device by using the following command:
+
 ```bash
 git clone https://github.com/<your-username>/documenso
 ```
@@ -70,6 +71,7 @@ Run `npm run dev` in the root directory to start the application.
 ### (Optional) Fasten the Process
 
 Want it even faster? Just use:
+
 ```sh
 npm run d
 ```

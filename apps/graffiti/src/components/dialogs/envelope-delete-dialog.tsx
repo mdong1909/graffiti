@@ -1,6 +1,6 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ControlNote } from '@graffiti/ui/primitives/control-note';
+import { DocumentStatus, EnvelopeType } from "@graffiti/db/enums";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
   Dialog,
   DialogClose,
@@ -10,17 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@graffiti/ui/primitives/dialog';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { useEffect, useState } from 'react';
-import { useFateClient } from 'react-fate';
-import { match, P } from 'ts-pattern';
+} from "@graffiti/ui/primitives/dialog";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { useEffect, useState } from "react";
+import { useFateClient } from "react-fate";
+import { match, P } from "ts-pattern";
 
-import { usePendingAction } from '~/client/envelope/use-pending-action';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useCurrentTeam } from '~/providers/team';
-import classes from './dialogs.module.css';
+import { usePendingAction } from "~/client/envelope/use-pending-action";
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { useCurrentTeam } from "~/providers/team";
+import classes from "./dialogs.module.css";
 
 type EnvelopeDeleteDialogProps = {
   id: string;
@@ -43,10 +43,10 @@ export const EnvelopeDeleteDialog = ({
 }: EnvelopeDeleteDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
-  const deleteMessage = 'delete';
+  const deleteMessage = "delete";
 
   const [open, setOpen] = useState(false);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isDeleteEnabled, setIsDeleteEnabled] = useState(status === DocumentStatus.DRAFT);
 
@@ -68,8 +68,8 @@ export const EnvelopeDeleteDialog = ({
     } catch {
       setError(
         isDocument
-          ? 'This document could not be deleted at this time. Please try again.'
-          : 'This template could not be deleted at this time. Please try again.',
+          ? "This document could not be deleted at this time. Please try again."
+          : "This template could not be deleted at this time. Please try again.",
       );
 
       return;
@@ -82,7 +82,7 @@ export const EnvelopeDeleteDialog = ({
 
   useEffect(() => {
     if (open) {
-      setInputValue('');
+      setInputValue("");
       setError(null);
       setIsDeleteEnabled(status === DocumentStatus.DRAFT);
     }
@@ -121,13 +121,13 @@ export const EnvelopeDeleteDialog = ({
                 <p>
                   {type === EnvelopeType.DOCUMENT ? (
                     <>
-                      Please note that this action is <strong>irreversible</strong>. Once confirmed, this document will
-                      be permanently deleted.
+                      Please note that this action is <strong>irreversible</strong>. Once confirmed,
+                      this document will be permanently deleted.
                     </>
                   ) : (
                     <>
-                      Please note that this action is <strong>irreversible</strong>. Once confirmed, this template will
-                      be permanently deleted.
+                      Please note that this action is <strong>irreversible</strong>. Once confirmed,
+                      this template will be permanently deleted.
                     </>
                   )}
                 </p>
@@ -148,16 +148,23 @@ export const EnvelopeDeleteDialog = ({
                   </ul>
                 </>
               ))
-              .with(P.union(DocumentStatus.COMPLETED, DocumentStatus.REJECTED, DocumentStatus.CANCELLED), () => (
-                <>
-                  <p>By deleting this document, the following will occur:</p>
+              .with(
+                P.union(
+                  DocumentStatus.COMPLETED,
+                  DocumentStatus.REJECTED,
+                  DocumentStatus.CANCELLED,
+                ),
+                () => (
+                  <>
+                    <p>By deleting this document, the following will occur:</p>
 
-                  <ul className={classes.list}>
-                    <li>The document will be hidden from your account</li>
-                    <li>Recipients will still retain their copy of the document</li>
-                  </ul>
-                </>
-              ))
+                    <ul className={classes.list}>
+                      <li>The document will be hidden from your account</li>
+                      <li>Recipients will still retain their copy of the document</li>
+                    </ul>
+                  </>
+                ),
+              )
               .exhaustive()}
           </Notice>
         ) : (

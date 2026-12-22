@@ -1,15 +1,15 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
-import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { Button } from '@graffiti/ui/primitives/button';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { EventLine } from '@graffiti/ui/primitives/event-line';
-import { Mark } from '@graffiti/ui/primitives/mark';
-import type { MarkColor } from '@graffiti/ui/primitives/mark';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Section } from '@graffiti/ui/primitives/section';
-import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
-import { Anchor, Box } from '@mantine/core';
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import { formatDocumentAuditLogAction } from "@graffiti/lib/utils/document-audit-logs";
+import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
+import { Button } from "@graffiti/ui/primitives/button";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { EventLine } from "@graffiti/ui/primitives/event-line";
+import { Mark } from "@graffiti/ui/primitives/mark";
+import type { MarkColor } from "@graffiti/ui/primitives/mark";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Section } from "@graffiti/ui/primitives/section";
+import { SkeletonRows } from "@graffiti/ui/primitives/skeletons";
+import { Anchor, Box } from "@mantine/core";
 import {
   CheckIcon,
   ChecksIcon,
@@ -17,32 +17,35 @@ import {
   DotOutlineIcon,
   EnvelopeOpenIcon,
   WarningIcon,
-} from '@phosphor-icons/react';
-import type { Icon } from '@phosphor-icons/react';
-import { DateTime } from 'luxon';
-import { useCallback, useEffect, useState } from 'react';
-import { useFateClient, useListView, useView, useViews } from 'react-fate';
-import type { ViewRef } from 'react-fate';
-import { match } from 'ts-pattern';
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { DateTime } from "luxon";
+import { useCallback, useEffect, useState } from "react";
+import { useFateClient, useListView, useView, useViews } from "react-fate";
+import type { ViewRef } from "react-fate";
+import { match } from "ts-pattern";
 
-import { useEnvelopeScreenRefreshCount } from '~/client/envelope/envelope-screen-refresh';
-import { toDocumentAuditLog } from '~/client/envelope/records';
+import { useEnvelopeScreenRefreshCount } from "~/client/envelope/envelope-screen-refresh";
+import { toDocumentAuditLog } from "~/client/envelope/records";
 import {
   DocumentAuditLogListView,
   DocumentAuditLogsPageView,
   DocumentAuditLogView,
   documentAuditLogsRequest,
-} from '~/client/envelope/views';
-import { useCurrentTeam } from '~/providers/team';
+} from "~/client/envelope/views";
+import { useCurrentTeam } from "~/providers/team";
 
-import classes from './document-page-view-recent-activity.module.css';
+import classes from "./document-page-view-recent-activity.module.css";
 
 export type DocumentPageViewRecentActivityProps = {
   envelopeId: string;
   userId: number;
 };
 
-export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentPageViewRecentActivityProps) => {
+export const DocumentPageViewRecentActivity = ({
+  envelopeId,
+  userId,
+}: DocumentPageViewRecentActivityProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refreshCount = useEnvelopeScreenRefreshCount();
@@ -58,16 +61,16 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
         documentAuditLogsRequest(team.url, {
           envelopeId,
           filterForRecentActivity: true,
-          orderByColumn: 'createdAt',
-          orderByDirection: 'asc',
+          orderByColumn: "createdAt",
+          orderByDirection: "asc",
           perPage: 10,
           cursor,
         }),
-        { mode: 'network-only' },
+        { mode: "network-only" },
       );
 
       if (!documentAuditLogs) {
-        throw new Error('Document not found');
+        throw new Error("Document not found");
       }
 
       return documentAuditLogs;
@@ -121,7 +124,7 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
     <Section title="Recent activity">
       {isLoading && (
         <Box aria-busy>
-          <SkeletonRows count={3} avatar={20} lines={['80%']} />
+          <SkeletonRows count={3} avatar={20} lines={["80%"]} />
         </Box>
       )}
 
@@ -143,8 +146,14 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
           <ul role="list" className={classes.timeline}>
             {hasNextPage && (
               <li>
-                <Anchor component="button" type="button" size="xs" c="dimmed" onClick={async () => fetchNextPage()}>
-                  {isFetchingNextPage ? 'Loading...' : 'Load older activity'}
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="xs"
+                  c="dimmed"
+                  onClick={async () => fetchNextPage()}
+                >
+                  {isFetchingNextPage ? "Loading..." : "Load older activity"}
                 </Anchor>
               </li>
             )}
@@ -167,7 +176,7 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
   );
 };
 
-type AuditLogsPageRef = ViewRef<'DocumentAuditLogsPage'>;
+type AuditLogsPageRef = ViewRef<"DocumentAuditLogsPage">;
 
 const RecentActivityPage = ({ page, userId }: { page: AuditLogsPageRef; userId: number }) => {
   const auditLogsPage = useView(DocumentAuditLogsPageView, page);
@@ -192,7 +201,7 @@ const RecentActivityPage = ({ page, userId }: { page: AuditLogsPageRef; userId: 
               title={description}
               time={
                 <time dateTime={auditLog.createdAt.toISOString()}>
-                  {DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: 'short' })}
+                  {DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: "short" })}
                 </time>
               }
             >
@@ -207,8 +216,20 @@ const RecentActivityPage = ({ page, userId }: { page: AuditLogsPageRef; userId: 
 
 const activityMark = (type: string): { color: MarkColor; icon: Icon } =>
   match(type)
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => ({ color: 'positive' as const, icon: ChecksIcon }))
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => ({ color: 'positive' as const, icon: CheckIcon }))
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => ({ color: 'red' as const, icon: WarningIcon }))
-    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => ({ color: 'blue' as const, icon: EnvelopeOpenIcon }))
-    .otherwise(() => ({ color: 'gray' as const, icon: DotOutlineIcon }));
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => ({
+      color: "positive" as const,
+      icon: ChecksIcon,
+    }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => ({
+      color: "positive" as const,
+      icon: CheckIcon,
+    }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => ({
+      color: "red" as const,
+      icon: WarningIcon,
+    }))
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => ({
+      color: "blue" as const,
+      icon: EnvelopeOpenIcon,
+    }))
+    .otherwise(() => ({ color: "gray" as const, icon: DotOutlineIcon }));

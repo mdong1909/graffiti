@@ -1,6 +1,6 @@
-import type { TeamSession } from '@graffiti/lib/types/team/team-session';
-import type React from 'react';
-import { createContext, useContext } from 'react';
+import type { TeamSession } from "@graffiti/lib/types/team/team-session";
+import type React from "react";
+import { createContext, useContext } from "react";
 
 type TeamProviderValue = TeamSession;
 
@@ -15,7 +15,7 @@ export const useCurrentTeam = () => {
   const context = useContext(TeamContext);
 
   if (!context) {
-    throw new Error('useCurrentTeam must be used within a TeamProvider');
+    throw new Error("useCurrentTeam must be used within a TeamProvider");
   }
 
   return context;

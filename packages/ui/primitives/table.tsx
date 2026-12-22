@@ -1,8 +1,8 @@
-import { Table as MantineTable } from '@mantine/core';
-import * as React from 'react';
+import { Table as MantineTable } from "@mantine/core";
+import * as React from "react";
 
-import { cn } from '../lib/utils';
-import classes from './table.module.css';
+import { cn } from "../lib/utils";
+import classes from "./table.module.css";
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -22,31 +22,38 @@ const Table = React.forwardRef<
   </div>
 ));
 
-Table.displayName = 'Table';
+Table.displayName = "Table";
 
-const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  (props, ref) => <MantineTable.Thead ref={ref} {...props} />,
-);
+const TableHeader = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>((props, ref) => <MantineTable.Thead ref={ref} {...props} />);
 
-TableHeader.displayName = 'TableHeader';
+TableHeader.displayName = "TableHeader";
 
-const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  (props, ref) => <MantineTable.Tbody ref={ref} {...props} />,
-);
+const TableBody = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>((props, ref) => <MantineTable.Tbody ref={ref} {...props} />);
 
-TableBody.displayName = 'TableBody';
+TableBody.displayName = "TableBody";
 
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => <MantineTable.Tr ref={ref} className={cn(classes.row, className)} {...props} />,
+  ({ className, ...props }, ref) => (
+    <MantineTable.Tr ref={ref} className={cn(classes.row, className)} {...props} />
+  ),
 );
 
-TableRow.displayName = 'TableRow';
+TableRow.displayName = "TableRow";
 
-const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => <MantineTable.Th ref={ref} className={cn(classes.head, className)} {...props} />,
-);
+const TableHead = React.forwardRef<
+  HTMLTableCellElement,
+  React.ThHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <MantineTable.Th ref={ref} className={cn(classes.head, className)} {...props} />
+));
 
-TableHead.displayName = 'TableHead';
+TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
@@ -54,9 +61,13 @@ const TableCell = React.forwardRef<
     truncate?: boolean;
   }
 >(({ className, truncate = true, ...props }, ref) => (
-  <MantineTable.Td ref={ref} className={cn(classes.cell, truncate && classes.truncate, className)} {...props} />
+  <MantineTable.Td
+    ref={ref}
+    className={cn(classes.cell, truncate && classes.truncate, className)}
+    {...props}
+  />
 ));
 
-TableCell.displayName = 'TableCell';
+TableCell.displayName = "TableCell";
 
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow };

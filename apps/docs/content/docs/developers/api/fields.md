@@ -18,23 +18,24 @@ see the [OpenAPI Reference](https://openapi.documenso.com).
 
 ## Field Object
 
-| Property         | Type           | Description                                  |
-| ---------------- | -------------- | -------------------------------------------- |
-| `id`             | string         | Unique field identifier                      |
-| `type`           | string         | Field type (see [Field Types](#field-types)) |
-| `recipientId`    | number         | ID of the recipient assigned to this field   |
-| `envelopeId`     | string         | ID of the parent envelope                    |
-| `envelopeItemId` | string         | ID of the PDF item the field is placed on    |
-| `page`           | number         | Page number (1-indexed)                      |
-| `positionX`      | string         | X coordinate as percentage (0-100), a decimal serialized as a string |
-| `positionY`      | string         | Y coordinate as percentage (0-100), a decimal serialized as a string |
-| `width`          | string         | Width as percentage of page (0-100), a decimal serialized as a string |
+| Property         | Type           | Description                                                            |
+| ---------------- | -------------- | ---------------------------------------------------------------------- |
+| `id`             | string         | Unique field identifier                                                |
+| `type`           | string         | Field type (see [Field Types](#field-types))                           |
+| `recipientId`    | number         | ID of the recipient assigned to this field                             |
+| `envelopeId`     | string         | ID of the parent envelope                                              |
+| `envelopeItemId` | string         | ID of the PDF item the field is placed on                              |
+| `page`           | number         | Page number (1-indexed)                                                |
+| `positionX`      | string         | X coordinate as percentage (0-100), a decimal serialized as a string   |
+| `positionY`      | string         | Y coordinate as percentage (0-100), a decimal serialized as a string   |
+| `width`          | string         | Width as percentage of page (0-100), a decimal serialized as a string  |
 | `height`         | string         | Height as percentage of page (0-100), a decimal serialized as a string |
-| `customText`     | string         | Value entered by the recipient               |
-| `inserted`       | boolean        | Whether the field has been completed         |
-| `fieldMeta`      | object \| null | Type-specific configuration options          |
+| `customText`     | string         | Value entered by the recipient                                         |
+| `inserted`       | boolean        | Whether the field has been completed                                   |
+| `fieldMeta`      | object \| null | Type-specific configuration options                                    |
 
 ### Example Field Object
+
 ```json
 {
   "id": "field_abc123",
@@ -61,25 +62,26 @@ see the [OpenAPI Reference](https://openapi.documenso.com).
 
 ## Field Types
 
-| Type             | Description                               | Auto-filled |
-| ---------------- | ----------------------------------------- | ----------- |
-| `SIGNATURE`      | Drawn, typed, or uploaded signature       | No          |
+| Type             | Description                                                                                                                | Auto-filled |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `SIGNATURE`      | Drawn, typed, or uploaded signature                                                                                        | No          |
 | `FREE_SIGNATURE` | Legacy free-form signature. Accepted by the v2 create schema but unsupported in the signing UI — avoid in new integrations | No          |
-| `INITIALS`       | Recipient's initials                      | No          |
-| `NAME`           | Recipient's full name                     | Yes         |
-| `EMAIL`          | Recipient's email address                 | Yes         |
-| `DATE`           | Date the field was completed              | Yes         |
-| `TEXT`           | Free-form text input                      | No          |
-| `NUMBER`         | Numeric input with optional validation    | No          |
-| `RADIO`          | Single selection from options             | No          |
-| `CHECKBOX`       | Multiple selections from options          | No          |
-| `DROPDOWN`       | Single selection from a dropdown menu     | No          |
+| `INITIALS`       | Recipient's initials                                                                                                       | No          |
+| `NAME`           | Recipient's full name                                                                                                      | Yes         |
+| `EMAIL`          | Recipient's email address                                                                                                  | Yes         |
+| `DATE`           | Date the field was completed                                                                                               | Yes         |
+| `TEXT`           | Free-form text input                                                                                                       | No          |
+| `NUMBER`         | Numeric input with optional validation                                                                                     | No          |
+| `RADIO`          | Single selection from options                                                                                              | No          |
+| `CHECKBOX`       | Multiple selections from options                                                                                           | No          |
+| `DROPDOWN`       | Single selection from a dropdown menu                                                                                      | No          |
 
 ---
 
 ## Get Field
 
 Retrieve a single field by ID.
+
 ```
 GET /envelope/field/{fieldId}
 ```
@@ -100,19 +102,15 @@ curl -X GET "https://app.documenso.com/api/v2/envelope/field/456" \
 ```
 
 ```typescript [TypeScript]
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/field/456',
-  {
-    method: 'GET',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-    },
-  }
-);
+const response = await fetch("https://app.documenso.com/api/v2/envelope/field/456", {
+  method: "GET",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+  },
+});
 
 const field = await response.json();
 console.log(field.type, field.page);
-
 ```
 
 :::
@@ -126,18 +124,19 @@ Returns the field object.
 ## Create Fields
 
 Add one or more fields to a document.
+
 ```
 
 POST /envelope/field/create-many
 
-````
+```
 
 ### Request Body
 
-| Field        | Type   | Required | Description                     |
-| ------------ | ------ | -------- | ------------------------------- |
-| `envelopeId` | string | Yes      | The envelope ID                 |
-| `data`       | array  | Yes      | Array of field configurations   |
+| Field        | Type   | Required | Description                   |
+| ------------ | ------ | -------- | ----------------------------- |
+| `envelopeId` | string | Yes      | The envelope ID               |
+| `data`       | array  | Yes      | Array of field configurations |
 
 Each entry in `data` requires a `type`, a `recipientId`, and a position — either explicit coordinates (`page`, `positionX`, `positionY`, `width`, `height`) or a [text placeholder](#placeholder-based-field-positioning) (`placeholder` with optional `width`, `height`, and `matchAll`). Optional per-entry properties: `envelopeItemId` (which PDF in the envelope to place the field on; defaults to the first item) and `fieldMeta`.
 
@@ -187,66 +186,63 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/field/create-many" \
       }
     ]
   }'
-````
+```
 
 **TypeScript**
 
 ```typescript
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/field/create-many',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: 'envelope_abcdefhiklmnorst',
-      data: [
-        {
-          type: 'SIGNATURE',
-          recipientId: 456,
-          page: 1,
-          positionX: 10,
-          positionY: 80,
-          width: 30,
-          height: 5,
+const response = await fetch("https://app.documenso.com/api/v2/envelope/field/create-many", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    envelopeId: "envelope_abcdefhiklmnorst",
+    data: [
+      {
+        type: "SIGNATURE",
+        recipientId: 456,
+        page: 1,
+        positionX: 10,
+        positionY: 80,
+        width: 30,
+        height: 5,
+      },
+      {
+        type: "DATE",
+        recipientId: 456,
+        page: 1,
+        positionX: 50,
+        positionY: 80,
+        width: 20,
+        height: 3,
+      },
+      {
+        type: "TEXT",
+        recipientId: 456,
+        page: 1,
+        positionX: 10,
+        positionY: 70,
+        width: 40,
+        height: 4,
+        fieldMeta: {
+          type: "text",
+          label: "Job Title",
+          placeholder: "Enter your job title",
+          required: true,
         },
-        {
-          type: 'DATE',
-          recipientId: 456,
-          page: 1,
-          positionX: 50,
-          positionY: 80,
-          width: 20,
-          height: 3,
-        },
-        {
-          type: 'TEXT',
-          recipientId: 456,
-          page: 1,
-          positionX: 10,
-          positionY: 70,
-          width: 40,
-          height: 4,
-          fieldMeta: {
-            type: 'text',
-            label: 'Job Title',
-            placeholder: 'Enter your job title',
-            required: true,
-          },
-        },
-      ],
-    }),
-  }
-);
+      },
+    ],
+  }),
+});
 
 const { data } = await response.json();
 console.log(`Created ${data.length} fields`);
-
-````
+```
 
 ### Response
+
 ```json
 {
   "data": [
@@ -311,13 +307,14 @@ console.log(`Created ${data.length} fields`);
     }
   ]
 }
-````
+```
 
 ---
 
 ## Update Fields
 
 Update one or more fields in a single request.
+
 ```
 POST /envelope/field/update-many
 ```
@@ -359,29 +356,26 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/field/update-many" \
 **TypeScript**
 
 ```typescript
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/field/update-many',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: 'envelope_abcdefhiklmnorst',
-      data: [
-        { id: 'field_abc123', type: 'SIGNATURE', positionY: 85 },
-        { id: 'field_def456', type: 'DATE', positionY: 85 },
-      ],
-    }),
-  }
-);
+const response = await fetch("https://app.documenso.com/api/v2/envelope/field/update-many", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    envelopeId: "envelope_abcdefhiklmnorst",
+    data: [
+      { id: "field_abc123", type: "SIGNATURE", positionY: 85 },
+      { id: "field_def456", type: "DATE", positionY: 85 },
+    ],
+  }),
+});
 
 const { data } = await response.json();
-
-````
+```
 
 ### Response
+
 ```json
 {
   "data": [
@@ -426,13 +420,14 @@ const { data } = await response.json();
     }
   ]
 }
-````
+```
 
 ---
 
 ## Delete Field
 
 Remove a field from a document.
+
 ```
 POST /envelope/field/delete
 ```
@@ -459,30 +454,27 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/field/delete" \
 **TypeScript**
 
 ```typescript
-const response = await fetch(
-  'https://app.documenso.com/api/v2/envelope/field/delete',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      fieldId: 'field_abc123',
-    }),
-  }
-);
+const response = await fetch("https://app.documenso.com/api/v2/envelope/field/delete", {
+  method: "POST",
+  headers: {
+    Authorization: "api_xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    fieldId: "field_abc123",
+  }),
+});
 
 const { success } = await response.json();
-
-````
+```
 
 ### Response
+
 ```json
 {
   "success": true
 }
-````
+```
 
 ---
 
@@ -499,6 +491,7 @@ Fields use percentage-based coordinates relative to the PDF page dimensions.
 | `page`      | 1+    | Page number (1-indexed)                            |
 
 ### Coordinate System
+
 ```
 (0,0) ─────────────────────────── (100,0)
   │                                   │
@@ -512,9 +505,10 @@ Fields use percentage-based coordinates relative to the PDF page dimensions.
 ```
 
 ### Example: Position a Signature at Bottom Right
+
 ```typescript
 const field = {
-  type: 'SIGNATURE',
+  type: "SIGNATURE",
   recipientId: 123,
   page: 1,
   positionX: 60, // 60% from left
@@ -545,9 +539,10 @@ See the [PDF Placeholders](/docs/users/documents/advanced/pdf-placeholders) guid
 | Field         | Type    | Required | Description                                                                                                  |
 | ------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------ |
 | `placeholder` | string  | Yes      | Text to search for in the PDF (e.g. `{{name}}`). The field is placed at the bounding box of the first match. |
-| `width`       | number  | No       | Override the field width. Defaults to the width of the matched text.                                          |
-| `height`      | number  | No       | Override the field height. Defaults to the height of the matched text.                                        |
-| `matchAll`    | boolean | No       | Create a field at every occurrence of the placeholder instead of only the first.                              |
+| `width`       | number  | No       | Override the field width. Defaults to the width of the matched text.                                         |
+| `height`      | number  | No       | Override the field height. Defaults to the height of the matched text.                                       |
+| `matchAll`    | boolean | No       | Create a field at every occurrence of the placeholder instead of only the first.                             |
+
 ```json
 {
   "envelopeId": "envelope_abcdefhiklmnorst",
@@ -583,6 +578,7 @@ All field types support these base options:
 | `fontSize`    | number  | Text size in pixels (8-96, default: 12) |
 
 ### Signature Field
+
 ```json
 {
   "type": "SIGNATURE",
@@ -594,6 +590,7 @@ All field types support these base options:
 ```
 
 ### Initials Field
+
 ```json
 {
   "type": "INITIALS",
@@ -611,6 +608,7 @@ All field types support these base options:
 | `textAlign`  | string | `left`, `center`, or `right`                                         |
 
 ### Text Field
+
 ```json
 {
   "type": "TEXT",
@@ -635,6 +633,7 @@ All field types support these base options:
 | `letterSpacing`  | number | Spacing between characters (0-100) |
 
 ### Number Field
+
 ```json
 {
   "type": "NUMBER",
@@ -657,6 +656,7 @@ All field types support these base options:
 | `numberFormat` | string | Display format        |
 
 ### Date Field
+
 ```json
 {
   "type": "DATE",
@@ -669,6 +669,7 @@ All field types support these base options:
 ```
 
 ### Checkbox Field
+
 ```json
 {
   "type": "CHECKBOX",
@@ -695,6 +696,7 @@ All field types support these base options:
 | `direction`        | string | `vertical` or `horizontal` layout |
 
 ### Radio Field
+
 ```json
 {
   "type": "RADIO",
@@ -713,6 +715,7 @@ All field types support these base options:
 ```
 
 ### Dropdown Field
+
 ```json
 {
   "type": "DROPDOWN",
@@ -736,12 +739,13 @@ All field types support these base options:
 ## Complete Example
 
 Create a document with a signature block containing multiple field types:
+
 ```typescript
 async function addSignatureBlock(envelopeId: string, recipientId: number) {
   const data = [
     // Signature
     {
-      type: 'SIGNATURE',
+      type: "SIGNATURE",
       recipientId,
       page: 1,
       positionX: 10,
@@ -749,13 +753,13 @@ async function addSignatureBlock(envelopeId: string, recipientId: number) {
       width: 30,
       height: 8,
       fieldMeta: {
-        type: 'signature',
+        type: "signature",
         required: true,
       },
     },
     // Printed name
     {
-      type: 'NAME',
+      type: "NAME",
       recipientId,
       page: 1,
       positionX: 10,
@@ -763,13 +767,13 @@ async function addSignatureBlock(envelopeId: string, recipientId: number) {
       width: 30,
       height: 4,
       fieldMeta: {
-        type: 'name',
-        label: 'Printed Name',
+        type: "name",
+        label: "Printed Name",
       },
     },
     // Date
     {
-      type: 'DATE',
+      type: "DATE",
       recipientId,
       page: 1,
       positionX: 50,
@@ -777,13 +781,13 @@ async function addSignatureBlock(envelopeId: string, recipientId: number) {
       width: 20,
       height: 4,
       fieldMeta: {
-        type: 'date',
-        label: 'Date',
+        type: "date",
+        label: "Date",
       },
     },
     // Job title
     {
-      type: 'TEXT',
+      type: "TEXT",
       recipientId,
       page: 1,
       positionX: 50,
@@ -791,18 +795,18 @@ async function addSignatureBlock(envelopeId: string, recipientId: number) {
       width: 30,
       height: 4,
       fieldMeta: {
-        type: 'text',
-        label: 'Title',
-        placeholder: 'Enter your job title',
+        type: "text",
+        label: "Title",
+        placeholder: "Enter your job title",
       },
     },
   ];
 
-  const response = await fetch('https://app.documenso.com/api/v2/envelope/field/create-many', {
-    method: 'POST',
+  const response = await fetch("https://app.documenso.com/api/v2/envelope/field/create-many", {
+    method: "POST",
     headers: {
-      Authorization: 'api_xxxxxxxxxxxxxxxx',
-      'Content-Type': 'application/json',
+      Authorization: "api_xxxxxxxxxxxxxxxx",
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({ envelopeId, data }),
   });

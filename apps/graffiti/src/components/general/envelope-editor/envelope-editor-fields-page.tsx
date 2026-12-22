@@ -1,85 +1,91 @@
-import { DocumentStatus, FieldType, RecipientRole } from '@graffiti/db/enums';
-import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import type { TLocalField } from '@graffiti/lib/client-only/hooks/use-editor-fields';
-import type { EnvelopeEditorTab } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { canFieldTypeBeGrouped } from '@graffiti/lib/constants/field-groups';
-import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import type { NormalizedFieldWithContext } from '@graffiti/lib/server-only/ai/envelope/detect-fields/types';
-import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
-import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
-import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { validateFieldGroup } from '@graffiti/lib/utils/field-groups';
-import { getFieldMetaForType } from '@graffiti/lib/utils/field-meta-for-type';
-import { getOverlappingFieldPairs } from '@graffiti/lib/utils/fields-overlap';
-import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import type { FieldGroupAutoCompleteOption } from '@graffiti/ui/components/field/field-group-autocomplete-input';
-import { Button } from '@graffiti/ui/primitives/button';
-import { EmptyNote } from '@graffiti/ui/primitives/empty-note';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { CursorIcon, FileTextIcon, PencilSimpleIcon, SparkleIcon, SquaresFourIcon } from '@phosphor-icons/react';
-import { useRouter } from '@void/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { isDeepEqual } from 'remeda';
-import { match } from 'ts-pattern';
-import { AiFeaturesEnableDialog } from '~/components/dialogs/ai-features-enable-dialog';
-import { AiFieldDetectionDialog } from '~/components/dialogs/ai-field-detection-dialog';
-import { EnvelopeItemEditDialog } from '~/components/dialogs/envelope-item-edit-dialog';
-import { EditorContentHighlightForm } from '~/components/forms/editor/editor-content-highlight-form';
-import { EditorContentImageSettings } from '~/components/forms/editor/editor-content-image-settings';
-import { EditorContentLineForm } from '~/components/forms/editor/editor-content-line-form';
-import { EditorContentShapeForm } from '~/components/forms/editor/editor-content-shape-form';
-import { EditorContentTextForm } from '~/components/forms/editor/editor-content-text-form';
-import { EditorFieldAdvancedForm } from '~/components/forms/editor/editor-field-advanced-form';
-import type { EditorFieldAdvancedFormValue } from '~/components/forms/editor/editor-field-advanced-form';
-import { EditorFieldCheckboxForm } from '~/components/forms/editor/editor-field-checkbox-form';
-import { EditorFieldDateForm } from '~/components/forms/editor/editor-field-date-form';
-import { EditorFieldDropdownForm } from '~/components/forms/editor/editor-field-dropdown-form';
-import { EditorFieldEmailForm } from '~/components/forms/editor/editor-field-email-form';
-import { EditorFieldInitialsForm } from '~/components/forms/editor/editor-field-initials-form';
-import { EditorFieldNameForm } from '~/components/forms/editor/editor-field-name-form';
-import { EditorFieldNumberForm } from '~/components/forms/editor/editor-field-number-form';
-import { EditorFieldRadioForm } from '~/components/forms/editor/editor-field-radio-form';
-import { EditorFieldSignatureForm } from '~/components/forms/editor/editor-field-signature-form';
-import { EditorFieldTextForm } from '~/components/forms/editor/editor-field-text-form';
-import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
-import { useCurrentTeam } from '~/providers/team';
-import { useSearchParams } from '../../../../src/client/use-search-params';
-import { ContentImageUploadDialog } from './content-image-upload-dialog';
-import { ContentSettingsFormProvider } from './content-settings-form-provider';
-import { EnvelopeEditorContentDragDrop } from './envelope-editor-content-drag-drop';
-import { EnvelopeEditorFieldDragDrop } from './envelope-editor-fields-drag-drop';
-import { EnvelopeEditorFieldsPageRenderer } from './envelope-editor-fields-page-renderer';
-import { EnvelopeRendererFileSelector } from './envelope-file-selector';
-import { EnvelopeRecipientSelector } from './envelope-recipient-selector';
-import classes from './envelope-editor-fields-page.module.css';
+import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/db/enums";
+import { useDebouncedValue } from "@graffiti/lib/client-only/hooks/use-debounced-value";
+import type { TLocalField } from "@graffiti/lib/client-only/hooks/use-editor-fields";
+import type { EnvelopeEditorTab } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeEditor } from "@graffiti/lib/client-only/providers/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "@graffiti/lib/client-only/providers/envelope-render-provider";
+import { canFieldTypeBeGrouped } from "@graffiti/lib/constants/field-groups";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/lib/constants/pdf-viewer-i18n";
+import type { NormalizedFieldWithContext } from "@graffiti/lib/server-only/ai/envelope/detect-fields/types";
+import { EnvelopeContentType } from "@graffiti/lib/types/envelope-content-meta";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/lib/types/field-meta";
+import type { TFieldMetaSchema } from "@graffiti/lib/types/field-meta";
+import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { validateFieldGroup } from "@graffiti/lib/utils/field-groups";
+import { getFieldMetaForType } from "@graffiti/lib/utils/field-meta-for-type";
+import { getOverlappingFieldPairs } from "@graffiti/lib/utils/fields-overlap";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
+import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
+import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
+import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
+import { Button } from "@graffiti/ui/primitives/button";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Separator } from "@graffiti/ui/primitives/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
+import {
+  CursorIcon,
+  FileTextIcon,
+  PencilSimpleIcon,
+  SparkleIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react";
+import { useRouter } from "@void/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isDeepEqual } from "remeda";
+import { match } from "ts-pattern";
+import { AiFeaturesEnableDialog } from "~/components/dialogs/ai-features-enable-dialog";
+import { AiFieldDetectionDialog } from "~/components/dialogs/ai-field-detection-dialog";
+import { EnvelopeItemEditDialog } from "~/components/dialogs/envelope-item-edit-dialog";
+import { EditorContentHighlightForm } from "~/components/forms/editor/editor-content-highlight-form";
+import { EditorContentImageSettings } from "~/components/forms/editor/editor-content-image-settings";
+import { EditorContentLineForm } from "~/components/forms/editor/editor-content-line-form";
+import { EditorContentShapeForm } from "~/components/forms/editor/editor-content-shape-form";
+import { EditorContentTextForm } from "~/components/forms/editor/editor-content-text-form";
+import { EditorFieldAdvancedForm } from "~/components/forms/editor/editor-field-advanced-form";
+import type { EditorFieldAdvancedFormValue } from "~/components/forms/editor/editor-field-advanced-form";
+import { EditorFieldCheckboxForm } from "~/components/forms/editor/editor-field-checkbox-form";
+import { EditorFieldDateForm } from "~/components/forms/editor/editor-field-date-form";
+import { EditorFieldDropdownForm } from "~/components/forms/editor/editor-field-dropdown-form";
+import { EditorFieldEmailForm } from "~/components/forms/editor/editor-field-email-form";
+import { EditorFieldInitialsForm } from "~/components/forms/editor/editor-field-initials-form";
+import { EditorFieldNameForm } from "~/components/forms/editor/editor-field-name-form";
+import { EditorFieldNumberForm } from "~/components/forms/editor/editor-field-number-form";
+import { EditorFieldRadioForm } from "~/components/forms/editor/editor-field-radio-form";
+import { EditorFieldSignatureForm } from "~/components/forms/editor/editor-field-signature-form";
+import { EditorFieldTextForm } from "~/components/forms/editor/editor-field-text-form";
+import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
+import { useCurrentTeam } from "~/providers/team";
+import { useSearchParams } from "../../../../src/client/use-search-params";
+import { ContentImageUploadDialog } from "./content-image-upload-dialog";
+import { ContentSettingsFormProvider } from "./content-settings-form-provider";
+import { EnvelopeEditorContentDragDrop } from "./envelope-editor-content-drag-drop";
+import { EnvelopeEditorFieldDragDrop } from "./envelope-editor-fields-drag-drop";
+import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
+import { EnvelopeRendererFileSelector } from "./envelope-file-selector";
+import { EnvelopeRecipientSelector } from "./envelope-recipient-selector";
+import classes from "./envelope-editor-fields-page.module.css";
 
 const FieldSettingsTypeTranslations: Record<FieldType, string> = {
-  [FieldType.SIGNATURE]: 'Signature Settings',
-  [FieldType.FREE_SIGNATURE]: 'Free Signature Settings',
-  [FieldType.TEXT]: 'Text Settings',
-  [FieldType.DATE]: 'Date Settings',
-  [FieldType.EMAIL]: 'Email Settings',
-  [FieldType.NAME]: 'Name Settings',
-  [FieldType.INITIALS]: 'Initials Settings',
-  [FieldType.NUMBER]: 'Number Settings',
-  [FieldType.RADIO]: 'Radio Settings',
-  [FieldType.CHECKBOX]: 'Checkbox Settings',
-  [FieldType.DROPDOWN]: 'Dropdown Settings',
+  [FieldType.SIGNATURE]: "Signature Settings",
+  [FieldType.FREE_SIGNATURE]: "Free Signature Settings",
+  [FieldType.TEXT]: "Text Settings",
+  [FieldType.DATE]: "Date Settings",
+  [FieldType.EMAIL]: "Email Settings",
+  [FieldType.NAME]: "Name Settings",
+  [FieldType.INITIALS]: "Initials Settings",
+  [FieldType.NUMBER]: "Number Settings",
+  [FieldType.RADIO]: "Radio Settings",
+  [FieldType.CHECKBOX]: "Checkbox Settings",
+  [FieldType.DROPDOWN]: "Dropdown Settings",
 };
 
 const ContentSettingsTypeTranslations: Record<EnvelopeContentType, string> = {
-  [EnvelopeContentType.TEXT]: 'Text Settings',
-  [EnvelopeContentType.LINE]: 'Line Settings',
-  [EnvelopeContentType.SHAPE]: 'Shape Settings',
-  [EnvelopeContentType.HIGHLIGHT]: 'Highlight Settings',
-  [EnvelopeContentType.IMAGE]: 'Image Settings',
+  [EnvelopeContentType.TEXT]: "Text Settings",
+  [EnvelopeContentType.LINE]: "Line Settings",
+  [EnvelopeContentType.SHAPE]: "Shape Settings",
+  [EnvelopeContentType.HIGHLIGHT]: "Highlight Settings",
+  [EnvelopeContentType.IMAGE]: "Image Settings",
 };
 
 export const EnvelopeEditorFieldsPage = () => {
@@ -104,8 +110,8 @@ export const EnvelopeEditorFieldsPage = () => {
   // Fields are hidden on the contents tab so the page reads as the document itself.
   const onEditorTabChange = (tab: EnvelopeEditorTab) => {
     setSelectedEditorTab(tab);
-    viewerControls.setFieldsVisibility(tab === 'contents' ? 'hidden' : 'visible');
-    viewerControls.setContentsVisibility('visible');
+    viewerControls.setFieldsVisibility(tab === "contents" ? "hidden" : "visible");
+    viewerControls.setContentsVisibility("visible");
   };
 
   const [isAiFieldDialogOpen, setIsAiFieldDialogOpen] = useState(false);
@@ -117,7 +123,10 @@ export const EnvelopeEditorFieldsPage = () => {
     [envelope, envelope.recipients],
   );
 
-  const selectedField = useMemo(() => structuredClone(editorFields.selectedField), [editorFields.selectedField]);
+  const selectedField = useMemo(
+    () => structuredClone(editorFields.selectedField),
+    [editorFields.selectedField],
+  );
 
   const selectedContent = useMemo(
     () => structuredClone(editorContents.selectedContent),
@@ -217,7 +226,10 @@ export const EnvelopeEditorFieldsPage = () => {
         continue;
       }
 
-      joinableItemCountByGroupId.set(field.groupId, (joinableItemCountByGroupId.get(field.groupId) ?? 0) + 1);
+      joinableItemCountByGroupId.set(
+        field.groupId,
+        (joinableItemCountByGroupId.get(field.groupId) ?? 0) + 1,
+      );
     }
 
     const errors = selectedField.groupId ? validateFieldGroup(selectedField.groupId, items) : [];
@@ -261,18 +273,25 @@ export const EnvelopeEditorFieldsPage = () => {
    */
   useEffect(() => {
     const firstSelectableRecipient = envelope.recipients.find(
-      (recipient) => recipient.role === RecipientRole.SIGNER || recipient.role === RecipientRole.APPROVER,
+      (recipient) =>
+        recipient.role === RecipientRole.SIGNER || recipient.role === RecipientRole.APPROVER,
     );
 
     editorFields.setSelectedRecipient(firstSelectableRecipient?.id ?? null);
   }, []);
 
   useEffect(() => {
-    if (editorFields.selectedField && editorFields.selectedField.envelopeItemId !== currentEnvelopeItem?.id) {
+    if (
+      editorFields.selectedField &&
+      editorFields.selectedField.envelopeItemId !== currentEnvelopeItem?.id
+    ) {
       editorFields.setSelectedField(null);
     }
 
-    if (editorContents.selectedContent && editorContents.selectedContent.envelopeItemId !== currentEnvelopeItem?.id) {
+    if (
+      editorContents.selectedContent &&
+      editorContents.selectedContent.envelopeItemId !== currentEnvelopeItem?.id
+    ) {
       editorContents.setSelectedContent(null);
     }
   }, [currentEnvelopeItem?.id]);
@@ -332,7 +351,9 @@ export const EnvelopeEditorFieldsPage = () => {
                         />
                         <EnvelopeItemEditDialog
                           envelopeItem={item}
-                          allowConfigureTitle={editorConfig.envelopeItems?.allowConfigureTitle ?? false}
+                          allowConfigureTitle={
+                            editorConfig.envelopeItems?.allowConfigureTitle ?? false
+                          }
                           trigger={
                             <span
                               className={classes.itemEdit}
@@ -357,7 +378,7 @@ export const EnvelopeEditorFieldsPage = () => {
                   title="Missing Recipients"
                   className={classes.missingRecipients}
                   action={
-                    <Button variant="outline" onClick={() => void navigateToStep('upload')}>
+                    <Button variant="outline" onClick={() => void navigateToStep("upload")}>
                       Add Recipients
                     </Button>
                   }
@@ -367,9 +388,13 @@ export const EnvelopeEditorFieldsPage = () => {
               )}
 
               {overlappingFieldPairs.length > 0 && (
-                <Notice tone="warning" title="Overlapping fields detected" className={classes.overlapping}>
-                  Some fields are placed on top of each other. This may complicate the signing process or cause fields
-                  to not work as expected.
+                <Notice
+                  tone="warning"
+                  title="Overlapping fields detected"
+                  className={classes.overlapping}
+                >
+                  Some fields are placed on top of each other. This may complicate the signing
+                  process or cause fields to not work as expected.
                 </Notice>
               )}
 
@@ -378,7 +403,7 @@ export const EnvelopeEditorFieldsPage = () => {
                   customPageRenderer={EnvelopeEditorFieldsPageRenderer}
                   scrollParentRef={scrollableContainerRef}
                   errorMessage={PDF_VIEWER_ERROR_MESSAGES.editor}
-                  toolbar={allowContents ? ['zoom', 'fields', 'contents'] : ['zoom', 'fields']}
+                  toolbar={allowContents ? ["zoom", "fields", "contents"] : ["zoom", "fields"]}
                 />
               ) : (
                 <EmptyNote icon={FileTextIcon} bordered className={classes.empty}>
@@ -393,7 +418,9 @@ export const EnvelopeEditorFieldsPage = () => {
             <div className={classes.panel}>
               <Tabs
                 value={selectedEditorTab}
-                onValueChange={(value) => onEditorTabChange(parseOneOf(['fields', 'contents'], value))}
+                onValueChange={(value) =>
+                  onEditorTabChange(parseOneOf(["fields", "contents"], value))
+                }
               >
                 {allowContents && (
                   <TabsList className={classes.tabsList}>
@@ -417,7 +444,9 @@ export const EnvelopeEditorFieldsPage = () => {
 
                     <EnvelopeRecipientSelector
                       selectedRecipient={editorFields.selectedRecipient}
-                      onSelectedRecipientChange={(recipient) => editorFields.setSelectedRecipient(recipient.id)}
+                      onSelectedRecipientChange={(recipient) =>
+                        editorFields.setSelectedRecipient(recipient.id)
+                      }
                       recipients={envelope.recipients}
                       fields={envelope.fields}
                       className={classes.fullWidth}
@@ -425,10 +454,13 @@ export const EnvelopeEditorFieldsPage = () => {
                     />
 
                     {editorFields.selectedRecipient &&
-                      !canRecipientFieldsBeModified(editorFields.selectedRecipient, envelope.fields) && (
+                      !canRecipientFieldsBeModified(
+                        editorFields.selectedRecipient,
+                        envelope.fields,
+                      ) && (
                         <Notice tone="warning" className={classes.recipientAlert}>
-                          This recipient can no longer be modified as they have signed a field, or completed the
-                          document.
+                          This recipient can no longer be modified as they have signed a field, or
+                          completed the document.
                         </Notice>
                       )}
                   </section>
@@ -455,7 +487,7 @@ export const EnvelopeEditorFieldsPage = () => {
                           disabled={envelope.status !== DocumentStatus.DRAFT}
                           title={
                             envelope.status !== DocumentStatus.DRAFT
-                              ? 'You can only detect fields in draft envelopes'
+                              ? "You can only detect fields in draft envelopes"
                               : undefined
                           }
                         >
@@ -487,7 +519,7 @@ export const EnvelopeEditorFieldsPage = () => {
                       <section>
                         <Separator className={classes.separator} />
 
-                        {searchParams.get('devmode') && (
+                        {searchParams.get("devmode") && (
                           <>
                             <div className={classes.section}>
                               <h3 className={classes.devHeading}>Developer Mode</h3>
@@ -495,23 +527,29 @@ export const EnvelopeEditorFieldsPage = () => {
                               <div className={classes.devInfo}>
                                 {selectedField.id && (
                                   <p>
-                                    <span className={classes.devLabel}>Field ID:</span> {selectedField.id}
+                                    <span className={classes.devLabel}>Field ID:</span>{" "}
+                                    {selectedField.id}
                                   </p>
                                 )}
                                 <p>
-                                  <span className={classes.devLabel}>Recipient ID:</span> {selectedField.recipientId}
+                                  <span className={classes.devLabel}>Recipient ID:</span>{" "}
+                                  {selectedField.recipientId}
                                 </p>
                                 <p>
-                                  <span className={classes.devLabel}>Pos X:</span> {selectedField.positionX.toFixed(2)}
+                                  <span className={classes.devLabel}>Pos X:</span>{" "}
+                                  {selectedField.positionX.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className={classes.devLabel}>Pos Y:</span> {selectedField.positionY.toFixed(2)}
+                                  <span className={classes.devLabel}>Pos Y:</span>{" "}
+                                  {selectedField.positionY.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className={classes.devLabel}>Width:</span> {selectedField.width.toFixed(2)}
+                                  <span className={classes.devLabel}>Width:</span>{" "}
+                                  {selectedField.width.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className={classes.devLabel}>Height:</span> {selectedField.height.toFixed(2)}
+                                  <span className={classes.devLabel}>Height:</span>{" "}
+                                  {selectedField.height.toFixed(2)}
                                 </p>
                               </div>
                             </div>
@@ -529,61 +567,61 @@ export const EnvelopeEditorFieldsPage = () => {
                             {match(selectedField.type)
                               .with(FieldType.SIGNATURE, () => (
                                 <EditorFieldSignatureForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'signature')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "signature")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.CHECKBOX, () => (
                                 <EditorFieldCheckboxForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'checkbox')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "checkbox")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.DATE, () => (
                                 <EditorFieldDateForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'date')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "date")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.DROPDOWN, () => (
                                 <EditorFieldDropdownForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'dropdown')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "dropdown")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.EMAIL, () => (
                                 <EditorFieldEmailForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'email')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "email")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.INITIALS, () => (
                                 <EditorFieldInitialsForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'initials')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "initials")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.NAME, () => (
                                 <EditorFieldNameForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'name')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "name")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.NUMBER, () => (
                                 <EditorFieldNumberForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'number')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "number")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.RADIO, () => (
                                 <EditorFieldRadioForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'radio')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "radio")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.TEXT, () => (
                                 <EditorFieldTextForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, 'text')}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, "text")}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
@@ -630,7 +668,9 @@ export const EnvelopeEditorFieldsPage = () => {
                     <section className={classes.section}>
                       <h3 className={classes.sectionHeading}>Add Content</h3>
 
-                      <EnvelopeEditorContentDragDrop selectedEnvelopeItemId={currentEnvelopeItem?.id ?? null} />
+                      <EnvelopeEditorContentDragDrop
+                        selectedEnvelopeItemId={currentEnvelopeItem?.id ?? null}
+                      />
                     </section>
 
                     {/* Content details section. */}
@@ -648,7 +688,9 @@ export const EnvelopeEditorFieldsPage = () => {
                               .with(EnvelopeContentType.TEXT, () => <EditorContentTextForm />)
                               .with(EnvelopeContentType.LINE, () => <EditorContentLineForm />)
                               .with(EnvelopeContentType.SHAPE, () => <EditorContentShapeForm />)
-                              .with(EnvelopeContentType.HIGHLIGHT, () => <EditorContentHighlightForm />)
+                              .with(EnvelopeContentType.HIGHLIGHT, () => (
+                                <EditorContentHighlightForm />
+                              ))
                               .with(EnvelopeContentType.IMAGE, () => (
                                 <EditorContentImageSettings
                                   formId={selectedContent.formId}

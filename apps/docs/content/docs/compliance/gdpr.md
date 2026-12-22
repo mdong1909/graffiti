@@ -11,10 +11,10 @@ Understand how Documenso handles GDPR compliance for data processing and storage
 
 When using Documenso for document signing, two distinct data processing roles apply:
 
-| Role                | Description                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------- |
+| Role                | Description                                                                      |
+| ------------------- | -------------------------------------------------------------------------------- |
 | **Data Controller** | You (the company using Documenso) determine the purposes and means of processing |
-| **Data Processor**  | Documenso processes personal data on your behalf according to your instructions       |
+| **Data Processor**  | Documenso processes personal data on your behalf according to your instructions  |
 
 As the data controller, you are responsible for:
 

@@ -27,6 +27,7 @@ Documenso supports webhook events for the full document lifecycle (created, sent
 ---
 
 ## Example Payload
+
 ```json
 {
   "event": "DOCUMENT_COMPLETED",

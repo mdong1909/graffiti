@@ -11,8 +11,8 @@ graffiti's shared test infrastructure: the unit-test setup and the Playwright su
 **`/config`**: `testConfig()` gives the settings every package's unit tests share. Use it in the package's `vitest.config.ts`:
 
 ```ts
-import { testConfig } from '@graffiti/testing/config';
-import { defineConfig, mergeConfig } from 'vite-plus';
+import { testConfig } from "@graffiti/testing/config";
+import { defineConfig, mergeConfig } from "vite-plus";
 
 export default defineConfig(mergeConfig(testConfig(), { plugins: [] }));
 ```

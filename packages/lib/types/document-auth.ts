@@ -1,17 +1,17 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { ZAuthenticationResponseJSONSchema } from './webauthn';
+import { ZAuthenticationResponseJSONSchema } from "./webauthn";
 
 /**
  * All the available types of document authentication options for both access and action.
  */
 const ZDocumentAuthTypesSchema = z.enum([
-  'ACCOUNT',
-  'PASSKEY',
-  'TWO_FACTOR_AUTH',
-  'EXTERNAL_TWO_FACTOR_AUTH',
-  'PASSWORD',
-  'EXPLICIT_NONE',
+  "ACCOUNT",
+  "PASSKEY",
+  "TWO_FACTOR_AUTH",
+  "EXTERNAL_TWO_FACTOR_AUTH",
+  "PASSWORD",
+  "EXPLICIT_NONE",
 ]);
 
 export const DocumentAuth = ZDocumentAuthTypesSchema.enum;
@@ -38,7 +38,7 @@ const ZDocumentAuthPasswordSchema = z.object({
 const ZDocumentAuth2FASchema = z.object({
   type: z.literal(DocumentAuth.TWO_FACTOR_AUTH),
   token: z.string().min(4).max(10),
-  method: z.enum(['email', 'authenticator']).default('authenticator').optional(),
+  method: z.enum(["email", "authenticator"]).default("authenticator").optional(),
 });
 
 /**
@@ -52,7 +52,7 @@ const ZDocumentAuthExternal2FASchema = z.object({
 /**
  * All the document auth methods for both accessing and actioning.
  */
-const ZDocumentAuthMethodsSchema = z.discriminatedUnion('type', [
+const ZDocumentAuthMethodsSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuthExplicitNoneSchema,
   ZDocumentAuthPasskeySchema,
@@ -66,7 +66,7 @@ const ZDocumentAuthMethodsSchema = z.discriminatedUnion('type', [
  *
  * Must keep these two in sync.
  */
-export const ZDocumentAccessAuthSchema = z.discriminatedUnion('type', [
+export const ZDocumentAccessAuthSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuth2FASchema,
   ZDocumentAuthExternal2FASchema,
@@ -74,13 +74,18 @@ export const ZDocumentAccessAuthSchema = z.discriminatedUnion('type', [
 export const ZDocumentAccessAuthTypesSchema = z
   .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH])
   .describe(
-    'The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.',
+    "The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.",
   );
 
 export const ZDocumentActionAuthTypesSchema = z
-  .enum([DocumentAuth.ACCOUNT, DocumentAuth.PASSKEY, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.PASSWORD])
+  .enum([
+    DocumentAuth.ACCOUNT,
+    DocumentAuth.PASSKEY,
+    DocumentAuth.TWO_FACTOR_AUTH,
+    DocumentAuth.PASSWORD,
+  ])
   .describe(
-    'The type of authentication required for the recipient to sign the document. This field is restricted to Enterprise plan users only.',
+    "The type of authentication required for the recipient to sign the document. This field is restricted to Enterprise plan users only.",
   );
 
 /**
@@ -88,7 +93,7 @@ export const ZDocumentActionAuthTypesSchema = z
  *
  * Must keep these two in sync.
  */
-export const ZRecipientAccessAuthSchema = z.discriminatedUnion('type', [
+export const ZRecipientAccessAuthSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuth2FASchema,
   ZDocumentAuthExternal2FASchema,
@@ -96,7 +101,7 @@ export const ZRecipientAccessAuthSchema = z.discriminatedUnion('type', [
 export const ZRecipientAccessAuthTypesSchema = z
   .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH])
   .describe(
-    'The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.',
+    "The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.",
   );
 
 /**
@@ -104,7 +109,7 @@ export const ZRecipientAccessAuthTypesSchema = z
  *
  * Must keep these two in sync.
  */
-export const ZRecipientActionAuthSchema = z.discriminatedUnion('type', [
+export const ZRecipientActionAuthSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuthPasskeySchema,
   ZDocumentAuth2FASchema,
@@ -119,7 +124,7 @@ export const ZRecipientActionAuthTypesSchema = z
     DocumentAuth.PASSWORD,
     DocumentAuth.EXPLICIT_NONE,
   ])
-  .describe('The type of authentication required for the recipient to sign the document.');
+  .describe("The type of authentication required for the recipient to sign the document.");
 
 export const DocumentAccessAuth = ZDocumentAccessAuthTypesSchema.enum;
 export const DocumentActionAuth = ZDocumentActionAuthTypesSchema.enum;
@@ -130,15 +135,17 @@ export const RecipientActionAuth = ZRecipientActionAuthTypesSchema.enum;
  */
 export const ZDocumentAuthOptionsSchema = z.preprocess(
   (unknownValue) => {
-    if (!unknownValue || typeof unknownValue !== 'object') {
+    if (!unknownValue || typeof unknownValue !== "object") {
       return {
         globalAccessAuth: [],
         globalActionAuth: [],
       };
     }
 
-    const globalAccessAuth = 'globalAccessAuth' in unknownValue ? processAuthValue(unknownValue.globalAccessAuth) : [];
-    const globalActionAuth = 'globalActionAuth' in unknownValue ? processAuthValue(unknownValue.globalActionAuth) : [];
+    const globalAccessAuth =
+      "globalAccessAuth" in unknownValue ? processAuthValue(unknownValue.globalAccessAuth) : [];
+    const globalActionAuth =
+      "globalActionAuth" in unknownValue ? processAuthValue(unknownValue.globalActionAuth) : [];
 
     return {
       globalAccessAuth,
@@ -156,15 +163,17 @@ export const ZDocumentAuthOptionsSchema = z.preprocess(
  */
 export const ZRecipientAuthOptionsSchema = z.preprocess(
   (unknownValue) => {
-    if (!unknownValue || typeof unknownValue !== 'object') {
+    if (!unknownValue || typeof unknownValue !== "object") {
       return {
         accessAuth: [],
         actionAuth: [],
       };
     }
 
-    const accessAuth = 'accessAuth' in unknownValue ? processAuthValue(unknownValue.accessAuth) : [];
-    const actionAuth = 'actionAuth' in unknownValue ? processAuthValue(unknownValue.actionAuth) : [];
+    const accessAuth =
+      "accessAuth" in unknownValue ? processAuthValue(unknownValue.accessAuth) : [];
+    const actionAuth =
+      "actionAuth" in unknownValue ? processAuthValue(unknownValue.actionAuth) : [];
 
     return {
       accessAuth,

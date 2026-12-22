@@ -1,19 +1,19 @@
-import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
-import { seedCompletedDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
+import { db } from "@graffiti/db/node";
+import { envelopeContents, envelopes } from "@graffiti/db/schema";
+import { seedCompletedDocument } from "@graffiti/db/seed/documents";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { eq } from 'drizzle-orm';
-import { expect, test } from '../fixtures/test';
+} from "@graffiti/lib/types/envelope-content-meta";
+import { generateDatabaseId } from "@graffiti/lib/universal/id";
+import { eq } from "drizzle-orm";
+import { expect, test } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
-import { getContentGroupsForPage, getPageCanvas } from '../fixtures/contents';
+import { apiSignin } from "../fixtures/authentication";
+import { getContentGroupsForPage, getPageCanvas } from "../fixtures/contents";
 
 /**
  * Seed a text content and a rectangle onto the first page of an envelope.
@@ -21,7 +21,7 @@ import { getContentGroupsForPage, getPageCanvas } from '../fixtures/contents';
 const seedStaticContents = async (envelopeId: string, envelopeItemId: string) => {
   await db.insert(envelopeContents).values([
     {
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId,
       envelopeItemId,
       contentMeta: ZEnvelopeContentMetaSchema.parse({
@@ -32,11 +32,11 @@ const seedStaticContents = async (envelopeId: string, envelopeItemId: string) =>
         positionY: 10,
         width: 40,
         height: 6,
-        text: 'Signing content',
+        text: "Signing content",
       }),
     },
     {
-      id: generateDatabaseId('envelope_content'),
+      id: generateDatabaseId("envelope_content"),
       envelopeId,
       envelopeItemId,
       contentMeta: ZEnvelopeContentMetaSchema.parse({
@@ -50,14 +50,14 @@ const seedStaticContents = async (envelopeId: string, envelopeItemId: string) =>
         width: 40,
         height: 10,
         strokeWidth: 2,
-        strokeColor: '#d00000',
-        strokeStyle: 'solid',
+        strokeColor: "#d00000",
+        strokeStyle: "solid",
       }),
     },
   ]);
 };
 
-test('contents are not rendered again on a completed document', async ({ page }) => {
+test("contents are not rendered again on a completed document", async ({ page }) => {
   const { user, team } = await seedUser();
 
   const document = await seedCompletedDocument(user, team.id, [user]);
@@ -69,13 +69,17 @@ test('contents are not rendered again on a completed document', async ({ page })
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   // Contents on a completed envelope are already imprinted onto its PDF.
   await seedStaticContents(envelope.id, envelope.envelopeItems[0].id);
 
-  await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents/${document.id}` });
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/t/${team.url}/documents/${document.id}`,
+  });
 
   await expect(getPageCanvas(page)).toBeVisible();
 

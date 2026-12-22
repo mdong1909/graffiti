@@ -1,8 +1,8 @@
 /* oxlint-disable quality/no-unsafe-dictionary-type -- Log fields are free-form by design and are only serialised. */
-import type { BaseApiLog } from '../types/api-logs';
-import { extractRequestMetadata } from '../universal/extract-request-metadata';
+import type { BaseApiLog } from "../types/api-logs";
+import { extractRequestMetadata } from "../universal/extract-request-metadata";
 
-type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 export type LogFields = Record<string, unknown>;
 
@@ -23,7 +23,7 @@ export type Logger = {
   child: (bindings: LogFields) => Logger;
 };
 
-const DEFAULT_MESSAGE = 'log';
+const DEFAULT_MESSAGE = "log";
 
 const serializeError = (error: Error): LogFields => {
   return {
@@ -53,7 +53,7 @@ export const toSinkArguments = (
 ): { message: string; fields: LogFields } => {
   const [first, second, ...rest] = args;
 
-  if (typeof first === 'string') {
+  if (typeof first === "string") {
     const extra = args.slice(1);
 
     return {
@@ -64,16 +64,16 @@ export const toSinkArguments = (
 
   if (first instanceof Error) {
     return {
-      message: typeof second === 'string' ? second : first.message || DEFAULT_MESSAGE,
+      message: typeof second === "string" ? second : first.message || DEFAULT_MESSAGE,
       fields: { ...bindings, err: serializeError(first) },
     };
   }
 
-  if (typeof first === 'object' && first !== null) {
+  if (typeof first === "object" && first !== null) {
     const fields = { ...bindings, ...serializeFields(first) };
 
     return {
-      message: typeof second === 'string' ? second : DEFAULT_MESSAGE,
+      message: typeof second === "string" ? second : DEFAULT_MESSAGE,
       fields: rest.length > 0 ? { ...fields, args: rest } : fields,
     };
   }
@@ -87,13 +87,13 @@ export const toSinkArguments = (
 const consoleSink: LogSink = (level, message, fields) => {
   const line = JSON.stringify({ level, message, ...fields });
 
-  if (level === 'error') {
+  if (level === "error") {
     // oxlint-disable-next-line no-console -- Fallback sink for Node scripts and tests, before the app installs void/log.
     console.error(line);
     return;
   }
 
-  if (level === 'warn') {
+  if (level === "warn") {
     // oxlint-disable-next-line no-console -- Fallback sink.
     console.warn(line);
     return;
@@ -123,10 +123,10 @@ const createLogger = (bindings: LogFields): Logger => {
   };
 
   return {
-    debug: write('debug'),
-    info: write('info'),
-    warn: write('warn'),
-    error: write('error'),
+    debug: write("debug"),
+    info: write("info"),
+    warn: write("warn"),
+    error: write("error"),
     child: (childBindings) => createLogger({ ...bindings, ...serializeFields(childBindings) }),
   };
 };
@@ -148,8 +148,8 @@ export const logDocumentAccess = ({
     ipAddress: metadata.ipAddress,
     userAgent: metadata.userAgent,
     path: new URL(request.url).pathname,
-    auth: 'session',
-    source: 'app',
+    auth: "session",
+    source: "app",
     userId,
   };
 

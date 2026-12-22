@@ -1,7 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
-import { seedReferenceData } from './reference-data';
+import { seedReferenceData } from "./reference-data";
 
 const seedDatabase = async () => {
   await seedReferenceData();
@@ -11,7 +11,7 @@ const seedDatabase = async () => {
   for (const file of files) {
     const stat = fs.statSync(path.join(__dirname, file));
 
-    if (stat.isFile() && file !== 'seed-database.ts') {
+    if (stat.isFile() && file !== "seed-database.ts") {
       const mod: unknown = await import(path.join(__dirname, file));
 
       if (hasSeedDatabase(mod)) {
@@ -29,11 +29,14 @@ const seedDatabase = async () => {
 };
 
 const hasSeedDatabase = (mod: unknown): mod is { seedDatabase: () => Promise<void> } =>
-  typeof mod === 'object' && mod !== null && 'seedDatabase' in mod && typeof mod.seedDatabase === 'function';
+  typeof mod === "object" &&
+  mod !== null &&
+  "seedDatabase" in mod &&
+  typeof mod.seedDatabase === "function";
 
 seedDatabase()
   .then(() => {
-    console.log('Database seeded');
+    console.log("Database seeded");
     process.exit(0);
   })
   .catch((error: unknown) => {

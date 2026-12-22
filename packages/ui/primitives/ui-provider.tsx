@@ -1,18 +1,18 @@
-import '../gravity/mantine.css';
-import '../gravity/fonts.css';
-import '../gravity/theme.css';
-import '../gravity/motion.css';
-import '../gravity/loading.css';
+import "../gravity/mantine.css";
+import "../gravity/fonts.css";
+import "../gravity/theme.css";
+import "../gravity/motion.css";
+import "../gravity/loading.css";
 
-import { MantineProvider } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { MantineProvider } from "@mantine/core";
+import type { ReactNode } from "react";
 
-import { appTheme } from '../gravity/app-theme';
-import { cssVariablesResolver } from '../gravity/theme';
+import { appTheme } from "../gravity/app-theme";
+import { cssVariablesResolver } from "../gravity/theme";
 
 export type UiProviderProps = {
   /** The saved theme. Without one, Mantine follows the system's. */
-  colorScheme: 'light' | 'dark' | null;
+  colorScheme: "light" | "dark" | null;
   /** This response's CSP nonce, for the `<style>` Mantine writes its CSS variables into. */
   nonce: string | undefined;
   children: ReactNode;

@@ -1,35 +1,35 @@
-import { ZDetectedRecipientSchema } from '@graffiti/lib/server-only/ai/envelope/detect-recipients/schema';
-import { z } from 'zod';
+import { ZDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
+import { z } from "zod";
 
-import { logger } from '@graffiti/lib/utils/logger';
-import type { RenderedPageImage } from '~/utils/render-envelope-page-images';
-import { buildDetectFormData } from '~/utils/render-envelope-page-images';
-import type { TDetectRecipientsRequest } from '../../shared/ai/detect-recipients.types';
+import { logger } from "@graffiti/lib/utils/logger";
+import type { RenderedPageImage } from "~/utils/render-envelope-page-images";
+import { buildDetectFormData } from "~/utils/render-envelope-page-images";
+import type { TDetectRecipientsRequest } from "../../shared/ai/detect-recipients.types";
 
 // Stream event schemas
 const ZProgressEventSchema = z.object({
-  type: z.literal('progress'),
+  type: z.literal("progress"),
   pagesProcessed: z.number(),
   totalPages: z.number(),
   recipientsDetected: z.number(),
 });
 
 const ZKeepaliveEventSchema = z.object({
-  type: z.literal('keepalive'),
+  type: z.literal("keepalive"),
 });
 
 const ZErrorEventSchema = z.object({
-  type: z.literal('error'),
+  type: z.literal("error"),
   message: z.string(),
   status: z.number().optional(),
 });
 
 const ZCompleteEventSchema = z.object({
-  type: z.literal('complete'),
+  type: z.literal("complete"),
   recipients: z.array(ZDetectedRecipientSchema),
 });
 
-const ZStreamEventSchema = z.discriminatedUnion('type', [
+const ZStreamEventSchema = z.discriminatedUnion("type", [
   ZProgressEventSchema,
   ZKeepaliveEventSchema,
   ZErrorEventSchema,
@@ -49,12 +49,12 @@ export class AiApiError extends Error {
     public status: number,
   ) {
     super(message);
-    this.name = 'AiApiError';
+    this.name = "AiApiError";
   }
 }
 
 export type DetectRecipientsOptions = {
-  request: Omit<TDetectRecipientsRequest, 'pages'>;
+  request: Omit<TDetectRecipientsRequest, "pages">;
   pageImages: Array<RenderedPageImage>;
   onProgress?: (event: DetectRecipientsProgressEvent) => void;
   onComplete: (event: DetectRecipientsCompleteEvent) => void;
@@ -73,8 +73,8 @@ export const detectRecipients = async ({
   onError,
   signal,
 }: DetectRecipientsOptions): Promise<void> => {
-  const response = await fetch('/api/ai/detect-recipients', {
-    method: 'POST',
+  const response = await fetch("/api/ai/detect-recipients", {
+    method: "POST",
     body: buildDetectFormData(request, pageImages),
     signal,
   });
@@ -92,7 +92,7 @@ export const detectRecipients = async ({
         throw error;
       }
 
-      throw new AiApiError('Failed to detect recipients', response.status);
+      throw new AiApiError("Failed to detect recipients", response.status);
     }
   }
 
@@ -100,11 +100,11 @@ export const detectRecipients = async ({
   const reader: ReadableStreamDefaultReader<Uint8Array> | undefined = response.body?.getReader();
 
   if (!reader) {
-    throw new AiApiError('No response body', 500);
+    throw new AiApiError("No response body", 500);
   }
 
   const decoder = new TextDecoder();
-  let buffer = '';
+  let buffer = "";
 
   try {
     let done = false;
@@ -122,8 +122,8 @@ export const detectRecipients = async ({
       buffer += decoder.decode(value, { stream: true });
 
       // Process complete lines
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || ''; // Keep incomplete line in buffer
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || ""; // Keep incomplete line in buffer
 
       for (const line of lines) {
         if (!line.trim()) {
@@ -134,22 +134,22 @@ export const detectRecipients = async ({
           const event = ZStreamEventSchema.parse(JSON.parse(line));
 
           switch (event.type) {
-            case 'progress':
+            case "progress":
               onProgress?.(event);
               break;
-            case 'keepalive':
+            case "keepalive":
               // Ignore keepalive, it's just to prevent timeout
               break;
-            case 'error':
+            case "error":
               onError(new AiApiError(event.message, event.status ?? 500));
               return;
-            case 'complete':
+            case "complete":
               onComplete(event);
               return;
           }
         } catch {
           // Ignore malformed lines
-          logger.warn({ line }, 'Failed to parse stream event');
+          logger.warn({ line }, "Failed to parse stream event");
         }
       }
     }

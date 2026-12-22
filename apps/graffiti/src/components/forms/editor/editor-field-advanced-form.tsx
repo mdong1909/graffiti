@@ -1,9 +1,13 @@
-import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from '@graffiti/lib/types/field';
-import { generateFieldGroupId } from '@graffiti/lib/utils/field-groups';
-import { FieldGroupAutoCompleteInput } from '@graffiti/ui/components/field/field-group-autocomplete-input';
-import type { FieldGroupAutoCompleteOption } from '@graffiti/ui/components/field/field-group-autocomplete-input';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
+import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from "@graffiti/lib/types/field";
+import { generateFieldGroupId } from "@graffiti/lib/utils/field-groups";
+import { FieldGroupAutoCompleteInput } from "@graffiti/ui/components/field/field-group-autocomplete-input";
+import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
+import { cn } from "@graffiti/ui/lib/utils";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@graffiti/ui/primitives/collapsible";
 import {
   Form,
   FormControl,
@@ -12,15 +16,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CaretDownIcon } from '@phosphor-icons/react';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 
-import classes from './editor-form.module.css';
+import classes from "./editor-form.module.css";
 
 export type EditorFieldAdvancedFormValue = {
   groupId: string | null;
@@ -71,7 +75,7 @@ export const EditorFieldAdvancedForm = ({
           .string()
           .max(FIELD_GROUP_ID_MAX_LENGTH)
           .refine((groupId) => !conflictingGroupIds.includes(groupId), {
-            message: 'This group ID is used by fields of a different type or recipient',
+            message: "This group ID is used by fields of a different type or recipient",
           }),
         externalId: z.string().max(FIELD_EXTERNAL_ID_MAX_LENGTH),
       }),
@@ -82,10 +86,10 @@ export const EditorFieldAdvancedForm = ({
 
   const form = useForm<TEditorFieldAdvancedFormSchema>({
     resolver: zodResolver(ZEditorFieldAdvancedFormSchema),
-    mode: 'onChange',
+    mode: "onChange",
     defaultValues: {
-      groupId: value.groupId ?? '',
-      externalId: value.externalId ?? '',
+      groupId: value.groupId ?? "",
+      externalId: value.externalId ?? "",
     },
   });
 
@@ -96,8 +100,8 @@ export const EditorFieldAdvancedForm = ({
   // Reflect group changes made outside the form, such as the field leaving its group
   // when its type or recipient changes.
   useEffect(() => {
-    if (form.getValues('groupId') !== (value.groupId ?? '')) {
-      form.setValue('groupId', value.groupId ?? '');
+    if (form.getValues("groupId") !== (value.groupId ?? "")) {
+      form.setValue("groupId", value.groupId ?? "");
     }
   }, [value.groupId]);
 
@@ -116,7 +120,10 @@ export const EditorFieldAdvancedForm = ({
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <CollapsibleTrigger data-testid="field-form-advanced-trigger" className={classes.advancedTrigger}>
+      <CollapsibleTrigger
+        data-testid="field-form-advanced-trigger"
+        className={classes.advancedTrigger}
+      >
         Advanced
         <CaretDownIcon size={16} className={classes.advancedChevron} />
       </CollapsibleTrigger>
@@ -141,14 +148,14 @@ export const EditorFieldAdvancedForm = ({
                           options={groupOptions}
                           onGroupIdChange={(groupId) => {
                             field.onChange(groupId);
-                            void form.trigger('groupId');
+                            void form.trigger("groupId");
                           }}
                           onCreateGroup={() => generateFieldGroupId(allGroupIds)}
                         />
                       </FormControl>
                       <FormDescription>
-                        Fields with the same group ID act as one field. They are inserted together and share validation
-                        rules.
+                        Fields with the same group ID act as one field. They are inserted together
+                        and share validation rules.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

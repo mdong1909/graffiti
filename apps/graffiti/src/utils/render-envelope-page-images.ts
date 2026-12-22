@@ -1,6 +1,6 @@
-import type { TPageImageMeta } from '@graffiti/lib/server-only/ai/page-images';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import pMap from 'p-map';
+import type { TPageImageMeta } from "@graffiti/lib/server-only/ai/page-images";
+import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import pMap from "p-map";
 
 export type RenderedPageImage = TPageImageMeta & {
   blob: Blob;
@@ -23,9 +23,9 @@ const canvasToJpeg = async (canvas: HTMLCanvasElement) => {
           return;
         }
 
-        reject(new Error('Failed to encode page image'));
+        reject(new Error("Failed to encode page image"));
       },
-      'image/jpeg',
+      "image/jpeg",
       PAGE_IMAGE_QUALITY,
     );
   });
@@ -41,8 +41,8 @@ export const renderEnvelopePageImages = async (
 ): Promise<Array<RenderedPageImage>> => {
   // Loaded on demand so pdfjs stays out of the main bundle, like the PDF viewer.
   const [pdfjsLib, { default: pdfjsWorker }] = await Promise.all([
-    import('pdfjs-dist/legacy/build/pdf.mjs'),
-    import('pdfjs-dist/legacy/build/pdf.worker.mjs?url'),
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    import("pdfjs-dist/legacy/build/pdf.worker.mjs?url"),
   ]);
 
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
@@ -50,16 +50,19 @@ export const renderEnvelopePageImages = async (
   const perItem = await pMap(
     envelopeItems,
     async (envelopeItem) => {
-      const response = await fetch(getEnvelopeItemPdfUrl({ type: 'view', envelopeItem, token: undefined }), {
-        signal: options.signal,
-      });
+      const response = await fetch(
+        getEnvelopeItemPdfUrl({ type: "view", envelopeItem, token: undefined }),
+        {
+          signal: options.signal,
+        },
+      );
 
       if (!response.ok) {
         throw new Error(`Failed to fetch PDF data: ${response.status}`);
       }
 
       const data = new Uint8Array(await response.arrayBuffer());
-      const pdf = await pdfjsLib.getDocument({ data, cMapUrl: '/static/cmaps/' }).promise;
+      const pdf = await pdfjsLib.getDocument({ data, cMapUrl: "/static/cmaps/" }).promise;
 
       try {
         const pages: Array<RenderedPageImage> = [];
@@ -67,7 +70,7 @@ export const renderEnvelopePageImages = async (
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
           const page = await pdf.getPage(pageNumber);
           const viewport = page.getViewport({ scale: PAGE_RENDER_SCALE });
-          const canvas = document.createElement('canvas');
+          const canvas = document.createElement("canvas");
 
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
@@ -100,7 +103,7 @@ export const buildDetectFormData = (payload: object, pageImages: Array<RenderedP
   const formData = new FormData();
 
   formData.append(
-    'payload',
+    "payload",
     JSON.stringify({
       ...payload,
       pages: pageImages.map(({ blob: _blob, ...meta }) => meta),
@@ -108,7 +111,7 @@ export const buildDetectFormData = (payload: object, pageImages: Array<RenderedP
   );
 
   for (const { blob, envelopeItemId, pageNumber } of pageImages) {
-    formData.append('pages', blob, `${envelopeItemId}-${pageNumber}.jpg`);
+    formData.append("pages", blob, `${envelopeItemId}-${pageNumber}.jpg`);
   }
 
   return formData;

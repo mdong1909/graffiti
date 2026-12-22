@@ -1,11 +1,11 @@
-import { db } from '@graffiti/db';
-import { DocumentSigningOrder, EnvelopeType } from '@graffiti/db/enums';
-import { recipients } from '@graffiti/db/schema';
-import { and, eq, exists } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { DocumentSigningOrder, EnvelopeType } from "@graffiti/db/enums";
+import { recipients } from "@graffiti/db/schema";
+import { and, eq, exists } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isTspEnvelope } from '../../types/signature-level';
-import { isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { isTspEnvelope } from "../../types/signature-level";
+import { isRecipientTurnBySigningOrder } from "../../utils/recipient-groups";
 
 export type GetIsRecipientTurnOptions = {
   token: string;
@@ -31,7 +31,7 @@ export async function getIsRecipientsTurnToSign({ token }: GetIsRecipientTurnOpt
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Envelope not found',
+      message: "Envelope not found",
     });
   }
 

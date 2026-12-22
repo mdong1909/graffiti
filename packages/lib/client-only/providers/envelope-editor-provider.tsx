@@ -1,38 +1,46 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
-import { DEFAULT_EDITOR_CONFIG } from '@graffiti/lib/types/envelope-editor';
-import type { EnvelopeEditorConfig, TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
-import type { TSetEnvelopeContentsRequest } from '@graffiti/lib/types/envelope/set-envelope-contents';
-import type { TSetEnvelopeFieldsRequest } from '@graffiti/lib/types/envelope/set-envelope-fields';
-import type { TSetEnvelopeRecipientsRequest } from '@graffiti/lib/types/envelope/set-envelope-recipients';
-import type { TUpdateEnvelopeRequest } from '@graffiti/lib/types/envelope/update-envelope';
-import type { TUpdateEnvelopeItemsRequest } from '@graffiti/lib/types/envelope/update-envelope-items';
-import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import type React from 'react';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { EnvelopeType } from "@graffiti/db/enums";
+import { IS_INSTANCE_CSC_MODE } from "@graffiti/lib/constants/app";
+import { DEFAULT_EDITOR_CONFIG } from "@graffiti/lib/types/envelope-editor";
+import type { EnvelopeEditorConfig, TEditorEnvelope } from "@graffiti/lib/types/envelope-editor";
+import type { TSetEnvelopeContentsRequest } from "@graffiti/lib/types/envelope/set-envelope-contents";
+import type { TSetEnvelopeFieldsRequest } from "@graffiti/lib/types/envelope/set-envelope-fields";
+import type { TSetEnvelopeRecipientsRequest } from "@graffiti/lib/types/envelope/set-envelope-recipients";
+import type { TUpdateEnvelopeRequest } from "@graffiti/lib/types/envelope/update-envelope";
+import type { TUpdateEnvelopeItemsRequest } from "@graffiti/lib/types/envelope/update-envelope-items";
+import type { TRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import { getRecipientColor } from "@graffiti/ui/lib/recipient-colors";
+import type React from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
-import { logger } from '../../utils/logger';
-import { formatDocumentsPath, formatTemplatesPath } from '../../utils/teams';
-import type { TLocalContent } from '../hooks/use-editor-contents';
-import { useEditorContents } from '../hooks/use-editor-contents';
-import type { TLocalField } from '../hooks/use-editor-fields';
-import { useEditorFields } from '../hooks/use-editor-fields';
-import { useEditorRecipients } from '../hooks/use-editor-recipients';
-import { useEnvelopeAutosave } from '../hooks/use-envelope-autosave';
+import { logger } from "../../utils/logger";
+import { formatDocumentsPath, formatTemplatesPath } from "../../utils/teams";
+import type { TLocalContent } from "../hooks/use-editor-contents";
+import { useEditorContents } from "../hooks/use-editor-contents";
+import type { TLocalField } from "../hooks/use-editor-fields";
+import { useEditorFields } from "../hooks/use-editor-fields";
+import { useEditorRecipients } from "../hooks/use-editor-recipients";
+import { useEnvelopeAutosave } from "../hooks/use-envelope-autosave";
 
-export type EnvelopeEditorStep = 'upload' | 'addFields' | 'preview';
+export type EnvelopeEditorStep = "upload" | "addFields" | "preview";
 
-export type EnvelopeEditorTab = 'fields' | 'contents';
+export type EnvelopeEditorTab = "fields" | "contents";
 
-type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, 'data' | 'meta'>;
+type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, "data" | "meta">;
 
 /**
  * What a save answers with: the envelope's stored values, including the auth options the server settled on.
  */
 export type SavedEnvelope = Pick<
   TEditorEnvelope,
-  'title' | 'externalId' | 'visibility' | 'folderId' | 'authOptions' | 'status'
+  "title" | "externalId" | "visibility" | "folderId" | "authOptions" | "status"
 >;
 
 export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnvelope>;
@@ -40,14 +48,14 @@ export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnv
 /**
  * A recipient as saved, with the `clientId` the save named it by when it was new.
  */
-type SavedRecipient = TEditorEnvelope['recipients'][number] & {
+type SavedRecipient = TEditorEnvelope["recipients"][number] & {
   clientId?: string | null;
 };
 
 /**
  * A content as saved, with the `formId` the save named it by when it was new.
  */
-type SavedContent = TEditorEnvelope['contents'][number] & {
+type SavedContent = TEditorEnvelope["contents"][number] & {
   formId?: string;
 };
 
@@ -61,7 +69,7 @@ export type EnvelopeEditorTransport = {
    */
   saveEnvelope: SaveEnvelope;
   setRecipients: (request: TSetEnvelopeRecipientsRequest) => Promise<Array<SavedRecipient>>;
-  setFields: (request: TSetEnvelopeFieldsRequest) => Promise<TEditorEnvelope['fields']>;
+  setFields: (request: TSetEnvelopeFieldsRequest) => Promise<TEditorEnvelope["fields"]>;
   setContents: (request: TSetEnvelopeContentsRequest) => Promise<Array<SavedContent>>;
   updateEnvelopeItems: (request: TUpdateEnvelopeItemsRequest) => Promise<void>;
   /**
@@ -77,7 +85,7 @@ export type EnvelopeItemUpdate = {
 };
 
 type SetRecipientsPayload = Array<
-  TSetEnvelopeRecipientsRequest['recipients'][number] & {
+  TSetEnvelopeRecipientsRequest["recipients"][number] & {
     /**
      * Stable client-side key for the signer row, echoed to the server as
      * `clientId` so newly created recipients can adopt their server-assigned id.
@@ -168,7 +176,7 @@ export const useCurrentEnvelopeEditor = () => {
   const context = useContext(EnvelopeEditorContext);
 
   if (!context) {
-    throw new Error('useCurrentEnvelopeEditor must be used within a EnvelopeEditorProvider');
+    throw new Error("useCurrentEnvelopeEditor must be used within a EnvelopeEditorProvider");
   }
 
   return context;
@@ -203,7 +211,7 @@ export const EnvelopeEditorProvider = ({
   const getEnvelope = useCallback(() => envelopeStoreRef.current, []);
 
   const setEnvelope = useCallback((action: React.SetStateAction<TEditorEnvelope>) => {
-    const next = typeof action === 'function' ? action(envelopeStoreRef.current) : action;
+    const next = typeof action === "function" ? action(envelopeStoreRef.current) : action;
 
     envelopeStoreRef.current = next;
 
@@ -243,7 +251,7 @@ export const EnvelopeEditorProvider = ({
     };
   }, [isCscMode, providedEditorConfig]);
 
-  const [selectedEditorTab, setSelectedEditorTab] = useState<EnvelopeEditorTab>('fields');
+  const [selectedEditorTab, setSelectedEditorTab] = useState<EnvelopeEditorTab>("fields");
 
   const pendingMutationsRef = useRef<Set<Promise<unknown>>>(new Set());
 
@@ -264,7 +272,9 @@ export const EnvelopeEditorProvider = ({
   const withKnownRecipientIds = (localRecipients: SetRecipientsPayload) =>
     localRecipients.map((recipient) => ({
       ...recipient,
-      id: recipient.id ?? (recipient.formId ? recipientIdByFormIdRef.current.get(recipient.formId) : undefined),
+      id:
+        recipient.id ??
+        (recipient.formId ? recipientIdByFormIdRef.current.get(recipient.formId) : undefined),
       clientId: recipient.formId,
     }));
 
@@ -328,7 +338,9 @@ export const EnvelopeEditorProvider = ({
       setEnvelope((prev) => ({
         ...prev,
         recipients,
-        fields: prev.fields.filter((field) => recipients.some((recipient) => recipient.id === field.recipientId)),
+        fields: prev.fields.filter((field) =>
+          recipients.some((recipient) => recipient.id === field.recipientId),
+        ),
       }));
 
       // Reset the local fields to ensure deleted recipient fields are removed.
@@ -407,7 +419,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(false);
 
       contents.forEach((content) => {
-        const localContent = localContents.find((localContent) => localContent.formId === content.formId);
+        const localContent = localContents.find(
+          (localContent) => localContent.formId === content.formId,
+        );
 
         if (!localContent) {
           return;
@@ -469,7 +483,7 @@ export const EnvelopeEditorProvider = ({
     triggerSave: updateEnvelopeItemsDebounced,
     flush: flushUpdateEnvelopeItems,
     isPending: isEnvelopeItemsMutationPending,
-  } = useEnvelopeAutosave(async (envelopeItems: TEditorEnvelope['envelopeItems']) => {
+  } = useEnvelopeAutosave(async (envelopeItems: TEditorEnvelope["envelopeItems"]) => {
     if (envelopeItems.length === 0) {
       return;
     }
@@ -543,7 +557,8 @@ export const EnvelopeEditorProvider = ({
   };
 
   const getRecipientColorKey = useCallback(
-    (recipientId: number) => getRecipientColor(envelope.recipients.findIndex((r) => r.id === recipientId)),
+    (recipientId: number) =>
+      getRecipientColor(envelope.recipients.findIndex((r) => r.id === recipientId)),
     [envelope.recipients],
   );
 
@@ -608,7 +623,7 @@ export const EnvelopeEditorProvider = ({
   }, [envelope.type, envelope.id]);
 
   const navigateToStep = (step: EnvelopeEditorStep) => {
-    onStepChange(step === 'upload' ? null : step);
+    onStepChange(step === "upload" ? null : step);
   };
 
   const resetForms = () => {

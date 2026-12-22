@@ -1,9 +1,9 @@
-import { db } from '@graffiti/db';
-import { envelopes, teamMembers, teams } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { db } from "@graffiti/db";
+import { envelopes, teamMembers, teams } from "@graffiti/db/schema";
+import { and, eq } from "drizzle-orm";
 
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobs } from '../../jobs/client';
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import { jobs } from "../../jobs/client";
 
 type AdminDeleteTeamMemberOptions = {
   teamId: number;
@@ -33,7 +33,7 @@ export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTea
 
   if (!team) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team not found',
+      message: "Team not found",
     });
   }
 
@@ -41,13 +41,13 @@ export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTea
 
   if (!memberToDelete) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Member not found in this team',
+      message: "Member not found in this team",
     });
   }
 
   if (memberToDelete.userId === team.ownerUserId) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Cannot remove the team owner. Transfer ownership first.',
+      message: "Cannot remove the team owner. Transfer ownership first.",
     });
   }
 
@@ -60,11 +60,13 @@ export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTea
       })
       .where(and(eq(envelopes.userId, memberToDelete.userId), eq(envelopes.teamId, team.id)));
 
-    await tx.delete(teamMembers).where(and(eq(teamMembers.id, memberToDelete.id), eq(teamMembers.teamId, team.id)));
+    await tx
+      .delete(teamMembers)
+      .where(and(eq(teamMembers.id, memberToDelete.id), eq(teamMembers.teamId, team.id)));
   });
 
   await jobs.triggerJob({
-    name: 'send.team-member-left.email',
+    name: "send.team-member-left.email",
     payload: {
       teamId: team.id,
       memberUserId: memberToDelete.userId,

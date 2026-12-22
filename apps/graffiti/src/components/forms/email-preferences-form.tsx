@@ -1,10 +1,13 @@
-import { TeamType } from '@graffiti/db/enums';
-import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { DEFAULT_DOCUMENT_EMAIL_SETTINGS, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
-import { zEmail } from '@graffiti/lib/utils/zod';
-import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
-import { FormRow } from '@graffiti/ui/primitives/form-row';
+import { TeamType } from "@graffiti/db/enums";
+import type { TeamGlobalSettings } from "@graffiti/db/types";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import {
+  DEFAULT_DOCUMENT_EMAIL_SETTINGS,
+  ZDocumentEmailSettingsSchema,
+} from "@graffiti/lib/types/document-email";
+import { zEmail } from "@graffiti/lib/utils/zod";
+import { DocumentEmailCheckboxes } from "@graffiti/ui/components/document/document-email-checkboxes";
+import { FormRow } from "@graffiti/ui/primitives/form-row";
 import {
   Form,
   FormControl,
@@ -13,22 +16,28 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
-import { Notice } from '@graffiti/ui/primitives/notice';
-import { Section, Sections } from '@graffiti/ui/primitives/section';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Fieldset, Paper, Stack, Text } from '@mantine/core';
-import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+} from "@graffiti/ui/primitives/form/form";
+import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/primitives/notice";
+import { Section, Sections } from "@graffiti/ui/primitives/section";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@graffiti/ui/primitives/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Fieldset, Paper, Stack, Text } from "@mantine/core";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { useCurrentTeam } from '~/providers/team';
+import { useCurrentTeam } from "~/providers/team";
 
-import { FormStickySaveBar } from './form-sticky-save-bar';
-import classes from './form.module.css';
-import preferencesClasses from './preferences-form.module.css';
+import { FormStickySaveBar } from "./form-sticky-save-bar";
+import classes from "./form.module.css";
+import preferencesClasses from "./preferences-form.module.css";
 
 const ZEmailPreferencesFormSchema = z.object({
   emailReplyTo: zEmail().nullable(),
@@ -38,7 +47,10 @@ const ZEmailPreferencesFormSchema = z.object({
 
 export type TEmailPreferencesFormSchema = z.infer<typeof ZEmailPreferencesFormSchema>;
 
-type SettingsSubset = Pick<TeamGlobalSettings, 'emailReplyTo' | 'emailDocumentSettings' | 'includeSenderDetails'>;
+type SettingsSubset = Pick<
+  TeamGlobalSettings,
+  "emailReplyTo" | "emailDocumentSettings" | "includeSenderDetails"
+>;
 
 export type EmailPreferencesFormProps = {
   settings: SettingsSubset;
@@ -51,9 +63,13 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
 
   const isPersonalTeam = team.type === TeamType.PERSONAL;
 
-  const placeholderEmail = user.email ?? 'user@example.com';
+  const placeholderEmail = user.email ?? "user@example.com";
 
-  const form = useForm<z.input<typeof ZEmailPreferencesFormSchema>, unknown, TEmailPreferencesFormSchema>({
+  const form = useForm<
+    z.input<typeof ZEmailPreferencesFormSchema>,
+    unknown,
+    TEmailPreferencesFormSchema
+  >({
     defaultValues: {
       emailReplyTo: settings.emailReplyTo,
       emailDocumentSettings: settings.emailDocumentSettings,
@@ -77,7 +93,11 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
+        <Fieldset
+          variant="unstyled"
+          className={classes.stackLg}
+          disabled={form.formState.isSubmitting}
+        >
           <Sections>
             <Section title="Replies">
               <FormField
@@ -89,7 +109,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                     <FormControl>
                       <Input
                         {...field}
-                        value={field.value ?? ''}
+                        value={field.value ?? ""}
                         onChange={(value) => field.onChange(value.target.value || null)}
                         placeholder="noreply@example.com"
                         type="email"
@@ -119,8 +139,9 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                     </Paper>
 
                     <FormDescription>
-                      Controls the default email settings when new documents or templates are created. Updating these
-                      settings will not affect existing documents or templates.
+                      Controls the default email settings when new documents or templates are
+                      created. Updating these settings will not affect existing documents or
+                      templates.
                     </FormDescription>
                   </FormItem>
                 )}
@@ -146,7 +167,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                                 {...field}
                                 aria-describedby={descriptionId}
                                 value={field.value.toString()}
-                                onValueChange={(value) => field.onChange(value === 'true')}
+                                onValueChange={(value) => field.onChange(value === "true")}
                               >
                                 <SelectTrigger
                                   aria-labelledby={labelId}
@@ -172,12 +193,16 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                           Preview
                         </Text>
 
-                        <Notice tone="neutral" icon={EnvelopeSimpleIcon} className={classes.previewAlert}>
+                        <Notice
+                          tone="neutral"
+                          icon={EnvelopeSimpleIcon}
+                          className={classes.previewAlert}
+                        >
                           <p>
                             {field.value ? (
                               <>
-                                "{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example
-                                document".
+                                "{placeholderEmail}" on behalf of "Team Name" has invited you to
+                                sign "example document".
                               </>
                             ) : (
                               <>"Team Name" has invited you to sign "example document".</>
@@ -186,8 +211,9 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                         </Notice>
 
                         <Text size="xs" c="dimmed">
-                          If a custom message has been provided while configuring the document, it replaces the default
-                          body text, but the heading still follows this setting.
+                          If a custom message has been provided while configuring the document, it
+                          replaces the default body text, but the heading still follows this
+                          setting.
                         </Text>
                       </Stack>
                     </>

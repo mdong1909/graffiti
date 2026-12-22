@@ -1,21 +1,21 @@
-import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '../fixtures/test';
-import type { Page } from '../fixtures/test';
+import { seedUser } from "@graffiti/db/seed/users";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin } from "../fixtures/authentication";
 
-test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
+test("[USER] revoke sessions", async ({ page }: { page: Page }) => {
   const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    password: 'password',
-    redirectPath: '/settings/security/sessions',
+    password: "password",
+    redirectPath: "/settings/security/sessions",
   });
 
   // Expect 2 rows length (header + 1)
-  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole("row")).toHaveCount(2);
 
   // Clear cookies
   await page.context().clearCookies();
@@ -23,8 +23,8 @@ test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
   await apiSignin({
     page,
     email: user.email,
-    password: 'password',
-    redirectPath: '/settings/security/sessions',
+    password: "password",
+    redirectPath: "/settings/security/sessions",
   });
 
   await page.context().clearCookies();
@@ -32,39 +32,49 @@ test('[USER] revoke sessions', async ({ page }: { page: Page }) => {
   await apiSignin({
     page,
     email: user.email,
-    password: 'password',
-    redirectPath: '/settings/security/sessions',
+    password: "password",
+    redirectPath: "/settings/security/sessions",
   });
 
   // Expect 4 (3 sessions + 1 header) rows length
-  await expect(page.getByRole('row')).toHaveCount(4);
+  await expect(page.getByRole("row")).toHaveCount(4);
 
   // Revoke all sessions
-  await page.getByRole('button', { name: 'Revoke all sessions' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Revoke', exact: true }).click();
+  await page.getByRole("button", { name: "Revoke all sessions" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Revoke", exact: true }).click();
 
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   // Expect (1 sessions + 1 header) rows length
-  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole("row")).toHaveCount(2);
 
   await page.context().clearCookies();
 
   await apiSignin({
     page,
     email: user.email,
-    password: 'password',
-    redirectPath: '/settings/security/sessions',
+    password: "password",
+    redirectPath: "/settings/security/sessions",
   });
 
   // Find table row which does not have text 'Current' and click the button called Revoke within the row.
-  await page.getByRole('row').filter({ hasNotText: 'Current' }).nth(1).getByRole('button', { name: 'Revoke' }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasNotText: "Current" })
+    .nth(1)
+    .getByRole("button", { name: "Revoke" })
+    .click();
 
   // Expect (1 sessions + 1 header) rows length
-  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole("row")).toHaveCount(2);
 
   // Revoke own session.
-  await page.getByRole('row').filter({ hasText: 'Current' }).first().getByRole('button', { name: 'Revoke' }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: "Current" })
+    .first()
+    .getByRole("button", { name: "Revoke" })
+    .click();
 
-  await expect(page).toHaveURL('/signin');
+  await expect(page).toHaveURL("/signin");
 });

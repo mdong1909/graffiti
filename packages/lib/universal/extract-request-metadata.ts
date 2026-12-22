@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { getIpAddress } from './get-ip-address';
+import { getIpAddress } from "./get-ip-address";
 
 const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
@@ -20,14 +20,14 @@ export type ApiRequestMetadata = {
   /**
    * The source of the request.
    */
-  source: 'app';
+  source: "app";
 
   /**
    * The method of authentication used to access the API.
    *
    * If the request is not authenticated, the value will be `null`.
    */
-  auth: 'session' | null;
+  auth: "session" | null;
 
   /**
    * The user that is performing the action.
@@ -53,7 +53,7 @@ export const extractRequestMetadata = (req: Request): RequestMetadata => {
   const parsedIp = ZIpSchema.safeParse(ip);
 
   const ipAddress = parsedIp.success ? parsedIp.data : undefined;
-  const userAgent = req.headers.get('user-agent');
+  const userAgent = req.headers.get("user-agent");
 
   return {
     ipAddress,

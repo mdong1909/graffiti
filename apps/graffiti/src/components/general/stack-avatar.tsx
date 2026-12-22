@@ -1,8 +1,8 @@
-import { RecipientStatusType } from '@graffiti/lib/client-only/recipient-type';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
+import { RecipientStatusType } from "@graffiti/lib/client-only/recipient-type";
+import { cn } from "@graffiti/ui/lib/utils";
+import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
 
-import classes from './stack-avatar.module.css';
+import classes from "./stack-avatar.module.css";
 
 export type StackAvatarProps = {
   first?: boolean;
@@ -12,7 +12,13 @@ export type StackAvatarProps = {
   className?: string;
 };
 
-export const StackAvatar = ({ first, zIndex, fallbackText = '', type, className }: StackAvatarProps) => (
+export const StackAvatar = ({
+  first,
+  zIndex,
+  fallbackText = "",
+  type,
+  className,
+}: StackAvatarProps) => (
   <Avatar
     className={cn(classes.root, !first && classes.stacked, className)}
     style={zIndex ? { zIndex: Number(zIndex) } : undefined}

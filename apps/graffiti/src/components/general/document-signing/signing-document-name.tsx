@@ -1,5 +1,5 @@
-import { Group, Text } from '@mantine/core';
-import { FileTextIcon } from '@phosphor-icons/react';
+import { Group, Text } from "@mantine/core";
+import { FileTextIcon } from "@phosphor-icons/react";
 
 /**
  * The document a recipient page is about, on one quiet line over its title. A long name is cut

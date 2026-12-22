@@ -8,7 +8,7 @@ export const matchesSearch = (query: string, texts: ReadonlyArray<string | null 
 
   const haystack = texts
     .filter((text): text is string => Boolean(text))
-    .join(' ')
+    .join(" ")
     .toLowerCase();
 
   return words.every((word) => haystack.includes(word));
@@ -18,7 +18,11 @@ export const matchesSearch = (query: string, texts: ReadonlyArray<string | null 
  * The items whose text matches `query`, best first: those containing it, earliest match first, then those
  * holding its letters in order, so an abbreviation such as "setg" still finds "Settings".
  */
-export const rankBySearch = <T>(items: ReadonlyArray<T>, query: string, getText: (item: T) => string) => {
+export const rankBySearch = <T>(
+  items: ReadonlyArray<T>,
+  query: string,
+  getText: (item: T) => string,
+) => {
   const needle = query.trim().toLowerCase();
 
   if (!needle) {
@@ -34,7 +38,9 @@ export const rankBySearch = <T>(items: ReadonlyArray<T>, query: string, getText:
         return [{ item, order, rank: index }];
       }
 
-      return hasLettersInOrder(text, needle) ? [{ item, order, rank: Number.MAX_SAFE_INTEGER }] : [];
+      return hasLettersInOrder(text, needle)
+        ? [{ item, order, rank: Number.MAX_SAFE_INTEGER }]
+        : [];
     })
     .sort((a, b) => a.rank - b.rank || a.order - b.order)
     .map(({ item }) => item);
@@ -44,7 +50,7 @@ const hasLettersInOrder = (text: string, needle: string) => {
   let position = 0;
 
   for (const letter of needle) {
-    if (letter === ' ') {
+    if (letter === " ") {
       continue;
     }
 

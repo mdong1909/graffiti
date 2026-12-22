@@ -1,17 +1,17 @@
-import type { TeamMemberRole } from '@graffiti/db/enums';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
-import { Button } from '@graffiti/ui/primitives/button';
-import { ConfirmDialog } from '@graffiti/ui/primitives/confirm-dialog';
-import { Paper } from '@mantine/core';
-import { SignOutIcon } from '@phosphor-icons/react';
-import { useFateClient } from 'react-fate';
+import type { TeamMemberRole } from "@graffiti/db/enums";
+import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/lib/constants/teams-translations";
+import { formatAvatarUrl } from "@graffiti/lib/utils/avatars";
+import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
+import { Button } from "@graffiti/ui/primitives/button";
+import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { Paper } from "@mantine/core";
+import { SignOutIcon } from "@phosphor-icons/react";
+import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { TeamIdView } from '~/client/team/views';
-import classes from './dialogs.module.css';
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { TeamIdView } from "~/client/team/views";
+import classes from "./dialogs.module.css";
 
 export type TeamLeaveDialogProps = {
   teamId: number;
@@ -44,7 +44,7 @@ export const TeamLeaveDialog = ({
         }),
       );
     } catch {
-      return 'We encountered an unknown error while attempting to leave this team. Please try again later.';
+      return "We encountered an unknown error while attempting to leave this team. Please try again later.";
     }
 
     onLeft?.();

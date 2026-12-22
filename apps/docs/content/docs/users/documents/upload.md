@@ -174,8 +174,8 @@ Reduce the file size before uploading:
 :::
 
 ::: details Only PDF and DOCX files are allowed
-  Documenso accepts PDF and DOCX. For other formats (`.doc`, `.odt`, `.rtf`, etc.), export to PDF
-  from your editor (Word, Google Docs, Pages) and upload the PDF.
+Documenso accepts PDF and DOCX. For other formats (`.doc`, `.odt`, `.rtf`, etc.), export to PDF
+from your editor (Word, Google Docs, Pages) and upload the PDF.
 
 If you are self-hosted and DOCX is rejected, the [document conversion
 service](/docs/self-hosting/configuration/advanced/document-conversion) is not configured on your
@@ -183,7 +183,7 @@ instance.
 :::
 
 ::: details DOCX upload fails with a conversion error
-  The document conversion service was reachable but could not convert the file. Common causes:
+The document conversion service was reachable but could not convert the file. Common causes:
 
 - The `.docx` file is corrupted. Open it in Word, save a new copy, and try again.
 - The file uses very unusual fonts or embedded objects that LibreOffice cannot render.

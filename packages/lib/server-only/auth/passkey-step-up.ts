@@ -1,17 +1,20 @@
-import { db } from '@graffiti/db';
-import { passkeys } from '@graffiti/db/schema';
-import { generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
-import { isoBase64URL } from '@simplewebauthn/server/helpers';
-import { and, eq } from 'drizzle-orm';
-import { z } from 'zod';
+import { db } from "@graffiti/db";
+import { passkeys } from "@graffiti/db/schema";
+import {
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} from "@simplewebauthn/server";
+import { isoBase64URL } from "@simplewebauthn/server/helpers";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 
-import { AUTHENTICATOR_TRANSPORTS } from '../../constants/passkey-transports';
-import { AppError, AppErrorCode } from '../../errors/app-error';
-import type { TAuthenticationResponseJSONSchema } from '../../types/webauthn';
-import { getAuthenticatorOptions } from '../../utils/authenticator';
-import { isOneOf } from '../../utils/one-of';
-import { sign } from '../crypto/sign';
-import { verify } from '../crypto/verify';
+import { AUTHENTICATOR_TRANSPORTS } from "../../constants/passkey-transports";
+import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TAuthenticationResponseJSONSchema } from "../../types/webauthn";
+import { getAuthenticatorOptions } from "../../utils/authenticator";
+import { isOneOf } from "../../utils/one-of";
+import { sign } from "../crypto/sign";
+import { verify } from "../crypto/verify";
 
 // Verifies a passkey assertion for a recipient who already has a session, without touching the
 // session. Better Auth's `passkey` plugin only offers sign-in, which would issue a second session,
@@ -37,7 +40,10 @@ type CreatePasskeyStepUpOptionsOptions = {
   preferredPasskeyId?: number;
 };
 
-export const createPasskeyStepUpOptions = async ({ userId, preferredPasskeyId }: CreatePasskeyStepUpOptionsOptions) => {
+export const createPasskeyStepUpOptions = async ({
+  userId,
+  preferredPasskeyId,
+}: CreatePasskeyStepUpOptionsOptions) => {
   const { rpId, timeout } = getAuthenticatorOptions();
 
   const preferredPasskey = preferredPasskeyId
@@ -52,13 +58,13 @@ export const createPasskeyStepUpOptions = async ({ userId, preferredPasskeyId }:
 
   if (preferredPasskeyId && !preferredPasskey) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Requested passkey not found',
+      message: "Requested passkey not found",
     });
   }
 
   const options = await generateAuthenticationOptions({
     rpID: rpId,
-    userVerification: 'preferred',
+    userVerification: "preferred",
     timeout,
     allowCredentials: preferredPasskey
       ? [
@@ -101,7 +107,9 @@ type VerifyPasskeyStepUpOptions = {
 /**
  * Whether the assertion answers a challenge issued to this user and signs with one of their passkeys.
  */
-export const isPasskeyStepUpValid = async (options: VerifyPasskeyStepUpOptions): Promise<boolean> => {
+export const isPasskeyStepUpValid = async (
+  options: VerifyPasskeyStepUpOptions,
+): Promise<boolean> => {
   return await verifyPasskeyStepUp(options)
     .then(() => true)
     .catch(() => false);
@@ -117,13 +125,13 @@ const verifyPasskeyStepUp = async ({
 
   if (challenge.userId !== userId) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Challenge was issued to another user',
+      message: "Challenge was issued to another user",
     });
   }
 
   if (challenge.expiresAt < now.getTime()) {
     throw new AppError(AppErrorCode.EXPIRED_CODE, {
-      message: 'Token expired',
+      message: "Token expired",
     });
   }
 
@@ -133,7 +141,7 @@ const verifyPasskeyStepUp = async ({
 
   if (!passkey) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Passkey not found',
+      message: "Passkey not found",
     });
   }
 
@@ -154,7 +162,7 @@ const verifyPasskeyStepUp = async ({
 
   if (verification?.verified !== true) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'User is not authorized',
+      message: "User is not authorized",
     });
   }
 
@@ -167,11 +175,11 @@ const verifyPasskeyStepUp = async ({
 };
 
 const readChallenge = (tokenReference: string) => {
-  const [payload, signature, ...rest] = tokenReference.split('.');
+  const [payload, signature, ...rest] = tokenReference.split(".");
 
   if (!payload || !signature || rest.length > 0) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Malformed token',
+      message: "Malformed token",
     });
   }
 
@@ -179,7 +187,7 @@ const readChallenge = (tokenReference: string) => {
 
   if (!parsed.success || !verify(parsed.data, signature)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'Token not valid',
+      message: "Token not valid",
     });
   }
 
@@ -188,4 +196,4 @@ const readChallenge = (tokenReference: string) => {
 
 // Better Auth keeps a passkey's transports as one comma-separated string.
 const parseTransports = (transports: string | null) =>
-  (transports ?? '').split(',').filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport));
+  (transports ?? "").split(",").filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport));

@@ -1,10 +1,13 @@
-import { match } from 'ts-pattern';
+import { match } from "ts-pattern";
 
-import { CONTENT_IMAGE_MAX_EDGE, CONTENT_IMAGE_MAX_INPUT_PIXELS } from '../../constants/envelope-content';
-import { AppError } from '../../errors/app-error';
-import type { TDataContentImageMeta } from '../../types/data-content-meta';
-import type { ImagesBinding } from '../../utils/images/images';
-import { readImageInfo, transformImage } from '../../utils/images/images';
+import {
+  CONTENT_IMAGE_MAX_EDGE,
+  CONTENT_IMAGE_MAX_INPUT_PIXELS,
+} from "../../constants/envelope-content";
+import { AppError } from "../../errors/app-error";
+import type { TDataContentImageMeta } from "../../types/data-content-meta";
+import type { ImagesBinding } from "../../utils/images/images";
+import { readImageInfo, transformImage } from "../../utils/images/images";
 
 /**
  * In UTF-16 code units to match the `fileName` limit in `ZDataContentImageMeta`,
@@ -12,14 +15,14 @@ import { readImageInfo, transformImage } from '../../utils/images/images';
  */
 export const CONTENT_IMAGE_MAX_FILE_NAME_LENGTH = 200;
 
-const CONTENT_IMAGE_FALLBACK_FILE_NAME = 'image';
+const CONTENT_IMAGE_FALLBACK_FILE_NAME = "image";
 
-type SupportedImageFormat = 'png' | 'jpeg' | 'webp';
+type SupportedImageFormat = "png" | "jpeg" | "webp";
 
 const SUPPORTED_IMAGE_FORMATS: Record<string, SupportedImageFormat> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpeg',
-  'image/webp': 'webp',
+  "image/png": "png",
+  "image/jpeg": "jpeg",
+  "image/webp": "webp",
 };
 
 export type NormalizeImageOptions = {
@@ -32,12 +35,12 @@ export type NormalizedImage = {
   buffer: Buffer;
   width: number;
   height: number;
-  mimeType: TDataContentImageMeta['mimeType'];
+  mimeType: TDataContentImageMeta["mimeType"];
 };
 
 const toInvalidImageError = (action: string, error: unknown) => {
-  return new AppError('INVALID_IMAGE_FILE', {
-    message: `Unable to ${action}: ${error instanceof Error ? error.message : 'unknown error'}`,
+  return new AppError("INVALID_IMAGE_FILE", {
+    message: `Unable to ${action}: ${error instanceof Error ? error.message : "unknown error"}`,
   });
 };
 
@@ -57,46 +60,50 @@ export const normalizeImage = async (
   // Reading the info only parses the header, so an unsupported or malformed
   // file is rejected before any pixels are decoded.
   const info = await readImageInfo(input, images).catch((error: unknown) => {
-    throw toInvalidImageError('read image', error);
+    throw toInvalidImageError("read image", error);
   });
 
   const inputFormat = SUPPORTED_IMAGE_FORMATS[info.format];
 
   if (!inputFormat) {
-    throw new AppError('INVALID_IMAGE_FILE', {
+    throw new AppError("INVALID_IMAGE_FILE", {
       message: `Unsupported image format: ${info.format}`,
     });
   }
 
-  if (info.width === undefined || info.height === undefined || info.width * info.height > maxInputPixels) {
-    throw new AppError('INVALID_IMAGE_FILE', {
-      message: 'Image dimensions exceed the allowed size',
+  if (
+    info.width === undefined ||
+    info.height === undefined ||
+    info.width * info.height > maxInputPixels
+  ) {
+    throw new AppError("INVALID_IMAGE_FILE", {
+      message: "Image dimensions exceed the allowed size",
     });
   }
 
   // PDF can't embed WebP, so it is stored as PNG.
-  const mimeType: NormalizedImage['mimeType'] = inputFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const mimeType: NormalizedImage["mimeType"] = inputFormat === "jpeg" ? "image/jpeg" : "image/png";
 
   const output = await transformImage(input, {
     images,
     transform: {
       width: maxEdge,
       height: maxEdge,
-      fit: 'scale-down',
+      fit: "scale-down",
     },
     output: { format: mimeType },
   }).catch((error: unknown) => {
-    throw toInvalidImageError('process image', error);
+    throw toInvalidImageError("process image", error);
   });
 
   // The orientation is applied while re-encoding, which can swap the sides, so the size is read back.
   const outputInfo = await readImageInfo(output, images).catch((error: unknown) => {
-    throw toInvalidImageError('read processed image', error);
+    throw toInvalidImageError("read processed image", error);
   });
 
   if (outputInfo.width === undefined || outputInfo.height === undefined) {
-    throw new AppError('INVALID_IMAGE_FILE', {
-      message: 'Unable to read processed image dimensions',
+    throw new AppError("INVALID_IMAGE_FILE", {
+      message: "Unable to read processed image dimensions",
     });
   }
 
@@ -108,28 +115,35 @@ export const normalizeImage = async (
   };
 };
 
-export const getNormalizedImageFileName = (fileName: string, mimeType: NormalizedImage['mimeType']) => {
+export const getNormalizedImageFileName = (
+  fileName: string,
+  mimeType: NormalizedImage["mimeType"],
+) => {
   const extension = match(mimeType)
-    .with('image/png', () => 'png')
-    .with('image/jpeg', () => 'jpg')
-    .with('image/webp', () => 'webp')
+    .with("image/png", () => "png")
+    .with("image/jpeg", () => "jpg")
+    .with("image/webp", () => "webp")
     .exhaustive();
 
   const baseName = fileName
     // A NUL byte is rejected by Postgres jsonb and would fail the metadata
     // insert. Whitespace controls are left for the collapse below.
     // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
-    .replaceAll(/[\u0000-\u0008\u000E-\u001F\u007F]/g, '')
-    .replaceAll(/\s+/g, ' ')
+    .replaceAll(/[\u0000-\u0008\u000E-\u001F\u007F]/g, "")
+    .replaceAll(/\s+/g, " ")
     .trim()
     // The extension is stripped after trimming so a name with trailing
     // whitespace ("photo.png ") does not end up as "photo.png.png".
-    .replace(/\.(png|jpe?g|webp)$/i, '')
+    .replace(/\.(png|jpe?g|webp)$/i, "")
     .trim();
 
-  const truncatedBaseName = truncateWithoutSplittingSurrogates(baseName, CONTENT_IMAGE_MAX_FILE_NAME_LENGTH);
+  const truncatedBaseName = truncateWithoutSplittingSurrogates(
+    baseName,
+    CONTENT_IMAGE_MAX_FILE_NAME_LENGTH,
+  );
 
-  const finalBaseName = truncatedBaseName === '' ? CONTENT_IMAGE_FALLBACK_FILE_NAME : truncatedBaseName;
+  const finalBaseName =
+    truncatedBaseName === "" ? CONTENT_IMAGE_FALLBACK_FILE_NAME : truncatedBaseName;
 
   return `${finalBaseName}.${extension}`;
 };

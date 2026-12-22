@@ -1,42 +1,47 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { envelopes, fields, signatures, users } from '@graffiti/db/schema';
-import { seedAlignmentTestDocument } from '@graffiti/db/seed/initial-seed';
-import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { createCanvas } from '@napi-rs/canvas';
-import { and, eq, or } from 'drizzle-orm';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pixelMatch from 'pixelmatch';
-import { PNG } from 'pngjs';
-import type { TestInfo } from '../fixtures/test';
-import { expect, test } from '../fixtures/test';
+import fs from "node:fs";
+import path from "node:path";
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from "@graffiti/db/enums";
+import { db } from "@graffiti/db/node";
+import { envelopes, fields, signatures, users } from "@graffiti/db/schema";
+import { seedAlignmentTestDocument } from "@graffiti/db/seed/initial-seed";
+import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
+import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
+import { createCanvas } from "@napi-rs/canvas";
+import { and, eq, or } from "drizzle-orm";
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pixelMatch from "pixelmatch";
+import { PNG } from "pngjs";
+import type { TestInfo } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
-import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
-import { isBase64Image } from '../../../lib/constants/signatures';
-import { ALIGNMENT_TEST_FIELDS } from '../../constants/field-alignment-pdf';
-import { FIELD_META_TEST_FIELDS } from '../../constants/field-meta-pdf';
-import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
-import { getAppUrl } from '../fixtures/app-url';
-import { apiSignin } from '../fixtures/authentication';
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { isBase64Image } from "../../../lib/constants/signatures";
+import { ALIGNMENT_TEST_FIELDS } from "../../constants/field-alignment-pdf";
+import { FIELD_META_TEST_FIELDS } from "../../constants/field-meta-pdf";
+import {
+  apiDistributeEnvelopeRaw,
+  apiReadUpload,
+  apiSignInAs,
+  apiTeamId,
+} from "../fixtures/api-seeds";
+import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 
-test.describe.configure({ mode: 'parallel', timeout: 60_000 });
+test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
 /**
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip('seed alignment test document', async ({ page }) => {
+test.skip("seed alignment test document", async ({ page }) => {
   const user = assertFound(
     await db.query.users.findFirst({
-      where: eq(users.email, 'example@graffiti.test'),
+      where: eq(users.email, "example@graffiti.test"),
       with: {
         ownedTeams: true,
       },
     }),
-    'user',
+    "user",
   );
 
   const userId = user.id;
@@ -45,65 +50,72 @@ test.skip('seed alignment test document', async ({ page }) => {
   await seedAlignmentTestDocument({
     userId,
     teamId,
-    recipientName: user.name || '',
+    recipientName: user.name || "",
     recipientEmail: user.email,
     insertFields: false,
     status: DocumentStatus.DRAFT,
   });
 });
 
-test('field placement visual regression', async ({ page, request }, testInfo) => {
+test("field placement visual regression", async ({ page, request }, testInfo) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
 
   // Step 1: Create initial envelope directly (with first envelope item)
-  const alignmentPdf = fs.readFileSync(path.join(__dirname, '../../../../assets/field-font-alignment.pdf'));
+  const alignmentPdf = fs.readFileSync(
+    path.join(__dirname, "../../../../assets/field-font-alignment.pdf"),
+  );
 
-  const fieldMetaPdf = fs.readFileSync(path.join(__dirname, '../../../../assets/field-meta.pdf'));
+  const fieldMetaPdf = fs.readFileSync(path.join(__dirname, "../../../../assets/field-meta.pdf"));
 
   const formData = new FormData();
 
-  formData.append('teamId', String(apiTeamId(api)));
+  formData.append("teamId", String(apiTeamId(api)));
 
   const fieldMetaFields = FIELD_META_TEST_FIELDS.map(
     ({ customText: _customText, signature: _signature, ...field }) => ({
-      identifier: 'field-meta',
+      identifier: "field-meta",
       ...field,
     }),
   );
 
-  const alignmentFields = ALIGNMENT_TEST_FIELDS.map(({ customText: _customText, signature: _signature, ...field }) => ({
-    identifier: 'alignment-pdf',
-    ...field,
-  }));
+  const alignmentFields = ALIGNMENT_TEST_FIELDS.map(
+    ({ customText: _customText, signature: _signature, ...field }) => ({
+      identifier: "alignment-pdf",
+      ...field,
+    }),
+  );
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
-    title: 'Envelope Full Field Test',
+    title: "Envelope Full Field Test",
     recipients: [
       {
         email: user.email,
-        name: user.name || '',
+        name: user.name || "",
         role: RecipientRole.SIGNER,
         fields: [...fieldMetaFields, ...alignmentFields],
       },
     ],
   };
 
-  formData.append('payload', JSON.stringify(createEnvelopePayload));
+  formData.append("payload", JSON.stringify(createEnvelopePayload));
 
-  formData.append('files', new File([alignmentPdf], 'alignment-pdf', { type: 'application/pdf' }));
-  formData.append('files', new File([fieldMetaPdf], 'field-meta', { type: 'application/pdf' }));
+  formData.append("files", new File([alignmentPdf], "alignment-pdf", { type: "application/pdf" }));
+  formData.append("files", new File([fieldMetaPdf], "field-meta", { type: "application/pdf" }));
 
-  const createEnvelopeRequest = await api.post('/api/files/envelope/create', {
+  const createEnvelopeRequest = await api.post("/api/files/envelope/create", {
     multipart: formData,
   });
 
   expect(createEnvelopeRequest.ok()).toBeTruthy();
   expect(createEnvelopeRequest.status()).toBe(200);
 
-  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(createEnvelopeRequest, 'envelope create');
+  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(
+    createEnvelopeRequest,
+    "envelope create",
+  );
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -113,7 +125,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
         envelopeItems: true,
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   const recipientId = envelope.recipients[0].id;
@@ -125,7 +137,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
   expect(fieldMetaItem).toBeDefined();
 
   if (!alignmentItem || !fieldMetaItem) {
-    throw new Error('Envelope items not found');
+    throw new Error("Envelope items not found");
   }
 
   const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
@@ -156,7 +168,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
       let foundField = ALIGNMENT_TEST_FIELDS.find(
         (f) =>
           field.page === f.page &&
-          field.envelopeItem.title === 'alignment-pdf' &&
+          field.envelopeItem.title === "alignment-pdf" &&
           Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
           Number(field.positionY).toFixed(2) === f.positionY.toFixed(2) &&
           Number(field.width).toFixed(2) === f.width.toFixed(2) &&
@@ -167,7 +179,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
         foundField = FIELD_META_TEST_FIELDS.find(
           (f) =>
             field.page === f.page &&
-            field.envelopeItem.title === 'field-meta' &&
+            field.envelopeItem.title === "field-meta" &&
             Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
             Number(field.positionY).toFixed(2) === f.positionY.toFixed(2) &&
             Number(field.width).toFixed(2) === f.width.toFixed(2) &&
@@ -176,7 +188,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
       }
 
       if (!foundField) {
-        throw new Error('Field not found');
+        throw new Error("Field not found");
       }
 
       await db
@@ -216,7 +228,10 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
 
   await Promise.all(
     emailFields.map(async (field) => {
-      const testFields = field.envelopeItem.title === 'alignment-pdf' ? ALIGNMENT_TEST_FIELDS : FIELD_META_TEST_FIELDS;
+      const testFields =
+        field.envelopeItem.title === "alignment-pdf"
+          ? ALIGNMENT_TEST_FIELDS
+          : FIELD_META_TEST_FIELDS;
 
       const foundField = testFields.find(
         (f) =>
@@ -246,10 +261,10 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -257,7 +272,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -277,28 +292,30 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
-  const storedImages = fs.readdirSync(path.join(__dirname, '../../visual-regression'));
+  const storedImages = fs.readdirSync(path.join(__dirname, "../../visual-regression"));
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
       const documentUrl = getEnvelopeItemPdfUrl({
-        type: 'download',
+        type: "download",
         envelopeItem: item,
         token: recipientToken,
-        version: 'signed',
+        version: "signed",
       });
 
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+        async (res) => await res.arrayBuffer(),
+      );
 
       const loadedImages = storedImages
         .filter((image) => image.includes(item.title))
-        .map((image) => fs.readFileSync(path.join(__dirname, '../../visual-regression', image)));
+        .map((image) => fs.readFileSync(path.join(__dirname, "../../visual-regression", image)));
 
       await compareSignedPdfWithImages({
-        id: item.title.replaceAll(' ', '-').toLowerCase(),
+        id: item.title.replaceAll(" ", "-").toLowerCase(),
         pdfData: new Uint8Array(pdfData),
         images: loadedImages,
         testInfo,
@@ -312,7 +329,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
  *
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip('download envelope images', async ({ page, request }) => {
+test.skip("download envelope images", async ({ page, request }) => {
   const { user, team } = await seedUser();
 
   const api = await apiSignInAs(user, team);
@@ -320,7 +337,7 @@ test.skip('download envelope images', async ({ page, request }) => {
   const envelope = await seedAlignmentTestDocument({
     userId: user.id,
     teamId: team.id,
-    recipientName: user.name || '',
+    recipientName: user.name || "",
     recipientEmail: user.email,
     insertFields: true,
     status: DocumentStatus.DRAFT,
@@ -344,7 +361,10 @@ test.skip('download envelope images', async ({ page, request }) => {
 
   await Promise.all(
     emailFields.map(async (field) => {
-      const testFields = field.envelopeItem.title === 'alignment-pdf' ? ALIGNMENT_TEST_FIELDS : FIELD_META_TEST_FIELDS;
+      const testFields =
+        field.envelopeItem.title === "alignment-pdf"
+          ? ALIGNMENT_TEST_FIELDS
+          : FIELD_META_TEST_FIELDS;
 
       const foundField = testFields.find(
         (f) =>
@@ -375,10 +395,10 @@ test.skip('download envelope images', async ({ page, request }) => {
     redirectPath: signUrl,
   });
 
-  await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole("button", { name: "Complete" }).click();
+  await page.getByRole("button", { name: "Sign" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
@@ -386,7 +406,7 @@ test.skip('download envelope images', async ({ page, request }) => {
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
       }),
-      'envelope',
+      "envelope",
     );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
@@ -406,25 +426,27 @@ test.skip('download envelope images', async ({ page, request }) => {
         },
       },
     }),
-    'envelope',
+    "envelope",
   );
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {
       const documentUrl = getEnvelopeItemPdfUrl({
-        type: 'download',
+        type: "download",
         envelopeItem: item,
         token,
-        version: 'signed',
+        version: "signed",
       });
 
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+        async (res) => await res.arrayBuffer(),
+      );
 
       const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
 
       for (const [index, { image }] of pdfImages.entries()) {
         fs.writeFileSync(
-          path.join(__dirname, '../../visual-regression', `${item.title}-${index}.png`),
+          path.join(__dirname, "../../visual-regression", `${item.title}-${index}.png`),
           new Uint8Array(image),
         );
       }
@@ -446,7 +468,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       const viewport = page.getViewport({ scale });
 
       const canvas = createCanvas(viewport.width, viewport.height);
-      const canvasContext = canvas.getContext('2d');
+      const canvasContext = canvas.getContext("2d");
       canvasContext.imageSmoothingEnabled = false;
 
       await page.render({
@@ -458,7 +480,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
       }).promise;
 
       return {
-        image: await canvas.encode('png'),
+        image: await canvas.encode("png"),
 
         // Rounded down because the certificate page somehow gives dimensions with decimals
         width: Math.floor(viewport.width),
@@ -475,10 +497,17 @@ type CompareSignedPdfWithImagesOptions = {
   testInfo: TestInfo;
 };
 
-const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: CompareSignedPdfWithImagesOptions) => {
+const compareSignedPdfWithImages = async ({
+  id,
+  pdfData,
+  images,
+  testInfo,
+}: CompareSignedPdfWithImagesOptions) => {
   const renderedImages = await renderPdfToImage(pdfData);
 
-  const blankCertificateFile = fs.readFileSync(path.join(__dirname, '../../visual-regression/blank-certificate.png'));
+  const blankCertificateFile = fs.readFileSync(
+    path.join(__dirname, "../../visual-regression/blank-certificate.png"),
+  );
   const blankCertificateImage = PNG.sync.read(blankCertificateFile).data;
 
   for (const [index, { image, width, height }] of renderedImages.entries()) {
@@ -492,10 +521,17 @@ const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
 
     const oldImage = isCertificate ? blankCertificateImage : storedImage;
 
-    const comparison = pixelMatch(new Uint8Array(oldImage), new Uint8Array(newImage), diff.data, width, height, {
-      threshold: 0.25,
-      // includeAA: true, // This allows stricter testing.
-    });
+    const comparison = pixelMatch(
+      new Uint8Array(oldImage),
+      new Uint8Array(newImage),
+      diff.data,
+      width,
+      height,
+      {
+        threshold: 0.25,
+        // includeAA: true, // This allows stricter testing.
+      },
+    );
     console.log(`${id}-${index}: ${comparison}`);
 
     const diffFilePath = path.join(testInfo.outputPath(), `${id}-${index}-diff.png`);
