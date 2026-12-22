@@ -85,6 +85,11 @@ export default defineConfig({
     // `global_fetch_strictly_public`: every app on the platform shares one zone, and without it a
     // `fetch()` to another app's hostname in that zone skips its Worker and fails with error 1002.
     compatibility_flags: ["nodejs_compat", "global_fetch_strictly_public"],
+    // A Void platform gives a request 50 ms unless the app asks for more. Checking a password takes about 40 ms on a fast
+    // laptop and sealing a long PDF several times that. This is the most the platform's `standard` plan allows.
+    limits: {
+      cpu_ms: 30_000,
+    },
   },
   cloudflare: {
     images: { binding: "IMAGES" },
