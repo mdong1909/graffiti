@@ -85,7 +85,7 @@ const checkboxMeta = (
   ...overrides,
 });
 
-const expectTrpcErrorCode = async (
+const expectFateErrorCode = async (
   response: Awaited<ReturnType<APIRequestContext["post"]>>,
   code: string,
 ) => {
@@ -814,7 +814,7 @@ test.describe("[ENVELOPE_FIELD_GROUPS]", () => {
       envelopeId: envelope.id,
     });
 
-    await expectTrpcErrorCode(unsignedCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
+    await expectFateErrorCode(unsignedCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
 
     // A single tick is accepted but the group's rule is not satisfied.
     const singleTickResponse = await postSignRoute(request, recipientToken, "field", {
@@ -828,7 +828,7 @@ test.describe("[ENVELOPE_FIELD_GROUPS]", () => {
       envelopeId: envelope.id,
     });
 
-    await expectTrpcErrorCode(invalidCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
+    await expectFateErrorCode(invalidCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
 
     // Ticking the sibling satisfies the rule and completion succeeds.
     const secondTickResponse = await postSignRoute(request, recipientToken, "field", {
@@ -992,6 +992,6 @@ test.describe("[ENVELOPE_FIELD_GROUPS]", () => {
       envelopeId: envelope.id,
     });
 
-    await expectTrpcErrorCode(completeResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
+    await expectFateErrorCode(completeResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
   });
 });

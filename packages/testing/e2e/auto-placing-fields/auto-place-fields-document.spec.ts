@@ -92,6 +92,12 @@ const uploadPdf = async (page: Page, team: { url: string }, pdfPath: string) => 
   return envelopeId;
 };
 
+// Uploading creates the placeholder fields before it answers, so they are there once the editor opens.
+const findFields = async (envelopeId: string) =>
+  await db.query.fields.findMany({
+    where: (table, { eq }) => eq(table.envelopeId, envelopeId),
+  });
+
 test.describe("PDF Placeholders with single recipient", () => {
   test("[AUTO_PLACING_FIELDS]: should create placeholder recipients even with default recipients", async ({
     page,
@@ -137,62 +143,35 @@ test.describe("PDF Placeholders with single recipient", () => {
     }).toPass();
   });
 
-  test("[AUTO_PLACING_FIELDS]: should automatically create recipients from PDF placeholders", async ({
+  test("[AUTO_PLACING_FIELDS]: should create the recipient and configured fields from PDF placeholders", async ({
     page,
   }) => {
     const { team } = await setupUserAndSignIn(page);
-    await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);
+    const envelopeId = await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);
 
-    // V2 editor shows recipients on the upload page under "Recipients" heading.
-    await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();
     await expect(page.getByTestId("signer-email-input").first()).toHaveValue(
       "recipient.1@example.com",
     );
     await expect(page.getByLabel("Name").first()).toHaveValue("Recipient 1");
-  });
 
-  test("[AUTO_PLACING_FIELDS]: should automatically place fields from PDF placeholders", async ({
-    page,
-  }) => {
-    const { team } = await setupUserAndSignIn(page);
-    const envelopeId = await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);
+    // The editor draws fields on a canvas, so they are checked in the database.
+    const fields = await findFields(envelopeId);
 
-    // V2 editor renders fields on a Konva canvas, so we verify via the database.
-    await expect(async () => {
-      const fields = await db.query.fields.findMany({
-        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
-      });
-
-      const fieldTypes = fields.map((f) => f.type).sort();
-      expect(fieldTypes).toEqual(["EMAIL", "NAME", "SIGNATURE", "TEXT"].sort());
-    }).toPass();
-  });
-
-  test("[AUTO_PLACING_FIELDS]: should automatically configure fields from PDF placeholders", async ({
-    page,
-  }) => {
-    const { team } = await setupUserAndSignIn(page);
-    const envelopeId = await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);
-
-    // Verify field metadata was correctly parsed from the placeholder.
-    await expect(async () => {
-      const textField = await db.query.fields.findFirst({
-        where: (table, { and, eq }) =>
-          and(eq(table.envelopeId, envelopeId), eq(table.type, "TEXT")),
-      });
-
-      expect(textField).toBeDefined();
-      expect(textField!.fieldMeta).toBeDefined();
-
-      const meta = textField!.fieldMeta as Record<string, unknown>;
-      expect(meta.required).toBe(true);
-      expect(meta.textAlign).toBe("right");
-    }).toPass();
+    expect(fields.map((field) => field.type).sort()).toEqual([
+      "EMAIL",
+      "NAME",
+      "SIGNATURE",
+      "TEXT",
+    ]);
+    expect(fields.find((field) => field.type === "TEXT")?.fieldMeta).toMatchObject({
+      required: true,
+      textAlign: "right",
+    });
   });
 });
 
 test.describe("PDF Placeholders with multiple recipients", () => {
-  test("[AUTO_PLACING_FIELDS]: should automatically create recipients from PDF placeholders", async ({
+  test("[AUTO_PLACING_FIELDS]: should create every recipient and field from PDF placeholders", async ({
     page,
   }) => {
     const { team } = await setupUserAndSignIn(page);
@@ -226,25 +205,19 @@ test.describe("PDF Placeholders with multiple recipients", () => {
       expect(recipients[1].name).toBe("Recipient 2");
       expect(recipients[2].name).toBe("Recipient 3");
     }).toPass();
-  });
 
-  test("[AUTO_PLACING_FIELDS]: should automatically create fields from PDF placeholders", async ({
-    page,
-  }) => {
-    const { team } = await setupUserAndSignIn(page);
-    const envelopeId = await uploadPdf(page, team, MULTIPLE_PLACEHOLDER_PDF_PATH);
+    const fields = await findFields(envelopeId);
 
-    // V2 editor renders fields on a Konva canvas, so we verify via the database.
-    await expect(async () => {
-      const fields = await db.query.fields.findMany({
-        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
-      });
-
-      const fieldTypes = fields.map((f) => f.type).sort();
-      expect(fieldTypes).toEqual(
-        ["SIGNATURE", "SIGNATURE", "SIGNATURE", "EMAIL", "EMAIL", "NAME", "TEXT", "NUMBER"].sort(),
-      );
-    }).toPass();
+    expect(fields.map((field) => field.type).sort()).toEqual([
+      "EMAIL",
+      "EMAIL",
+      "NAME",
+      "NUMBER",
+      "SIGNATURE",
+      "SIGNATURE",
+      "SIGNATURE",
+      "TEXT",
+    ]);
   });
 });
 

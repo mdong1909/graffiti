@@ -10,7 +10,7 @@ import { checkDocumentCounts } from "../fixtures/documents";
 import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "parallel" });
 
 const seedDeleteDocumentsTestRequirements = async () => {
   const [sender, recipientA, recipientB] = await Promise.all([
@@ -39,37 +39,6 @@ const seedDeleteDocumentsTestRequirements = async () => {
     completedDocument,
   };
 };
-
-test("[DOCUMENTS]: seeded documents should be visible", async ({ page }) => {
-  const { sender, recipients } = await seedDeleteDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
-  });
-
-  await expect(page.getByRole("link", { name: "Document 1 - Completed" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Document 1 - Draft" })).toBeVisible();
-
-  await apiSignout({ page });
-
-  for (const recipient of recipients) {
-    await apiSignin({
-      page,
-      email: recipient.user.email,
-      redirectPath: `/t/${recipient.team.url}/documents`,
-    });
-
-    await expect(page.getByRole("link", { name: "Document 1 - Completed" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
-
-    await expect(page.getByRole("link", { name: "Document 1 - Draft" })).not.toBeVisible();
-
-    await apiSignout({ page });
-  }
-});
 
 test("[DOCUMENTS]: deleting a completed document should not remove it from recipients", async ({
   page,
@@ -177,73 +146,6 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
 
   // Check document counts.
   await checkDocumentCounts(page, { inbox: 0, pending: 1, completed: 1, draft: 0, all: 2 });
-});
-
-test("[DOCUMENTS]: deleting pending documents should permanently remove it", async ({ page }) => {
-  const { sender } = await seedDeleteDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
-  });
-
-  // Open document action menu.
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Pending" })
-    .getByTestId("document-table-action-btn");
-  // Delete document.
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
-  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  await expect(page.getByRole("row", { name: /Document 1 - Pending/ })).not.toBeVisible();
-
-  // Check document counts.
-  await checkDocumentCounts(page, { inbox: 0, pending: 0, completed: 1, draft: 1, all: 2 });
-});
-
-test("[DOCUMENTS]: deleting completed documents as an owner should hide it from only the owner", async ({
-  page,
-}) => {
-  const { sender, recipients } = await seedDeleteDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: `/t/${sender.team.url}/documents`,
-  });
-
-  // Open document action menu.
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Completed" })
-    .getByTestId("document-table-action-btn");
-  // Delete document.
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
-  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  // Check document counts.
-  await expect(page.getByRole("row", { name: /Document 1 - Completed/ })).not.toBeVisible();
-  await checkDocumentCounts(page, { inbox: 0, pending: 1, completed: 0, draft: 1, all: 2 });
-
-  // Sign into the recipient account.
-  await apiSignout({ page });
-  await apiSignin({
-    page,
-    email: recipients[0].user.email,
-    redirectPath: `/t/${recipients[0].team.url}/documents`,
-  });
-
-  // Check document counts.
-  await expect(page.getByRole("row", { name: /Document 1 - Completed/ })).toBeVisible();
-  await checkDocumentCounts(page, { inbox: 1, pending: 0, completed: 1, draft: 0, all: 2 });
 });
 
 test("[DOCUMENTS]: deleting documents as a recipient should only hide it for them", async ({

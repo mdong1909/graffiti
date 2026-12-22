@@ -328,9 +328,16 @@ export const waitForUploadToLand = async (root: Page) => {
 };
 
 /**
- * Wait for the editor's debounced autosave to flush.
+ * Wait for the editor's debounced autosave to flush, saves queued behind one in flight included.
  */
 export const waitForContentsAutosave = async (surface: TEnvelopeEditorSurface) => {
-  // Autosave debounces for 2 seconds.
-  await surface.root.waitForTimeout(2500);
+  const editor = surface.root.getByTestId("envelope-editor");
+
+  // An edit reaches the save queue a moment after the click that made it. An edit already saved shows no
+  // pending save, so its absence is not a failure.
+  await expect(editor)
+    .toHaveAttribute("aria-busy", "true", { timeout: 500 })
+    .catch(() => null);
+
+  await expect(editor).toHaveAttribute("aria-busy", "false", { timeout: 20_000 });
 };

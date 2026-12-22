@@ -79,16 +79,19 @@ export const fateDocuments = async (
     kind: "query",
     name: "documents",
     args,
-    select: ["count", ...DOCUMENT_ROW_SELECT],
+    select: ["count", "stats", ...DOCUMENT_ROW_SELECT],
   });
 
-  const page = result.ok ? (result.data as { count: number; rows: unknown } | null) : null;
+  const page = result.ok
+    ? (result.data as { count: number; stats: string; rows: unknown } | null)
+    : null;
 
   return {
     result,
     data: page
       ? {
           count: page.count,
+          stats: JSON.parse(page.stats) as Record<string, number>,
           data: toDocumentRows(page.rows),
         }
       : null,

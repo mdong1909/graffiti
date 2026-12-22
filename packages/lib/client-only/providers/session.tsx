@@ -1,5 +1,5 @@
 import type React from "react";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import type { SessionState } from "../../types/session-user";
 import type { TGetTeamsSessionResponse } from "../../types/team/team-session";
@@ -94,10 +94,18 @@ export const SessionProvider = ({
     };
   }, [refreshSession]);
 
+  // The server read the session for the page it rendered, so that page starts out fresh.
+  const freshPathnameRef = useRef(initialSession ? pathname : null);
+
   /**
    * Refresh session in background on navigation.
    */
   useEffect(() => {
+    if (freshPathnameRef.current === pathname) {
+      return;
+    }
+
+    freshPathnameRef.current = null;
     void refreshSession();
   }, [pathname]);
 

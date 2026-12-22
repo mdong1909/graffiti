@@ -12,6 +12,7 @@
     "middleware",
     "crons",
     "workflows",
+    "vite-plugins",
     "src"
   ],
   "compilerOptions": {

@@ -11,6 +11,19 @@ type InsertSeedUserOptions = {
   isAdmin?: boolean;
 };
 
+const passwordHashes = new Map<string, string>();
+
+/**
+ * Hashing is slow on purpose, and nearly every seeded user has the same password.
+ */
+const hashSeedPassword = (password: string) => {
+  const hash = passwordHashes.get(password) ?? hashPassword(password);
+
+  passwordHashes.set(password, hash);
+
+  return hash;
+};
+
 /**
  * A user row and its email-and-password account, as Better Auth stores them: no password on the
  * user, a `credential` account whose `accountId` is the user id.
@@ -42,7 +55,7 @@ export const insertSeedUser = async ({
       accountId: String(user.id),
       providerId: "credential",
       userId: user.id,
-      password: hashPassword(password),
+      password: hashSeedPassword(password),
       createdAt: now,
       updatedAt: now,
     });

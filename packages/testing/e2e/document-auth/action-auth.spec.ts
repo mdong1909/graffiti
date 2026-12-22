@@ -1,8 +1,5 @@
 import { FieldType } from "@graffiti/db/enums";
-import {
-  seedPendingDocumentNoFields,
-  seedPendingDocumentWithFullFields,
-} from "@graffiti/db/seed/documents";
+import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
 import {
@@ -90,39 +87,6 @@ test("[DOCUMENT_AUTH]: should allow signing with valid global auth", async ({ pa
   await getCompleteButton(page).click();
   await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
-});
-
-// Currently document auth for signing/approving/viewing is not required.
-test.skip("[DOCUMENT_AUTH]: should deny signing document when required for global auth", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  const { user: recipientWithAccount } = await seedUser();
-
-  const { recipients } = await seedPendingDocumentNoFields({
-    owner: user,
-    teamId: team.id,
-    recipients: [recipientWithAccount],
-    updateDocumentOptions: {
-      authOptions: createDocumentAuthOptions({
-        globalAccessAuth: [],
-        globalActionAuth: ["ACCOUNT"],
-      }),
-    },
-  });
-
-  const recipient = recipients[0];
-
-  const { token } = recipient;
-
-  await page.goto(`/sign/${token}`);
-  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
-
-  await getCompleteButton(page).click();
-  await expect(page.getByRole("paragraph")).toContainText(
-    "Reauthentication is required to sign the document",
-  );
 });
 
 test("[DOCUMENT_AUTH]: should deny signing fields when required for global auth", async ({

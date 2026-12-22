@@ -68,6 +68,9 @@ export const selectDocumentStatusFilter = async (page: Page, statusName: string)
 
   await page.getByTestId("documents-table-status-filter").click();
   await page.getByRole("option", { name: statusName }).click();
+
+  // The URL changes once the filtered page has loaded. Acting on a row before that acts on the previous list.
+  await page.waitForURL((url) => url.searchParams.get("status") === statusName.toUpperCase());
 };
 
 /**
@@ -95,6 +98,7 @@ const clearDocumentStatusFilter = async (page: Page) => {
 
   await page.getByTestId("documents-table-status-filter").click();
   await page.getByRole("option", { name: "Clear" }).click();
+  await page.waitForURL((url) => !url.searchParams.has("status"));
 };
 
 /**

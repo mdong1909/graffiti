@@ -1,8 +1,8 @@
 /**
- * tRPC-based seed fixtures for E2E tests.
+ * Seed fixtures for E2E tests.
  *
  * These fixtures create documents, envelopes, recipients, fields and folders
- * through the same tRPC procedures the editor uses, authenticated with a real
+ * through the same upload routes and fate mutations the editor uses, authenticated with a real
  * session. This ensures all creation-time side effects (PDF normalization,
  * field meta defaults, etc.) are exercised the same way a real user would
  * trigger them.
@@ -151,8 +151,7 @@ export const apiSignInAs = async (
 };
 
 /**
- * The team a context signed in with: the upload routes and fate take it explicitly, where tRPC read the
- * `x-team-id` header.
+ * The team a context signed in with, which the upload routes and fate take explicitly.
  */
 export const apiTeamId = (api: APIRequestContext): number => {
   const teamId = API_TEAM_IDS.get(api);
@@ -588,7 +587,7 @@ export const apiDistributeEnvelope = async (
 export type ApiSeedResult = {
   /** The created envelope/document. */
   envelope: TGetEnvelopeResponse;
-  /** Authenticated request context for further tRPC calls as the seeded user. */
+  /** Authenticated request context for further calls as the seeded user. */
   api: APIRequestContext;
   /** The seeded user. */
   user: ApiSeedContext["user"];

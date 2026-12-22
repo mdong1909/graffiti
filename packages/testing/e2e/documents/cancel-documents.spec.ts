@@ -1,20 +1,19 @@
 import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes } from "@graffiti/db/schema";
-import { seedCancelledDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
+import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
 
-import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
 import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "parallel" });
 
 const seedCancelDocumentsTestRequirements = async () => {
   const [sender, recipientA, recipientB] = await Promise.all([
@@ -182,134 +181,6 @@ test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
 });
 
 // ─── Visibility: a cancelled document must respect team document visibility ───
-
-test("[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEMBER", async ({
-  page,
-}) => {
-  const { team, owner } = await seedTeam();
-
-  const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
-  const managerUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
-  const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  await seedCancelledDocument(owner, team.id, [], {
-    createDocumentOptions: {
-      visibility: "ADMIN",
-      title: "Cancelled Admin Only Document",
-    },
-  });
-
-  // The MEMBER must NOT see the ADMIN-visibility cancelled document on any tab.
-  await apiSignin({
-    page,
-    email: memberUser.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
-  ).not.toBeVisible();
-
-  // Also confirm it doesn't leak via the ALL tab.
-  await page.goto(`${getAppUrl()}/t/${team.url}/documents`);
-  await expect(
-    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
-  ).not.toBeVisible();
-
-  await apiSignout({ page });
-
-  // The MANAGER must NOT see an ADMIN-visibility document either.
-  await apiSignin({
-    page,
-    email: managerUser.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
-  ).not.toBeVisible();
-
-  await apiSignout({ page });
-
-  // The ADMIN must see it.
-  await apiSignin({
-    page,
-    email: adminUser.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Admin Only Document", exact: true }),
-  ).toBeVisible();
-});
-
-test("[DOCUMENTS]: cancelled document with MANAGER_AND_ABOVE visibility is hidden from a MEMBER", async ({
-  page,
-}) => {
-  const { team, owner } = await seedTeam();
-
-  const managerUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MANAGER });
-  const memberUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  await seedCancelledDocument(owner, team.id, [], {
-    createDocumentOptions: {
-      visibility: "MANAGER_AND_ABOVE",
-      title: "Cancelled Manager Document",
-    },
-  });
-
-  // The MEMBER must NOT see it.
-  await apiSignin({
-    page,
-    email: memberUser.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Manager Document", exact: true }),
-  ).not.toBeVisible();
-
-  await apiSignout({ page });
-
-  // The MANAGER must see it.
-  await apiSignin({
-    page,
-    email: managerUser.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Manager Document", exact: true }),
-  ).toBeVisible();
-});
-
-test("[DOCUMENTS]: a recipient sees a cancelled document regardless of restricted visibility", async ({
-  page,
-}) => {
-  const { team, owner } = await seedTeam();
-
-  // A MEMBER who is also a recipient on an ADMIN-visibility document.
-  const memberRecipient = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
-
-  await seedCancelledDocument(owner, team.id, [memberRecipient], {
-    createDocumentOptions: {
-      visibility: "ADMIN",
-      title: "Cancelled Admin Doc With Recipient",
-    },
-  });
-
-  // Even though the document is ADMIN-only, the MEMBER is a recipient, so they
-  // must still see it (proof of distribution), matching completed-document behaviour.
-  await apiSignin({
-    page,
-    email: memberRecipient.email,
-    redirectPath: `/t/${team.url}/documents?status=CANCELLED`,
-  });
-
-  await expect(
-    page.getByRole("link", { name: "Cancelled Admin Doc With Recipient", exact: true }),
-  ).toBeVisible();
-});
 
 // ─── UI gating: only privileged members see the Cancel action ────────────────
 

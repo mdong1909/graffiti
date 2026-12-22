@@ -32,7 +32,6 @@ test("[WEBHOOKS]: create webhook", async ({ page }) => {
   await page.getByLabel("Webhook URL*").fill(webhookUrl);
 
   await page.getByLabel("Events").click();
-  await page.waitForTimeout(200); // Wait for dropdown to open
   await page.getByText("document.created").click();
 
   // Click outside the events field to close the dropdown
@@ -76,7 +75,6 @@ test("[WEBHOOKS]: create webhook refuses an HTTP URL", async ({ page }) => {
   await page.getByRole("button", { name: "Create Webhook" }).click();
   await page.getByLabel("Webhook URL*").fill("http://example.com/webhook");
   await page.getByLabel("Events").click();
-  await page.waitForTimeout(200);
   await page.getByText("document.created").click();
   await page.getByText("The HTTPS URL for Graffiti to send webhook events to.").click();
   await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -204,9 +202,6 @@ test("[WEBHOOKS]: update webhook", async ({ page }) => {
   // Click Edit menu item
   await clickDropdownMenuItem(page, actionBtn, "Edit");
 
-  // Wait for dialog to open
-  await page.waitForTimeout(200);
-
   // Change the webhook URL
   await page.getByLabel("Webhook URL").clear();
   await page.getByLabel("Webhook URL").fill(updatedWebhookUrl);
@@ -223,11 +218,9 @@ test("[WEBHOOKS]: update webhook", async ({ page }) => {
   await page.getByRole("button", { name: "Remove document.sent" }).click();
 
   await page.getByLabel("Events").click();
-  await page.waitForTimeout(200);
 
   // Select DOCUMENT_COMPLETED (this will be added to the remaining DOCUMENT_CREATED)
   await page.getByText("document.completed").click();
-  await page.waitForTimeout(200);
 
   // Click outside to close the dropdown
   await page.getByText("The HTTPS URL for Graffiti to send webhook events to.").click();

@@ -193,9 +193,7 @@ test("[ADMIN][CREATE_USER]: creating a user with an email that already exists is
     name: "Collision Attempt",
   });
 
-  // The dialog should stay open with the error in its footer. Either way
-  // we must NOT navigate to a new user detail page.
-  await page.waitForTimeout(1000);
+  await expect(page.getByRole("dialog").getByText(/already exists/i)).toBeVisible();
   await expect(page).not.toHaveURL(/\/admin\/users\/\d+$/);
 
   // The existing user record must not have been mutated by the attempt.

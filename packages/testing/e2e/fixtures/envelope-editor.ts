@@ -92,8 +92,12 @@ export const clickEnvelopeEditorStep = async (
   root: Page,
   stepId: "upload" | "addFields" | "preview",
 ) => {
-  await root.waitForTimeout(200);
   await root.locator(`[data-testid="envelope-editor-step-${stepId}"]`).first().click();
+
+  // The editor saves pending edits before it shows the step.
+  await expect(root.getByTestId("envelope-editor")).toHaveAttribute("data-step", stepId, {
+    timeout: 15_000,
+  });
 };
 
 export const clickAddMyselfButton = async (root: Page) => {

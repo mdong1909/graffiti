@@ -6,7 +6,7 @@ import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
-import { Link } from "@void/react";
+import { Link, useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
@@ -28,6 +28,7 @@ export default function CompletedSigningPage(props: Props) {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
   const cspNonce = useCspNonce();
+  const router = useRouter();
 
   const {
     isDocumentAccessValid,
@@ -47,6 +48,16 @@ export default function CompletedSigningPage(props: Props) {
       .with(DocumentStatus.REJECTED, () => "REJECTED" as const)
       .otherwise(() => "PENDING" as const),
   );
+
+  const isSealedSinceLoad =
+    signingStatus === "COMPLETED" && isDocumentAccessValid && !isDocumentCompleted(document);
+
+  // The download is offered from the loaded document, which was still pending.
+  useEffect(() => {
+    if (isSealedSinceLoad) {
+      void router.refresh();
+    }
+  }, [isSealedSinceLoad]);
 
   if (!isDocumentAccessValid) {
     return (

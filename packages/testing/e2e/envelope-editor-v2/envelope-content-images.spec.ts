@@ -10,6 +10,7 @@ import {
   getContentGroupsForPage,
   getPageCanvas,
   getPageSize,
+  getTransformerAnchorPosition,
   interactWithCanvasPastActionBar,
   placeContentOnPdf,
   selectContentOnCanvas,
@@ -375,24 +376,24 @@ const runRatioResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) =
   await uploadImage(root, await createImageFile("wide-logo.png", 400, 200));
   await waitForUploadToLand(root);
 
-  const canvas = getPageCanvas(root);
-  const box = await canvas.boundingBox();
+  // The save after an upload redraws the page, which would drop a drag in progress.
+  await waitForContentsAutosave(surface);
+
+  const box = await getPageCanvas(root).boundingBox();
 
   if (!box) {
     throw new Error("Canvas bounding box not available");
   }
 
   const [group] = await getContentGroupsForPage(root);
-  const { scale } = await getPageSize(root);
 
   await waitForContentSelection(root, [group.id]);
 
   // Drag the bottom right anchor well past the page's bottom right corner.
-  const anchorX = box.x + (group.rect.x + group.rect.width) * scale;
-  const anchorY = box.y + (group.rect.y + group.rect.height) * scale;
+  const anchor = await getTransformerAnchorPosition(root, "bottom-right");
 
   await interactWithCanvasPastActionBar(root, async () => {
-    await root.mouse.move(anchorX, anchorY);
+    await root.mouse.move(anchor.x, anchor.y);
     await root.mouse.down();
     await root.mouse.move(box.x + box.width + 200, box.y + box.height + 200, { steps: 10 });
     await root.mouse.up();

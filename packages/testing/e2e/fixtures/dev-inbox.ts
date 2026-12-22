@@ -18,13 +18,13 @@ const DEV_TRIGGER_TOKEN_PATH = path.join(
 
 const DEV_INBOX_PATH = "/__void/inbox";
 
-const fetchInbox = async (inboxPath: string, init?: RequestInit) => {
-  const token = readFileSync(DEV_TRIGGER_TOKEN_PATH, "utf8").trim();
+export const readDevTriggerToken = () => readFileSync(DEV_TRIGGER_TOKEN_PATH, "utf8").trim();
 
+const fetchInbox = async (inboxPath: string, init?: RequestInit) => {
   return await fetch(`${E2E_BASE_URL}${DEV_INBOX_PATH}${inboxPath}`, {
     ...init,
     headers: {
-      "x-void-dev-trigger": token,
+      "x-void-dev-trigger": readDevTriggerToken(),
     },
   });
 };

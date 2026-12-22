@@ -18,6 +18,9 @@ export function DataTablePagination<TData>({
   table,
   additionalInformation = "VisibleCount",
 }: DataTablePaginationProps<TData>) {
+  // TanStack keeps one mutable `table` across renders, so memoizing on it would show an old count and page.
+  "use no memo";
+
   const { pageIndex, pageSize } = table.getState().pagination;
 
   return (

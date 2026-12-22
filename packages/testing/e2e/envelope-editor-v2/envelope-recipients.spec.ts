@@ -5,6 +5,7 @@ import { assertFound } from "@graffiti/db/seed/utils";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { and, asc, desc, eq } from "drizzle-orm";
 
+import { waitForContentsAutosave } from "../fixtures/contents";
 import {
   assertRecipientRole,
   clickAddMyselfButton,
@@ -111,7 +112,7 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
 
   // Let the debounced autosave from the edits above land before dragging —
   // the editor re-rendering mid-drag would cancel the drag.
-  await surface.root.waitForTimeout(1500);
+  await waitForContentsAutosave(surface);
 
   // Drag the first recipient's row into the gap after the last group,
   // swapping the two.

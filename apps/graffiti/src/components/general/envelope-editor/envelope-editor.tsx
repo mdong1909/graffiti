@@ -76,6 +76,7 @@ export const EnvelopeEditor = () => {
     relativePath,
     navigateToStep,
     flushAutosave,
+    isAutosaving,
     resetForms,
   } = useCurrentEnvelopeEditor();
 
@@ -170,7 +171,12 @@ export const EnvelopeEditor = () => {
     envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
 
   return (
-    <div className={classes.root}>
+    <div
+      className={classes.root}
+      data-testid="envelope-editor"
+      data-step={pageToRender}
+      aria-busy={isAutosaving}
+    >
       <EnvelopeEditorHeader />
 
       {/* Main Content Area */}

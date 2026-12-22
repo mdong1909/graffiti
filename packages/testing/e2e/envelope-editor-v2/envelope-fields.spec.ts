@@ -421,9 +421,6 @@ const runAllFieldTypesFlow = async (
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(10);
 
-  // Wait briefly for auto-save to fire on the last configured field.
-  await root.waitForTimeout(500);
-
   // Navigate away and back to verify persistence.
   await clickEnvelopeEditorStep(root, "upload");
   await clickEnvelopeEditorStep(root, "addFields");

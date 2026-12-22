@@ -67,10 +67,14 @@ export const apiSignin = async ({
 
 type LogoutOptions = {
   page: Page;
+
+  /**
+   * Where to navigate afterwards. By default the page stays put, since the next step is usually another sign-in.
+   */
   redirectPath?: string | null;
 };
 
-export const apiSignout = async ({ page, redirectPath = "/signin" }: LogoutOptions) => {
+export const apiSignout = async ({ page, redirectPath = null }: LogoutOptions) => {
   const { request } = page.context();
 
   await request.post(`${getAppUrl()}/api/auth/sign-out`, {

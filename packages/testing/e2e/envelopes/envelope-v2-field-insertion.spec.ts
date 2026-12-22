@@ -8,6 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { DateTime } from "luxon";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
+import { insertSigningFields } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
 
 const PDF_PAGE_SELECTOR = "img[data-page-number]";
@@ -46,27 +47,11 @@ test.describe("V2 envelope field insertion during signing", () => {
     await page.getByTestId("signature-pad-type-input").fill("Signature");
     await page.getByRole("button", { name: "Next" }).click();
 
-    // Click the signature field on the canvas.
-    const canvasBox = await canvas.boundingBox();
-
-    if (!canvasBox) {
-      throw new Error("Canvas bounding box not found");
-    }
-
-    const sigField = envelope.fields.find((f) => f.type === FieldType.SIGNATURE);
-
-    if (!sigField) {
-      throw new Error("Signature field not found");
-    }
-
-    const x =
-      (Number(sigField.positionX) / 100) * canvasBox.width +
-      ((Number(sigField.width) / 100) * canvasBox.width) / 2;
-    const y =
-      (Number(sigField.positionY) / 100) * canvasBox.height +
-      ((Number(sigField.height) / 100) * canvasBox.height) / 2;
-
-    await canvas.click({ position: { x, y } });
+    await insertSigningFields(
+      page,
+      canvas,
+      envelope.fields.filter((field) => field.type === FieldType.SIGNATURE),
+    );
 
     await expect(page.getByText("0 Fields Remaining").first()).toBeVisible({ timeout: 10_000 });
 
@@ -159,54 +144,12 @@ test.describe("V2 envelope field insertion during signing", () => {
     await page.getByTestId("signature-pad-type-input").fill("Signature");
     await page.getByRole("button", { name: "Next" }).click();
 
-    // Click each non-date field on the Konva canvas to insert it.
-    // Fields are seeded with positions as percentages of the page.
-    // We need to convert these percentages to pixel positions on the canvas.
-    const canvasBox = await canvas.boundingBox();
-
-    if (!canvasBox) {
-      throw new Error("Canvas bounding box not found");
-    }
-
     // Only NAME and SIGNATURE fields need manual interaction (DATE and EMAIL are auto-filled).
     const manualFields = fields.filter(
       (f) => f.type !== FieldType.DATE && f.type !== FieldType.EMAIL,
     );
 
-    for (const field of manualFields) {
-      const x =
-        (Number(field.positionX) / 100) * canvasBox.width +
-        ((Number(field.width) / 100) * canvasBox.width) / 2;
-      const y =
-        (Number(field.positionY) / 100) * canvasBox.height +
-        ((Number(field.height) / 100) * canvasBox.height) / 2;
-
-      await canvas.click({ position: { x, y } });
-
-      if (field.type === FieldType.NAME) {
-        const nameDialog = page.getByRole("dialog");
-        const isDialogVisible = await nameDialog.isVisible().catch(() => false);
-
-        if (isDialogVisible) {
-          const nameInput = nameDialog.locator('input[type="text"], input[name="name"]').first();
-          const isInputVisible = await nameInput.isVisible().catch(() => false);
-
-          if (isInputVisible) {
-            await nameInput.fill("Test Signer");
-          }
-
-          const saveButton = nameDialog.getByRole("button", { name: "Save" });
-          const isButtonVisible = await saveButton.isVisible().catch(() => false);
-
-          if (isButtonVisible) {
-            await saveButton.click();
-          }
-        }
-      }
-
-      // Small delay to allow the field signing to complete.
-      await page.waitForTimeout(500);
-    }
+    await insertSigningFields(page, canvas, manualFields);
 
     // All fields should now be complete.
     await expect(page.getByText("0 Fields Remaining").first()).toBeVisible({ timeout: 10_000 });

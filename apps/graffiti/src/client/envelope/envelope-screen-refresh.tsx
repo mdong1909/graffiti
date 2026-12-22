@@ -1,3 +1,4 @@
+import { useLatestRef } from "@graffiti/lib/client-only/hooks/use-latest-ref";
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -18,11 +19,15 @@ export const EnvelopeScreenRefreshProvider = <Result,>({
 }) => {
   const [refreshCount, setRefreshCount] = useState(0);
 
+  // A dialog keeps the callback it opened with. Read late, it reloads what the screen shows once the write is done,
+  // not a filter or page the user has left since.
+  const refreshRef = useLatestRef(refresh);
+
   const refreshScreen = useCallback(async () => {
-    await refresh();
+    await refreshRef.current();
 
     setRefreshCount((count) => count + 1);
-  }, [refresh]);
+  }, [refreshRef]);
 
   return (
     <EnvelopeScreenRefreshContext.Provider value={refreshScreen}>

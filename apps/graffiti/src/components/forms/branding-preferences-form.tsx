@@ -41,7 +41,8 @@ import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, SimpleGrid, Stack } from "@mantine/core";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useFormState, useWatch } from "react-hook-form";
+import type { Control, FieldValues } from "react-hook-form";
 import { z } from "zod";
 
 import { BrandingPreferencesResetDialog } from "~/components/dialogs/branding-preferences-reset-dialog";
@@ -199,7 +200,7 @@ export function BrandingPreferencesForm({
   // save + refetch) it can stay true even though every field already matches its saved
   // value and `dirtyFields` is empty. Derive the flag from `dirtyFields` instead so the
   // sticky save bar reliably disappears.
-  const hasUnsavedChanges = Object.keys(form.formState.dirtyFields).length > 0;
+  const hasUnsavedChanges = useHasDirtyFields(form.control);
 
   // Re-baseline the form to the just-saved state after a successful submit. The `values`
   // prop re-syncs most fields once the route refetches, but write-only fields (the logo
@@ -622,3 +623,16 @@ export function BrandingPreferencesForm({
     </Form>
   );
 }
+
+const useHasDirtyFields = <TFieldValues extends FieldValues, TContext, TOutput>(
+  control: Control<TFieldValues, TContext, TOutput>,
+) => {
+  // react-hook-form adds keys to one `dirtyFields` object, so memoizing on it would miss every edit.
+  "use no memo";
+
+  const { dirtyFields } = useFormState({
+    control,
+  });
+
+  return Object.keys(dirtyFields).length > 0;
+};

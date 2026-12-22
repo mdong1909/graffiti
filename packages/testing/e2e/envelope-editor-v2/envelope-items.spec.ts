@@ -529,7 +529,7 @@ test.describe("pending envelope title editing", () => {
     await renameRequest;
 
     // The step change waits for the held rename, so the upload step must not render yet.
-    await clickEnvelopeEditorStep(page, "upload");
+    await page.getByTestId("envelope-editor-step-upload").first().click();
     await page.waitForTimeout(500);
     expect(await page.getByRole("heading", { name: "Documents" }).isVisible()).toBe(false);
 

@@ -8,6 +8,8 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 import { defineConfig, normalizePath } from "vite-plus";
 import { voidPlugin } from "void";
 
+import { lazyPhosphorIcons } from "./vite-plugins/lazy-phosphor-icons";
+
 const require = createRequire(import.meta.url);
 
 const pdfjsDistPath = path.dirname(require.resolve("pdfjs-dist/package.json"));
@@ -36,6 +38,9 @@ export default defineConfig({
   optimizeDeps: {
     include: ["@nkzw/fate/server"],
     exclude: FATE_CLIENT,
+    rolldownOptions: {
+      plugins: [lazyPhosphorIcons()],
+    },
   },
   environments: {
     void_worker: {

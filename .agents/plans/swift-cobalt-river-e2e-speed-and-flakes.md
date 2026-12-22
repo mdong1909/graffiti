@@ -16,6 +16,27 @@ Every number below was measured on 2026-12-21 at `d597d6ded` on the M5 Pro (18 c
 
 ---
 
+## Update, 2026-12-22, evening (patch measured, suite pruned)
+
+| Run                                                            | Wall     | Passed         | UI test-seconds | UI median |
+| -------------------------------------------------------------- | -------- | -------------- | --------------- | --------- |
+| Void 1.19 unpatched                                            | **581s** | 596, 17 failed | 3,160           | 5.7s      |
+| `module.css` patch and two React Compiler fixes                | **424s** | 618            | 2,288           | 4.1s      |
+| Plus lazy icons, fewer sleeps, pruned tests; server already up | **269s** | 572, 4 failed  | 1,567           | 3.4s      |
+| Same, test race fixed, 8 UI workers; server already up         | **280s** | 577, 0 flaky   | 2,189           | 4.4s      |
+| Same again                                                     | **263s** | 577, 0 flaky   | 2,051           | 4.2s      |
+| Same, 6 UI workers, cold server (two runs: 311s and 318s)      | **311s** | 577, 0 flaky   | 1,636           | 3.4s      |
+
+What the patch alone did not explain: `@phosphor-icons/react` is prebundled whole in dev, and its 1,512 icon files build about 9,000 React elements as they load. That was 530 ms of browser CPU on every page load, and it arrived with the new UI, after the 292s run below. `lazyPhosphorIcons` in `apps/graffiti/vite.config.ts` defers it: browser CPU for the documents page went from 595 ms to 270 ms.
+
+Eight UI workers were no faster than six, so the cap stays at six.
+
+Done from the list below: items 7, 12 (except the admin rules and drag helpers), 13, 14, 15, and part of 16. The tests under `e2e/api/trpc` checked fate and `/api/search`, so they moved instead of going away. New coverage: upload to sealed PDF, rejection, the sender signing their own document, the scheduled sweeps, a wrong password.
+
+Product bugs the suite turned up, all fixed: pagination and the branding save bar went stale under React Compiler, a dialog reloaded the list with an old filter, and the signing-complete page never offered the download when the document was sealed while it was open.
+
+Open: `teams/team-preferences.spec.ts` "manage branding preferences" failed once in a full run (the select went back to "No") and passed on retry. 110 repeats did not reproduce it.
+
 ## Update, 2026-12-22 (Void 1.19, `6ed788643`)
 
 Void 1.19 shipped the dev routing fix (item 1) and builds Better Auth once per isolate (item 6). The suite still got slower:
