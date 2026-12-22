@@ -3,7 +3,6 @@ import { db } from "@graffiti/db/node";
 import { recipients } from "@graffiti/db/schema";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
@@ -18,6 +17,7 @@ import {
   updateEnvelopeDocumentMeta,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
 
 /**
  * Recipient signing groups are an SES feature: on AES/QES (CSC-mode)

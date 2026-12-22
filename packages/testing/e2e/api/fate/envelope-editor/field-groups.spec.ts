@@ -12,8 +12,6 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs
 import type { TCheckboxFieldMeta, TFieldMetaSchema } from "@graffiti/lib/types/field-meta";
 import { SignatureLevel } from "@graffiti/lib/types/signature-level";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
-import { expect, test } from "../../../fixtures/test";
-import type { APIRequestContext } from "../../../fixtures/test";
 
 import {
   apiCreateEnvelopeItem,
@@ -30,6 +28,8 @@ import {
 import { fateDeleteEnvelopeItem, fateNodes, fateSetFields } from "../../../fixtures/fate-editor";
 import { fateErrorCode } from "../../../fixtures/fate-envelope";
 import { postSignRoute } from "../../../fixtures/signing";
+import { expect, test } from "../../../fixtures/test";
+import type { APIRequestContext } from "../../../fixtures/test";
 
 type SetFieldsInput = Record<string, unknown> & { id?: string };
 

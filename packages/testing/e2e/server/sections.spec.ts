@@ -1,7 +1,7 @@
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

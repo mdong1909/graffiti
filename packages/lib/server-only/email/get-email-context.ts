@@ -1,10 +1,9 @@
-import { eq } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import type { TeamType } from "@graffiti/db/enums";
 import { teams } from "@graffiti/db/schema";
 import type { DocumentMeta, TeamClaim, TeamGlobalSettings } from "@graffiti/db/types";
 import type { BrandingSettings } from "@graffiti/email/providers/branding";
+import { eq } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { teamGlobalSettingsToBranding } from "../../utils/team-global-settings-to-branding";

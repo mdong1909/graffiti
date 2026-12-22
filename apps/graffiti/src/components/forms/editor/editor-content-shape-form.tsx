@@ -8,6 +8,7 @@ import { Switch } from "@graffiti/ui/primitives/switch";
 import { Group } from "@mantine/core";
 import { useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
+
 import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
 import type { TContentShapeFormSchema } from "~/components/general/envelope-editor/content-settings-form-provider";
 
@@ -17,6 +18,7 @@ import {
   EditorContentStrokeStyleField,
   EditorContentStrokeWidthField,
 } from "./editor-content-generic-field-forms";
+
 import classes from "./editor-form.module.css";
 
 /**

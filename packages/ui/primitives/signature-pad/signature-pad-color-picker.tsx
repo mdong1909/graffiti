@@ -7,6 +7,7 @@ import {
 } from "@graffiti/ui/primitives/select";
 
 import { cn } from "../../lib/utils";
+
 import classes from "./signature-pad.module.css";
 
 export type SignaturePadColorPickerProps = {

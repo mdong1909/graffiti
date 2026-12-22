@@ -1,4 +1,5 @@
 import { useRouter } from "@void/react";
+
 import { toHref } from "./href";
 
 type SearchParamsInit = URLSearchParams | Record<string, string>;

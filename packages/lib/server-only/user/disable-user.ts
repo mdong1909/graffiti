@@ -2,6 +2,7 @@ import { db } from "@graffiti/db";
 import { sessions, users, webhooks } from "@graffiti/db/schema";
 import { AppError } from "@graffiti/lib/errors/app-error";
 import { eq } from "drizzle-orm";
+
 import { logger } from "../../utils/logger";
 
 export type DisableUserOptions = {

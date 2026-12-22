@@ -6,11 +6,11 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
 import { and, eq } from "drizzle-orm";
-import { expect, test } from "../../fixtures/test";
-import type { Page } from "../../fixtures/test";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { callFate } from "../../fixtures/fate";
+import { expect, test } from "../../fixtures/test";
+import type { Page } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

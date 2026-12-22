@@ -4,11 +4,10 @@ import type {
   TGetTeamAnalyticsOverviewRequest,
   TGetTeamAnalyticsOverviewResponse,
 } from "@graffiti/lib/types/team/get-team-analytics.types";
-
 import { and, eq, gte, inArray, lt } from "drizzle-orm";
+
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { resolveTeamAnalyticsRange } from "../../utils/team-analytics-range";
-
 import {
   buildFirstSentCtes,
   calculateTeamAnalyticsCompletionRate,

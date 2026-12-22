@@ -24,17 +24,17 @@ import {
 } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { useState } from "react";
-import { toHref } from "~/client/href";
-import { DocumentShareButton } from "~/components/general/document/document-share-button";
 
 import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
 import type { TDocumentPageEnvelope } from "~/client/envelope/records";
+import { toHref } from "~/client/href";
 import { EnvelopeDeleteDialog } from "~/components/dialogs/envelope-delete-dialog";
 import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
 import { EnvelopeDuplicateDialog } from "~/components/dialogs/envelope-duplicate-dialog";
 import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
 import { EnvelopeRenameDialog } from "~/components/dialogs/envelope-rename-dialog";
 import { DocumentRecipientLinkCopyDialog } from "~/components/general/document/document-recipient-link-copy-dialog";
+import { DocumentShareButton } from "~/components/general/document/document-share-button";
 import { useCurrentTeam } from "~/providers/team";
 
 import classes from "./document-page-view-dropdown.module.css";

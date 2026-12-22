@@ -11,7 +11,9 @@ import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
 import { zodFormResolver } from "~/utils/zod-form-resolver";
+
 import { EditorGenericFontSizeField } from "./editor-field-generic-field-forms";
+
 import classes from "./editor-form.module.css";
 
 const ZSignatureFieldFormSchema = ZSignatureFieldMeta.pick({

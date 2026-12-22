@@ -6,14 +6,14 @@ import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
 import { customAlphabet } from "nanoid";
-import { getAppUrl } from "../../fixtures/app-url";
-import type { APIRequestContext, Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
 
+import { getAppUrl } from "../../fixtures/app-url";
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "../../fixtures/authentication";
 import { callFate } from "../../fixtures/fate";
 import type { FateResult } from "../../fixtures/fate";
 import { parseJsonText } from "../../fixtures/json";
+import type { APIRequestContext, Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 const WEBAPP_BASE_URL = getAppUrl();
 

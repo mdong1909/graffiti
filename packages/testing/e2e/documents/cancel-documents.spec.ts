@@ -6,13 +6,13 @@ import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { getAppUrl } from "../fixtures/app-url";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
 import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 test.describe.configure({ mode: "serial" });
 

@@ -3,7 +3,9 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { Box } from "@mantine/core";
 import { match } from "ts-pattern";
+
 import { usePasswordSetupRequest } from "../../../src/client/use-password-setup-request";
+
 import classes from "./form.module.css";
 
 export type PasswordSetupRequestProps = {

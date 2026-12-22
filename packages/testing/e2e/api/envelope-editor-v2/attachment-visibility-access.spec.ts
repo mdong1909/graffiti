@@ -4,13 +4,13 @@ import { envelopeAttachments } from "@graffiti/db/schema";
 import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../fixtures/test";
-import type { APIRequestContext } from "../../fixtures/test";
 
 import { apiSignInAs } from "../../fixtures/api-seeds";
 import { callFate } from "../../fixtures/fate";
 import { fateEnvelope } from "../../fixtures/fate-envelope";
 import { getSignRoute } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
+import type { APIRequestContext } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

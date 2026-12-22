@@ -6,6 +6,7 @@ import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
 import { and, eq } from "drizzle-orm";
+
 import { expectDevInboxMessageCount } from "../../fixtures/dev-inbox";
 import { completeDocumentWithTokenViaApi } from "../../fixtures/signing";
 import { expect, test } from "../../fixtures/test";

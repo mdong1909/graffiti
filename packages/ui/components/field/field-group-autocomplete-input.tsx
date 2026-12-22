@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { FLOATING_Z_INDEX } from "../../primitives/floating";
 import { Input } from "../../primitives/input";
 import { SearchOption } from "../../primitives/search-list";
+
 import classes from "./field.module.css";
 
 const CREATE_GROUP_OPTION_VALUE = "__create_group__";

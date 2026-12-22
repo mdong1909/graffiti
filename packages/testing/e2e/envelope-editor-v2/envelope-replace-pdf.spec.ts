@@ -1,13 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { FieldType } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopeItems, envelopes } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   clickAddMyselfButton,
@@ -18,6 +17,8 @@ import {
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getKonvaElementCountForPage } from "../fixtures/konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 test.use({
   storageState: {

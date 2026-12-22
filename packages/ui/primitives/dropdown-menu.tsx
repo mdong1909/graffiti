@@ -1,7 +1,6 @@
 import { Menu } from "@mantine/core";
 import { useMergedRef, useUncontrolled } from "@mantine/hooks";
 import * as React from "react";
-import { Slot } from "./slot";
 
 import { cn } from "../lib/utils";
 import type { FloatingPlacement } from "./floating";
@@ -13,6 +12,8 @@ import {
   usePlacement,
   useReportPlacement,
 } from "./floating";
+import { Slot } from "./slot";
+
 import classes from "./floating.module.css";
 
 type DropdownMenuContextValue = {

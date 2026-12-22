@@ -1,3 +1,4 @@
+import { logger } from "@graffiti/lib/utils/logger";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
@@ -18,11 +19,10 @@ import { Text } from "@mantine/core";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
-
 import { authClient } from "../../../../../src/client/auth-client";
 import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
 import { SettingsHeader } from "../../../../../src/components/general/settings-header";
+
 import classes from "../../../../../src/components/pages/settings/settings-pages.module.css";
 
 export default function SettingsSecurityLinkedAccounts() {

@@ -1,6 +1,7 @@
 import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
 import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
 import { AppError } from "@graffiti/lib/errors/app-error";
+import { logger } from "@graffiti/lib/utils/logger";
 import { VisuallyHidden } from "@mantine/core";
 import {
   CloudArrowUpIcon,
@@ -12,10 +13,10 @@ import type { PointerEvent } from "react";
 import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { cn } from "../../lib/utils";
 import { ControlNote } from "../control-note";
 import { checkSignatureValidity } from "./helper";
+
 import classes from "./signature-pad.module.css";
 
 const MIN_ZOOM = 0.25;

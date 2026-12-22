@@ -71,7 +71,6 @@ import {
 import type { TAdminTeamClaim } from "~/client/admin/teams-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-
 import { AdminTeamDeleteDialog } from "~/components/dialogs/admin-team-delete-dialog";
 import { AdminTeamMemberDeleteDialog } from "~/components/dialogs/admin-team-member-delete-dialog";
 import { AdminTeamMemberUpdateDialog } from "~/components/dialogs/admin-team-member-update-dialog";
@@ -79,9 +78,10 @@ import { AdminGlobalSettingsSection } from "~/components/general/admin-global-se
 import { ClaimLimitFields } from "~/components/general/claim-limit-fields";
 import { GenericErrorLayout } from "~/components/general/generic-error-layout";
 import { TeamUsagePanel } from "~/components/general/team-usage-panel";
-import classes from "~/components/pages/admin/admin-pages.module.css";
 
 import type { Props } from "./[id].server";
+
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
 export default function AdminTeamPage({ teamId, ...page }: Props) {
   if (!Number.isFinite(teamId) || teamId <= 0) {

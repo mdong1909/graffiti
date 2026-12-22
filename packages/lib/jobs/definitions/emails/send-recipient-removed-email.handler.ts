@@ -1,10 +1,10 @@
 import { db } from "@graffiti/db";
 import { envelopes } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { RecipientRemovedFromDocumentTemplate } from "@graffiti/email/templates/recipient-removed-from-document";
 import { eq } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";

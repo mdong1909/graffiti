@@ -30,6 +30,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
+
 import { DEFAULT_ENABLED_FILL_COLOR } from "~/components/forms/editor/editor-content-shape-form";
 import { ContentImageUploadDialog } from "~/components/general/envelope-editor/content-image-upload-dialog";
 import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
@@ -44,6 +45,7 @@ import {
   EnvelopeCanvasActionButton,
   EnvelopeCanvasActionDivider,
 } from "./envelope-canvas-action-bar";
+
 import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasContentActionsProps = {

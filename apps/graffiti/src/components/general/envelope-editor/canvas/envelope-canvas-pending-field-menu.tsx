@@ -2,6 +2,7 @@ import type { FieldType } from "@graffiti/db/enums";
 import { cn } from "@graffiti/ui/lib/utils";
 
 import { fieldButtonList } from "../envelope-editor-fields-drag-drop";
+
 import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasPendingFieldMenuProps = {

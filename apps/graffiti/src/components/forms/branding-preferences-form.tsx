@@ -48,6 +48,7 @@ import { useCurrentTeam } from "~/providers/team";
 import { useCspNonce } from "~/utils/nonce";
 
 import { FormStickySaveBar } from "./form-sticky-save-bar";
+
 import classes from "./branding-preferences-form.module.css";
 import formClasses from "./form.module.css";
 import preferencesClasses from "./preferences-form.module.css";

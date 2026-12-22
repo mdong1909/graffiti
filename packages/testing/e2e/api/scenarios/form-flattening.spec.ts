@@ -1,14 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { EnvelopeType } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
-
 import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
+
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../../fixtures/api-seeds";
 import { getStoredFile } from "../../fixtures/stored-file";
 import { expect, test } from "../../fixtures/test";

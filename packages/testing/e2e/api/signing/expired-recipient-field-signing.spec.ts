@@ -5,10 +5,10 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
 
 import { postSignRoute } from "../../fixtures/signing";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 /**
  * Field insertion must respect the recipient's signing window: an expired

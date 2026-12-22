@@ -5,8 +5,6 @@ import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
-import type { Page } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import {
@@ -21,6 +19,8 @@ import {
   toggleSigningOrder,
   updateEnvelopeDocumentMeta,
 } from "../fixtures/envelope-editor";
+import type { Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 const SIGNER_A = { email: "cc-order-signer-a@example.com", name: "Signer A" };
 const SIGNER_B = { email: "cc-order-signer-b@example.com", name: "Signer B" };

@@ -8,9 +8,10 @@ import { Link } from "@void/react";
 import { useState } from "react";
 
 import { authClient } from "~/client/auth-client";
-import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
 import type { Props } from "./signin.server";
+
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
 export default function TeamSignIn({
   teamName,

@@ -9,6 +9,7 @@
 // Keep the grid and page order in sync with `CONTENT_ALIGNMENT_GRID` and
 // `CONTENT_ALIGNMENT_PAGES` in that fixture.
 import path from "node:path";
+
 import { chromium } from "@playwright/test";
 
 const __dirname = import.meta.dirname;

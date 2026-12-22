@@ -18,8 +18,10 @@ import {
   parseTeamStatsSearchParams,
 } from "~/client/admin/teams-views";
 import type { TTeamStatsOrderByColumn } from "~/client/admin/teams-views";
+
 import { useSearchParams } from "../../../src/client/use-search-params";
 import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+
 import classes from "./tables.module.css";
 
 type OrderByColumn = TTeamStatsOrderByColumn;

@@ -6,13 +6,13 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
 import type Konva from "konva";
+
 import { apiSignInAs } from "../fixtures/api-seeds";
+import { apiSignin } from "../fixtures/authentication";
 import { attachContentImage } from "../fixtures/content-image";
+import { getPageCanvas } from "../fixtures/contents";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
-
-import { apiSignin } from "../fixtures/authentication";
-import { getPageCanvas } from "../fixtures/contents";
 
 /**
  * A sealed envelope has its contents imprinted on the PDF, so their images

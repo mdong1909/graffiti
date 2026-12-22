@@ -5,8 +5,8 @@ import { Anchor, Box, Group, Text, Title } from "@mantine/core";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { DateTime } from "luxon";
+
 import { toHref } from "~/client/href";
-import classes from "~/components/pages/team/team-documents.module.css";
 
 import { DocumentAuditLogDownloadButton } from "../../../../../../src/components/general/document/document-audit-log-download-button";
 import { DocumentCertificateDownloadButton } from "../../../../../../src/components/general/document/document-certificate-download-button";
@@ -15,8 +15,9 @@ import {
   FRIENDLY_STATUS_MAP,
 } from "../../../../../../src/components/general/document/document-status";
 import { DocumentLogsTable } from "../../../../../../src/components/tables/document-logs-table";
-
 import type { Props } from "./logs.server";
+
+import classes from "~/components/pages/team/team-documents.module.css";
 
 const formatRecipientText = (recipient: Pick<Recipient, "email" | "name" | "role">) => {
   let text = recipient.email;

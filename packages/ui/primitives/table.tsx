@@ -2,6 +2,7 @@ import { Table as MantineTable } from "@mantine/core";
 import * as React from "react";
 
 import { cn } from "../lib/utils";
+
 import classes from "./table.module.css";
 
 const Table = React.forwardRef<

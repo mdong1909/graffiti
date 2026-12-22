@@ -15,15 +15,15 @@ import { EditorEnvelopeView, editorEnvelopeRequest } from "~/client/envelope/edi
 import { useEnvelopeEditorTransport } from "~/client/envelope/use-envelope-editor-transport";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { toHref } from "~/client/href";
-import classes from "~/components/pages/team/team-settings.module.css";
 
 import { useSearchParams } from "../../../../../../src/client/use-search-params";
 import { EnvelopeEditor } from "../../../../../../src/components/general/envelope-editor/envelope-editor";
 import { EnvelopeEditorRenderProviderWrapper } from "../../../../../../src/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper";
 import { GenericErrorLayout } from "../../../../../../src/components/general/generic-error-layout";
 import { useCurrentTeam } from "../../../../../../src/providers/team";
-
 import type { Props } from "./edit.server";
+
+import classes from "~/components/pages/team/team-settings.module.css";
 
 export default function EnvelopeEditorPage({ teamUrl, envelopeId, ...page }: Props) {
   return (

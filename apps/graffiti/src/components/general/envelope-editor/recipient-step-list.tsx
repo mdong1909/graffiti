@@ -32,12 +32,12 @@ import {
   recipientSuggestionsRequest,
 } from "~/client/team/views";
 import type { TRecipientSuggestion } from "~/client/team/views";
-
 import { useCspNonce } from "~/utils/nonce";
 
 import { RecipientRow } from "./recipient-row";
 import { RecipientStepCard } from "./recipient-step-card";
 import type { DraggingType } from "./recipient-step-card";
+
 import classes from "./recipient-step-list.module.css";
 
 type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];

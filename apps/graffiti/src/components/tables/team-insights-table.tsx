@@ -1,6 +1,7 @@
 import type { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
 import type { TeamDetailedInsights } from "@graffiti/lib/server-only/admin/get-team-detailed-insights";
 import type { DateRange } from "@graffiti/lib/types/search-params";
+import { formatDate } from "@graffiti/lib/utils/format-date";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
 import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
@@ -10,11 +11,12 @@ import { Box, Group, Paper, Stack, Text } from "@mantine/core";
 import { CircleNotchIcon, TrendUpIcon, UsersIcon } from "@phosphor-icons/react";
 import { Link, useNavigation } from "@void/react";
 import { useTransition } from "react";
-import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
-import { formatDate } from "@graffiti/lib/utils/format-date";
 import { DateRangeFilter } from "~/components/filters/date-range-filter";
 import { DocumentStatus } from "~/components/general/document/document-status";
+
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+
 import classes from "./tables.module.css";
 
 type TeamInsightsTableProps = {

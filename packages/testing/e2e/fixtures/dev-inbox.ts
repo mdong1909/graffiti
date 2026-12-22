@@ -1,8 +1,9 @@
-import { expect } from "@playwright/test";
-import { E2E_BASE_URL } from "./dev-server";
-
 import { readFileSync } from "node:fs";
 import path from "node:path";
+
+import { expect } from "@playwright/test";
+
+import { E2E_BASE_URL } from "./dev-server";
 
 export type DevInboxMessage = {
   id: string;

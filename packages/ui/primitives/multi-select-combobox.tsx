@@ -5,6 +5,7 @@ import { matchesSearch } from "../lib/search-match";
 import { cn } from "../lib/utils";
 import { stopEscapeAtDropdown } from "./combobox";
 import { SearchEmpty, SearchList, SearchOption } from "./search-list";
+
 import classes from "./multi-select-combobox.module.css";
 
 type OptionValue = string | number | boolean | null;

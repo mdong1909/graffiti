@@ -3,7 +3,6 @@ import { documentAuditLogs, recipients } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
 import { and, eq, inArray } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
@@ -12,6 +11,7 @@ import {
   setRecipientName,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
 
 /**
  * A newly added recipient is created by the first autosave, and the editor

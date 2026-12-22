@@ -1,8 +1,7 @@
-import { eq, isNull, or, sql } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { UserSecurityAuditLogType } from "@graffiti/db/enums";
 import { users } from "@graffiti/db/schema";
+import { eq, isNull, or, sql } from "drizzle-orm";
 
 export const getUsersCount = async () => {
   return await db.$count(users, or(isNull(users.banned), eq(users.banned, false)));

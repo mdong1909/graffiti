@@ -1,5 +1,6 @@
 import { getTeams } from "@graffiti/lib/server-only/team/get-teams";
 import { defineHandler } from "void";
+
 import { toHref } from "~/client/href";
 
 import { getLandingPath } from "../src/server/landing-path";

@@ -24,6 +24,7 @@ import { extractInitials } from "../../../lib/utils/recipient-formatter";
 import { Avatar, AvatarFallback } from "../../primitives/avatar";
 import { FRIENDLY_FIELD_TYPE } from "../../primitives/document-flow/types";
 import { PopoverHover } from "../../primitives/popover";
+
 import classes from "./envelope-recipient-field-tooltip.module.css";
 
 interface EnvelopeRecipientFieldTooltipProps {

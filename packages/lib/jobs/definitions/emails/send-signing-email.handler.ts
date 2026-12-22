@@ -8,19 +8,18 @@ import {
   SendStatus,
 } from "@graffiti/db/enums";
 import { documentAuditLogs, envelopes, recipients, users } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentInviteEmailTemplate } from "@graffiti/email/templates/document-invite";
 import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
-import { AppError, AppErrorCode } from "../../../errors/app-error";
-import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import {
   RECIPIENT_ROLE_TO_EMAIL_TYPE,
   RECIPIENT_ROLES_DESCRIPTION,
 } from "../../../constants/recipient-roles";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
 import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
@@ -31,6 +30,7 @@ import { createDocumentAuditLogData } from "../../../utils/document-audit-logs";
 import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
 import { renderCustomEmailTemplate } from "../../../utils/render-custom-email-template";
 import type { JobRunIO } from "../../client/_internal/job";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 import type { TSendSigningEmailJobDefinition } from "./send-signing-email";
 
 export const run = async ({

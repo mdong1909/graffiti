@@ -1,10 +1,10 @@
 import { FieldType } from "@graffiti/db/enums";
-import type { APIRequestContext, Page } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { getCanvasBox, getPageCanvas } from "../fixtures/contents";
 import { getKonvaNodeClientRectForPage, isKonvaNodeVisibleForPage } from "../fixtures/konva";
+import type { APIRequestContext, Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 /**
  * A checked item draws its mark on top of its box. Konva only counts a click

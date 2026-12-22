@@ -2,6 +2,7 @@ import { isBase64Image, SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/sig
 import { useEffect, useRef } from "react";
 
 import { cn } from "../../lib/utils";
+
 import classes from "./signature-pad.module.css";
 
 const SIGNATURE_FONT_FAMILY = "Caveat";

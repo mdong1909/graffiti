@@ -3,6 +3,7 @@ import { getDocumentUploadSizeLimit } from "@graffiti/lib/constants/app";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
 import { getEnvelopeItemPermissions } from "@graffiti/lib/utils/envelope";
+import { logger } from "@graffiti/lib/utils/logger";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -28,9 +29,9 @@ import { EnvelopeItemDeleteDialog } from "~/components/dialogs/envelope-item-del
 import { useCurrentTeam } from "~/providers/team";
 import { useCspNonce } from "~/utils/nonce";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { EnvelopeEditorRecipientForm } from "./envelope-editor-recipient-form";
 import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
+
 import classes from "./envelope-editor-upload-page.module.css";
 
 type LocalFile = {

@@ -1,12 +1,12 @@
 import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { customAlphabet } from "nanoid";
-import type { Page } from "../../../fixtures/test";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSignin } from "../../../fixtures/authentication";
 import { callFate } from "../../../fixtures/fate";
 import { parseJsonText } from "../../../fixtures/json";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
 const nanoid = customAlphabet("1234567890abcdef", 10);
 

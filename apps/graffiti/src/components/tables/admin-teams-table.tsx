@@ -26,8 +26,10 @@ import {
   adminTeamsRequest,
   parsePagingSearchParams,
 } from "~/client/admin/teams-views";
+
 import { useSearchParams } from "../../../src/client/use-search-params";
 import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+
 import classes from "./tables.module.css";
 
 export const AdminTeamsTable = () => (

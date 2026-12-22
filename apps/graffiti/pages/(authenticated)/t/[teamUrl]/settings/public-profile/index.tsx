@@ -12,9 +12,10 @@ import type { TPublicProfileFormSchema } from "~/components/forms/public-profile
 import { PublicProfileForm } from "~/components/forms/public-profile-form";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { useCurrentTeam } from "~/providers/team";
-import classes from "~/components/pages/team/team-settings.module.css";
 
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/team/team-settings.module.css";
 
 export default function PublicProfilePage({ profile }: Props) {
   const team = useCurrentTeam();

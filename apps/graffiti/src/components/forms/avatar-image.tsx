@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import { postAccountRoute } from "~/client/account-route";
 import { AVATAR_MAX_BYTES } from "~/shared/avatar";
+
 import classes from "./avatar-image.module.css";
 import formClasses from "./form.module.css";
 

@@ -14,7 +14,6 @@ import { AvatarImageForm } from "../../../../src/components/forms/avatar-image";
 import { ProfileForm } from "../../../../src/components/forms/profile";
 import { SettingsHeader } from "../../../../src/components/general/settings-header";
 import { TeamEmailUsage } from "../../../../src/components/general/teams/team-email-usage";
-
 import type { Props } from "./index.server";
 
 export default function SettingsProfile({ userId, ...page }: Props) {

@@ -1,6 +1,4 @@
 import { nanoid } from "@graffiti/lib/universal/id";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   getPageCanvas,
@@ -16,6 +14,8 @@ import {
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * Zooming destroys and rebuilds the page's Konva stage. The selection is held

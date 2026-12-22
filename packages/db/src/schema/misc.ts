@@ -8,6 +8,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+
 import { users } from "./auth-tables";
 
 export const siteSettings = pgTable("SiteSettings", {

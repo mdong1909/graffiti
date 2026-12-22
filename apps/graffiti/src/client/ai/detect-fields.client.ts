@@ -1,8 +1,9 @@
+import { logger } from "@graffiti/lib/utils/logger";
 import { z } from "zod";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import type { RenderedPageImage } from "~/utils/render-envelope-page-images";
 import { buildDetectFormData } from "~/utils/render-envelope-page-images";
+
 import { ZNormalizedFieldWithContextSchema } from "../../shared/ai/detect-fields.types";
 import type { TDetectFieldsRequest } from "../../shared/ai/detect-fields.types";
 

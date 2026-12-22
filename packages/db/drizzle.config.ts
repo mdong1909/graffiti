@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+
 import { defineConfig } from "drizzle-kit";
 
 // drizzle-kit is not run through `tsx --env-file`, so it loads the app's `.env` itself.

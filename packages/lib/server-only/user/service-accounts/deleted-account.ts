@@ -1,6 +1,7 @@
 import { db } from "@graffiti/db";
 import { users } from "@graffiti/db/schema";
 import { eq } from "drizzle-orm";
+
 import { getAppUrl } from "../../../constants/app";
 import { getConfig } from "../../../utils/config";
 import { createPersonalTeam } from "../../team/create-team";

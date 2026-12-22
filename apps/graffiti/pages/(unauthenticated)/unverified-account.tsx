@@ -3,6 +3,7 @@ import { Box, Flex, Text, Title } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 
 import { SendConfirmationEmailForm } from "~/components/forms/send-confirmation-email";
+
 import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
 export default function UnverifiedAccount() {

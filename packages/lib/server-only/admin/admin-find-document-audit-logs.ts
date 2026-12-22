@@ -1,8 +1,7 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { EnvelopeType } from "@graffiti/db/enums";
 import { documentAuditLogs } from "@graffiti/db/schema";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import type { FindResultResponse } from "../../types/search-params";

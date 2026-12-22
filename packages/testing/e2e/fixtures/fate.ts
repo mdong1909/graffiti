@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page } from "@playwright/test";
+
 import { getAppUrl } from "./app-url";
 import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 import { readJson } from "./json";

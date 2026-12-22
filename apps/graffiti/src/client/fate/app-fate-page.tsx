@@ -5,6 +5,7 @@ import type { FatePageMode } from "void-fate/react";
 
 import { GenericErrorLayout } from "../../components/general/generic-error-layout";
 import type { FatePageLoaderData } from "../../shared/fate-page";
+
 import classes from "./app-fate-page.module.css";
 
 type AppFatePageProps = FatePageLoaderData & {

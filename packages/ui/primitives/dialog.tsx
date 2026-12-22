@@ -1,10 +1,11 @@
 import { FocusTrap, Modal, Text } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
 import * as React from "react";
-import { Slot } from "./slot";
 
 import { cn } from "../lib/utils";
+import { Slot } from "./slot";
 import { useHideOthers } from "./use-hide-others";
+
 import classes from "./dialog.module.css";
 
 type DialogContextValue = {

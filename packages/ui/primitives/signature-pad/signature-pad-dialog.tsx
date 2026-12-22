@@ -1,5 +1,4 @@
 import { Dialog, DialogClose, DialogContent, DialogFooter } from "@graffiti/ui/primitives/dialog";
-
 import { motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
 import { useState } from "react";
@@ -8,6 +7,7 @@ import { cn } from "../../lib/utils";
 import { Button } from "../button";
 import { SignaturePad } from "./signature-pad";
 import { SignatureRender } from "./signature-render";
+
 import classes from "./signature-pad.module.css";
 
 export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, "onChange"> & {

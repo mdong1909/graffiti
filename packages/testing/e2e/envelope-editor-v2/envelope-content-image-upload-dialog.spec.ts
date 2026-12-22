@@ -5,8 +5,6 @@ import { getContentImageUploadSizeLimit } from "@graffiti/lib/constants/envelope
 import { megabytesToBytes } from "@graffiti/lib/universal/unit-convertions";
 import { createCanvas } from "@napi-rs/canvas";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { FileChooser, Page } from "../fixtures/test";
 
 import {
   getContentActionButton,
@@ -17,6 +15,8 @@ import {
   waitForContentsAutosave,
 } from "../fixtures/contents";
 import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
+import type { FileChooser, Page } from "../fixtures/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 

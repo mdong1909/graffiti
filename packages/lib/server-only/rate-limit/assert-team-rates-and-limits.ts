@@ -1,9 +1,8 @@
-import { eq } from "drizzle-orm";
-import { match } from "ts-pattern";
-
 import { db } from "@graffiti/db";
 import { teams } from "@graffiti/db/schema";
 import type { TeamClaim } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
+import { match } from "ts-pattern";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { ZRateLimitArraySchema } from "../../types/subscription";

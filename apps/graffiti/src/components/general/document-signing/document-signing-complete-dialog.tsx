@@ -42,7 +42,6 @@ import { z } from "zod";
 
 import { AccessAuth2FAForm } from "~/components/general/document-signing/access-auth-2fa-form";
 import { DocumentSigningDisclosure } from "~/components/general/document-signing/document-signing-disclosure";
-
 import { getSigningCompletionErrorMessage } from "~/utils/error-messages";
 
 import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";

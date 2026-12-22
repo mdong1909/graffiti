@@ -4,10 +4,10 @@ import { documentMetas, recipients } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSeedPendingDocument } from "../../fixtures/api-seeds";
 import { postSignRoute, readSignRouteError } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 test("a recipient can reject a document only when its current settings allow rejection", async ({
   request,

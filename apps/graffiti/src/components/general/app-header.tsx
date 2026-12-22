@@ -4,15 +4,16 @@ import { ListIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "@void/react";
 import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
-import { toHref } from "~/client/href";
 
+import { toHref } from "~/client/href";
 import { BrandingLogo } from "~/components/general/branding-logo";
-import classes from "./app-header.module.css";
 
 import { AppCommandMenu } from "./app-command-menu";
 import { AppNavDesktop } from "./app-nav-desktop";
 import { AppNavMobile } from "./app-nav-mobile";
 import { TeamMenuSwitcher } from "./team-menu-switcher";
+
+import classes from "./app-header.module.css";
 
 export type HeaderProps = HTMLAttributes<HTMLDivElement> & {
   /** Span the full viewport width instead of the centered 1280px container. */

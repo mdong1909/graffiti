@@ -1,5 +1,6 @@
 // packages/testing/scripts/generate-overflow-test-pdf.mjs
 import path from "node:path";
+
 import { chromium } from "@playwright/test";
 
 const __dirname = import.meta.dirname;

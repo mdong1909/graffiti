@@ -3,12 +3,12 @@ import { teams } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import type { Page } from "../../../fixtures/test";
-import { expect, test } from "../../../fixtures/test";
 
 import { newAnonymousApi } from "../../../fixtures/api-contexts";
 import { apiSignin } from "../../../fixtures/authentication";
 import { callFate } from "../../../fixtures/fate";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

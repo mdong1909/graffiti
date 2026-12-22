@@ -27,6 +27,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "../../client/auth-client";
+
 import classes from "./tables.module.css";
 
 export type SettingsSecurityPasskeyTableActionsProps = {

@@ -2,9 +2,10 @@ import { Tabs as MantineTabs } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import type { ReactNode } from "react";
 import * as React from "react";
-import { Slot } from "./slot";
 
 import { cn } from "../lib/utils";
+import { Slot } from "./slot";
+
 import classes from "./tabs.module.css";
 
 type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange" | "dir"> & {

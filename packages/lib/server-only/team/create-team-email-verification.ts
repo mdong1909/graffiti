@@ -2,6 +2,7 @@ import { db } from "@graffiti/db";
 import { isUniqueViolation } from "@graffiti/db/errors";
 import { teamEmails, teamEmailVerifications } from "@graffiti/db/schema";
 import type { Team } from "@graffiti/db/types";
+import { sendMail } from "@graffiti/email/mailer";
 import { ConfirmTeamEmailTemplate } from "@graffiti/email/templates/confirm-team-email";
 import { getAppUrl } from "@graffiti/lib/constants/app";
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
@@ -10,7 +11,6 @@ import { createTokenVerification } from "@graffiti/lib/utils/token-verification"
 import { eq } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { logger } from "../../utils/logger";
 import { getEmailContext } from "../email/get-email-context";
 import { buildTeamAccessCondition } from "./team-access";

@@ -16,12 +16,12 @@ import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { and, count, eq } from "drizzle-orm";
-import type { Page } from "../../../fixtures/test";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSignin } from "../../../fixtures/authentication";
 import { expectDevInboxMessageCount, waitForDevInboxMessage } from "../../../fixtures/dev-inbox";
 import { callFate } from "../../../fixtures/fate";
+import type { Page } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

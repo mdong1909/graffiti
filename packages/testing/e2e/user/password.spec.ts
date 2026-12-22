@@ -1,10 +1,10 @@
 import { seedUser } from "@graffiti/db/seed/users";
-import { getAppUrl } from "../fixtures/app-url";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";
 import { getDevInboxLink, waitForDevInboxMessage } from "../fixtures/dev-inbox";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const WEBAPP_BASE_URL = getAppUrl();
 

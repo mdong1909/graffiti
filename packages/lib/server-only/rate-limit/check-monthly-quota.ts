@@ -1,7 +1,6 @@
-import { sql } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { teamMonthlyStats } from "@graffiti/db/schema";
+import { sql } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { jobs } from "../../jobs/client";

@@ -1,7 +1,6 @@
-import { and, desc, inArray } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { webhooks } from "@graffiti/db/schema";
+import { and, desc, inArray } from "drizzle-orm";
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
 import { buildWebhookTeamAccessCondition } from "./team-access";

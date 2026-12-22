@@ -2,10 +2,10 @@ import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
 import { seedDocuments, seedTeamDocuments } from "@graffiti/db/seed/documents";
 import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentTabCount } from "../fixtures/documents";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: search respects team document visibility", async ({ page }) => {
   const { user: owner, team } = await seedUser();

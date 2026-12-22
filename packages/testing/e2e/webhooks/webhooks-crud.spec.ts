@@ -7,11 +7,11 @@ import { assertFound } from "@graffiti/db/seed/utils";
 import { WEBHOOK_EVENT_TYPE } from "@graffiti/lib/types/webhook-event";
 import { alphaid } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
-import { getAppUrl } from "../fixtures/app-url";
-import { expect, test } from "../fixtures/test";
 
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { clickDropdownMenuItem, expectTextToBeVisible } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
 import { seedWebhook } from "../fixtures/webhook-receiver";
 
 test("[WEBHOOKS]: create webhook", async ({ page }) => {

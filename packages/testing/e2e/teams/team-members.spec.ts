@@ -2,10 +2,10 @@ import { TeamMemberRole } from "@graffiti/db/enums";
 import { seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { alphaid as nanoid } from "@graffiti/lib/universal/id";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: can remove a team member", async ({ page }) => {
   const { user: owner, team } = await seedUser();

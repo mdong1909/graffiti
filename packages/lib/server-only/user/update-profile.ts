@@ -2,6 +2,7 @@ import { db } from "@graffiti/db";
 import { UserSecurityAuditLogType } from "@graffiti/db/enums";
 import { userSecurityAuditLogs, users } from "@graffiti/db/schema";
 import { eq } from "drizzle-orm";
+
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import type { ApiRequestMetadata } from "../../universal/extract-request-metadata";
 

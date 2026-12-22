@@ -21,6 +21,7 @@ import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-
 import { formatFieldsRemaining } from "../document-signing/signing-progress";
 import { EnvelopeSignerCompleteDialog } from "./envelope-signing-complete-dialog";
 import { EnvelopeSignerRejectDialog } from "./envelope-signing-reject-dialog";
+
 import classes from "./envelope-signer-header.module.css";
 
 export const EnvelopeSignerHeader = () => {

@@ -1,21 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes, fields, signatures, users } from "@graffiti/db/schema";
 import { seedAlignmentTestDocument } from "@graffiti/db/seed/initial-seed";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
 import { getEnvelopeItemPdfUrl } from "@graffiti/lib/utils/envelope-download";
 import { createCanvas } from "@napi-rs/canvas";
 import { and, eq, or } from "drizzle-orm";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pixelMatch from "pixelmatch";
 import { PNG } from "pngjs";
-import type { TestInfo } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
 import { isBase64Image } from "../../../lib/constants/signatures";
 import { ALIGNMENT_TEST_FIELDS } from "../../constants/field-alignment-pdf";
 import { FIELD_META_TEST_FIELDS } from "../../constants/field-meta-pdf";
@@ -27,6 +26,8 @@ import {
 } from "../fixtures/api-seeds";
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
+import type { TestInfo } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
 

@@ -3,6 +3,7 @@ import { users } from "@graffiti/db/schema";
 import type { Envelope, Recipient } from "@graffiti/db/types";
 import { eq } from "drizzle-orm";
 import { match } from "ts-pattern";
+
 import type { TDocumentAuth, TDocumentAuthMethods } from "../../types/document-auth";
 import { DocumentAuth } from "../../types/document-auth";
 import { extractDocumentAuthMethods } from "../../utils/document-auth";

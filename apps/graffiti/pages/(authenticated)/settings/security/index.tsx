@@ -11,7 +11,6 @@ import { ViewRecoveryCodesDialog } from "../../../../src/components/forms/2fa/vi
 import { PasswordForm } from "../../../../src/components/forms/password";
 import { PasswordSetupRequestButton } from "../../../../src/components/forms/password-setup-request-button";
 import { SettingsHeader } from "../../../../src/components/general/settings-header";
-
 import type { Props } from "./index.server";
 
 export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {

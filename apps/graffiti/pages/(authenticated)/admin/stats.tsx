@@ -18,10 +18,11 @@ import { AdminStatsSignerConversionChart } from "~/components/general/admin-stat
 import { AdminStatsUsersWithDocumentsChart } from "~/components/general/admin-stats-users-with-documents";
 import { CardMetric } from "~/components/general/metric-card";
 import { SettingsHeader } from "~/components/general/settings-header";
-import classes from "~/components/pages/admin/admin-pages.module.css";
 
 import { version } from "../../../package.json";
 import type { Props } from "./stats.server";
+
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
 export default function AdminStatsPage({
   usersCount,

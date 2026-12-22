@@ -9,16 +9,16 @@ import {
   createDocumentAuthOptions,
   createRecipientAuthOptions,
 } from "@graffiti/lib/utils/document-auth";
+
+import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
   clickSigningField,
   getCompleteButton,
   insertSigningFields,
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
-import { expect, test } from "../fixtures/test";
-
-import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
 

@@ -1,17 +1,18 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+
 import { EnvelopeType, RecipientRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
-import { seedTeam } from "@graffiti/db/seed/teams";
-import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
-import { expect, test } from "../fixtures/test";
-
 import { envelopes, teamGlobalSettings, teams } from "@graffiti/db/schema";
+import { seedTeam } from "@graffiti/db/seed/teams";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
 import { eq } from "drizzle-orm";
+
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

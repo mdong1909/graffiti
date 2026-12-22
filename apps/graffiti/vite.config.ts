@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import path from "node:path";
+
 import { voidReact } from "@void/react/plugin";
 import autoprefixer from "autoprefixer";
 import { fate } from "react-fate/vite";

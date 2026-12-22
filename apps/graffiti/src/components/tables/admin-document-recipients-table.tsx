@@ -16,6 +16,7 @@ import { match } from "ts-pattern";
 
 import { AdminDocumentRecipientItemTable } from "./admin-document-recipient-item-table";
 import type { RecipientItemProps } from "./admin-document-recipient-item-table";
+
 import classes from "./tables.module.css";
 
 export type AdminDocumentRecipientsTableProps = {

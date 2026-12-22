@@ -1,6 +1,5 @@
 import { useEffectOnce } from "@graffiti/lib/client-only/hooks/use-effect-once";
 import { SIGNATURE_CANVAS_DPI } from "@graffiti/lib/constants/signatures";
-
 import { VisuallyHidden } from "@mantine/core";
 import { ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import type { StrokeOptions } from "perfect-freehand";
@@ -12,6 +11,7 @@ import { cn } from "../../lib/utils";
 import { checkSignatureValidity, getSvgPathFromStroke } from "./helper";
 import { Point } from "./point";
 import { SignaturePadColorPicker } from "./signature-pad-color-picker";
+
 import classes from "./signature-pad.module.css";
 
 export type SignaturePadDrawProps = {

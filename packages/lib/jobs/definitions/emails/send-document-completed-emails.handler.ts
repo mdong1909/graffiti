@@ -1,11 +1,10 @@
 import { db } from "@graffiti/db";
 import { DocumentSource, EnvelopeType, RecipientRole } from "@graffiti/db/enums";
 import { documentAuditLogs } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentCompletedEmailTemplate } from "@graffiti/email/templates/document-completed";
 import { createElement } from "react";
-import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { assertTeamRatesAndLimits } from "../../../server-only/rate-limit/assert-team-rates-and-limits";
@@ -18,6 +17,7 @@ import { isRecipientEmailValidForSending } from "../../../utils/recipients";
 import { renderCustomEmailTemplate } from "../../../utils/render-custom-email-template";
 import { formatDocumentsPath } from "../../../utils/teams";
 import type { JobRunIO } from "../../client/_internal/job";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 import type { TSendDocumentCompletedEmailsJobDefinition } from "./send-document-completed-emails";
 
 export const run = async ({

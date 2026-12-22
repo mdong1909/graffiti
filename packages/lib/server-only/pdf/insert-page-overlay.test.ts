@@ -1,11 +1,5 @@
 import { readFileSync } from "node:fs";
-
 import path from "node:path";
-import { createPdfImage, pdfImageToDomImage } from "@graffiti/pdf-canvas";
-import { PDF, PdfArray, PdfDict, PdfNumber } from "@libpdf/core";
-import { createCanvas } from "@napi-rs/canvas";
-import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
-import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { setPdfFontSource } from "@graffiti/lib/server-only/pdf/fonts";
 import { insertPageOverlays } from "@graffiti/lib/server-only/pdf/insert-page-overlay";
@@ -14,6 +8,11 @@ import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
 } from "@graffiti/lib/types/envelope-content-meta";
+import { createPdfImage, pdfImageToDomImage } from "@graffiti/pdf-canvas";
+import { PDF, PdfArray, PdfDict, PdfNumber } from "@libpdf/core";
+import { createCanvas } from "@napi-rs/canvas";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 /**
  * A box content covering 10-60% horizontally and 20-45% vertically.

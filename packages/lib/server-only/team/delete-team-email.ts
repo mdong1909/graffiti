@@ -1,12 +1,12 @@
 import { db } from "@graffiti/db";
 import { teamEmails } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { TeamEmailRemovedTemplate } from "@graffiti/email/templates/team-email-removed";
 import { getAppUrl } from "@graffiti/lib/constants/app";
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "@graffiti/lib/constants/teams";
 import { and, eq, exists, or } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { getEmailContext } from "../email/get-email-context";
 import { buildTeamAccessCondition } from "./team-access";

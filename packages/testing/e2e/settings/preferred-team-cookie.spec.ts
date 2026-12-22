@@ -1,9 +1,9 @@
 import { TeamMemberRole } from "@graffiti/db/enums";
 import { seedTeam, seedTeamMembers } from "@graffiti/db/seed/teams";
-import type { Page } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import type { Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 test.describe("Preferred team cookie", () => {
   test("switching team in the settings switcher records that team", async ({ page }) => {

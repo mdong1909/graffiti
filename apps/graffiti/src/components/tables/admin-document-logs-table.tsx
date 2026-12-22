@@ -26,6 +26,7 @@ import {
 import { useSearchParams } from "~/client/use-search-params";
 import { useUpdateSearchParams } from "~/client/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
+
 import classes from "./tables.module.css";
 
 export type AdminDocumentLogsTableProps = {

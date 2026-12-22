@@ -2,8 +2,6 @@ import { DocumentStatus, DocumentVisibility, TeamMemberRole } from "@graffiti/db
 import { seedBlankDocument, seedDocuments, seedTeamDocuments } from "@graffiti/db/seed/documents";
 import { seedTeam, seedTeamEmail, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
@@ -13,6 +11,8 @@ import {
 } from "../fixtures/documents";
 import { getEnvelopeEditorSettingsTrigger } from "../fixtures/envelope-editor";
 import { clickDropdownMenuItem, expectStatusTextToBeVisible } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const openVisibilitySettings = async (page: Page) => {
   await getEnvelopeEditorSettingsTrigger(page).click();

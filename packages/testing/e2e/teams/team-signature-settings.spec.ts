@@ -1,8 +1,8 @@
 import { seedTeamDocumentWithMeta } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: check that default team signature settings are all enabled", async ({ page }) => {
   const { user, team } = await seedUser();

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { getRecipientColorStyles } from "../../lib/recipient-color-classes";
 import type { TRecipientColor } from "../../lib/recipient-colors";
 import { cn } from "../../lib/utils";
+
 import classes from "./field.module.css";
 
 const BAR_OFFSET_PX = 4;

@@ -12,15 +12,16 @@ import {
 } from "@graffiti/ui/primitives/dialog";
 import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { useRouter } from "@void/react";
 import { useState, useTransition } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
 
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { AdminResultView } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+
 import classes from "./dialogs.module.css";
 
 export type AdminUserDeleteDialogProps = {

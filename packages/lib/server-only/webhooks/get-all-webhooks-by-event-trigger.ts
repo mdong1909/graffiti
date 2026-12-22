@@ -1,6 +1,5 @@
-import { and, arrayContains, eq } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
+import { and, arrayContains, eq } from "drizzle-orm";
 
 import type { TWebhookDocumentEventType } from "../../types/webhook-event";
 import { buildWebhookTeamAccessCondition } from "./team-access";

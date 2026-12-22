@@ -1,9 +1,11 @@
 import { db } from "@graffiti/db";
 import { teamAuthenticationPortals } from "@graffiti/db/schema";
 import { eq } from "drizzle-orm";
+
 import { getEncryptionKey } from "../../constants/crypto";
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from "../../constants/teams";
 import { AppError, AppErrorCode } from "../../errors/app-error";
+import type { TUpdateTeamAuthenticationPortalRequest } from "../../types/team/update-team-authentication-portal.types";
 import { symmetricDecrypt, symmetricEncrypt } from "../../universal/crypto";
 import { buildTeamAccessCondition } from "./team-access";
 import {
@@ -12,8 +14,6 @@ import {
   fetchOidcDiscoveryDocument,
   upsertTeamSsoProvider,
 } from "./team-sso-provider";
-
-import type { TUpdateTeamAuthenticationPortalRequest } from "../../types/team/update-team-authentication-portal.types";
 
 type UpdateTeamAuthenticationPortalOptions = {
   userId: number;

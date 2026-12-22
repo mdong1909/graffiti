@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import type { Control, FieldValues, Path } from "react-hook-form";
 
 import { RateLimitArrayInput } from "./rate-limit-array-input";
+
 import classes from "./claim-limit-fields.module.css";
 
 /**

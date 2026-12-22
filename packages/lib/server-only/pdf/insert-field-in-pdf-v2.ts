@@ -1,6 +1,5 @@
 // sort-imports-ignore
 import "../konva/pdf-backend";
-
 import type { EnvelopeContent, FieldWithSignature } from "@graffiti/db/types";
 import { domCanvasToPdfCanvas, toPdfBytes } from "@graffiti/pdf-canvas";
 import Konva from "konva";

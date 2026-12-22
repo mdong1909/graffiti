@@ -1,6 +1,4 @@
 import type Konva from "konva";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   getCanvasBox,
@@ -15,6 +13,8 @@ import {
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * A selected item's resize handles reach a little into the item, so they are

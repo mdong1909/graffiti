@@ -10,6 +10,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { PDFViewerProps } from "./pdf-viewer";
 import { PdfViewerLoadingState } from "./pdf-viewer-states";
+
 import classes from "./pdf-viewer.module.css";
 
 const PDFViewer = lazy(async () => import("./pdf-viewer"));

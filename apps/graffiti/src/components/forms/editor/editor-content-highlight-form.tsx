@@ -1,4 +1,5 @@
 import { DEFAULT_CONTENT_HIGHLIGHT_COLOR } from "@graffiti/lib/types/envelope-content-meta";
+
 import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
 import type { TContentHighlightFormSchema } from "~/components/general/envelope-editor/content-settings-form-provider";
 
@@ -6,6 +7,7 @@ import {
   EditorContentColorField,
   EditorContentOpacityField,
 } from "./editor-content-generic-field-forms";
+
 import classes from "./editor-form.module.css";
 
 export const EditorContentHighlightForm = () => {

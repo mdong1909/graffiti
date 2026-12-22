@@ -11,6 +11,7 @@ import { GenericErrorLayout } from "../../src/components/general/generic-error-l
 import { TeamQuotaBanner } from "../../src/components/general/teams/team-quota-banner";
 import { VerifyEmailBanner } from "../../src/components/general/verify-email-banner";
 import { TeamProvider } from "../../src/providers/team";
+
 import classes from "../../src/components/pages/authenticated-layout.module.css";
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {

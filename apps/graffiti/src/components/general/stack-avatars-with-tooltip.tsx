@@ -25,6 +25,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { StackAvatar } from "./stack-avatar";
+
 import classes from "./stack-avatars-with-tooltip.module.css";
 
 export type StackAvatarsWithTooltipProps = {

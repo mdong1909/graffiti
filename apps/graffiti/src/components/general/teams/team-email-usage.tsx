@@ -9,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@graffiti/ui/primitives/dialog";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { Box, Text } from "@mantine/core";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
@@ -16,7 +17,6 @@ import { useFateClient } from "react-fate";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamEmailIdView } from "~/client/team/views";
 
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import classes from "./teams.module.css";
 
 export type TeamEmailUsageProps = {

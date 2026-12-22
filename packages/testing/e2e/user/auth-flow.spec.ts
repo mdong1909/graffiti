@@ -1,14 +1,14 @@
 import { db } from "@graffiti/db/node";
-import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
-
 import { teamMembers, teams, users } from "@graffiti/db/schema";
+import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { eq } from "drizzle-orm";
+
 import { checkSessionValid } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 

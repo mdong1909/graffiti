@@ -5,6 +5,7 @@ import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ElementType, React
 
 import { cn } from "../lib/utils";
 import { SkeletonAvatar, SkeletonLine } from "./skeletons";
+
 import classes from "./row-list.module.css";
 
 export type RowListProps = ComponentPropsWithoutRef<"ul"> & {

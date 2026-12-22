@@ -4,13 +4,13 @@ import { documentAuditLogs, fields } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
 import { and, eq } from "drizzle-orm";
-import type { TGetEnvelopeResponse } from "../fixtures/api-seeds";
-import type { APIRequestContext, Page } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
+import type { TGetEnvelopeResponse } from "../fixtures/api-seeds";
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { getCanvasBox, getPageCanvas } from "../fixtures/contents";
 import { getKonvaFieldTextForPage } from "../fixtures/konva";
+import type { APIRequestContext, Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 test.describe("V2 envelope text field signing", () => {
   test("dialog opens on release with the textarea focused and existing text selected", async ({

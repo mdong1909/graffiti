@@ -27,20 +27,21 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useState } from "react";
+
 import { useEnvelopeScreenRefresh } from "~/client/envelope/envelope-screen-refresh";
 import type { TDocumentRow } from "~/client/envelope/records";
 import { toHref } from "~/client/href";
-import { DocumentShareButton } from "~/components/general/document/document-share-button";
-
 import { EnvelopeCancelDialog } from "~/components/dialogs/envelope-cancel-dialog";
 import { EnvelopeDeleteDialog } from "~/components/dialogs/envelope-delete-dialog";
 import { EnvelopeDuplicateDialog } from "~/components/dialogs/envelope-duplicate-dialog";
 import { EnvelopeRedistributeDialog } from "~/components/dialogs/envelope-redistribute-dialog";
 import { DocumentRecipientLinkCopyDialog } from "~/components/general/document/document-recipient-link-copy-dialog";
+import { DocumentShareButton } from "~/components/general/document/document-share-button";
 import { useCurrentTeam } from "~/providers/team";
 
 import { EnvelopeDownloadDialog } from "../dialogs/envelope-download-dialog";
 import { EnvelopeRenameDialog } from "../dialogs/envelope-rename-dialog";
+
 import classes from "./tables.module.css";
 
 export type DocumentsTableActionDropdownProps = {

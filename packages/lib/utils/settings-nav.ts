@@ -17,6 +17,7 @@ import {
   WarningIcon,
   WebhooksLogoIcon,
 } from "@phosphor-icons/react";
+
 import { canExecuteTeamAction } from "./teams";
 
 export type SettingsNavScope = "team" | "account" | "admin";

@@ -6,11 +6,11 @@ import { Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useMemo } from "react";
 import { auth } from "void/client";
+
 import { toHref } from "~/client/href";
+import { useOptionalCurrentTeam } from "~/providers/team";
 
 import classes from "./app-nav-mobile.module.css";
-
-import { useOptionalCurrentTeam } from "~/providers/team";
 
 export type AppNavMobileProps = {
   isMenuOpen: boolean;

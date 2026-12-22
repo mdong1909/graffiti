@@ -13,6 +13,7 @@ import {
 import { Input } from "@graffiti/ui/primitives/input";
 import { Label } from "@graffiti/ui/primitives/label";
 import { Notice } from "@graffiti/ui/primitives/notice";
+import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { Text } from "@mantine/core";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
@@ -21,7 +22,6 @@ import { auth } from "void/client";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { ViewerProfileView } from "~/client/viewer/views";
 
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import classes from "./account-delete-dialog.module.css";
 import shared from "./dialogs.module.css";
 

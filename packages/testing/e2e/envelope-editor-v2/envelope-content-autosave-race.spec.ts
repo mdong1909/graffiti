@@ -3,8 +3,6 @@ import { dataContents, envelopeContents } from "@graffiti/db/schema";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { createCanvas } from "@napi-rs/canvas";
 import { eq, inArray } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   getContentActionButton,
@@ -25,6 +23,8 @@ import {
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * Editing a content while its first save is still on the wire must not make

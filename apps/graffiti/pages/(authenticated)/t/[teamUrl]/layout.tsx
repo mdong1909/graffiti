@@ -3,11 +3,12 @@ import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 
 import { toHref } from "~/client/href";
-import classes from "~/components/pages/team/team-settings.module.css";
 
 import { getLayoutMode } from "../../../../src/client/layout-mode";
 import { GenericErrorLayout } from "../../../../src/components/general/generic-error-layout";
 import { useOptionalCurrentTeam } from "../../../../src/providers/team";
+
+import classes from "~/components/pages/team/team-settings.module.css";
 
 export default function TeamLayout({ children }: { children: ReactNode }) {
   const team = useOptionalCurrentTeam();

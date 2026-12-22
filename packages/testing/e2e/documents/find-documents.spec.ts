@@ -17,7 +17,6 @@ import { seedTeam, seedTeamEmail, seedTeamMember, seedTeamMembers } from "@graff
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { and, eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
@@ -25,6 +24,7 @@ import {
   checkDocumentTabCount,
   toggleDocumentSenderFilter,
 } from "../fixtures/documents";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({
   mode: "parallel",

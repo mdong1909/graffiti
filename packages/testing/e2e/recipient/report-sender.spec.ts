@@ -5,10 +5,10 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 import { and, eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { waitForHydration } from "../fixtures/hydration";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const getEmailReports = async (teamId: number) => {
   const stat = await db.query.teamMonthlyStats.findFirst({

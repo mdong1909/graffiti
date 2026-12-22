@@ -3,10 +3,10 @@ import { db } from "@graffiti/db/node";
 import { envelopes, fields } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSeedPendingDocument } from "../../fixtures/api-seeds";
 import { postSignRoute } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 type SeededEnvelopes = {
   assistantToken: string;

@@ -1,5 +1,6 @@
 import { boolean, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
+
 import { users } from "./auth-tables";
 import { userSecurityAuditLogTypeEnum } from "./enums";
 import { teams } from "./teams";

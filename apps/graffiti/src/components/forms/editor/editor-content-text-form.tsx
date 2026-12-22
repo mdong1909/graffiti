@@ -8,6 +8,7 @@ import {
 } from "@graffiti/ui/primitives/form/form";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
 import { Group } from "@mantine/core";
+
 import { useContentSettingsForm } from "~/components/general/envelope-editor/content-settings-form-provider";
 import type { TContentTextFormSchema } from "~/components/general/envelope-editor/content-settings-form-provider";
 
@@ -19,6 +20,7 @@ import {
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
 } from "./editor-field-generic-field-forms";
+
 import classes from "./editor-form.module.css";
 
 export const EditorContentTextForm = () => {

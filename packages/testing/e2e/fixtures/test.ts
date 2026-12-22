@@ -1,7 +1,6 @@
+import { setConfigSource } from "@graffiti/lib/utils/config";
 import type { Page } from "@playwright/test";
 import { test as base } from "@playwright/test";
-
-import { setConfigSource } from "@graffiti/lib/utils/config";
 
 import { E2E_BASE_URL } from "./dev-server";
 

@@ -1,6 +1,7 @@
 import { cn } from "@graffiti/ui/lib/utils";
 
 import type { ContentDragDropItem } from "../envelope-editor-content-drag-drop";
+
 import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasPendingContentMenuProps = {

@@ -4,9 +4,10 @@ import { Link } from "@void/react";
 
 import { SignInForm } from "~/components/forms/signin";
 import { SIGNUP_ERROR_MESSAGES } from "~/components/forms/signup";
-import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
 import type { Props } from "./signin.server";
+
+import classes from "~/components/pages/unauthenticated/auth-page.module.css";
 
 export default function SignIn({
   isGoogleSSOEnabled,

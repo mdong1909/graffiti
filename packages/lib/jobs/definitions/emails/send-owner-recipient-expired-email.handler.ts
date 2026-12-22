@@ -1,10 +1,10 @@
 import { db } from "@graffiti/db";
 import { envelopes, recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-expired";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";

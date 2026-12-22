@@ -48,9 +48,10 @@ import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamAuthenticationPortalView, teamAuthenticationPortalRequest } from "~/client/team/views";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { useCurrentTeam } from "~/providers/team";
-import classes from "~/components/pages/settings/settings-pages.module.css";
 
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/settings/settings-pages.module.css";
 
 const ZProviderFormSchema = ZUpdateTeamAuthenticationPortalRequestSchema.shape.data
   .pick({

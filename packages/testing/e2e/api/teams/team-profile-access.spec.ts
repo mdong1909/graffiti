@@ -1,12 +1,12 @@
 import { TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
-import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
-import { expect, test } from "../../fixtures/test";
-
 import { teamProfiles, teams } from "@graffiti/db/schema";
+import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
 import { eq } from "drizzle-orm";
+
 import { apiSignin } from "../../fixtures/authentication";
 import { callFate } from "../../fixtures/fate";
+import { expect, test } from "../../fixtures/test";
 import type { Page } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });

@@ -1,19 +1,19 @@
 import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
+import { accounts, envelopes, teams, users } from "@graffiti/db/schema";
 import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedTeamMembers } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
+import { assertFound } from "@graffiti/db/seed/utils";
 import type { User } from "@graffiti/db/types";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { teamSsoProviderId } from "@graffiti/lib/utils/team-authentication-portal";
+import { eq, like, sql } from "drizzle-orm";
+
 import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 import type { Page } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
-
-import { accounts, envelopes, teams, users } from "@graffiti/db/schema";
-import { assertFound } from "@graffiti/db/seed/utils";
-import { eq, like, sql } from "drizzle-orm";
-import { apiSignin } from "../fixtures/authentication";
 
 test.describe.configure({ mode: "parallel" });
 

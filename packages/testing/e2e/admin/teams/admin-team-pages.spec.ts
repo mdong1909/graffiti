@@ -4,10 +4,10 @@ import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/tea
 import { seedUser } from "@graffiti/db/seed/users";
 import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
 import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";
+import { expect, test } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

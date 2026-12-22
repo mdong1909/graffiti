@@ -1,7 +1,6 @@
-import { and, desc, eq, exists, ilike } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { teamMembers, teams } from "@graffiti/db/schema";
+import { and, desc, eq, exists, ilike } from "drizzle-orm";
 
 import type { FindResultResponse } from "../../types/search-params";
 

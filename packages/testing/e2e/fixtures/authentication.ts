@@ -4,8 +4,8 @@ import { db } from "@graffiti/db/node";
 import { accounts } from "@graffiti/db/schema";
 import type { Page } from "@playwright/test";
 import { and, eq } from "drizzle-orm";
-import { getAppUrl } from "./app-url";
 
+import { getAppUrl } from "./app-url";
 import { readJson } from "./json";
 
 // Playwright's `APIRequestContext` never sends `Origin`, and Better Auth refuses a cookie-authenticated

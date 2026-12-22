@@ -5,6 +5,7 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { SEED_BRANDING_LOGO_KEY } from "@graffiti/db/seed/storage-objects";
 import { seedUser } from "@graffiti/db/seed/users";
 import { eq } from "drizzle-orm";
+
 import { expect, test } from "./fixtures/test";
 import type { Page } from "./fixtures/test";
 

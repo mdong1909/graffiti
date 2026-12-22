@@ -11,8 +11,10 @@ import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { match } from "ts-pattern";
+
 import { GenericErrorLayout } from "~/components/general/generic-error-layout";
 import { useOptionalCurrentTeam } from "~/providers/team";
+
 import { SettingsLayout } from "./settings-layout";
 import { SettingsScopeBreadcrumb } from "./settings-scope-breadcrumb";
 import { SettingsTeamSwitcher } from "./settings-team-switcher";

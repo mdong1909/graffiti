@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { CONTENT_TEXT_MAX_LENGTH } from "../constants/envelope-content";
 import { FIVE_DECIMAL_PLACES, roundTo } from "../utils/geometry";
 import { DataContentType } from "./data-content-meta";

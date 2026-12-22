@@ -42,10 +42,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Paper, Stack, Text } from "@mantine/core";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+
 import { DocumentPreferencesResetDialog } from "~/components/dialogs/document-preferences-reset-dialog";
 import { useCurrentTeam } from "~/providers/team";
+
 import { DefaultRecipientsMultiSelectCombobox } from "../general/default-recipients-multiselect-combobox";
 import { FormStickySaveBar } from "./form-sticky-save-bar";
+
 import classes from "./form.module.css";
 import preferencesClasses from "./preferences-form.module.css";
 

@@ -16,6 +16,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+
 import { db } from "@graffiti/db/node";
 import { teams } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
@@ -25,9 +26,9 @@ import type { TDistributeEnvelopeMeta } from "@graffiti/lib/types/envelope/updat
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { getAppUrl } from "./app-url";
 
 import { FIELD_GROUPS_TEST_FIELDS } from "../../constants/field-groups-pdf";
+import { getAppUrl } from "./app-url";
 import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 import type { FateResult } from "./fate";
 import { callFate } from "./fate";

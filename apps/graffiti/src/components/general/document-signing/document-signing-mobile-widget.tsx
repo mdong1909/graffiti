@@ -1,7 +1,6 @@
+import { RecipientRole } from "@graffiti/db/enums";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Group, Stack, Text } from "@mantine/core";
-
-import { RecipientRole } from "@graffiti/db/enums";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";

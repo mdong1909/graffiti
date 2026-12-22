@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { DocumentStatus } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes, fields, signatures } from "@graffiti/db/schema";
@@ -12,12 +13,12 @@ import { eq } from "drizzle-orm";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pixelMatch from "pixelmatch";
 import { PNG } from "pngjs";
-import type { APIRequestContext, Page, TestInfo } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
 import { apiDistributeEnvelopeRaw, apiSignInAs } from "../fixtures/api-seeds";
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
+import type { APIRequestContext, Page, TestInfo } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 
 const VISUAL_REGRESSION_DIR = path.join(__dirname, "../../visual-regression");
 const ITEM_TITLE = "content-alignment-pdf";

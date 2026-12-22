@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -14,7 +15,6 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import {
@@ -23,6 +23,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
 
 // Can't use the function in server-only/document due to it indirectly using
 // require imports.

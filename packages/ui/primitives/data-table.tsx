@@ -16,6 +16,7 @@ import { cn } from "../lib/utils";
 import { EmptyNote } from "./empty-note";
 import { SkeletonLine } from "./skeletons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
+
 import classes from "./data-table.module.css";
 
 type DataTableChildren<TData> = (_table: TTable<TData>) => React.ReactNode;

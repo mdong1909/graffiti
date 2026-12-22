@@ -12,6 +12,7 @@ import { clampPercentageBox } from "@graffiti/lib/utils/geometry";
 import { useCallback, useMemo, useState } from "react";
 import { isDeepEqual } from "remeda";
 import { z } from "zod";
+
 import { EDITOR_DUPLICATE_ITEM_OFFSET } from "../../constants/envelope-editor";
 import { resolveEditorFieldGroupChanges } from "../editor-field-group-changes";
 import type {

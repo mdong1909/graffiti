@@ -1,3 +1,4 @@
+import { formatDate } from "@graffiti/lib/utils/format-date";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import {
   DropdownMenu,
@@ -16,7 +17,6 @@ import { useListView, useRefetch, useView, useViews } from "react-fate";
 import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
 
-import { formatDate } from "@graffiti/lib/utils/format-date";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import {
   TeamWebhookListView,
@@ -30,9 +30,10 @@ import { WebhookEditDialog } from "~/components/dialogs/webhook-edit-dialog";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { WebhookExternal2FACard } from "~/components/general/webhook-external-2fa-card";
 import { useCurrentTeam } from "~/providers/team";
-import pageClasses from "~/components/pages/page.module.css";
 
 import type { Props } from "./index.server";
+
+import pageClasses from "~/components/pages/page.module.css";
 
 export default function WebhookPage({ teamUrl, ...page }: Props) {
   return (

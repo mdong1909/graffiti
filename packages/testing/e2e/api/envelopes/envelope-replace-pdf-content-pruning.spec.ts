@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { db } from "@graffiti/db/node";
 import { documentAuditLogs, envelopeContents, envelopes } from "@graffiti/db/schema";
 import { seedBlankDocument } from "@graffiti/db/seed/documents";
@@ -11,6 +12,7 @@ import {
 } from "@graffiti/lib/types/envelope-content-meta";
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { and, eq } from "drizzle-orm";
+
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../../fixtures/api-seeds";
 import type { APIRequestContext } from "../../fixtures/test";
 import { expect, test } from "../../fixtures/test";

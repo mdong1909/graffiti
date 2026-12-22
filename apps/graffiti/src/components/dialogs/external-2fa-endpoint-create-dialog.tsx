@@ -31,6 +31,7 @@ import { useCurrentTeam } from "~/providers/team";
 
 import { External2FAEndpointTestButton } from "../general/external-2fa-endpoint-test-button";
 import { WebhookSigningSecret } from "../general/webhook-signing-secret";
+
 import classes from "./dialogs.module.css";
 
 type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZExternal2FAEndpointDataSchema>;

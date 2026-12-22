@@ -7,17 +7,17 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
+
+import { apiSignin } from "../fixtures/authentication";
 import {
   completeSigning,
   getCompleteButton,
   insertSigningFields,
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
+import { signSignaturePad } from "../fixtures/signature";
 import { readFirstEnvelopeItemPdf } from "../fixtures/stored-file";
 import { expect, test } from "../fixtures/test";
-
-import { apiSignin } from "../fixtures/authentication";
-import { signSignaturePad } from "../fixtures/signature";
 
 test.describe("Signing Certificate Tests", () => {
   test("individual document should always include signing certificate", async ({ page }) => {

@@ -22,6 +22,7 @@ import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-l
 import { renderCustomEmailTemplate } from "@graffiti/lib/utils/render-custom-email-template";
 import { and, eq, inArray } from "drizzle-orm";
 import { createElement } from "react";
+
 import { getAppUrl } from "../../constants/app";
 import { extractDerivedDocumentEmailSettings } from "../../types/document-email";
 import { WEBHOOK_EVENT_TYPE } from "../../types/webhook-event";

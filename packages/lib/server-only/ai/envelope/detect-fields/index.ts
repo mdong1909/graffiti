@@ -1,9 +1,8 @@
-import { eq } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
 import { fields as fieldsTable } from "@graffiti/db/schema";
 import type { Field } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
 import pMap from "p-map";
 
 import { AppError, AppErrorCode } from "../../../../errors/app-error";

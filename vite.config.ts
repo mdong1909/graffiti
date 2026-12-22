@@ -40,6 +40,8 @@ export default defineConfig({
   },
   // Gravity's format: Oxfmt's defaults, leaving generated files alone.
   fmt: {
+    sortImports: true,
+    sortPackageJson: true,
     ignorePatterns: [
       "**/.fate/**",
       "**/db/migrations/meta/**",

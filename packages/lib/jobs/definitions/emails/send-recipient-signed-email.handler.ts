@@ -1,18 +1,18 @@
 import { db } from "@graffiti/db";
 import { EnvelopeType } from "@graffiti/db/enums";
 import { recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentRecipientSignedEmailTemplate } from "@graffiti/email/templates/document-recipient-signed";
 import { and, eq, exists } from "drizzle-orm";
 import { createElement } from "react";
-import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
 import { isRecipientEmailValidForSending } from "../../../utils/recipients";
 import type { JobRunIO } from "../../client/_internal/job";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 import type { TSendRecipientSignedEmailJobDefinition } from "./send-recipient-signed-email";
 
 export const run = async ({

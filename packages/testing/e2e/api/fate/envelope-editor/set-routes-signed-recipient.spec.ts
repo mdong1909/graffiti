@@ -7,13 +7,13 @@ import type { Recipient } from "@graffiti/db/types";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/lib/types/document-auth";
 import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
 import { and, asc, eq } from "drizzle-orm";
-import { expect, test } from "../../../fixtures/test";
-import type { Page } from "../../../fixtures/test";
 
 import { apiSeedPendingDocument } from "../../../fixtures/api-seeds";
 import { apiSignin } from "../../../fixtures/authentication";
 import { fateSetFields, fateSetRecipients } from "../../../fixtures/fate-editor";
 import { postSignRoute } from "../../../fixtures/signing";
+import { expect, test } from "../../../fixtures/test";
+import type { Page } from "../../../fixtures/test";
 
 const signatureFieldAt = (positionY: number) => ({
   type: FieldType.SIGNATURE,

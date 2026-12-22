@@ -8,6 +8,7 @@ import { DotsSixVerticalIcon, UsersIcon } from "@phosphor-icons/react";
 
 import { RecipientRow } from "./recipient-row";
 import type { RecipientRowProps } from "./recipient-row";
+
 import classes from "./recipient-step-card.module.css";
 
 type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];

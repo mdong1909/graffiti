@@ -1,12 +1,12 @@
 import { db } from "@graffiti/db";
 import { EnvelopeType } from "@graffiti/db/enums";
 import { documentAuditLogs, envelopes, recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { AccessAuth2FAEmailTemplate } from "@graffiti/email/templates/access-auth-2fa";
 import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { AppError, AppErrorCode } from "../../../errors/app-error";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "../../../types/document-audit-logs";

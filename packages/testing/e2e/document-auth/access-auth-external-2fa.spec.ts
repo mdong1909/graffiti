@@ -26,24 +26,24 @@ import {
   createRecipientAuthOptions,
 } from "@graffiti/lib/utils/document-auth";
 import { and, eq, like, asc } from "drizzle-orm";
-import { getAppUrl } from "../fixtures/app-url";
-import {
-  getCompleteButton,
-  insertSigningFields,
-  waitForSigningCanvas,
-} from "../fixtures/envelope-signing";
-import type { APIRequestContext, Page } from "../fixtures/test";
-import { expect, test } from "../fixtures/test";
 
 import {
   apiCreateEnvelope,
   apiCreateTestContext,
   apiDistributeEnvelopeRaw,
 } from "../fixtures/api-seeds";
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "../fixtures/authentication";
 import { getEnvelopeEditorSettingsTrigger } from "../fixtures/envelope-editor";
+import {
+  getCompleteButton,
+  insertSigningFields,
+  waitForSigningCanvas,
+} from "../fixtures/envelope-signing";
 import { parseJsonText, readJson } from "../fixtures/json";
 import { signSignaturePad } from "../fixtures/signature";
+import type { APIRequestContext, Page } from "../fixtures/test";
+import { expect, test } from "../fixtures/test";
 import { generateEmailTwoFactorCode, generateExternalTwoFactorCode } from "../fixtures/two-factor";
 import {
   canDeliverToWebhookReceiver,

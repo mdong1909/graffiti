@@ -3,10 +3,10 @@ import { users } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
 
 test("[USER] update full name", async ({ page }) => {
   const { user } = await seedUser();

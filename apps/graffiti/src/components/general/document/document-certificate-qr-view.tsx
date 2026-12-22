@@ -21,12 +21,12 @@ import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { EnvelopeIdView } from "~/client/envelope/views";
-
 import { EnvelopeDownloadDialog } from "~/components/dialogs/envelope-download-dialog";
 import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
 
 import { EnvelopeRendererFileSelector } from "../envelope-editor/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../envelope-editor/envelope-generic-page-renderer";
+
 import classes from "./document-certificate-qr-view.module.css";
 
 export type DocumentCertificateQRViewProps = {

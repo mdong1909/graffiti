@@ -2,6 +2,7 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+
 import classes from "./dialogs.module.css";
 
 export type DocumentPreferencesResetDialogProps = {

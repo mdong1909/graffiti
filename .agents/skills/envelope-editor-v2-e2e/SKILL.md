@@ -75,12 +75,11 @@ Every test file follows this structure, with four `test.describe` blocks groupin
 ### 1. Imports
 
 ```typescript
+import { nanoid } from "@graffiti/lib/universal/id";
+import { prisma } from "@graffiti/prisma";
 import { type Page, expect, test } from "@playwright/test";
 // Prisma enums if needed for DB assertions
 import { SomePrismaEnum } from "@prisma/client";
-
-import { nanoid } from "@graffiti/lib/universal/id";
-import { prisma } from "@graffiti/prisma";
 
 import {
   type TEnvelopeEditorSurface, // Import needed helpers from the fixture

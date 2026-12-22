@@ -1,4 +1,5 @@
 import type { SubscriptionClaim } from "@graffiti/db/types";
+
 import {
   DEFAULT_ENVELOPE_CONTENT_COUNT,
   DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT,

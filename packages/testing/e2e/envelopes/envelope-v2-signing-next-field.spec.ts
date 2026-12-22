@@ -1,9 +1,9 @@
 import { FieldType } from "@graffiti/db/enums";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { openSigningPage, SIGNING_PDF_PAGE_SELECTOR } from "../fixtures/envelope-signing";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const HEADER_HEIGHT_PX = 64;
 

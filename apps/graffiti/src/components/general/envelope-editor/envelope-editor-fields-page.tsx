@@ -34,6 +34,7 @@ import { useRouter } from "@void/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isDeepEqual } from "remeda";
 import { match } from "ts-pattern";
+
 import { AiFeaturesEnableDialog } from "~/components/dialogs/ai-features-enable-dialog";
 import { AiFieldDetectionDialog } from "~/components/dialogs/ai-field-detection-dialog";
 import { EnvelopeItemEditDialog } from "~/components/dialogs/envelope-item-edit-dialog";
@@ -56,6 +57,7 @@ import { EditorFieldSignatureForm } from "~/components/forms/editor/editor-field
 import { EditorFieldTextForm } from "~/components/forms/editor/editor-field-text-form";
 import { EnvelopePdfViewer } from "~/components/general/pdf-viewer/envelope-pdf-viewer";
 import { useCurrentTeam } from "~/providers/team";
+
 import { useSearchParams } from "../../../../src/client/use-search-params";
 import { ContentImageUploadDialog } from "./content-image-upload-dialog";
 import { ContentSettingsFormProvider } from "./content-settings-form-provider";
@@ -64,6 +66,7 @@ import { EnvelopeEditorFieldDragDrop } from "./envelope-editor-fields-drag-drop"
 import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
 import { EnvelopeRendererFileSelector } from "./envelope-file-selector";
 import { EnvelopeRecipientSelector } from "./envelope-recipient-selector";
+
 import classes from "./envelope-editor-fields-page.module.css";
 
 const FieldSettingsTypeTranslations: Record<FieldType, string> = {

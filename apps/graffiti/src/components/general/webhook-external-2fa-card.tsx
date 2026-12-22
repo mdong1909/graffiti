@@ -1,5 +1,6 @@
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { Section } from "@graffiti/ui/primitives/section";
 import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
@@ -18,12 +19,12 @@ import { usePageRequest } from "void-fate/react";
 
 import { External2faEndpointView, external2faEndpointRequest } from "~/client/team/views";
 import { useCurrentTeam } from "~/providers/team";
+
 import { External2FAEndpointCreateDialog } from "../dialogs/external-2fa-endpoint-create-dialog";
 import { External2FAEndpointDeleteDialog } from "../dialogs/external-2fa-endpoint-delete-dialog";
 import { External2FAEndpointEditDialog } from "../dialogs/external-2fa-endpoint-edit-dialog";
-
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { useExternal2FAEndpointTest } from "./external-2fa-endpoint-test-button";
+
 import classes from "./webhook-external-2fa-card.module.css";
 
 export const WebhookExternal2FACard = () => {

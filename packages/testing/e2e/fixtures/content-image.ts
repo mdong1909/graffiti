@@ -7,6 +7,7 @@ import {
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { createCanvas } from "@napi-rs/canvas";
 import type { APIRequestContext } from "@playwright/test";
+
 import { apiReadUpload, apiTeamId } from "./api-seeds";
 
 type AttachContentImageOptions = {

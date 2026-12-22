@@ -31,6 +31,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { zodFormResolver } from "~/utils/zod-form-resolver";
+
 import {
   EditorGenericFontSizeField,
   EditorGenericLabelField,
@@ -42,6 +43,7 @@ import {
   EditorGenericVerticalAlignField,
 } from "./editor-field-generic-field-forms";
 import { EditorFormValuesSection } from "./editor-form-parts";
+
 import classes from "./editor-form.module.css";
 
 const ZNumberFieldFormSchema = ZNumberFieldMeta.pick({

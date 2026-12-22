@@ -4,14 +4,14 @@ import { envelopes, teams, users } from "@graffiti/db/schema";
 import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedTeamMembers } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
-import { eq, like } from "drizzle-orm";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
-
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq, like } from "drizzle-orm";
+
 import { apiSignin, apiSignout } from "../../fixtures/authentication";
 import { listDevInboxMessages, waitForDevInboxMessage } from "../../fixtures/dev-inbox";
 import { waitForHydration } from "../../fixtures/hydration";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 const waitForTeamToBeGone = async (teamId: number) => {
   await expect

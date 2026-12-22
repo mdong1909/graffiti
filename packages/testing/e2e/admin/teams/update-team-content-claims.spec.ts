@@ -1,13 +1,13 @@
 import { db } from "@graffiti/db/node";
 import { teams } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
-import { eq } from "drizzle-orm";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
-
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 test("[ADMIN]: update envelope content claims for a team", async ({ page }) => {
   const { user: adminUser } = await seedUser({

@@ -2,6 +2,7 @@ import { Switch as MantineSwitch } from "@mantine/core";
 import * as React from "react";
 
 import { cn } from "../lib/utils";
+
 import classes from "./switch.module.css";
 
 type SwitchProps = Omit<

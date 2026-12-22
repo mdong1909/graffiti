@@ -11,14 +11,14 @@ import {
 import type { TEnvelopeContentMetaInput } from "@graffiti/lib/types/envelope-content-meta";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
+
+import { apiSignin } from "../../fixtures/authentication";
 import { callFate } from "../../fixtures/fate";
+import { fateSetContents } from "../../fixtures/fate-editor";
+import { channelAtOpacity, samplePixelAtBoxCentre } from "../../fixtures/pdf-pixels";
 import { getStoredFile } from "../../fixtures/stored-file";
 import { expect, test } from "../../fixtures/test";
 import type { Page } from "../../fixtures/test";
-
-import { apiSignin } from "../../fixtures/authentication";
-import { fateSetContents } from "../../fixtures/fate-editor";
-import { channelAtOpacity, samplePixelAtBoxCentre } from "../../fixtures/pdf-pixels";
 
 /**
  * Contents are inserted into the PDF on send. The seal must then sign those

@@ -22,6 +22,7 @@ import {
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 import { match, P } from "ts-pattern";
+
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamIdView } from "~/client/team/views";
 import { TeamDeleteDialog } from "~/components/dialogs/team-delete-dialog";
@@ -32,7 +33,9 @@ import { AvatarImageForm } from "~/components/forms/avatar-image";
 import { TeamUpdateForm } from "~/components/forms/team-update-form";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { useCurrentTeam } from "~/providers/team";
+
 import type { Props } from "./index.server";
+
 import pageClasses from "~/components/pages/page.module.css";
 import classes from "~/components/pages/team/team-settings.module.css";
 

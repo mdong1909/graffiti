@@ -11,16 +11,16 @@ import type { FatePageMode } from "void-fate/react";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { External2faEndpointView, external2faEndpointRequest } from "~/client/team/views";
 import { WebhookView, webhookRequest } from "~/client/webhook/views";
-
 import { WebhookEditDialog } from "~/components/dialogs/webhook-edit-dialog";
 import { WebhookTestDialog } from "~/components/dialogs/webhook-test-dialog";
 import { GenericErrorLayout } from "~/components/general/generic-error-layout";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { WebhookCallsTable } from "~/components/tables/webhook-calls-table";
 import { useCurrentTeam } from "~/providers/team";
-import pageClasses from "~/components/pages/page.module.css";
 
 import type { Props } from "./index.server";
+
+import pageClasses from "~/components/pages/page.module.css";
 
 export default function WebhookPage({ webhookId, ...page }: Props) {
   return (

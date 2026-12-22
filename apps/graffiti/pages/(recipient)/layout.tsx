@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { shouldHideRecipientHeader } from "../../src/client/layout-mode";
 import { Header as AuthenticatedHeader } from "../../src/components/general/app-header";
+
 import classes from "../../src/components/general/recipient-layout.module.css";
 
 /**

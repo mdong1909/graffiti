@@ -12,6 +12,7 @@ import {
 import { Box, Stack, Text } from "@mantine/core";
 import { useRouter } from "@void/react";
 import type { ReactNode } from "react";
+
 import { toHref } from "~/client/href";
 
 import classes from "./settings-sidebar-mobile.module.css";

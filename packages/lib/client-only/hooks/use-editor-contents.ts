@@ -16,6 +16,7 @@ import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/lib/uti
 import { useCallback } from "react";
 import { match } from "ts-pattern";
 import { z } from "zod";
+
 import { EDITOR_DUPLICATE_ITEM_OFFSET } from "../../constants/envelope-editor";
 import { createLocalFormId, useEditorFormArray } from "./use-editor-form-array";
 

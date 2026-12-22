@@ -1,5 +1,6 @@
 import { boolean, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
+
 import { users } from "./auth-tables";
 import { webhookCallStatusEnum } from "./enums";
 import { teams } from "./teams";

@@ -5,10 +5,10 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSignin } from "../../../fixtures/authentication";
 import { callFate } from "../../../fixtures/fate";
+import { expect, test } from "../../../fixtures/test";
 
 test("[ADMIN][FATE][UPDATE_RECIPIENT]: a CC turned into a signer takes the next signing order", async ({
   page,

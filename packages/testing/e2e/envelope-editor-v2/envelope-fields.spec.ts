@@ -4,8 +4,6 @@ import { envelopes } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { and, desc, eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   clickAddMyselfButton,
@@ -23,6 +21,8 @@ import {
   getKonvaElementCountForPage,
   getKonvaTransformerNodeCountForPage,
 } from "../fixtures/konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 type TFieldFlowResult = {
   externalId: string;

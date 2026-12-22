@@ -8,11 +8,11 @@ import {
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
 import type Konva from "konva";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from "../fixtures/contents";
 import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * Contents sharing a `zIndex` are stacked by their database ID everywhere the

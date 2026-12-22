@@ -48,9 +48,9 @@ interface CreateDocumentOptions {
 ### Type Imports
 
 ```typescript
+import { DocumentStatus } from "@graffiti/db/enums";
 // ✅ Use `type` keyword for type-only imports
 import type { Envelope, Recipient } from "@graffiti/db/types";
-import { DocumentStatus } from "@graffiti/db/enums";
 
 // Types in function signatures
 export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) => {
@@ -79,19 +79,17 @@ const finalRecipients: FinalRecipient[] = [];
 Imports should be organized in the following order with blank lines between groups:
 
 ```typescript
-// 1. React imports
-import { useCallback, useEffect, useMemo } from "react";
-
-// 2. Third-party library imports (alphabetically)
-import { zodResolver } from "@hookform/resolvers/zod";
+import { db } from "@graffiti/db";
 import { DocumentStatus, RecipientRole } from "@graffiti/db/enums";
 import type { Envelope, Recipient } from "@graffiti/db/types";
-import { match } from "ts-pattern";
-
 // 3. Internal package imports (from @graffiti/*)
 import { AppError } from "@graffiti/lib/errors/app-error";
-import { db } from "@graffiti/db";
 import { Button } from "@graffiti/ui/primitives/button";
+// 2. Third-party library imports (alphabetically)
+import { zodResolver } from "@hookform/resolvers/zod";
+// 1. React imports
+import { useCallback, useEffect, useMemo } from "react";
+import { match } from "ts-pattern";
 
 // 4. Relative imports
 import { getTeamById } from "../team/get-team";
@@ -104,7 +102,6 @@ import type { FindResultResponse } from "./types";
 // ✅ Destructure specific exports
 // ✅ Use type imports for types
 import type { Envelope } from "@graffiti/db/types";
-
 import { Button } from "@graffiti/ui/primitives/button";
 import { Input } from "@graffiti/ui/primitives/input";
 ```

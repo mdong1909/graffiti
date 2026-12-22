@@ -8,11 +8,11 @@ import {
   SigningStatus,
 } from "@graffiti/db/enums";
 import { documentAuditLogs, envelopes, recipients } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentReminderEmailTemplate } from "@graffiti/email/templates/document-reminder";
 import { and, eq, exists, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { RECIPIENT_ROLES_DESCRIPTION } from "../../../constants/recipient-roles";
 import { buildEnvelopeEmailHeaders } from "../../../server-only/email/build-envelope-email-headers";

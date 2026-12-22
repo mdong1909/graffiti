@@ -23,6 +23,7 @@ import {
   EnvelopeCanvasActionButton,
   EnvelopeCanvasActionButtonGroup,
 } from "./envelope-canvas-action-bar";
+
 import classes from "./envelope-canvas.module.css";
 
 type EnvelopeCanvasFieldActionButtonsProps = {

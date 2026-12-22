@@ -24,8 +24,6 @@ import { Stack } from "@mantine/core";
 import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
-import { useSearchParams } from "../../../src/client/use-search-params";
-import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
 import { useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
 import {
@@ -36,9 +34,12 @@ import {
 } from "~/client/team/views";
 import { useCurrentTeam } from "~/providers/team";
 
+import { useSearchParams } from "../../../src/client/use-search-params";
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 import { TeamMemberDeleteDialog } from "../dialogs/team-member-delete-dialog";
 import type { TeamMemberDeleteDisableReason } from "../dialogs/team-member-delete-dialog";
 import { TeamMemberUpdateDialog } from "../dialogs/team-member-update-dialog";
+
 import classes from "./tables.module.css";
 
 export const TeamMembersTable = () => {

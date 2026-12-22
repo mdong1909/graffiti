@@ -7,15 +7,15 @@ import { DocumentRejectionConfirmedEmail } from "@graffiti/email/templates/docum
 import { isRecipientEmailValidForSending } from "@graffiti/lib/utils/recipients";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
-import { AppError, AppErrorCode } from "../../../errors/app-error";
-import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 
 import { getAppUrl } from "../../../constants/app";
+import { AppError, AppErrorCode } from "../../../errors/app-error";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";
 import { unsafeBuildEnvelopeIdQuery } from "../../../utils/envelope";
 import { formatDocumentsPath } from "../../../utils/teams";
 import type { JobRunIO } from "../../client/_internal/job";
+import { buildEnvelopeIdWhere } from "../_envelope-id-where";
 import type { TSendSigningRejectionEmailsJobDefinition } from "./send-rejection-emails";
 
 export const run = async ({

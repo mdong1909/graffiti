@@ -9,8 +9,6 @@ import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
 import type { Field, User } from "@graffiti/db/types";
 import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import {
@@ -19,6 +17,8 @@ import {
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 import { generateEmailTwoFactorCode } from "../fixtures/two-factor";
 
 test("[DOCUMENT_AUTH]: should grant access when not required", async ({ page }) => {

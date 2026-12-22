@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { db } from "@graffiti/db/node";
 import { envelopeContents, envelopes } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
@@ -9,6 +10,7 @@ import {
 } from "@graffiti/lib/types/envelope-content-meta";
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
+
 import {
   getContentCountForPage,
   placeContentOnPdf,

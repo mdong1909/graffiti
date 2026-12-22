@@ -9,6 +9,7 @@ import { extractInitials } from "@graffiti/lib/utils/recipient-formatter";
 import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
+
 import type { PromptCategory, PromptItem } from "./app-command-menu.types";
 
 /**

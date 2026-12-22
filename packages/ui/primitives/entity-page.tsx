@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { FactGrid, visibleFactGroups } from "./fact-grid";
 import type { FactGroup } from "./fact-grid";
 import { Sections } from "./section";
+
 import classes from "./entity-page.module.css";
 
 export type EntityPageProps = {

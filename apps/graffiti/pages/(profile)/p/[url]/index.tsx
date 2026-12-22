@@ -5,9 +5,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives
 import { Group, Stack, Text, Title } from "@mantine/core";
 import { DateTime } from "luxon";
 
-import classes from "~/components/pages/profile/profile.module.css";
-
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/profile/profile.module.css";
 
 const BADGE_DATA = {
   Premium: {

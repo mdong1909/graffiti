@@ -4,11 +4,11 @@ import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
+
 import { apiSignInAs } from "../fixtures/api-seeds";
+import { apiSignin } from "../fixtures/authentication";
 import { attachContentImage } from "../fixtures/content-image";
 import { expect, test } from "../fixtures/test";
-
-import { apiSignin } from "../fixtures/authentication";
 
 /**
  * A page and everything drawn on it appear together. The page image is held

@@ -1,6 +1,5 @@
 // sort-imports-ignore
 import "../konva/pdf-backend";
-
 import type { RecipientRole } from "@graffiti/db/enums";
 import type { DocumentMeta, Envelope } from "@graffiti/db/types";
 import {

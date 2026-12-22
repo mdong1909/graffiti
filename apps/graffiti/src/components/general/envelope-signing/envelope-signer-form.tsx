@@ -9,6 +9,7 @@ import { Group, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
 
 import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
+
 import classes from "./envelope-signer-form.module.css";
 
 export default function EnvelopeSignerForm() {

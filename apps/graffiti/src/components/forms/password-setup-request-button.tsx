@@ -4,7 +4,9 @@ import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { Stack } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
+
 import { usePasswordSetupRequest } from "../../../src/client/use-password-setup-request";
+
 import classes from "./form.module.css";
 
 /**

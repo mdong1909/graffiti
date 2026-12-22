@@ -14,6 +14,7 @@ import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
 import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import { memo } from "react";
 import { useFormContext } from "react-hook-form";
+
 import { useCurrentTeam } from "~/providers/team";
 
 import classes from "./recipient-row.module.css";

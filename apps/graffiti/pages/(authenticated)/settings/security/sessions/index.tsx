@@ -1,4 +1,5 @@
 import { useSession } from "@graffiti/lib/client-only/providers/session";
+import { logger } from "@graffiti/lib/utils/logger";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -12,7 +13,6 @@ import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { UAParser } from "ua-parser-js";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { authClient } from "../../../../../src/client/auth-client";
 import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
 import { SessionLogoutAllDialog } from "../../../../../src/components/dialogs/session-logout-all-dialog";

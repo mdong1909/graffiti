@@ -1,8 +1,8 @@
 import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { TGetTeamsSessionResponse } from "../../types/team/team-session";
 
 import type { SessionState } from "../../types/session-user";
+import type { TGetTeamsSessionResponse } from "../../types/team/team-session";
 
 export type AppSession = SessionState & {
   teams: TGetTeamsSessionResponse;

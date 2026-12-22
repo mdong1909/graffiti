@@ -1,10 +1,10 @@
 import { db } from "@graffiti/db";
 import { envelopes } from "@graffiti/db/schema";
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentSuperDeleteEmailTemplate } from "@graffiti/email/templates/document-super-delete";
 import { eq } from "drizzle-orm";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../constants/app";
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { extractDerivedDocumentEmailSettings } from "../../types/document-email";

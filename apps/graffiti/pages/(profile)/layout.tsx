@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 import { Header as AuthenticatedHeader } from "../../src/components/general/app-header";
 import { BrandingLogo } from "../../src/components/general/branding-logo";
+
 import classes from "../../src/components/pages/profile/profile.module.css";
 
 export default function PublicProfileLayout({ children }: { children: ReactNode }) {

@@ -3,21 +3,22 @@ import type {
   PageRenderData,
 } from "@graffiti/lib/client-only/providers/envelope-render-provider";
 import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/lib/constants/pdf-viewer";
+import { logger } from "@graffiti/lib/utils/logger";
 import { cn } from "@graffiti/ui/lib/utils";
+import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
+import { FileTextIcon } from "@phosphor-icons/react";
 import pMap from "p-map";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { FileTextIcon } from "@phosphor-icons/react";
 import type { ScrollTarget } from "../virtual-list/use-virtual-list";
 import { useVirtualList } from "../virtual-list/use-virtual-list";
 import { PdfViewerPageImage } from "./pdf-viewer-page-image";
 import { PdfViewerErrorState, PdfViewerLoadingState } from "./pdf-viewer-states";
 import { useScrollToPage } from "./use-scroll-to-page";
+
 import classes from "./pdf-viewer.module.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;

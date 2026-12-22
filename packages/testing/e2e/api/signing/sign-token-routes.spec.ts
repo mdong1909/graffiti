@@ -7,10 +7,10 @@ import { assertFound } from "@graffiti/db/seed/utils";
 import { AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { createRecipientAuthOptions } from "@graffiti/lib/utils/document-auth";
 import { eq } from "drizzle-orm";
-import { getAppUrl } from "../../fixtures/app-url";
-import { expect, test } from "../../fixtures/test";
 
+import { getAppUrl } from "../../fixtures/app-url";
 import { getSignRoute, postSignRoute, readSignRouteError } from "../../fixtures/signing";
+import { expect, test } from "../../fixtures/test";
 
 const seedTwoSignerDocument = async () => {
   const { user, team } = await seedUser();

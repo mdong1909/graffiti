@@ -1,8 +1,8 @@
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 test("[USER] revoke sessions", async ({ page }: { page: Page }) => {
   const { user } = await seedUser();

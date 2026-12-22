@@ -15,13 +15,12 @@ import { UserSchema } from "@graffiti/db/zod";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 
-import { ZSignatureLevelSchema } from "../../types/signature-level";
-
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import type { TDocumentAuthMethods } from "../../types/document-auth";
 import { ZEnvelopeContentSchema } from "../../types/envelope-content";
 import { ZFieldSchema } from "../../types/field";
 import { ZRecipientLiteSchema } from "../../types/recipient";
+import { ZSignatureLevelSchema } from "../../types/signature-level";
 import { isTspEnvelope } from "../../types/signature-level";
 import { isRecipientTurnBySigningOrder } from "../../utils/recipient-groups";
 import { isRecipientExpired } from "../../utils/recipients";

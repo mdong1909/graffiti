@@ -14,7 +14,9 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useEffect, useMemo, useState, useTransition } from "react";
+
 import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+
 import classes from "./tables.module.css";
 
 export type TeamOverview = {

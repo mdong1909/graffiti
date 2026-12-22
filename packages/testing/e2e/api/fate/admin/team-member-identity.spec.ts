@@ -10,10 +10,10 @@ import {
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { and, eq } from "drizzle-orm";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSignin } from "../../../fixtures/authentication";
 import { callFate } from "../../../fixtures/fate";
+import { expect, test } from "../../../fixtures/test";
 
 type TeamMemberNode = {
   id: string;

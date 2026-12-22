@@ -3,6 +3,7 @@ import { users } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { AppError } from "@graffiti/lib/errors/app-error";
 import { eq } from "drizzle-orm";
+
 import { apiSignInAs } from "./api-seeds";
 import { callFate } from "./fate";
 import type { FateResult } from "./fate";

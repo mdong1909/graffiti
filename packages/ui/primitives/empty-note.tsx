@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Mark } from "./mark";
 import type { MarkColor } from "./mark";
+
 import classes from "./empty-note.module.css";
 
 type EmptyNoteProps = {

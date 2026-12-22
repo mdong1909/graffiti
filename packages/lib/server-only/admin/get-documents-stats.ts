@@ -1,9 +1,8 @@
-import { count, eq } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { EnvelopeType } from "@graffiti/db/enums";
 import { ExtendedDocumentStatus } from "@graffiti/db/extended-document-status";
 import { envelopes } from "@graffiti/db/schema";
+import { count, eq } from "drizzle-orm";
 
 export const getDocumentStats = async () => {
   const counts = await db

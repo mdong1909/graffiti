@@ -1,6 +1,7 @@
 import { Collapse } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import * as React from "react";
+
 import { Slot } from "./slot";
 
 type CollapsibleContextValue = {

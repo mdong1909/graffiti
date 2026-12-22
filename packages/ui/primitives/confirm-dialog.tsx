@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./dialog";
+
 import classes from "./confirm-dialog.module.css";
 
 export type ConfirmDialogProps = {

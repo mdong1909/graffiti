@@ -6,11 +6,11 @@ import { Link, useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
 import { useEffect, useMemo, useState } from "react";
+
 import { toHref } from "~/client/href";
+import { useOptionalCurrentTeam } from "~/providers/team";
 
 import classes from "./app-nav-desktop.module.css";
-
-import { useOptionalCurrentTeam } from "~/providers/team";
 
 export type AppNavDesktopProps = HTMLAttributes<HTMLDivElement> & {
   setIsCommandMenuOpen: (value: boolean) => void;

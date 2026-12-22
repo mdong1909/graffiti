@@ -1,4 +1,5 @@
 import type { NormalizedFieldWithContext } from "@graffiti/lib/server-only/ai/envelope/detect-fields/types";
+import { logger } from "@graffiti/lib/utils/logger";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Dialog,
@@ -15,11 +16,12 @@ import { Box, Stack, Text } from "@mantine/core";
 import { CheckIcon, ShieldCheckIcon, TextboxIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { renderEnvelopePageImages } from "~/utils/render-envelope-page-images";
+
 import { AiApiError, detectFields } from "../../../src/client/ai/detect-fields.client";
 import type { DetectFieldsProgressEvent } from "../../../src/client/ai/detect-fields.client";
 import { AnimatedDocumentScanner } from "../general/animated-document-scanner";
+
 import classes from "./ai-detection-dialog.module.css";
 
 type DialogState = "PROMPT" | "PROCESSING" | "REVIEW" | "ERROR" | "RATE_LIMITED";

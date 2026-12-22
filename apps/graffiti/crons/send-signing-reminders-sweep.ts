@@ -1,5 +1,4 @@
 import "../src/server/setup";
-
 import { defineScheduled } from "void";
 
 import { CRON_JOB_NAMES } from "../src/server/jobs/cron-jobs";

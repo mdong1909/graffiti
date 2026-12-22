@@ -4,11 +4,11 @@ import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getPageCanvas } from "../fixtures/contents";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * The viewer toolbar is positioned against the visible area of the scroll

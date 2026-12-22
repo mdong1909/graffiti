@@ -3,10 +3,10 @@ import { envelopeAttachments } from "@graffiti/db/schema";
 import { seedBlankDocument } from "@graffiti/db/seed/documents";
 import { seedTeam } from "@graffiti/db/seed/teams";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignInAs } from "../../fixtures/api-seeds";
 import { callFate } from "../../fixtures/fate";
+import { expect, test } from "../../fixtures/test";
 import type { APIRequestContext } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });

@@ -15,12 +15,12 @@ import {
 import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
 import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
 import { getOverlappingFieldPairs } from "@graffiti/lib/utils/fields-overlap";
+import { logger } from "@graffiti/lib/utils/logger";
 import { canRecipientFieldsBeModified } from "@graffiti/lib/utils/recipients";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useState } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
 import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
 import {

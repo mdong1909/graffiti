@@ -10,10 +10,10 @@ import {
 } from "@graffiti/lib/types/envelope-content-meta";
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getContentGroupsForPage, getPageCanvas } from "../fixtures/contents";
+import { expect, test } from "../fixtures/test";
 
 /**
  * Seed a text content and a rectangle onto the first page of an envelope.

@@ -5,9 +5,9 @@ import { seedTeam, seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/te
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test.describe("Unified Settings", () => {
   test("shows the team and account groups for the team owner", async ({ page }) => {

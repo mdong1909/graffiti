@@ -35,13 +35,14 @@ import { useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { isDeepEqual } from "remeda";
-import { useSearchParams } from "../../../../src/client/use-search-params";
 
 import { AiFeaturesEnableDialog } from "~/components/dialogs/ai-features-enable-dialog";
 import { AiRecipientDetectionDialog } from "~/components/dialogs/ai-recipient-detection-dialog";
 import { useCurrentTeam } from "~/providers/team";
 
+import { useSearchParams } from "../../../../src/client/use-search-params";
 import { RecipientStepList } from "./recipient-step-list";
+
 import classes from "./envelope-editor-recipient-form.module.css";
 
 export const EnvelopeEditorRecipientForm = () => {

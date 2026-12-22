@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { EnvelopeType, RecipientRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { recipients, teamGlobalSettings } from "@graffiti/db/schema";
@@ -8,7 +9,6 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import {
   apiDistributeEnvelopeRaw,
@@ -18,6 +18,7 @@ import {
 } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
 import { clickDropdownMenuItem } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
 
 const examplePdf = fs.readFileSync(path.join(__dirname, "../../../../assets/example.pdf"));
 

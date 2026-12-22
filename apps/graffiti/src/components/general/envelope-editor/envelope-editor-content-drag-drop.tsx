@@ -31,6 +31,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
+
 import { useCurrentTeam } from "~/providers/team";
 
 import classes from "./envelope-editor-drag-drop.module.css";

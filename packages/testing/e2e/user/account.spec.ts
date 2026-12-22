@@ -9,13 +9,13 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { readJson } from "../fixtures/json";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

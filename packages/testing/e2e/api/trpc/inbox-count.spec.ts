@@ -9,11 +9,11 @@ import {
 } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { eq } from "drizzle-orm";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { callFate } from "../../fixtures/fate";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 const inboxCount = async (page: Page, readStatus: ReadStatus) => {
   const result = await callFate(page, {

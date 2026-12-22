@@ -11,11 +11,11 @@ import { seedTeam, seedTeamMember, seedTeamMembers } from "@graffiti/db/seed/tea
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { and, eq } from "drizzle-orm";
+
 import { getAppUrl } from "../../fixtures/app-url";
+import { apiSignin, apiSignout } from "../../fixtures/authentication";
 import type { Page } from "../../fixtures/test";
 import { expect, test } from "../../fixtures/test";
-
-import { apiSignin, apiSignout } from "../../fixtures/authentication";
 
 const WEBAPP_BASE_URL = getAppUrl();
 

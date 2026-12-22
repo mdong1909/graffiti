@@ -5,6 +5,7 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq, asc } from "drizzle-orm";
+
 import { completeDocumentWithTokenViaApi } from "../fixtures/signing";
 import { expect, test } from "../fixtures/test";
 

@@ -5,13 +5,13 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { clickSigningField, waitForSigningCanvas } from "../fixtures/envelope-signing";
-import { expect, test } from "../fixtures/test";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { clickSigningField, waitForSigningCanvas } from "../fixtures/envelope-signing";
 import { signSignaturePad } from "../fixtures/signature";
 import { postSignRoute } from "../fixtures/signing";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

@@ -5,8 +5,8 @@ import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-l
 import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
 import { KeyIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
-import { authClient } from "../../client/auth-client";
 
+import { authClient } from "../../client/auth-client";
 import { SettingsSecurityPasskeyTableActions } from "./settings-security-passkey-table-actions";
 
 export type SettingsSecurityPasskeyTableProps = {

@@ -2,8 +2,8 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { StatusPage } from "@graffiti/ui/primitives/centered-page";
 import { HourglassMediumIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { toHref } from "~/client/href";
 
+import { toHref } from "~/client/href";
 import { RecipientBranding } from "~/components/general/recipient-branding";
 import { useCspNonce } from "~/utils/nonce";
 

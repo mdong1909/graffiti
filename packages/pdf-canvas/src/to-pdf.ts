@@ -1,7 +1,7 @@
 import type { EmbeddedFont, PDFImage } from "@libpdf/core";
 import { PDF } from "@libpdf/core";
-
 import { ops } from "@libpdf/core";
+
 import type { PdfCanvas } from "./canvas";
 import type { Resources } from "./context";
 import type { Face } from "./fonts";

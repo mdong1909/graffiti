@@ -1,10 +1,10 @@
 import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSignin } from "../../../fixtures/authentication";
 import { callFate } from "../../../fixtures/fate";
 import { fateErrorCode } from "../../../fixtures/fate-envelope";
+import { expect, test } from "../../../fixtures/test";
 
 const createShareLink = async (page: Parameters<typeof callFate>[0], envelopeId: string) =>
   await callFate(page, {

@@ -1,18 +1,18 @@
 import { TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
+import { envelopes, teams } from "@graffiti/db/schema";
 import { seedBlankDocument, seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedTeamForOwner, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
+import { eq } from "drizzle-orm";
+
 import { getAppUrl } from "../fixtures/app-url";
+import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { appErrorCodeOf } from "../fixtures/teams";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
-
-import { envelopes, teams } from "@graffiti/db/schema";
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { eq } from "drizzle-orm";
-import { apiSignin } from "../fixtures/authentication";
 
 test("[TEAMS]: create team", async ({ page }) => {
   const { user } = await seedUser();

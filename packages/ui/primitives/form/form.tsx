@@ -2,10 +2,10 @@ import { Input, Stack } from "@mantine/core";
 import * as React from "react";
 import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form";
 import { Controller, FormProvider, useFormContext } from "react-hook-form";
-import type { SlotProps } from "../slot";
-import { Slot } from "../slot";
 
 import { Label } from "../label";
+import type { SlotProps } from "../slot";
+import { Slot } from "../slot";
 
 const Form = FormProvider;
 

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { FieldType } from "@graffiti/db/enums";
 import type { TFieldAndMetaInput } from "@graffiti/lib/types/field-meta";
 import { toCheckboxCustomText } from "@graffiti/lib/utils/fields";

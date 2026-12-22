@@ -2,6 +2,7 @@ import { Card as MantineCard, Text, Title } from "@mantine/core";
 import * as React from "react";
 
 import { cn } from "../lib/utils";
+
 import classes from "./card.module.css";
 
 type CardProps = React.HTMLAttributes<HTMLDivElement> & {

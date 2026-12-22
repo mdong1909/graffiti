@@ -1,5 +1,6 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/lib/constants/recipient-roles";
 import type { TDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
+import { logger } from "@graffiti/lib/utils/logger";
 import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
@@ -15,11 +16,12 @@ import { Box, Text, VisuallyHidden } from "@mantine/core";
 import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { renderEnvelopePageImages } from "~/utils/render-envelope-page-images";
+
 import { AiApiError, detectRecipients } from "../../../src/client/ai/detect-recipients.client";
 import type { DetectRecipientsProgressEvent } from "../../../src/client/ai/detect-recipients.client";
 import { AnimatedDocumentScanner } from "../general/animated-document-scanner";
+
 import classes from "./ai-detection-dialog.module.css";
 import dialogs from "./dialogs.module.css";
 

@@ -4,6 +4,7 @@ import * as React from "react";
 import { matchesSearch } from "../lib/search-match";
 import { FLOATING_Z_INDEX } from "./floating";
 import { SearchEmpty, SearchOption } from "./search-list";
+
 import classes from "./multiselect.module.css";
 
 export type Option = {

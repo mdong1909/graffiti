@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+
 import type { FontSource } from "@graffiti/pdf-canvas";
 
 const FONTS_DIRECTORY = path.join(__dirname, "../../../../apps/graffiti/public/fonts");

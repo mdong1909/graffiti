@@ -33,6 +33,7 @@ import {
 } from "@graffiti/lib/types/document-meta";
 import { extractDocumentAuthMethods } from "@graffiti/lib/utils/document-auth";
 import { isHttpUrl } from "@graffiti/lib/utils/is-http-url";
+import { logger } from "@graffiti/lib/utils/logger";
 import {
   canAccessTeamDocument,
   DocumentSignatureType,
@@ -102,7 +103,6 @@ import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { useCurrentTeam } from "~/providers/team";
 import { zodFormResolver } from "~/utils/zod-form-resolver";
 

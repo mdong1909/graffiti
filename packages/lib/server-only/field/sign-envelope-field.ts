@@ -9,6 +9,11 @@ import { validateFieldAuth } from "@graffiti/lib/server-only/document/validate-f
 import { lockFieldForSigning } from "@graffiti/lib/server-only/field/lock-field-for-signing";
 import { assertSenderNotDisabled } from "@graffiti/lib/server-only/user/assert-user-not-disabled";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/lib/types/document-audit-logs";
+import type {
+  TSignEnvelopeFieldRequest,
+  TSignEnvelopeFieldValue,
+} from "@graffiti/lib/types/signing/sign-envelope-field";
+import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
 import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
 import {
   extractFieldInsertionValues,
@@ -23,12 +28,6 @@ import { getRecipientFieldsCondition } from "@graffiti/lib/utils/recipient-condi
 import { assertRecipientNotExpired } from "@graffiti/lib/utils/recipients";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { match } from "ts-pattern";
-
-import type {
-  TSignEnvelopeFieldRequest,
-  TSignEnvelopeFieldValue,
-} from "@graffiti/lib/types/signing/sign-envelope-field";
-import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-metadata";
 
 export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
   /**

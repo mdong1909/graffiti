@@ -3,7 +3,6 @@ import "../gravity/fonts.css";
 import "../gravity/theme.css";
 import "../gravity/motion.css";
 import "../gravity/loading.css";
-
 import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 

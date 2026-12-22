@@ -25,10 +25,11 @@ import {
   parseSubscriptionClaimJson,
 } from "~/client/admin/teams-views";
 import { useSubscriptionClaimsRequest } from "~/client/admin/use-subscription-claims-request";
-import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 
+import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
 import { ClaimDeleteDialog } from "../dialogs/claim-delete-dialog";
 import { ClaimUpdateDialog } from "../dialogs/claim-update-dialog";
+
 import classes from "./tables.module.css";
 
 export const AdminClaimsTable = () => (

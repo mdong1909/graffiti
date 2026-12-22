@@ -6,10 +6,12 @@ import type {
 import { Stack } from "@mantine/core";
 import { useRouter } from "@void/react";
 import { useMemo } from "react";
+
 import { toHref } from "~/client/href";
 
 import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from "./settings-sidebar-mobile";
 import { SettingsTeamSwitcher } from "./settings-team-switcher";
+
 import classes from "./unified-settings-sidebar-mobile.module.css";
 
 export type UnifiedSettingsSidebarMobileProps = {

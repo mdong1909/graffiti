@@ -1,9 +1,9 @@
 import { seedPendingDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import { openDropdownMenu } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
 
 test("[DOCUMENTS]: resending from the document page shows the new email in recent activity without a reload", async ({
   page,

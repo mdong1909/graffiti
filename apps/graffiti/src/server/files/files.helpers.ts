@@ -8,12 +8,12 @@ import { getTeamById } from "@graffiti/lib/server-only/team/get-team";
 import { toArrayBufferBytes } from "@graffiti/lib/universal/bytes";
 import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
 import { removePdfExtension } from "@graffiti/lib/utils/envelope";
+import { logger } from "@graffiti/lib/utils/logger";
 import contentDisposition from "content-disposition";
 import { and, asc, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { match } from "ts-pattern";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { getEtag } from "./etag";
 
 type DocumentDataInput = {

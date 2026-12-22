@@ -2,9 +2,9 @@ import type { ButtonVariant, MantineSize } from "@mantine/core";
 import { Button as MantineButton } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Children, cloneElement, forwardRef, isValidElement } from "react";
-import { Slot } from "./slot";
 
 import { cn } from "../lib/utils";
+import { Slot } from "./slot";
 
 import classes from "./button.module.css";
 

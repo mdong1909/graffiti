@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives
 import { CaretUpDownIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useMemo, useState } from "react";
+
 import { toHref } from "~/client/href";
 
 import classes from "./settings-switcher.module.css";

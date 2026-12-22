@@ -16,7 +16,6 @@ import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-l
 import { and, eq, gt, inArray } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
-
 import { logger } from "../../utils/logger";
 import { assertContentCanBeChanged } from "../envelope-content/assert-content-can-be-changed";
 import { assertEnvelopeMutable } from "../envelope/assert-envelope-mutable";

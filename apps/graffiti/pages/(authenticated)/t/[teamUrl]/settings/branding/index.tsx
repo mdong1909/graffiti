@@ -13,9 +13,10 @@ import { BrandingPreferencesForm } from "~/components/forms/branding-preferences
 import type { TBrandingPreferencesFormSchema } from "~/components/forms/branding-preferences-form";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { useCurrentTeam } from "~/providers/team";
-import classes from "~/components/pages/team/team-settings.module.css";
 
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/team/team-settings.module.css";
 
 export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
   return (

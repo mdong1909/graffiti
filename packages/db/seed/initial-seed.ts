@@ -17,7 +17,6 @@ import { FIELD_GROUPS_TEST_FIELDS } from "@graffiti/testing/constants/field-grou
 import { FIELD_META_TEST_FIELDS } from "@graffiti/testing/constants/field-meta-pdf";
 import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
 import { eq } from "drizzle-orm";
-import type * as JsonTypes from "../src/json-types";
 
 import { db } from "../src/client";
 import {
@@ -28,6 +27,7 @@ import {
   SendStatus,
   SigningStatus,
 } from "../src/enums";
+import type * as JsonTypes from "../src/json-types";
 import {
   dataContents,
   documentDatas,

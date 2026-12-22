@@ -12,6 +12,7 @@ import { isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import { POSITIVE_COLOR } from "../gravity/base/color";
+
 import classes from "./notice.module.css";
 
 type NoticeTone = "info" | "warning" | "danger" | "positive" | "neutral";

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+
 import { DocumentStatus, TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes, teams } from "@graffiti/db/schema";
@@ -12,11 +13,11 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
 import { unzipSync } from "fflate";
-import { createTeam } from "../fixtures/teams";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
+import { createTeam } from "../fixtures/teams";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 

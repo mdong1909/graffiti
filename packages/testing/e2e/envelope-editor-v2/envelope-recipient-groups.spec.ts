@@ -1,7 +1,6 @@
 import { db } from "@graffiti/db/node";
 import { recipients } from "@graffiti/db/schema";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import {
   clickAddSignerButton,
@@ -16,6 +15,7 @@ import {
   toggleSigningOrder,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
 
 const expectRecipientOrders = async (
   surface: TEnvelopeEditorSurface,

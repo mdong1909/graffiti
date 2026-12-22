@@ -6,11 +6,11 @@ import { teamClaims, teamGlobalSettings } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
+
 import { getAppUrl } from "./fixtures/app-url";
+import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "./fixtures/authentication";
 import { expect, test } from "./fixtures/test";
 import type { Page } from "./fixtures/test";
-
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from "./fixtures/authentication";
 
 test.describe.configure({ mode: "parallel" });
 

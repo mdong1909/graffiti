@@ -1,9 +1,8 @@
-import { eq, max } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import type { Tx } from "@graffiti/db";
 import { RecipientRole, SigningStatus } from "@graffiti/db/enums";
 import { recipients } from "@graffiti/db/schema";
+import { eq, max } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 import { lockEnvelope } from "../envelope/lock-envelope";

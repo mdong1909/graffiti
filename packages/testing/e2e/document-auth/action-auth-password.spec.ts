@@ -2,17 +2,17 @@ import { FieldType } from "@graffiti/db/enums";
 import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { createDocumentAuthOptions } from "@graffiti/lib/utils/document-auth";
+
+import { apiSignin, removeUserPassword } from "../fixtures/authentication";
+import { getDevInboxLink } from "../fixtures/dev-inbox";
 import {
   clickSigningField,
   expectFieldsInDatabase,
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
-import { expect, test } from "../fixtures/test";
-
-import { apiSignin, removeUserPassword } from "../fixtures/authentication";
-import { getDevInboxLink } from "../fixtures/dev-inbox";
 import { waitForHydration } from "../fixtures/hydration";
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
 

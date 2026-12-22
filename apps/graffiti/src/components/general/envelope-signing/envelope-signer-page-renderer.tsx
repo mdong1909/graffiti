@@ -20,6 +20,7 @@ import type { FieldGroupHighlightLevel } from "@graffiti/lib/universal/field-ren
 import { renderField } from "@graffiti/lib/universal/field-renderer/render-field";
 import { areContentsImprinted } from "@graffiti/lib/utils/envelope";
 import { FIELD_TYPE_LABELS } from "@graffiti/lib/utils/fields";
+import { logger } from "@graffiti/lib/utils/logger";
 import { extractFullInitials } from "@graffiti/lib/utils/recipient-formatter";
 import type { SigningItem } from "@graffiti/lib/utils/signing-items";
 import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
@@ -43,10 +44,10 @@ import { handleSignatureFieldClick } from "~/utils/field-signing/signature-field
 import { handleTextFieldClick } from "~/utils/field-signing/text-field";
 import { scrollToSigningField } from "~/utils/scroll-to-signing-field";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import { useRequiredDocumentSigningAuthContext } from "../document-signing/document-signing-auth-provider";
 import { useRequiredEnvelopeSigningContext } from "../document-signing/envelope-signing-provider";
 import { useEnvelopeSigningFieldGroups } from "./envelope-signing-field-group-provider";
+
 import classes from "./envelope-signer-page-renderer.module.css";
 
 type GenericLocalField = TEnvelope["fields"][number] & {

@@ -1,4 +1,5 @@
 import { Section, Sections } from "@graffiti/ui/primitives/section";
+
 import { useAuthClientData } from "../../../../../src/client/use-auth-client-data";
 import { PasskeyCreateDialog } from "../../../../../src/components/dialogs/passkey-create-dialog";
 import { SettingsHeader } from "../../../../../src/components/general/settings-header";

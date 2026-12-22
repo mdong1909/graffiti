@@ -1,3 +1,4 @@
+import type { TeamClaim, TeamMonthlyStat } from "@graffiti/db/types";
 import { currentMonthlyPeriod } from "@graffiti/lib/universal/monthly-period";
 import {
   getQuotaUsagePercent,
@@ -17,8 +18,6 @@ import {
   SelectValue,
 } from "@graffiti/ui/primitives/select";
 import { Group, Stack, Text, Title } from "@mantine/core";
-
-import type { TeamClaim, TeamMonthlyStat } from "@graffiti/db/types";
 import {
   EnvelopeIcon,
   EnvelopeOpenIcon,
@@ -31,6 +30,7 @@ import type { ReactNode } from "react";
 import { useId, useState } from "react";
 
 import { TeamUsageResetButton } from "./team-usage-reset-button";
+
 import classes from "./team-usage-panel.module.css";
 
 type CapacityUsage = {

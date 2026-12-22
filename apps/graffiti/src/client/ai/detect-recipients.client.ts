@@ -1,9 +1,10 @@
 import { ZDetectedRecipientSchema } from "@graffiti/lib/server-only/ai/envelope/detect-recipients/schema";
+import { logger } from "@graffiti/lib/utils/logger";
 import { z } from "zod";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import type { RenderedPageImage } from "~/utils/render-envelope-page-images";
 import { buildDetectFormData } from "~/utils/render-envelope-page-images";
+
 import type { TDetectRecipientsRequest } from "../../shared/ai/detect-recipients.types";
 
 // Stream event schemas

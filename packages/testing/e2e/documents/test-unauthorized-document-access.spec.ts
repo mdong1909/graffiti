@@ -4,10 +4,10 @@ import {
   seedPendingDocument,
 } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
-import { getAppUrl } from "../fixtures/app-url";
-import { expect, test } from "../fixtures/test";
 
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({
   mode: "parallel",

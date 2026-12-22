@@ -1,14 +1,15 @@
 import path from "node:path";
+
 import { RecipientRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { teamGlobalSettings, teams } from "@graffiti/db/schema";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const FIXTURES_DIR = path.join(__dirname, "../../../assets/fixtures/auto-placement");
 

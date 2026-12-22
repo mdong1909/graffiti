@@ -2,7 +2,6 @@ import { db } from "@graffiti/db";
 import { webhooks } from "@graffiti/db/schema";
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { Webhook } from "@graffiti/lib/server-only/webhooks/webhook";
-
 import { eq } from "drizzle-orm";
 
 import type { JobRunIO } from "../../client/_internal/job";

@@ -1,14 +1,14 @@
 import { db } from "@graffiti/db/node";
 import { users } from "@graffiti/db/schema";
 import { seedTestEmail, seedUser } from "@graffiti/db/seed/users";
+import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { eq } from "drizzle-orm";
+
+import { apiSignin, getUserPasswordHash } from "../../fixtures/authentication";
+import { getDevInboxLink } from "../../fixtures/dev-inbox";
 import { waitForHydration } from "../../fixtures/hydration";
 import { expect, test } from "../../fixtures/test";
 import type { Page } from "../../fixtures/test";
-
-import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
-import { apiSignin, getUserPasswordHash } from "../../fixtures/authentication";
-import { getDevInboxLink } from "../../fixtures/dev-inbox";
 
 test.describe.configure({ mode: "parallel" });
 

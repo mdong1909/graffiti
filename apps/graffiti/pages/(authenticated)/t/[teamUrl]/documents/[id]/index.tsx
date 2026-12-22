@@ -35,7 +35,6 @@ import {
 } from "~/client/envelope/views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { toHref } from "~/client/href";
-import classes from "~/components/pages/team/team-documents.module.css";
 
 import { DocumentPageViewButton } from "../../../../../../src/components/general/document/document-page-view-button";
 import { DocumentPageViewDropdown } from "../../../../../../src/components/general/document/document-page-view-dropdown";
@@ -52,8 +51,9 @@ import { EnvelopeGenericPageRenderer } from "../../../../../../src/components/ge
 import { GenericErrorLayout } from "../../../../../../src/components/general/generic-error-layout";
 import { EnvelopePdfViewer } from "../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer";
 import { useCurrentTeam } from "../../../../../../src/providers/team";
-
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/team/team-documents.module.css";
 
 export default function DocumentPage({ teamUrl, envelopeId, ...page }: Props) {
   return (

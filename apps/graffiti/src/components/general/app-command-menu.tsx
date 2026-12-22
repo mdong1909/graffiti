@@ -32,14 +32,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { Theme, useTheme } from "remix-themes";
 import { match } from "ts-pattern";
-import { toHref } from "~/client/href";
-
-import { useOptionalCurrentTeam } from "~/providers/team";
 
 import { useDocumentSearch } from "~/client/envelope/use-document-search";
-import type { PromptCategory, PromptItem } from "./app-command-menu.types";
+import { toHref } from "~/client/href";
+import { useOptionalCurrentTeam } from "~/providers/team";
 
+import type { PromptCategory, PromptItem } from "./app-command-menu.types";
 import { useAdminSearchCategories } from "./use-admin-search-categories";
+
 import classes from "./app-command-menu.module.css";
 
 /**

@@ -1,11 +1,11 @@
 import { seedTeamMembers } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { nanoid } from "@graffiti/lib/universal/id";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 test("[ADMIN]: promote member to owner", async ({ page }) => {
   // Create an admin user who can access the admin panel

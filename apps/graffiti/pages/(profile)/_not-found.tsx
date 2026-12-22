@@ -3,6 +3,7 @@ import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { GenericErrorLayout } from "../../src/components/general/generic-error-layout";
+
 import pageClasses from "../../src/components/pages/page.module.css";
 import classes from "../../src/components/pages/profile/profile.module.css";
 

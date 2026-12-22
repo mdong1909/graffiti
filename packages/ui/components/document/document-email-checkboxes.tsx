@@ -5,6 +5,7 @@ import { InfoIcon } from "@phosphor-icons/react";
 
 import { cn } from "../../lib/utils";
 import { Checkbox } from "../../primitives/checkbox";
+
 import classes from "./document-email-checkboxes.module.css";
 import tooltipClasses from "./settings-tooltip.module.css";
 

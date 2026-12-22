@@ -2,6 +2,7 @@ import { Avatar as MantineAvatar, Text } from "@mantine/core";
 import * as React from "react";
 
 import { cn } from "../lib/utils";
+
 import classes from "./avatar.module.css";
 
 type AvatarImageProps = {

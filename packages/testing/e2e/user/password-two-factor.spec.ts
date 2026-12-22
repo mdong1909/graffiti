@@ -1,5 +1,4 @@
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import {
   apiEnableTwoFactor,
@@ -9,6 +8,7 @@ import {
   WEBAPP_ORIGIN_HEADERS,
 } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
+import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
 

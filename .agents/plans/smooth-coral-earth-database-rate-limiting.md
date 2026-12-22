@@ -277,9 +277,8 @@ Exact limits are initial values — tune based on observed traffic patterns. The
 Create a reusable Hono middleware factory in `packages/lib/server-only/rate-limit/rate-limit-middleware.ts` that wraps the `rateLimit` checker into Hono middleware:
 
 ```typescript
-import { type MiddlewareHandler } from "hono";
-
 import { getIpAddress } from "@graffiti/lib/universal/get-ip-address";
+import { type MiddlewareHandler } from "hono";
 
 export const createRateLimitMiddleware = (
   limiter: ReturnType<typeof rateLimit>,

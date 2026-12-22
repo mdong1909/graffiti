@@ -24,12 +24,12 @@ import {
 } from "@graffiti/lib/utils/envelope-content";
 import { FRIENDLY_CONTENT_TYPE } from "@graffiti/lib/utils/envelope-content-translations";
 import type { PercentageBox } from "@graffiti/lib/utils/geometry";
+import { logger } from "@graffiti/lib/utils/logger";
 import { getRecipientCanvasColors } from "@graffiti/ui/lib/recipient-colors";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo } from "react";
 
-import { logger } from "@graffiti/lib/utils/logger";
 import type { ContentDragDropItem } from "../envelope-editor-content-drag-drop";
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
 import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";

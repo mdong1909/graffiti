@@ -4,11 +4,11 @@ import { recipients } from "@graffiti/db/schema";
 import { seedTestEmail } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../../../fixtures/test";
 
 import { apiSeedDraftDocument, apiTeamId } from "../../../fixtures/api-seeds";
 import { fateSetRecipients } from "../../../fixtures/fate-editor";
 import { fateErrorCode } from "../../../fixtures/fate-envelope";
+import { expect, test } from "../../../fixtures/test";
 
 test("rejects a recipient listed twice without changing it", async () => {
   const { envelope, api } = await apiSeedDraftDocument({

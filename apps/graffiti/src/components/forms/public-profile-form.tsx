@@ -31,6 +31,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { useCurrentTeam } from "~/providers/team";
+
 import formClasses from "./form.module.css";
 import classes from "./public-profile-form.module.css";
 

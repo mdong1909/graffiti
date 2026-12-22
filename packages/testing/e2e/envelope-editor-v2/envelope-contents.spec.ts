@@ -10,8 +10,6 @@ import {
 import { generateDatabaseId, nanoid } from "@graffiti/lib/universal/id";
 import { and, desc, eq } from "drizzle-orm";
 import type Konva from "konva";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import {
@@ -37,6 +35,8 @@ import {
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();

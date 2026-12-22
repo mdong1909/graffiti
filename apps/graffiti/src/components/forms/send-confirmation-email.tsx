@@ -17,9 +17,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import classes from "./form.module.css";
-
 import { authClient } from "../../client/auth-client";
+
+import classes from "./form.module.css";
 
 const ZSendConfirmationEmailFormSchema = z.object({
   email: zEmail().min(1),

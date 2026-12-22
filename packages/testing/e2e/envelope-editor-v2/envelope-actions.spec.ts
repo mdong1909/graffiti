@@ -5,8 +5,6 @@ import { seedDraftDocument } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { and, desc, eq, ne } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
@@ -17,6 +15,8 @@ import {
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * Place a field on the PDF canvas in the envelope editor.

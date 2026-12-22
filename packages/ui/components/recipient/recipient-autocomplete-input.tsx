@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { FLOATING_Z_INDEX } from "../../primitives/floating";
 import { Input } from "../../primitives/input";
 import { SearchEmpty, SearchOption } from "../../primitives/search-list";
+
 import classes from "./recipient-autocomplete-input.module.css";
 
 export type RecipientAutoCompleteOption = {

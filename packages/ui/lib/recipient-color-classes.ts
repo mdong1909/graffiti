@@ -1,6 +1,7 @@
 import type { TRecipientColor } from "./recipient-colors";
 import { getRecipientCanvasColors, resolveRecipientColor } from "./recipient-colors";
 import { cn } from "./utils";
+
 import classes from "./recipient-colors.module.css";
 
 /**

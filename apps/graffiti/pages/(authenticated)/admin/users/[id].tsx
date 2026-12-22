@@ -46,7 +46,6 @@ import { AdminUserView, adminUserRequest } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-
 import { AdminTeamCreateDialog } from "~/components/dialogs/admin-team-create-dialog";
 import { AdminUserDeleteDialog } from "~/components/dialogs/admin-user-delete-dialog";
 import { AdminUserDisableDialog } from "~/components/dialogs/admin-user-disable-dialog";
@@ -57,9 +56,10 @@ import {
   AdminUserTeamsTable,
   AdminUserTeamsTableSkeleton,
 } from "~/components/tables/admin-user-teams-table";
-import classes from "~/components/pages/admin/admin-pages.module.css";
 
 import type { Props } from "./[id].server";
+
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
 const USER_ROLE = "user";
 

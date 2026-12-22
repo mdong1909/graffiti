@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+
 import { seedDatabase as seedInitialData } from "@graffiti/db/seed/initial-seed";
 import { seedDatabase as seedMediumAccount } from "@graffiti/db/seed/medium-account-seed";
 import { seedReferenceData } from "@graffiti/db/seed/reference-data";

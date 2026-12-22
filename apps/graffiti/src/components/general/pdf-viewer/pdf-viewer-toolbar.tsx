@@ -13,6 +13,7 @@ import {
 import { useLayoutEffect, useState } from "react";
 
 import type { ScrollTarget } from "../virtual-list/use-virtual-list";
+
 import classes from "./pdf-viewer.module.css";
 
 const TOOLBAR_BOTTOM_OFFSET = 24;

@@ -5,10 +5,10 @@ import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import type { Team, User } from "@graffiti/db/types";
 import { eq } from "drizzle-orm";
-import { apiCreateEnvelope, apiSignInAs } from "../fixtures/api-seeds";
-import { expect, test } from "../fixtures/test";
 
+import { apiCreateEnvelope, apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: manage document preferences", async ({ page }) => {
   const { user, team } = await seedUser();

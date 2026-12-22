@@ -11,12 +11,12 @@ import { seedTeam, seedTeamMember } from "@graffiti/db/seed/teams";
 import { seedUser } from "@graffiti/db/seed/users";
 import { AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { and, eq } from "drizzle-orm";
-import type { Page } from "../../fixtures/test";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignin, apiSignout } from "../../fixtures/authentication";
 import type { FateDocumentRow } from "../../fixtures/fate-envelope";
 import { fateErrorCode, fateInbox } from "../../fixtures/fate-envelope";
+import type { Page } from "../../fixtures/test";
+import { expect, test } from "../../fixtures/test";
 
 test.describe.configure({
   mode: "parallel",

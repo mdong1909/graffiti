@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { FieldType, TeamMemberRole } from "@graffiti/db/enums";
 import { db } from "@graffiti/db/node";
 import { envelopes, fields as fieldsTable } from "@graffiti/db/schema";
@@ -8,8 +9,6 @@ import { seedTestEmail } from "@graffiti/db/seed/users";
 import { generateDatabaseId } from "@graffiti/lib/universal/id";
 import { request as playwrightRequest } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import type { APIRequestContext } from "../../../fixtures/test";
-import { expect, test } from "../../../fixtures/test";
 
 import {
   apiCreateTestContext,
@@ -26,6 +25,8 @@ import {
   fateSetFields,
 } from "../../../fixtures/fate-editor";
 import { fateErrorCode } from "../../../fixtures/fate-envelope";
+import type { APIRequestContext } from "../../../fixtures/test";
+import { expect, test } from "../../../fixtures/test";
 
 test.describe.configure({
   mode: "parallel",

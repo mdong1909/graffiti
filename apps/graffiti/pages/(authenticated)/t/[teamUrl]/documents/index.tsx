@@ -26,7 +26,6 @@ import {
   documentsRequest,
 } from "../../../../../src/client/envelope/views";
 import { AppFatePage } from "../../../../../src/client/fate/app-fate-page";
-
 import { EnvelopesBulkCancelDialog } from "../../../../../src/components/dialogs/envelopes-bulk-cancel-dialog";
 import { EnvelopesBulkDeleteDialog } from "../../../../../src/components/dialogs/envelopes-bulk-delete-dialog";
 import { EnvelopesBulkDownloadDialog } from "../../../../../src/components/dialogs/envelopes-bulk-download-dialog";
@@ -46,9 +45,9 @@ import {
   parseDocumentsSearchParams,
   useDocumentsSearchParams,
 } from "../../../../../src/utils/documents-search-params";
-import classes from "../../../../../src/components/pages/team/team-documents.module.css";
-
 import type { Props } from "./index.server";
+
+import classes from "../../../../../src/components/pages/team/team-documents.module.css";
 
 type EnvelopeMetaCache = Record<string, { title: string; status: DocumentStatus }>;
 

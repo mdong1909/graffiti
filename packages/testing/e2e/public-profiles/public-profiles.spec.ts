@@ -1,11 +1,11 @@
 import { db } from "@graffiti/db/node";
-import { seedUser } from "@graffiti/db/seed/users";
-import { getAppUrl } from "../fixtures/app-url";
-import { expect, test } from "../fixtures/test";
-
 import { teamProfiles } from "@graffiti/db/schema";
+import { seedUser } from "@graffiti/db/seed/users";
 import { eq } from "drizzle-orm";
+
+import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test("[PUBLIC_PROFILE]: create team profile", async ({ page }) => {
   const { user, team } = await seedUser();

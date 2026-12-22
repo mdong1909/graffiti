@@ -37,7 +37,9 @@ import { EnvelopeIdView } from "~/client/envelope/views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/providers/team";
 import { getDistributeErrorMessage } from "~/utils/error-messages";
+
 import { StackAvatar } from "../general/stack-avatar";
+
 import classes from "./dialogs.module.css";
 import styles from "./envelope-redistribute-dialog.module.css";
 

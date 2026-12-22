@@ -1,8 +1,7 @@
-import { and, desc, ilike, like, or, sql } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { EnvelopeType } from "@graffiti/db/enums";
 import { users } from "@graffiti/db/schema";
+import { and, desc, ilike, like, or, sql } from "drizzle-orm";
 
 import type { FindResultResponse } from "../../types/search-params";
 

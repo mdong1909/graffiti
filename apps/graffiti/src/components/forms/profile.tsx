@@ -22,10 +22,10 @@ import { useFateClient } from "react-fate";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import classes from "./form.module.css";
-
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { ViewerProfileView } from "~/client/viewer/views";
+
+import classes from "./form.module.css";
 
 const ZProfileFormSchema = z.object({
   name: ZNameSchema,

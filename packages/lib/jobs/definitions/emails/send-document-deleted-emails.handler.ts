@@ -1,7 +1,7 @@
+import { sendMail } from "@graffiti/email/mailer";
 import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
 import { createElement } from "react";
 
-import { sendMail } from "@graffiti/email/mailer";
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { isRecipientEmailValidForSending } from "../../../utils/recipients";

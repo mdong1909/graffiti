@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { UAParser } from "ua-parser-js";
+
 import { toDocumentAuditLog } from "~/client/envelope/records";
 import {
   DocumentAuditLogListView,
@@ -21,8 +22,10 @@ import {
   documentAuditLogsRequest,
 } from "~/client/envelope/views";
 import { useCurrentTeam } from "~/providers/team";
+
 import { useSearchParams } from "../../../src/client/use-search-params";
 import { useUpdateSearchParams } from "../../../src/client/use-update-search-params";
+
 import classes from "./tables.module.css";
 
 export type DocumentLogsTableProps = {

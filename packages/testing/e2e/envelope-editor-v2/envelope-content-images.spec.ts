@@ -3,8 +3,6 @@ import { dataContents, envelopes } from "@graffiti/db/schema";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { and, desc, eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 import {
   createImageFile,
@@ -29,6 +27,8 @@ import {
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 /**
  * A minimal GIF, which is a real image in a format the editor does not accept.

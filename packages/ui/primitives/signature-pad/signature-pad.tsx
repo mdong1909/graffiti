@@ -1,16 +1,17 @@
 import { DocumentSignatureType } from "@graffiti/lib/constants/document";
 import { isBase64Image } from "@graffiti/lib/constants/signatures";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
 import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from "@phosphor-icons/react";
 import type { HTMLAttributes } from "react";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
 import { cn } from "../../lib/utils";
 import { SignaturePadDraw } from "./signature-pad-draw";
 import { SignaturePadType } from "./signature-pad-type";
 import { SignaturePadUpload } from "./signature-pad-upload";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./signature-tabs";
+
 import classes from "./signature-pad.module.css";
 
 type SignaturePadValue = {

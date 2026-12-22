@@ -1,14 +1,12 @@
-import type { ReactElement } from "react";
-
 import { AppError, AppErrorCode } from "@graffiti/lib/errors/app-error";
 import { logger } from "@graffiti/lib/utils/logger";
+import type { ReactElement } from "react";
 
 import { attachmentsFitInMessage } from "./attachment-size";
 import type { EmailAddress, MailAddress } from "./email-address";
 import { toEmailAddress } from "./email-address";
 import { nextScopedIdempotencyKey } from "./idempotency-scope";
 import type { BrandingSettings } from "./providers/branding";
-
 import { render } from "./render";
 
 type MailAttachment = {

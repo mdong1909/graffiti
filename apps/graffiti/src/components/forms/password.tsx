@@ -20,14 +20,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
-import classes from "./form.module.css";
-
 import { authClient } from "../../client/auth-client";
 import {
   hasTwoFactorCode,
   TwoFactorCodeDialog,
   ZTwoFactorCodeFieldSchema,
 } from "./2fa/two-factor-code-dialog";
+
+import classes from "./form.module.css";
 
 const ZPasswordFormSchema = ZTwoFactorCodeFieldSchema.extend({
   currentPassword: ZCurrentPasswordSchema,

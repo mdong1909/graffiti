@@ -6,6 +6,7 @@ import { DocumentPendingEmailTemplate } from "@graffiti/email/templates/document
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/lib/utils/envelope";
 import { and, eq, exists } from "drizzle-orm";
 import { createElement } from "react";
+
 import { getAppUrl } from "../../../constants/app";
 import { getEmailContext } from "../../../server-only/email/get-email-context";
 import { extractDerivedDocumentEmailSettings } from "../../../types/document-email";

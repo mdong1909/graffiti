@@ -18,11 +18,11 @@ import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import classes from "./form.module.css";
-
 import { authClient } from "../../client/auth-client";
 import { AuthErrorCode, getAuthErrorCode } from "../../client/auth-errors";
 import { PASSWORD_UPDATED_PARAM } from "./signin";
+
+import classes from "./form.module.css";
 
 const ZResetPasswordFormSchema = z
   .object({

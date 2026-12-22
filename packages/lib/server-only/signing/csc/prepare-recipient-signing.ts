@@ -10,11 +10,11 @@ import type { RequestMetadata } from "@graffiti/lib/universal/extract-request-me
 import { getFileServerSide } from "@graffiti/lib/universal/upload/get-file.server";
 import { putPdfFileServerSide } from "@graffiti/lib/universal/upload/put-file.server";
 import { createDocumentAuditLogData } from "@graffiti/lib/utils/document-audit-logs";
+import { parseOneOf } from "@graffiti/lib/utils/one-of";
 import { assertRecipientFieldsComplete } from "@graffiti/lib/utils/signing-items";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 
-import { parseOneOf } from "@graffiti/lib/utils/one-of";
 import { policyToLibpdfSignerAlgo } from "./algorithm-resolver";
 import { CSC_DIGESTS } from "./algorithm-resolver";
 import { decodeCscCertChain } from "./cert-chain";

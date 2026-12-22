@@ -1,7 +1,7 @@
 import { seedUser } from "@graffiti/db/seed/users";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page }) => {
   const { user, team } = await seedUser();

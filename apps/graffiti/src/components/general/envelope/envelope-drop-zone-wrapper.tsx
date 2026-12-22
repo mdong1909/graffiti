@@ -15,11 +15,12 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { ErrorCode as DropzoneErrorCode, useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
+
 import { uploadEnvelope } from "~/client/envelope/envelope-files";
 import { toHref } from "~/client/href";
-
 import { useCurrentTeam } from "~/providers/team";
 import { getUploadErrorMessage } from "~/utils/error-messages";
+
 import classes from "./envelope.module.css";
 
 export interface EnvelopeDropZoneWrapperProps {

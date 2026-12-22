@@ -1,10 +1,10 @@
 import type { HTMLAttributes } from "react";
 import { useEffect, useState } from "react";
-
 import { HexColorInput, HexColorPicker, setNonce } from "react-colorful";
 
 import { cn } from "../lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+
 import classes from "./color-picker.module.css";
 
 export type ColorPickerProps = {

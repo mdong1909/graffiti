@@ -3,6 +3,7 @@ import { useSession } from "@graffiti/lib/client-only/providers/session";
 import { TIME_ZONES } from "@graffiti/lib/constants/time-zones";
 import { AppError } from "@graffiti/lib/errors/app-error";
 import type { TCreateEnvelopePayload } from "@graffiti/lib/types/envelope/create-envelope";
+import { logger } from "@graffiti/lib/utils/logger";
 import { formatDocumentsPath, formatTemplatesPath } from "@graffiti/lib/utils/teams";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { cn } from "@graffiti/ui/lib/utils";
@@ -12,12 +13,12 @@ import { useRouter } from "@void/react";
 import { useState } from "react";
 import { ErrorCode as DropzoneErrorCode } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
+
 import { uploadEnvelope } from "~/client/envelope/envelope-files";
 import { toHref } from "~/client/href";
-
-import { logger } from "@graffiti/lib/utils/logger";
 import { useCurrentTeam } from "~/providers/team";
 import { getUploadErrorMessage } from "~/utils/error-messages";
+
 import classes from "./envelope.module.css";
 
 export type EnvelopeUploadButtonProps = {

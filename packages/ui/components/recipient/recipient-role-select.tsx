@@ -1,4 +1,5 @@
 import { RecipientRole } from "@graffiti/db/enums";
+import { isOneOf } from "@graffiti/lib/utils/one-of";
 import { ROLE_ICONS } from "@graffiti/ui/primitives/recipient-role-icons";
 import type { SelectProps } from "@graffiti/ui/primitives/select";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@graffiti/ui/primitives/select";
@@ -7,7 +8,6 @@ import { InfoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { forwardRef } from "react";
 
-import { isOneOf } from "@graffiti/lib/utils/one-of";
 import classes from "./recipient-role-select.module.css";
 
 export type RecipientRoleSelectProps = SelectProps & {

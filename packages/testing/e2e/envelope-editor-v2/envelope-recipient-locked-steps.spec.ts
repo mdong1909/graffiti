@@ -4,10 +4,10 @@ import { recipients } from "@graffiti/db/schema";
 import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { eq } from "drizzle-orm";
-import { expect, test } from "../fixtures/test";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getRecipientStepCards, updateEnvelopeDocumentMeta } from "../fixtures/envelope-editor";
+import { expect, test } from "../fixtures/test";
 
 /**
  * Signing is sequential, so a recipient who has already acted is at or before

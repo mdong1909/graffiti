@@ -17,13 +17,13 @@ import { SignatureLevel } from "@graffiti/lib/types/signature-level";
 import { nanoid } from "@graffiti/lib/universal/id";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
-import { callFate } from "../../fixtures/fate";
-import { expect, test } from "../../fixtures/test";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { getEnvelopeItemPdf } from "../../fixtures/envelope-files";
+import { callFate } from "../../fixtures/fate";
 import { fateSetContents } from "../../fixtures/fate-editor";
 import { samplePixelAtBoxCentre } from "../../fixtures/pdf-pixels";
+import { expect, test } from "../../fixtures/test";
 
 /**
  * On an AES/QES envelope the send both renders the contents into the PDF and

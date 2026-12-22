@@ -1,6 +1,7 @@
 import { FieldType } from "@graffiti/db/enums";
 import type { Field } from "@graffiti/db/types";
 import { describe, expect, it } from "vite-plus/test";
+
 import type { TCheckboxFieldMeta, TTextFieldMeta } from "../types/field-meta";
 import {
   getPendingSigningItems,

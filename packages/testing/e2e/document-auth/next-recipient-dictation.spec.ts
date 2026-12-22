@@ -11,15 +11,15 @@ import { seedPendingDocumentWithFullFields } from "@graffiti/db/seed/documents";
 import { seedUser } from "@graffiti/db/seed/users";
 import { assertFound } from "@graffiti/db/seed/utils";
 import { eq } from "drizzle-orm";
+
 import {
   getCompleteButton,
   insertSigningFields,
   openSigningPage,
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
-import { expect, test } from "../fixtures/test";
-
 import { signSignaturePad } from "../fixtures/signature";
+import { expect, test } from "../fixtures/test";
 
 test("[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dictation is enabled", async ({
   page,

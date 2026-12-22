@@ -28,9 +28,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
-import { useCspNonce } from "~/utils/nonce";
-
 import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
+import { useCspNonce } from "~/utils/nonce";
 
 import classes from "./admin-section.module.css";
 

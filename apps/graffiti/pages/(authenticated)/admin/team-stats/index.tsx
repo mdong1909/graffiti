@@ -21,15 +21,15 @@ import {
   allSubscriptionClaimsRequest,
 } from "~/client/admin/teams-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-
 import { useSearchParams } from "~/client/use-search-params";
 import { urlInteger, urlString, useUrlFilters } from "~/client/use-url-filters";
 import { SettingsHeader } from "~/components/general/settings-header";
 import { AdminTeamStatsTable } from "~/components/tables/admin-team-stats-table";
 import type { TeamStatsDisplayMode } from "~/components/tables/admin-team-stats-table";
-import classes from "~/components/pages/admin/admin-pages.module.css";
 
 import type { Props } from "./index.server";
+
+import classes from "~/components/pages/admin/admin-pages.module.css";
 
 const ALL_CLAIMS_VALUE = "all";
 

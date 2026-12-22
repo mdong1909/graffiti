@@ -1,8 +1,7 @@
-import { eq } from "drizzle-orm";
-
 import { db } from "@graffiti/db";
 import { subscriptionClaims } from "@graffiti/db/schema";
 import type { SubscriptionClaim } from "@graffiti/db/types";
+import { eq } from "drizzle-orm";
 
 import { AppError, AppErrorCode } from "../../errors/app-error";
 

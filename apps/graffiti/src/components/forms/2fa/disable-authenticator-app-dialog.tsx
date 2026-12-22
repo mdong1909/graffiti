@@ -26,6 +26,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "../../../client/auth-client";
+
 import formClasses from "../form.module.css";
 
 const ZDisable2FAForm = z.object({
