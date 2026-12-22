@@ -32,7 +32,7 @@ The database contains:
 - Signatures and signing history
 - Audit logs and activity records
 - Templates and template settings
-- API tokens and webhook configurations
+- API tokens
 
 If using database storage (`NEXT_PUBLIC_UPLOAD_TRANSPORT=database`), the database also contains the actual PDF files.
 

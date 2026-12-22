@@ -34,11 +34,6 @@ import {
   ZTextFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
@@ -79,12 +74,10 @@ import {
 import type { RenderedEnvelopeItem } from "../envelope-content/insert-contents-into-envelope-item";
 import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 import { lockEnvelope } from "../envelope/lock-envelope";
-import { External2FA } from "../external-2fa/external-2fa";
 import { jobs } from "../jobs/client";
 import { materializeTspAnchorsForEnvelope } from "../signing/csc/materialize-anchors";
 import { putNormalizedPdfFileServerSide } from "../upload/put-file";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type SendDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -225,12 +218,6 @@ export const sendDocument = async ({
         message: `Recipient ${recipient.id} requires an email because they have auth requirements.`,
       });
     }
-  });
-
-  await External2FA.assertDeliverable({
-    teamId: envelope.teamId,
-    documentAuth: envelope.authOptions,
-    recipients: envelope.recipients,
   });
 
   // An image content without an image renders nothing, so the document would
@@ -484,13 +471,6 @@ export const sendDocument = async ({
       });
     }),
   );
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_SENT,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
-    userId,
-    teamId,
-  });
 
   return updatedEnvelope;
 };

@@ -85,9 +85,9 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 ## Data (fate)
 
 - Pages read and write data through fate (`apps/graffiti/src/server/fate`, served at `/fate`). Follow `.agents/skills/fate/SKILL.md` and the "Data through fate" section of `apps/graffiti/AGENTS.md`
-- Add a route under `apps/graffiti/routes` only for what fate cannot carry: files and images, uploads, OAuth and webhook callbacks, cron triggers and the public API
+- Add a route under `apps/graffiti/routes` only for what fate cannot carry: files and images, uploads, OAuth callbacks, cron triggers and the public API
 - A fate type's `byIds` and each mutation call the same `apps/graffiti/src/server` function tRPC called and keep its inline checks as they are. There is no fate access layer yet
-- Mutation input schemas are `Z[Name]InputSchema` in the area's `mutations.ts`; mutation names are `<type>.<verb>` (`webhook.create`, `webhook.edit`, `webhook.delete`)
+- Mutation input schemas are `Z[Name]InputSchema` in the area's `mutations.ts`; mutation names are `<type>.<verb>` (`team.create`, `team.update`, `team.delete`)
 
 ## Text & Pages
 
@@ -106,7 +106,7 @@ Unit tests run with `vp test` (Vitest, Node environment). They sit beside the co
 - **Stubbing globals is fine when nothing else will do** (`vi.stubGlobal`, fake timers). Globals unstub after each test. Don't use `vi.resetModules()` and a fresh import to reset state kept at module level; export a factory or a reset instead
 - **Expected values are written in the test**, inline. Build fixtures with small helpers in the test file, and keep a real sample in a file beside it when it's too large to write by hand
 - **Style:** one `describe` per function, and each `it` is a sentence about behaviour ("keeps paragraphs apart and drops empty ones"). One idea per `it`
-- **What needs tests:** anything that parses outside input (uploaded PDFs, CSVs, webhook payloads, API requests), anything persisted (stored schemas and how defaults merge into them), security boundaries (permissions, token checks, sanitising), and every bug fix, as a regression test
+- **What needs tests:** anything that parses outside input (uploaded PDFs, CSVs, API requests), anything persisted (stored schemas and how defaults merge into them), security boundaries (permissions, token checks, sanitising), and every bug fix, as a regression test
 - **Cover the adversarial path** as well as the happy one: wrong user, wrong team, expired token, missing permission, malformed input
 - **Few tests, each high value.** One test per behaviour, not one per line of code. Every assertion must be able to fail: never write `expect(true).toBe(true)`, assert on a value you just hard-coded, or assert only that a function "was called". A test that only confirms the code runs without throwing is not a test. Don't test trivial code (getters, pass-through wrappers, type-only changes)
 - **Shared helpers** go beside the code they fake or drive, as plain exported functions, not in a test-utilities folder. Keep a helper in its test file until a second file needs it
@@ -123,16 +123,16 @@ Unit tests run with `vp test` (Vitest, Node environment). They sit beside the co
 Good comment, from `apps/graffiti/src/server/rate-limit/rate-limits.ts`:
 
 ```ts
-// Each request makes the sender's webhook deliver a code, which usually costs them an SMS.
-export const requestExternal2FACodeRateLimit = createRateLimit({
-  action: "auth.request-external-2fa-code",
-  max: 5,
-  globalMax: 20,
+// The token in the link is the only credential for accepting or declining a team invite, signed in or not,
+// so one limit covers both and keeps guessing slow.
+export const teamInviteTokenRateLimit = createRateLimit({
+  action: "team.invite-token",
+  max: 10,
   window: "15m",
 });
 ```
 
-It states the cost behind the tight limit. That is not recoverable from the code.
+It states the reason for the tight limit and why one limit covers both. That is not recoverable from the code.
 
 ## Communication
 

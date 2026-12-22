@@ -19,7 +19,7 @@ features:
     link: /docs/users/
     linkText: Get started
   - title: Developer Guide
-    details: Integrate document signing into your applications with the REST API, webhooks, and embedding.
+    details: Integrate document signing into your applications with the REST API and embedding.
     link: /docs/developers/
     linkText: View API docs
   - title: Self-Hosting Guide

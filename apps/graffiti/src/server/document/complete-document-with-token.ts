@@ -16,11 +16,6 @@ import {
 } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -45,7 +40,6 @@ import { lockEnvelope } from "../envelope/lock-envelope";
 import { jobs } from "../jobs/client";
 import { getIsRecipientsTurnToSign } from "../recipient/get-is-recipient-turn";
 import { assertSenderNotDisabled } from "../user/assert-user-not-disabled";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa";
 
 export type CompleteDocumentWithTokenOptions = {
@@ -338,24 +332,6 @@ export const completeDocumentWithToken = async ({
     };
   });
 
-  const envelopeWithRelations = await db.query.envelopes.findFirst({
-    where: eq(envelopes.id, envelope.id),
-    with: { documentMeta: true, recipients: true },
-  });
-
-  if (!envelopeWithRelations) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: `Document ${envelope.id} not found`,
-    });
-  }
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelopeWithRelations)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
-  });
-
   await jobs.triggerJob({
     name: "send.recipient.signed.email",
     payload: {
@@ -494,25 +470,4 @@ export const completeDocumentWithToken = async ({
       },
     });
   }
-
-  const updatedDocument = await db.query.envelopes.findFirst({
-    where: and(eq(envelopes.id, envelope.id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
-    with: {
-      documentMeta: true,
-      recipients: true,
-    },
-  });
-
-  if (!updatedDocument) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: `Document ${envelope.id} not found`,
-    });
-  }
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_SIGNED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedDocument)),
-    userId: updatedDocument.userId,
-    teamId: updatedDocument.teamId ?? undefined,
-  });
 };

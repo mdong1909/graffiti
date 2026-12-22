@@ -171,10 +171,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
           link: "/docs/users/settings/profile",
         },
         {
-          text: "Public Profile",
-          link: "/docs/users/settings/public-profile",
-        },
-        {
           text: "Security",
           link: "/docs/users/settings/security",
         },
@@ -262,29 +258,6 @@ export const sidebar: DefaultTheme.SidebarMulti = {
         {
           text: "Common Errors",
           link: "/docs/developers/api/common-errors",
-        },
-      ],
-    },
-    {
-      text: "Webhooks",
-      link: "/docs/developers/webhooks/",
-      collapsed: false,
-      items: [
-        {
-          text: "Webhook Setup",
-          link: "/docs/developers/webhooks/setup",
-        },
-        {
-          text: "Webhook Events",
-          link: "/docs/developers/webhooks/events",
-        },
-        {
-          text: "Webhook Verification",
-          link: "/docs/developers/webhooks/verification",
-        },
-        {
-          text: "Version 2 Webhooks",
-          link: "/docs/developers/webhooks/version-2",
         },
       ],
     },

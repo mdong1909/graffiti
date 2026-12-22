@@ -23,7 +23,6 @@ import { resendTeamMemberInvite } from "../../team/resend-team-member-invite";
 import { updateTeam } from "../../team/update-team";
 import { updateTeamAuthenticationPortal } from "../../team/update-team-authentication-portal";
 import { updateTeamMember } from "../../team/update-team-member";
-import { updateTeamPublicProfile } from "../../team/update-team-public-profile";
 import { updateTeamSettings } from "../../team/update-team-settings";
 import type { FateContext } from "../context";
 import { readRecord, viewerMutation } from "../define";
@@ -96,7 +95,7 @@ export const teamMutations = {
     input: ZUpdateTeamRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { teamId, data } = input;
-      const { name, url, profileBio, profileEnabled } = data;
+      const { name, url } = data;
 
       if (name || url) {
         await updateTeam({
@@ -105,17 +104,6 @@ export const teamMutations = {
           data: {
             name,
             url,
-          },
-        });
-      }
-
-      if (profileBio || profileEnabled !== undefined) {
-        await updateTeamPublicProfile({
-          userId: viewer.id,
-          teamId,
-          data: {
-            bio: profileBio,
-            enabled: profileEnabled,
           },
         });
       }

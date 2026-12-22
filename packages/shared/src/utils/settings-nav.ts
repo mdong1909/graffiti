@@ -4,7 +4,6 @@ import {
   ChartLineIcon,
   FilesIcon,
   GearIcon,
-  GlobeIcon,
   LockIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
@@ -13,7 +12,6 @@ import {
   UsersIcon,
   UsersThreeIcon,
   WarningIcon,
-  WebhooksLogoIcon,
 } from "@phosphor-icons/react";
 
 import type { TeamMemberRole } from "../records/enums.ts";
@@ -118,18 +116,6 @@ export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): Settin
               path: `/t/${team.url}/settings/members`,
               label: "Members",
               icon: UsersIcon,
-            },
-            {
-              key: "public-profile",
-              path: `/t/${team.url}/settings/public-profile`,
-              label: "Public Profile",
-              icon: GlobeIcon,
-            },
-            {
-              key: "webhooks",
-              path: `/t/${team.url}/settings/webhooks`,
-              label: "Webhooks",
-              icon: WebhooksLogoIcon,
             },
             {
               key: "sso",

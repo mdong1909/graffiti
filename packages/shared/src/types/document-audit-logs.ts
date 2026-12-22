@@ -606,7 +606,7 @@ const ZAccessAuth2FADataSchema = z.object({
    *
    * Absent on logs written before the method was recorded.
    */
-  method: z.enum(["email", "authenticator", "external"]).optional(),
+  method: z.enum(["email", "authenticator"]).optional(),
 });
 
 /**

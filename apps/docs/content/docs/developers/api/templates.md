@@ -1225,4 +1225,3 @@ console.log("Signing URL:", result.signingUrl);
 - [Documents API](/docs/developers/api/documents) - Work with created documents
 - [Recipients API](/docs/developers/api/recipients) - Manage document recipients
 - [Fields API](/docs/developers/api/fields) - Work with signature and form fields
-- [Webhooks](/docs/developers/webhooks/) - Get notified when documents are signed

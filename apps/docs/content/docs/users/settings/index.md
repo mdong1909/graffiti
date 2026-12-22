@@ -8,7 +8,6 @@ description: Manage your personal account settings, security, and profile.
 Manage your personal account settings, security, and profile.
 
 - [Profile](/docs/users/settings/profile): Update your name, email, and signature.
-- [Public Profile](/docs/users/settings/public-profile): Share your profile and link templates.
 - [Security](/docs/users/settings/security): Passwords, two-factor authentication, and passkeys.
 - [Sessions & Activity](/docs/users/settings/sessions): View active sessions and monitor account activity.
 - [API Tokens](/docs/users/settings/api-tokens): Manage tokens for programmatic access.

@@ -9,7 +9,7 @@ Manage your profile information and signature.
 
 ## Avatar
 
-Your avatar appears on documents you send and in your public profile.
+Your avatar appears on documents you send.
 
 <div class="steps">
 
@@ -94,6 +94,5 @@ changing your default signature.
 
 ## See Also
 
-- [Public Profile](/docs/users/settings/public-profile) - Share your profile and link templates
 - [Security Settings](/docs/users/settings/security) - Manage passwords, 2FA, and passkeys
 - [Delete Account](/docs/users/settings/delete-account) - Permanently delete your account

@@ -35,7 +35,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
@@ -140,12 +140,7 @@ export const DocumentSigningCompleteDialog = ({
     },
   });
 
-  const completionRequires2FA = useMemo(
-    () =>
-      derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH") ||
-      derivedRecipientAccessAuth.includes("EXTERNAL_TWO_FACTOR_AUTH"),
-    [derivedRecipientAccessAuth],
-  );
+  const completionRequires2FA = derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH");
 
   const handleOpenChange = (open: boolean) => {
     if (form.formState.isSubmitting || !isComplete) {

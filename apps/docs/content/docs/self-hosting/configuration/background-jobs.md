@@ -1,15 +1,15 @@
 ---
 title: Background Jobs
-description: Configure how Documenso processes background tasks like email delivery, document processing, and webhook dispatch.
+description: Configure how Documenso processes background tasks like email delivery and document processing.
 ---
 
 # Background Jobs
 
-Configure how Documenso processes background tasks like email delivery, document processing, and webhook dispatch.
+Configure how Documenso processes background tasks like email delivery and document processing.
 
 ## Overview
 
-Documenso processes background jobs for email delivery, document sealing, webhook dispatch, and scheduled maintenance tasks. Three providers are available:
+Documenso processes background jobs for email delivery, document sealing, and scheduled maintenance tasks. Three providers are available:
 
 | Provider | Backend    | Best For                                      | Infrastructure |
 | -------- | ---------- | --------------------------------------------- | -------------- |

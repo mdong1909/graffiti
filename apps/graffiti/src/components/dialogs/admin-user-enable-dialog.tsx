@@ -99,7 +99,7 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
         description={
           <>
             Enabling the account results in the user being able to use the account again, and all
-            the related features such as webhooks, teams, and API keys for example.
+            the related features such as teams and API keys for example.
           </>
         }
       />

@@ -53,4 +53,3 @@ See [Authentication](/docs/developers/getting-started/authentication) for detail
 ## See Also
 
 - [First API Call](/docs/developers/getting-started/first-api-call) - Quick start example
-- [Webhooks](/docs/developers/webhooks/) - Get notified about document events

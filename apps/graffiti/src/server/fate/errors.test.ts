@@ -18,7 +18,7 @@ describe("toFateError", () => {
       code: "FORBIDDEN",
       status: 403,
     });
-    expect(toFateError(new AppError(AppErrorCode.WEBHOOK_HTTPS_REQUIRED))).toMatchObject({
+    expect(toFateError(new AppError(AppErrorCode.ENVELOPE_DRAFT))).toMatchObject({
       code: "BAD_REQUEST",
       status: 400,
     });
@@ -30,9 +30,9 @@ describe("toFateError", () => {
 
   it("carries the AppError to the browser, where AppError.parseError reads its code back", () => {
     const fateError = toFateError(
-      new AppError(AppErrorCode.WEBHOOK_HTTPS_REQUIRED, {
-        message: "The URL must use HTTPS.",
-        userMessage: "Use HTTPS.",
+      new AppError(AppErrorCode.ENVELOPE_DRAFT, {
+        message: "The document is a draft.",
+        userMessage: "Send it first.",
       }),
     );
 
@@ -42,9 +42,9 @@ describe("toFateError", () => {
     });
 
     expect(AppError.parseError(received)).toMatchObject({
-      code: AppErrorCode.WEBHOOK_HTTPS_REQUIRED,
-      message: "The URL must use HTTPS.",
-      userMessage: "Use HTTPS.",
+      code: AppErrorCode.ENVELOPE_DRAFT,
+      message: "The document is a draft.",
+      userMessage: "Send it first.",
     });
   });
 });

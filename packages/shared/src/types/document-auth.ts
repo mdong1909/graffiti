@@ -9,7 +9,6 @@ const ZDocumentAuthTypesSchema = z.enum([
   "ACCOUNT",
   "PASSKEY",
   "TWO_FACTOR_AUTH",
-  "EXTERNAL_TWO_FACTOR_AUTH",
   "PASSWORD",
   "EXPLICIT_NONE",
 ]);
@@ -42,14 +41,6 @@ const ZDocumentAuth2FASchema = z.object({
 });
 
 /**
- * A code that Graffiti hands to the webhook of the sender, who delivers it to the recipient through their own channel, such as SMS.
- */
-const ZDocumentAuthExternal2FASchema = z.object({
-  type: z.literal(DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH),
-  token: z.string().min(4).max(10),
-});
-
-/**
  * All the document auth methods for both accessing and actioning.
  */
 const ZDocumentAuthMethodsSchema = z.discriminatedUnion("type", [
@@ -57,7 +48,6 @@ const ZDocumentAuthMethodsSchema = z.discriminatedUnion("type", [
   ZDocumentAuthExplicitNoneSchema,
   ZDocumentAuthPasskeySchema,
   ZDocumentAuth2FASchema,
-  ZDocumentAuthExternal2FASchema,
   ZDocumentAuthPasswordSchema,
 ]);
 
@@ -69,13 +59,10 @@ const ZDocumentAuthMethodsSchema = z.discriminatedUnion("type", [
 export const ZDocumentAccessAuthSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuth2FASchema,
-  ZDocumentAuthExternal2FASchema,
 ]);
 export const ZDocumentAccessAuthTypesSchema = z
-  .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH])
-  .describe(
-    "The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.",
-  );
+  .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH])
+  .describe("The type of authentication required for the recipient to access the document.");
 
 export const ZDocumentActionAuthTypesSchema = z
   .enum([
@@ -96,13 +83,10 @@ export const ZDocumentActionAuthTypesSchema = z
 export const ZRecipientAccessAuthSchema = z.discriminatedUnion("type", [
   ZDocumentAuthAccountSchema,
   ZDocumentAuth2FASchema,
-  ZDocumentAuthExternal2FASchema,
 ]);
 export const ZRecipientAccessAuthTypesSchema = z
-  .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH])
-  .describe(
-    "The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.",
-  );
+  .enum([DocumentAuth.ACCOUNT, DocumentAuth.TWO_FACTOR_AUTH])
+  .describe("The type of authentication required for the recipient to access the document.");
 
 /**
  * The recipient action auth methods.

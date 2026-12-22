@@ -10,5 +10,4 @@ export * from "./schema/misc";
 export * from "./schema/recipients";
 export * from "./schema/teams";
 export * from "./schema/users";
-export * from "./schema/webhooks";
 export * from "./relations";

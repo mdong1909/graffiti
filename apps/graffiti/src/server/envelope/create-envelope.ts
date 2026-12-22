@@ -35,11 +35,6 @@ import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-cont
 import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TFieldAndMeta } from "@graffiti/shared/types/field-meta.ts";
 import type { TSignatureLevel } from "@graffiti/shared/types/signature-level.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import {
@@ -72,7 +67,6 @@ import { recordTeamUsage } from "../team/record-team-usage";
 import { putPdfFileServerSide } from "../upload/put-file";
 import { assertUserNotDisabledById } from "../user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../user/find-user-by-provided-email";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 import { isTeamMemberCondition } from "./team-membership";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
@@ -766,24 +760,6 @@ export const createEnvelope = async ({
 
     return createdEnvelope;
   });
-
-  // Trigger webhook outside the transaction to avoid holding the connection
-  // open during network I/O.
-  if (type === EnvelopeType.DOCUMENT) {
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(createdEnvelope)),
-      userId,
-      teamId,
-    });
-  } else if (type === EnvelopeType.TEMPLATE) {
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.TEMPLATE_CREATED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(createdEnvelope)),
-      userId,
-      teamId,
-    });
-  }
 
   return createdEnvelope;
 };

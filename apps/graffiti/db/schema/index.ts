@@ -7,4 +7,3 @@ export * from "./misc";
 export * from "./recipients";
 export * from "./teams";
 export * from "./users";
-export * from "./webhooks";

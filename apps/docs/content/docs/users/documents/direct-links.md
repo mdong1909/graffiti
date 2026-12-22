@@ -161,44 +161,6 @@ If you enable direct links again later, you'll get a new URL.
 
 ---
 
-## Add Direct Links to Your Profile
-
-You can showcase templates with direct links on your public Documenso profile:
-
-<div class="steps">
-
-<div class="step">
-
-Go to **Settings** > **Public Profile**.
-
-</div>
-
-<div class="step">
-
-Enable your public profile if you haven't already.
-
-</div>
-
-<div class="step">
-
-Add templates with active direct links to your profile.
-
-</div>
-
-<div class="step">
-
-Visitors to your profile page can then sign those documents directly.
-
-</div>
-
-</div>
-
-![Documenso profile with direct links](/direct-links/documenso-profile.webp)
-
-This is useful for freelancers, consultants, or businesses who want clients to easily access common agreements.
-
----
-
 ## Use Cases
 
 ### Public forms and agreements

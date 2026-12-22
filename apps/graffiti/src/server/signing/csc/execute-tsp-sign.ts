@@ -15,13 +15,8 @@ import { resolveCscSignTimeTsa } from "@graffiti/server/signing/csc/tsa-resolver
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
@@ -40,7 +35,6 @@ import {
 import { jobs } from "../../jobs/client";
 import { getRecipientByToken } from "../../recipient/get-recipient-by-token";
 import { putPdfFileServerSide } from "../../upload/put-file";
-import { triggerWebhook } from "../../webhooks/trigger/trigger-webhook";
 import { loadCscCredential } from "./credential";
 import { consumeCscSession, loadCscSession } from "./sign-session";
 
@@ -67,7 +61,7 @@ import { consumeCscSession, loadCscSession } from "./sign-session";
  *
  * Persistence is bundled into one outer transaction so document-content
  * updates, recipient signing-status, audit log, and session consume commit
- * atomically. Post-tx side effects (webhooks, emails) run after.
+ * atomically. Post-tx side effects (emails) run after.
  */
 
 export type ExecuteTspSignOptions = {
@@ -470,28 +464,10 @@ export const executeTspSign = async (
     await consumeCscSession(sessionId, tx);
   });
 
-  // Post-tx side effects (webhooks, emails, next-signer advancement, seal
+  // Post-tx side effects (emails, next-signer advancement, seal
   // job dispatch). Inlined rather than shared with the SES completion path —
   // the in-tx shape diverges enough (TSP swaps documentDataIds + consumes
   // the CSC session; SES doesn't) that a shared helper would obscure both.
-  const envelopeWithRelations = await db.query.envelopes.findFirst({
-    where: eq(envelopes.id, envelope.id),
-    with: { documentMeta: true, recipients: true },
-  });
-
-  if (!envelopeWithRelations) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: `Envelope ${envelope.id} not found.`,
-    });
-  }
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelopeWithRelations)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
-  });
-
   await jobs.triggerJob({
     name: "send.recipient.signed.email",
     payload: {
@@ -569,27 +545,6 @@ export const executeTspSign = async (
       },
     });
   }
-
-  const updatedDocument = await db.query.envelopes.findFirst({
-    where: and(eq(envelopes.id, envelope.id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
-    with: {
-      documentMeta: true,
-      recipients: true,
-    },
-  });
-
-  if (!updatedDocument) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: `Document ${envelope.id} not found.`,
-    });
-  }
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_SIGNED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedDocument)),
-    userId: updatedDocument.userId,
-    teamId: updatedDocument.teamId ?? undefined,
-  });
 
   return { outcome: "signed" };
 };

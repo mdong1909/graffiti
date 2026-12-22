@@ -22,7 +22,7 @@ export type ComputeSwitcherContinuityPathArgs = {
  * Examples:
  *   /t/acme/settings/members      → 'members'
  *   /t/acme/settings              → 'general'  (bare index redirects to General)
- *   /t/eng/settings/webhooks/42   → 'webhooks'
+ *   /t/eng/settings/members?page=2 → 'members'
  *   /t/acme/documents             → null
  *   /settings/profile             → null
  */

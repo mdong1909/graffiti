@@ -17,11 +17,6 @@ import type { EnvelopeContent, Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -46,7 +41,6 @@ import { insertPageOverlays } from "../../../pdf/insert-page-overlay";
 import { finalizeTspEnvelopeCompletion } from "../../../signing/csc/finalize-tsp-completion";
 import { getTeamSettings } from "../../../team/get-team-settings";
 import { putFileServerSide } from "../../../upload/put-file";
-import { triggerWebhook } from "../../../webhooks/trigger/trigger-webhook";
 import type { TSealDocumentJobDefinition } from "./seal-document";
 
 type SealEnvelope = NonNullable<Awaited<ReturnType<typeof loadSealEnvelope>>>;
@@ -228,29 +222,6 @@ export const run = async ({
       });
     });
   }
-
-  await io.runTask("trigger-webhooks", async () => {
-    const updatedEnvelope = await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelopeId),
-      with: {
-        documentMeta: true,
-        recipients: true,
-      },
-    });
-
-    if (!updatedEnvelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
-    }
-
-    await triggerWebhook({
-      event: isRejected
-        ? WEBHOOK_EVENT_TYPE.DOCUMENT_REJECTED
-        : WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
-      userId: updatedEnvelope.userId,
-      teamId: updatedEnvelope.teamId ?? undefined,
-    });
-  });
 
   let shouldSendCompletedEmail = sendEmail && !isResealing && !isRejected;
 

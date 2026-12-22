@@ -104,21 +104,9 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         .exhaustive();
 
       if (!authLevel) {
-        // The recipient chooses the 2FA method at completion, so only the audit log knows whether it was external.
-        const usedExternal2FA = auditLogs.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED.some(
-          (log) => log.data.recipientId === recipientId && log.data.method === "external",
-        );
-
-        const accessAuthMethod = usedExternal2FA
-          ? "EXTERNAL_TWO_FACTOR_AUTH"
-          : extractedAuthMethods.derivedRecipientAccessAuth.find(
-              (method) => method !== "EXTERNAL_TWO_FACTOR_AUTH",
-            );
-
-        authLevel = match(accessAuthMethod)
+        authLevel = match(extractedAuthMethods.derivedRecipientAccessAuth.at(0))
           .with("ACCOUNT", () => "Account Authentication")
           .with("TWO_FACTOR_AUTH", () => "Two-Factor Authentication")
-          .with("EXTERNAL_TWO_FACTOR_AUTH", () => "External Two-Factor Authentication")
           .with(undefined, () => "Email")
           .exhaustive();
       }

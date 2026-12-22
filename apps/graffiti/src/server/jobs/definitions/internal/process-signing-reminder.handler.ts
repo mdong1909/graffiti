@@ -17,11 +17,6 @@ import {
   DOCUMENT_EMAIL_TYPE,
 } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
 import { and, eq, exists, gt, isNull, ne, or, sql } from "drizzle-orm";
@@ -32,7 +27,6 @@ import { documentAuditLogs, envelopes, recipients } from "../../../../../db/sche
 import { getEmailContext } from "../../../email/get-email-context";
 import { updateRecipientNextReminder } from "../../../recipient/update-recipient-next-reminder";
 import { recordTeamUsage } from "../../../team/record-team-usage";
-import { triggerWebhook } from "../../../webhooks/trigger/trigger-webhook";
 import type { TProcessSigningReminderJobDefinition } from "./process-signing-reminder";
 
 export const run = async ({
@@ -232,13 +226,6 @@ export const run = async ({
       },
     }),
   );
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
-  });
 
   // reminderCount was incremented in the atomic claim above, so the value read
   // here includes the reminder we just sent and gates the next one.

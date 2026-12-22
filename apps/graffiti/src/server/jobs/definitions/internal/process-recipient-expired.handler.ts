@@ -2,17 +2,11 @@ import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
 
 import { db } from "../../../../../db/client";
 import { documentAuditLogs, recipients } from "../../../../../db/schema/index";
-import { triggerWebhook } from "../../../webhooks/trigger/trigger-webhook";
 import type { TProcessRecipientExpiredJobDefinition } from "./process-recipient-expired";
 
 export const run = async ({
@@ -48,23 +42,14 @@ export const run = async ({
     return;
   }
 
-  // Fetch recipient (now marked) with its envelope for downstream steps.
-  // Re-fetch after claiming so that expirationNotifiedAt reflects the updated value
-  // and webhook consumers see consistent state.
+  // Re-fetch after claiming so that expirationNotifiedAt reflects the updated value.
   const recipient = await db.query.recipients.findFirst({
     where: eq(recipients.id, recipientId),
-    with: {
-      envelope: {
-        with: { recipients: true, documentMeta: true },
-      },
-    },
   });
 
   if (!recipient) {
     throw new AppError(AppErrorCode.NOT_FOUND, { message: "Recipient not found" });
   }
-
-  const { envelope } = recipient;
 
   io.logger.info(
     `Recipient ${recipientId} (${recipient.email}) expired on envelope ${recipient.envelopeId}`,
@@ -83,14 +68,6 @@ export const run = async ({
         },
       }),
     );
-  });
-
-  // Trigger webhook for recipient expiration.
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.RECIPIENT_EXPIRED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
   });
 
   // Trigger email notification to the document owner.

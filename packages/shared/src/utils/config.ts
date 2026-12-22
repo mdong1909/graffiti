@@ -32,7 +32,6 @@ export type AppConfig = {
   readonly VITE_TURNSTILE_SITE_KEY?: string;
   readonly VITE_DOCUMENT_SIZE_UPLOAD_LIMIT?: number;
   readonly VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT?: number;
-  readonly WEBHOOK_SSRF_BYPASS_HOSTS?: string;
   readonly DELETED_SERVICE_ACCOUNT_EMAIL?: string;
 };
 

@@ -22,13 +22,6 @@ export const UserSecurityAuditLogType = {
 export type UserSecurityAuditLogType =
   (typeof UserSecurityAuditLogType)[keyof typeof UserSecurityAuditLogType];
 
-export const WebhookCallStatus = {
-  SUCCESS: "SUCCESS",
-  FAILED: "FAILED",
-} as const;
-
-export type WebhookCallStatus = (typeof WebhookCallStatus)[keyof typeof WebhookCallStatus];
-
 export const DocumentStatus = {
   DRAFT: "DRAFT",
   PENDING: "PENDING",

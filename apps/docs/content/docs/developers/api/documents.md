@@ -724,7 +724,6 @@ const { success } = await response.json();
 - Only documents in `PENDING` status can be cancelled. Other statuses return `400`.
 - Cancellation is not idempotent. Cancelling the same document again returns `400`.
 - The document owner and team members with `MANAGER` or higher permissions can cancel it. Requests for documents you cannot view return `404`; requests for visible documents without sufficient permissions return `401`.
-- A successful cancellation fires the `DOCUMENT_CANCELLED` webhook.
 - Cancellation emails are sent only to eligible non-CC, non-rejected recipients who were sent or opened the document.
 
 ---
@@ -945,4 +944,3 @@ async function getAllPendingDocuments() {
 - [Recipients API](/docs/developers/api/recipients) - Add and manage document recipients
 - [Fields API](/docs/developers/api/fields) - Add signature and form fields
 - [Templates API](/docs/developers/api/templates) - Create reusable document templates
-- [Webhooks](/docs/developers/webhooks/) - Get notified when documents are signed

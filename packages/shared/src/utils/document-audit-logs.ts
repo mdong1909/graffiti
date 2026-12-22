@@ -559,51 +559,21 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
         user: `${user} rejected the document`,
       };
     })
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED }, ({ data }) => {
-      if (data.method === "external") {
-        return {
-          anonymous: "Recipient requested an external 2FA token for the document",
-          you: "You requested an external 2FA token for the document",
-          user: `${user} requested an external 2FA token for the document`,
-        };
-      }
-
-      return {
-        anonymous: "Recipient requested a 2FA token for the document",
-        you: "You requested a 2FA token for the document",
-        user: `${user} requested a 2FA token for the document`,
-      };
-    })
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED }, ({ data }) => {
-      if (data.method === "external") {
-        return {
-          anonymous: "Recipient validated an external 2FA token for the document",
-          you: "You validated an external 2FA token for the document",
-          user: `${user} validated an external 2FA token for the document`,
-        };
-      }
-
-      return {
-        anonymous: "Recipient validated a 2FA token for the document",
-        you: "You validated a 2FA token for the document",
-        user: `${user} validated a 2FA token for the document`,
-      };
-    })
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_FAILED }, ({ data }) => {
-      if (data.method === "external") {
-        return {
-          anonymous: "Recipient failed to validate an external 2FA token for the document",
-          you: "You failed to validate an external 2FA token for the document",
-          user: `${user} failed to validate an external 2FA token for the document`,
-        };
-      }
-
-      return {
-        anonymous: "Recipient failed to validate a 2FA token for the document",
-        you: "You failed to validate a 2FA token for the document",
-        user: `${user} failed to validate a 2FA token for the document`,
-      };
-    })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED }, () => ({
+      anonymous: "Recipient requested a 2FA token for the document",
+      you: "You requested a 2FA token for the document",
+      user: `${user} requested a 2FA token for the document`,
+    }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED }, () => ({
+      anonymous: "Recipient validated a 2FA token for the document",
+      you: "You validated a 2FA token for the document",
+      user: `${user} validated a 2FA token for the document`,
+    }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_FAILED }, () => ({
+      anonymous: "Recipient failed to validate a 2FA token for the document",
+      you: "You failed to validate a 2FA token for the document",
+      user: `${user} failed to validate a 2FA token for the document`,
+    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT }, ({ data }) => {
       if (data.isResending) {
         return {

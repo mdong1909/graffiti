@@ -38,10 +38,7 @@ export const assertRecipientAccess2FA = async ({
     recipientAuth: recipient.authOptions,
   });
 
-  if (
-    !derivedRecipientAccessAuth.includes(DocumentAuth.TWO_FACTOR_AUTH) &&
-    !derivedRecipientAccessAuth.includes(DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH)
-  ) {
+  if (!derivedRecipientAccessAuth.includes(DocumentAuth.TWO_FACTOR_AUTH)) {
     return;
   }
 
@@ -103,10 +100,6 @@ export const assertRecipientAccess2FA = async ({
 };
 
 const getAccessAuth2FAMethod = (accessAuthOptions: TRecipientAccessAuth) => {
-  if (accessAuthOptions.type === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH) {
-    return "external" as const;
-  }
-
   if (accessAuthOptions.type !== DocumentAuth.TWO_FACTOR_AUTH) {
     return undefined;
   }

@@ -11,11 +11,6 @@ import type {
   TDocumentAccessAuthTypes,
   TDocumentActionAuthTypes,
 } from "@graffiti/shared/types/document-auth.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import {
@@ -30,7 +25,6 @@ import { isDeepEqual } from "remeda";
 import { db } from "../../../db/client";
 import { documentAuditLogs, documentMetas, envelopes, folders } from "../../../db/schema/index";
 import { recomputeNextReminderForEnvelope } from "../recipient/update-recipient-next-reminder";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 import { assertEnvelopeMutable } from "./assert-envelope-mutable";
 import { getEnvelopeWhere } from "./get-envelope-by-id";
 
@@ -325,10 +319,6 @@ export const updateEnvelope = async ({
 
     const result = await tx.query.envelopes.findFirst({
       where: eq(envelopes.id, envelope.id),
-      with: {
-        documentMeta: true,
-        recipients: true,
-      },
     });
 
     if (!result) {
@@ -345,21 +335,5 @@ export const updateEnvelope = async ({
     await recomputeNextReminderForEnvelope(envelope.id);
   }
 
-  if (envelope.type === EnvelopeType.TEMPLATE) {
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.TEMPLATE_UPDATED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
-      userId,
-      teamId,
-    });
-  }
-
-  // deconstruct to remove the recipients and documentMeta from the returned object since they aren't needed and can be large.
-  const {
-    recipients: _recipients,
-    documentMeta: _documentMeta,
-    ...finalEnvelope
-  } = updatedEnvelope;
-
-  return finalEnvelope;
+  return updatedEnvelope;
 };

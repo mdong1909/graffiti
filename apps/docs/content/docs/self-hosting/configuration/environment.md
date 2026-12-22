@@ -90,24 +90,6 @@ Callback URL: `https://<your-domain>/api/auth/callback/microsoft`
 | `NEXT_PRIVATE_OIDC_SKIP_VERIFY`    | `false` | Skip email verification for OIDC accounts          |
 | `NEXT_PRIVATE_OIDC_PROMPT`         | `login` | OIDC prompt parameter. Set to empty string to omit |
 
-### Webhooks
-
-| Variable                                 | Default | Description                                                              |
-| ---------------------------------------- | ------- | ------------------------------------------------------------------------ |
-| `NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS` | -       | Comma-separated hostnames or IPs allowed to resolve to private addresses |
-
-Before delivering a webhook, Documenso checks whether the target resolves to a
-private or loopback address and blocks it if so. This check is best-effort and
-fails open. Use `NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS` to allow specific
-internal hosts, for example when delivering to a service on your own network:
-
-```bash
-NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS="hooks.internal.example,10.0.0.5"
-```
-
-[Version 2 webhooks](/docs/developers/webhooks/version-2) require an HTTPS URL. A host in this list
-can also use HTTP.
-
 ---
 
 ## Email Configuration
@@ -384,7 +366,7 @@ For setup, image-build instructions, and security recommendations, see [Document
 
 ## Background Jobs
 
-Documenso supports multiple background job providers for processing emails, documents, webhooks, and scheduled tasks.
+Documenso supports multiple background job providers for processing emails, documents, and scheduled tasks.
 
 ### Provider Selection
 

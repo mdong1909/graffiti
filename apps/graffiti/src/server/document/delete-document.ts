@@ -9,11 +9,6 @@ import {
 import type { DocumentMeta, Envelope, Recipient, User } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -25,7 +20,6 @@ import { documentAuditLogs, envelopes, recipients, users } from "../../../db/sch
 import { getEmailContext } from "../email/get-email-context";
 import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from "../envelope/get-envelope-by-id";
 import { jobs } from "../jobs/client";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type DeleteDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -97,19 +91,10 @@ export const deleteDocument = async ({
 
   // Handle hard or soft deleting the actual document if user has permission.
   if (hasDeleteAccess) {
-    const updatedEnvelope = await handleDocumentOwnerDelete({
+    await handleDocumentOwnerDelete({
       envelope,
       user,
       requestMetadata,
-    });
-
-    const envelopeForWebhook = { ...envelope, ...(updatedEnvelope ?? {}) };
-
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CANCELLED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelopeForWebhook)),
-      userId,
-      teamId,
     });
   }
 
@@ -159,7 +144,7 @@ const handleDocumentOwnerDelete = async ({
 
   // Soft delete completed documents.
   if (isDocumentCompleted(envelope.status)) {
-    return await db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       await tx.insert(documentAuditLogs).values(
         createDocumentAuditLogData({
           envelopeId: envelope.id,
@@ -171,20 +156,19 @@ const handleDocumentOwnerDelete = async ({
         }),
       );
 
-      const [softDeletedEnvelope] = await tx
+      await tx
         .update(envelopes)
         .set({
           deletedAt: new Date(),
         })
-        .where(eq(envelopes.id, envelope.id))
-        .returning();
-
-      return softDeletedEnvelope;
+        .where(eq(envelopes.id, envelope.id));
     });
+
+    return;
   }
 
   // Hard delete draft and pending documents.
-  const deletedEnvelope = await db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     // Currently redundant since deleting a document will delete the audit logs.
     // However may be useful if we disassociate audit logs and documents if required.
     await tx.insert(documentAuditLogs).values(
@@ -208,8 +192,6 @@ const handleDocumentOwnerDelete = async ({
         message: "Document not found",
       });
     }
-
-    return hardDeletedEnvelope;
   });
 
   const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(
@@ -219,7 +201,7 @@ const handleDocumentOwnerDelete = async ({
   // Skip sending if the email is disabled for this document or the team
   // has email sending disabled entirely.
   if (!isEnvelopeDeleteEmailEnabled || emailsDisabled) {
-    return deletedEnvelope;
+    return;
   }
 
   // Enqueue cancellation emails as a background job. The envelope (and its
@@ -254,6 +236,4 @@ const handleDocumentOwnerDelete = async ({
       },
     });
   }
-
-  return deletedEnvelope;
 };

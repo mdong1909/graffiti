@@ -71,6 +71,13 @@
       "when": 1797945481867,
       "tag": "20261222131801_remove_claims_and_branding",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797951674086,
+      "tag": "20261222150114_remove_profiles_and_webhooks",
+      "breakpoints": true
     }
   ]
 }

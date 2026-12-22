@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const URL_PATTERN = /https?:\/\/|www\./i;
+const URL_PATTERN = /https?:\/\/|www\./i;
 
 /**
  * Characters that render as empty/invisible or break text layout:

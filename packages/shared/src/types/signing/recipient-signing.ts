@@ -82,10 +82,6 @@ export const ZAccessAuth2FAEmailResponseSchema = z.object({
   expiresAt: z.coerce.date(),
 });
 
-export const ZAccessAuthExternal2FACodeResponseSchema = z.object({
-  expiresAt: z.coerce.date(),
-});
-
 export const ZShareLinkRequestSchema = z.object({
   envelopeId: z.string().min(1),
 });

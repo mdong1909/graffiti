@@ -26,15 +26,15 @@ export type FateResult =
 type FateOperation =
   | {
       kind: "query";
-      /** A root, such as `team` or `webhook`. */
+      /** A root, such as `team` or `envelope`. */
       name: string;
       args?: Record<string, unknown>;
-      /** Dotted field paths, such as `webhooks.webhookUrl` (a list's `items.node` is left out of the path). */
+      /** Dotted field paths, such as `members.email` (a list's `items.node` is left out of the path). */
       select: Array<string>;
     }
   | {
       kind: "mutation";
-      /** A mutation, such as `webhook.create`. */
+      /** A mutation, such as `team.create`. */
       name: string;
       input: unknown;
       select: Array<string>;

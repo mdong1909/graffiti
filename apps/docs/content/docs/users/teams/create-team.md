@@ -71,13 +71,11 @@ After creating a team, you can configure additional settings from **Team Setting
 
 **Other**
 
-| Setting                  | Description                                 |
-| ------------------------ | ------------------------------------------- |
-| **Document Preferences** | Default settings for new documents.         |
-| **Email Preferences**    | Customize email notifications.              |
-| **Public Profile**       | Configure your team's public presence.      |
-| **API Tokens**           | Generate tokens for API access.             |
-| **Webhooks**             | Set up integrations with external services. |
+| Setting                  | Description                         |
+| ------------------------ | ----------------------------------- |
+| **Document Preferences** | Default settings for new documents. |
+| **Email Preferences**    | Customize email notifications.      |
+| **API Tokens**           | Generate tokens for API access.     |
 
 ![Document visibility settings in team preferences](/teams/document-visibility-settings.webp)
 

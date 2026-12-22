@@ -62,8 +62,6 @@ export default defineEnv({
   VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: number().default(50),
   VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT: number().default(10),
 
-  // Comma-separated hosts whose webhooks may resolve to private addresses.
-  WEBHOOK_SSRF_BYPASS_HOSTS: string().optional(),
   // The service account that takes over deleted users' documents; defaults to an address on the app's host.
   DELETED_SERVICE_ACCOUNT_EMAIL: email().optional(),
   // "true" turns every rate limit off. Dev and E2E only.

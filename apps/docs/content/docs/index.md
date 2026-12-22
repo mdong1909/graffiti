@@ -10,7 +10,7 @@ The open-source document signing platform. Send documents for signatures, integr
 ## Guides
 
 - [User Guide](/docs/users/): Send documents, create templates, and manage your team using the web application.
-- [Developer Guide](/docs/developers/): Integrate document signing into your applications with the REST API and webhooks.
+- [Developer Guide](/docs/developers/): Integrate document signing into your applications with the REST API.
 - [Self-Hosting Guide](/docs/self-hosting/): Deploy your own Documenso instance with Docker, Kubernetes, or Railway.
 
 ## Quick Start

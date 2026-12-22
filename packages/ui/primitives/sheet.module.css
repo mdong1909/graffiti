@@ -20,9 +20,4 @@
     top: calc(var(--gravity-overlay-padding) - 0.5rem);
     right: calc(var(--gravity-overlay-padding) - 0.5rem);
   }
-
-  .title {
-    font-size: var(--mantine-font-size-lg);
-    font-weight: 600;
-  }
 }

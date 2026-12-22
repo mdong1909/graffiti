@@ -127,7 +127,7 @@ export const loadCscSession = async (sessionId: string): Promise<CscSessionRow |
 /**
  * Atomically delete the session row and return its parsed contents. Used by
  * the sync mutation's success path so the caller still has the session data
- * for post-sign side effects (audit log, webhook payloads).
+ * for post-sign side effects (the audit log).
  *
  * Throws `NOT_FOUND` when the row is already gone — semantically distinct
  * from {@link loadCscSession}'s nullable return because consume is the

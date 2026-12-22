@@ -134,8 +134,7 @@ When a recipient's next reminder time arrives:
 
 1. Documenso sends the reminder email — same template as the original signing request, but the subject and preview are prefixed with **"Reminder:"**.
 2. An audit log entry is created for the recipient (an `EMAIL_SENT` entry of type `REMINDER`).
-3. The `document.reminder.sent` webhook fires. See [webhook events](/docs/developers/webhooks/events).
-4. The next reminder is scheduled based on **Then repeat every**, or no further reminder is scheduled if you chose **Don't repeat**.
+3. The next reminder is scheduled based on **Then repeat every**, or no further reminder is scheduled if you chose **Don't repeat**.
 
 Reminders stop automatically when the recipient signs, declines, the recipient's signing deadline passes, or the document leaves the pending state (completed, rejected, or deleted).
 
@@ -187,4 +186,3 @@ The team default out of the box is **first reminder after 5 days, repeating ever
 - [Send Documents](/docs/users/documents/send) - Send documents and trigger a one-off resend
 - [Recipient Expiration](/docs/users/documents/advanced/recipient-expiration) - Set a hard signing deadline
 - [Document Preferences](/docs/users/teams/preferences/document) - Configure default document settings
-- [Webhook Events](/docs/developers/webhooks/events) - Subscribe to `document.reminder.sent`

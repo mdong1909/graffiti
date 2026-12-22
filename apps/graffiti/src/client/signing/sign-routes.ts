@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   ZAccessAuth2FAEmailResponseSchema,
-  ZAccessAuthExternal2FACodeResponseSchema,
   ZAttachmentsByTokenResponseSchema,
   ZCompleteDocumentWithTokenResponseSchema,
   ZCscSignEnvelopeResponseSchema,
@@ -41,14 +40,6 @@ export const fetchAttachmentsByToken = async (token: string, envelopeId: string)
 
 export const requestAccessAuth2FAEmail = async (token: string) =>
   await postSignRoute(token, "access-auth-email", {}, ZAccessAuth2FAEmailResponseSchema);
-
-export const requestAccessAuthExternal2FACode = async (token: string) =>
-  await postSignRoute(
-    token,
-    "access-auth-external-code",
-    {},
-    ZAccessAuthExternal2FACodeResponseSchema,
-  );
 
 export const reportSender = async (token: string) => {
   await postSignRoute(token, "report", {}, ZOkSchema);

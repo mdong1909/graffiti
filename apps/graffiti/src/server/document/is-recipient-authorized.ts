@@ -11,7 +11,6 @@ import { users } from "../../../db/schema/index";
 import { verifyTwoFactorAuthenticationToken } from "../2fa/verify-2fa-token";
 import { verifyPassword } from "../2fa/verify-password";
 import { isPasskeyStepUpValid } from "../auth/passkey-step-up";
-import { External2FA } from "../external-2fa/external-2fa";
 
 type IsRecipientAuthorizedOptions = {
   // !: Probably find a better name than 'ACCESS_2FA' if requirements change.
@@ -64,11 +63,7 @@ export const isRecipientAuthorized = async ({
     .with("ACCESS", () => derivedRecipientAccessAuth)
     .with("ACCESS_2FA", () =>
       // Account access is checked separately; it cannot substitute for a required code at completion.
-      derivedRecipientAccessAuth.filter(
-        (method) =>
-          method === DocumentAuth.TWO_FACTOR_AUTH ||
-          method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
-      ),
+      derivedRecipientAccessAuth.filter((method) => method === DocumentAuth.TWO_FACTOR_AUTH),
     )
     .with("ACTION", () => derivedRecipientActionAuth)
     .exhaustive();
@@ -82,13 +77,7 @@ export const isRecipientAuthorized = async ({
   }
 
   // Early true return for ACCESS auth if all methods are 2FA since validation happens in ACCESS_2FA.
-  if (
-    type === "ACCESS" &&
-    authMethods.every(
-      (method) =>
-        method === DocumentAuth.TWO_FACTOR_AUTH || method === DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH,
-    )
-  ) {
+  if (type === "ACCESS" && authMethods.every((method) => method === DocumentAuth.TWO_FACTOR_AUTH)) {
     return true;
   }
 
@@ -152,17 +141,6 @@ export const isRecipientAuthorized = async ({
         userId,
         totpCode: token,
         window: 10, // 5 minutes worth of tokens
-      });
-    })
-    .with({ type: DocumentAuth.EXTERNAL_TWO_FACTOR_AUTH }, async ({ token }) => {
-      if (type === "ACCESS") {
-        return true;
-      }
-
-      return await External2FA.validateCode({
-        envelopeId: recipient.envelopeId,
-        recipientId: recipient.id,
-        code: token,
       });
     })
     .with({ type: DocumentAuth.PASSWORD }, async ({ password }) => {

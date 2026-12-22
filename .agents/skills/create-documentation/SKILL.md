@@ -35,7 +35,6 @@ apps/docs/content/docs/
 ├── developers/            # API and integration docs
 │   ├── getting-started/   # Authentication, first API call
 │   ├── api/               # Documents, recipients, fields, templates, teams
-│   ├── webhooks/          # Setup, events, verification
 │   ├── embedding/         # Authoring, direct links, CSS vars, SDKs
 │   │   └── sdks/          # React, Vue, Svelte, Solid, Preact, Angular
 │   ├── examples/          # Common workflows
@@ -59,7 +58,7 @@ apps/docs/content/docs/
 | Type                | Location                                         | When to use                                        |
 | ------------------- | ------------------------------------------------ | -------------------------------------------------- |
 | **User Guide**      | `apps/docs/content/docs/users/<section>/`        | UI workflows for using the Documenso web app       |
-| **Developer Guide** | `apps/docs/content/docs/developers/<section>/`   | API reference, SDK guides, webhooks, embedding     |
+| **Developer Guide** | `apps/docs/content/docs/developers/<section>/`   | API reference, SDK guides, embedding               |
 | **Self-Hosting**    | `apps/docs/content/docs/self-hosting/<section>/` | Deployment, configuration, environment variables   |
 | **Concept**         | `apps/docs/content/docs/concepts/`               | Cross-audience concepts (document lifecycle, etc.) |
 | **Compliance**      | `apps/docs/content/docs/compliance/`             | Legal and regulatory documentation                 |
@@ -301,7 +300,7 @@ Complete reference for all environment variables used to configure Documenso.
 Tailor content to the audience:
 
 - **User docs**: Focus on UI workflows, bold UI elements (**Settings**, **Save**), use `>` for navigation paths (**Settings > Team > Members**), number sequential steps, no code required
-- **Developer docs**: API/SDK examples, authentication, webhooks, code samples in TypeScript, link to OpenAPI reference
+- **Developer docs**: API/SDK examples, authentication, code samples in TypeScript, link to OpenAPI reference
 - **Self-hosting docs**: Deployment guides, environment variables, Docker/non-Docker approaches, system requirements, troubleshooting
 
 ## Guidelines

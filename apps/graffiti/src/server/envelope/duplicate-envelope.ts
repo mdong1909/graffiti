@@ -5,16 +5,10 @@ import { DocumentSource, EnvelopeType } from "@graffiti/shared/records/enums.ts"
 import { resolveSignatureLevel } from "@graffiti/shared/signature-level/resolve-signature-level.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZSignatureLevelSchema } from "@graffiti/shared/types/signature-level.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { buildEnvelopeContentCopyData } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import { eq } from "drizzle-orm";
 import pMap from "p-map";
 import { omit } from "remeda";
 
@@ -30,7 +24,6 @@ import {
   recipients,
 } from "../../../db/schema/index";
 import { recordTeamUsage } from "../team/record-team-usage";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 import { getEnvelopeWhere } from "./get-envelope-by-id";
 
 export interface DuplicateEnvelopeOptions {
@@ -320,29 +313,6 @@ export const duplicateEnvelope = async ({
 
   if (auditLogs.length > 0) {
     await db.insert(documentAuditLogs).values(auditLogs);
-  }
-
-  if (duplicatedEnvelope.type === EnvelopeType.DOCUMENT) {
-    const refetchedEnvelope = await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, duplicatedEnvelope.id),
-      with: {
-        documentMeta: true,
-        recipients: true,
-      },
-    });
-
-    if (!refetchedEnvelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Duplicated envelope not found",
-      });
-    }
-
-    await triggerWebhook({
-      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
-      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(refetchedEnvelope)),
-      userId,
-      teamId,
-    });
   }
 
   return {

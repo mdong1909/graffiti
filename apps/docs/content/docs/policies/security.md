@@ -51,7 +51,6 @@ All data transmitted to and from Documenso is encrypted using TLS 1.2 or higher.
 - Web application traffic
 - API requests
 - Email delivery (when supported by the receiving server)
-- Webhook payloads
 :::
 
 ::: details Encryption at Rest

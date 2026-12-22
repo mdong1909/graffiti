@@ -3,8 +3,6 @@ import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { view } from "react-fate";
 
 import type {
-  External2faEndpoint,
-  External2faEndpointTest,
   RecipientSuggestions,
   Team,
   TeamEmail,
@@ -285,32 +283,6 @@ export const viewerTeamEmailRequest = () =>
       view: TeamEmailView,
     },
   }) as const;
-
-export const External2faEndpointView = view<External2faEndpoint>()({
-  id: true,
-  webhookId: true,
-  webhookUrl: true,
-  createdAt: true,
-});
-
-/**
- * The team's external 2FA endpoint, or null when it has none or the viewer cannot manage the team.
- */
-export const external2faEndpointRequest = (teamId: number) =>
-  ({
-    external2faEndpoint: {
-      args: {
-        teamId,
-      },
-      view: External2faEndpointView,
-    },
-  }) as const;
-
-export const External2faEndpointTestView = view<External2faEndpointTest>()({
-  id: true,
-  success: true,
-  responseCode: true,
-});
 
 export const RecipientSuggestionsView = view<RecipientSuggestions>()({
   id: true,

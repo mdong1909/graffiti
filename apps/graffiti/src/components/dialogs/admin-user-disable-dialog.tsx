@@ -108,7 +108,7 @@ export const AdminUserDisableDialog = ({
         description={
           <>
             Disabling the user results in the user not being able to use the account. It also
-            disables all the related contents such as subscription, webhooks, teams, and API keys.
+            disables all the related contents such as subscription, teams, and API keys.
           </>
         }
       />

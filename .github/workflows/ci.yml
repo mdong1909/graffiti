@@ -96,7 +96,6 @@ jobs:
           ENCRYPTION_KEY=CAFEBABE
           ENCRYPTION_SECONDARY_KEY=DEADBEEF
           SIGNING_TRANSPORT=local
-          WEBHOOK_SSRF_BYPASS_HOSTS=127.0.0.1
           VITE_DOCUMENT_SIZE_UPLOAD_LIMIT=5
           EOF
       # Seeding resets the schema by itself, so apply the real migrations first: Void refuses a destructive

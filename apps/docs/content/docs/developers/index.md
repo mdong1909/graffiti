@@ -1,11 +1,11 @@
 ---
 title: Developer Guide
-description: Integrate Documenso into your applications using the REST API and webhooks.
+description: Integrate Documenso into your applications using the REST API.
 ---
 
 # Developer Guide
 
-Integrate Documenso into your applications using the REST API and webhooks.
+Integrate Documenso into your applications using the REST API.
 
 ::: danger
 **Documents and templates are being deprecated and replaced by envelopes.** [Read the migration guide here.](/docs/developers/api/migrate-to-envelopes)
@@ -21,7 +21,6 @@ Integrate Documenso into your applications using the REST API and webhooks.
 ## Integration Options
 
 - [API Reference](/docs/developers/api/): Documents, recipients, fields, templates, and teams.
-- [Webhooks](/docs/developers/webhooks/): Receive notifications when documents are signed or updated.
 - [Examples](/docs/developers/examples/): Common integration patterns and workflows.
 
 ---

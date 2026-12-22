@@ -15,7 +15,7 @@ export type RowListProps = ComponentPropsWithoutRef<"ul"> & {
 
 /**
  * Gravity's list: `ListRow`s divided by hairlines. Use it for things people scan and open
- * (members, teams, passkeys, webhooks); keep a table for data read across columns (logs, stats).
+ * (members, teams, passkeys); keep a table for data read across columns (logs, stats).
  */
 export const RowList = ({ bordered = false, className, ...props }: RowListProps) => (
   <ul {...props} data-bordered={bordered || undefined} className={cn(classes.list, className)} />

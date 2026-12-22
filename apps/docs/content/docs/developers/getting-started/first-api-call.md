@@ -508,7 +508,6 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
 ## Next Steps
 
 - [API Reference](https://openapi.documenso.com/) - Full endpoint documentation with request/response schemas
-- [Webhooks](/docs/developers/webhooks/setup) - Get notified when documents are signed
 - [Templates](/docs/developers/api/templates) - Create reusable document templates
 - [SDKs](#official-sdks) - Use typed client libraries
 

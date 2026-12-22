@@ -42,17 +42,3 @@ export const generateEmailTwoFactorCode = (
 
   return generateHotp(secret, Math.floor(now / CODE_PERIOD_MS));
 };
-
-type ExternalTwoFactorOptions = {
-  envelopeId: string;
-  recipientId: number;
-};
-
-export const generateExternalTwoFactorCode = (
-  { envelopeId, recipientId }: ExternalTwoFactorOptions,
-  now = Date.now(),
-) => {
-  const secret = deriveSecret(`external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`);
-
-  return generateHotp(secret, Math.floor(now / CODE_PERIOD_MS));
-};

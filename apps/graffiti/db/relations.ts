@@ -10,7 +10,6 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
   folders: many(schema.folders),
   envelopes: many(schema.envelopes),
   securityAuditLogs: many(schema.userSecurityAuditLogs),
-  webhooks: many(schema.webhooks),
   siteSettings: many(schema.siteSettings),
   passkeys: many(schema.passkeys),
   twoFactors: many(schema.twoFactors),
@@ -18,10 +17,6 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
     fields: [schema.users.avatarImageId],
     references: [schema.avatarImages.id],
   }),
-}));
-
-export const teamProfilesRelations = relations(schema.teamProfiles, ({ one }) => ({
-  team: one(schema.teams, { fields: [schema.teamProfiles.teamId], references: [schema.teams.id] }),
 }));
 
 export const userSecurityAuditLogsRelations = relations(
@@ -40,19 +35,6 @@ export const passkeysRelations = relations(schema.passkeys, ({ one }) => ({
 
 export const twoFactorsRelations = relations(schema.twoFactors, ({ one }) => ({
   user: one(schema.users, { fields: [schema.twoFactors.userId], references: [schema.users.id] }),
-}));
-
-export const webhooksRelations = relations(schema.webhooks, ({ many, one }) => ({
-  user: one(schema.users, { fields: [schema.webhooks.userId], references: [schema.users.id] }),
-  team: one(schema.teams, { fields: [schema.webhooks.teamId], references: [schema.teams.id] }),
-  webhookCalls: many(schema.webhookCalls),
-}));
-
-export const webhookCallsRelations = relations(schema.webhookCalls, ({ one }) => ({
-  webhook: one(schema.webhooks, {
-    fields: [schema.webhookCalls.webhookId],
-    references: [schema.webhooks.id],
-  }),
 }));
 
 export const teamMonthlyStatsRelations = relations(schema.teamMonthlyStats, ({ one }) => ({
@@ -238,10 +220,8 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
     fields: [schema.teams.avatarImageId],
     references: [schema.avatarImages.id],
   }),
-  profile: one(schema.teamProfiles),
   envelopes: many(schema.envelopes),
   folders: many(schema.folders),
-  webhooks: many(schema.webhooks),
   members: many(schema.teamMembers),
   invites: many(schema.teamMemberInvites),
   monthlyStats: many(schema.teamMonthlyStats),

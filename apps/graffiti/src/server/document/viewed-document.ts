@@ -1,19 +1,12 @@
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { EnvelopeType, ReadStatus, SendStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { documentAuditLogs, envelopes, recipients } from "../../../db/schema/index";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type ViewedDocumentOptions = {
   token: string;
@@ -97,29 +90,5 @@ export const viewedDocument = async ({
         },
       }),
     );
-  });
-
-  // Don't schedule reminders for manually distributed documents —
-  // there's no email pathway to send them through.
-
-  const envelope = await db.query.envelopes.findFirst({
-    where: eq(envelopes.id, recipient.envelopeId),
-    with: {
-      documentMeta: true,
-      recipients: true,
-    },
-  });
-
-  if (!envelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "Envelope not found",
-    });
-  }
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_OPENED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
   });
 };

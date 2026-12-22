@@ -14,12 +14,9 @@ import { getTeamById, getTeamByUrl } from "../../team/get-team";
 import { getTeamAuthenticationPortal } from "../../team/get-team-authentication-portal";
 import { getTeamMemberInvitesForEmail } from "../../team/get-team-member-invites-for-email";
 import { getTeamMembers } from "../../team/get-team-members";
-import { getWebhooksByTeamId } from "../../webhooks/get-webhooks-by-team-id";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 import { nullWhenNotFound } from "../errors";
-import { toWebhookRecord, webhookDataView } from "../webhook/types";
-import type { Webhook, WebhookRecord } from "../webhook/types";
 import { argsRecordId, parseArgsRecordId } from "./args-record-id";
 import {
   ZTeamInvitationsFiltersSchema,
@@ -105,10 +102,6 @@ export type TeamRecord = {
    */
   teamSettings: string;
   /**
-   * Its webhooks, newest first, without the external 2FA endpoint. Empty for a member who cannot manage the team.
-   */
-  webhooks: Array<WebhookRecord>;
-  /**
    * Every member, loaded only when selected.
    */
   members: Array<TeamMemberRecord>;
@@ -128,7 +121,6 @@ export const teamDataView = dataView<TeamRecord>("Team")({
   createdAt: true,
   currentTeamRole: true,
   teamSettings: true,
-  webhooks: list(webhookDataView),
   members: list(teamMemberDataView),
   authenticationPortal: teamAuthenticationPortalDataView,
 });
@@ -137,7 +129,6 @@ export type Team = Entity<
   typeof teamDataView,
   "Team",
   {
-    webhooks: Array<Webhook>;
     members: Array<TeamMember>;
     authenticationPortal: TeamAuthenticationPortal | null;
   }
@@ -150,7 +141,6 @@ export const teamType = fateType<TeamRecord>({
   view: teamDataView,
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
-    const withWebhooks = hasNestedSelection(plan.selectedPaths, "webhooks");
     const withMembers = hasNestedSelection(plan.selectedPaths, "members");
     const withAuthenticationPortal = hasNestedSelection(plan.selectedPaths, "authenticationPortal");
 
@@ -165,8 +155,7 @@ export const teamType = fateType<TeamRecord>({
           return null;
         }
 
-        const [webhooks, members, authenticationPortal] = await Promise.all([
-          withWebhooks ? getWebhooksByTeamId(team.id, viewer.id).catch(nullWhenNotFound) : null,
+        const [members, authenticationPortal] = await Promise.all([
           withMembers
             ? getTeamMembers({
                 userId: viewer.id,
@@ -183,7 +172,6 @@ export const teamType = fateType<TeamRecord>({
 
         return {
           ...toTeamRecord(team),
-          webhooks: (webhooks ?? []).map(toWebhookRecord),
           members: (members ?? []).map((member) => toTeamMemberRecord(team.id, member)),
           authenticationPortal: authenticationPortal && {
             id: team.id,
@@ -614,7 +602,6 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeam>>): TeamRec
     createdAt: team.createdAt.toISOString(),
     currentTeamRole: team.currentTeamRole,
     teamSettings: JSON.stringify(teamSettings),
-    webhooks: [],
     members: [],
     authenticationPortal: null,
   };

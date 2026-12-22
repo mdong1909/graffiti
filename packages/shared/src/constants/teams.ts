@@ -97,5 +97,4 @@ export const PROTECTED_TEAM_URLS = [
   "team",
   "terms",
   "virus",
-  "webhook",
 ];

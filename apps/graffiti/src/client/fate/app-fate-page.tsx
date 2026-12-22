@@ -10,7 +10,7 @@ import classes from "./app-fate-page.module.css";
 
 type AppFatePageProps = FatePageLoaderData & {
   /**
-   * What the page is about (a team's url, a webhook's id). A new value starts the page fresh.
+   * What the page is about (a team's url, an envelope's id). A new value starts the page fresh.
    */
   record: string | number;
   /**

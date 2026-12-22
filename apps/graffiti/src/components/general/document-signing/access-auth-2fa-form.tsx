@@ -1,4 +1,3 @@
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TRecipientAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -8,25 +7,21 @@ import { Notice } from "@graffiti/ui/primitives/notice";
 import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Group, Stack, Text } from "@mantine/core";
-import { ArrowLeftIcon, DeviceMobileIcon, EnvelopeIcon, KeyIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, EnvelopeIcon, KeyIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import {
-  requestAccessAuth2FAEmail,
-  requestAccessAuthExternal2FACode,
-} from "~/client/signing/sign-routes";
+import { requestAccessAuth2FAEmail } from "~/client/signing/sign-routes";
 
 import { useRequiredDocumentSigningAuthContext } from "./document-signing-auth-provider";
 
 import classes from "./access-auth-2fa-form.module.css";
 
 type FormStep = "method-selection" | "code-input";
-type TwoFactorMethod = "email" | "authenticator" | "external";
-type ExternalCodeError = "not-sent" | "too-many-requests";
+type TwoFactorMethod = "email" | "authenticator";
 
 const ZAccessAuth2FAFormSchema = z.object({
   token: z.string().length(6, { message: "Token must be 6 characters long" }),
@@ -41,24 +36,20 @@ export type AccessAuth2FAFormProps = {
 };
 
 export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormProps) => {
-  const { user, derivedRecipientAccessAuth } = useRequiredDocumentSigningAuthContext();
+  const { user } = useRequiredDocumentSigningAuthContext();
 
-  const allowsTwoFactorAuth = derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH");
-  const allowsExternal2FA = derivedRecipientAccessAuth.includes("EXTERNAL_TWO_FACTOR_AUTH");
   const hasAuthenticatorEnabled = user?.twoFactorEnabled === true;
 
-  // Email always comes with TWO_FACTOR_AUTH, so a choice exists only when a second method does.
-  const hasMethodChoice = allowsTwoFactorAuth && (hasAuthenticatorEnabled || allowsExternal2FA);
-  const onlyMethod: TwoFactorMethod = allowsTwoFactorAuth ? "email" : "external";
+  // Email always works, so a choice exists only when the recipient also has an authenticator app.
+  const hasMethodChoice = hasAuthenticatorEnabled;
 
   const [step, setStep] = useState<FormStep>(hasMethodChoice ? "method-selection" : "code-input");
   const [selectedMethod, setSelectedMethod] = useState<TwoFactorMethod | null>(
-    hasMethodChoice ? null : onlyMethod,
+    hasMethodChoice ? null : "email",
   );
 
   const [expiresAt, setExpiresAt] = useState<Date | null>(null);
   const [millisecondsRemaining, setMillisecondsRemaining] = useState<number | null>(null);
-  const [externalCodeError, setExternalCodeError] = useState<ExternalCodeError | null>(null);
   const [emailCodeError, setEmailCodeError] = useState<string | null>(null);
 
   const [isRequestingCode, setIsRequestingCode] = useState(false);
@@ -75,9 +66,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
   const request2FAEmail = async () =>
     await whileRequestingCode(async () => await requestAccessAuth2FAEmail(token));
-
-  const requestExternal2FACode = async () =>
-    await whileRequestingCode(async () => await requestAccessAuthExternal2FACode(token));
 
   const form = useForm({
     resolver: zodResolver(ZAccessAuth2FAFormSchema),
@@ -106,11 +94,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
       }
     }
 
-    // A failed send still shows the code input, where the recipient can ask for the code again.
-    if (method === "external") {
-      void requestExternalCode();
-    }
-
     setStep("code-input");
   };
 
@@ -120,10 +103,11 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     }
 
     // Prepare the auth options for the completion attempt
-    const accessAuthOptions: TRecipientAccessAuth =
-      selectedMethod === "external"
-        ? { type: "EXTERNAL_TWO_FACTOR_AUTH", token: data.token }
-        : { type: "TWO_FACTOR_AUTH", token: data.token, method: selectedMethod };
+    const accessAuthOptions: TRecipientAccessAuth = {
+      type: "TWO_FACTOR_AUTH",
+      token: data.token,
+      method: selectedMethod,
+    };
 
     onSubmit(accessAuthOptions);
   };
@@ -133,7 +117,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     setSelectedMethod(null);
     setExpiresAt(null);
     setMillisecondsRemaining(null);
-    setExternalCodeError(null);
     setEmailCodeError(null);
   };
 
@@ -154,23 +137,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     }
   };
 
-  const requestExternalCode = async () => {
-    setExternalCodeError(null);
-
-    try {
-      const result = await requestExternal2FACode();
-
-      setExpiresAt(result.expiresAt);
-      setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
-    } catch (error_) {
-      const error = AppError.parseError(error_);
-
-      setExternalCodeError(
-        error.code === AppErrorCode.TOO_MANY_REQUESTS ? "too-many-requests" : "not-sent",
-      );
-    }
-  };
-
   useEffect(() => {
     const interval = setInterval(() => {
       if (expiresAt) {
@@ -188,16 +154,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
       return;
     }
 
-    // A refused code mounts this form again with an error. The last code from the sender is still
-    // valid and every send costs them a message, so wait for the recipient to ask for another one.
-    if (onlyMethod === "external" && error) {
-      return;
-    }
-
-    const timeout = setTimeout(
-      () => void (onlyMethod === "email" ? requestEmailCode() : requestExternalCode()),
-      0,
-    );
+    const timeout = setTimeout(() => void requestEmailCode(), 0);
 
     return () => clearTimeout(timeout);
   }, []);
@@ -260,26 +217,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               </Button>
             )}
 
-            {allowsExternal2FA && (
-              <Button
-                type="button"
-                variant="outline"
-                className={classes.methodButton}
-                onClick={async () => onMethodSelect("external")}
-                disabled={isRequestingCode}
-              >
-                <DeviceMobileIcon size={24} className={classes.methodIcon} />
-                <div className={classes.methodText}>
-                  <Text fw={500} size="sm">
-                    Code from the sender
-                  </Text>
-                  <Text c="dimmed" size="sm">
-                    The sender of this document will send you a 6-digit code
-                  </Text>
-                </div>
-              </Button>
-            )}
-
             <ControlNote>{emailCodeError}</ControlNote>
           </Stack>
         </Stack>
@@ -307,36 +244,12 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                   complete the document.
                 </>
               ))
-              .with("external", () => (
-                <>
-                  The sender of this document has sent you a 6-digit verification code. Please enter
-                  it below to complete the document.
-                </>
-              ))
               .otherwise(() => (
                 <>
                   Please open your authenticator app and enter the 6-digit code for this document.
                 </>
               ))}
           </Text>
-
-          {externalCodeError && (
-            <Notice tone="danger" className={classes.alert}>
-              {match(externalCodeError)
-                .with("not-sent", () => (
-                  <>
-                    We could not send your code. Try again, or contact the sender of this document.
-                  </>
-                ))
-                .with("too-many-requests", () => (
-                  <>
-                    You have requested too many codes. Enter the most recent code, or wait 15
-                    minutes and try again.
-                  </>
-                ))
-                .exhaustive()}
-            </Notice>
-          )}
 
           <Form {...form}>
             <form id="access-auth-2fa-form" onSubmit={form.handleSubmit(onFormSubmit)}>
@@ -393,13 +306,13 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                     Verify & Complete
                   </Button>
 
-                  {(selectedMethod === "email" || selectedMethod === "external") && (
+                  {selectedMethod === "email" && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       className={classes.fullWidth}
-                      onClick={selectedMethod === "email" ? requestEmailCode : requestExternalCode}
+                      onClick={requestEmailCode}
                       loading={isRequestingCode}
                     >
                       Resend code

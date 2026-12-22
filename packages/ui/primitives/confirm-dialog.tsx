@@ -22,7 +22,7 @@ export type ConfirmDialogProps = {
   trigger?: ReactNode;
   /** Another icon when it doesn't delete: leaving, cancelling, signing out. */
   icon?: Icon;
-  /** The question, short: "Delete this webhook?" */
+  /** The question, short: "Delete this team?" */
   title: ReactNode;
   /** One line on what happens, or a little more when the stakes need spelling out. */
   children: ReactNode;

@@ -83,11 +83,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
   const isAccessAuthValid = derivedRecipientAccessAuth.every((accesssAuth) =>
     match(accesssAuth)
       .with(DocumentAccessAuth.ACCOUNT, () => user && user.email === recipient.email)
-      .with(
-        DocumentAccessAuth.TWO_FACTOR_AUTH,
-        DocumentAccessAuth.EXTERNAL_TWO_FACTOR_AUTH,
-        () => true,
-      ) // Allow without account requirement
+      .with(DocumentAccessAuth.TWO_FACTOR_AUTH, () => true) // Allow without account requirement
       .exhaustive(),
   );
 

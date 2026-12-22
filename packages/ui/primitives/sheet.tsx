@@ -94,15 +94,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
 
 SheetContent.displayName = "SheetContent";
 
-const SheetTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <Drawer.Title ref={ref} className={cn(classes.title, className)} {...props} />
-  ),
-);
-
-SheetTitle.displayName = "SheetTitle";
-
-export { Sheet, SheetContent, SheetTitle };
+export { Sheet, SheetContent };
 
 const useSheetContext = () => {
   const context = React.useContext(SheetContext);

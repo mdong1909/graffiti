@@ -19,11 +19,6 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { WEBHOOK_EVENT_TYPE } from "@graffiti/shared/types/webhook-event.ts";
-import {
-  mapEnvelopeToWebhookDocumentPayload,
-  ZWebhookDocumentSchema,
-} from "@graffiti/shared/types/webhook-payload.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -39,7 +34,6 @@ import { getEnvelopeWhere } from "../envelope/get-envelope-by-id";
 import { updateRecipientNextReminder } from "../recipient/update-recipient-next-reminder";
 import { recordTeamUsage } from "../team/record-team-usage";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
-import { triggerWebhook } from "../webhooks/trigger/trigger-webhook";
 
 export type ResendDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -302,13 +296,6 @@ export const resendDocument = async ({
       );
     }),
   );
-
-  await triggerWebhook({
-    event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
-    userId: envelope.userId,
-    teamId: envelope.teamId,
-  });
 
   return envelope;
 };

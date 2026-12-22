@@ -119,5 +119,5 @@ Click **Add Passkey** to register a new passkey for your account.
 ## See Also
 
 - [Send Your First Document](/docs/users/getting-started/send-first-document) - Upload a PDF and collect signatures
-- [Profile Settings](/docs/users/settings/profile) - Update your name and configure your public profile
+- [Profile Settings](/docs/users/settings/profile) - Update your name and avatar
 - [Security Settings](/docs/users/settings/security) - Enable two-factor authentication
