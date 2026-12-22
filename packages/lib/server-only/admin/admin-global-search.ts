@@ -53,12 +53,7 @@ export const adminGlobalSearch = async ({
     return [
       {
         type,
-        results: results.map((result) => ({
-          ...result,
-          // Append the raw query so cmdk's client-side filter never hides
-          // server-verified results.
-          value: `${result.value} ${trimmedQuery}`,
-        })),
+        results,
       },
     ];
   });

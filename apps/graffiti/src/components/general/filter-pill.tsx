@@ -1,15 +1,8 @@
+import { matchesSearch } from '@graffiti/ui/lib/search-match';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
+import { SearchEmpty, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Group } from '@mantine/core';
 import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react';
@@ -23,6 +16,8 @@ export type FilterPillOption = {
   value: string;
   label: ReactNode;
   trailing?: string;
+  /** What the search matches besides a string label. */
+  keywords?: Array<string>;
 };
 
 type FilterPillCommonProps = {
@@ -67,6 +62,7 @@ export const FilterPill = (props: FilterPillProps) => {
   const { icon: Icon, label, options, enableSearch, searchPlaceholder, loading, clearable = true, testId } = props;
 
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
 
   const selectedValues = props.multiple ? props.value : props.value === null ? [] : [props.value];
 
@@ -77,7 +73,34 @@ export const FilterPill = (props: FilterPillProps) => {
   const hasSelection = selectedOptions.length > 0;
   const extraCount = selectedOptions.length - 2;
 
+  const shownOptions = options.filter((option) =>
+    matchesSearch(query, [typeof option.label === 'string' ? option.label : null, ...(option.keywords ?? [])]),
+  );
+
+  const onOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+
+    if (!isOpen) {
+      setQuery('');
+    }
+  };
+
+  const onClear = () => {
+    if (props.multiple) {
+      props.onChange([]);
+    } else {
+      props.onChange(null);
+    }
+
+    onOpenChange(false);
+  };
+
   const onSelect = (nextValue: string) => {
+    if (nextValue === CLEAR_VALUE) {
+      onClear();
+      return;
+    }
+
     if (props.multiple) {
       const newValues = selectedValues.includes(nextValue)
         ? selectedValues.filter((value) => value !== nextValue)
@@ -88,21 +111,11 @@ export const FilterPill = (props: FilterPillProps) => {
     }
 
     props.onChange(nextValue === props.value && clearable ? null : nextValue);
-    setOpen(false);
-  };
-
-  const onClear = () => {
-    if (props.multiple) {
-      props.onChange([]);
-    } else {
-      props.onChange(null);
-    }
-
-    setOpen(false);
+    onOpenChange(false);
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
@@ -143,41 +156,43 @@ export const FilterPill = (props: FilterPillProps) => {
       </PopoverTrigger>
 
       <PopoverContent className={classes.content} align="start">
-        <Command>
-          {enableSearch && <CommandInput placeholder={searchPlaceholder} />}
+        <SearchList
+          label={searchPlaceholder ?? 'Search options'}
+          placeholder={searchPlaceholder}
+          searchable={Boolean(enableSearch)}
+          query={query}
+          onQueryChange={setQuery}
+          onOptionSubmit={onSelect}
+          onEscape={() => onOpenChange(false)}
+        >
+          {shownOptions.length === 0 && <SearchEmpty>No results found.</SearchEmpty>}
 
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
+          {shownOptions.map((option) => (
+            <SearchOption
+              key={option.value}
+              value={option.value}
+              checked={selectedValues.includes(option.value)}
+              active={selectedValues.includes(option.value)}
+            >
+              <CheckIcon size={16} className={classes.check} />
 
-            <CommandGroup>
-              {options.map((option) => (
-                <CommandItem key={option.value} onSelect={() => onSelect(option.value)}>
-                  <CheckIcon
-                    size={16}
-                    className={classes.check}
-                    data-checked={selectedValues.includes(option.value) || undefined}
-                  />
+              {option.label}
 
-                  {option.label}
+              {option.trailing !== undefined && <span className={classes.trailing}>{option.trailing}</span>}
+            </SearchOption>
+          ))}
 
-                  {option.trailing !== undefined && <span className={classes.trailing}>{option.trailing}</span>}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-
-            {hasSelection && clearable && (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  <CommandItem className={classes.clear} onSelect={onClear}>
-                    Clear
-                  </CommandItem>
-                </CommandGroup>
-              </>
-            )}
-          </CommandList>
-        </Command>
+          {hasSelection && clearable && (
+            <SearchGroup className={classes.clearGroup}>
+              <SearchOption value={CLEAR_VALUE} className={classes.clear}>
+                Clear
+              </SearchOption>
+            </SearchGroup>
+          )}
+        </SearchList>
       </PopoverContent>
     </Popover>
   );
 };
+
+const CLEAR_VALUE = '__clear__';

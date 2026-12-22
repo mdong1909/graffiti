@@ -1,8 +1,8 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/constants/keyboard-shortcuts';
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
-import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
+import { rankBySearch } from '@graffiti/ui/lib/search-match';
+import { SearchDialog, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
 import { SkeletonRows } from '@graffiti/ui/primitives/skeletons';
 import { VisuallyHidden } from '@mantine/core';
 import {
@@ -20,7 +20,6 @@ import {
   UserIcon,
 } from '@phosphor-icons/react';
 import { Link, useRouter } from '@void/react';
-import { defaultFilter as commandScore } from 'cmdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Theme, useTheme } from 'remix-themes';
@@ -40,11 +39,6 @@ import classes from './app-command-menu.module.css';
  */
 const PERSONAL_SEARCH_RESULTS_CAP = 20;
 
-/**
- * The minimum score for a hardcoded item to count as a fuzzy match.
- */
-const MIN_FUZZY_SCORE = 0.1;
-
 export type AppCommandMenuProps = {
   open?: boolean;
   onOpenChange?: (_open: boolean) => void;
@@ -62,21 +56,12 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const [search, setSearch] = useState('');
   const [activePage, setActivePage] = useState<'theme' | null>(null);
   const [activeChip, setActiveChip] = useState('all');
-  const [commandValue, setCommandValue] = useState('');
 
   // Support both controlled and uncontrolled usage.
   const isPromptOpen = open ?? isOpen;
 
   const debouncedSearch = useDebouncedValue(search, 200);
   const trimmedSearch = debouncedSearch.trim();
-
-  // cmdk keeps a stale selection value behind when the entire result list is
-  // replaced, which prevents it from auto selecting the first new result.
-  // Controlling the value and clearing it whenever the query changes makes
-  // cmdk reliably select the first item once the new results register.
-  useEffect(() => {
-    setCommandValue('');
-  }, [debouncedSearch, activePage]);
 
   const hasValidSearch = trimmedSearch.length > 0;
 
@@ -100,7 +85,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     open: isPromptOpen && activePage === null,
   });
 
-  // Hide the page scrollbar while the prompt is open. Radix's scroll lock
+  // Hide the page scrollbar while the prompt is open. The dialog's scroll lock
   // blocks wheel and touch scrolling, but the page scrolls on the root
   // element so its scrollbar stays visible and draggable.
   useEffect(() => {
@@ -135,7 +120,6 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         setActivePage(null);
         setActiveChip('all');
         setSearch('');
-        setCommandValue('');
       }
     },
     [onOpenChange],
@@ -163,24 +147,10 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   // admin pages.
   const teamUrl = useMemo(() => currentTeam?.url || teams[0]?.url || null, [currentTeam, teams]);
 
-  // Fuzzy match and rank the hardcoded items using the same scorer cmdk uses
-  // internally, so abbreviations like "setg" still match "Settings".
+  // Abbreviations such as "setg" still find "Settings".
   const filterBySearch = useCallback(
-    (items: Array<PromptItem>) => {
-      if (!hasValidSearch) {
-        return items;
-      }
-
-      return items
-        .flatMap((item) => {
-          const score = commandScore(item.label, trimmedSearch);
-
-          return score >= MIN_FUZZY_SCORE ? [{ item, score }] : [];
-        })
-        .sort((a, b) => b.score - a.score)
-        .map(({ item }) => item);
-    },
-    [hasValidSearch, trimmedSearch],
+    (items: Array<PromptItem>) => rankBySearch(items, trimmedSearch, (item) => item.label),
+    [trimmedSearch],
   );
 
   const categories = useMemo(() => {
@@ -300,17 +270,20 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   useHotkeys(SETTINGS_PAGE_SHORTCUT, goToSettings);
   useHotkeys(DOCUMENTS_PAGE_SHORTCUT, goToDocuments);
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    // Escape goes to the previous page, or closes the prompt at the root.
-    // Backspace goes to the previous page when the search is empty.
-    if (event.key === 'Escape' || (event.key === 'Backspace' && !search)) {
+  const goBackOrClose = () => {
+    if (activePage === null) {
+      setOpen(false);
+      return;
+    }
+
+    setActivePage(null);
+  };
+
+  // Backspace in the empty search goes to the previous page, or closes the prompt at the root.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Backspace' && !search) {
       event.preventDefault();
-
-      if (activePage === null) {
-        setOpen(false);
-      }
-
-      setActivePage(null);
+      goBackOrClose();
     }
   };
 
@@ -320,47 +293,83 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const showNoResults = hasValidSearch && totalVisibleCount === 0 && !isAnySearchFetching && !hasSearchError;
 
+  const [theme, setTheme, themeMetadata] = useTheme();
+
+  const isThemeChecked = (itemTheme: Theme | null) => {
+    if (itemTheme === null) {
+      return themeMetadata.definedBy === 'SYSTEM';
+    }
+
+    return themeMetadata.definedBy === 'USER' && theme === itemTheme;
+  };
+
+  const themeItems: Array<PromptItem> = rankBySearch(THEMES, trimmedSearch, (item) => item.label).map((item) => ({
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    onAction: () => setTheme(item.theme),
+    isChecked: isThemeChecked(item.theme),
+  }));
+
+  const backItem: PromptItem = {
+    id: 'back',
+    label: 'Back',
+    icon: ArrowLeftIcon,
+    onAction: () => setActivePage(null),
+  };
+
+  const shownItems =
+    activePage === 'theme'
+      ? [backItem, ...themeItems]
+      : isSearchLoading
+        ? []
+        : visibleCategories.flatMap((category) => category.items);
+
+  const onOptionSubmit = (id: string) => {
+    const item = shownItems.find((shownItem) => shownItem.id === id);
+
+    if (item?.onAction) {
+      item.onAction();
+      return;
+    }
+
+    if (item?.path) {
+      push(item.path);
+    }
+  };
+
   const placeholder = match(activePage)
     .with('theme', () => 'Search themes…')
     .otherwise(() => (isUserAdmin ? 'Search documents, users, teams…' : 'Type a command or search...'));
 
   return (
-    <Dialog open={isPromptOpen} onOpenChange={setOpen}>
-      <DialogContent hideClose={true} overlayClassName={classes.overlay} className={classes.dialog}>
-        <Command
-          shouldFilter={false}
-          loop={true}
-          value={commandValue}
-          onValueChange={setCommandValue}
-          onKeyDown={handleKeyDown}
-        >
-          <div className={classes.inputArea}>
-            <CommandInput
-              value={search}
-              onValueChange={setSearch}
-              placeholder={placeholder}
-              className={classes.input}
-            />
-
-            <button
-              type="button"
-              onClick={() => {
-                // Mirror the escape key behaviour: back on sub pages,
-                // otherwise close.
-                if (activePage !== null) {
-                  setActivePage(null);
-                  return;
-                }
-
-                setOpen(false);
-              }}
-              className={classes.escButton}
-            >
-              esc
-            </button>
-          </div>
-
-          {activePage === null && (
+    <SearchDialog
+      label="Command menu"
+      open={isPromptOpen}
+      onOpenChange={setOpen}
+      overlayClassName={classes.overlay}
+      className={classes.dialog}
+    >
+      <SearchList
+        size="lg"
+        label={placeholder}
+        placeholder={placeholder}
+        query={search}
+        onQueryChange={setSearch}
+        onOptionSubmit={onOptionSubmit}
+        onEscape={goBackOrClose}
+        onKeyDown={handleKeyDown}
+        resultsKey={`${activePage}:${shownItems.map((item) => item.id).join('|')}`}
+        listClassName={classes.list}
+        inputProps={{ rightSectionWidth: 56, rightSectionPointerEvents: 'all' }}
+        rightSection={
+          // Mirrors the escape key: back on sub pages, otherwise close.
+          <button type="button" onClick={goBackOrClose} className={classes.escButton}>
+            esc
+          </button>
+        }
+        header={
+          activePage === null && (
             <div className={classes.chips}>
               <PromptChip
                 label="All"
@@ -382,74 +391,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   />
                 ))}
             </div>
-          )}
-
-          <CommandList className={classes.list}>
-            {activePage === null && (
-              <>
-                {isSearchLoading && (
-                  // The single loading state, replacing the results while any
-                  // search is in flight. As tall as the no results state below
-                  // so swapping between them doesn't change the height of the
-                  // prompt.
-                  <div className={classes.loading}>
-                    <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
-                  </div>
-                )}
-
-                {!isSearchLoading &&
-                  visibleCategories.map((category) => (
-                    <CommandGroup
-                      key={category.id}
-                      heading={
-                        category.isGlobal ? (
-                          <span className={classes.inlineGroup}>
-                            <GlobeIcon aria-hidden="true" size={12} weight="bold" />
-                            <VisuallyHidden component="span">Global </VisuallyHidden>
-                            {category.label}
-                          </span>
-                        ) : (
-                          category.label
-                        )
-                      }
-                      className={classes.group}
-                    >
-                      {category.items.map((item) => (
-                        <PromptCommandItem key={item.id} item={item} query={trimmedSearch} push={push} />
-                      ))}
-                    </CommandGroup>
-                  ))}
-
-                {showSearchError && totalVisibleCount > 0 && (
-                  // Partial failure: the results from the searches that
-                  // succeeded stay visible, flagged as incomplete.
-                  <div className={classes.partialError}>Some searches failed — results may be incomplete.</div>
-                )}
-
-                {showSearchError && totalVisibleCount === 0 && (
-                  // Total failure: an honest error state instead of a
-                  // misleading "No results", height-matched to it so the
-                  // prompt doesn't jump.
-                  <div className={classes.state}>
-                    <div className={classes.stateTitle}>Something went wrong</div>
-                    <div className={classes.stateDescription}>We couldn’t complete the search. Try again.</div>
-                  </div>
-                )}
-
-                {showNoResults && (
-                  <div className={classes.state}>
-                    <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
-                    <div className={classes.stateDescription}>Try a different search or switch category.</div>
-                  </div>
-                )}
-              </>
-            )}
-
-            {activePage === 'theme' && (
-              <PromptThemeCommands query={trimmedSearch} push={push} onBack={() => setActivePage(null)} />
-            )}
-          </CommandList>
-
+          )
+        }
+        footer={
           <div className={classes.footer}>
             <div className={classes.hints}>
               <span className={classes.inlineGroup}>
@@ -481,9 +425,82 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   : `${totalVisibleCount} items`}
             </span>
           </div>
-        </Command>
-      </DialogContent>
-    </Dialog>
+        }
+      >
+        {activePage === null && (
+          <>
+            {isSearchLoading && (
+              // The single loading state, replacing the results while any
+              // search is in flight. As tall as the no results state below
+              // so swapping between them doesn't change the height of the
+              // prompt.
+              <div className={classes.loading}>
+                <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
+              </div>
+            )}
+
+            {!isSearchLoading &&
+              visibleCategories.map((category) => (
+                <SearchGroup
+                  key={category.id}
+                  label={
+                    category.isGlobal ? (
+                      <span className={classes.inlineGroup}>
+                        <GlobeIcon aria-hidden="true" size={12} weight="bold" />
+                        <VisuallyHidden component="span">Global </VisuallyHidden>
+                        {category.label}
+                      </span>
+                    ) : (
+                      category.label
+                    )
+                  }
+                  className={classes.group}
+                  labelClassName={classes.groupLabel}
+                >
+                  {category.items.map((item) => (
+                    <PromptOption key={item.id} item={item} query={trimmedSearch} />
+                  ))}
+                </SearchGroup>
+              ))}
+
+            {showSearchError && totalVisibleCount > 0 && (
+              // Partial failure: the results from the searches that
+              // succeeded stay visible, flagged as incomplete.
+              <div className={classes.partialError}>Some searches failed — results may be incomplete.</div>
+            )}
+
+            {showSearchError && totalVisibleCount === 0 && (
+              // Total failure: an honest error state instead of a
+              // misleading "No results", height-matched to it so the
+              // prompt doesn't jump.
+              <div className={classes.state}>
+                <div className={classes.stateTitle}>Something went wrong</div>
+                <div className={classes.stateDescription}>We couldn’t complete the search. Try again.</div>
+              </div>
+            )}
+
+            {showNoResults && (
+              <div className={classes.state}>
+                <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
+                <div className={classes.stateDescription}>Try a different search or switch category.</div>
+              </div>
+            )}
+          </>
+        )}
+
+        {activePage === 'theme' && (
+          <>
+            <PromptOption item={backItem} query="" />
+
+            <SearchGroup label="Theme" className={classes.group} labelClassName={classes.groupLabel}>
+              {themeItems.map((item) => (
+                <PromptOption key={item.id} item={item} query={trimmedSearch} />
+              ))}
+            </SearchGroup>
+          </>
+        )}
+      </SearchList>
+    </SearchDialog>
   );
 };
 
@@ -501,7 +518,14 @@ const PromptChip = ({
   onSelect: () => void;
 }) => {
   return (
-    <button type="button" onClick={onSelect} aria-pressed={isActive} className={classes.chip}>
+    <button
+      type="button"
+      onClick={onSelect}
+      // Keeps the focus in the search, so the arrow keys and Enter still reach the results.
+      onMouseDown={(event) => event.preventDefault()}
+      aria-pressed={isActive}
+      className={classes.chip}
+    >
       {isGlobal && (
         <>
           <GlobeIcon aria-hidden="true" size={14} />
@@ -538,30 +562,7 @@ const HighlightedText = ({ text, query }: { text: string; query: string }) => {
   );
 };
 
-const PromptCommandItem = ({
-  item,
-  query,
-  push,
-  disabled = false,
-}: {
-  item: PromptItem;
-  query: string;
-  push: (_path: string) => void;
-  disabled?: boolean;
-}) => {
-  const { label } = item;
-
-  const onSelect = () => {
-    if (item.onAction) {
-      item.onAction();
-      return;
-    }
-
-    if (item.path) {
-      push(item.path);
-    }
-  };
-
+const PromptOption = ({ item, query }: { item: PromptItem; query: string }) => {
   const content = (
     <>
       <span className={classes.itemIcon} data-initials={Boolean(item.initials)}>
@@ -570,7 +571,7 @@ const PromptCommandItem = ({
 
       <span className={classes.itemText}>
         <span className={classes.itemLabel}>
-          <HighlightedText text={label} query={query} />
+          <HighlightedText text={item.label} query={query} />
         </span>
         {item.sublabel && (
           <span className={classes.itemSublabel}>
@@ -590,7 +591,7 @@ const PromptCommandItem = ({
   );
 
   return (
-    <CommandItem value={item.id} onSelect={onSelect} disabled={disabled} className={classes.item}>
+    <SearchOption value={item.id} className={classes.item}>
       {item.path ? (
         <Link
           href={toHref(item.path)}
@@ -604,8 +605,8 @@ const PromptCommandItem = ({
               return;
             }
 
-            // Plain clicks bubble to the CommandItem which navigates and
-            // closes the prompt via onSelect.
+            // Plain clicks bubble to the option, which navigates and closes
+            // the prompt.
             event.preventDefault();
           }}
         >
@@ -614,72 +615,12 @@ const PromptCommandItem = ({
       ) : (
         content
       )}
-    </CommandItem>
+    </SearchOption>
   );
 };
 
-const PromptBackCommand = ({ onBack }: { onBack: () => void }) => {
-  return (
-    <PromptCommandItem
-      query=""
-      push={() => undefined}
-      item={{
-        id: 'back',
-        label: 'Back',
-        icon: ArrowLeftIcon,
-        onAction: onBack,
-      }}
-    />
-  );
-};
-
-const PromptThemeCommands = ({
-  query,
-  push,
-  onBack,
-}: {
-  query: string;
-  push: (_path: string) => void;
-  onBack: () => void;
-}) => {
-  const [theme, setTheme, metadata] = useTheme();
-
-  const themes = [
-    { id: 'theme-light', label: 'Light Mode', icon: SunIcon, theme: Theme.LIGHT },
-    { id: 'theme-dark', label: 'Dark Mode', icon: MoonIcon, theme: Theme.DARK },
-    { id: 'theme-system', label: 'System Theme', icon: MonitorIcon, theme: null },
-  ] as const;
-
-  const visibleThemes = themes.filter((item) => !query || commandScore(item.label, query) >= MIN_FUZZY_SCORE);
-
-  const isThemeChecked = (itemTheme: Theme | null) => {
-    if (itemTheme === null) {
-      return metadata.definedBy === 'SYSTEM';
-    }
-
-    return metadata.definedBy === 'USER' && theme === itemTheme;
-  };
-
-  return (
-    <>
-      <PromptBackCommand onBack={onBack} />
-
-      <CommandGroup heading="Theme" className={classes.group}>
-        {visibleThemes.map((item) => (
-          <PromptCommandItem
-            key={item.id}
-            query={query}
-            push={push}
-            item={{
-              id: item.id,
-              label: item.label,
-              icon: item.icon,
-              onAction: () => setTheme(item.theme),
-              isChecked: isThemeChecked(item.theme),
-            }}
-          />
-        ))}
-      </CommandGroup>
-    </>
-  );
-};
+const THEMES = [
+  { id: 'theme-light', label: 'Light Mode', icon: SunIcon, theme: Theme.LIGHT },
+  { id: 'theme-dark', label: 'Dark Mode', icon: MoonIcon, theme: Theme.DARK },
+  { id: 'theme-system', label: 'System Theme', icon: MonitorIcon, theme: null },
+] as const;

@@ -35,36 +35,11 @@
     padding: 0;
   }
 
-  .empty {
-    display: inline-block;
-    padding-inline: 1rem;
-    color: var(--mantine-color-dimmed);
-  }
-
-  .roleHeading {
-    margin: 0.5rem 0 0.25rem 0.5rem;
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
-    font-weight: 500;
-  }
-
   .roleEmpty {
     padding: 0.625rem 1rem 1rem;
     color: color-mix(in srgb, var(--mantine-color-dimmed) 80%, transparent);
     font-size: var(--mantine-font-size-xs);
     text-align: center;
-  }
-
-  .item {
-    padding-inline: 0.5rem;
-  }
-
-  .item:last-child {
-    margin-bottom: 0.25rem;
-  }
-
-  .item:not(:first-child) {
-    margin-top: 0.25rem;
   }
 
   .item[data-sent] {

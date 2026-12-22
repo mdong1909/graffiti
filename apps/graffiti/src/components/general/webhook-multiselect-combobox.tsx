@@ -26,9 +26,7 @@ export const WebhookMultiSelectCombobox = ({ listValues, onChange }: WebhookMult
 
   return (
     <MultiSelect
-      commandProps={{
-        label: 'Select events',
-      }}
+      label="Select events"
       defaultOptions={eventOptions}
       value={value}
       onChange={onMutliSelectChange}

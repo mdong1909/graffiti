@@ -75,12 +75,11 @@
     color: var(--mantine-color-orange-9);
   }
 
-  .autocompletePopover {
-    width: var(--popover-trigger-width);
-    padding: 0;
+  .autocompleteDropdown {
+    box-shadow: var(--mantine-shadow-md);
   }
 
-  .autocompleteGroup {
+  .autocompleteOptions {
     max-height: 250px;
     overflow-y: auto;
   }
@@ -89,14 +88,5 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.125rem;
-    cursor: pointer;
-  }
-
-  .autocompleteCreate {
-    cursor: pointer;
-  }
-
-  .autocompleteCreateIcon {
-    margin-right: 0.5rem;
   }
 }

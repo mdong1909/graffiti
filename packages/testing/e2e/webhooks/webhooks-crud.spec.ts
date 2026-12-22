@@ -38,7 +38,7 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
   // Click outside the events field to close the dropdown
   await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
 
-  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
 
   // The secret is generated and shown once, so the team cannot choose a weak one.
   await expect(page.getByRole('textbox', { name: 'Signing secret' })).toHaveValue(/^whsec_[A-Za-z0-9+/]{43}=$/);
@@ -77,7 +77,7 @@ test('[WEBHOOKS]: create webhook refuses an HTTP URL', async ({ page }) => {
   await page.waitForTimeout(200);
   await page.getByText('document.created').click();
   await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
-  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
 
   await expectTextToBeVisible(page, 'The URL must use HTTPS.');
 
@@ -213,16 +213,8 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   }
 
   // Change the events - remove one existing event and add a new one
-  // The selected items are shown as badges with remove buttons
-  // Remove one of the existing events (DOCUMENT_SENT) by clicking its remove button
-  const removeButtons = page.locator('button[aria-label="Remove"]');
-  const removeButtonCount = await removeButtons.count();
-
-  // Remove the "DOCUMENT_SENT" event (this will remove one of the two)
-  if (removeButtonCount > 0) {
-    await removeButtons.nth(1).click();
-    await page.waitForTimeout(200);
-  }
+  // Each picked event is a pill with its own remove button.
+  await page.getByRole('button', { name: 'Remove document.sent' }).click();
 
   await page.getByLabel('Events').click();
   await page.waitForTimeout(200);

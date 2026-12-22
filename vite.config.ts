@@ -70,8 +70,6 @@ export default defineConfig({
       'import-x/no-namespace': 'off',
       // Database errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.
       '@nkzw/no-instanceof': 'off',
-      // cmdk styles its parts through these attribute selectors.
-      'react/no-unknown-property': ['error', { ignore: ['cmdk-input-wrapper', 'cmdk-empty'] }],
     },
     overrides: [
       {

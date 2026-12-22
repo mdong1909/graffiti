@@ -1,11 +1,11 @@
-import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
-import { Text } from '@mantine/core';
+import { Combobox, Text, useCombobox } from '@mantine/core';
 import { PlusIcon } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Command, CommandGroup, CommandItem } from '../../primitives/command';
+import { FLOATING_Z_INDEX } from '../../primitives/floating';
 import { Input } from '../../primitives/input';
+import { SearchOption } from '../../primitives/search-list';
 import classes from './field.module.css';
 
 const CREATE_GROUP_OPTION_VALUE = '__create_group__';
@@ -50,8 +50,9 @@ export const FieldGroupAutoCompleteInput = ({
   onCreateGroup,
   ...props
 }: CombinedProps) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(value);
+
+  const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -76,7 +77,7 @@ export const FieldGroupAutoCompleteInput = ({
   const commit = (groupId: string) => {
     const trimmedGroupId = groupId.trim();
 
-    setIsOpen(false);
+    combobox.closeDropdown();
     setSearchQuery(trimmedGroupId);
 
     if (trimmedGroupId === lastCommittedGroupIdRef.current) {
@@ -89,15 +90,12 @@ export const FieldGroupAutoCompleteInput = ({
 
   const handleSearchQueryChange = (nextValue: string) => {
     setSearchQuery(nextValue);
-    setIsOpen(true);
+    combobox.openDropdown();
+    combobox.resetSelectedOption();
   };
 
-  const handleSelectOption = (option: FieldGroupAutoCompleteOption) => {
-    commit(option.groupId);
-  };
-
-  const handleCreateGroup = () => {
-    commit(onCreateGroup());
+  const handleOptionSubmit = (optionValue: string) => {
+    commit(optionValue === CREATE_GROUP_OPTION_VALUE ? onCreateGroup() : optionValue);
   };
 
   const handleBlur = () => {
@@ -110,6 +108,11 @@ export const FieldGroupAutoCompleteInput = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // A suggestion picked with the arrow keys is the combobox's to submit; otherwise Enter commits what's typed.
+    if (event.key === 'Enter' && combobox.dropdownOpened && combobox.getSelectedOptionIndex() !== -1) {
+      return;
+    }
+
     if (event.key === 'Enter') {
       event.preventDefault();
       commit(trimmedQuery);
@@ -119,71 +122,55 @@ export const FieldGroupAutoCompleteInput = ({
     if (event.key === 'Escape') {
       event.preventDefault();
       setSearchQuery(value);
-      setIsOpen(false);
+      combobox.closeDropdown();
       bypassBlurCommitRef.current = true;
       inputRef.current?.blur();
     }
   };
 
   return (
-    <Command shouldFilter={false}>
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverAnchor asChild>
-          <Input
-            ref={inputRef}
-            placeholder={placeholder}
-            value={searchQuery}
-            disabled={disabled}
-            autoComplete="off"
-            onFocus={() => setIsOpen(true)}
-            onClick={() => setIsOpen(true)}
-            onChange={(e) => handleSearchQueryChange(e.target.value)}
-            onBlur={handleBlur}
-            onKeyDown={handleKeyDown}
-            {...props}
-          />
-        </PopoverAnchor>
+    <Combobox
+      store={combobox}
+      onOptionSubmit={handleOptionSubmit}
+      position="bottom-start"
+      width="target"
+      zIndex={FLOATING_Z_INDEX}
+    >
+      <Combobox.Target>
+        <Input
+          ref={inputRef}
+          placeholder={placeholder}
+          value={searchQuery}
+          disabled={disabled}
+          autoComplete="off"
+          onFocus={() => combobox.openDropdown()}
+          onClick={() => combobox.openDropdown()}
+          onChange={(e) => handleSearchQueryChange(e.target.value)}
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          {...props}
+        />
+      </Combobox.Target>
 
-        <PopoverContent
-          align="start"
-          className={classes.autocompletePopover}
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-          }}
-        >
-          <CommandGroup
-            className={classes.autocompleteGroup}
-            // Keeps the focus in the input. Otherwise pressing on a suggestion would blur the
-            // input, which commits the typed query before the suggestion is picked.
-            onMouseDown={(event) => event.preventDefault()}
-          >
-            {filteredOptions.map((option) => (
-              <CommandItem
-                key={option.groupId}
-                value={option.groupId}
-                className={classes.autocompleteOption}
-                onSelect={() => handleSelectOption(option)}
-              >
-                <Text span fw={500} size="sm">
-                  {option.groupId}
-                </Text>
-                <Text span c="dimmed" size="xs">
-                  {option.itemCount === 1 ? `${option.itemCount} item` : `${option.itemCount} items`}
-                </Text>
-              </CommandItem>
-            ))}
+      <Combobox.Dropdown className={classes.autocompleteDropdown}>
+        <Combobox.Options className={classes.autocompleteOptions}>
+          {filteredOptions.map((option) => (
+            <SearchOption key={option.groupId} value={option.groupId} className={classes.autocompleteOption}>
+              <Text span fw={500} size="sm">
+                {option.groupId}
+              </Text>
+              <Text span c="dimmed" size="xs">
+                {option.itemCount === 1 ? `${option.itemCount} item` : `${option.itemCount} items`}
+              </Text>
+            </SearchOption>
+          ))}
 
-            <CommandItem
-              value={CREATE_GROUP_OPTION_VALUE}
-              className={classes.autocompleteCreate}
-              onSelect={handleCreateGroup}
-            >
-              <PlusIcon className={classes.autocompleteCreateIcon} size={16} />
-              Create Group
-            </CommandItem>
-          </CommandGroup>
-        </PopoverContent>
-      </Popover>
-    </Command>
+          <SearchOption value={CREATE_GROUP_OPTION_VALUE}>
+            <PlusIcon size={16} />
+            Create Group
+          </SearchOption>
+        </Combobox.Options>
+      </Combobox.Dropdown>
+    </Combobox>
   );
 };

@@ -297,14 +297,14 @@ test('[ADMIN][GLOBAL_SEARCH]: first result is highlighted after every search', a
   await input.fill(String(firstUser.id));
 
   await expect(page.getByRole('option').filter({ hasText: firstUser.email }).first()).toBeVisible();
-  await expect(page.locator('[cmdk-item]').first()).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('option').first()).toHaveAttribute('data-combobox-selected', 'true');
 
   // A subsequent search with entirely new results must select the first
   // result again.
   await input.fill(String(secondUser.id));
 
   await expect(page.getByRole('option').filter({ hasText: secondUser.email }).first()).toBeVisible();
-  await expect(page.locator('[cmdk-item]').first()).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('option').first()).toHaveAttribute('data-combobox-selected', 'true');
 });
 
 test('[ADMIN][GLOBAL_SEARCH]: static items match fuzzy queries', async ({ page }) => {

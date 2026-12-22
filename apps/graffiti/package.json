@@ -34,7 +34,6 @@
     "@void/react": "1.18.0",
     "autoprefixer": "^10.4.22",
     "better-auth": "1.7.30",
-    "cmdk": "^1.1.1",
     "colord": "^2.9.3",
     "content-disposition": "^1.0.1",
     "drizzle-orm": "0.45.4",

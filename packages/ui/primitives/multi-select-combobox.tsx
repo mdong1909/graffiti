@@ -1,9 +1,10 @@
 import { CheckIcon, CloseButton, Combobox, InputBase, Loader, Popover } from '@mantine/core';
 import * as React from 'react';
 
+import { matchesSearch } from '../lib/search-match';
 import { cn } from '../lib/utils';
 import { stopEscapeAtDropdown } from './combobox';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from './command';
+import { SearchEmpty, SearchList, SearchOption } from './search-list';
 import classes from './multi-select-combobox.module.css';
 
 type OptionValue = string | number | boolean | null;
@@ -49,6 +50,19 @@ export function MultiSelectCombobox<T = OptionValue>({
   testId,
 }: MultiSelectComboboxProps<T>) {
   const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState('');
+
+  const shownOptions = options.flatMap((option, index) =>
+    matchesSearch(query, [option.label]) ? [{ option, value: String(index) }] : [],
+  );
+
+  const onOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+
+    if (!isOpen) {
+      setQuery('');
+    }
+  };
 
   const handleSelect = (selectedOption: T) => {
     let newSelectedOptions = [...selectedValues, selectedOption];
@@ -98,11 +112,11 @@ export function MultiSelectCombobox<T = OptionValue>({
   return (
     <Popover
       opened={open && !loading}
-      onChange={setOpen}
+      onChange={onOpenChange}
       position="bottom-start"
       width="target"
       zIndex={1001}
-      trapFocus={enableSearch}
+      trapFocus
     >
       <Popover.Target>
         <InputBase
@@ -134,29 +148,43 @@ export function MultiSelectCombobox<T = OptionValue>({
             )
           }
           rightSectionPointerEvents={showClearButton ? 'all' : 'none'}
-          onClick={() => setOpen((isOpen) => !isOpen)}
+          onClick={() => onOpenChange(!open)}
         >
           <span className={cn(classes.value, selectedOptions.length === 0 && classes.placeholder)}>{buttonLabel}</span>
         </InputBase>
       </Popover.Target>
 
       <Popover.Dropdown className={cn(classes.dropdown, contentClassName)} onKeyDown={stopEscapeAtDropdown}>
-        <Command>
-          {enableSearch && <CommandInput placeholder={inputPlaceholder} />}
-          <CommandEmpty>No value found.</CommandEmpty>
-          <CommandGroup>
-            {options.map((option, i) => (
-              <CommandItem
-                key={i}
-                data-checked={selectedValues.includes(option.value) || undefined}
-                onSelect={() => handleSelect(option.value)}
-              >
-                <CheckIcon className={classes.check} aria-hidden />
-                {option.label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </Command>
+        <SearchList
+          label={inputPlaceholder ?? 'Search options'}
+          placeholder={inputPlaceholder}
+          searchable={enableSearch}
+          query={query}
+          onQueryChange={setQuery}
+          onOptionSubmit={(value) => {
+            const picked = options[Number(value)];
+
+            if (picked) {
+              handleSelect(picked.value);
+            }
+          }}
+          onEscape={() => onOpenChange(false)}
+        >
+          {shownOptions.length === 0 && <SearchEmpty>No value found.</SearchEmpty>}
+
+          {shownOptions.map(({ option, value }) => (
+            <SearchOption
+              key={value}
+              value={value}
+              disabled={option.disabled}
+              checked={selectedValues.includes(option.value)}
+              active={selectedValues.includes(option.value)}
+            >
+              <CheckIcon className={classes.check} aria-hidden />
+              {option.label}
+            </SearchOption>
+          ))}
+        </SearchList>
       </Popover.Dropdown>
     </Popover>
   );

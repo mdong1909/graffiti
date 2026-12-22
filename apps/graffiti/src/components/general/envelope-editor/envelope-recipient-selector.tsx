@@ -5,10 +5,11 @@ import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@graffiti/
 import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
+import { matchesSearch } from '@graffiti/ui/lib/search-match';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
+import { SearchEmpty, SearchGroup, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { CaretUpDownIcon, CheckIcon, InfoIcon } from '@phosphor-icons/react';
 import { useCallback, useState } from 'react';
@@ -60,7 +61,9 @@ export const EnvelopeRecipientSelector = ({
       </PopoverTrigger>
 
       <PopoverContent className={classes.popover} align={align}>
-        <EnvelopeRecipientSelectorCommand
+        <EnvelopeRecipientPicker
+          label="Select a recipient"
+          onEscape={() => setShowRecipientsSelector(false)}
           fields={fields}
           selectedRecipient={selectedRecipient}
           onSelectedRecipientChange={(recipient) => {
@@ -74,23 +77,31 @@ export const EnvelopeRecipientSelector = ({
   );
 };
 
-interface EnvelopeRecipientSelectorCommandProps {
-  className?: string;
+type EnvelopeRecipientPickerProps = {
+  /** The search box's accessible name. */
+  label: string;
   selectedRecipient: TRecipientLite | null;
   onSelectedRecipientChange: (recipient: TRecipientLite) => void;
+  onEscape: () => void;
   recipients: Array<TRecipientLite>;
   fields: Array<Field>;
   placeholder?: string;
-}
+  size?: 'sm' | 'lg';
+};
 
-export const EnvelopeRecipientSelectorCommand = ({
-  className,
+/** The recipients by role, searched by name and email, for a popover or a dialog. */
+export const EnvelopeRecipientPicker = ({
+  label,
   selectedRecipient,
   onSelectedRecipientChange,
+  onEscape,
   recipients,
   fields,
   placeholder,
-}: EnvelopeRecipientSelectorCommandProps) => {
+  size = 'sm',
+}: EnvelopeRecipientPickerProps) => {
+  const [query, setQuery] = useState('');
+
   const recipientsByRole = useCallback(() => {
     const recipientsByRole: Record<RecipientRole, Array<TRecipientLite>> = {
       CC: [],
@@ -131,38 +142,49 @@ export const EnvelopeRecipientSelectorCommand = ({
     [recipients],
   );
 
+  const isSearching = query.trim() !== '';
+
+  const shownRoles = recipientsByRoleToDisplay().flatMap(([role, roleRecipients]) => {
+    const shownRecipients = roleRecipients.filter((recipient) => matchesSearch(query, [getRecipientLabel(recipient)]));
+
+    return isSearching && shownRecipients.length === 0 ? [] : [{ role, recipients: shownRecipients }];
+  });
+
+  const onOptionSubmit = (value: string) => {
+    const recipient = recipients.find((r) => r.id.toString() === value);
+
+    if (recipient && !isRecipientDisabled(recipient.id)) {
+      onSelectedRecipientChange(recipient);
+    }
+  };
+
   return (
-    <Command value={selectedRecipient ? selectedRecipient.id.toString() : undefined} className={className}>
-      <CommandInput placeholder={placeholder} />
+    <SearchList
+      size={size}
+      label={label}
+      placeholder={placeholder}
+      query={query}
+      onQueryChange={setQuery}
+      onOptionSubmit={onOptionSubmit}
+      onEscape={onEscape}
+    >
+      {shownRoles.length === 0 && <SearchEmpty>No recipient matching this description was found.</SearchEmpty>}
 
-      <CommandEmpty>
-        <span className={classes.empty}>No recipient matching this description was found.</span>
-      </CommandEmpty>
-
-      {recipientsByRoleToDisplay().map(([role, roleRecipients], roleIndex) => (
-        <CommandGroup key={roleIndex}>
-          <div className={classes.roleHeading}>{RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}</div>
-
-          {roleRecipients.length === 0 && (
-            <div key={`${role}-empty`} className={classes.roleEmpty}>
-              No recipients with this role
-            </div>
-          )}
+      {shownRoles.map(({ role, recipients: roleRecipients }) => (
+        <SearchGroup key={role} label={RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}>
+          {roleRecipients.length === 0 && <div className={classes.roleEmpty}>No recipients with this role</div>}
 
           {roleRecipients.map((recipient) => (
-            <CommandItem
+            <SearchOption
               key={recipient.id}
+              value={recipient.id.toString()}
+              active={recipient.id === selectedRecipient?.id}
               data-sent={recipient.sendStatus === SendStatus.SENT || undefined}
               data-locked={isRecipientDisabled(recipient.id) || undefined}
               className={cn(
                 classes.item,
                 getRecipientColorStyles(recipients.findIndex((r) => r.id === recipient.id)).comboBoxItem,
               )}
-              onSelect={() => {
-                if (!isRecipientDisabled(recipient.id)) {
-                  onSelectedRecipientChange(recipient);
-                }
-              }}
             >
               <span data-selected={recipient.id === selectedRecipient?.id || undefined} className={classes.itemLabel}>
                 {getRecipientLabel(recipient)}
@@ -188,11 +210,11 @@ export const EnvelopeRecipientSelectorCommand = ({
                   </Tooltip>
                 )}
               </div>
-            </CommandItem>
+            </SearchOption>
           ))}
-        </CommandGroup>
+        </SearchGroup>
       ))}
-    </Command>
+    </SearchList>
   );
 };
 

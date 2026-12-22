@@ -83,7 +83,7 @@ const selectMultiSelectOption = async (
   const select = root.locator(`[data-testid="${dataTestId}"]`);
 
   await select.click();
-  await root.locator('[cmdk-item]').filter({ hasText: optionLabel }).first().click();
+  await root.getByRole('option', { name: optionLabel }).first().click();
   await clickSettingsDialogHeader(root);
 };
 
@@ -105,7 +105,7 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
   await clickSettingsDialogHeader(root);
 
   await getComboboxByLabel(root, 'Time Zone').click();
-  await root.locator('[cmdk-input]').last().fill(TEST_SETTINGS_VALUES.timezone);
+  await root.getByRole('textbox', { name: 'Select an option' }).fill(TEST_SETTINGS_VALUES.timezone);
   await root.getByRole('option', { name: TEST_SETTINGS_VALUES.timezone }).click();
   await clickSettingsDialogHeader(root);
 

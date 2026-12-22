@@ -113,7 +113,7 @@ const DefaultRecipientsMultiSelect = ({
 
   return (
     <MultiSelect
-      commandProps={{ label: 'Select or add recipients' }}
+      label="Select or add recipients"
       options={options}
       value={value}
       onChange={onSelectionChange}

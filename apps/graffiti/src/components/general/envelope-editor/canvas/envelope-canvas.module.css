@@ -97,21 +97,6 @@
     color: var(--mantine-color-text);
   }
 
-  .commandEmpty {
-    display: inline-block;
-    padding-inline: 1rem;
-    color: var(--mantine-color-dimmed);
-  }
-
-  .commandItem {
-    padding-inline: 0.5rem;
-  }
-
-  .commandItemIcon {
-    flex-shrink: 0;
-    margin-right: 0.5rem;
-  }
-
   .truncate {
     overflow: hidden;
     text-overflow: ellipsis;

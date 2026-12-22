@@ -30,10 +30,9 @@
     flex: none;
     width: 0.8em;
     height: 0.8em;
-    margin-inline-end: 0.5rem;
   }
 
-  [cmdk-item]:not([data-checked]) .check {
+  :not([data-checked]) > .check {
     visibility: hidden;
   }
 }

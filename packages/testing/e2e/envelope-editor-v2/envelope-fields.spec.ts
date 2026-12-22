@@ -619,12 +619,12 @@ const changeFieldTypeViaToolbar = async (root: Page, newTypeLabel: FieldButtonNa
   await expect(root.locator('button[title="Change Field Type"]')).toBeVisible();
   await root.locator('button[title="Change Field Type"]').click();
 
-  // The CommandDialog uses role="option" for items; sidebar palette buttons use role="button".
+  // The field type dialog lists its types as options; sidebar palette buttons use role="button".
   const option = root.getByRole('option', { name: newTypeLabel, exact: true });
   await expect(option).toBeVisible();
   await option.click();
 
-  // Wait for the CommandDialog to close (selection persists so the toolbar remains).
+  // Wait for the field type dialog to close (selection persists so the toolbar remains).
   await expect(root.getByRole('dialog')).toHaveCount(0);
 };
 

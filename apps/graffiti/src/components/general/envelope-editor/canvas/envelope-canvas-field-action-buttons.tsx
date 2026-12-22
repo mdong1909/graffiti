@@ -1,20 +1,13 @@
 import type { FieldType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@graffiti/ui/primitives/command';
+import { matchesSearch } from '@graffiti/ui/lib/search-match';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
+import { SearchDialog, SearchEmpty, SearchList, SearchOption } from '@graffiti/ui/primitives/search-list';
 import { CopySimpleIcon, ShapesIcon, StackIcon, TrashIcon, UserCircleIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
-import { EnvelopeRecipientSelectorCommand } from '../envelope-recipient-selector';
+import { EnvelopeRecipientPicker } from '../envelope-recipient-selector';
 import { EnvelopeCanvasActionButton, EnvelopeCanvasActionButtonGroup } from './envelope-canvas-action-bar';
 import classes from './envelope-canvas.module.css';
 
@@ -94,8 +87,10 @@ export const EnvelopeCanvasFieldActionButtons = ({
         <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={onDelete} />
       </EnvelopeCanvasActionButtonGroup>
 
-      <CommandDialog position="start" open={showRecipientSelector} onOpenChange={setShowRecipientSelector}>
-        <EnvelopeRecipientSelectorCommand
+      <SearchDialog label="Change recipient" open={showRecipientSelector} onOpenChange={setShowRecipientSelector}>
+        <EnvelopeRecipientPicker
+          size="lg"
+          label="Select a recipient"
           placeholder="Select a recipient"
           selectedRecipient={preselectedRecipient}
           onSelectedRecipientChange={(recipient) => {
@@ -103,43 +98,65 @@ export const EnvelopeCanvasFieldActionButtons = ({
             onChangeRecipient(recipient.id);
             setShowRecipientSelector(false);
           }}
+          onEscape={() => setShowRecipientSelector(false)}
           recipients={envelope.recipients}
           fields={envelope.fields}
         />
-      </CommandDialog>
+      </SearchDialog>
 
-      <CommandDialog position="start" open={showFieldTypeSelector} onOpenChange={setShowFieldTypeSelector}>
-        <Command defaultValue={preselectedFieldType ? FRIENDLY_FIELD_TYPE[preselectedFieldType] : undefined}>
-          <CommandInput placeholder="Select a field type" />
-
-          <CommandList>
-            <CommandEmpty>
-              <span className={classes.commandEmpty}>No field type matching this description was found.</span>
-            </CommandEmpty>
-
-            <CommandGroup>
-              {fieldButtonList.map((field) => {
-                const FieldIcon = field.icon;
-                const label = FRIENDLY_FIELD_TYPE[field.type];
-
-                return (
-                  <CommandItem
-                    key={field.type}
-                    className={classes.commandItem}
-                    onSelect={() => {
-                      onChangeFieldType(field.type);
-                      setShowFieldTypeSelector(false);
-                    }}
-                  >
-                    <FieldIcon className={classes.commandItemIcon} size={16} />
-                    <span className={classes.truncate}>{label}</span>
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </CommandDialog>
+      <SearchDialog label="Change field type" open={showFieldTypeSelector} onOpenChange={setShowFieldTypeSelector}>
+        <FieldTypePicker
+          preselectedFieldType={preselectedFieldType}
+          onPick={(type) => {
+            onChangeFieldType(type);
+            setShowFieldTypeSelector(false);
+          }}
+          onEscape={() => setShowFieldTypeSelector(false)}
+        />
+      </SearchDialog>
     </>
+  );
+};
+
+type FieldTypePickerProps = {
+  preselectedFieldType: FieldType | null;
+  onPick: (type: FieldType) => void;
+  onEscape: () => void;
+};
+
+const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePickerProps) => {
+  const [query, setQuery] = useState('');
+
+  const shownFields = fieldButtonList.filter((field) => matchesSearch(query, [FRIENDLY_FIELD_TYPE[field.type]]));
+
+  return (
+    <SearchList
+      size="lg"
+      label="Select a field type"
+      placeholder="Select a field type"
+      query={query}
+      onQueryChange={setQuery}
+      onOptionSubmit={(value) => {
+        const field = fieldButtonList.find((button) => button.type === value);
+
+        if (field) {
+          onPick(field.type);
+        }
+      }}
+      onEscape={onEscape}
+    >
+      {shownFields.length === 0 && <SearchEmpty>No field type matching this description was found.</SearchEmpty>}
+
+      {shownFields.map((field) => {
+        const FieldIcon = field.icon;
+
+        return (
+          <SearchOption key={field.type} value={field.type} active={field.type === preselectedFieldType}>
+            <FieldIcon size={16} />
+            <span className={classes.truncate}>{FRIENDLY_FIELD_TYPE[field.type]}</span>
+          </SearchOption>
+        );
+      })}
+    </SearchList>
   );
 };

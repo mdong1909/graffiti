@@ -664,8 +664,8 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
 
   await openSecuritySettings(page);
   await page.getByTestId('documentAccessSelectValue').click();
-  await expect(page.locator('[cmdk-item]').filter({ hasText: 'Require account' })).toBeVisible();
-  await expect(page.locator('[cmdk-item]').filter({ hasText: 'Require external 2FA' })).not.toBeVisible();
+  await expect(page.getByRole('option', { name: 'Require account' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Require external 2FA' })).not.toBeVisible();
 
   await page.goto(`/t/${team.url}/documents/${externalDocument.id}/edit`);
   await openSecuritySettings(page);

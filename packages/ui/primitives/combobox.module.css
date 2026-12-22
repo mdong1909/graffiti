@@ -25,16 +25,10 @@
     overflow: hidden;
   }
 
-  .options {
-    max-height: 250px;
-    overflow-y: auto;
-  }
-
   .check {
     flex: none;
     width: 0.8em;
     height: 0.8em;
-    margin-inline-end: 0.5rem;
   }
 
   .checkHidden {

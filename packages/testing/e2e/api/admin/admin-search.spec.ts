@@ -71,7 +71,7 @@ test('[ADMIN][SEARCH]: numeric query returns verified user and team rows', async
   expect(userGroup?.results[0].path).toBe(`/admin/users/${targetUser.id}`);
   expect(userGroup?.results[0].sublabel).toContain(targetUser.email);
 
-  // The cmdk `value` contract: value must contain the raw query.
+  // The value keys the result in the command menu, so it names the user it found.
   expect(userGroup?.results[0].value).toContain(String(targetUser.id));
 
   // Search by team ID.
