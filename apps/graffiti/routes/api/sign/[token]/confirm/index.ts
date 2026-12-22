@@ -15,7 +15,7 @@ export const POST = defineSignTokenHandler(
   ZConfirmSigningRequestSchema,
   async ({ input, recipient, viewer, requestMetadata }) => {
     const subject = getSigningSubject(recipient, viewer);
-    const ip = requestMetadata.ipAddress ?? "unknown";
+    const ip = requestMetadata.ipAddress;
 
     return ZConfirmSigningResponseSchema.parse(
       input.type === "PASSWORD"

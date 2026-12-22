@@ -12,6 +12,10 @@ const themeScript = `try {
   root.setAttribute('data-mantine-color-scheme', root.classList.contains('dark') ? 'dark' : 'light');
 } catch (e) {}`;
 
+// Zod decides when a schema is created whether to compile it with `new Function`, which the CSP blocks. Most schemas are
+// created while modules load, so the setting has to be there before any of them.
+const zodScript = "globalThis.__zod_globalConfig = { jitless: true };";
+
 const description =
   "Graffiti is open document signing: send documents, collect signatures and get a sealed, verifiable PDF back.";
 
@@ -20,6 +24,15 @@ export default defineConfig({
   database: "pg",
   routing: {
     typedRoutes: true,
+    // A signing link opens these without a session, so Void does not mark them `no-store` by itself, and the old link of
+    // a signer who was replaced would still show the page a browser kept.
+    headers: {
+      "/sign/*": ["Cache-Control: private, no-store"],
+      "/api/sign/*": ["Cache-Control: private, no-store"],
+      "/api/files/*": ["Cache-Control: private, no-store"],
+      "/share/qr_*": ["Cache-Control: private, no-store"],
+      "/report/*": ["Cache-Control: private, no-store"],
+    },
   },
   // Report-only until P2-A has ported the pages and the reports are clean; `middleware/00.request.ts`
   // adds the app's own directives. The old policy was enforced, so remove `reportOnly` before launch.
@@ -60,7 +73,7 @@ export default defineConfig({
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
-    script: [{ innerHTML: themeScript }],
+    script: [{ innerHTML: themeScript }, { innerHTML: zodScript }],
   },
   worker: {
     // Matches gravity's APP_COMPATIBILITY_DATE, so both apps move to a new date together (plan X2).

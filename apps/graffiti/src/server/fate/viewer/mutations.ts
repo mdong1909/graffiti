@@ -89,7 +89,7 @@ export const viewerMutations = {
       await sendProofCode({
         viewer,
         subject: getPasskeyProofSubject(viewer, requireContextSession(ctx)),
-        ip: ctx.metadata.requestMetadata.ipAddress ?? "unknown",
+        ip: ctx.metadata.requestMetadata.ipAddress,
       });
 
       return await readRecord(
@@ -108,7 +108,7 @@ export const viewerMutations = {
       await provePasskeyOwner({
         subject: getPasskeyProofSubject(viewer, requireContextSession(ctx)),
         proof: input,
-        ip: ctx.metadata.requestMetadata.ipAddress ?? "unknown",
+        ip: ctx.metadata.requestMetadata.ipAddress,
       });
 
       return await readRecord(

@@ -10,7 +10,7 @@ export default defineEnv({
   EMAIL_FROM: string().optional(),
   // Void's sign-in secret; set on the first deploy. Local dev needs none.
   BETTER_AUTH_SECRET: string().optional(),
-  // E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits.
+  // E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits. A build ignores it.
   AUTH_TRUSTED_KEY: string().optional(),
 
   // Encrypts 2FA secrets, backup codes and CSC tokens at rest.
@@ -62,6 +62,6 @@ export default defineEnv({
   VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: number().default(50),
   VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT: number().default(10),
 
-  // "true" turns every rate limit off. Dev and E2E only.
+  // "true" turns every rate limit off. Dev and E2E only: a build ignores it.
   DANGEROUS_BYPASS_RATE_LIMITS: boolean().default(false),
 });

@@ -4,6 +4,7 @@ import contentDisposition from "content-disposition";
 import { defineHandler } from "void";
 
 import { adminGenerateAuditLogPdf } from "~/server/admin/admin-generate-audit-log-pdf";
+import { PRIVATE_FILE_HEADERS } from "~/server/private-file-headers";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 import { getOptionalSessionState } from "~/server/require-session";
@@ -32,11 +33,11 @@ export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c
     });
 
     return c.body(toArrayBufferBytes(pdf), 200, {
+      ...PRIVATE_FILE_HEADERS,
       "Content-Type": "application/pdf",
       "Content-Disposition": contentDisposition(`${envelopeTitle} - Audit Logs.pdf`, {
         type: "attachment",
       }),
-      "Cache-Control": "private, no-store",
     });
   } catch (error) {
     if (!(error instanceof AppError)) {

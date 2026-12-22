@@ -90,7 +90,11 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
 
   return (
     <Form {...form}>
-      <form className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <form
+        method="post"
+        className={cn(classes.form, className)}
+        onSubmit={form.handleSubmit(onFormSubmit)}
+      >
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           {form.formState.errors.root && (
             <Notice tone="danger" title="An error occurred">

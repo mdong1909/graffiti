@@ -59,7 +59,7 @@ export const assertRecipientAccess2FA = async ({
 
   assertRateLimit(
     await verifyAccess2FACodeRateLimit.check({
-      ip: requestMetadata?.ipAddress ?? "unknown",
+      ip: requestMetadata?.ipAddress,
       identifier: String(recipient.id),
     }),
   );

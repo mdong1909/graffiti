@@ -27,7 +27,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
     const { user, metadata } = requireRouteSession();
 
     const rateLimitResult = await envelopeContentRateLimit.check({
-      ip: metadata.requestMetadata.ipAddress ?? "unknown",
+      ip: metadata.requestMetadata.ipAddress,
       identifier: String(user.id),
     });
 

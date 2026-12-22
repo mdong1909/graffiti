@@ -1,6 +1,7 @@
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
 import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
 import type { DocumentDataVersion } from "@graffiti/shared/types/document.ts";
@@ -16,9 +17,9 @@ import {
   recipients,
 } from "../../../../db/schema/index";
 import type { DataContent, DocumentData } from "../../../../db/types";
+import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { getOptionalSessionState } from "../../../server/require-session";
 import { findRecipientAccess } from "../signing/recipient-access.server";
-import { getEtag } from "./etag.server";
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from "./files.helpers.server";
 
 type FileVersion = "signed" | "original" | "pending";
@@ -33,7 +34,7 @@ const isFileVersion = (version: string | undefined): version is FileVersion => {
 
 const hasTokenAccessToEnvelope = (token: string) => {
   return token.startsWith("qr_")
-    ? eq(envelopes.qrToken, token)
+    ? and(eq(envelopes.qrToken, token), eq(envelopes.status, DocumentStatus.COMPLETED))
     : exists(
         db
           .select({ id: recipients.id })
@@ -153,7 +154,6 @@ export const handleSessionEnvelopeItemFile = async (
   if (!isDownload) {
     return await handleEnvelopeItemFileRequest({
       title: envelopeItem.title,
-      status: envelope.status,
       documentData: envelopeItem.documentData,
       version: "signed",
       isDownload: false,
@@ -188,7 +188,6 @@ export const handleSessionEnvelopeItemFile = async (
   return await handleEnvelopeItemFileRequest({
     ...baseOptions,
     version,
-    status: envelope.status,
   });
 };
 
@@ -227,7 +226,6 @@ export const handleTokenEnvelopeItemFile = async (
 
   return await handleEnvelopeItemFileRequest({
     title: envelopeItem.title,
-    status: envelopeItem.envelope.status,
     documentData: envelopeItem.documentData,
     version: isDownload ? version : "signed",
     isDownload,
@@ -243,16 +241,9 @@ type EnvelopeItemPdfOptions = {
   version: DocumentDataVersion;
 };
 
-// Hard cached by documentDataId, which changes whenever the document does.
 const respondWithEnvelopeItemPdf = async ({ c, envelopeItem, version }: EnvelopeItemPdfOptions) => {
   const documentDataToUse =
     version === "current" ? envelopeItem.documentData.data : envelopeItem.documentData.initialData;
-
-  const etag = getEtag(documentDataToUse);
-
-  if (c.req.header("If-None-Match") === etag) {
-    return c.body(null, 304);
-  }
 
   const file = await getFileServerSide({
     data: documentDataToUse,
@@ -266,11 +257,10 @@ const respondWithEnvelopeItemPdf = async ({ c, envelopeItem, version }: Envelope
     return c.json({ error: "Not found" }, 404);
   }
 
-  c.header("Content-Type", "application/pdf");
-  c.header("ETag", etag);
-  c.header("Cache-Control", "private, max-age=31536000, immutable");
-
-  return c.body(toArrayBufferBytes(file));
+  return c.body(toArrayBufferBytes(file), 200, {
+    ...PRIVATE_FILE_HEADERS,
+    "Content-Type": "application/pdf",
+  });
 };
 
 export const handleSessionEnvelopeItemPdf = async (
@@ -383,17 +373,10 @@ export const handleTokenEnvelopeItemPdf = async (
   });
 };
 
-// Data contents are immutable, so the response is hard cached. The content type comes from the stored
-// metadata and is never sniffed.
+// The content type comes from the stored metadata and is never sniffed.
 const respondWithDataContentImage = async (c: Context, dataContent: DataContent) => {
   if (dataContent.metadata.type !== DataContentType.IMAGE) {
     return c.json({ error: "Not found" }, 404);
-  }
-
-  const etag = getEtag(dataContent.data);
-
-  if (c.req.header("If-None-Match") === etag) {
-    return c.body(null, 304);
   }
 
   const file = await getFileServerSide({
@@ -408,12 +391,10 @@ const respondWithDataContentImage = async (c: Context, dataContent: DataContent)
     return c.json({ error: "Not found" }, 404);
   }
 
-  c.header("Content-Type", dataContent.metadata.mimeType);
-  c.header("X-Content-Type-Options", "nosniff");
-  c.header("ETag", etag);
-  c.header("Cache-Control", "private, max-age=31536000, immutable");
-
-  return c.body(toArrayBufferBytes(file));
+  return c.body(toArrayBufferBytes(file), 200, {
+    ...PRIVATE_FILE_HEADERS,
+    "Content-Type": dataContent.metadata.mimeType,
+  });
 };
 
 export const handleSessionDataContentImage = async (

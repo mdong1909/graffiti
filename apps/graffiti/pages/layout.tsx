@@ -8,15 +8,10 @@ import { useCallback, useEffect } from "react";
 import { useFateClient } from "react-fate";
 import { ThemeProvider, useTheme } from "remix-themes";
 import { VoidFateClient } from "void-fate/react";
-import { z } from "zod";
 
 import { loadSession } from "../src/client/auth/load-session";
 import { applyPublicConfig } from "../src/client/public-config";
 import { loadTeam } from "../src/client/team/load-team";
-
-// Zod 4 probes `new Function` the first time it parses an object. The CSP reports the probe as a
-// `script-src eval` violation even though Zod catches the error, and Workers forbid eval anyway.
-z.config({ jitless: true });
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { theme, disableAnimations, session, config } = useShared();

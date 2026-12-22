@@ -1,6 +1,7 @@
 import "../src/server/setup";
 import { alphaid } from "@graffiti/shared/id.ts";
 import { defineMiddleware } from "void";
+import { env } from "void/env";
 
 import { withAppDirectives } from "../src/server/content-policy";
 import { readRequestInfo } from "../src/server/request-metadata";
@@ -19,7 +20,9 @@ export default defineMiddleware(async (c, next) => {
   if (csp) {
     c.set("csp", {
       ...csp,
-      directives: withAppDirectives(csp.directives),
+      directives: withAppDirectives(csp.directives, {
+        hasTurnstile: Boolean(env.VITE_TURNSTILE_SITE_KEY),
+      }),
     });
   }
 

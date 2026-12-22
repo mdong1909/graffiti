@@ -50,7 +50,7 @@ export const reportSenderByToken = async ({
 
   // Keeps an accidental double report from counting twice.
   const rateLimitResult = await reportSenderRateLimit.check({
-    ip: requestMetadata.ipAddress ?? "unknown",
+    ip: requestMetadata.ipAddress,
     identifier: `${recipient.envelopeId}:${recipient.id}`,
   });
 

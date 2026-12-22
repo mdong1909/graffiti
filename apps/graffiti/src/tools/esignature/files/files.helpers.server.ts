@@ -13,9 +13,9 @@ import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
 import { envelopeContents, fields as fieldsTable } from "../../../../db/schema/index";
+import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { getTeamById } from "../../../server/team/get-team";
 import { generatePartialSignedPdf } from "../pdf/generate-partial-signed-pdf.server";
-import { getEtag } from "./etag.server";
 
 type DocumentDataInput = {
   data: string;
@@ -33,7 +33,7 @@ type EnvelopeForPendingDownload = {
 
 /**
  * Options shape varies by `version`:
- * - `signed` / `original`: serves stored bytes; only needs envelope `status` for cache headers.
+ * - `signed` / `original`: serves stored bytes.
  * - `pending`: generates a fresh PDF with currently-inserted fields burned in; needs the
  *   full envelope (id, status, recipients) plus envelopeItemId to query fields.
  */
@@ -45,7 +45,6 @@ type HandleEnvelopeItemFileRequestOptions = {
 } & (
   | {
       version: "signed" | "original";
-      status: DocumentStatus;
     }
   | {
       version: "pending";
@@ -78,19 +77,12 @@ type StaticFileRequestOptions = Extract<
 
 const handleStaticFileRequest = async ({
   title,
-  status,
   documentData,
   version,
   isDownload,
   context: c,
 }: StaticFileRequestOptions) => {
   const documentDataToUse = version === "signed" ? documentData.data : documentData.initialData;
-
-  const etag = getEtag(documentDataToUse);
-
-  if (c.req.header("If-None-Match") === etag && !isDownload) {
-    return c.body(null, 304);
-  }
 
   const file = await getFileServerSide({
     data: documentDataToUse,
@@ -104,16 +96,10 @@ const handleStaticFileRequest = async ({
     return c.json({ error: "File not found" }, 404);
   }
 
-  c.header("Content-Type", "application/pdf");
-  c.header("ETag", etag);
-
-  if (!isDownload) {
-    if (status === DocumentStatus.COMPLETED) {
-      c.header("Cache-Control", "public, max-age=31536000, immutable");
-    } else {
-      c.header("Cache-Control", "public, max-age=0, must-revalidate");
-    }
-  }
+  const headers: Record<string, string> = {
+    ...PRIVATE_FILE_HEADERS,
+    "Content-Type": "application/pdf",
+  };
 
   if (isDownload) {
     // Generate filename following the pattern from envelope-download-dialog.tsx
@@ -121,15 +107,10 @@ const handleStaticFileRequest = async ({
     const suffix = version === "signed" ? "_signed.pdf" : ".pdf";
     const filename = `${baseTitle}${suffix}`;
 
-    c.header("Content-Disposition", contentDisposition(filename));
-
-    // For downloads, prevent caching to ensure fresh data
-    c.header("Cache-Control", "no-cache, no-store, must-revalidate");
-    c.header("Pragma", "no-cache");
-    c.header("Expires", "0");
+    headers["Content-Disposition"] = contentDisposition(filename);
   }
 
-  return c.body(toArrayBufferBytes(file));
+  return c.body(toArrayBufferBytes(file), 200, headers);
 };
 
 type PendingFileRequestOptions = Extract<
@@ -165,25 +146,6 @@ const handlePendingFileRequest = async ({
     orderBy: asc(fieldsTable.id),
   });
 
-  const etag = getEtag(
-    JSON.stringify({
-      envelopeStatus: envelope.status,
-      fields: fields.map((field) => ({
-        id: field.id,
-        customText: field.customText,
-        signatureId: field.signature?.id ?? null,
-        signatureCreated: field.signature?.created ?? null,
-      })),
-    }),
-  );
-
-  if (c.req.header("If-None-Match") === etag) {
-    c.header("ETag", etag);
-    c.header("Cache-Control", "no-store, private");
-
-    return c.body(null, 304);
-  }
-
   const file = await getFileServerSide({
     data: documentData.initialData,
   }).catch((error: unknown) => {
@@ -211,19 +173,16 @@ const handlePendingFileRequest = async ({
     envelopeId: envelope.id,
     envelopeItemId,
     insertedFieldCount: fields.length,
-    etag,
   });
-
-  c.header("Content-Type", "application/pdf");
-  c.header("Cache-Control", "no-store, private");
-  c.header("ETag", etag);
 
   const baseTitle = removePdfExtension(title);
   const filename = `${baseTitle}_pending.pdf`;
 
-  c.header("Content-Disposition", contentDisposition(filename));
-
-  return c.body(toArrayBufferBytes(pdf));
+  return c.body(toArrayBufferBytes(pdf), 200, {
+    ...PRIVATE_FILE_HEADERS,
+    "Content-Type": "application/pdf",
+    "Content-Disposition": contentDisposition(filename),
+  });
 };
 
 type CheckEnvelopeFileAccessOptions = {

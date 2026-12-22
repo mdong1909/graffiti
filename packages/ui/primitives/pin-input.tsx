@@ -11,12 +11,16 @@ const PinInput = React.forwardRef<
   React.ElementRef<typeof OTPInput>,
   React.ComponentPropsWithoutRef<typeof OTPInput>
 >(({ className, containerClassName, ...props }, ref) => (
-  <OTPInput
-    ref={ref}
-    containerClassName={cn(classes.container, containerClassName)}
-    className={cn(classes.input, className)}
-    {...props}
-  />
+  <>
+    {/* The library adds a `<style>` the CSP blocks unless something has this id. The module holds its rules instead. */}
+    <span id="input-otp-style" hidden />
+    <OTPInput
+      ref={ref}
+      containerClassName={cn(classes.container, containerClassName)}
+      className={cn(classes.input, className)}
+      {...props}
+    />
+  </>
 ));
 
 PinInput.displayName = "PinInput";

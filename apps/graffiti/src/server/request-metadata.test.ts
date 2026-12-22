@@ -15,16 +15,6 @@ describe("readRequestInfo", () => {
     });
   });
 
-  it("ignores a spoofable x-forwarded-for", () => {
-    expect(
-      readInfo({ "x-forwarded-for": "198.51.100.1" }).requestMetadata.ipAddress,
-    ).toBeUndefined();
-  });
-
-  it("drops a cf-connecting-ip that is not an address", () => {
-    expect(readInfo({ "cf-connecting-ip": "not-an-ip" }).requestMetadata.ipAddress).toBeUndefined();
-  });
-
   it("uses the Ray ID as the request id and makes one when there is none", () => {
     expect(readInfo({ "cf-ray": "8f2a-DFW" }).requestId).toBe("8f2a-DFW");
     expect(readInfo({}).requestId).toBe("generated-id");

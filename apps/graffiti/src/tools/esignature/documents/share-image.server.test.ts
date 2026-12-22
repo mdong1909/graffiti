@@ -36,10 +36,22 @@ describe("getShareImageSignature", () => {
       signature: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
     });
 
-    expect(result).toEqual({
-      isRecipient: false,
-      signatureImage: null,
-      signatureName: "a@example.com",
+    expect(result.signatureImage).toBeNull();
+  });
+
+  it("never shows an email, since anyone with the link sees the image", () => {
+    const signer = getShareImageSignature({
+      email: "a@example.com",
+      name: "",
+      signatures: [],
     });
+    const sender = getShareImageSignature({
+      email: "a@example.com",
+      name: null,
+      signature: null,
+    });
+
+    expect(signer.signatureName).toBe("Someone");
+    expect(sender.signatureName).toBe("Someone");
   });
 });

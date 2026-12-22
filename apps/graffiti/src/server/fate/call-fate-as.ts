@@ -73,19 +73,8 @@ export const callFateAs = async (userId: number | null, operation: FateOperation
 };
 
 /** The same for several operations sent as one request, as the browser batches them. */
-export const callFateBatchAs = async (userId: number | null, operations: Array<FateOperation>) => {
-  const session = userId === null ? null : await sessionOf(userId);
-
-  return await withRuntimeRequest({}, async () => {
-    signIn(session);
-    setRequestInfo({
-      requestId: "test",
-      requestMetadata: {
-        ipAddress: "203.0.113.7",
-        userAgent: "test-agent",
-      },
-    });
-
+export const callFateBatchAs = async (userId: number | null, operations: Array<FateOperation>) =>
+  await runSignedInAs(userId, async () => {
     const response = await handleFate(
       new Request("http://localhost/fate", {
         method: "POST",
@@ -103,6 +92,26 @@ export const callFateBatchAs = async (userId: number | null, operations: Array<F
     );
 
     return ZFateResponse.parse(await response.json()).results;
+  });
+
+/** Runs `run` as part of a request from `userId` (`null` for signed out). For tests of handlers that read the session. */
+export const runSignedInAs = async <T>(
+  userId: number | null,
+  run: () => Promise<T>,
+): Promise<T> => {
+  const session = userId === null ? null : await sessionOf(userId);
+
+  return await withRuntimeRequest({}, async () => {
+    signIn(session);
+    setRequestInfo({
+      requestId: "test",
+      requestMetadata: {
+        ipAddress: "203.0.113.7",
+        userAgent: "test-agent",
+      },
+    });
+
+    return await run();
   });
 };
 

@@ -2,6 +2,8 @@ import { defineHandler } from "void";
 import { env } from "void/env";
 import { storage } from "void/storage";
 
+import { hasTrustedKey } from "../../../src/server/trusted-key";
+
 /**
  * VOID-WORKAROUND(seed-storage): seeds run in Node, which cannot write to the dev server's local R2,
  * so E2E global setup uploads the seeded files here. Replace with a Void API for writing local
@@ -9,9 +11,7 @@ import { storage } from "void/storage";
  * `GET` reads any key back, because a spec in Node cannot read local R2 either.
  */
 export const GET = defineHandler(async (c) => {
-  const trustedKey = env.AUTH_TRUSTED_KEY;
-
-  if (!import.meta.env.DEV || !trustedKey || c.req.header("x-auth-trusted-key") !== trustedKey) {
+  if (!import.meta.env.DEV || !hasTrustedKey(c.req.raw.headers, env.AUTH_TRUSTED_KEY)) {
     return c.notFound();
   }
 
@@ -29,9 +29,7 @@ export const GET = defineHandler(async (c) => {
 });
 
 export const PUT = defineHandler(async (c) => {
-  const trustedKey = env.AUTH_TRUSTED_KEY;
-
-  if (!import.meta.env.DEV || !trustedKey || c.req.header("x-auth-trusted-key") !== trustedKey) {
+  if (!import.meta.env.DEV || !hasTrustedKey(c.req.raw.headers, env.AUTH_TRUSTED_KEY)) {
     return c.notFound();
   }
 

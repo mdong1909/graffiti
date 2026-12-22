@@ -49,7 +49,7 @@ const signAndCompleteRecipient = async ({
 };
 
 test.describe("partial signed PDF downloads", () => {
-  test("returns a PDF with inserted fields, supports ETag, and rejects after completion", async () => {
+  test("returns a PDF with inserted fields, keeps no copy, and rejects after completion", async () => {
     const { envelope, api, distributeResult } = await apiSeedPendingDocument({
       recipients: [
         { email: "partial-signer-1@test.graffiti.test", name: "Partial Signer 1" },
@@ -112,11 +112,8 @@ test.describe("partial signed PDF downloads", () => {
 
     expect(pendingResponse.status()).toBe(200);
     expect(pendingResponse.headers()["content-type"]).toContain("application/pdf");
-    expect(pendingResponse.headers()["cache-control"]).toBe("no-store, private");
+    expect(pendingResponse.headers()["cache-control"]).toBe("private, no-store");
     expect(pendingResponse.headers()["content-disposition"]).toContain("_pending.pdf");
-
-    const etag = pendingResponse.headers().etag;
-    expect(etag).toBeTruthy();
 
     const pendingPdfBytes = await getPdfBytes(pendingResponse);
     const pendingPdf = await PDF.load(pendingPdfBytes);
@@ -130,12 +127,6 @@ test.describe("partial signed PDF downloads", () => {
 
     // Pending PDF should have the same page count as the original (no cert/audit pages).
     expect(pendingPdf.getPageCount()).toBe(originalPdf.getPageCount());
-
-    const cachedResponse = await api.get(pendingUrl, {
-      headers: { "If-None-Match": etag },
-    });
-
-    expect(cachedResponse.status()).toBe(304);
 
     await signAndCompleteRecipient({
       api,

@@ -1,4 +1,5 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import type { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
 import type { AuthContext, MiddlewareContext, MiddlewareOptions } from "better-auth";
 import { APIError, getSessionFromCtx } from "better-auth/api";
 import { eq } from "drizzle-orm";
@@ -13,12 +14,10 @@ type AuthMiddlewareContext = MiddlewareContext<
 
 const SECURITY_EVENT_BY_PATH = {
   "/change-password": "PASSWORD_UPDATE",
-  "/reset-password": "PASSWORD_RESET",
   "/two-factor/disable": "AUTH_2FA_DISABLE",
   "/passkey/verify-registration": "PASSKEY_CREATED",
   "/passkey/delete-passkey": "PASSKEY_DELETED",
   "/passkey/update-passkey": "PASSKEY_UPDATED",
-  "/sign-out": "SIGN_OUT",
   "/revoke-session": "SESSION_REVOKED",
   "/revoke-sessions": "SESSION_REVOKED",
   "/revoke-other-sessions": "SESSION_REVOKED",
@@ -153,17 +152,16 @@ const createInviteRequiredError = () =>
     message: "An invite is needed to use this app",
   });
 
-type CreatedSession = {
-  userId: string;
-  ipAddress?: string | null;
-  userAgent?: string | null;
-};
-
-export const onSessionCreated = async (session: CreatedSession) => {
-  const [{ db }, { users }, { recordUserSecurityEvent }] = await Promise.all([
+/**
+ * The address comes from the request, not from Better Auth's session: that one is shortened to its network for IPv6.
+ */
+export const onSessionCreated = async (
+  session: { userId: string },
+  headers: Headers | undefined,
+) => {
+  const [{ db }, { users }] = await Promise.all([
     import("../../../db/client"),
     import("../../../db/schema/index"),
-    import("../user/record-user-security-event"),
   ]);
 
   const userId = Number(session.userId);
@@ -175,11 +173,10 @@ export const onSessionCreated = async (session: CreatedSession) => {
     })
     .where(eq(users.id, userId));
 
-  await recordUserSecurityEvent({
+  await recordSecurityEvent({
     userId,
     type: "SIGN_IN",
-    ipAddress: session.ipAddress,
-    userAgent: session.userAgent,
+    headers,
   });
 };
 
@@ -240,25 +237,75 @@ export const guardPasskeyRegistration = async (
 };
 
 /**
+ * Records a sign-out before it happens: Better Auth looks up no session for it, and afterwards there is none to ask
+ * whose it was.
+ */
+export const recordSignOut = async (
+  ctx: Parameters<typeof getSessionFromCtx>[0] & { path?: string },
+) => {
+  if (ctx.path !== "/sign-out") {
+    return;
+  }
+
+  const session = await getSessionFromCtx(ctx, {
+    disableCookieCache: true,
+    disableRefresh: true,
+  });
+
+  if (!session) {
+    return;
+  }
+
+  await recordSecurityEvent({
+    userId: Number(session.user.id),
+    type: "SIGN_OUT",
+    headers: ctx.headers,
+  });
+};
+
+/** A password reset has no session either, so Better Auth's callback, which names the person, records it. */
+export const recordPasswordReset = async (user: { id: string }, headers: Headers | undefined) => {
+  await recordSecurityEvent({
+    userId: Number(user.id),
+    type: "PASSWORD_RESET",
+    headers,
+  });
+};
+
+type SecurityEvent = {
+  userId: number;
+  type: UserSecurityAuditLogType;
+  headers: Headers | undefined;
+};
+
+const recordSecurityEvent = async ({ userId, type, headers }: SecurityEvent) => {
+  const [{ recordUserSecurityEvent }, { extractRequestMetadata }] = await Promise.all([
+    import("../user/record-user-security-event"),
+    import("@graffiti/shared/extract-request-metadata.ts"),
+  ]);
+
+  await recordUserSecurityEvent({
+    userId,
+    type,
+    ...(headers && extractRequestMetadata(headers)),
+  });
+};
+
+/**
  * The audit trail the settings page shows: password, 2FA, passkey and session changes, and failed
  * sign-ins. Only requests Better Auth answered with success are recorded, except the failed sign-in.
  */
 export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
-  const { recordUserSecurityEvent } = await import("../user/record-user-security-event");
-  const { extractRequestMetadata } = await import("@graffiti/shared/extract-request-metadata.ts");
-
   const didFail = ctx.context.returned instanceof APIError;
-
-  const requestMetadata = ctx.request ? extractRequestMetadata(ctx.request) : {};
 
   if (ctx.path === "/sign-in/email" && didFail) {
     const userId = await findUserIdByEmail(ctx.body);
 
     if (userId) {
-      await recordUserSecurityEvent({
+      await recordSecurityEvent({
         userId,
         type: "SIGN_IN_FAIL",
-        ...requestMetadata,
+        headers: ctx.headers,
       });
     }
 
@@ -276,10 +323,10 @@ export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
     ctx.context.session &&
     !ctx.context.session.user.twoFactorEnabled
   ) {
-    await recordUserSecurityEvent({
+    await recordSecurityEvent({
       userId: Number(ctx.context.session.user.id),
       type: "AUTH_2FA_ENABLE",
-      ...requestMetadata,
+      headers: ctx.headers,
     });
 
     return;
@@ -289,10 +336,10 @@ export const recordAuthEvent = async (ctx: AuthMiddlewareContext) => {
     return;
   }
 
-  await recordUserSecurityEvent({
+  await recordSecurityEvent({
     userId: Number(sessionUserId),
     type: SECURITY_EVENT_BY_PATH[ctx.path],
-    ...requestMetadata,
+    headers: ctx.headers,
   });
 
   // A reset sends its own email from `onPasswordReset`. A change made while signed in still alerts the

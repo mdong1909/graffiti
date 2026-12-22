@@ -29,7 +29,6 @@ import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
 import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
-import { useCspNonce } from "~/client/nonce";
 
 import classes from "./admin-section.module.css";
 
@@ -43,8 +42,6 @@ type AdminSiteBannerSectionProps = {
 };
 
 export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) => {
-  const nonce = useCspNonce();
-
   const router = useRouter();
   const updated = useFlash();
 
@@ -128,7 +125,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
                     <FormControl>
                       <div>
-                        <ColorPicker {...field} value={field.value ?? ""} nonce={nonce} />
+                        <ColorPicker {...field} value={field.value ?? ""} />
                       </div>
                     </FormControl>
 
@@ -146,7 +143,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
                     <FormControl>
                       <div>
-                        <ColorPicker {...field} value={field.value ?? ""} nonce={nonce} />
+                        <ColorPicker {...field} value={field.value ?? ""} />
                       </div>
                     </FormControl>
 

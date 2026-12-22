@@ -60,11 +60,7 @@ setSiteSettingsCache(kvSiteSettingsCache);
 
 // Read per check: Worker env is only available inside a request. A build drops the flag, so
 // production can never skip the limiter whatever its env says.
-setRateLimitBypass(() => {
-  return (
-    (import.meta.env.DEV || import.meta.env.MODE === "test") && env.DANGEROUS_BYPASS_RATE_LIMITS
-  );
-});
+setRateLimitBypass(() => import.meta.env.DEV && env.DANGEROUS_BYPASS_RATE_LIMITS);
 
 // Vite turns `import.meta.env.DEV` into `false` in a build and drops the example certificate.
 if (import.meta.env.DEV) {

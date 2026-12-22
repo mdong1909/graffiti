@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { z } from "zod";
 
+import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { appErrorResponse } from "../documents/app-error-response.server";
 import { requireRouteSession } from "../documents/route-session.server";
 
@@ -34,10 +35,9 @@ export const pdfDownloadResponse = async (c: Context, suffix: string, generate: 
 
     // `c.body`, not a new Response: it keeps the X-RateLimit headers the route's middleware set on `c`.
     return c.body(new Uint8Array(bytes), 200, {
+      ...PRIVATE_FILE_HEADERS,
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-store",
     });
   } catch (error) {
     return appErrorResponse(c, error);

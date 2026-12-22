@@ -131,7 +131,7 @@ export const createPasskeyChallenge = async (subject: ConfirmationSubject) => {
 type ConfirmWithPasswordOptions = {
   subject: ConfirmationSubject;
   password: string;
-  ip: string;
+  ip: string | undefined;
 };
 
 export const confirmWithPassword = async ({
@@ -166,7 +166,7 @@ type ConfirmWithPasskeyOptions = {
   subject: ConfirmationSubject;
   challengeId: string;
   authenticationResponse: TAuthenticationResponseJSONSchema;
-  ip: string;
+  ip: string | undefined;
 };
 
 export const confirmWithPasskey = async ({
@@ -261,7 +261,7 @@ export const createEmailCode = async (subject: AddPasskeySubject) => {
 type ConfirmWithEmailCodeOptions = {
   subject: AddPasskeySubject;
   code: string;
-  ip: string;
+  ip: string | undefined;
 };
 
 export const confirmWithEmailCode = async ({ subject, code, ip }: ConfirmWithEmailCodeOptions) => {
@@ -386,7 +386,7 @@ const takeChallenge = async (subject: ConfirmationSubject, challengeId: string) 
     return row.challenge;
   });
 
-const countAttempt = async (subject: ConfirmationSubject, ip: string) => {
+const countAttempt = async (subject: ConfirmationSubject, ip: string | undefined) => {
   assertRateLimit(
     await confirmIdentityRateLimit.check({
       ip,

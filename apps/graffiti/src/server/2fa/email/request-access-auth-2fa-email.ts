@@ -30,7 +30,7 @@ export const requestAccessAuth2FAEmail = async ({
   try {
     assertRateLimit(
       await request2FAEmailRateLimit.check({
-        ip: requestMetadata.ipAddress ?? "unknown",
+        ip: requestMetadata.ipAddress,
         identifier: token,
       }),
     );

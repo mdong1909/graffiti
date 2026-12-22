@@ -50,7 +50,11 @@ type RateLimitConfig = {
 };
 
 type CheckParams = {
-  ip: string;
+  /**
+   * Undefined when the address is unknown, as on a local server. Then only the identifier is counted: one bucket for
+   * every unknown address would let one caller use up everyone's limit.
+   */
+  ip: string | undefined;
   identifier?: string;
   /** Number of units to consume in this check. Defaults to 1. */
   count?: number;
@@ -131,13 +135,15 @@ export const createRateLimit = (config: RateLimitConfig) => {
       }
 
       try {
-        // Always upsert the IP counter.
-        const ipResult = await incrementCounter({
-          key: `ip:${params.ip}`,
-          action: config.action,
-          bucket,
-          count,
-        });
+        const ipResult =
+          params.ip === undefined
+            ? undefined
+            : await incrementCounter({
+                key: `ip:${params.ip}`,
+                action: config.action,
+                bucket,
+                count,
+              });
 
         // Check IP against globalMax if set, or against max if no identifier is provided.
         let ipCheckLimit = config.globalMax;
@@ -146,7 +152,7 @@ export const createRateLimit = (config: RateLimitConfig) => {
           ipCheckLimit = config.max;
         }
 
-        if (ipCheckLimit && ipResult.count > ipCheckLimit) {
+        if (ipCheckLimit && ipResult && ipResult.count > ipCheckLimit) {
           logger.warn({
             msg: "Rate limit exceeded",
             action: config.action,
@@ -201,7 +207,7 @@ export const createRateLimit = (config: RateLimitConfig) => {
 
         return {
           isLimited: false,
-          remaining: Math.max(0, ipLimit - ipResult.count),
+          remaining: Math.max(0, ipLimit - (ipResult?.count ?? 0)),
           limit: ipLimit,
           reset,
         };

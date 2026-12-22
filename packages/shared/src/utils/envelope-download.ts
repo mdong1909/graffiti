@@ -49,11 +49,8 @@ export type DocumentDataUrlOptions = {
 };
 
 /**
- * The difference between this and `getEnvelopeItemPdfUrl` is that this will
- * hard cache since we add the `documentDataId` to the URL.
- *
- * Since `documentDataId` should change when the document is changed/signed, this is a
- * good way to cache an envelope item by.
+ * Unlike `getEnvelopeItemPdfUrl`, this names one version of the file: `documentDataId` changes when the document is
+ * changed or signed.
  */
 export const getDocumentDataUrl = (options: DocumentDataUrlOptions) => {
   const { envelopeId, envelopeItemId, documentDataId, token, version } = options;
@@ -75,9 +72,7 @@ export type DataContentImageUrlOptions = {
 };
 
 /**
- * A data content is immutable (replacing an image creates a new one), so the
- * URL is content addressed by `dataContentId` and hard cached like
- * `getDocumentDataUrl`.
+ * A data content is immutable: replacing an image creates a new one, with its own `dataContentId`.
  */
 export const getDataContentImageUrl = (options: DataContentImageUrlOptions) => {
   const { envelopeId, dataContentId, token } = options;

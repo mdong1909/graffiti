@@ -4,6 +4,7 @@ import { admin, captcha, genericOAuth, twoFactor } from "better-auth/plugins";
 import { defineAuth } from "void/auth";
 
 import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/policy";
+import { hasTrustedKey } from "./src/server/trusted-key";
 
 // The app keeps the admin plugin for its role and ban fields and has its own admin pages. Left open, these
 // endpoints would let an admin create or delete a person around the invite and membership rules.
@@ -58,6 +59,10 @@ export default defineAuth(({ defaults, env }) => {
         ...defaults.advanced?.database,
         generateId: "serial",
       },
+      // Better Auth reads `x-forwarded-for` unless told otherwise, and any client can send that.
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip"],
+      },
     },
     session: {
       expiresIn: SESSION_LIFETIME_SECONDS,
@@ -75,10 +80,13 @@ export default defineAuth(({ defaults, env }) => {
 
         await sendResetPasswordEmail({ user, url });
       },
-      onPasswordReset: async ({ user }) => {
+      onPasswordReset: async ({ user }, request) => {
         const { sendPasswordChangedEmail } =
           await import("~/server/auth/send-password-changed-email");
 
+        const { recordPasswordReset } = await import("./src/server/auth/hooks");
+
+        await recordPasswordReset(user, request?.headers);
         await sendPasswordChangedEmail({ userId: Number(user.id), source: "RESET" });
       },
     },
@@ -190,15 +198,15 @@ export default defineAuth(({ defaults, env }) => {
     rateLimit: {
       storage: "database",
       customRules: {
-        "/**": (request, rule) =>
-          trustedKey && request.headers.get("x-auth-trusted-key") === trustedKey ? false : rule,
+        "/**": (request, rule) => (hasTrustedKey(request.headers, trustedKey) ? false : rule),
       },
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const { guardPasskeyRegistration } = await import("./src/server/auth/hooks");
+        const { guardPasskeyRegistration, recordSignOut } = await import("./src/server/auth/hooks");
 
         await guardPasskeyRegistration(ctx);
+        await recordSignOut(ctx);
       }),
       after: createAuthMiddleware(async (ctx) => {
         const { recordAuthEvent } = await import("./src/server/auth/hooks");
@@ -228,10 +236,10 @@ export default defineAuth(({ defaults, env }) => {
 
             await assertMayStartSession(session);
           },
-          after: async (session) => {
+          after: async (session, ctx) => {
             const { onSessionCreated } = await import("./src/server/auth/hooks");
 
-            await onSessionCreated(session);
+            await onSessionCreated(session, ctx?.headers);
           },
         },
       },

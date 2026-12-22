@@ -1,3 +1,4 @@
+import { getNonce } from "get-nonce";
 import type { HTMLAttributes } from "react";
 import { useEffect, useState } from "react";
 import { HexColorInput, HexColorPicker, setNonce } from "react-colorful";
@@ -12,7 +13,6 @@ export type ColorPickerProps = {
   value: string;
   defaultValue?: string;
   onChange: (color: string) => void;
-  nonce?: string;
 
   trigger?: React.ReactNode;
 } & Omit<HTMLAttributes<HTMLDivElement>, "onChange">;
@@ -23,7 +23,6 @@ export const ColorPicker = ({
   value,
   defaultValue = "#000000",
   onChange,
-  nonce,
   trigger,
   ...props
 }: ColorPickerProps) => {
@@ -61,11 +60,14 @@ export const ColorPicker = ({
     onChange(inputColor);
   };
 
+  // `UiProvider` holds the page's nonce. The picker adds its `<style>` when the popover opens, after this.
   useEffect(() => {
+    const nonce = getNonce();
+
     if (nonce) {
       setNonce(nonce);
     }
-  }, [nonce]);
+  }, []);
 
   // A custom trigger is rendered as is, so it cannot be told it is disabled
   // the way the default button is. Refusing to open covers either trigger.
@@ -95,7 +97,6 @@ export const ColorPicker = ({
           color={color}
           onChange={onColorChange}
           aria-disabled={disabled}
-          nonce={nonce}
           {...props}
         />
 
@@ -111,7 +112,6 @@ export const ColorPicker = ({
             }
           }}
           disabled={disabled}
-          nonce={nonce}
         />
       </PopoverContent>
     </Popover>

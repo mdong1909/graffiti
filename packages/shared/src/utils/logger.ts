@@ -142,7 +142,7 @@ export const logDocumentAccess = ({
   envelopeId: string;
   userId: number;
 }) => {
-  const metadata = extractRequestMetadata(request);
+  const metadata = extractRequestMetadata(request.headers);
 
   const data: BaseApiLog = {
     ipAddress: metadata.ipAddress,

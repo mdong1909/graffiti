@@ -62,7 +62,7 @@ export const assertMayProveByEmail = async (userId: number) => {
 type ProvePasskeyOwnerOptions = {
   subject: PasskeyProofSubject;
   proof: TPasskeyProofRequest;
-  ip: string;
+  ip: string | undefined;
 };
 
 /**
@@ -90,7 +90,7 @@ export const provePasskeyOwner = async ({ subject, proof, ip }: ProvePasskeyOwne
 type SendProofCodeOptions = {
   viewer: Pick<SessionUser, "email" | "name">;
   subject: PasskeyProofSubject;
-  ip: string;
+  ip: string | undefined;
 };
 
 /**

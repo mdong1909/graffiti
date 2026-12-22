@@ -1,3 +1,4 @@
+import { db } from "@db/client";
 import { seedUser } from "@db/seed/users";
 
 import { getAppUrl } from "../fixtures/app-url";
@@ -44,6 +45,12 @@ test("[USER] can reset password via forgot password", async ({ page }: { page: P
 
   await page.getByRole("button", { name: "Reset Password" }).click();
   await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
+
+  const resetEvents = await db.query.userSecurityAuditLogs.findMany({
+    where: (table, { and, eq }) => and(eq(table.userId, user.id), eq(table.type, "PASSWORD_RESET")),
+  });
+
+  expect(resetEvents).toHaveLength(1);
 
   // Assert sign in works.
   await apiSignin({

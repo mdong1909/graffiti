@@ -21,6 +21,9 @@ const toSafeDataUrl = (value: string | null | undefined) => {
   return value;
 };
 
+// Anyone with the share link sees the image, so someone without a name is not shown by their email.
+const UNNAMED = "Someone";
+
 export const getShareImageSignature = (
   recipientOrSender: ShareImageSender | ShareImageRecipient,
 ) => {
@@ -28,13 +31,13 @@ export const getShareImageSignature = (
     return {
       isRecipient: true,
       signatureImage: toSafeDataUrl(recipientOrSender.signatures[0]?.signatureImageAsBase64),
-      signatureName: recipientOrSender.name || recipientOrSender.email,
+      signatureName: recipientOrSender.name || UNNAMED,
     };
   }
 
   return {
     isRecipient: false,
     signatureImage: toSafeDataUrl(recipientOrSender.signature),
-    signatureName: recipientOrSender.name || recipientOrSender.email,
+    signatureName: recipientOrSender.name || UNNAMED,
   };
 };

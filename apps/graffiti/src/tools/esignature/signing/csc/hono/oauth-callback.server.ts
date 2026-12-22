@@ -212,7 +212,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATED,
           envelopeId: recipient.envelopeId,
           user: { name: recipient.name, email: recipient.email },
-          requestMetadata: extractRequestMetadata(c.req.raw),
+          requestMetadata: extractRequestMetadata(c.req.raw.headers),
           data: {
             recipientEmail: recipient.email,
             recipientName: recipient.name,
@@ -244,7 +244,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
             type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED,
             envelopeId: recipient.envelopeId,
             user: { name: recipient.name, email: recipient.email },
-            requestMetadata: extractRequestMetadata(c.req.raw),
+            requestMetadata: extractRequestMetadata(c.req.raw.headers),
             data: {
               recipientEmail: recipient.email,
               recipientName: recipient.name,
@@ -321,7 +321,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHORIZED,
       envelopeId: recipient.envelopeId,
       user: { name: recipient.name, email: recipient.email },
-      requestMetadata: extractRequestMetadata(c.req.raw),
+      requestMetadata: extractRequestMetadata(c.req.raw.headers),
       data: {
         recipientEmail: recipient.email,
         recipientName: recipient.name,

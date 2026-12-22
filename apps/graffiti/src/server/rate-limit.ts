@@ -16,7 +16,7 @@ export const rateLimitMiddleware = (
   options?: RateLimitMiddlewareOptions,
 ) => {
   return defineMiddleware(async (c, next) => {
-    const ip = getRequestInfo().requestMetadata.ipAddress ?? "unknown";
+    const ip = getRequestInfo().requestMetadata.ipAddress;
 
     const result = await limit.check({
       ip,

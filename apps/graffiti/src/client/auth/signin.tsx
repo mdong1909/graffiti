@@ -369,6 +369,7 @@ export const SignInForm = ({
   return (
     <Form {...form}>
       <form
+        method="post"
         className={cn(formClasses.form, className)}
         onSubmit={(event) => {
           void form.handleSubmit(onFormSubmit)(event);
@@ -507,6 +508,7 @@ export const SignInForm = ({
           </DialogHeader>
 
           <form
+            method="post"
             onSubmit={(event) => {
               void form.handleSubmit(onFormSubmit)(event);
             }}

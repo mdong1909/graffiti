@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { getIpAddress } from "./get-ip-address.ts";
-
 const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
 export const ZRequestMetadataSchema = z.object({
@@ -41,22 +39,14 @@ export type ApiRequestMetadata = {
   };
 };
 
-export const extractRequestMetadata = (req: Request): RequestMetadata => {
-  let ip: string | undefined;
-
-  try {
-    ip = getIpAddress(req);
-  } catch {
-    // Do nothing.
-  }
-
-  const parsedIp = ZIpSchema.safeParse(ip);
-
-  const ipAddress = parsedIp.success ? parsedIp.data : undefined;
-  const userAgent = req.headers.get("user-agent");
+// Only `cf-connecting-ip` counts: Cloudflare sets it from the connection, while `x-forwarded-for` and its relatives are
+// whatever the client sent, which would let a signer pick the address on the certificate. Without it, as on a local
+// server, the address is unknown and stays that way.
+export const extractRequestMetadata = (headers: Headers): RequestMetadata => {
+  const ip = ZIpSchema.safeParse(headers.get("cf-connecting-ip")?.trim());
 
   return {
-    ipAddress,
-    userAgent: userAgent ?? undefined,
+    ipAddress: ip.success ? ip.data : undefined,
+    userAgent: headers.get("user-agent") ?? undefined,
   };
 };
