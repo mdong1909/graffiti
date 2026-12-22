@@ -1,5 +1,4 @@
 import type { SettingsNavItem, SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
 import { Link } from '@void/react';
@@ -8,6 +7,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { toHref } from '~/client/href';
 
+import classes from './settings-sidebar.module.css';
+
 export type SettingsSidebarProps = {
   children: ReactNode;
   'data-testid'?: string;
@@ -15,7 +16,7 @@ export type SettingsSidebarProps = {
 
 export const SettingsSidebar = ({ children, 'data-testid': testId }: SettingsSidebarProps) => {
   return (
-    <aside className="flex w-full flex-col divide-y" data-testid={testId}>
+    <aside className={classes.sidebar} data-testid={testId}>
       {children}
     </aside>
   );
@@ -45,13 +46,13 @@ export const SettingsSidebarGroup = ({
   const grouped = groupNavEntries(items);
 
   return (
-    <div className="p-4" data-testid="settings-sidebar-group">
-      <div className="mb-2 font-semibold text-muted-foreground text-xs uppercase tracking-widest">{heading}</div>
-      {switcher && <div className="mb-2">{switcher}</div>}
+    <div className={classes.group} data-testid="settings-sidebar-group">
+      <div className={classes.heading}>{heading}</div>
+      {switcher && <div className={classes.switcher}>{switcher}</div>}
 
       {items.length === 0 && emptyState}
 
-      <nav className="flex flex-col gap-1">
+      <nav className={classes.nav}>
         {grouped.map((entry) => {
           if (entry.kind === 'flat') {
             return (
@@ -87,18 +88,13 @@ type NavItemLinkProps = {
 
 const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className={cn(NAV_ITEM_CLASS_NAME, isActive && ACTIVE_NAV_ITEM_CLASS_NAME)}
-      asChild
-    >
+    <Button variant="ghost" size="sm" className={classes.navItem} data-active={isActive} asChild>
       <Link
         href={toHref(item.path)}
         aria-current={isActive ? 'page' : undefined}
         data-testid={`settings-nav-${scope}-${item.key}`}
       >
-        {item.icon && <item.icon className="mr-2 h-4 w-4" />}
+        {item.icon && <item.icon className={classes.navIcon} />}
         {item.label}
       </Link>
     </Button>
@@ -134,29 +130,29 @@ const CollapsibleNavSection = ({ parent, childItems, activeItem, scope }: Collap
           type="button"
           variant="ghost"
           size="sm"
-          className={cn(
-            NAV_ITEM_CLASS_NAME,
-            // Emphasise the parent when one of its children is the active page.
-            hasActiveChild && 'font-medium text-foreground',
-          )}
+          className={classes.navItem}
+          // Emphasises the parent when one of its children is the active page.
+          data-has-active-child={hasActiveChild}
           data-testid={`settings-nav-${scope}-${parent.key}`}
           aria-expanded={isOpen}
         >
-          {ParentIcon && <ParentIcon className="mr-2 h-4 w-4" />}
+          {ParentIcon && <ParentIcon className={classes.navIcon} />}
           {parent.label}
-          <ChevronRightIcon
-            className={cn('ml-auto h-4 w-4 transition-transform duration-200', isOpen && 'rotate-90')}
-          />
+          <ChevronRightIcon size={16} className={classes.chevron} data-open={isOpen} />
         </Button>
       </CollapsibleTrigger>
 
-      {/* data-[state=closed]:hidden — the `flex` display class would otherwise
-          defeat the `hidden` attribute Radix sets when closed, leaving the
-          empty content box (and its mt-1) inflating the gap below the trigger. */}
-      <CollapsibleContent className="mt-1 flex flex-col gap-1 pl-6 data-[state=closed]:hidden">
-        {childItems.map((child) => (
-          <NavItemLink key={`${child.key}-${child.path}`} item={child} isActive={child === activeItem} scope={scope} />
-        ))}
+      <CollapsibleContent>
+        <div className={classes.subNav}>
+          {childItems.map((child) => (
+            <NavItemLink
+              key={`${child.key}-${child.path}`}
+              item={child}
+              isActive={child === activeItem}
+              scope={scope}
+            />
+          ))}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );
@@ -192,8 +188,3 @@ const groupNavEntries = (items: Array<SettingsNavItem>): Array<GroupedNavEntry> 
 
   return entries;
 };
-
-const NAV_ITEM_CLASS_NAME = 'h-8 w-full justify-start font-normal text-muted-foreground';
-
-const ACTIVE_NAV_ITEM_CLASS_NAME =
-  'font-medium bg-[#F1FBEA] text-gray-900 hover:bg-[#F1FBEA] hover:text-gray-900 dark:bg-[#1C2515] dark:text-[#F1FBEA] dark:hover:bg-[#1C2515] dark:hover:text-[#F1FBEA]';

@@ -12,7 +12,7 @@ import { numberFormatValues } from '@graffiti/ui/primitives/document-flow/field-
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Separator } from '@graffiti/ui/primitives/separator';
+import { Box, Group } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -28,6 +28,8 @@ import {
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
 } from './editor-field-generic-field-forms';
+import { EditorFormValuesSection } from './editor-form-parts';
+import classes from './editor-form.module.css';
 
 const ZNumberFieldFormSchema = ZNumberFieldMeta.pick({
   label: true,
@@ -144,14 +146,14 @@ export const EditorFieldNumberForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
-          <EditorGenericFontSizeField className="w-full" formControl={form.control} />
+        <fieldset className={classes.fieldset}>
+          <EditorGenericFontSizeField formControl={form.control} />
 
-          <div className="flex w-full flex-row gap-x-4">
-            <EditorGenericTextAlignField className="w-full" formControl={form.control} />
+          <Group grow gap="md" wrap="nowrap" align="flex-start">
+            <EditorGenericTextAlignField formControl={form.control} />
 
-            <EditorGenericVerticalAlignField className="w-full" formControl={form.control} />
-          </div>
+            <EditorGenericVerticalAlignField formControl={form.control} />
+          </Group>
 
           <EditorGenericLabelField formControl={form.control} />
 
@@ -162,12 +164,7 @@ export const EditorFieldNumberForm = ({
               <FormItem>
                 <FormLabel>Placeholder</FormLabel>
                 <FormControl>
-                  <Input
-                    data-testid="field-form-placeholder"
-                    className="bg-background"
-                    placeholder="Placeholder"
-                    {...field}
-                  />
+                  <Input data-testid="field-form-placeholder" placeholder="Placeholder" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -181,7 +178,7 @@ export const EditorFieldNumberForm = ({
               <FormItem>
                 <FormLabel>Value</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-value" className="bg-background" placeholder="Value" {...field} />
+                  <Input data-testid="field-form-value" placeholder="Value" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -199,10 +196,7 @@ export const EditorFieldNumberForm = ({
                     value={field.value === null ? '-1' : field.value}
                     onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
                   >
-                    <SelectTrigger
-                      data-testid="field-form-numberFormat"
-                      className="w-full bg-background text-muted-foreground"
-                    >
+                    <SelectTrigger data-testid="field-form-numberFormat">
                       <SelectValue placeholder="Field format" />
                     </SelectTrigger>
                     <SelectContent position="popper">
@@ -221,37 +215,29 @@ export const EditorFieldNumberForm = ({
             )}
           />
 
-          <div className="flex w-full flex-row gap-x-4">
-            <EditorGenericLineHeightField className="w-full" formControl={form.control} />
+          <Group grow gap="md" wrap="nowrap" align="flex-start">
+            <EditorGenericLineHeightField formControl={form.control} />
 
-            <EditorGenericLetterSpacingField className="w-full" formControl={form.control} />
-          </div>
+            <EditorGenericLetterSpacingField formControl={form.control} />
+          </Group>
 
-          <div className="mt-1">
+          <Box mt={4}>
             <EditorGenericRequiredField formControl={form.control} />
-          </div>
+          </Box>
 
           <EditorGenericReadOnlyField formControl={form.control} />
 
-          {/* Validation section */}
-          <section className="space-y-2">
-            <div className="-mx-4 mt-2 mb-4">
-              <Separator />
-            </div>
-
-            <p className="font-medium text-sm">Validation</p>
-
-            <div className="flex flex-row gap-x-4">
+          <EditorFormValuesSection title="Validation">
+            <Group grow gap="md" wrap="nowrap" align="flex-start">
               <FormField
                 control={form.control}
                 name="minValue"
                 render={({ field }) => (
-                  <FormItem className="flex-1">
+                  <FormItem>
                     <FormLabel>Min</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="field-form-minValue"
-                        className="bg-background"
                         placeholder="E.g. 0"
                         {...field}
                         value={field.value ?? ''}
@@ -267,12 +253,11 @@ export const EditorFieldNumberForm = ({
                 control={form.control}
                 name="maxValue"
                 render={({ field }) => (
-                  <FormItem className="flex-1">
+                  <FormItem>
                     <FormLabel>Max</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="field-form-maxValue"
-                        className="bg-background"
                         placeholder="E.g. 100"
                         {...field}
                         value={field.value ?? ''}
@@ -283,8 +268,8 @@ export const EditorFieldNumberForm = ({
                   </FormItem>
                 )}
               />
-            </div>
-          </section>
+            </Group>
+          </EditorFormValuesSection>
         </fieldset>
       </form>
     </Form>

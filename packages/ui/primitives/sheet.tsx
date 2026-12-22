@@ -1,169 +1,111 @@
-import * as SheetPrimitive from '@radix-ui/react-dialog';
-import type { VariantProps } from 'class-variance-authority';
-import { cva } from 'class-variance-authority';
-import { X } from 'lucide-react';
+import { Drawer } from '@mantine/core';
+import { useMergedRef, useUncontrolled } from '@mantine/hooks';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
+import { useHideOthers } from './use-hide-others';
+import classes from './sheet.module.css';
 
-const Sheet = SheetPrimitive.Root;
+type SheetContextValue = {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+};
 
-const portalVariants = cva('fixed inset-0 z-[61] flex', {
-  variants: {
-    position: {
-      top: 'items-start',
-      bottom: 'items-end',
-      left: 'justify-start',
-      right: 'justify-end',
-    },
-  },
-  defaultVariants: { position: 'right' },
-});
+const SheetContext = React.createContext<SheetContextValue | null>(null);
 
-interface SheetPortalProps extends SheetPrimitive.DialogPortalProps, VariantProps<typeof portalVariants> {}
+type SheetProps = {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: React.ReactNode;
+};
 
-const SheetPortal = ({ position, children, ...props }: SheetPortalProps) => (
-  <SheetPrimitive.Portal {...props}>
-    <div className={portalVariants({ position })}>{children}</div>
-  </SheetPrimitive.Portal>
-);
+const Sheet = ({ open, defaultOpen, onOpenChange, children }: SheetProps) => {
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: defaultOpen,
+    finalValue: false,
+    onChange: onOpenChange,
+  });
 
-SheetPortal.displayName = SheetPrimitive.Portal.displayName;
+  const value = React.useMemo(() => ({ isOpen, setIsOpen }), [isOpen, setIsOpen]);
 
-const SheetOverlay = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(({ className, children: _children, ...props }, ref) => (
-  <SheetPrimitive.Overlay
-    className={cn(
-      'data-[state=closed]:fade-out data-[state=open]:fade-in fixed inset-0 z-[61] bg-background/80 backdrop-blur-sm transition-all duration-100 data-[state=closed]:animate-out',
-      className,
-    )}
-    {...props}
-    ref={ref}
-  />
-));
+  return <SheetContext.Provider value={value}>{children}</SheetContext.Provider>;
+};
 
-SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
+type SheetPosition = 'top' | 'bottom' | 'left' | 'right';
 
-const sheetVariants = cva(
-  'fixed z-[61] scale-100 gap-4 border bg-background p-6 opacity-100 shadow-lg focus:outline-none',
-  {
-    variants: {
-      position: {
-        top: 'animate-in slide-in-from-top w-full duration-300',
-        bottom: 'animate-in slide-in-from-bottom w-full duration-300',
-        left: 'animate-in slide-in-from-left h-full duration-300',
-        right: 'animate-in slide-in-from-right h-full duration-300',
-      },
-      size: {
-        content: '',
-        default: '',
-        sm: '',
-        lg: '',
-        xl: '',
-        full: '',
-      },
-    },
-    compoundVariants: [
-      {
-        position: ['top', 'bottom'],
-        size: 'content',
-        class: 'max-h-screen',
-      },
-      {
-        position: ['top', 'bottom'],
-        size: 'default',
-        class: 'h-1/3',
-      },
-      {
-        position: ['top', 'bottom'],
-        size: 'sm',
-        class: 'h-1/4',
-      },
-      {
-        position: ['top', 'bottom'],
-        size: 'lg',
-        class: 'h-1/2',
-      },
-      {
-        position: ['top', 'bottom'],
-        size: 'xl',
-        class: 'h-5/6',
-      },
-      {
-        position: ['top', 'bottom'],
-        size: 'full',
-        class: 'h-screen',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'content',
-        class: 'max-w-screen',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'default',
-        class: 'w-1/3',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'sm',
-        class: 'w-1/4',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'lg',
-        class: 'w-1/2',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'xl',
-        class: 'w-5/6',
-      },
-      {
-        position: ['right', 'left'],
-        size: 'full',
-        class: 'w-screen',
-      },
-    ],
-    defaultVariants: {
-      position: 'right',
-      size: 'default',
-    },
-  },
-);
+type SheetSize = 'content' | 'default' | 'sm' | 'lg' | 'xl' | 'full';
 
-interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {
+type SheetContentProps = React.HTMLAttributes<HTMLDivElement> & {
+  position?: SheetPosition;
+  size?: SheetSize;
   showOverlay?: boolean;
+  /** A class for the overlay behind the sheet. */
   sheetClass?: string;
-}
+};
 
-const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, DialogContentProps>(
-  ({ position, size, className, sheetClass, showOverlay = true, children, ...props }, ref) => (
-    <SheetPortal position={position}>
-      {showOverlay && <SheetOverlay className={sheetClass} />}
-      <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ position, size }), className)} {...props}>
-        {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  ),
+const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
+  ({ position = 'right', size = 'default', className, sheetClass, showOverlay = true, children, ...props }, ref) => {
+    const { isOpen, setIsOpen } = useSheetContext();
+
+    const [contentNode, setContentNode] = React.useState<HTMLDivElement | null>(null);
+
+    const mergedRef = useMergedRef(ref, setContentNode);
+
+    useHideOthers(contentNode, isOpen);
+
+    return (
+      <Drawer.Root
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        position={position}
+        size={SIZES[size]}
+        zIndex={1000}
+      >
+        {showOverlay && <Drawer.Overlay className={cn(classes.overlay, sheetClass)} />}
+
+        <Drawer.Content
+          ref={mergedRef}
+          data-position={position}
+          classNames={{ content: cn(classes.content, className) }}
+          {...props}
+        >
+          {children}
+
+          <Drawer.CloseButton aria-label="Close" className={classes.close} />
+        </Drawer.Content>
+      </Drawer.Root>
+    );
+  },
 );
 
-SheetContent.displayName = SheetPrimitive.Content.displayName;
+SheetContent.displayName = 'SheetContent';
 
-const SheetTitle = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <SheetPrimitive.Title ref={ref} className={cn('font-semibold text-foreground text-lg', className)} {...props} />
-));
+const SheetTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+  ({ className, ...props }, ref) => <Drawer.Title ref={ref} className={cn(classes.title, className)} {...props} />,
+);
 
-SheetTitle.displayName = SheetPrimitive.Title.displayName;
+SheetTitle.displayName = 'SheetTitle';
 
 export { Sheet, SheetContent, SheetTitle };
+
+const useSheetContext = () => {
+  const context = React.useContext(SheetContext);
+
+  if (!context) {
+    throw new Error('Sheet parts must be rendered inside <Sheet>');
+  }
+
+  return context;
+};
+
+// The share of the screen the sheet takes along its edge, as the Radix-era sizes had it.
+const SIZES: Record<SheetSize, string> = {
+  content: 'auto',
+  default: '33.333%',
+  sm: '25%',
+  lg: '50%',
+  xl: '83.333%',
+  full: '100%',
+};

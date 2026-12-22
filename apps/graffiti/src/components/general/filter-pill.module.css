@@ -1,0 +1,59 @@
+@layer app {
+  .trigger {
+    border-style: dashed;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .trigger[data-has-selection] {
+    border-style: solid;
+    color: var(--mantine-color-text);
+  }
+
+  .icon {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+  }
+
+  .divider {
+    height: 1rem;
+    margin: 0 0.5rem;
+  }
+
+  .selected {
+    font-weight: 500;
+  }
+
+  .chevron {
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+    opacity: 0.5;
+  }
+
+  .content {
+    width: 13rem;
+    padding: 0;
+  }
+
+  .check {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+    opacity: 0;
+  }
+
+  .check[data-checked] {
+    opacity: 1;
+  }
+
+  .trailing {
+    margin-left: auto;
+    padding-left: 1rem;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .clear {
+    justify-content: center;
+    text-align: center;
+    color: var(--mantine-color-dimmed);
+  }
+}

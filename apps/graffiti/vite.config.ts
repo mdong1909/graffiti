@@ -3,7 +3,6 @@ import path from 'node:path';
 import { voidReact } from '@void/react/plugin';
 import autoprefixer from 'autoprefixer';
 import { fate } from 'react-fate/vite';
-import tailwindcss from 'tailwindcss';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { defineConfig, normalizePath } from 'vite-plus';
 import { voidPlugin } from 'void';
@@ -24,12 +23,7 @@ const FATE_DEPS = ['@nkzw/fate/server', 'react-fate'];
 export default defineConfig({
   css: {
     postcss: {
-      plugins: [tailwindcss, autoprefixer],
-    },
-    // Tailwind's content scan emits rules from template literals and typos that are not valid CSS.
-    // Browsers silently drop them; Lightning CSS (Vite 8's minifier) fails the build unless told to drop them too.
-    lightningcss: {
-      errorRecovery: true,
+      plugins: [autoprefixer],
     },
   },
   resolve: {

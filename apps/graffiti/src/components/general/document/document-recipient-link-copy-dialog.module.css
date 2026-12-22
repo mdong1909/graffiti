@@ -1,0 +1,52 @@
+@layer app {
+  .title {
+    padding-bottom: 0.125rem;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    color: var(--mantine-color-dimmed);
+    list-style: none;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .list > li + li {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 1.5rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .email {
+    margin: 0;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .role {
+    margin: 0;
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 70%, transparent);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .badge {
+    margin: 0 0 0 0.25rem;
+    font-size: var(--mantine-font-size-xs);
+  }
+}

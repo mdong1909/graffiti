@@ -1,0 +1,76 @@
+@layer app {
+  /*
+   * Each colour class sets `--recipient-hsl`; the part classes draw from it, so one part class serves every
+   * recipient. In the `app` layer, so these win over the primitives' `ui` layer they are passed to.
+   */
+  .readOnly {
+    --recipient-hsl: 0 0% 64%;
+  }
+
+  .green {
+    --recipient-hsl: 100 48% 55%;
+  }
+
+  .blue {
+    --recipient-hsl: 212 56% 50%;
+  }
+
+  .purple {
+    --recipient-hsl: 266 100% 64%;
+  }
+
+  .orange {
+    --recipient-hsl: 36 92% 54%;
+  }
+
+  .yellow {
+    --recipient-hsl: 51 100% 43%;
+  }
+
+  .pink {
+    --recipient-hsl: 313 65% 57%;
+  }
+
+  .base {
+    box-shadow: 0 0 0 2px hsl(var(--recipient-hsl));
+  }
+
+  .base:not(.readOnly):hover {
+    background-color: hsl(var(--recipient-hsl) / 30%);
+  }
+
+  .fieldButton.readOnly {
+    border-color: hsl(var(--recipient-hsl));
+  }
+
+  .fieldButton:not(.readOnly):hover {
+    border-color: hsl(var(--recipient-hsl));
+    background-color: hsl(var(--recipient-hsl) / 30%);
+  }
+
+  .fieldButton:not(.readOnly):hover .fieldButtonText {
+    color: hsl(var(--recipient-hsl));
+  }
+
+  .fieldItem {
+    border-radius: 2px;
+  }
+
+  .fieldItem:hover .fieldItemInitials:not(.readOnly) {
+    background-color: hsl(var(--recipient-hsl));
+  }
+
+  .comboBoxTrigger {
+    box-shadow:
+      0 0 0 5px hsl(var(--recipient-hsl) / 10%),
+      0 0 0 2px hsl(var(--recipient-hsl) / 60%),
+      0 0 0 0.5px hsl(var(--recipient-hsl));
+  }
+
+  .comboBoxTrigger:not(.readOnly):hover,
+  .comboBoxTrigger:not(.readOnly):active,
+  .comboBoxItem:not(.readOnly):hover,
+  .comboBoxItem:not(.readOnly):active {
+    background-color: hsl(var(--recipient-hsl) / 15%);
+  }
+}

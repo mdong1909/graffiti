@@ -3,6 +3,7 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { SigningCard3D } from '@graffiti/ui/components/signing-card';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Link } from '@void/react';
 import { Clock8 } from 'lucide-react';
 
@@ -15,6 +16,7 @@ import { DocumentSigningSenderDisabledPage } from '~/components/general/document
 import { EnvelopeSigningProvider } from '~/components/general/document-signing/envelope-signing-provider';
 import { RecipientBranding } from '~/components/general/recipient-branding';
 import { useCspNonce } from '~/utils/nonce';
+import classes from '~/components/general/document-signing/signing-status.module.css';
 
 import type { Props } from './index.server';
 
@@ -60,35 +62,33 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
 
   if (envelope.deletedAt || envelope.status === DocumentStatus.REJECTED) {
     return (
-      <div className="-mx-4 flex max-w-[100vw] flex-col items-center overflow-x-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-16 xl:pt-24">
+      <div className={classes.page}>
         <SigningCard3D
           name={recipient.name}
           signature={recipientSignature || undefined}
           signingCelebrationImage={signingCelebration}
         />
 
-        <div className="relative mt-2 flex w-full flex-col items-center">
-          <div className="mt-8 flex items-center text-center text-red-600">
-            <Clock8 className="mr-2 h-5 w-5" />
-            <span className="text-sm">Document Cancelled</span>
+        <div className={classes.cancelled}>
+          <div className={classes.cancelledStatus}>
+            <Clock8 className={classes.cancelledIcon} />
+            <span>Document Cancelled</span>
           </div>
 
-          <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            <span className="mt-1.5 block">"{envelope.title}"</span> is no longer available to sign
+          <h2 className={cn(classes.title, classes.mt6)}>
+            <span className={classes.cancelledTitle}>"{envelope.title}"</span> is no longer available to sign
           </h2>
 
-          <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-            This document has been cancelled by the owner.
-          </p>
+          <p className={classes.description}>This document has been cancelled by the owner.</p>
 
           {user ? (
-            <Link href="/" className="mt-36 text-documenso-700 hover:text-documenso-600">
+            <Link href="/" className={cn(classes.link, classes.mt36)}>
               Go Back Home
             </Link>
           ) : (
-            <p className="mt-36 text-muted-foreground/60 text-sm">
+            <p className={cn(classes.faintText, classes.mt36)}>
               Want to send slick signing links like this one?{' '}
-              <Link href="/" className="text-documenso-700 hover:text-documenso-600">
+              <Link href="/" className={classes.link}>
                 Check out Graffiti
               </Link>
               .

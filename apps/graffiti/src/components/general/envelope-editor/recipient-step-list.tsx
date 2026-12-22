@@ -30,6 +30,7 @@ import { useCspNonce } from '~/utils/nonce';
 import { RecipientRow } from './recipient-row';
 import { RecipientStepCard } from './recipient-step-card';
 import type { DraggingType } from './recipient-step-card';
+import classes from './recipient-step-list.module.css';
 
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 
@@ -283,15 +284,15 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   return (
     <div>
       {!showAdvancedSettings && !isSequential && (
-        <div className="mb-1 flex flex-row gap-x-2 text-sm">
-          <span className="w-full">Email</span>
-          <span className="w-full">Name</span>
-          <span className="w-[7.5rem] flex-shrink-0" />
+        <div className={classes.labels}>
+          <span className={classes.label}>Email</span>
+          <span className={classes.label}>Name</span>
+          <span className={classes.labelSpacer} />
         </div>
       )}
 
       {!isSequential ? (
-        <div className="flex w-full flex-col">
+        <div className={classes.list}>
           {watchedSigners.map((signer, index) => (
             <RecipientRow
               key={signer.formId}
@@ -311,7 +312,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
           <DragDropContext nonce={cspNonce} onBeforeCapture={onBeforeCapture} onDragEnd={onDragEnd}>
             <Droppable droppableId="recipient-steps" type="STEP" isCombineEnabled={isGroupingEnabled}>
               {(provided) => (
-                <div {...provided.droppableProps} ref={provided.innerRef} className="flex w-full flex-col">
+                <div {...provided.droppableProps} ref={provided.innerRef} className={classes.list}>
                   {steps.map((step, stepIndex) => {
                     const isStepLocked = stepIndex <= lastLockedStepIndex;
 
@@ -351,13 +352,13 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
           </DragDropContext>
 
           {ccRecipients.length > 0 && (
-            <div className="my-1 rounded-lg border px-3 py-1.5">
+            <div className={classes.ccCard}>
               <Badge variant="neutral" size="small">
                 Receives Copy
               </Badge>
 
               {ccRecipients.map((signer) => (
-                <div key={signer.formId} className="my-1">
+                <div key={signer.formId} className={classes.ccRow}>
                   <RecipientRow
                     signerIndex={flatIndexByFormId.get(signer.formId) ?? -1}
                     signer={signer}

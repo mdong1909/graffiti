@@ -1,0 +1,46 @@
+@layer app {
+  .root {
+    position: relative;
+    display: flex;
+    height: 100%;
+  }
+
+  .scroller {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding-inline: 0.5rem;
+  }
+
+  .fileSelector {
+    padding-inline: 0;
+  }
+
+  .alert {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .document {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin-top: 1rem;
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 8rem;
+  }
+
+  .emptyIcon {
+    color: var(--mantine-color-dimmed);
+  }
+}

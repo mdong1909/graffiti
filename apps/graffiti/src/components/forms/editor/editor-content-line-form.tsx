@@ -1,4 +1,5 @@
 import { DEFAULT_CONTENT_STROKE_COLOR } from '@graffiti/lib/types/envelope-content-meta';
+import { Group } from '@mantine/core';
 import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
 import type { TContentLineFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
@@ -7,6 +8,7 @@ import {
   EditorContentStrokeStyleField,
   EditorContentStrokeWidthField,
 } from './editor-content-generic-field-forms';
+import classes from './editor-form.module.css';
 
 export const EditorContentLineForm = () => {
   const { form, isReady } = useContentSettingsForm<TContentLineFormSchema>();
@@ -17,12 +19,12 @@ export const EditorContentLineForm = () => {
 
   return (
     <div>
-      <fieldset className="flex flex-col gap-2">
-        <div className="flex w-full flex-row gap-x-4">
-          <EditorContentStrokeWidthField className="w-full" formControl={form.control} />
+      <fieldset className={classes.fieldset}>
+        <Group grow gap="md" wrap="nowrap" align="flex-start">
+          <EditorContentStrokeWidthField formControl={form.control} />
 
-          <EditorContentStrokeStyleField className="w-full" formControl={form.control} />
-        </div>
+          <EditorContentStrokeStyleField formControl={form.control} />
+        </Group>
 
         <EditorContentColorField
           formControl={form.control}

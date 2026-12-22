@@ -5,6 +5,7 @@ import type { FatePageMode } from 'void-fate/react';
 
 import { GenericErrorLayout } from '../../components/general/generic-error-layout';
 import type { FatePageLoaderData } from '../../shared/fate-page';
+import classes from './app-fate-page.module.css';
 
 type AppFatePageProps = FatePageLoaderData & {
   /**
@@ -24,7 +25,7 @@ type AppFatePageProps = FatePageLoaderData & {
  * 404 layout for a missing record, and nothing for `unavailable` (loaders redirect signed-out users first).
  */
 export const AppFatePage = ({ status, snapshot, record, preview, missing, children }: AppFatePageProps) => {
-  const loading = preview ?? <SpinnerBox className="py-32" />;
+  const loading = preview ?? <SpinnerBox className={classes.loading} />;
   const notFound = missing ?? <GenericErrorLayout errorCode={404} />;
 
   if (status === 'found') {

@@ -7,6 +7,7 @@ import { getContentTransformerConfig } from '@graffiti/lib/universal/content-ren
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from '@graffiti/lib/universal/konva/transformer';
 import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
+import { cn } from '@graffiti/ui/lib/utils';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { CopyPlusIcon, TrashIcon } from 'lucide-react';
@@ -34,6 +35,8 @@ import { useEnvelopeCanvasLineAnchors } from './canvas/use-envelope-canvas-line-
 import { useEnvelopeCanvasMarquee } from './canvas/use-envelope-canvas-marquee';
 import { useEnvelopeCanvasSelection } from './canvas/use-envelope-canvas-selection';
 import { contentButtonList } from './envelope-editor-content-drag-drop';
+
+import classes from './envelope-page-renderer.module.css';
 
 const getNodeSelectionKind = (node: Konva.Node): EnvelopeCanvasSelectionKind | null => {
   if (node.hasName(ENVELOPE_CANVAS_GROUP_NAMES.field)) {
@@ -279,7 +282,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
       )}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className="konva-container absolute inset-0 z-10 w-full" ref={konvaContainer}></div>
+      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

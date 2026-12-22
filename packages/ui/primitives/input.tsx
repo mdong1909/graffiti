@@ -1,21 +1,24 @@
+import { Input as MantineInput } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+import { useCallerAria } from './use-caller-aria';
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
+export type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>;
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, type, ...props }, ref) => {
+// Callers' classes style the field itself (`bg-background`, `pr-12`), so they go on the <input> rather than
+// Mantine's wrapper around it.
+const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, ...props }, forwardedRef) => {
+  const ref = useCallerAria(forwardedRef, {
+    'aria-describedby': props['aria-describedby'],
+    'aria-invalid': props['aria-invalid'],
+  });
+
   return (
-    <input
-      type={type}
-      className={cn(
-        'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-sm placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-        className,
-        {
-          '!ring-destructive ring-2 transition-all': props['aria-invalid'],
-        },
-      )}
+    <MantineInput
       ref={ref}
+      size="sm"
+      classNames={{ input: className }}
+      error={props['aria-invalid'] === true || props['aria-invalid'] === 'true'}
       {...props}
     />
   );

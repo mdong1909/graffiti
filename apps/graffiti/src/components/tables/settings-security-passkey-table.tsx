@@ -1,7 +1,7 @@
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Group, Skeleton } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import { authClient } from '../../client/auth-client';
@@ -39,7 +39,6 @@ export const SettingsSecurityPasskeyTable = ({
         id: 'actions',
         cell: ({ row }) => (
           <SettingsSecurityPasskeyTableActions
-            className="justify-end"
             passkeyId={row.original.id}
             passkeyName={row.original.name ?? 'Unnamed passkey'}
             onChange={onChange}
@@ -63,16 +62,16 @@ export const SettingsSecurityPasskeyTable = ({
         component: (
           <>
             <TableCell>
-              <Skeleton className="h-4 w-20 rounded-full" />
+              <Skeleton h={16} w={80} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
             <TableCell>
-              <div className="flex flex-row space-x-2">
-                <Skeleton className="h-8 w-16 rounded" />
-                <Skeleton className="h-8 w-16 rounded" />
-              </div>
+              <Group gap="xs">
+                <Skeleton h={32} w={64} radius="sm" />
+                <Skeleton h={32} w={64} radius="sm" />
+              </Group>
             </TableCell>
           </>
         ),

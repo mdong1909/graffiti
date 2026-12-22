@@ -5,6 +5,7 @@ import {
 } from '@graffiti/lib/types/envelope-content-meta';
 import { FormControl, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { Switch } from '@graffiti/ui/primitives/switch';
+import { Group } from '@mantine/core';
 import { useWatch } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
@@ -16,6 +17,7 @@ import {
   EditorContentStrokeStyleField,
   EditorContentStrokeWidthField,
 } from './editor-content-generic-field-forms';
+import classes from './editor-form.module.css';
 
 /**
  * The fill color used when the fill is first enabled.
@@ -46,12 +48,12 @@ export const EditorContentShapeForm = () => {
     <div>
       {match(content.contentMeta.shape)
         .with(EnvelopeContentShapeType.RECTANGLE, () => (
-          <fieldset className="flex flex-col gap-2">
-            <div className="flex w-full flex-row gap-x-4">
-              <EditorContentStrokeWidthField className="w-full" formControl={form.control} />
+          <fieldset className={classes.fieldset}>
+            <Group grow gap="md" wrap="nowrap" align="flex-start">
+              <EditorContentStrokeWidthField formControl={form.control} />
 
-              <EditorContentStrokeStyleField className="w-full" formControl={form.control} />
-            </div>
+              <EditorContentStrokeStyleField formControl={form.control} />
+            </Group>
 
             <EditorContentColorField
               formControl={form.control}
@@ -60,11 +62,13 @@ export const EditorContentShapeForm = () => {
               defaultColor={DEFAULT_CONTENT_STROKE_COLOR}
             />
 
-            <FormItem className="mt-1 flex flex-row items-center justify-between">
-              <FormLabel>Fill</FormLabel>
-              <FormControl>
-                <Switch data-testid="content-form-fill" checked={hasFill} onCheckedChange={onFillToggle} />
-              </FormControl>
+            <FormItem>
+              <Group mt={4} justify="space-between">
+                <FormLabel>Fill</FormLabel>
+                <FormControl>
+                  <Switch data-testid="content-form-fill" checked={hasFill} onCheckedChange={onFillToggle} />
+                </FormControl>
+              </Group>
             </FormItem>
 
             {hasFill && (

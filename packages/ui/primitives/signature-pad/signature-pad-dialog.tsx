@@ -8,6 +8,7 @@ import { cn } from '../../lib/utils';
 import { Button } from '../button';
 import { SignaturePad } from './signature-pad';
 import { SignatureRender } from './signature-render';
+import classes from './signature-pad.module.css';
 
 export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, 'onChange'> & {
   disabled?: boolean;
@@ -46,17 +47,9 @@ export const SignaturePadDialog = ({
   };
 
   return (
-    <div
-      className={cn(
-        'relative block aspect-signature-pad w-full select-none rounded-lg border bg-background',
-        className,
-        {
-          'pointer-events-none opacity-50': disabled,
-        },
-      )}
-    >
+    <div className={cn(classes.dialogTrigger, className, disabled && classes.dialogTriggerDisabled)}>
       {value && (
-        <div className="inset-0 h-full w-full">
+        <div className={classes.fill}>
           <SignatureRender value={value} />
         </div>
       )}
@@ -65,7 +58,7 @@ export const SignaturePadDialog = ({
         data-testid="signature-pad-dialog-button"
         type="button"
         disabled={disabled}
-        className="absolute inset-0 flex items-center justify-center bg-transparent"
+        className={classes.dialogButton}
         onClick={() => onOpenChange(true)}
         whileHover="onHover"
       >
@@ -76,7 +69,7 @@ export const SignaturePadDialog = ({
             viewBox="0 0 16 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="text-muted-foreground/60"
+            className={classes.dialogIllustration}
             variants={{
               onHover: {
                 scale: 1.1,
@@ -114,7 +107,7 @@ export const SignaturePadDialog = ({
       </motion.button>
 
       <Dialog open={showSignatureModal} onOpenChange={onOpenChange}>
-        <DialogContent hideClose={true} className="p-6 pt-4">
+        <DialogContent hideClose={true}>
           <SignaturePad
             id="signature"
             fullName={fullName}

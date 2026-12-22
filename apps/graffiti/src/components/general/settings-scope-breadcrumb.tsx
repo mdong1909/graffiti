@@ -1,9 +1,10 @@
 import type { SettingsNavScope } from '@graffiti/lib/utils/settings-nav';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { BadgeProps } from '@graffiti/ui/primitives/badge';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronRightIcon, ShieldIcon, UserIcon, Users2Icon } from 'lucide-react';
+
+import classes from './settings-scope-breadcrumb.module.css';
 
 export type SettingsScopeBreadcrumbProps = {
   scope: SettingsNavScope;
@@ -15,31 +16,29 @@ export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsSc
   const { variant, Icon, label } = SCOPE_BADGE_CONFIG[scope];
 
   return (
-    <nav
-      aria-label="settings-scope-breadcrumb"
-      className="mb-4 flex flex-wrap items-center gap-2 text-muted-foreground text-sm"
-      data-testid="settings-scope-breadcrumb"
-    >
+    <nav aria-label="settings-scope-breadcrumb" className={classes.root} data-testid="settings-scope-breadcrumb">
       <span>{scopeName}</span>
 
       {crumbs.map((crumb, idx) => {
         const isLeaf = idx === crumbs.length - 1;
 
         return (
-          <span key={`${crumb}-${idx}`} className="flex items-center gap-2">
-            <ChevronRightIcon className="h-3.5 w-3.5 opacity-50" />
-            <span className={cn(isLeaf && 'font-semibold text-foreground')}>{crumb}</span>
+          <span key={`${crumb}-${idx}`} className={classes.crumb}>
+            <ChevronRightIcon size={14} className={classes.separator} />
+            <span className={isLeaf ? classes.leaf : undefined}>{crumb}</span>
           </span>
         );
       })}
       <Badge
         variant={variant}
         role="presentation"
-        className="ml-auto gap-1.5"
+        className={classes.chip}
         data-testid="settings-scope-breadcrumb-chip"
       >
-        <Icon className="h-3.5 w-3.5" />
-        {label}
+        <span className={classes.chipLabel}>
+          <Icon size={14} />
+          {label}
+        </span>
       </Badge>
     </nav>
   );

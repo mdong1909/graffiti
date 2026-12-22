@@ -1,3 +1,4 @@
+import { Anchor, Box, Text } from '@mantine/core';
 import type {
   ColumnDef,
   PaginationState,
@@ -9,10 +10,11 @@ import type {
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import type React from 'react';
 import { useMemo } from 'react';
-import { cn } from '../lib/utils';
 
+import { cn } from '../lib/utils';
 import { Skeleton } from './skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
+import classes from './data-table.module.css';
 
 type DataTableChildren<TData> = (_table: TTable<TData>) => React.ReactNode;
 
@@ -122,7 +124,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <>
-      <div className={cn('rounded-md border', className)}>
+      <div className={cn(classes.frame, className)}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -161,7 +163,7 @@ export function DataTable<TData, TValue>({
             ) : error?.enable ? (
               <TableRow>
                 {error.component ?? (
-                  <TableCell colSpan={columns.length} className="h-32 text-center">
+                  <TableCell colSpan={columns.length} className={classes.message}>
                     Something went wrong.
                   </TableCell>
                 )}
@@ -172,15 +174,15 @@ export function DataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-32 text-center">
+                <TableCell colSpan={columns.length} className={classes.message}>
                   {emptyState ?? (
                     <>
-                      <p>No results found</p>
+                      <Text size="sm">No results found</Text>
 
                       {hasFilters && onClearFilters !== undefined && (
-                        <button type="button" onClick={() => onClearFilters()} className="mt-1 text-foreground text-sm">
+                        <Anchor component="button" type="button" size="sm" mt={4} onClick={() => onClearFilters()}>
                           Clear filters
-                        </button>
+                        </Anchor>
                       )}
                     </>
                   )}
@@ -191,7 +193,11 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {children && <div className="mt-8 w-full">{children(table)}</div>}
+      {children && (
+        <Box mt="xl" w="100%">
+          {children(table)}
+        </Box>
+      )}
     </>
   );
 }

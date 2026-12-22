@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckSquareIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { cn } from '../../lib/utils';
+import classes from './copy-text-button.module.css';
 
 export type CopyTextButtonProps = {
   value: string;
@@ -38,15 +38,10 @@ export const CopyTextButton = ({
   };
 
   return (
-    <Button
-      type="button"
-      variant="none"
-      className="ml-2 h-7 rounded-md border-border bg-muted px-0.5 font-normal"
-      onClick={async () => onCopy()}
-    >
+    <Button type="button" variant="none" className={classes.button} onClick={async () => onCopy()}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          className="flex flex-row items-center"
+          className={classes.content}
           key={copiedTimeout ? 'copied' : 'copy'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -55,16 +50,10 @@ export const CopyTextButton = ({
           {copiedTimeout ? badgeContentCopied : badgeContentUncopied}
 
           <div
-            className={cn(
-              'flex h-6 w-6 items-center justify-center rounded transition-all hover:bg-muted-foreground/10 hover:active:bg-muted-foreground/20',
-              {
-                'ml-1': Boolean(badgeContentCopied || badgeContentUncopied),
-              },
-            )}
+            className={classes.icon}
+            data-has-badge={Boolean(badgeContentCopied || badgeContentUncopied) || undefined}
           >
-            <div className="absolute">
-              {copiedTimeout ? <CheckSquareIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
-            </div>
+            {copiedTimeout ? <CheckSquareIcon size={14} /> : <CopyIcon size={14} />}
           </div>
         </motion.div>
       </AnimatePresence>

@@ -1,0 +1,87 @@
+@layer app {
+  .fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    border: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dragHandle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2.5rem;
+    margin-top: auto;
+    margin-left: -0.375rem;
+    border-radius: var(--mantine-radius-md);
+    cursor: grab;
+  }
+
+  .dragHandle:hover {
+    background-color: color-mix(in srgb, var(--mantine-color-text) 5%, transparent);
+  }
+
+  .dragHandle:active {
+    cursor: grabbing;
+  }
+
+  .dragHandle[data-static] {
+    cursor: default;
+  }
+
+  .dragHandle[data-static]:hover {
+    background-color: transparent;
+  }
+
+  .dragIcon {
+    flex-shrink: 0;
+    opacity: 0.4;
+  }
+
+  .dragHandle[data-static] .dragIcon {
+    opacity: 0.1;
+  }
+
+  .email {
+    position: relative;
+    width: 100%;
+  }
+
+  .name {
+    width: 100%;
+  }
+
+  .role {
+    width: fit-content;
+    margin-top: auto;
+  }
+
+  .remove {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-inline: 0.5rem;
+  }
+
+  .actionAuth {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .indented {
+    padding-left: 1.5rem;
+  }
+
+  /* Leaves room under a field without an error when a sibling in the row shows one. */
+  .errorSpace {
+    margin-bottom: 1.5rem;
+  }
+}

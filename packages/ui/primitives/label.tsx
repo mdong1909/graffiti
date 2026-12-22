@@ -1,23 +1,20 @@
-import * as LabelPrimitive from '@radix-ui/react-label';
-import type { VariantProps } from 'class-variance-authority';
-import { cva } from 'class-variance-authority';
+import { Input } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+import classes from './label.module.css';
 
-const labelVariants = cva('text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70');
+type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement> & {
+  required?: boolean;
+};
 
-const Label = React.forwardRef<
-  React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
-    VariantProps<typeof labelVariants> & { required?: boolean }
->(({ className, children, required, ...props }, ref) => (
-  <LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props}>
+// Mantine's own required mark is `aria-hidden`; this one stays in the label's name ("Team Name*"), as before.
+const Label = React.forwardRef<HTMLLabelElement, LabelProps>(({ children, required, ...props }, ref) => (
+  <Input.Label ref={ref} {...props}>
     {children}
-    {required && <span className="ml-1 inline-block font-medium text-destructive">*</span>}
-  </LabelPrimitive.Root>
+    {required && <span className={classes.required}>*</span>}
+  </Input.Label>
 ));
 
-Label.displayName = LabelPrimitive.Root.displayName;
+Label.displayName = 'Label';
 
 export { Label };

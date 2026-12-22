@@ -1,0 +1,29 @@
+/* The shadcn alert put a leading icon in the margin beside the words; callers still pass it first. */
+@layer ui {
+  .message:has(> svg:first-child) {
+    position: relative;
+    padding-inline-start: 1.75rem;
+  }
+
+  .message > svg:first-child {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tight {
+    padding-block: 0.375rem;
+  }
+
+  .tighter {
+    padding: 0.25rem 0.5rem;
+  }
+}

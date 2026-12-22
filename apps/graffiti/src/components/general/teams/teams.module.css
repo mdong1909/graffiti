@@ -1,0 +1,23 @@
+@layer app {
+  .alert {
+    padding: 1.5rem;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .list {
+    margin: 0.125rem 0 0;
+    padding: 0;
+    list-style: disc inside;
+  }
+
+  .dialogDescription {
+    margin-top: 1rem;
+  }
+}

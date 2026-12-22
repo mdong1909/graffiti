@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box } from '@mantine/core';
 import { Link } from '@void/react';
 
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -15,9 +16,9 @@ export default function TeamInsights({ insights, page, perPage, dateRange, view,
         </Button>
       </SettingsHeader>
 
-      <div className="mt-4">
+      <Box mt="md">
         <TeamInsightsTable insights={insights} page={page} perPage={perPage} dateRange={dateRange} view={view} />
-      </div>
+      </Box>
     </div>
   );
 }

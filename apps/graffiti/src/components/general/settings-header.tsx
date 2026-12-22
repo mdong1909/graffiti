@@ -1,5 +1,8 @@
 import { cn } from '@graffiti/ui/lib/utils';
+import { Divider, Text, Title } from '@mantine/core';
 import type React from 'react';
+
+import classes from './settings-header.module.css';
 
 export type SettingsHeaderProps = {
   title: string | React.ReactNode;
@@ -17,17 +20,17 @@ export type SettingsHeaderProps = {
 
 export const SettingsHeader = ({ children, title, badge, subtitle, className, hideDivider }: SettingsHeaderProps) => {
   const heading = (
-    <h2 className="min-w-0 font-bold text-xl leading-tight [overflow-wrap:anywhere] [text-wrap:balance]">{title}</h2>
+    <Title order={2} className={classes.title}>
+      {title}
+    </Title>
   );
 
   return (
     <>
-      <div
-        className={cn('mb-4 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center', className)}
-      >
-        <div className="min-w-0">
+      <div className={cn(classes.root, className)}>
+        <div className={classes.text}>
           {badge ? (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className={classes.titleRow}>
               {heading}
               {badge}
             </div>
@@ -35,15 +38,15 @@ export const SettingsHeader = ({ children, title, badge, subtitle, className, hi
             heading
           )}
 
-          <p className="mt-1 max-w-[65ch] text-muted-foreground text-sm leading-normal [overflow-wrap:break-word] [text-wrap:pretty] md:mt-2">
+          <Text size="sm" c="dimmed" className={classes.subtitle}>
             {subtitle}
-          </p>
+          </Text>
         </div>
 
         {children}
       </div>
 
-      {!hideDivider && <hr className="mb-4" />}
+      {!hideDivider && <Divider mb="md" />}
     </>
   );
 };

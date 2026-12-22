@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Box, Group, Stack, Text, VisuallyHidden } from '@mantine/core';
 import { Link } from '@void/react';
 import {
   ChevronDownIcon,
@@ -46,6 +47,7 @@ import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dial
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
 import { FilterPill } from '~/components/general/filter-pill';
+import classes from './tables.module.css';
 
 export const AdminTagsTable = () => {
   const [searchParams, setSearchParams] = useUrlFilters(ADMIN_TAGS_URL_FILTERS);
@@ -168,13 +170,9 @@ export const AdminTagsTable = () => {
       const SortIcon = !isActive ? ChevronsUpDownIcon : orderByDirection === 'asc' ? ChevronUpIcon : ChevronDownIcon;
 
       return (
-        <button
-          type="button"
-          className="-ml-1 flex items-center gap-1 whitespace-nowrap rounded px-1 hover:text-foreground"
-          onClick={() => onSortChange(column)}
-        >
+        <button type="button" className={classes.tagSortButton} onClick={() => onSortChange(column)}>
           {label}
-          <SortIcon className={isActive ? 'h-4 w-4 text-foreground' : 'h-4 w-4 opacity-50'} />
+          <SortIcon size={16} className={classes.tagSortIcon} data-active={isActive || undefined} />
         </button>
       );
     };
@@ -183,17 +181,13 @@ export const AdminTagsTable = () => {
       {
         header: 'Tag',
         cell: ({ row }) => (
-          <div className="min-w-[12rem] max-w-[28rem] space-y-1 whitespace-normal">
+          <Stack gap={4} miw="12rem" maw="28rem" className={classes.wrap}>
             <AdminTagTypeBadge type={row.original.type} />
 
-            <p
-              data-testid="admin-tag-description"
-              className="line-clamp-2 [overflow-wrap:anywhere]"
-              title={row.original.description}
-            >
+            <p data-testid="admin-tag-description" className={classes.description} title={row.original.description}>
               {row.original.description}
             </p>
-          </div>
+          </Stack>
         ),
       },
       {
@@ -208,11 +202,7 @@ export const AdminTagsTable = () => {
         id: 'createdAt',
         header: () => sortableHeader('Created', 'createdAt'),
         cell: ({ row }) => (
-          <time
-            className="whitespace-nowrap text-muted-foreground"
-            dateTime={row.original.createdAt}
-            title={formatFull(row.original.createdAt)}
-          >
+          <time className={classes.time} dateTime={row.original.createdAt} title={formatFull(row.original.createdAt)}>
             {formatRelative(row.original.createdAt)}
           </time>
         ),
@@ -221,11 +211,7 @@ export const AdminTagsTable = () => {
         id: 'updatedAt',
         header: () => sortableHeader('Updated', 'updatedAt'),
         cell: ({ row }) => (
-          <time
-            className="whitespace-nowrap text-muted-foreground"
-            dateTime={row.original.updatedAt}
-            title={formatFull(row.original.updatedAt)}
-          >
+          <time className={classes.time} dateTime={row.original.updatedAt} title={formatFull(row.original.updatedAt)}>
             {formatRelative(row.original.updatedAt)}
           </time>
         ),
@@ -239,7 +225,7 @@ export const AdminTagsTable = () => {
 
   return (
     <div>
-      <div className="my-6 flex flex-col gap-3">
+      <Stack my="lg" gap="sm">
         <Input
           type="search"
           placeholder="Search by description, user or team"
@@ -247,7 +233,7 @@ export const AdminTagsTable = () => {
           onChange={(e) => onSearchChange(e.target.value)}
         />
 
-        <div className="flex flex-wrap items-center gap-2">
+        <Group gap="xs">
           <FilterPill
             icon={TagIcon}
             label="Tag"
@@ -285,15 +271,14 @@ export const AdminTagsTable = () => {
               },
             ]}
           />
-        </div>
-      </div>
+        </Group>
+      </Stack>
 
-      <div className="relative">
+      <Box pos="relative">
         <DataTable
           columns={columns}
           data={results.data}
           getRowId={(row) => row.id}
-          rowClassName="text-sm"
           perPage={results.perPage}
           currentPage={results.currentPage}
           totalPages={results.totalPages}
@@ -305,11 +290,11 @@ export const AdminTagsTable = () => {
         </DataTable>
 
         {isPlaceholderData && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-            <LoaderIcon className="h-8 w-8 animate-spin text-muted-foreground" />
+          <div className={classes.loadingOverlay}>
+            <LoaderIcon size={32} className={classes.spinner} />
           </div>
         )}
-      </div>
+      </Box>
     </div>
   );
 };
@@ -343,17 +328,17 @@ const AdminTagRowActions = ({ tag, onTagsChanged }: AdminTagCellProps & { onTags
     <>
       <DropdownMenu>
         <DropdownMenuTrigger aria-label="Actions">
-          <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
+          <MoreHorizontalIcon size={20} className={classes.dimmedIcon} />
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="w-44" align="end">
+        <DropdownMenuContent className={classes.menuNarrow} align="end">
           <DropdownMenuItem onClick={() => setIsUpdateDialogOpen(true)}>
-            <PencilIcon className="mr-2 h-4 w-4" />
+            <PencilIcon size={16} className={classes.itemIcon} />
             Edit
           </DropdownMenuItem>
 
           <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>
-            <Trash2Icon className="mr-2 h-4 w-4" />
+            <Trash2Icon size={16} className={classes.itemIcon} />
             Remove
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -379,35 +364,43 @@ const AdminTagRowActions = ({ tag, onTagsChanged }: AdminTagCellProps & { onTags
 const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
   if (tag.userId !== null) {
     return (
-      <Link href={`/admin/users/${tag.userId}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
-        <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="sr-only">User</span>
-        <span className="truncate">{tag.userEmail}</span>
+      <Link href={`/admin/users/${tag.userId}`} className={classes.subjectLink}>
+        <UserIcon size={16} className={classes.subjectIcon} />
+        <VisuallyHidden component="span">User</VisuallyHidden>
+        <span className={classes.truncate}>{tag.userEmail}</span>
       </Link>
     );
   }
 
   if (tag.teamId !== null) {
     return (
-      <Link href={`/admin/teams/${tag.teamId}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
-        <UsersIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="sr-only">Team</span>
-        <span className="truncate">{tag.teamName}</span>
+      <Link href={`/admin/teams/${tag.teamId}`} className={classes.subjectLink}>
+        <UsersIcon size={16} className={classes.subjectIcon} />
+        <VisuallyHidden component="span">Team</VisuallyHidden>
+        <span className={classes.truncate}>{tag.teamName}</span>
       </Link>
     );
   }
 
-  return <span className="text-muted-foreground">-</span>;
+  return (
+    <Text span c="dimmed" inherit>
+      -
+    </Text>
+  );
 };
 
 const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
   if (tag.createdByUserEmail !== null) {
     return (
-      <span className="block max-w-[11rem] truncate" title={tag.createdByUserEmail}>
+      <Text span display="block" maw="11rem" truncate inherit title={tag.createdByUserEmail}>
         {tag.createdByUserEmail}
-      </span>
+      </Text>
     );
   }
 
-  return <span className="text-muted-foreground">Deleted user</span>;
+  return (
+    <Text span c="dimmed" inherit>
+      Deleted user
+    </Text>
+  );
 };

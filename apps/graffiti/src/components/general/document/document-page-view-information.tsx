@@ -1,7 +1,10 @@
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
+import { cn } from '@graffiti/ui/lib/utils';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import type { TDocumentPageEnvelope } from '~/client/envelope/records';
+
+import classes from './document-page-view-card.module.css';
 
 export type DocumentPageViewInformationProps = {
   userId: number;
@@ -30,13 +33,13 @@ export const DocumentPageViewInformation = ({ envelope, userId }: DocumentPageVi
   }, [isMounted, envelope, userId]);
 
   return (
-    <section className="flex flex-col rounded-xl border border-border bg-widget text-foreground dark:bg-background">
-      <h1 className="px-4 py-3 font-medium">Information</h1>
+    <section className={classes.card}>
+      <h1 className={classes.title}>Information</h1>
 
-      <ul className="divide-y border-t">
+      <ul className={cn(classes.list, classes.listClosed)}>
         {documentInformation.map((item, i) => (
-          <li key={i} className="flex items-center justify-between px-4 py-2.5 text-sm last:border-b">
-            <span className="text-muted-foreground">{item.description}</span>
+          <li key={i} className={classes.row}>
+            <span className={classes.label}>{item.description}</span>
             <span>{item.value}</span>
           </li>
         ))}

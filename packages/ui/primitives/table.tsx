@@ -1,6 +1,8 @@
+import { Table as MantineTable } from '@mantine/core';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
+import classes from './table.module.css';
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -8,50 +10,40 @@ const Table = React.forwardRef<
     overflowHidden?: boolean;
   }
 >(({ className, overflowHidden, ...props }, ref) => (
-  <div className={cn('w-full', overflowHidden ? 'overflow-hidden' : 'overflow-auto')}>
-    <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+  <div className={cn(classes.container, overflowHidden && classes.overflowHidden)}>
+    <MantineTable
+      ref={ref}
+      highlightOnHover
+      verticalSpacing="sm"
+      horizontalSpacing="md"
+      className={cn(classes.table, className)}
+      {...props}
+    />
   </div>
 ));
 
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />,
+  (props, ref) => <MantineTable.Thead ref={ref} {...props} />,
 );
 
 TableHeader.displayName = 'TableHeader';
 
 const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => (
-    <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />
-  ),
+  (props, ref) => <MantineTable.Tbody ref={ref} {...props} />,
 );
 
 TableBody.displayName = 'TableBody';
 
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => (
-    <tr
-      ref={ref}
-      className={cn('border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted', className)}
-      {...props}
-    />
-  ),
+  ({ className, ...props }, ref) => <MantineTable.Tr ref={ref} className={cn(classes.row, className)} {...props} />,
 );
 
 TableRow.displayName = 'TableRow';
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => (
-    <th
-      ref={ref}
-      className={cn(
-        'h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0',
-        className,
-      )}
-      {...props}
-    />
-  ),
+  ({ className, ...props }, ref) => <MantineTable.Th ref={ref} className={cn(classes.head, className)} {...props} />,
 );
 
 TableHead.displayName = 'TableHead';
@@ -62,11 +54,7 @@ const TableCell = React.forwardRef<
     truncate?: boolean;
   }
 >(({ className, truncate = true, ...props }, ref) => (
-  <td
-    ref={ref}
-    className={cn('p-4 align-middle [&:has([role=checkbox])]:pr-0', truncate && 'truncate', className)}
-    {...props}
-  />
+  <MantineTable.Td ref={ref} className={cn(classes.cell, truncate && classes.truncate, className)} {...props} />
 ));
 
 TableCell.displayName = 'TableCell';

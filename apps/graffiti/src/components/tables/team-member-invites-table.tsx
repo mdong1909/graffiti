@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { History, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import { useFateClient, useRequest, useView } from 'react-fate';
@@ -25,6 +26,8 @@ import { useCurrentTeam } from '~/providers/team';
 import { parseTeamTableSearchParams } from '~/shared/team-table-search-params';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+
+import classes from './tables.module.css';
 
 export const TeamMemberInvitesTable = () => (
   <Suspense fallback={<TeamMemberInvitesDataTable rows={[]} perPage={10} currentPage={1} totalPages={1} />}>
@@ -117,9 +120,13 @@ const TeamMemberInvitesTableContent = () => {
       cell: ({ row }) => {
         return (
           <AvatarWithText
-            avatarClass="h-12 w-12"
+            avatarClass={classes.avatarLarge}
             avatarFallback={row.original.email.slice(0, 1).toUpperCase()}
-            primaryText={<span className="font-semibold text-foreground/80">{row.original.email}</span>}
+            primaryText={
+              <Text span fw={600} inherit>
+                {row.original.email}
+              </Text>
+            }
           />
         );
       },
@@ -139,10 +146,10 @@ const TeamMemberInvitesTableContent = () => {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger>
-            <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
+            <MoreHorizontal size={20} className={classes.dimmedIcon} />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="w-52" align="start" forceMount>
+          <DropdownMenuContent className={classes.menu} align="start" forceMount>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
             <DropdownMenuItem
@@ -153,7 +160,7 @@ const TeamMemberInvitesTableContent = () => {
                 })
               }
             >
-              <History className="mr-2 h-4 w-4" />
+              <History size={16} className={classes.itemIcon} />
               Resend
             </DropdownMenuItem>
 
@@ -166,7 +173,7 @@ const TeamMemberInvitesTableContent = () => {
                   })
                 }
               >
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 size={16} className={classes.itemIcon} />
                 Remove
               </DropdownMenuItem>
             )}

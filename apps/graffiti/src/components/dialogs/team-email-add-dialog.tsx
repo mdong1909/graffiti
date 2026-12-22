@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZCreateTeamEmailVerificationMutationSchema } from '@graffiti/lib/types/team/schema';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -24,11 +24,12 @@ import type { z } from 'zod';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamEmailAddDialogProps = {
   teamId: number;
   trigger?: React.ReactNode;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZCreateTeamEmailFormSchema = ZCreateTeamEmailVerificationMutationSchema.pick({
   name: true,
@@ -106,8 +107,8 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
-          <Button variant="outline" loading={isPending} className="bg-background">
-            <Plus className="mr-1 -ml-1 h-5 w-5" />
+          <Button variant="outline" loading={isPending}>
+            <Plus size={20} className={classes.iconLeading} />
             Add email
           </Button>
         )}
@@ -117,14 +118,14 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
         <DialogHeader>
           <DialogTitle>Add team email</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.spaced}>
             A verification email will be sent to the provided email.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="name"
@@ -132,7 +133,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
                   <FormItem>
                     <FormLabel required>Name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder="eg. Legal" {...field} />
+                      <Input placeholder="eg. Legal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,7 +147,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
                   <FormItem>
                     <FormLabel required>Email</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder="example@example.com" {...field} />
+                      <Input placeholder="example@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

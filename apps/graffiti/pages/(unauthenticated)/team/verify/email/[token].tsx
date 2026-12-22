@@ -1,47 +1,47 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { useState } from 'react';
 
 import { postAppRoute } from '~/client/post-app-route';
+import { AuthMessage } from '~/components/pages/unauthenticated/auth-message';
 
 import type { Props } from './[token].server';
 
 export default function VerifyTeamEmailPage(data: Props) {
   if (data.state === 'InvalidLink') {
     return (
-      <div className="w-screen max-w-lg px-4">
-        <div className="w-full">
-          <h1 className="font-semibold text-4xl">Invalid link</h1>
-
-          <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            This link is invalid or has expired. Please contact your team to resend a verification.
-          </p>
-
+      <AuthMessage
+        title="Invalid link"
+        action={
           <Button asChild>
             <Link href="/">Return</Link>
           </Button>
-        </div>
-      </div>
+        }
+      >
+        <Text c="dimmed" size="sm">
+          This link is invalid or has expired. Please contact your team to resend a verification.
+        </Text>
+      </AuthMessage>
     );
   }
 
   if (data.state === 'AlreadyCompleted') {
     return (
-      <div className="w-screen max-w-lg px-4">
-        <div className="w-full">
-          <h1 className="font-semibold text-4xl">Team email already verified!</h1>
-
-          <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            You have already verified your email address for <strong>{data.teamName}</strong>.
-          </p>
-
+      <AuthMessage
+        title="Team email already verified!"
+        action={
           <Button asChild>
             <Link href="/">Continue</Link>
           </Button>
-        </div>
-      </div>
+        }
+      >
+        <Text c="dimmed" size="sm">
+          You have already verified your email address for <strong>{data.teamName}</strong>.
+        </Text>
+      </AuthMessage>
     );
   }
 
@@ -97,41 +97,41 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
 
   if (isVerified) {
     return (
-      <div className="w-screen max-w-lg px-4">
-        <div className="w-full">
-          <h1 className="font-semibold text-4xl">Team email verified!</h1>
-
-          <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            You have verified your email address for <strong>{teamName}</strong>.
-          </p>
-
+      <AuthMessage
+        title="Team email verified!"
+        action={
           <Button asChild>
             <Link href="/">Continue</Link>
           </Button>
-        </div>
-      </div>
+        }
+      >
+        <Text c="dimmed" size="sm">
+          You have verified your email address for <strong>{teamName}</strong>.
+        </Text>
+      </AuthMessage>
     );
   }
 
   return (
-    <div className="w-screen max-w-lg px-4">
-      <div className="w-full">
-        <h1 className="font-semibold text-4xl">Verify team email</h1>
-
-        <p className="mt-2 text-muted-foreground text-sm">
-          <strong>{teamName}</strong> would like to use <strong>{email}</strong> as their team email.
-        </p>
-
-        <p className="mt-2 text-muted-foreground text-sm">
-          They will be able to view documents associated with this email.
-        </p>
-
-        <p className="mt-2 mb-4 text-muted-foreground text-sm">Do not proceed if you are unsure about this request.</p>
-
+    <AuthMessage
+      title="Verify team email"
+      action={
         <Button loading={isPending} onClick={completeTeamEmailVerification}>
           Verify email
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <Text c="dimmed" size="sm">
+        <strong>{teamName}</strong> would like to use <strong>{email}</strong> as their team email.
+      </Text>
+
+      <Text c="dimmed" size="sm">
+        They will be able to view documents associated with this email.
+      </Text>
+
+      <Text c="dimmed" size="sm">
+        Do not proceed if you are unsure about this request.
+      </Text>
+    </AuthMessage>
   );
 };

@@ -1,7 +1,10 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link } from '@void/react';
 import { ShieldBanIcon } from 'lucide-react';
+
+import classes from './signing-status.module.css';
 
 /**
  * Intentionally shows no title, sender or branding since the content itself may be the abuse.
@@ -11,27 +14,25 @@ export const DocumentSigningSenderDisabledPage = () => {
   const user = sessionData?.user;
 
   return (
-    <div className="flex flex-col items-center pt-24 lg:pt-36 xl:pt-44">
-      <div className="flex flex-col items-center">
-        <div className="flex items-center gap-x-4">
-          <ShieldBanIcon className="h-10 w-10 text-destructive" />
+    <div className={classes.pageTall}>
+      <div className={classes.column}>
+        <div className={classes.headline}>
+          <ShieldBanIcon className={cn(classes.icon, classes.danger)} />
 
-          <h2 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            Sender Account Disabled
-          </h2>
+          <h2 className={classes.title}>Sender Account Disabled</h2>
         </div>
 
-        <p className="mt-6 max-w-[60ch] text-center text-muted-foreground text-sm">
+        <p className={cn(classes.text, classes.mt6)}>
           This document is no longer available to sign because the account that sent it has been disabled, likely due to
           spam or abuse.
         </p>
 
-        <p className="mt-2 max-w-[60ch] text-center text-muted-foreground text-sm">
+        <p className={cn(classes.text, classes.mt2)}>
           If you believe this is a mistake, please contact the sender directly.
         </p>
 
         {user && (
-          <Button className="mt-6" asChild>
+          <Button className={classes.mt6} asChild>
             <Link href="/">Return Home</Link>
           </Button>
         )}

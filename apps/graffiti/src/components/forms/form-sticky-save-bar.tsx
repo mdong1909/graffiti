@@ -1,9 +1,10 @@
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+
+import classes from './form-sticky-save-bar.module.css';
 
 const getScrollParent = (node: HTMLElement): HTMLElement | null => {
   let current = node.parentElement;
@@ -87,21 +88,7 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
 
   return (
     <>
-      <div
-        data-testid="form-sticky-save-bar"
-        className={cn(
-          'z-40 flex min-h-9 min-w-0 items-center gap-x-2 rounded-lg py-4 transition-[margin,padding,background-color,border-color,box-shadow] duration-200 md:gap-x-4',
-          isDirty ? 'sticky bottom-6' : '',
-          // On mobile the docked and floating states are geometrically identical (only
-          // paint changes): a horizontal bleed there overflows the narrow viewport and
-          // fights the IntersectionObserver (oscillation + partial hiding). From `sm` up
-          // there's room, so we restore the original chrome — the island bleeds 8px past
-          // the form when floating, and the buttons sit flush with the fields when docked.
-          isFloating
-            ? 'border border-border bg-background px-4 shadow-2xl sm:-mx-2'
-            : 'border border-transparent bg-transparent px-4 shadow-none sm:px-0',
-        )}
-      >
+      <div data-testid="form-sticky-save-bar" data-dirty={isDirty} data-floating={isFloating} className={classes.bar}>
         <AnimatePresence initial={false}>
           {isFloating && (
             <motion.div
@@ -112,15 +99,15 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="flex min-h-9 min-w-0 items-center gap-x-2 text-sm"
+              className={classes.notice}
             >
-              <AlertTriangleIcon className="h-5 w-5 flex-shrink-0 text-destructive" />
-              <span className="font-medium text-xs md:text-sm">You have unsaved changes</span>
+              <AlertTriangleIcon size={20} className={classes.noticeIcon} />
+              <span className={classes.noticeText}>You have unsaved changes</span>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="ml-auto flex flex-shrink-0 items-center gap-x-2">
+        <div className={classes.actions}>
           {!isFloating && resetToDefaults}
 
           {isDirty && (
@@ -129,14 +116,14 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
             </Button>
           )}
 
-          <Button type="submit" className="shrink-0" size="sm" loading={isSubmitting} disabled={!isDirty}>
+          <Button type="submit" size="sm" loading={isSubmitting} disabled={!isDirty}>
             Save changes
           </Button>
         </div>
       </div>
 
       {/* Sentinel: detects when the sticky bar is floating (stuck) vs settled (docked). */}
-      <div ref={sentinelRef} aria-hidden className="pointer-events-none h-px w-full" />
+      <div ref={sentinelRef} aria-hidden className={classes.sentinel} />
     </>
   );
 };

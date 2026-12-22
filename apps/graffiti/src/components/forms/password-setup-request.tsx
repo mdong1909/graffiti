@@ -1,8 +1,10 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box } from '@mantine/core';
 import { match } from 'ts-pattern';
 import { usePasswordSetupRequest } from '../../../src/client/use-password-setup-request';
+import classes from './form.module.css';
 
 export type PasswordSetupRequestProps = {
   className?: string;
@@ -29,9 +31,9 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
   }
 
   return (
-    <div className={className}>
+    <Box className={className}>
       {errorCode && (
-        <Alert className="mb-4" variant="destructive">
+        <Alert className={classes.spaceBelow} variant="destructive">
           <AlertTitle>An error occurred</AlertTitle>
           <AlertDescription>
             {match(errorCode)
@@ -44,6 +46,6 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
       <Button type="button" loading={isPending} onClick={requestSetupLink}>
         Send setup link
       </Button>
-    </div>
+    </Box>
   );
 };

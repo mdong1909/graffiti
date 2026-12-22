@@ -3,9 +3,8 @@ import type { TDropdownFieldMeta as DropdownFieldMeta } from '@graffiti/lib/type
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Separator } from '@graffiti/ui/primitives/separator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PlusIcon, Trash } from 'lucide-react';
+import { Box, Group } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -15,6 +14,8 @@ import {
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
 } from './editor-field-generic-field-forms';
+import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
+import classes from './editor-form.module.css';
 
 const ZDropdownFieldFormSchema = z.object({
   defaultValue: z.string().optional(),
@@ -136,7 +137,7 @@ export const EditorFieldDropdownForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
           {/* Todo: Envelopes This is buggy. */}
@@ -152,10 +153,7 @@ export const EditorFieldDropdownForm = ({
                     value={field.value ?? '-1'}
                     onValueChange={(value) => field.onChange(value === '-1' ? undefined : value)}
                   >
-                    <SelectTrigger
-                      data-testid="field-form-defaultValue"
-                      className="w-full bg-background text-muted-foreground"
-                    >
+                    <SelectTrigger data-testid="field-form-defaultValue">
                       <SelectValue placeholder="Default Value" />
                     </SelectTrigger>
                     <SelectContent position="popper">
@@ -176,33 +174,21 @@ export const EditorFieldDropdownForm = ({
             )}
           />
 
-          <div className="mt-1">
+          <Box mt={4}>
             <EditorGenericRequiredField formControl={form.control} />
-          </div>
+          </Box>
 
           <EditorGenericReadOnlyField formControl={form.control} />
 
-          <section className="space-y-2">
-            <div className="-mx-4 mt-2 mb-4">
-              <Separator />
-            </div>
-
-            <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">Dropdown values</p>
-
-              <button type="button" data-testid="field-form-values-add" onClick={addValue}>
-                <PlusIcon className="h-4 w-4" />
-              </button>
-            </div>
-
-            <ul className="space-y-2">
+          <EditorFormValuesSection title="Dropdown values" onAdd={addValue}>
+            <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
-                <li key={`dropdown-value-${index}`} className="flex flex-row gap-2">
+                <Group component="li" key={`dropdown-value-${index}`} gap={8} wrap="nowrap" align="flex-start">
                   <FormField
                     control={form.control}
                     name={`values.${index}.value`}
                     render={({ field }) => (
-                      <FormItem className="w-full">
+                      <FormItem className={classes.grow}>
                         <FormControl>
                           <Input data-testid={`field-form-values-${index}-value`} {...field} />
                         </FormControl>
@@ -211,18 +197,11 @@ export const EditorFieldDropdownForm = ({
                     )}
                   />
 
-                  <button
-                    type="button"
-                    data-testid={`field-form-values-${index}-remove`}
-                    className="flex h-10 w-10 items-center justify-center text-slate-500 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => removeValue(index)}
-                  >
-                    <Trash className="h-5 w-5" />
-                  </button>
-                </li>
+                  <EditorFormRemoveValueButton index={index} onClick={() => removeValue(index)} />
+                </Group>
               ))}
-            </ul>
-          </section>
+            </EditorFormValueList>
+          </EditorFormValuesSection>
         </fieldset>
       </form>
     </Form>

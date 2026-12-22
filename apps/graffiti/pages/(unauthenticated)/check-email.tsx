@@ -1,20 +1,23 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 
 export default function CheckEmailPage() {
   return (
-    <div className="w-screen max-w-lg px-4">
-      <div className="w-full">
-        <h1 className="font-semibold text-4xl">Email sent!</h1>
+    <Stack gap="md" w="100%" maw="32rem">
+      <Stack gap="xs">
+        <Title order={1}>Email sent!</Title>
 
-        <p className="mt-2 mb-4 text-muted-foreground text-sm">
+        <Text c="dimmed" size="sm">
           A password reset email has been sent, if you have an account you should see it in your inbox shortly.
-        </p>
+        </Text>
+      </Stack>
 
+      <Box>
         <Button asChild>
           <Link href="/signin">Return to sign in</Link>
         </Button>
-      </div>
-    </div>
+      </Box>
+    </Stack>
   );
 }

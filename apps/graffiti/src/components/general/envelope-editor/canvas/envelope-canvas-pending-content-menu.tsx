@@ -1,4 +1,7 @@
+import { cn } from '@graffiti/ui/lib/utils';
+
 import type { ContentDragDropItem } from '../envelope-editor-content-drag-drop';
+import classes from './envelope-canvas.module.css';
 
 type EnvelopeCanvasPendingContentMenuProps = {
   items: Array<ContentDragDropItem>;
@@ -8,18 +11,10 @@ type EnvelopeCanvasPendingContentMenuProps = {
 
 export const EnvelopeCanvasPendingContentMenu = ({ items, onSelectItem }: EnvelopeCanvasPendingContentMenuProps) => {
   return (
-    <div
-      // Don't use darkmode for this component, it should look the same for both light/dark modes.
-      className="flex w-max items-center gap-x-1 rounded-md border border-gray-300 bg-white p-1 text-gray-500 shadow-sm"
-    >
+    <div className={cn(classes.pendingMenu, classes.pendingContentMenu)}>
       {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          onClick={() => onSelectItem(item)}
-          className="flex flex-shrink-0 items-center gap-x-1.5 rounded-sm px-2 py-1 text-xs hover:bg-gray-100 hover:text-gray-600"
-        >
-          <item.icon className="h-3.5 w-3.5" />
+        <button key={item.key} type="button" onClick={() => onSelectItem(item)} className={classes.pendingMenuButton}>
+          <item.icon size={14} />
           {item.name}
         </button>
       ))}

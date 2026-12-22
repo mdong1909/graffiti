@@ -1,4 +1,5 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link } from '@void/react';
@@ -8,6 +9,7 @@ import { DocumentSigningAuthPageView } from '~/components/general/document-signi
 import { RecipientBranding } from '~/components/general/recipient-branding';
 import { useCspNonce } from '~/utils/nonce';
 import { truncateTitle } from '~/utils/truncate-title';
+import classes from '~/components/general/document-signing/signing-status.module.css';
 
 import type { Props } from './expired.server';
 
@@ -30,27 +32,25 @@ export default function ExpiredSigningPage(props: Props) {
   return (
     <>
       <RecipientBranding branding={branding} cspNonce={cspNonce} />
-      <div className="flex flex-col items-center pt-24 lg:pt-36 xl:pt-44">
-        <Badge variant="neutral" size="default" title={title} className="mb-6 rounded-xl border bg-transparent">
+      <div className={classes.pageTall}>
+        <Badge variant="neutral" size="default" title={title} className={classes.titleBadge}>
           {truncateTitle(title ?? '')}
         </Badge>
 
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-x-4">
-            <TimerOffIcon className="h-10 w-10 text-orange-500" />
+        <div className={classes.column}>
+          <div className={classes.headline}>
+            <TimerOffIcon className={cn(classes.icon, classes.warning)} />
 
-            <h2 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-              Signing Deadline Expired
-            </h2>
+            <h2 className={classes.title}>Signing Deadline Expired</h2>
           </div>
 
-          <p className="mt-6 max-w-[60ch] text-center text-muted-foreground text-sm">
+          <p className={cn(classes.text, classes.mt6)}>
             The signing deadline for this document has passed. Please contact the document owner if you need a new copy
             to sign.
           </p>
 
           {user && (
-            <Button className="mt-6" asChild>
+            <Button className={classes.mt6} asChild>
               <Link href={`/`}>Return Home</Link>
             </Button>
           )}

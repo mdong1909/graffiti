@@ -1,0 +1,65 @@
+@layer app {
+  .main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    overflow: hidden;
+    padding: 3rem 1rem;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* The pattern spills past the page on every side, sized to the screen within bounds. */
+  .pattern {
+    position: absolute;
+    inset: calc(-1 * min(600px, max(400px, 60vw)));
+    z-index: -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+  }
+
+  .patternImage {
+    mask: radial-gradient(rgb(255 255 255 / 100%) 0%, transparent 80%);
+  }
+
+  [data-mantine-color-scheme='dark'] .patternImage {
+    filter: brightness(95%) contrast(70%) invert(100%) sepia(100%);
+  }
+
+  .page {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .footer {
+    z-index: 10;
+    width: 100%;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .main {
+      padding: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .main {
+      padding: 6rem;
+    }
+  }
+}

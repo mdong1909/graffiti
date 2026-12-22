@@ -16,6 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -23,6 +24,7 @@ import { z } from 'zod';
 
 import { AdminResultView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminTeamDeleteDialogProps = {
   teamId: number;
@@ -104,8 +106,11 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
           <DialogTitle>Delete team</DialogTitle>
 
           <DialogDescription>
-            You are about to delete <span className="font-semibold">{teamName}</span>. This action is not reversible.
-            All documents will be orphaned to the deleted-account service account.
+            You are about to delete{' '}
+            <Text span fw={600}>
+              {teamName}
+            </Text>
+            . This action is not reversible. All documents will be orphaned to the deleted-account service account.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,17 +123,17 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="teamName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Confirm by typing <span className="text-destructive">{deleteMessage}</span>
+                      Confirm by typing <span className={classes.danger}>{deleteMessage}</span>
                     </FormLabel>
                     <FormControl>
-                      <Input className="bg-background" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -139,7 +144,7 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
                 control={form.control}
                 name="sendEmailToOwner"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormItem className={classes.checkRow}>
                     <FormControl>
                       <Checkbox
                         id="admin-delete-team-send-email"
@@ -148,10 +153,7 @@ export const AdminTeamDeleteDialog = ({ teamId, teamName, trigger }: AdminTeamDe
                       />
                     </FormControl>
 
-                    <label
-                      htmlFor="admin-delete-team-send-email"
-                      className="font-normal text-muted-foreground text-sm leading-snug"
-                    >
+                    <label htmlFor="admin-delete-team-send-email" className={classes.checkLabel}>
                       Email the team owner to notify them of the deletion.
                     </label>
                   </FormItem>

@@ -1,6 +1,9 @@
 import type { GetSignerConversionMonthlyResult } from '@graffiti/lib/server-only/user/get-signer-conversion';
+import { Title } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+
+import classes from './admin-chart.module.css';
 
 export type AdminStatsSignerConversionChartProps = {
   className?: string;
@@ -25,9 +28,11 @@ export const AdminStatsSignerConversionChart = ({
 
   return (
     <div className={className}>
-      <div className="flex flex-1 flex-col justify-center rounded-2xl border border-border p-6 pl-2">
-        <div className="mb-6 flex px-4">
-          <h3 className="font-semibold text-lg">{title}</h3>
+      <div className={classes.chart}>
+        <div className={classes.header}>
+          <Title order={3} size="h4">
+            {title}
+          </Title>
         </div>
 
         <ResponsiveContainer width="100%" height={400}>
@@ -37,15 +42,15 @@ export const AdminStatsSignerConversionChart = ({
 
             <Tooltip
               labelStyle={{
-                color: 'hsl(var(--primary-foreground))',
+                color: 'var(--mantine-color-text)',
               }}
               formatter={(value, name) => [Number(value).toLocaleString('en-US'), name === 'Recipients']}
-              cursor={{ fill: 'hsl(var(--primary) / 10%)' }}
+              cursor={{ fill: 'var(--mantine-primary-color-light)' }}
             />
 
             <Bar
               dataKey={cummulative ? 'signed_count' : 'count'}
-              fill="hsl(var(--primary))"
+              fill="var(--mantine-primary-color-filled)"
               radius={[4, 4, 0, 0]}
               maxBarSize={60}
               label="Recipients"

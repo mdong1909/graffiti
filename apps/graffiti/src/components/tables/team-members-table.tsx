@@ -13,8 +13,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Group, Skeleton, Stack, Text } from '@mantine/core';
 import { EditIcon, MoreHorizontal, Trash2Icon } from 'lucide-react';
 import { Suspense } from 'react';
 import { useListView, useRequest, useView, useViews } from 'react-fate';
@@ -28,6 +28,7 @@ import { useCurrentTeam } from '~/providers/team';
 import { TeamMemberDeleteDialog } from '../dialogs/team-member-delete-dialog';
 import type { TeamMemberDeleteDisableReason } from '../dialogs/team-member-delete-dialog';
 import { TeamMemberUpdateDialog } from '../dialogs/team-member-update-dialog';
+import classes from './tables.module.css';
 
 export const TeamMembersTable = () => {
   return (
@@ -100,9 +101,13 @@ const TeamMembersTableContent = () => {
 
         return (
           <AvatarWithText
-            avatarClass="h-12 w-12"
+            avatarClass={classes.avatarLarge}
             avatarFallback={avatarFallbackText}
-            primaryText={<span className="font-semibold text-foreground/80">{row.original.name}</span>}
+            primaryText={
+              <Text span fw={600} inherit>
+                {row.original.name}
+              </Text>
+            }
             secondaryText={row.original.email}
           />
         );
@@ -118,10 +123,10 @@ const TeamMembersTableContent = () => {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger>
-            <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
+            <MoreHorizontal size={20} className={classes.dimmedIcon} />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="w-52" align="start" forceMount>
+          <DropdownMenuContent className={classes.menu} align="start" forceMount>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
             <TeamMemberUpdateDialog
@@ -139,7 +144,7 @@ const TeamMembersTableContent = () => {
                   onSelect={(e) => e.preventDefault()}
                   title="Update team member role"
                 >
-                  <EditIcon className="mr-2 h-4 w-4" />
+                  <EditIcon size={16} className={classes.itemIcon} />
                   Update role
                 </DropdownMenuItem>
               }
@@ -154,7 +159,7 @@ const TeamMembersTableContent = () => {
               disableReason={getDeleteDisableReason(row.original)}
               trigger={
                 <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
-                  <Trash2Icon className="mr-2 h-4 w-4" />
+                  <Trash2Icon size={16} className={classes.itemIcon} />
                   Remove
                 </DropdownMenuItem>
               }
@@ -166,7 +171,7 @@ const TeamMembersTableContent = () => {
   ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
 
   return (
-    <div className="space-y-8">
+    <Stack gap="xl">
       <DataTable
         columns={columns}
         data={results.data}
@@ -177,7 +182,7 @@ const TeamMembersTableContent = () => {
       >
         {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
       </DataTable>
-    </div>
+    </Stack>
   );
 };
 
@@ -194,21 +199,21 @@ const TeamMembersTableSkeleton = () => {
         rows: 3,
         component: (
           <>
-            <TableCell className="w-1/2 py-4 pr-4">
-              <div className="flex w-full flex-row items-center">
-                <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
+            <TableCell className={classes.skeletonCellHalf}>
+              <Group w="100%" gap={0} wrap="nowrap">
+                <Skeleton h={48} w={48} circle className={classes.noShrink} />
 
-                <div className="ml-2 flex flex-grow flex-col">
-                  <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
-                  <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
-                </div>
-              </div>
+                <Stack ml="xs" gap={0} flex={1}>
+                  <Skeleton h={16} w="33%" maw={128} />
+                  <Skeleton mt={4} h={16} w="50%" maw={192} />
+                </Stack>
+              </Group>
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-6 rounded-full" />
+              <Skeleton h={16} w={24} radius="xl" />
             </TableCell>
           </>
         ),

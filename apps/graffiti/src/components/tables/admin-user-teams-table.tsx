@@ -20,6 +20,7 @@ import {
 } from '~/client/admin/users-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import classes from './tables.module.css';
 
 type AdminUserTeamsTableProps = {
   userId: number;
@@ -69,12 +70,12 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         cell: ({ row }) => (
           <HoverCard>
             <HoverCardTrigger asChild>
-              <Link href={`/admin/teams/${row.original.teamId}`} className="hover:underline">
+              <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
                 {row.original.name}
               </Link>
             </HoverCardTrigger>
-            <HoverCardContent className="w-auto font-mono text-muted-foreground text-xs" align="start">
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <HoverCardContent className={classes.idCard} align="start">
+              <dl className={classes.idList}>
                 <dt>id</dt>
                 <dd>{row.original.teamId}</dd>
                 <dt>url</dt>

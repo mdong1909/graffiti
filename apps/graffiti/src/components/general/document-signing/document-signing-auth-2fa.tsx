@@ -8,6 +8,7 @@ import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -85,7 +86,7 @@ export const DocumentSigningAuth2FA = ({
 
   if (!user?.twoFactorEnabled && !is2FASetupSuccessful) {
     return (
-      <div className="space-y-4">
+      <Stack gap="md">
         <Alert variant="warning">
           <AlertDescription>
             <p>
@@ -122,10 +123,10 @@ export const DocumentSigningAuth2FA = ({
                 ))
                 .exhaustive()}
             </p>
-            <p className="mt-2">
+            <Text inherit mt="xs">
               By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
               using email password.
-            </p>
+            </Text>
           </AlertDescription>
         </Alert>
         <DialogFooter>
@@ -135,7 +136,7 @@ export const DocumentSigningAuth2FA = ({
 
           <EnableAuthenticatorAppDialog onSuccess={() => setIs2FASetupSuccessful(true)} />
         </DialogFooter>
-      </div>
+      </Stack>
     );
   }
 
@@ -143,7 +144,7 @@ export const DocumentSigningAuth2FA = ({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
         <fieldset disabled={isCurrentlyAuthenticating}>
-          <div className="space-y-4">
+          <Stack gap="md">
             <FormField
               control={form.control}
               name="token"
@@ -186,7 +187,7 @@ export const DocumentSigningAuth2FA = ({
                 Sign
               </Button>
             </DialogFooter>
-          </div>
+          </Stack>
         </fieldset>
       </form>
     </Form>

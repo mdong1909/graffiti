@@ -1,0 +1,578 @@
+/*
+ * Motion: named durations, easings, and animation presets. Reach for these before writing a
+ * duration or a curve by hand. A preset is a whole `animation` value:
+ *
+ *   animation: var(--gravity-motion-enter);
+ *
+ * Reduced motion is handled here, once: under `prefers-reduced-motion: reduce` each preset lands
+ * on its final frame at once (or stops, for loops), and moves take no time. Scene changes are the
+ * exception: they still fade. Code using a preset needs no media query of its own. The query
+ * follows the person's Motion setting (`data-gravity-motion` on <html>), like every stylesheet's:
+ * `@gravity/tooling/vite` rewrites it so Reduce turns it on and Full off, whatever the device says.
+ */
+:root {
+  /* Hovers, color changes, and small fades. */
+  --gravity-duration-fast: 120ms;
+  /* A surface opening from a control or beside the page: a floating panel, the sidebar widening. */
+  --gravity-duration-open: 180ms;
+  /* Overlays and panels fading in or out. */
+  --gravity-duration-base: 240ms;
+  /* Something moving to a new place, like the tour's spotlight going to its next target. */
+  --gravity-duration-move: 420ms;
+  /* How long placeholders wait before showing, so a quick load never flashes them. */
+  --gravity-delay-appear: 150ms;
+  /* Easing someone else's cursor or caret between their throttled updates, linear. */
+  --gravity-duration-glide: 90ms;
+  /* A cursor's tag folding to its avatar once its person stops moving, on --gravity-ease-settle. */
+  --gravity-duration-fold: var(--gravity-duration-base);
+
+  --gravity-ease: ease;
+  /* Quick to start with a long, soft landing: the tour and first run. */
+  --gravity-ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Items arriving in a list or grid: the org chart, the live strip, the tool grid. */
+  --gravity-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Back and forth, or across and back: the header's progress sweep and the beckon pulse. */
+  --gravity-ease-sweep: cubic-bezier(0.45, 0, 0.55, 1);
+  /* Snapping into place with almost no landing: a VoidZero mark's bolt striking. */
+  --gravity-ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+
+  /* A placeholder fading in after `--gravity-delay-appear`. */
+  --gravity-motion-appear: gravity-appear var(--gravity-duration-fast) ease-out var(--gravity-delay-appear) both;
+  /*
+   * The same fade, waiting for the surface it sits in to finish opening (`--gravity-duration-open`),
+   * so it never shows clipped: the sidebar's Customize controls once the sidebar has widened.
+   */
+  --gravity-motion-appear-after-open: gravity-appear var(--gravity-duration-fast) var(--gravity-ease)
+    var(--gravity-duration-open) both;
+  /* An overlay or a surface fading in at once, with nothing moving: Edit profile's veil. */
+  --gravity-motion-fade: gravity-appear var(--gravity-duration-base) var(--gravity-ease) both;
+  /* Content arriving: fades in while rising `--gravity-enter-distance` (6px). */
+  --gravity-motion-enter: gravity-enter 320ms var(--gravity-ease-settle) both;
+  /*
+   * One scene giving way to the next, like first run's steps or the welcome's two beats: the
+   * outgoing leaves with `scene-out`, fading while it rises `--gravity-exit-distance` (6px) and
+   * scales to `--gravity-exit-scale` (1), and the incoming arrives with `scene-in`, fading in while
+   * it rises `--gravity-enter-distance` (6px). Start the incoming `--gravity-duration-fast` after the
+   * outgoing, so it arrives as the old one is nearly gone. Under reduced motion both still fade,
+   * without moving: a whole scene swapping at once reads as a glitch.
+   */
+  --gravity-motion-scene-in: gravity-enter var(--gravity-duration-move) var(--gravity-ease-settle) both;
+  --gravity-motion-scene-out: gravity-exit var(--gravity-duration-base) var(--gravity-ease) both;
+  /*
+   * A surface opened from a control, like a floating panel: `pop-in` grows it from
+   * `--gravity-pop-scale` (0.96) while it fades in, about its `transform-origin`, the side the
+   * control is on, so it seems to come out of it; `pop-out` shrinks it back to 0.98 faster as it
+   * closes. Under reduced motion both only fade.
+   */
+  --gravity-motion-pop-in: gravity-pop-in var(--gravity-duration-open) var(--gravity-ease-enter) both;
+  --gravity-motion-pop-out: gravity-pop-out var(--gravity-duration-fast) ease-in both;
+  /* A skeleton's slow fade while it waits, matching Mantine's. */
+  --gravity-motion-pulse: gravity-pulse 1.5s linear infinite;
+  /* A highlight crossing its track, repeating: a progress bar's sheen. */
+  --gravity-motion-sweep: gravity-sweep 1.2s var(--gravity-ease-sweep) infinite;
+  /*
+   * The same, leaving a point and growing as it goes: the header's sweep, which starts under the
+   * logo's dot. `--gravity-sweep-from` is where it starts, as an offset from its left edge.
+   */
+  --gravity-motion-sweep-out: gravity-sweep-out 1.2s var(--gravity-ease-sweep) infinite;
+  /* One soft light crossing every skeleton bone at once while content loads. */
+  --gravity-motion-shimmer: gravity-shimmer 1.8s var(--gravity-ease-sweep) infinite;
+  /*
+   * Round and round, at the steady speed of a circular orbit: the loader. Under reduced motion it
+   * turns slowly instead of stopping, since a spinner that stops says nothing.
+   */
+  --gravity-motion-orbit: gravity-orbit 1.4s linear infinite;
+  /* An idle loop: a slow, small swell, like a sleeping mascot. */
+  --gravity-motion-breathe: gravity-breathe 4.5s ease-in-out infinite;
+  /*
+   * Asks to be clicked: the element's border glows in `--gravity-beckon-color` (plum by default),
+   * pulses three times, then holds a soft glow. Remove it once it's been answered.
+   */
+  --gravity-motion-beckon: gravity-beckon 1.4s var(--gravity-ease-sweep) 3 both;
+  /* The same, quieter: two gentle pulses, then the soft glow. */
+  --gravity-motion-beckon-quiet: gravity-beckon-quiet 1.8s var(--gravity-ease-sweep) 2 both;
+  /* The same pulse, never settling, for something that waits on an answer beside it. */
+  --gravity-motion-beckon-loop: gravity-beckon 1.6s var(--gravity-ease-sweep) infinite both;
+  /*
+   * The item an address names (`#post-…`, `#comment-…`), lit in `--gravity-highlight-color` when
+   * it opens and fading back to the item's own background over a couple of seconds. It washes the item and a margin of
+   * `--gravity-highlight-spread` (6px) around it, without moving anything, so reduced motion
+   * keeps it.
+   */
+  --gravity-motion-highlight: gravity-highlight 2.4s var(--gravity-ease);
+
+  /*
+   * A monitor warming up, in four layers that share one clock (about 4.2s). The beam: a bright line
+   * opens across the glass, widens to fill it, and flickers out. The noise: a screen of random
+   * characters shows as the beam fades, then clears. The splash: a logo drawn a row at a time,
+   * held, and cleared. The screen: whatever the monitor shows, flickering on last. Easter eggs
+   * only; each layer stays hidden until its preset runs.
+   */
+  --gravity-motion-crt-beam: gravity-crt-beam 1100ms linear both;
+  --gravity-motion-crt-noise: gravity-crt-noise 1300ms linear 450ms both;
+  --gravity-motion-crt-splash: gravity-crt-splash 1800ms linear 1700ms both;
+  --gravity-motion-crt-screen: gravity-crt-screen 800ms linear 3400ms both;
+  --gravity-motion-crt-off: gravity-crt-off 380ms ease-in both;
+  --gravity-motion-crt-flicker: gravity-crt-flicker 7s linear infinite;
+
+  /*
+   * Other people acting on the page you're on. Someone else's pointer clicking: it presses down
+   * from its tip to 80% quickly, holds, and springs back on --gravity-ease-settle. Only for a click
+   * that changes something.
+   */
+  --gravity-motion-press: gravity-press 300ms both;
+  /* Where someone else clicked: one ring grows from a fifth of its size and fades. */
+  --gravity-motion-ripple: gravity-ripple 560ms var(--gravity-ease-enter) both;
+  /* Someone leaving who's here: their avatar fades while shrinking to 85%. */
+  --gravity-motion-leave: gravity-leave var(--gravity-duration-base) var(--gravity-ease) both;
+  /*
+   * Is typing's dots, each hopping in turn: the ball and the shadow under it, sized by
+   * `--gravity-hop-size` (6px) and staggered with `animation-delay`.
+   */
+  --gravity-motion-hop: gravity-hop 1.2s infinite;
+  --gravity-motion-hop-shadow: gravity-hop-shadow 1.2s infinite;
+  --gravity-hop-size: 6px;
+
+  --gravity-beckon-color: var(--mantine-color-plum-6);
+  --gravity-highlight-color: color-mix(in srgb, var(--mantine-color-plum-1) 45%, transparent);
+  --gravity-highlight-spread: 6px;
+}
+
+/*
+ * Dark values go here, not in light-dark() above: Mantine's PostCSS preset rewrites light-dark()
+ * inside :root to "[data-mantine-color-scheme='dark'] :root", which never matches, since the
+ * attribute is on <html>, the root itself.
+ */
+:root[data-mantine-color-scheme='dark'] {
+  --gravity-beckon-color: var(--mantine-color-plum-4);
+  --gravity-highlight-color: color-mix(in srgb, var(--mantine-color-plum-5) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gravity-duration-move: 0ms;
+    --gravity-motion-appear: gravity-appear 1ms var(--gravity-delay-appear) both;
+    --gravity-motion-enter: gravity-appear 1ms both;
+    --gravity-motion-fade: gravity-appear 1ms both;
+    --gravity-motion-scene-in: gravity-appear var(--gravity-duration-base) var(--gravity-ease) both;
+    --gravity-motion-scene-out: gravity-vanish var(--gravity-duration-base) var(--gravity-ease) both;
+    --gravity-motion-pop-in: gravity-appear var(--gravity-duration-fast) var(--gravity-ease) both;
+    --gravity-motion-pop-out: gravity-vanish var(--gravity-duration-fast) var(--gravity-ease) both;
+    --gravity-motion-pulse: none;
+    --gravity-motion-sweep: none;
+    --gravity-motion-sweep-out: none;
+    --gravity-motion-shimmer: none;
+    --gravity-motion-orbit: gravity-orbit 3s linear infinite;
+    --gravity-motion-breathe: none;
+    --gravity-motion-beckon: gravity-beckon 1ms both;
+    --gravity-motion-beckon-quiet: gravity-beckon-quiet 1ms both;
+    --gravity-motion-beckon-loop: gravity-beckon 1ms both;
+    --gravity-motion-crt-beam: none;
+    --gravity-motion-crt-noise: none;
+    --gravity-motion-crt-splash: none;
+    --gravity-motion-crt-screen: gravity-appear 1ms both;
+    --gravity-motion-crt-off: none;
+    --gravity-motion-crt-flicker: none;
+    --gravity-duration-glide: 0ms;
+    --gravity-duration-fold: 0ms;
+    --gravity-motion-press: none;
+    --gravity-motion-ripple: gravity-ripple-still 640ms linear both;
+    --gravity-motion-leave: gravity-vanish 1ms both;
+    --gravity-motion-hop: none;
+    --gravity-motion-hop-shadow: none;
+  }
+}
+
+@keyframes gravity-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gravity-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--gravity-enter-distance, 6px);
+  }
+}
+
+@keyframes gravity-exit {
+  to {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--gravity-exit-distance, 6px));
+    scale: var(--gravity-exit-scale, 1);
+  }
+}
+
+@keyframes gravity-vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gravity-pop-in {
+  from {
+    opacity: 0;
+    scale: var(--gravity-pop-scale, 0.96);
+  }
+}
+
+@keyframes gravity-pop-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes gravity-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* `--gravity-sweep-to` is how far it travels, in its own widths: 334% crosses a track 3⅓ times its width. */
+@keyframes gravity-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(var(--gravity-sweep-to, 334%));
+  }
+}
+
+@keyframes gravity-sweep-out {
+  from {
+    transform: translateX(var(--gravity-sweep-from, 0px)) scaleX(0.1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--gravity-sweep-to, 334%)) scaleX(1);
+  }
+}
+
+/*
+ * A highlight `--gravity-shimmer-width` wide (half the window) crossing from just off one side of
+ * the element to the far side of the window. Every bone moves the same distance at the same pace,
+ * so bones that line up read as one light passing over them all.
+ */
+@keyframes gravity-shimmer {
+  from {
+    transform: translateX(calc(var(--gravity-shimmer-width, 50vw) * -1));
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes gravity-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes gravity-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.025 1.045;
+  }
+}
+
+/* Both beckons start and end on the same soft glow, so they settle into it. */
+@keyframes gravity-beckon {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--gravity-beckon-color),
+      0 0 8px 1px color-mix(in srgb, var(--gravity-beckon-color) 40%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px var(--gravity-beckon-color),
+      0 0 18px 6px color-mix(in srgb, var(--gravity-beckon-color) 75%, transparent);
+  }
+}
+
+@keyframes gravity-beckon-quiet {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1.5px var(--gravity-beckon-color),
+      0 0 6px 0 color-mix(in srgb, var(--gravity-beckon-color) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--gravity-beckon-color),
+      0 0 12px 3px color-mix(in srgb, var(--gravity-beckon-color) 50%, transparent);
+  }
+}
+
+/*
+ * The beam: a line opens across the middle, widens to the whole glass, then flickers out. Its
+ * color is the phosphor at full brightness, so it reads as the tube lighting up.
+ */
+@keyframes gravity-crt-beam {
+  0% {
+    opacity: 0;
+    scale: 0 0.012;
+    animation-timing-function: ease-out;
+  }
+  6% {
+    opacity: 1;
+    scale: 0.04 0.012;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  34% {
+    opacity: 1;
+    scale: 1 0.012;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  58% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  68% {
+    opacity: 0.55;
+  }
+  76% {
+    opacity: 0.85;
+  }
+  86% {
+    opacity: 0.25;
+  }
+  93% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+
+/* Random characters as the beam clears, dim and flickering, then gone. */
+@keyframes gravity-crt-noise {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.55;
+  }
+  16% {
+    opacity: 0.25;
+  }
+  26% {
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Drawn a row at a time, held, then cleared. `--gravity-crt-rows` is how many rows it has. */
+@keyframes gravity-crt-splash {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 100% 0);
+    animation-timing-function: steps(var(--gravity-crt-rows, 25), end);
+  }
+  50% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  86% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  91% {
+    opacity: 0.3;
+  }
+  96% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Switched off: what's on the glass collapses to a line, then to nothing. */
+@keyframes gravity-crt-off {
+  0% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  60% {
+    opacity: 1;
+    scale: 1 0.02;
+  }
+  100% {
+    opacity: 0;
+    scale: 0 0.02;
+  }
+}
+
+/* The tube's brightness wavering by a few percent, now and then a little more. Opacity only. */
+@keyframes gravity-crt-flicker {
+  0%,
+  100% {
+    opacity: 0.02;
+  }
+  12% {
+    opacity: 0.05;
+  }
+  14% {
+    opacity: 0.01;
+  }
+  31% {
+    opacity: 0.04;
+  }
+  47% {
+    opacity: 0.02;
+  }
+  62% {
+    opacity: 0.07;
+  }
+  63% {
+    opacity: 0.02;
+  }
+  80% {
+    opacity: 0.045;
+  }
+}
+
+/* What the monitor shows, catching a few times before it holds. */
+@keyframes gravity-crt-screen {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  34% {
+    opacity: 0.15;
+  }
+  52% {
+    opacity: 0.9;
+  }
+  68% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes gravity-highlight {
+  0%,
+  35% {
+    background-color: var(--gravity-highlight-color);
+    box-shadow: 0 0 0 var(--gravity-highlight-spread) var(--gravity-highlight-color);
+  }
+  100% {
+    box-shadow: 0 0 0 var(--gravity-highlight-spread) transparent;
+  }
+}
+
+/* Down fast, a short hold, then up with a soft landing. Scale it from the pointer's tip. */
+@keyframes gravity-press {
+  0% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  22% {
+    scale: 0.8;
+  }
+  48% {
+    scale: 0.8;
+    animation-timing-function: var(--gravity-ease-settle);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes gravity-ripple {
+  from {
+    scale: 0.2;
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.5;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+/* The ripple under reduced motion: half its size, fading where it is. */
+@keyframes gravity-ripple-still {
+  from {
+    scale: 0.55;
+    opacity: 0.85;
+  }
+  to {
+    scale: 0.55;
+    opacity: 0;
+  }
+}
+
+@keyframes gravity-leave {
+  to {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* A ball squashing as it lands and leaves, a hop the height of itself, then a rest. */
+@keyframes gravity-hop {
+  0% {
+    translate: 0 0;
+    scale: 1.1 0.88;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    scale: 1;
+  }
+  30% {
+    translate: 0 calc(var(--gravity-hop-size) * -1.1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  56% {
+    translate: 0 0;
+    scale: 1;
+  }
+  60% {
+    scale: 1.1 0.88;
+  }
+  66%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes gravity-hop-shadow {
+  0%,
+  56%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  30% {
+    scale: 0.5;
+    opacity: 0.35;
+  }
+}

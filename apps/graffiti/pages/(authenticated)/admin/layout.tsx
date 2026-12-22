@@ -1,4 +1,5 @@
 import { getAdminNavGroups, findActiveSettingsNav, getSettingsNavCrumbs } from '@graffiti/lib/utils/settings-nav';
+import { VisuallyHidden } from '@mantine/core';
 import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 
@@ -46,7 +47,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       }
     >
       {/* Page titles are `SettingsHeader` h2s, so the panel name is the h1 for screen readers. */}
-      <h1 className="sr-only">Admin Panel</h1>
+      <VisuallyHidden component="h1">Admin Panel</VisuallyHidden>
 
       <SettingsScopeBreadcrumb
         scope="admin"

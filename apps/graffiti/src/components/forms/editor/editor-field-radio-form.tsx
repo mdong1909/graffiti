@@ -4,8 +4,7 @@ import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { PlusIcon, Trash } from 'lucide-react';
+import { Group } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -17,6 +16,8 @@ import {
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
 } from './editor-field-generic-field-forms';
+import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
+import classes from './editor-form.module.css';
 
 const ZRadioFieldFormSchema = ZRadioFieldMeta.pick({
   label: true,
@@ -108,7 +109,7 @@ export const EditorFieldRadioForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
           <FormField
@@ -119,10 +120,7 @@ export const EditorFieldRadioForm = ({
                 <FormLabel>Direction</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      data-testid="field-form-direction"
-                      className="w-full bg-background text-muted-foreground"
-                    >
+                    <SelectTrigger data-testid="field-form-direction">
                       <SelectValue placeholder="Select direction" />
                     </SelectTrigger>
                     <SelectContent position="popper">
@@ -142,22 +140,10 @@ export const EditorFieldRadioForm = ({
 
           <EditorGenericHideLabelField formControl={form.control} />
 
-          <section className="space-y-2">
-            <div className="-mx-4 mt-2 mb-4">
-              <Separator />
-            </div>
-
-            <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">Radio values</p>
-
-              <button type="button" data-testid="field-form-values-add" onClick={addValue}>
-                <PlusIcon className="h-4 w-4" />
-              </button>
-            </div>
-
-            <ul className="space-y-2">
+          <EditorFormValuesSection title="Radio values" onAdd={addValue}>
+            <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
-                <li key={`radio-value-${index}`} className="flex flex-row items-center gap-2">
+                <Group component="li" key={`radio-value-${index}`} gap={8} wrap="nowrap">
                   <FormField
                     control={form.control}
                     name={`values.${index}.checked`}
@@ -166,7 +152,6 @@ export const EditorFieldRadioForm = ({
                         <FormControl>
                           <Checkbox
                             data-testid={`field-form-values-${index}-checked`}
-                            className="h-5 w-5 border-foreground/30 data-[state=checked]:bg-primary"
                             checked={field.value}
                             onCheckedChange={(value) => {
                               // Uncheck all other values.
@@ -193,26 +178,19 @@ export const EditorFieldRadioForm = ({
                     control={form.control}
                     name={`values.${index}.value`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className={classes.grow}>
                         <FormControl>
-                          <Input data-testid={`field-form-values-${index}-value`} className="w-full" {...field} />
+                          <Input data-testid={`field-form-values-${index}-value`} {...field} />
                         </FormControl>
                       </FormItem>
                     )}
                   />
 
-                  <button
-                    type="button"
-                    data-testid={`field-form-values-${index}-remove`}
-                    className="flex h-10 w-10 items-center justify-center text-slate-500 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => removeValue(index)}
-                  >
-                    <Trash className="h-5 w-5" />
-                  </button>
-                </li>
+                  <EditorFormRemoveValueButton index={index} onClick={() => removeValue(index)} />
+                </Group>
               ))}
-            </ul>
-          </section>
+            </EditorFormValueList>
+          </EditorFormValuesSection>
         </fieldset>
       </form>
     </Form>

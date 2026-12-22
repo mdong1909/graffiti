@@ -9,6 +9,7 @@ const themeScript = `try {
     root.classList.add(theme);
     root.setAttribute('data-theme', theme);
   }
+  root.setAttribute('data-mantine-color-scheme', root.classList.contains('dark') ? 'dark' : 'light');
 } catch (e) {}`;
 
 const description =

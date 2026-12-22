@@ -2,6 +2,7 @@ import { ADMIN_TAG_TYPE_MAP } from '@graffiti/lib/constants/admin-tags-translati
 import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { BadgeProps } from '@graffiti/ui/primitives/badge';
+import { Group } from '@mantine/core';
 import { FlagIcon, StickyNoteIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -13,9 +14,11 @@ export const AdminTagTypeBadge = ({ type }: AdminTagTypeBadgeProps) => {
   const { variant, Icon } = ADMIN_TAG_TYPE_BADGE_CONFIG[type];
 
   return (
-    <Badge variant={variant} size="small" className="gap-1 whitespace-nowrap">
-      <Icon className="h-3 w-3" />
-      {ADMIN_TAG_TYPE_MAP[type]}
+    <Badge variant={variant} size="small">
+      <Group component="span" gap={4} wrap="nowrap">
+        <Icon size={12} />
+        {ADMIN_TAG_TYPE_MAP[type]}
+      </Group>
     </Badge>
   );
 };

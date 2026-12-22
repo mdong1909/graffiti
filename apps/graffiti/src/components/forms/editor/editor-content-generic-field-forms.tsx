@@ -8,7 +8,10 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graff
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Slider } from '@graffiti/ui/primitives/slider';
+import { Group, Text } from '@mantine/core';
 import type { Control } from 'react-hook-form';
+
+import classes from './editor-form.module.css';
 
 // Can't seem to get the non-any type to work with correct types.
 // Eg Control<{ fontSize?: number } doesn't seem to work when there are required items.
@@ -39,7 +42,7 @@ export const EditorContentColorField = ({
         <FormItem className={className}>
           <FormLabel>{label ?? <>Color</>}</FormLabel>
           <FormControl>
-            <div className="flex items-center gap-x-3">
+            <Group gap={12} wrap="nowrap">
               <ColorPicker
                 data-testid={`content-form-${name}`}
                 value={typeof field.value === 'string' ? field.value : ''}
@@ -47,8 +50,10 @@ export const EditorContentColorField = ({
                 onChange={(color) => field.onChange(color)}
               />
 
-              <span className="font-mono text-muted-foreground text-xs uppercase">{field.value ?? defaultColor}</span>
-            </div>
+              <Text component="span" ff="monospace" size="xs" c="dimmed" tt="uppercase">
+                {field.value ?? defaultColor}
+              </Text>
+            </Group>
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -72,7 +77,6 @@ export const EditorContentStrokeWidthField = ({ formControl, className }: Generi
               min={CONTENT_MIN_STROKE_WIDTH}
               max={CONTENT_MAX_STROKE_WIDTH}
               step={0.5}
-              className="bg-background"
               placeholder="Thickness"
               {...field}
               onChange={(e) => {
@@ -132,14 +136,16 @@ export const EditorContentOpacityField = ({
 
         return (
           <FormItem className={className}>
-            <FormLabel className="flex items-center justify-between">
-              {label ?? <>Opacity</>}
-              <span className="font-mono text-muted-foreground tabular-nums">{percentage}%</span>
-            </FormLabel>
+            <Group justify="space-between">
+              <FormLabel>{label ?? <>Opacity</>}</FormLabel>
+              <Text component="span" ff="monospace" size="sm" c="dimmed">
+                {percentage}%
+              </Text>
+            </Group>
             <FormControl>
               <Slider
                 data-testid={`content-form-${name}`}
-                className="py-2"
+                className={classes.sliderSpacing}
                 min={0}
                 max={100}
                 step={1}

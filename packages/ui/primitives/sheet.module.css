@@ -1,0 +1,28 @@
+@layer ui {
+  .overlay {
+    background: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .content {
+    padding: var(--gravity-overlay-padding);
+  }
+
+  /* A width rather than Mantine's flex basis, so a caller's `w-full max-w-[350px]` still sizes the sheet. */
+  .content[data-position='left'],
+  .content[data-position='right'] {
+    flex: 0 0 auto;
+    width: var(--drawer-size);
+  }
+
+  .close {
+    position: absolute;
+    top: calc(var(--gravity-overlay-padding) - 0.5rem);
+    right: calc(var(--gravity-overlay-padding) - 0.5rem);
+  }
+
+  .title {
+    font-size: var(--mantine-font-size-lg);
+    font-weight: 600;
+  }
+}

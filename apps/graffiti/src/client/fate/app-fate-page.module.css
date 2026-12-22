@@ -1,0 +1,5 @@
+@layer app {
+  .loading {
+    padding: 8rem 0;
+  }
+}

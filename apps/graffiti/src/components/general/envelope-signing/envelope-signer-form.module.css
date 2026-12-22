@@ -1,0 +1,80 @@
+@layer app {
+  .assistantFieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .assistantFieldset .assistantGroup {
+    gap: 0.5rem;
+  }
+
+  .assistant {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+
+  /* The whole card picks the recipient. */
+  .assistantRadio::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .assistantName {
+    display: inline-flex;
+    align-items: flex-start;
+  }
+
+  .you {
+    margin-left: 0.5rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .fieldCount {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    line-height: inherit;
+  }
+
+  .form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .nameInput {
+    margin-top: 0.5rem;
+    background-color: var(--mantine-color-body);
+  }
+
+  .signaturePad {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .assistantFieldset {
+      padding: 0.75rem;
+      border: 1px solid var(--mantine-color-default-border);
+    }
+
+    .assistantFieldset .assistantGroup {
+      gap: 0.75rem;
+    }
+  }
+
+  [data-mantine-color-scheme='dark'] .assistantFieldset {
+    background-color: var(--mantine-color-body);
+  }
+}

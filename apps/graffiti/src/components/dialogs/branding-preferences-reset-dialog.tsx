@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useState } from 'react';
+import classes from './dialogs.module.css';
 
 export type BrandingPreferencesResetDialogProps = {
   hasAdvancedBranding: boolean;
@@ -67,7 +68,7 @@ export const BrandingPreferencesResetDialog = ({
           <AlertDescription>
             <p>Once confirmed, the following will be reset:</p>
 
-            <ul className="mt-0.5 list-inside list-disc">
+            <ul className={classes.list}>
               <li>Custom branding enabled setting</li>
               <li>Branding logo</li>
               <li>Brand website and brand details</li>

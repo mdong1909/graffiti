@@ -1,0 +1,16 @@
+@layer app {
+  .banner {
+    margin-bottom: 0.5rem;
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 0.75rem 1rem;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+  }
+}

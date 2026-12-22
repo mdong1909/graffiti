@@ -12,6 +12,7 @@ import type { z } from 'zod';
 
 import { zodFormResolver } from '~/utils/zod-form-resolver';
 import { EditorGenericFontSizeField, EditorGenericTextAlignField } from './editor-field-generic-field-forms';
+import classes from './editor-form.module.css';
 
 const ZDateFieldFormSchema = ZDateFieldMeta.pick({
   fontSize: true,
@@ -63,7 +64,7 @@ export const EditorFieldDateForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
           <EditorGenericTextAlignField formControl={form.control} />

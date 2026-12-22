@@ -2,6 +2,7 @@ import { isSigninEnabledForProvider } from '@graffiti/lib/constants/auth';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
+import { Stack } from '@mantine/core';
 
 import { PasswordSetupRequest } from '~/components/forms/password-setup-request';
 
@@ -21,7 +22,7 @@ export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigning
   const isEmailPasswordSigninEnabled = isSigninEnabledForProvider('email');
 
   return (
-    <div className="space-y-4">
+    <Stack gap="md">
       {isEmailPasswordSigninEnabled ? (
         <>
           <Alert variant="neutral">
@@ -49,6 +50,6 @@ export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigning
           Close
         </Button>
       </DialogFooter>
-    </div>
+    </Stack>
   );
 };

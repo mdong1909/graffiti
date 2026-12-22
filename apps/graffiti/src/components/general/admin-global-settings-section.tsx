@@ -2,8 +2,11 @@ import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
 import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
+import { Group, Stack, Text } from '@mantine/core';
 
 import { DetailsCard, DetailsValue } from '~/components/general/admin-details';
+
+import classes from './admin-section.module.css';
 
 const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {
   recipientSigningRequest: 'Recipient signing request',
@@ -35,7 +38,7 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
   const parsedEmailSettings = ZDocumentEmailSettingsSchema.safeParse(settings.emailDocumentSettings);
 
   return (
-    <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <div className={classes.settingsGrid}>
       <DetailsCard label="Document visibility">
         <DetailsValue>{visibilityValue(settings.documentVisibility)}</DetailsValue>
       </DetailsCard>
@@ -102,14 +105,16 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
 
       {parsedEmailSettings.success && (
         <DetailsCard label="Email document settings">
-          <div className="mt-1 space-y-1 pr-3 pb-2 text-xs">
+          <Stack gap={4} mt={4} pr="sm" pb="xs" fz="xs">
             {emailSettingsKeys.map((key) => (
-              <div key={key} className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">{EMAIL_SETTINGS_LABELS[key]}</span>
+              <Group key={key} justify="space-between" gap="xs">
+                <Text component="span" inherit c="dimmed">
+                  {EMAIL_SETTINGS_LABELS[key]}
+                </Text>
                 <span>{parsedEmailSettings.data[key] ? <>On</> : <>Off</>}</span>
-              </div>
+              </Group>
             ))}
-          </div>
+          </Stack>
         </DetailsCard>
       )}
 

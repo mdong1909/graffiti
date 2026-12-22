@@ -20,6 +20,7 @@ import { match, P } from 'ts-pattern';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 type EnvelopeDeleteDialogProps = {
   id: string;
@@ -128,7 +129,7 @@ export const EnvelopeDeleteDialog = ({
         </DialogHeader>
 
         {canManageDocument ? (
-          <Alert variant="warning" className="-mt-1">
+          <Alert variant="warning" className={classes.pullUp}>
             {match(status)
               .with(DocumentStatus.DRAFT, () => (
                 <AlertDescription>
@@ -151,9 +152,9 @@ export const EnvelopeDeleteDialog = ({
                     Please note that this action is <strong>irreversible</strong>.
                   </p>
 
-                  <p className="mt-1">Once confirmed, the following will occur:</p>
+                  <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
-                  <ul className="mt-0.5 list-inside list-disc">
+                  <ul className={classes.list}>
                     <li>Document will be permanently deleted</li>
                     <li>Document signing process will be cancelled</li>
                     <li>All inserted signatures will be voided</li>
@@ -165,7 +166,7 @@ export const EnvelopeDeleteDialog = ({
                 <AlertDescription>
                   <p>By deleting this document, the following will occur:</p>
 
-                  <ul className="mt-0.5 list-inside list-disc">
+                  <ul className={classes.list}>
                     <li>The document will be hidden from your account</li>
                     <li>Recipients will still retain their copy of the document</li>
                   </ul>
@@ -174,7 +175,7 @@ export const EnvelopeDeleteDialog = ({
               .exhaustive()}
           </Alert>
         ) : (
-          <Alert variant="warning" className="-mt-1">
+          <Alert variant="warning" className={classes.pullUp}>
             <AlertDescription>Please contact support if you would like to revert this action.</AlertDescription>
           </Alert>
         )}

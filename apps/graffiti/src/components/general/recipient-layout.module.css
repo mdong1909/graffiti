@@ -1,0 +1,17 @@
+@layer app {
+  .root {
+    min-height: 100vh;
+  }
+
+  .main {
+    margin: 2rem 0;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .main {
+      margin: 3rem 0;
+      padding: 0 2rem;
+    }
+  }
+}

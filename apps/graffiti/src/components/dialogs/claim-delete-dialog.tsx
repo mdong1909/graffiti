@@ -16,6 +16,7 @@ import { useFateClient } from 'react-fate';
 
 import { AdminResultView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type ClaimDeleteDialogProps = {
   claimId: string;
@@ -79,7 +80,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, on
         </DialogHeader>
 
         <Alert variant="neutral">
-          <AlertDescription className="text-center font-semibold">
+          <AlertDescription className={classes.emphasis}>
             {claimLocked ? <>This claim is locked and cannot be deleted.</> : claimName}
           </AlertDescription>
         </Alert>

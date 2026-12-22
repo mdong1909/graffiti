@@ -1,0 +1,286 @@
+@layer app {
+  .root {
+    width: 100vw;
+    height: 100vh;
+    background-color: hsl(210 40% 98.04%);
+  }
+
+  [data-mantine-color-scheme='dark'] .root {
+    background-color: hsl(0 0% 14.9%);
+  }
+
+  .body {
+    display: flex;
+    width: 100vw;
+    height: calc(100vh - 4rem);
+  }
+
+  .sidebar {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    width: 20rem;
+    padding-block: 1rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-body);
+  }
+
+  .sidebar[data-minimized] {
+    width: 3.5rem;
+  }
+
+  .progressRingBox {
+    display: flex;
+    justify-content: center;
+    padding-inline: 1rem;
+  }
+
+  .progressRing {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .progressRingSvg {
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: rotate(-90deg);
+  }
+
+  .progressTrack {
+    color: var(--mantine-color-default-hover);
+  }
+
+  .progressFill {
+    color: var(--mantine-primary-color-filled);
+  }
+
+  .progressRingLabel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mantine-color-text);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .progress {
+    padding-inline: 1rem;
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 0;
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+
+  .stepCount {
+    margin-left: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-sm);
+    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+  }
+
+  .progressBar {
+    position: relative;
+    height: 4px;
+    margin-block: 1rem;
+    border-radius: var(--mantine-radius-md);
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .progressBarFill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background-color: var(--mantine-primary-color-filled);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .sidebar[data-minimized] .steps {
+    align-items: center;
+    margin-top: 1rem;
+    padding-inline: 0;
+  }
+
+  .step {
+    padding: 0.75rem;
+    border: 1px solid var(--mantine-color-gray-2);
+    border-radius: var(--mantine-radius-lg);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+
+  .step:hover {
+    background-color: var(--mantine-color-gray-0);
+  }
+
+  [data-mantine-color-scheme='dark'] .step {
+    border-color: rgb(156 163 175 / 20%);
+  }
+
+  [data-mantine-color-scheme='dark'] .step:hover {
+    background-color: rgb(156 163 175 / 10%);
+  }
+
+  .sidebar[data-minimized] .step {
+    padding: 0;
+  }
+
+  .step[data-active],
+  .step[data-active]:hover {
+    border-color: var(--mantine-color-green-2);
+    background-color: var(--mantine-color-green-0);
+  }
+
+  [data-mantine-color-scheme='dark'] .step[data-active],
+  [data-mantine-color-scheme='dark'] .step[data-active]:hover {
+    border-color: rgb(34 197 94 / 20%);
+    background-color: rgb(34 197 94 / 10%);
+  }
+
+  .stepRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stepIcon {
+    display: flex;
+    padding: 0.5rem;
+    border: 1px solid var(--mantine-color-gray-1);
+    border-radius: var(--mantine-radius-sm);
+    background-color: var(--mantine-color-gray-1);
+    color: var(--mantine-color-gray-6);
+  }
+
+  [data-mantine-color-scheme='dark'] .stepIcon {
+    border-color: rgb(156 163 175 / 20%);
+    background-color: rgb(156 163 175 / 10%);
+  }
+
+  .step[data-active] .stepIcon {
+    border-color: var(--mantine-color-green-2);
+    background-color: var(--mantine-color-green-0);
+    color: var(--mantine-color-green-7);
+  }
+
+  [data-mantine-color-scheme='dark'] .step[data-active] .stepIcon {
+    border-color: rgb(34 197 94 / 20%);
+    background-color: rgb(34 197 94 / 10%);
+  }
+
+  .stepTitle {
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+  }
+
+  [data-mantine-color-scheme='dark'] .stepTitle {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .step[data-active] .stepTitle {
+    color: var(--mantine-color-green-9);
+  }
+
+  [data-mantine-color-scheme='dark'] .step[data-active] .stepTitle {
+    color: var(--mantine-color-green-4);
+  }
+
+  .stepDescription {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .separator {
+    margin-block: 1.5rem;
+  }
+
+  .sidebar[data-minimized] .separator {
+    width: 80%;
+    margin: 1.5rem auto 1rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .sidebar[data-minimized] .actions,
+  .sidebar[data-minimized] .footer {
+    padding-inline: 0.5rem;
+  }
+
+  .actions :global(.lucide) {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .actionsHeading {
+    margin: 0;
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+
+  .action {
+    width: 100%;
+  }
+
+  .action :global(.mantine-Button-inner) {
+    justify-content: flex-start;
+  }
+
+  .sidebar[data-minimized] .footer .action :global(.mantine-Button-inner) {
+    justify-content: center;
+  }
+
+  .actionIcon {
+    flex-shrink: 0;
+  }
+
+  .actionLabel {
+    margin-left: 0.5rem;
+  }
+
+  .footer {
+    margin-top: auto;
+    padding-inline: 1rem;
+  }
+
+  .main {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .loading {
+    padding-block: 8rem;
+  }
+}

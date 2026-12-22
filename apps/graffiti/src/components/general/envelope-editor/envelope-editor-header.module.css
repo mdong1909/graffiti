@@ -1,0 +1,68 @@
+@layer app {
+  .nav {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-body);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .start {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .logo {
+    width: auto;
+    height: 1.5rem;
+  }
+
+  .separator {
+    flex-shrink: 0;
+    height: 1.5rem;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .badge {
+    flex-shrink: 0;
+  }
+
+  .icon {
+    margin-right: 0.5rem;
+  }
+
+  .reload {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .end {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .nav {
+      padding-inline: 1.5rem;
+    }
+  }
+}

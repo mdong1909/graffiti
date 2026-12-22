@@ -2,6 +2,8 @@ import type { ImageLoadingState } from '@graffiti/lib/client-only/providers/enve
 import { cn } from '@graffiti/ui/lib/utils';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
 
+import classes from './pdf-viewer.module.css';
+
 type PdfViewerPageImageProps = {
   imageLoadingState: ImageLoadingState;
 
@@ -20,16 +22,13 @@ export const PdfViewerPageImage = ({ imageLoadingState, isPageReady, imageProps 
     <>
       {/* Loading State */}
       {isLoading && (
-        <div
-          className="absolute inset-0 z-10 flex items-center justify-center text-muted-foreground opacity-20"
-          data-testid="page-loader"
-        >
+        <div className={cn(classes.pageOverlay, classes.pageLoader)} data-testid="page-loader">
           <Spinner />
         </div>
       )}
 
       {imageLoadingState === 'error' && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center">
+        <div className={classes.pageOverlay}>
           <p>Error loading page</p>
         </div>
       )}
@@ -38,7 +37,7 @@ export const PdfViewerPageImage = ({ imageLoadingState, isPageReady, imageProps 
       {imageProps.src && (
         <img
           {...imageProps}
-          className={cn(imageProps.className, 'select-none', !isPageReady && 'invisible')}
+          className={cn(imageProps.className, classes.pageImage, !isPageReady && classes.pageImageHidden)}
           draggable={false}
           alt=""
         />

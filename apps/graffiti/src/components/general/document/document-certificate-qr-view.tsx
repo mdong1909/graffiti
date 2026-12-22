@@ -27,6 +27,7 @@ import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-
 
 import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
 import { EnvelopeGenericPageRenderer } from '../envelope-editor/envelope-generic-page-renderer';
+import classes from './document-certificate-qr-view.module.css';
 
 export type DocumentCertificateQRViewProps = {
   envelopeId: string;
@@ -85,7 +86,7 @@ export const DocumentCertificateQRView = ({
   }, [fate, documentTeamUrl, envelopeId]);
 
   return (
-    <div className="mx-auto w-full max-w-screen-md">
+    <div className={classes.root}>
       {isDocumentInAccount && (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent>
@@ -98,7 +99,7 @@ export const DocumentCertificateQRView = ({
               </DialogDescription>
             </DialogHeader>
 
-            <DialogFooter className="flex flex-row justify-end gap-2">
+            <DialogFooter className={classes.dialogFooter}>
               <Button asChild>
                 <a
                   href={`${formatDocumentsPath(documentTeamUrl)}/${envelopeId}`}
@@ -150,11 +151,11 @@ const DocumentCertificateQrContent = ({
   const { envelopeItems } = useCurrentEnvelopeRender();
 
   return (
-    <div className="flex min-h-screen flex-col items-start">
-      <div className="flex w-full flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="space-y-1">
-          <h1 className="font-medium text-xl">{title}</h1>
-          <div className="flex flex-col gap-0.5 text-muted-foreground text-sm">
+    <div className={classes.content}>
+      <div className={classes.header}>
+        <div className={classes.heading}>
+          <h1 className={classes.title}>{title}</h1>
+          <div className={classes.meta}>
             <p>{recipientCount} recipients</p>
 
             <p>Completed on {formattedDate}</p>
@@ -167,16 +168,16 @@ const DocumentCertificateQrContent = ({
           envelopeItems={envelopeItems}
           token={token}
           trigger={
-            <Button type="button" variant="outline" className="w-fit">
-              <DownloadIcon className="mr-2 h-5 w-5" />
+            <Button type="button" variant="outline" className={classes.download}>
+              <DownloadIcon size={20} className={classes.downloadIcon} />
               Download
             </Button>
           }
         />
       </div>
 
-      <div className="mt-12 w-full">
-        <EnvelopeRendererFileSelector className="mb-4 p-0" fields={[]} secondaryOverride={''} />
+      <div className={classes.viewer}>
+        <EnvelopeRendererFileSelector className={classes.fileSelector} fields={[]} secondaryOverride={''} />
 
         <EnvelopePdfViewer
           scrollParentRef="window"

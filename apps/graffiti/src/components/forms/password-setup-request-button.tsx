@@ -4,6 +4,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { CheckIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
 import { usePasswordSetupRequest } from '../../../src/client/use-password-setup-request';
+import classes from './form.module.css';
 
 /**
  * Compact "send me a setup link" button that reports via toast, for settings
@@ -34,15 +35,15 @@ export const PasswordSetupRequestButton = () => {
 
   if (isSuccess) {
     return (
-      <Button variant="outline" className="flex-shrink-0 bg-background" disabled>
-        <CheckIcon className="mr-2 h-4 w-4" />
+      <Button variant="outline" className={classes.noShrink} disabled>
+        <CheckIcon size={16} className={classes.buttonIcon} />
         Link sent
       </Button>
     );
   }
 
   return (
-    <Button variant="outline" className="flex-shrink-0 bg-background" loading={isPending} onClick={requestSetupLink}>
+    <Button variant="outline" className={classes.noShrink} loading={isPending} onClick={requestSetupLink}>
       Send setup link
     </Button>
   );

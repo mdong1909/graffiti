@@ -1,0 +1,50 @@
+@layer app {
+  /* Plain elements and theme variables only: the error page may render without Mantine's provider. */
+  .main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 28rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  .status {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: 1.875rem;
+    font-weight: 600;
+  }
+
+  .message {
+    margin: 0;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .reference {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .home {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--mantine-color-anchor);
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+
+  .home:hover {
+    text-decoration: underline;
+  }
+}

@@ -2,6 +2,7 @@ import { isBase64Image, SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/sig
 import { useEffect, useRef } from 'react';
 
 import { cn } from '../../lib/utils';
+import classes from './signature-pad.module.css';
 
 const SIGNATURE_FONT_FAMILY = 'Caveat';
 
@@ -136,10 +137,6 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
   }, [value]);
 
   return (
-    <canvas
-      ref={$el}
-      className={cn('h-full w-full dark:hue-rotate-180 dark:invert', className)}
-      style={{ touchAction: 'none' }}
-    />
+    <canvas ref={$el} className={cn(classes.fill, classes.invertOnDark, className)} style={{ touchAction: 'none' }} />
   );
 };

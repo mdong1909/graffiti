@@ -1,9 +1,12 @@
 import type { Recipient } from '@graffiti/db/types';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Card } from '@graffiti/ui/primitives/card';
+import { Anchor, Box, Group, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { ChevronLeft } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { toHref } from '~/client/href';
+import classes from '~/components/pages/team/team-documents.module.css';
 
 import { DocumentAuditLogDownloadButton } from '../../../../../../src/components/general/document/document-audit-log-download-button';
 import { DocumentCertificateDownloadButton } from '../../../../../../src/components/general/document/document-certificate-download-button';
@@ -62,65 +65,65 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
   ];
 
   return (
-    <div className="mx-auto -mt-4 w-full max-w-screen-xl px-4 md:px-8">
-      <Link
-        href={toHref(`${documentRootPath}/${document.envelopeId}`)}
-        className="flex items-center text-documenso-700 hover:opacity-80"
+    <div className={cn(classes.page, classes.detailPage)}>
+      <Anchor
+        c="accent"
+        className={classes.backLink}
+        renderRoot={(props) => <Link href={toHref(`${documentRootPath}/${document.envelopeId}`)} {...props} />}
       >
-        <ChevronLeft className="mr-2 inline-block h-5 w-5" />
+        <ChevronLeft className={classes.backIcon} />
         Document
-      </Link>
+      </Anchor>
 
-      <div className="flex flex-col">
+      <div>
         <div>
-          <h1
-            className="mt-4 block max-w-[20rem] truncate font-semibold text-2xl md:max-w-[30rem] md:text-3xl"
-            title={document.title}
-          >
+          <h1 className={cn(classes.title, classes.logsTitle)} title={document.title}>
             {document.title}
           </h1>
         </div>
-        <div className="mt-1 flex flex-col justify-between sm:flex-row">
-          <div className="mt-2.5 flex items-center gap-x-6">
-            <DocumentStatusComponent inheritColor status={document.status} className="text-muted-foreground" />
-          </div>
-          <div className="mt-4 flex w-full flex-row sm:mt-0 sm:w-auto sm:self-end">
-            <DocumentCertificateDownloadButton
-              className="mr-2"
-              envelopeId={document.envelopeId}
-              documentStatus={document.status}
-            />
+        <div className={classes.statusRow}>
+          <Group mt={10} gap="lg">
+            <DocumentStatusComponent inheritColor status={document.status} className={classes.dimmed} />
+          </Group>
+          <div className={classes.downloads}>
+            <DocumentCertificateDownloadButton envelopeId={document.envelopeId} documentStatus={document.status} />
 
             <DocumentAuditLogDownloadButton envelopeId={document.envelopeId} />
           </div>
         </div>
       </div>
 
-      <section className="mt-6">
-        <Card className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2" degrees={45} gradient>
+      <Box component="section" mt="lg">
+        <Card className={classes.infoCard} degrees={45} gradient>
           {documentInformation.map((info, i) => (
-            <div className="text-foreground text-sm" key={i}>
-              <h3 className="font-semibold">{info.description}</h3>
-              <p className="truncate text-muted-foreground">{info.value}</p>
-            </div>
+            <Box fz="sm" key={i}>
+              <Title order={3} fz="sm" fw={600}>
+                {info.description}
+              </Title>
+              <Text size="sm" c="dimmed" truncate>
+                {info.value}
+              </Text>
+            </Box>
           ))}
 
-          <div className="text-foreground text-sm">
-            <h3 className="font-semibold">Recipients</h3>
-            <ul className="list-inside list-disc text-muted-foreground">
+          <Box fz="sm">
+            <Title order={3} fz="sm" fw={600}>
+              Recipients
+            </Title>
+            <ul className={classes.infoList}>
               {recipients.map((recipient) => (
                 <li key={`recipient-${recipient.id}`}>
                   <span>{formatRecipientText(recipient)}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </Box>
         </Card>
-      </section>
+      </Box>
 
-      <section className="mt-6">
+      <Box component="section" mt="lg">
         <DocumentLogsTable envelopeId={document.envelopeId} userId={userId} />
-      </section>
+      </Box>
     </div>
   );
 }

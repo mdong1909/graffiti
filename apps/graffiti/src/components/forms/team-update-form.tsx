@@ -5,6 +5,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -14,6 +15,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamIdView } from '~/client/team/views';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './form.module.css';
 
 export type UpdateTeamDialogProps = {
   teamId: number;
@@ -94,7 +96,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex h-full flex-col" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={classes.stack} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="name"
@@ -102,7 +104,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
               <FormItem>
                 <FormLabel required>Team Name</FormLabel>
                 <FormControl>
-                  <Input className="bg-background" {...field} />
+                  <Input {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -113,15 +115,15 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             control={form.control}
             name="url"
             render={({ field }) => (
-              <FormItem className="mt-4">
+              <FormItem>
                 <FormLabel required>Team URL</FormLabel>
                 <FormControl>
-                  <Input className="bg-background" {...field} />
+                  <Input {...field} />
                 </FormControl>
                 {!form.formState.errors.url && (
-                  <span className="font-normal text-foreground/50 text-xs">
+                  <Text span size="xs" c="dimmed">
                     {field.value ? `${getAppUrl()}/t/${field.value}` : <>A unique URL to identify your team</>}
-                  </span>
+                  </Text>
                 )}
 
                 <FormMessage />
@@ -134,7 +136,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             isSubmitting={form.formState.isSubmitting}
             onReset={() => form.reset()}
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

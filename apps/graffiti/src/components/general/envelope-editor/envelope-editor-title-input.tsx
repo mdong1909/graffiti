@@ -3,6 +3,8 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
+import classes from './envelope-editor-title-input.module.css';
+
 const MIN_INPUT_WIDTH = 100;
 const INPUT_WIDTH_PADDING = 16;
 
@@ -103,13 +105,9 @@ export const EnvelopeItemTitleInput = ({
   };
 
   return (
-    <div className="relative min-w-0 max-w-full shrink">
+    <div className={classes.root}>
       {/* Hidden span to measure text width */}
-      <span
-        ref={measureRef}
-        className="pointer-events-none absolute top-0 left-0 whitespace-nowrap font-medium text-gray-600 text-sm opacity-0"
-        style={{ font: 'inherit' }}
-      >
+      <span ref={measureRef} className={classes.measure} style={{ font: 'inherit' }}>
         {envelopeItemTitle || placeholder}
       </span>
       <input
@@ -124,13 +122,8 @@ export const EnvelopeItemTitleInput = ({
         onKeyDown={handleKeyDown}
         disabled={disabled}
         style={{ width: `${inputWidth}px`, maxWidth: '100%' }}
-        className={cn(
-          'max-w-full rounded-sm border-0 bg-transparent p-1 font-medium text-foreground text-sm outline-none hover:outline hover:outline-1 hover:outline-muted-foreground focus:outline focus:outline-1 focus:outline-muted-foreground',
-          className,
-          {
-            'outline-red-500': isError,
-          },
-        )}
+        data-error={isError || undefined}
+        className={cn(classes.input, className)}
         placeholder={placeholder}
       />
     </div>

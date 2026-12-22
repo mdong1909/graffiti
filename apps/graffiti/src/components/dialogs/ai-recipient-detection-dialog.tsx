@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { Box, Text, VisuallyHidden } from '@mantine/core';
 import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -12,6 +13,8 @@ import { renderEnvelopePageImages } from '~/utils/render-envelope-page-images';
 import { AiApiError, detectRecipients } from '../../../src/client/ai/detect-recipients.client';
 import type { DetectRecipientsProgressEvent } from '../../../src/client/ai/detect-recipients.client';
 import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
+import classes from './ai-detection-dialog.module.css';
+import dialogs from './dialogs.module.css';
 
 type DialogState = 'PROMPT' | 'PROCESSING' | 'REVIEW' | 'ERROR' | 'RATE_LIMITED';
 
@@ -127,7 +130,7 @@ export const AiRecipientDetectionDialog = ({
 
   return (
     <Dialog open={open}>
-      <DialogContent className="sm:max-w-lg" hideClose={true}>
+      <DialogContent hideClose={true}>
         {state === 'PROMPT' && (
           <>
             <DialogHeader>
@@ -135,14 +138,14 @@ export const AiRecipientDetectionDialog = ({
             </DialogHeader>
 
             <div>
-              <p className="text-muted-foreground text-sm">
+              <Text c="dimmed" size="sm">
                 We'll scan your document to find signature fields and identify who needs to sign. Detected recipients
                 will be suggested for you to review.
-              </p>
+              </Text>
 
-              <Alert className="mt-4 flex items-center gap-2 space-y-0" variant="neutral">
-                <ShieldCheckIcon className="h-5 w-5 stroke-green-600" />
-                <AlertDescription className="mt-0">
+              <Alert className={dialogs.spaced} variant="neutral">
+                <ShieldCheckIcon size={20} className={classes.shield} />
+                <AlertDescription>
                   Your document is processed securely using AI services that don't retain your data.
                 </AlertDescription>
               </Alert>
@@ -165,30 +168,27 @@ export const AiRecipientDetectionDialog = ({
               <DialogTitle>Detecting recipients</DialogTitle>
             </DialogHeader>
 
-            <div className="flex flex-col items-center py-8">
+            <div className={classes.processing}>
               <AnimatedDocumentScanner />
 
-              <p className="mt-8 text-muted-foreground">{PROCESSING_MESSAGES[messageIndex]}</p>
+              <Text c="dimmed" mt="xl">
+                {PROCESSING_MESSAGES[messageIndex]}
+              </Text>
 
               {progress && (
-                <p className="mt-2 text-muted-foreground/60 text-xs">
+                <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
                   Page {progress.pagesProcessed} of {progress.totalPages} - {progress.recipientsDetected}{' '}
                   {progress.recipientsDetected === 1 ? 'recipient' : 'recipients'} found
-                </p>
+                </Text>
               )}
 
-              <p className="mt-2 max-w-[40ch] text-center text-muted-foreground/60 text-xs">
+              <Text c="dimmed" size="xs" opacity={0.6} mt="xs" ta="center" maw="40ch">
                 This can take a minute or two depending on the size of your document.
-              </p>
+              </Text>
 
-              <div className="mt-4 flex gap-1">
+              <div className={classes.dots}>
                 {PROCESSING_MESSAGES.map((_, index) => (
-                  <div
-                    key={index}
-                    className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                      index === messageIndex ? 'w-4 bg-primary' : 'bg-muted-foreground/30'
-                    }`}
-                  />
+                  <div key={index} className={classes.dot} data-active={index === messageIndex || undefined} />
                 ))}
               </div>
             </div>
@@ -201,28 +201,28 @@ export const AiRecipientDetectionDialog = ({
               <DialogTitle>Detected recipients</DialogTitle>
             </DialogHeader>
 
-            <div className="max-h-[400px] overflow-y-auto">
+            <div className={classes.results}>
               {detectedRecipients.length === 0 ? (
-                <div className="flex flex-col items-center py-8">
-                  <UserIcon className="h-12 w-12 text-muted-foreground/50" />
-                  <p className="mt-4 text-center text-muted-foreground text-sm">
+                <div className={classes.processing}>
+                  <UserIcon className={classes.emptyIcon} />
+                  <Text c="dimmed" size="sm" ta="center" mt="md">
                     No recipients were detected in your document.
-                  </p>
-                  <p className="mt-1 text-center text-muted-foreground/70 text-xs">
+                  </Text>
+                  <Text c="dimmed" size="xs" opacity={0.7} ta="center" mt={4}>
                     You can add recipients manually in the editor.
-                  </p>
+                  </Text>
                 </div>
               ) : (
                 <>
-                  <p className="text-muted-foreground text-sm">
+                  <Text c="dimmed" size="sm">
                     {detectedRecipients.length === 1
                       ? `We found ${detectedRecipients.length} recipient in your document.`
                       : `We found ${detectedRecipients.length} recipients in your document.`}
-                  </p>
+                  </Text>
 
-                  <ul className="mt-4 divide-y rounded-lg border">
+                  <ul className={classes.resultList}>
                     {detectedRecipients.map((recipient, index) => (
-                      <li key={index} className="flex items-center justify-between px-4 py-3">
+                      <li key={index} className={classes.resultItem}>
                         <AvatarWithText
                           avatarFallback={
                             recipient.name
@@ -232,26 +232,24 @@ export const AiRecipientDetectionDialog = ({
                                 : '?'
                           }
                           primaryText={
-                            <p className="font-medium text-foreground text-sm">{recipient.name || 'Unknown name'}</p>
+                            <Text size="sm" fw={500}>
+                              {recipient.name || 'Unknown name'}
+                            </Text>
                           }
                           secondaryText={
-                            <div className="text-muted-foreground text-xs">
-                              <p className="text-muted-foreground/70 italic">
+                            <Text component="div" c="dimmed" size="xs">
+                              <Text size="xs" fs="italic" opacity={0.7}>
                                 {recipient.email || 'No email detected'}
-                              </p>
-                              <p>{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>
-                            </div>
+                              </Text>
+                              <Text size="xs">{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</Text>
+                            </Text>
                           }
                         />
 
-                        <button
-                          type="button"
-                          className="h-8 w-8 p-0 text-muted-foreground/80 hover:text-destructive focus-visible:border-destructive focus-visible:ring-destructive"
-                          onClick={() => handleRemoveRecipient(index)}
-                        >
-                          <span className="sr-only">Remove recipient</span>
+                        <button type="button" className={classes.remove} onClick={() => handleRemoveRecipient(index)}>
+                          <VisuallyHidden component="span">Remove recipient</VisuallyHidden>
 
-                          <XIcon className="h-4 w-4" aria-hidden="true" />
+                          <XIcon size={16} aria-hidden="true" />
                         </button>
                       </li>
                     ))}
@@ -267,7 +265,7 @@ export const AiRecipientDetectionDialog = ({
 
               {detectedRecipients.length > 0 && (
                 <Button type="button" onClick={onAddRecipients}>
-                  <CheckIcon className="mr-2 -ml-1 h-4 w-4" />
+                  <CheckIcon size={16} />
                   Add recipients
                 </Button>
               )}
@@ -281,11 +279,17 @@ export const AiRecipientDetectionDialog = ({
               <DialogTitle>Detection failed</DialogTitle>
             </DialogHeader>
 
-            <div className="py-4">
-              <p className="text-muted-foreground text-sm">Something went wrong while detecting recipients.</p>
+            <Box py="md">
+              <Text c="dimmed" size="sm">
+                Something went wrong while detecting recipients.
+              </Text>
 
-              {error && <p className="mt-2 text-destructive text-sm">{error}</p>}
-            </div>
+              {error && (
+                <Text c="red" size="sm" mt="xs">
+                  {error}
+                </Text>
+              )}
+            </Box>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
@@ -305,11 +309,11 @@ export const AiRecipientDetectionDialog = ({
               <DialogTitle>Too many requests</DialogTitle>
             </DialogHeader>
 
-            <div className="py-4">
-              <p className="text-muted-foreground text-sm">
+            <Box py="md">
+              <Text c="dimmed" size="sm">
                 You've made too many detection requests. Please wait a minute before trying again.
-              </p>
-            </div>
+              </Text>
+            </Box>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>

@@ -1,0 +1,72 @@
+@layer app {
+  .tab {
+    width: 100%;
+  }
+
+  .tab:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .icon {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+  }
+
+  .roleTrigger {
+    --input-color: var(--mantine-color-dimmed);
+    max-width: 200px;
+  }
+
+  .remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-start;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mantine-color-gray-6);
+    cursor: pointer;
+  }
+
+  .remove:hover {
+    opacity: 0.8;
+  }
+
+  .remove:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .removeFirst {
+    margin-top: 2rem;
+  }
+
+  .addMore {
+    align-self: flex-start;
+  }
+
+  .uploadCard {
+    height: 8rem;
+  }
+
+  /* Doubled to beat the card's own content padding, which sits in this layer too. */
+  .upload.upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+    border-radius: var(--mantine-radius-lg);
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 80%, transparent);
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .upload.upload:hover {
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 90%, transparent);
+  }
+}

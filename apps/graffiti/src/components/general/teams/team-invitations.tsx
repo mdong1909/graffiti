@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Group } from '@mantine/core';
 import { AnimatePresence } from 'framer-motion';
 import { BellIcon } from 'lucide-react';
 import { useRefetch, useView } from 'react-fate';
@@ -22,6 +23,8 @@ import { RefreshProvider, useRefresh } from '~/client/fate/refresh-context';
 import { useAsyncAction } from '~/client/fate/use-async-action';
 import { postTeamInviteAction } from '~/client/team/team-invite-action';
 import { TeamInvitationsView, teamInvitationsRequest } from '~/client/team/views';
+
+import classes from './team-invitations.module.css';
 
 export const TeamInvitations = ({ className }: { className?: string }) => {
   const request = teamInvitationsRequest(TeamMemberInviteStatus.PENDING);
@@ -38,10 +41,10 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
         {data.length > 0 && (
           <AnimateGenericFadeInOut>
             <Alert variant="secondary" className={className}>
-              <div className="flex h-full flex-row items-center p-2">
-                <BellIcon className="mr-4 h-5 w-5 text-blue-800" />
+              <div className={classes.row}>
+                <BellIcon size={20} className={classes.bell} />
 
-                <AlertDescription className="mr-2">
+                <AlertDescription className={classes.description}>
                   <span>
                     You have <strong>{data.length}</strong> pending {data.length === 1 ? 'invitation' : 'invitations'}
                   </span>
@@ -49,7 +52,7 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
 
                 <Dialog>
                   <DialogTrigger asChild>
-                    <button type="button" className="ml-auto font-medium text-blue-700 text-sm hover:text-blue-600">
+                    <button type="button" className={classes.viewButton}>
                       View invites
                     </button>
                   </DialogTrigger>
@@ -58,7 +61,7 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
                     <DialogHeader>
                       <DialogTitle>Pending invitations</DialogTitle>
 
-                      <DialogDescription className="mt-4">
+                      <DialogDescription className={classes.dialogDescription}>
                         <span>
                           You have <strong>{data.length}</strong> pending{' '}
                           {data.length === 1 ? 'invitation' : 'invitations'}
@@ -66,23 +69,21 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
                       </DialogDescription>
                     </DialogHeader>
 
-                    <ul className="-mx-6 -mb-6 max-h-[80vh] divide-y overflow-auto px-6 pb-6 xl:max-h-[70vh]">
+                    <ul className={classes.list}>
                       {data.map((invitation) => (
                         <li key={invitation.id}>
-                          <Alert variant="neutral" className="p-0 px-4">
+                          <Alert variant="neutral" className={classes.invitation}>
                             <AvatarWithText
                               avatarSrc={formatAvatarUrl(invitation.team.avatarImageId)}
-                              className="w-full max-w-none py-4"
+                              className={classes.avatar}
                               avatarFallback={invitation.team.name.slice(0, 1)}
-                              primaryText={
-                                <span className="font-semibold text-foreground/80">{invitation.team.name}</span>
-                              }
+                              primaryText={<span className={classes.teamName}>{invitation.team.name}</span>}
                               secondaryText={`/t/${invitation.team.url}`}
                               rightSideComponent={
-                                <div className="ml-auto space-x-2">
+                                <Group gap="xs" wrap="nowrap" className={classes.actions}>
                                   <DeclineTeamInvitationButton token={invitation.token} />
                                   <AcceptTeamInvitationButton token={invitation.token} />
-                                </div>
+                                </Group>
                               }
                             />
                           </Alert>

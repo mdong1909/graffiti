@@ -17,6 +17,7 @@ import { AdminResultView } from '~/client/admin/tags-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
+import classes from './dialogs.module.css';
 
 export type AdminTagDeleteDialogProps = {
   tag: {
@@ -92,7 +93,7 @@ export const AdminTagDeleteDialog = ({
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.spaced}>
             {tag.teamId !== null ? (
               <>You are about to remove the following tag from this team.</>
             ) : (
@@ -102,10 +103,10 @@ export const AdminTagDeleteDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-start gap-2 rounded-lg border p-4 text-sm">
+        <div className={classes.box}>
           <AdminTagTypeBadge type={tag.type} />
 
-          <span className="whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">{tag.description}</span>
+          <span className={classes.wrapAnywhere}>{tag.description}</span>
         </div>
 
         <fieldset disabled={isDeleting}>

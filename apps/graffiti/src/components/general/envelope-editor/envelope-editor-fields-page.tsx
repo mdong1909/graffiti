@@ -18,12 +18,11 @@ import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
 import type { FieldGroupAutoCompleteOption } from '@graffiti/ui/components/field/field-group-autocomplete-input';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
-import { Tabs, TabsContent } from '@graffiti/ui/primitives/tabs';
-import { TabsList, TabsTrigger } from '@radix-ui/react-tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
+import { Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import {
   AlertTriangleIcon,
@@ -66,6 +65,7 @@ import { EnvelopeEditorFieldDragDrop } from './envelope-editor-fields-drag-drop'
 import { EnvelopeEditorFieldsPageRenderer } from './envelope-editor-fields-page-renderer';
 import { EnvelopeRendererFileSelector } from './envelope-file-selector';
 import { EnvelopeRecipientSelector } from './envelope-recipient-selector';
+import classes from './envelope-editor-fields-page.module.css';
 
 const FieldSettingsTypeTranslations: Record<FieldType, string> = {
   [FieldType.SIGNATURE]: 'Signature Settings',
@@ -310,36 +310,32 @@ export const EnvelopeEditorFieldsPage = () => {
     <>
       {/* Never keyed: remounting it would remount the PDF viewer beneath it. */}
       <ContentSettingsFormProvider content={selectedContent ?? null}>
-        <div className="relative flex h-full">
-          <div
-            className="flex h-full w-full flex-col overflow-x-auto overflow-y-auto px-2"
-            ref={scrollableContainerRef}
-          >
+        <div className={classes.root}>
+          <div className={classes.scroller} ref={scrollableContainerRef}>
             {/* Horizontal envelope item selector */}
             <EnvelopeRendererFileSelector
-              className="px-0"
+              className={classes.fileSelector}
               fields={editorFields.localFields}
               renderItemAction={
                 editorConfig.envelopeItems !== null &&
                 editorConfig.envelopeItems.allowReplace &&
                 envelopeItemPermissions.canFileBeChanged
                   ? (item) => (
-                      <div className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center">
+                      <div className={classes.itemAction}>
                         <div
-                          className={cn('h-2 w-2 rounded-full transition-opacity duration-150 group-hover:opacity-0', {
-                            'bg-green-500': currentEnvelopeItem?.id === item.id,
-                          })}
+                          data-selected={currentEnvelopeItem?.id === item.id || undefined}
+                          className={classes.itemDot}
                         />
                         <EnvelopeItemEditDialog
                           envelopeItem={item}
                           allowConfigureTitle={editorConfig.envelopeItems?.allowConfigureTitle ?? false}
                           trigger={
                             <span
-                              className="absolute inset-0 flex cursor-pointer items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                              className={classes.itemEdit}
                               onClick={(e) => e.stopPropagation()}
                               data-testid={`envelope-item-edit-button-${item.id}`}
                             >
-                              <PencilIcon className="h-3.5 w-3.5" />
+                              <PencilIcon size={14} />
                             </span>
                           }
                         />
@@ -350,32 +346,28 @@ export const EnvelopeEditorFieldsPage = () => {
             />
 
             {/* Document View */}
-            <div className="mt-4 flex h-full flex-col items-center justify-center">
+            <div className={classes.document}>
               {envelope.recipients.length === 0 && (
-                <Alert
-                  variant="neutral"
-                  className="mb-4 flex max-w-[800px] flex-row items-center justify-between space-y-0 rounded-sm border border-border bg-background"
-                >
-                  <div className="flex flex-col gap-1">
-                    <AlertTitle>Missing Recipients</AlertTitle>
-                    <AlertDescription>You need at least one recipient to add fields</AlertDescription>
-                  </div>
+                <Alert variant="neutral" className={classes.missingRecipients}>
+                  <div className={classes.alertRow}>
+                    <div className={classes.alertText}>
+                      <AlertTitle>Missing Recipients</AlertTitle>
+                      <AlertDescription>You need at least one recipient to add fields</AlertDescription>
+                    </div>
 
-                  <Button variant="outline" onClick={() => void navigateToStep('upload')}>
-                    Add Recipients
-                  </Button>
+                    <Button variant="outline" onClick={() => void navigateToStep('upload')}>
+                      Add Recipients
+                    </Button>
+                  </div>
                 </Alert>
               )}
 
               {overlappingFieldPairs.length > 0 && (
-                <Alert
-                  variant="warning"
-                  className="mt-20 mb-4 flex w-full max-w-[800px] flex-row items-center justify-between space-y-0 rounded-sm"
-                >
-                  <div className="flex flex-row items-start gap-3">
-                    <AlertTriangleIcon className="mt-0.5 h-5 w-5 flex-shrink-0" />
+                <Alert variant="warning" className={classes.overlapping}>
+                  <div className={classes.alertStart}>
+                    <AlertTriangleIcon className={classes.alertIcon} size={20} />
 
-                    <div className="flex flex-col gap-1">
+                    <div className={classes.alertText}>
                       <AlertTitle>Overlapping fields detected</AlertTitle>
                       <AlertDescription>
                         Some fields are placed on top of each other. This may complicate the signing process or cause
@@ -394,10 +386,14 @@ export const EnvelopeEditorFieldsPage = () => {
                   toolbar={allowContents ? ['zoom', 'fields', 'contents'] : ['zoom', 'fields']}
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center py-32">
-                  <FileTextIcon className="h-10 w-10 text-muted-foreground" />
-                  <p className="mt-1 text-foreground text-sm">No documents found</p>
-                  <p className="mt-1 text-muted-foreground text-sm">Please upload a document to continue</p>
+                <div className={classes.empty}>
+                  <FileTextIcon className={classes.emptyIcon} size={40} />
+                  <Text mt={4} size="sm">
+                    No documents found
+                  </Text>
+                  <Text mt={4} size="sm" c="dimmed">
+                    Please upload a document to continue
+                  </Text>
                 </div>
               )}
             </div>
@@ -405,26 +401,20 @@ export const EnvelopeEditorFieldsPage = () => {
 
           {/* Right Section - Form Fields Panel */}
           {currentEnvelopeItem && envelope.recipients.length > 0 && (
-            <div className="sticky top-0 h-full w-80 flex-shrink-0 overflow-y-auto border-border border-l bg-background py-2">
+            <div className={classes.panel}>
               <Tabs
                 value={selectedEditorTab}
                 onValueChange={(value) => onEditorTabChange(parseOneOf(['fields', 'contents'], value))}
               >
                 {allowContents && (
-                  <TabsList className="-mt-4 flex w-full flex-row border-b pt-2 text-muted-foreground text-sm">
-                    <TabsTrigger
-                      className="group flex min-h-12 w-1/2 items-center justify-center px-2 text-center hover:text-muted-foreground/80 data-[state=active]:shadow-[inset_0_-2px_0_0_hsl(var(--primary))]"
-                      value="fields"
-                    >
-                      <MousePointerIcon className="mr-2 -ml-1 h-3.5 w-3.5 group-data-[state=active]:text-primary" />
+                  <TabsList className={classes.tabsList}>
+                    <TabsTrigger className={classes.tab} value="fields">
+                      <MousePointerIcon className={classes.tabIcon} size={14} />
                       Fields
                     </TabsTrigger>
 
-                    <TabsTrigger
-                      className="group flex min-h-12 w-1/2 items-center justify-center px-2 text-center hover:text-muted-foreground/80 data-[state=active]:shadow-[inset_0_-2px_0_0_hsl(var(--primary))]"
-                      value="contents"
-                    >
-                      <LayoutGridIcon className="mr-2 -ml-1 h-3.5 w-3.5 group-data-[state=active]:text-primary" />
+                    <TabsTrigger className={classes.tab} value="contents">
+                      <LayoutGridIcon className={classes.tabIcon} size={14} />
                       Contents
                     </TabsTrigger>
                   </TabsList>
@@ -433,21 +423,21 @@ export const EnvelopeEditorFieldsPage = () => {
                 {/* Fields tab */}
                 <TabsContent value="fields">
                   {/* Recipient selector section. */}
-                  <section className="px-4">
-                    <h3 className="mb-2 font-semibold text-foreground text-sm">Selected Recipient</h3>
+                  <section className={classes.section}>
+                    <h3 className={classes.sectionHeading}>Selected Recipient</h3>
 
                     <EnvelopeRecipientSelector
                       selectedRecipient={editorFields.selectedRecipient}
                       onSelectedRecipientChange={(recipient) => editorFields.setSelectedRecipient(recipient.id)}
                       recipients={envelope.recipients}
                       fields={envelope.fields}
-                      className="w-full"
+                      className={classes.fullWidth}
                       align="end"
                     />
 
                     {editorFields.selectedRecipient &&
                       !canRecipientFieldsBeModified(editorFields.selectedRecipient, envelope.fields) && (
-                        <Alert className="mt-4" variant="warning">
+                        <Alert className={classes.recipientAlert} variant="warning">
                           <AlertDescription>
                             This recipient can no longer be modified as they have signed a field, or completed the
                             document.
@@ -456,11 +446,11 @@ export const EnvelopeEditorFieldsPage = () => {
                       )}
                   </section>
 
-                  <Separator className="my-4" />
+                  <Separator className={classes.separator} />
 
                   {/* Add fields section. */}
-                  <section className="px-4">
-                    <h3 className="mb-2 font-semibold text-foreground text-sm">Add Fields</h3>
+                  <section className={classes.section}>
+                    <h3 className={classes.sectionHeading}>Add Fields</h3>
 
                     <EnvelopeEditorFieldDragDrop
                       selectedRecipientId={editorFields.selectedRecipient?.id ?? null}
@@ -473,7 +463,7 @@ export const EnvelopeEditorFieldsPage = () => {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="mt-4 w-full"
+                          className={classes.detect}
                           onClick={onDetectClick}
                           disabled={envelope.status !== DocumentStatus.DRAFT}
                           title={
@@ -482,7 +472,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               : undefined
                           }
                         >
-                          <SparklesIcon className="mr-2 -ml-1 h-4 w-4" />
+                          <SparklesIcon className={classes.detectIcon} size={16} />
                           Detect with AI
                         </Button>
 
@@ -508,48 +498,45 @@ export const EnvelopeEditorFieldsPage = () => {
                   <AnimateGenericFadeInOut key={editorFields.selectedField?.formId}>
                     {selectedField && (
                       <section>
-                        <Separator className="my-4" />
+                        <Separator className={classes.separator} />
 
                         {searchParams.get('devmode') && (
                           <>
-                            <div className="px-4">
-                              <h3 className="mb-3 font-semibold text-foreground text-sm">Developer Mode</h3>
+                            <div className={classes.section}>
+                              <h3 className={classes.devHeading}>Developer Mode</h3>
 
-                              <div className="space-y-2 rounded-md border border-border bg-muted/50 p-3 text-foreground text-sm">
+                              <div className={classes.devInfo}>
                                 {selectedField.id && (
                                   <p>
-                                    <span className="min-w-12 text-muted-foreground">Field ID:</span> {selectedField.id}
+                                    <span className={classes.devLabel}>Field ID:</span> {selectedField.id}
                                   </p>
                                 )}
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">Recipient ID:</span>{' '}
-                                  {selectedField.recipientId}
+                                  <span className={classes.devLabel}>Recipient ID:</span> {selectedField.recipientId}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">Pos X:</span>{' '}
-                                  {selectedField.positionX.toFixed(2)}
+                                  <span className={classes.devLabel}>Pos X:</span> {selectedField.positionX.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">Pos Y:</span>{' '}
-                                  {selectedField.positionY.toFixed(2)}
+                                  <span className={classes.devLabel}>Pos Y:</span> {selectedField.positionY.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">Width:</span>{' '}
-                                  {selectedField.width.toFixed(2)}
+                                  <span className={classes.devLabel}>Width:</span> {selectedField.width.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">Height:</span>{' '}
-                                  {selectedField.height.toFixed(2)}
+                                  <span className={classes.devLabel}>Height:</span> {selectedField.height.toFixed(2)}
                                 </p>
                               </div>
                             </div>
 
-                            <Separator className="my-4" />
+                            <Separator className={classes.separator} />
                           </>
                         )}
 
-                        <div className="px-4 [&_label]:text-foreground/70 [&_label]:text-xs">
-                          <h3 className="font-semibold text-sm">{FieldSettingsTypeTranslations[selectedField.type]}</h3>
+                        <div className={classes.settings}>
+                          <h3 className={classes.settingsHeading}>
+                            {FieldSettingsTypeTranslations[selectedField.type]}
+                          </h3>
 
                           <div key={editorFields.getFieldMetaRewriteCount(selectedField.formId)}>
                             {match(selectedField.type)
@@ -616,7 +603,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               .otherwise(() => null)}
                           </div>
 
-                          <Separator className="-mx-4 my-4 w-auto" />
+                          <Separator className={classes.bleedSeparator} />
 
                           <EditorFieldAdvancedForm
                             value={{
@@ -631,10 +618,14 @@ export const EnvelopeEditorFieldsPage = () => {
                           />
 
                           {selectedFieldGroups.errors.length > 0 && (
-                            <Alert variant="destructive" className="mt-3" data-testid="field-form-group-errors">
+                            <Alert
+                              variant="destructive"
+                              className={classes.groupErrors}
+                              data-testid="field-form-group-errors"
+                            >
                               <AlertTitle>Invalid field group</AlertTitle>
                               <AlertDescription>
-                                <ul className="list-disc pl-4">
+                                <ul className={classes.errorList}>
                                   {selectedFieldGroups.errors.map((error) => (
                                     <li key={error}>{error}</li>
                                   ))}
@@ -651,8 +642,8 @@ export const EnvelopeEditorFieldsPage = () => {
                 {/* Contents tab */}
                 {allowContents && (
                   <TabsContent value="contents">
-                    <section className="px-4">
-                      <h3 className="mb-2 font-semibold text-foreground text-sm">Add Content</h3>
+                    <section className={classes.section}>
+                      <h3 className={classes.sectionHeading}>Add Content</h3>
 
                       <EnvelopeEditorContentDragDrop selectedEnvelopeItemId={currentEnvelopeItem?.id ?? null} />
                     </section>
@@ -661,10 +652,10 @@ export const EnvelopeEditorFieldsPage = () => {
                     <AnimateGenericFadeInOut key={editorContents.selectedContent?.formId}>
                       {selectedContent && (
                         <section>
-                          <Separator className="my-4" />
+                          <Separator className={classes.separator} />
 
-                          <div className="px-4 [&_label]:text-foreground/70 [&_label]:text-xs">
-                            <h3 className="font-semibold text-sm">
+                          <div className={classes.settings}>
+                            <h3 className={classes.settingsHeading}>
                               {ContentSettingsTypeTranslations[selectedContent.contentMeta.type]}
                             </h3>
 

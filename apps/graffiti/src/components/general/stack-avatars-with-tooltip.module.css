@@ -1,0 +1,108 @@
+@layer app {
+  .content {
+    width: 18rem;
+    max-height: min(28rem, calc(100vh - 80px));
+    padding: 0;
+    overflow-y: auto;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .section {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .section + .section {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .sectionHeading {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+  }
+
+  .sectionIcon {
+    flex-shrink: 0;
+  }
+
+  .completed {
+    color: var(--mantine-color-green-text);
+  }
+
+  .rejected {
+    color: var(--mantine-color-red-text);
+  }
+
+  .waiting {
+    color: var(--mantine-color-blue-text);
+  }
+
+  .opened {
+    color: var(--mantine-color-orange-text);
+  }
+
+  .unsigned {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .recipients {
+    margin-top: 0.25rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 -0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .copyRow {
+    width: calc(100% + 1rem);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 300ms;
+  }
+
+  .copyRow:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .avatar {
+    width: 1.5rem;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    font-size: 10px;
+  }
+
+  .details {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--mantine-font-size-xs);
+    line-height: 1.375;
+  }
+
+  .copied {
+    flex-shrink: 0;
+    color: var(--mantine-color-green-text);
+  }
+
+  .copy {
+    flex-shrink: 0;
+    color: var(--mantine-color-dimmed);
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+
+  .copyRow:hover .copy {
+    opacity: 1;
+  }
+}

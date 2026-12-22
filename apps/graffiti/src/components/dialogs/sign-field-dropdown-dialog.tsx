@@ -18,12 +18,7 @@ export const SignFieldDropdownDialog = createCallable<SignFieldDropdownDialogPro
     const values = fieldMeta.values?.map((value) => value.value) ?? [];
 
     return (
-      <CommandDialog
-        position="start"
-        dialogContentClassName="mt-4"
-        open={true}
-        onOpenChange={(value) => (!value ? call.end(null) : null)}
-      >
+      <CommandDialog position="start" open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
         <CommandInput placeholder="Select an option" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>

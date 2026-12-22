@@ -17,12 +17,14 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Box, Fieldset, Paper, Text } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useCurrentTeam } from '~/providers/team';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './form.module.css';
 
 const ZEmailPreferencesFormSchema = z.object({
   emailReplyTo: zEmail().nullable(),
@@ -71,7 +73,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="emailReplyTo"
@@ -99,14 +101,14 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
             control={form.control}
             name="emailDocumentSettings"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Default Email Settings</FormLabel>
-                <div className="space-y-2 rounded-md border p-4">
+                <Paper withBorder radius="md" p="md" className={classes.stackSm}>
                   <DocumentEmailCheckboxes
                     value={{ ...DEFAULT_DOCUMENT_EMAIL_SETTINGS, ...field.value }}
                     onChange={(value) => field.onChange(value)}
                   />
-                </div>
+                </Paper>
 
                 <FormDescription>
                   Controls the default email settings when new documents or templates are created. Updating these
@@ -121,7 +123,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
               control={form.control}
               name="includeSenderDetails"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Include Sender Details</FormLabel>
                   <FormControl>
                     <Select
@@ -129,10 +131,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                       value={field.value.toString()}
                       onValueChange={(value) => field.onChange(value === 'true')}
                     >
-                      <SelectTrigger
-                        className="bg-background text-muted-foreground"
-                        data-testid="include-sender-details-trigger"
-                      >
+                      <SelectTrigger data-testid="include-sender-details-trigger">
                         <SelectValue />
                       </SelectTrigger>
 
@@ -144,25 +143,27 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
                     </Select>
                   </FormControl>
 
-                  <div className="pt-2">
-                    <div className="font-medium text-muted-foreground text-xs">Preview</div>
+                  <Box pt="xs">
+                    <Text size="xs" fw={500} c="dimmed">
+                      Preview
+                    </Text>
 
-                    <Alert variant="neutral" className="mt-1 px-2.5 py-1.5 text-sm">
+                    <Alert variant="neutral" className={classes.previewAlert}>
                       {field.value ? (
                         <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
                       ) : (
                         <>"Team Name" has invited you to sign "example document".</>
                       )}
                     </Alert>
-                  </div>
+                  </Box>
 
                   <FormDescription>
                     Choose Yes to show the individual sender's name alongside the team name in signing invitations.
                     Choose No to show only the team name.
-                    <span className="mt-2 block">
+                    <Text span display="block" mt="xs" inherit>
                       If a custom message has been provided while configuring the document, it replaces the default body
                       text, but the heading still follows this setting.
-                    </span>
+                    </Text>
                   </FormDescription>
                 </FormItem>
               )}
@@ -174,7 +175,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreference
             isSubmitting={form.formState.isSubmitting}
             onReset={() => form.reset()}
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

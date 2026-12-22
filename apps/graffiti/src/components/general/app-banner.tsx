@@ -1,5 +1,7 @@
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 
+import classes from './app-banner.module.css';
+
 export type AppBannerProps = {
   banner: TSiteSettingsBannerSchema;
 };
@@ -10,19 +12,10 @@ export const AppBanner = ({ banner }: AppBannerProps) => {
   }
 
   return (
-    <div className="mb-2" style={{ background: banner.data.bgColor }}>
-      <div
-        className="mx-auto flex h-auto max-w-screen-xl items-center justify-center px-4 py-3 font-medium text-sm"
-        style={{ color: banner.data.textColor }}
-      >
-        <div className="flex items-center">
-          <span dangerouslySetInnerHTML={{ __html: banner.data.content }} />
-        </div>
+    <div className={classes.banner} style={{ background: banner.data.bgColor }}>
+      <div className={classes.content} style={{ color: banner.data.textColor }}>
+        <span dangerouslySetInnerHTML={{ __html: banner.data.content }} />
       </div>
     </div>
   );
 };
-
-// Banner
-// Custom Text
-// Custom Text with Custom Icon

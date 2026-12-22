@@ -32,6 +32,8 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
 import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
 import { StackAvatar } from '../general/stack-avatar';
+import classes from './dialogs.module.css';
+import styles from './envelope-redistribute-dialog.module.css';
 
 export type EnvelopeRedistributeDialogProps = {
   envelope: Pick<TEnvelope, 'id' | 'status' | 'type'> & {
@@ -135,7 +137,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
-      <DialogContent className="max-w-md" hideClose>
+      <DialogContent className={classes.narrow} hideClose>
         <DialogHeader>
           <DialogTitle>Resend Document</DialogTitle>
 
@@ -143,7 +145,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={handleSubmit(onFormSubmit)}>
-            <fieldset disabled={isSubmitting}>
+            <fieldset className={styles.fieldset} disabled={isSubmitting}>
               <FormField
                 control={form.control}
                 name="recipients"
@@ -152,15 +154,8 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
                     {recipients
                       .filter((recipient) => recipient.signingStatus === SigningStatus.NOT_SIGNED)
                       .map((recipient) => (
-                        <FormItem
-                          key={recipient.id}
-                          className="flex flex-row items-center justify-between gap-x-3 px-3"
-                        >
-                          <FormLabel
-                            className={cn('my-2 flex items-center gap-2 font-normal', {
-                              'opacity-50': !value.includes(recipient.id),
-                            })}
-                          >
+                        <FormItem key={recipient.id} className={styles.recipient}>
+                          <FormLabel className={cn(styles.label, !value.includes(recipient.id) && styles.unselected)}>
                             <StackAvatar
                               key={recipient.id}
                               type={getRecipientType(recipient)}
@@ -171,7 +166,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
                           <FormControl>
                             <Checkbox
-                              className="h-5 w-5 rounded-full"
+                              className={styles.checkbox}
                               value={recipient.id}
                               checked={value.includes(recipient.id)}
                               onCheckedChange={(checked: boolean) =>
@@ -187,7 +182,7 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
                 )}
               />
 
-              <DialogFooter className="mt-4">
+              <DialogFooter className={classes.spaced}>
                 <DialogClose asChild>
                   <Button type="button" variant="secondary" disabled={isSubmitting}>
                     Cancel

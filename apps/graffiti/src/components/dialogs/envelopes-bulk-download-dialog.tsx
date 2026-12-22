@@ -7,6 +7,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -17,13 +18,16 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Text } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
 
 import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
 import { useCurrentTeam } from '~/providers/team';
+
+import shared from './dialogs.module.css';
+import classes from './envelopes-bulk-download-dialog.module.css';
 
 /**
  * The maximum number of documents that can be downloaded in a single bulk
@@ -51,7 +55,7 @@ export type EnvelopesBulkDownloadDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (successfulEnvelopeIds: Array<string>) => void;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 /**
  * The version options selectable for an envelope, mirroring the gating used
@@ -275,24 +279,26 @@ export const EnvelopesBulkDownloadDialog = ({
           </Alert>
         )}
 
-        <fieldset disabled={isDownloading} className="min-w-0 space-y-4">
-          <div className="-mx-3 max-h-96 overflow-y-auto px-3">
-            <div className="divide-y divide-border rounded-lg border border-border">
+        <fieldset disabled={isDownloading} className={shared.form}>
+          <div className={classes.scroller}>
+            <div className={classes.list}>
               {envelopes.map((envelope) => {
                 const versionOptions = getVersionOptions(envelope);
 
                 return (
-                  <div key={envelope.id} className="flex items-center gap-3 px-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-foreground text-sm" title={envelope.title}>
+                  <div key={envelope.id} className={classes.row}>
+                    <div className={shared.grow}>
+                      <Text size="sm" fw={500} truncate title={envelope.title}>
                         {envelope.title}
-                      </p>
-                      <p className="text-muted-foreground text-xs">{getStatusLabel(envelope.status)}</p>
+                      </Text>
+                      <Text c="dimmed" size="xs">
+                        {getStatusLabel(envelope.status)}
+                      </Text>
                     </div>
 
                     {versionOptions && (
                       <RadioGroupSegmented
-                        className="shrink-0"
+                        className={shared.noShrink}
                         value={getDownloadVersion(envelope)}
                         onValueChange={(value) =>
                           setVersionMap((prev) => ({
@@ -316,9 +322,9 @@ export const EnvelopesBulkDownloadDialog = ({
           </div>
 
           {isDownloading && (
-            <p className="text-muted-foreground text-sm">
+            <Text c="dimmed" size="sm">
               Downloading {progress} / {envelopes.length}...
-            </p>
+            </Text>
           )}
 
           <DialogFooter>

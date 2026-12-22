@@ -1,86 +1,243 @@
-import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
+import { Menu } from '@mantine/core';
+import { useMergedRef, useUncontrolled } from '@mantine/hooks';
 import * as React from 'react';
+import { Slot } from './slot';
 
 import { cn } from '../lib/utils';
+import type { FloatingPlacement } from './floating';
+import {
+  FLOATING_Z_INDEX,
+  toFloatingPosition,
+  useContentZIndex,
+  useDismissOnOutside,
+  usePlacement,
+  useReportPlacement,
+} from './floating';
+import classes from './floating.module.css';
+
+type DropdownMenuContextValue = {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+  setPlacement: (placement: FloatingPlacement) => void;
+  triggerRef: React.RefObject<HTMLElement | null>;
+  contentRef: React.RefObject<HTMLDivElement | null>;
+};
+
+const DropdownMenuContext = React.createContext<DropdownMenuContextValue | null>(null);
+
+type DropdownMenuProps = {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: React.ReactNode;
+};
 
 /**
- * Note: The underlying @radix-ui/react-menu package is patched, see
- * patches/@radix-ui+react-menu+2.1.24.patch.
- *
- * Since @radix-ui/react-menu 2.1.18, Radix closes any open menu when the window fires a
- * "blur" event. Opening a native file picker blurs the window, which would close the
- * menu and unmount anything rendered within its content, such as dialogs containing
- * file inputs, silently discarding the user's file selection. The patch removes that
- * behaviour since there is currently no native prop to opt out of it, see
- * https://github.com/radix-ui/primitives/issues/3618.
- *
- * Regression test: packages/testing/e2e/templates/template-bulk-send.spec.ts
+ * Items that open a dialog rendered inside the menu call `onSelect`'s `preventDefault()`, so the menu stays
+ * open (and the dialog mounted) behind the dialog, as it did with Radix. Presses inside that dialog do not
+ * close the menu (`useDismissOnOutside`).
  */
-const DropdownMenu = DropdownMenuPrimitive.Root;
+const DropdownMenu = ({ open, defaultOpen, onOpenChange, children }: DropdownMenuProps) => {
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: defaultOpen,
+    finalValue: false,
+    onChange: onOpenChange,
+  });
 
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+  const [placement, setPlacement] = usePlacement();
 
-const DropdownMenuContent = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-[8rem] animate-in overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
-        className,
-      )}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
-));
+  const triggerRef = React.useRef<HTMLElement | null>(null);
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
 
-DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
+  useDismissOnOutside({
+    isOpen,
+    getOwnNodes: () => [triggerRef.current, contentRef.current],
+    onDismiss: () => setIsOpen(false),
+  });
 
-const DropdownMenuItem = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
-    inset?: boolean;
-  }
->(({ className, inset, ...props }, ref) => (
-  <DropdownMenuPrimitive.Item
-    ref={ref}
-    className={cn(
-      'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
-      inset && 'pl-8',
-      className,
-    )}
-    {...props}
-  />
-));
+  const value = React.useMemo(
+    () => ({ isOpen, setIsOpen, setPlacement, triggerRef, contentRef }),
+    [isOpen, setIsOpen, setPlacement],
+  );
 
-DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
+  return (
+    <DropdownMenuContext.Provider value={value}>
+      <Menu
+        opened={isOpen}
+        onChange={setIsOpen}
+        position={toFloatingPosition(placement, 'bottom')}
+        offset={placement.sideOffset ?? 4}
+        closeOnItemClick={false}
+        closeOnClickOutside={false}
+        zIndex={FLOATING_Z_INDEX}
+      >
+        {children}
+      </Menu>
+    </DropdownMenuContext.Provider>
+  );
+};
+
+type DropdownMenuTriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  asChild?: boolean;
+};
+
+const DropdownMenuTrigger = React.forwardRef<HTMLButtonElement, DropdownMenuTriggerProps>(
+  ({ asChild = false, ...props }, ref) => {
+    const { isOpen, triggerRef } = useDropdownMenuContext();
+
+    const mergedRef = useMergedRef(ref, triggerRef);
+
+    const Component = asChild ? Slot : 'button';
+
+    return (
+      <Menu.Target>
+        <Component ref={mergedRef} type="button" data-state={isOpen ? 'open' : 'closed'} {...props} />
+      </Menu.Target>
+    );
+  },
+);
+
+DropdownMenuTrigger.displayName = 'DropdownMenuTrigger';
+
+type DropdownMenuContentProps = React.HTMLAttributes<HTMLDivElement> &
+  FloatingPlacement & {
+    /** Kept for the Radix-era callers: the content mounts whenever the menu is open. */
+    forceMount?: true;
+  };
+
+const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
+  ({ className, side, align, sideOffset = 4, forceMount: _forceMount, children, ...props }, ref) => {
+    const { isOpen, setPlacement, contentRef } = useDropdownMenuContext();
+
+    useReportPlacement(setPlacement, { side, align, sideOffset });
+
+    const [zIndexRef, zIndex] = useContentZIndex();
+
+    const panelRef = useMergedRef(ref, zIndexRef);
+
+    return (
+      <Menu.Dropdown ref={contentRef} className={classes.shell} style={{ zIndex }} data-mantine-stop-propagation>
+        <div
+          ref={panelRef}
+          data-state={isOpen ? 'open' : 'closed'}
+          className={cn(classes.panel, classes.menu, className)}
+          {...props}
+        >
+          {children}
+        </div>
+      </Menu.Dropdown>
+    );
+  },
+);
+
+DropdownMenuContent.displayName = 'DropdownMenuContent';
+
+type DropdownMenuItemProps = Omit<React.HTMLAttributes<HTMLButtonElement>, 'onSelect'> & {
+  /** Draws the item on its one child, such as a `Link` or the `div` a dialog trigger wraps. */
+  asChild?: boolean;
+  inset?: boolean;
+  disabled?: boolean;
+  /** Call `preventDefault()` to keep the menu open. */
+  onSelect?: (event: Event) => void;
+};
+
+const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemProps>(
+  ({ asChild = false, inset, disabled, className, children, onClick, onKeyDown, onSelect, ...props }, ref) => {
+    const { setIsOpen } = useDropdownMenuContext();
+
+    const onItemClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (disabled) {
+        event.preventDefault();
+
+        return;
+      }
+
+      onClick?.(event);
+
+      if (event.defaultPrevented) {
+        return;
+      }
+
+      const selectEvent = new CustomEvent('menu.itemSelect', { cancelable: true });
+
+      onSelect?.(selectEvent);
+
+      if (!selectEvent.defaultPrevented) {
+        setIsOpen(false);
+      }
+    };
+
+    // A `div` or link drawn as an item does not click on Enter/Space by itself, as Radix's items did.
+    const onItemKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      onKeyDown?.(event);
+
+      // Typed as a button, but `asChild` draws it on a link or a `div`.
+      const element: HTMLElement = event.currentTarget;
+
+      if (event.defaultPrevented || element instanceof HTMLButtonElement) {
+        return;
+      }
+
+      if (event.key === ' ' || (event.key === 'Enter' && !(element instanceof HTMLAnchorElement))) {
+        event.preventDefault();
+        element.click();
+      }
+    };
+
+    const shared = {
+      ...props,
+      ref,
+      disabled,
+      'data-disabled': disabled || undefined,
+      closeMenuOnClick: false,
+      className: cn(classes.item, inset && classes.inset, className),
+      classNames: { itemLabel: classes.itemLabel },
+      onClick: onItemClick,
+      onKeyDown: onItemKeyDown,
+    };
+
+    if (asChild) {
+      const child = React.Children.only(children);
+
+      if (!React.isValidElement<{ children?: React.ReactNode }>(child)) {
+        return null;
+      }
+
+      return (
+        <Menu.Item
+          {...shared}
+          renderRoot={({ children: inner, ...rootProps }: React.HTMLAttributes<HTMLElement>) => (
+            <Slot {...rootProps}>{React.cloneElement(child, undefined, inner)}</Slot>
+          )}
+        >
+          {child.props.children}
+        </Menu.Item>
+      );
+    }
+
+    return <Menu.Item {...shared}>{children}</Menu.Item>;
+  },
+);
+
+DropdownMenuItem.displayName = 'DropdownMenuItem';
 
 const DropdownMenuLabel = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
     inset?: boolean;
   }
 >(({ className, inset, ...props }, ref) => (
-  <DropdownMenuPrimitive.Label
-    ref={ref}
-    className={cn('px-2 py-1.5 font-semibold text-sm', inset && 'pl-8', className)}
-    {...props}
-  />
+  <Menu.Label ref={ref} className={cn(inset && classes.inset, className)} {...props} />
 ));
 
-DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
+DropdownMenuLabel.displayName = 'DropdownMenuLabel';
 
-const DropdownMenuSeparator = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.Separator ref={ref} className={cn('-mx-1 my-1 h-px bg-muted', className)} {...props} />
+const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((props, ref) => (
+  <Menu.Divider ref={ref} {...props} />
 ));
 
-DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
+DropdownMenuSeparator.displayName = 'DropdownMenuSeparator';
 
 export {
   DropdownMenu,
@@ -89,4 +246,14 @@ export {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+};
+
+const useDropdownMenuContext = () => {
+  const context = React.useContext(DropdownMenuContext);
+
+  if (!context) {
+    throw new Error('DropdownMenu parts must be rendered inside <DropdownMenu>');
+  }
+
+  return context;
 };

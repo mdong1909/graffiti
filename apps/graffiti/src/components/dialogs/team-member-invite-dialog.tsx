@@ -10,6 +10,7 @@ import { zEmail } from '@graffiti/lib/utils/zod';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -25,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Text } from '@mantine/core';
 import { Download, Mail, MailIcon, PlusCircle, Trash, Upload, UsersIcon } from 'lucide-react';
 import Papa from 'papaparse';
 import type { ParseResult } from 'papaparse';
@@ -38,9 +39,12 @@ import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
 import { TeamIdView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './dialogs.module.css';
+import styles from './team-member-invite-dialog.module.css';
+
 export type TeamMemberInviteDialogProps = {
   trigger?: React.ReactNode;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZInviteTeamMembersFormSchema = z
   .object({
@@ -241,7 +245,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
         <DialogHeader>
           <DialogTitle>Invite team members</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.spaced}>
             An email containing an invitation will be sent to each member.
           </DialogDescription>
         </DialogHeader>
@@ -251,32 +255,32 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
           value={invitationType}
           onValueChange={(value) => setInvitationType(parseOneOf(TAB_TYPES, value))}
         >
-          <TabsList className="w-full">
-            <TabsTrigger value="INDIVIDUAL" className="w-full hover:text-foreground">
-              <MailIcon size={20} className="mr-2" />
+          <TabsList className={classes.fullWidth}>
+            <TabsTrigger value="INDIVIDUAL" className={styles.tab}>
+              <MailIcon size={20} className={styles.icon} />
               Invite Members
             </TabsTrigger>
 
-            <TabsTrigger value="BULK" className="w-full hover:text-foreground">
-              <UsersIcon size={20} className="mr-2" /> Bulk Import
+            <TabsTrigger value="BULK" className={styles.tab}>
+              <UsersIcon size={20} className={styles.icon} /> Bulk Import
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="INDIVIDUAL">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onFormSubmit)}>
-                <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
-                  <div className="custom-scrollbar -m-1 max-h-[60vh] space-y-4 overflow-y-auto p-1">
+                <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
+                  <div className={classes.scrollList}>
                     {teamMemberInvites.map((teamMemberInvite, index) => (
-                      <div className="flex w-full flex-row space-x-4" key={teamMemberInvite.id}>
+                      <div className={classes.row} key={teamMemberInvite.id}>
                         <FormField
                           control={form.control}
                           name={`invitations.${index}.email`}
                           render={({ field }) => (
-                            <FormItem className="w-full">
+                            <FormItem className={classes.fullWidth}>
                               {index === 0 && <FormLabel required>Email address</FormLabel>}
                               <FormControl>
-                                <Input className="bg-background" {...field} />
+                                <Input {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -287,11 +291,11 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                           control={form.control}
                           name={`invitations.${index}.role`}
                           render={({ field }) => (
-                            <FormItem className="w-full">
+                            <FormItem className={classes.fullWidth}>
                               {index === 0 && <FormLabel required>Role</FormLabel>}
                               <FormControl>
                                 <Select {...field} onValueChange={field.onChange}>
-                                  <SelectTrigger className="max-w-[200px] text-muted-foreground">
+                                  <SelectTrigger className={styles.roleTrigger}>
                                     <SelectValue />
                                   </SelectTrigger>
 
@@ -311,14 +315,11 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
                         <button
                           type="button"
-                          className={cn(
-                            'inline-flex h-10 w-10 items-center justify-start text-slate-500 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50',
-                            index === 0 ? 'mt-8' : 'mt-0',
-                          )}
+                          className={cn(styles.remove, index === 0 && styles.removeFirst)}
                           disabled={teamMemberInvites.length === 1}
                           onClick={() => removeTeamMemberInvite(index)}
                         >
-                          <Trash className="h-5 w-5" />
+                          <Trash size={20} />
                         </button>
                       </div>
                     ))}
@@ -328,10 +329,10 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="w-fit"
+                    className={styles.addMore}
                     onClick={() => onAddTeamMemberInvite()}
                   >
-                    <PlusCircle className="mr-2 h-4 w-4" />
+                    <PlusCircle size={16} className={styles.icon} />
                     Add more
                   </Button>
 
@@ -341,7 +342,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      {!form.formState.isSubmitting && <Mail className="mr-2 h-4 w-4" />}
+                      {!form.formState.isSubmitting && <Mail size={16} className={styles.icon} />}
                       Invite
                     </Button>
                   </DialogFooter>
@@ -351,15 +352,14 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
           </TabsContent>
 
           <TabsContent value="BULK">
-            <div className="mt-4 space-y-4">
-              <Card gradient className="h-32">
-                <CardContent
-                  className="flex h-full cursor-pointer flex-col items-center justify-center rounded-lg p-0 text-muted-foreground/80 transition-colors hover:text-muted-foreground/90"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="h-5 w-5" />
+            <div className={cn(classes.spaced, classes.stack)}>
+              <Card gradient className={styles.uploadCard}>
+                <CardContent className={styles.upload} onClick={() => fileInputRef.current?.click()}>
+                  <Upload size={20} />
 
-                  <p className="mt-1 text-sm">Click here to upload</p>
+                  <Text size="sm" mt={4}>
+                    Click here to upload
+                  </Text>
 
                   <input onChange={onFileInputChange} type="file" ref={fileInputRef} accept=".csv" hidden />
                 </CardContent>
@@ -367,7 +367,7 @@ export const TeamMemberInviteDialog = ({ trigger, ...props }: TeamMemberInviteDi
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={downloadTemplate}>
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download size={16} className={styles.icon} />
                   Template
                 </Button>
               </DialogFooter>

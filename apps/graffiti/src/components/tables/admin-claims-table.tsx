@@ -10,9 +10,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Group, List, Skeleton, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
@@ -30,6 +30,7 @@ import { useUpdateSearchParams } from '../../../src/client/use-update-search-par
 
 import { ClaimDeleteDialog } from '../dialogs/claim-delete-dialog';
 import { ClaimUpdateDialog } from '../dialogs/claim-update-dialog';
+import classes from './tables.module.css';
 
 export const AdminClaimsTable = () => (
   <Suspense fallback={<ClaimsDataTable isLoading />}>
@@ -137,15 +138,19 @@ const ClaimsDataTable = ({
           const flags = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).filter(({ key }) => row.original.flags[key]);
 
           if (flags.length === 0) {
-            return <p className="text-muted-foreground text-xs">None</p>;
+            return (
+              <Text c="dimmed" size="xs">
+                None
+              </Text>
+            );
           }
 
           return (
-            <ul className="list-disc space-y-1 text-muted-foreground text-xs">
+            <List size="xs" c="dimmed" spacing={4}>
               {flags.map(({ key, label }) => (
-                <li key={key}>{label}</li>
+                <List.Item key={key}>{label}</List.Item>
               ))}
-            </ul>
+            </List>
           );
         },
       },
@@ -154,10 +159,10 @@ const ClaimsDataTable = ({
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
+              <MoreHorizontalIcon size={20} className={classes.dimmedIcon} />
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent className="w-52" align="start" forceMount>
+            <DropdownMenuContent className={classes.menu} align="start" forceMount>
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <ClaimUpdateDialog
@@ -166,7 +171,7 @@ const ClaimsDataTable = ({
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
-                      <EditIcon className="mr-2 h-4 w-4" />
+                      <EditIcon size={16} className={classes.itemIcon} />
                       Update
                     </div>
                   </DropdownMenuItem>
@@ -181,7 +186,7 @@ const ClaimsDataTable = ({
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
-                      <Trash2Icon className="mr-2 h-4 w-4" />
+                      <Trash2Icon size={16} className={classes.itemIcon} />
                       Delete
                     </div>
                   </DropdownMenuItem>
@@ -208,22 +213,22 @@ const ClaimsDataTable = ({
           rows: 3,
           component: (
             <>
-              <TableCell className="py-4 pr-4">
-                <Skeleton className="h-4 w-20 rounded-full" />
+              <TableCell className={classes.skeletonCell}>
+                <Skeleton h={16} w={80} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <div className="flex flex-row justify-end space-x-2">
-                  <Skeleton className="h-2 w-6 rounded" />
-                </div>
+                <Group justify="flex-end">
+                  <Skeleton h={8} w={24} radius="sm" />
+                </Group>
               </TableCell>
             </>
           ),

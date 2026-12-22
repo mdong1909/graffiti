@@ -1,12 +1,12 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
 import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Sheet, SheetContent, SheetTitle } from '@graffiti/ui/primitives/sheet';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { RotateCwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createCallable } from 'react-call';
 import { useFateClient } from 'react-fate';
 import { z } from 'zod';
@@ -14,6 +14,8 @@ import { z } from 'zod';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { WebhookCallView } from '~/client/webhook/views';
 import { useCurrentTeam } from '~/providers/team';
+
+import classes from './webhook-logs-sheet.module.css';
 
 export type WebhookLogsSheetProps = {
   webhookCall: {
@@ -104,17 +106,16 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
 
   return (
     <Sheet open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
-      <SheetContent position="right" size="lg" className="max-w-2xl overflow-y-auto">
+      <SheetContent position="right" size="lg" className={classes.sheet}>
         <SheetTitle>
-          <h2 className="font-semibold text-lg">Webhook Details</h2>
-          <p className="font-mono text-muted-foreground text-xs">{webhookCall.id}</p>
+          <h2 className={classes.title}>Webhook Details</h2>
+          <p className={classes.id}>{webhookCall.id}</p>
         </SheetTitle>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="mt-6">
-            <div className="flex items-end justify-between">
-              <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Details</h4>
+        <div className={classes.body}>
+          <div className={classes.details}>
+            <div className={classes.detailsHeader}>
+              <h4 className={classes.sectionHeading}>Details</h4>
 
               {/* Other events are stored with their credentials redacted, so they cannot be sent again. */}
               {isWebhookDocumentEventType(webhookCall.eventType) && (
@@ -123,41 +124,24 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                   tabIndex={-1}
                   loading={isResending}
                   size="sm"
-                  className="mb-2"
+                  className={classes.resend}
                 >
-                  {!isResending && <RotateCwIcon className="mr-2 h-3.5 w-3.5" />}
+                  {!isResending && <RotateCwIcon size={14} className={classes.resendIcon} />}
                   Resend
                 </Button>
               )}
             </div>
-            <div className="overflow-hidden rounded-lg border border-border">
-              <table className="w-full text-left text-sm">
-                <tbody className="divide-y divide-border bg-muted/30">
-                  {generalWebhookDetails.map(({ header, value }, index) => (
-                    <tr key={index}>
-                      <td className="w-1/3 border-border border-r px-4 py-2 font-mono text-muted-foreground text-xs">
-                        {header}
-                      </td>
-                      <td className="break-all px-4 py-2 font-mono text-foreground text-xs">{value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+
+            <DetailsTable rows={generalWebhookDetails.map(({ header, value }) => [header, value])} />
           </div>
 
-          {/* Payload Tabs */}
-          <div className="py-6">
-            <div className="mb-4 flex items-center gap-4 border-border border-b">
+          <div className={classes.payload}>
+            <div className={classes.tabs}>
               <button
                 type="button"
                 onClick={() => setActiveTab('request')}
-                className={cn(
-                  'relative pb-2 font-medium text-sm transition-colors',
-                  activeTab === 'request'
-                    ? 'text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
+                className={classes.tab}
+                data-active={activeTab === 'request'}
               >
                 Request
               </button>
@@ -165,48 +149,30 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
               <button
                 type="button"
                 onClick={() => setActiveTab('response')}
-                className={cn(
-                  'relative pb-2 font-medium text-sm transition-colors',
-                  activeTab === 'response'
-                    ? 'text-foreground after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
+                className={classes.tab}
+                data-active={activeTab === 'response'}
               >
                 Response
               </button>
             </div>
 
-            <div className="group relative">
-              <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className={classes.codeBlock}>
+              <div className={classes.copy}>
                 <CopyTextButton
                   value={activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}
                   onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-foreground text-xs leading-relaxed">
+              <pre className={classes.code}>
                 {activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}
               </pre>
             </div>
 
             {activeTab === 'response' && (
-              <div className="mt-6">
-                <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
-                  Response Headers
-                </h4>
-                <div className="overflow-hidden rounded-lg border border-border">
-                  <table className="w-full text-left text-sm">
-                    <tbody className="divide-y divide-border bg-muted/30">
-                      {Object.entries(parseResponseHeaders(webhookCall.responseHeaders)).map(([key, value]) => (
-                        <tr key={key}>
-                          <td className="w-1/3 border-border border-r px-4 py-2 font-mono text-muted-foreground text-xs">
-                            {key}
-                          </td>
-                          <td className="break-all px-4 py-2 font-mono text-foreground text-xs">{value}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              <div className={classes.details}>
+                <h4 className={classes.sectionHeading}>Response Headers</h4>
+
+                <DetailsTable rows={Object.entries(parseResponseHeaders(webhookCall.responseHeaders))} />
               </div>
             )}
           </div>
@@ -215,3 +181,22 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
     </Sheet>
   );
 });
+
+type DetailsTableProps = {
+  rows: Array<[string, ReactNode]>;
+};
+
+const DetailsTable = ({ rows }: DetailsTableProps) => (
+  <div className={classes.tableWrapper}>
+    <table className={classes.table}>
+      <tbody>
+        {rows.map(([key, value], index) => (
+          <tr key={`${key}-${index}`}>
+            <td className={classes.keyCell}>{key}</td>
+            <td className={classes.valueCell}>{value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);

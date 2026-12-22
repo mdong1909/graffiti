@@ -1,0 +1,230 @@
+@layer app {
+  /*
+   * The dialog primitive's `.content` sets its own max-width in this same layer and may load after this
+   * file, so the width and scroll variants double the class to win on specificity instead of order.
+   */
+  .narrow.narrow {
+    max-width: 28rem;
+  }
+
+  .scrollable.scrollable {
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .scrollable.scrollable::-webkit-scrollbar {
+    display: none;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stackSm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spaced {
+    margin-top: 1rem;
+  }
+
+  .spacedSm {
+    margin-top: 0.5rem;
+  }
+
+  .spacedXs {
+    margin-top: 0.25rem;
+  }
+
+  .pullUp {
+    margin-top: -0.25rem;
+  }
+
+  .emphasis {
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .inline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .checkRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .checkLabel {
+    color: var(--mantine-color-dimmed);
+    font-weight: 400;
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.375;
+  }
+
+  .iconLeading {
+    margin-right: 0.375rem;
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .wrapAnywhere {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .avatarLarge {
+    --avatar-size: 3rem;
+    width: 3rem;
+    min-width: 3rem;
+    height: 3rem;
+  }
+
+  .tooltipNarrow {
+    max-width: 40ch;
+  }
+
+  .hint {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+  }
+
+  .splitRow {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1rem;
+  }
+
+  .formLoose {
+    gap: 1.5rem;
+  }
+
+  .urlBox {
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .breakAll {
+    word-break: break-all;
+  }
+
+  .paddedY {
+    padding-block: 0.5rem;
+  }
+
+  .faded {
+    opacity: 0.5;
+  }
+
+  .noShrink {
+    flex-shrink: 0;
+  }
+
+  .fullWidth {
+    width: 100%;
+  }
+
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .muted {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .danger {
+    color: var(--mantine-color-red-text);
+  }
+
+  .dangerSelection::selection,
+  .dangerSelection ::selection {
+    background-color: var(--mantine-color-red-1);
+  }
+
+  .list {
+    margin: 0.125rem 0 0;
+    padding: 0;
+    list-style: disc inside;
+  }
+
+  /* The alert lays its children out inside Mantine's message element, so the row is set there. */
+  .alertRow {
+    padding: 1.5rem;
+  }
+
+  .alertRow :global(.mantine-Alert-message) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .alertSummary {
+    margin-right: 0.5rem;
+  }
+
+  .headerLoose.headerLoose {
+    gap: 1rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .scrollList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 60vh;
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+  }
+
+  .scrollList::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+
+  @media (min-width: 768px) {
+    .splitRow {
+      flex-direction: row;
+    }
+
+    .alertRow :global(.mantine-Alert-message) {
+      flex-direction: row;
+    }
+  }
+}

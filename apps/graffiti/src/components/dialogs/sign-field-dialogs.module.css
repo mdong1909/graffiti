@@ -1,0 +1,39 @@
+@layer app {
+  .field {
+    width: 100%;
+    border-radius: var(--mantine-radius-md);
+  }
+
+  /* The signer is mid-flow and the dialog is small, so an invalid value gets a louder ring than a plain red border. */
+  .field[data-error] {
+    border: 2px solid var(--mantine-color-red-3);
+    box-shadow: 0 0 0 4px var(--mantine-color-red-1);
+  }
+
+  .field[data-error]:focus {
+    border-color: var(--mantine-color-red-4);
+    box-shadow: 0 0 0 6px var(--mantine-color-red-1);
+  }
+
+  /* The dialog doesn't scroll, so the max height leaves 20rem for its title and buttons. */
+  .textArea {
+    height: auto;
+    min-height: 5rem;
+    max-height: calc(100dvh - 20rem);
+    field-sizing: content;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .remove {
+    height: auto;
+    margin-left: auto;
+    padding: 0;
+    color: var(--mantine-color-red-text);
+  }
+}

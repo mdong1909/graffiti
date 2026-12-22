@@ -1,0 +1,50 @@
+@layer app {
+  .root {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .text {
+    min-width: 0;
+  }
+
+  .titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .title {
+    min-width: 0;
+    font-size: var(--mantine-font-size-xl);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .subtitle {
+    max-width: 65ch;
+    margin-top: 0.25rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 640px) {
+    .root {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .subtitle {
+      margin-top: 0.5rem;
+    }
+  }
+}

@@ -8,6 +8,7 @@ import type { PDFViewerProps } from './pdf-viewer';
 import PDFViewerLazy from './pdf-viewer-lazy';
 import type { EnvelopePdfViewerToolbarControl } from './pdf-viewer-toolbar';
 import { EnvelopePdfViewerToolbar } from './pdf-viewer-toolbar';
+import classes from './pdf-viewer.module.css';
 
 export type EnvelopePdfViewerProps = {
   /**
@@ -33,17 +34,17 @@ export const EnvelopePdfViewer = ({
 
   if (renderError || !currentEnvelopeItem) {
     return (
-      <div ref={$el} className={cn('h-full w-full max-w-[800px]', className)} {...props}>
+      <div ref={$el} className={cn(classes.viewerFrame, className)} {...props}>
         {renderError ? (
-          <Alert variant="destructive" className="mb-4 max-w-[800px]">
+          <Alert variant="destructive" className={classes.errorAlert}>
             <AlertTitle>{errorMessage?.title || PDF_VIEWER_ERROR_MESSAGES.default.title}</AlertTitle>
             <AlertDescription>
               {errorMessage?.description || PDF_VIEWER_ERROR_MESSAGES.default.description}
             </AlertDescription>
           </Alert>
         ) : (
-          <div className="flex h-[80vh] max-h-[60rem] w-full flex-col items-center justify-center overflow-hidden rounded">
-            <p className="text-muted-foreground text-sm">No document found</p>
+          <div className={cn(classes.state, classes.noDocument)}>
+            <p className={classes.noDocumentText}>No document found</p>
           </div>
         )}
       </div>
@@ -55,7 +56,7 @@ export const EnvelopePdfViewer = ({
       <PDFViewerLazy
         key={`${currentEnvelopeItem.envelopeId}-${currentEnvelopeItem.id}`}
         {...props}
-        className={cn('h-full w-full', className)}
+        className={cn(classes.root, className)}
         data={currentEnvelopeItem.data}
         zoom={viewerControls.zoom}
         maxPageWidth={800}

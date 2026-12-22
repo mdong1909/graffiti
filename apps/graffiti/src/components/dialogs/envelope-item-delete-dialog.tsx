@@ -18,6 +18,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
 
 import type { EnvelopeItem } from '../../server/fate/server';
+import classes from './dialogs.module.css';
 
 export type EnvelopeItemDeleteDialogProps = {
   canItemBeDeleted: boolean;
@@ -87,13 +88,13 @@ export const EnvelopeItemDeleteDialog = ({
           <DialogHeader>
             <DialogTitle>Are you sure?</DialogTitle>
 
-            <DialogDescription className="mt-4">
+            <DialogDescription className={classes.spaced}>
               You are about to remove the following document and all associated fields
             </DialogDescription>
           </DialogHeader>
 
           <Alert variant="neutral">
-            <AlertDescription className="text-center font-semibold">{envelopeItemTitle}</AlertDescription>
+            <AlertDescription className={classes.emphasis}>{envelopeItemTitle}</AlertDescription>
           </Alert>
 
           <fieldset disabled={isDeleting}>
@@ -118,7 +119,7 @@ export const EnvelopeItemDeleteDialog = ({
           <DialogHeader>
             <DialogTitle>This item cannot be deleted</DialogTitle>
 
-            <DialogDescription className="mt-4">
+            <DialogDescription className={classes.spaced}>
               You cannot delete this item because the document has been sent to recipients.
             </DialogDescription>
           </DialogHeader>

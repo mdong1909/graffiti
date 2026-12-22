@@ -1,6 +1,7 @@
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import {
@@ -10,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Group, Stack, Text } from '@mantine/core';
 import { CheckCircle2, Clock, EditIcon, LoaderIcon, MailIcon, MoreHorizontalIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -23,8 +25,12 @@ import { TeamEmailUpdateDialog } from '~/components/dialogs/team-email-update-di
 import { AvatarImageForm } from '~/components/forms/avatar-image';
 import { TeamUpdateForm } from '~/components/forms/team-update-form';
 import { SettingsHeader } from '~/components/general/settings-header';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
 import { useCurrentTeam } from '~/providers/team';
 import type { Props } from './index.server';
+import pageClasses from '~/components/pages/page.module.css';
+import actionAlertClasses from '~/components/pages/settings/settings-action-alert.module.css';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 export default function TeamsSettingsPage({ teamEmail, emailVerification }: Props) {
   const { toast } = useToast();
@@ -68,43 +74,45 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
     <div>
       <SettingsHeader title="General settings" subtitle={`Here you can edit your team's details.`} />
 
-      <AvatarImageForm team={team} className="mb-8" />
+      <Box mb="xl">
+        <AvatarImageForm team={team} />
+      </Box>
 
       <TeamUpdateForm teamId={team.id} teamName={team.name} teamUrl={team.url} />
 
-      <section className="mt-6 space-y-6">
+      <Stack component="section" mt="lg" gap="lg">
         {(teamEmail || emailVerification) && (
-          <Alert className="p-6" variant="neutral">
+          <Alert className={actionAlertClasses.root} variant="neutral">
             <AlertTitle>Team email</AlertTitle>
 
-            <AlertDescription className="mr-2">
+            <AlertDescription>
               You can view documents associated with this email and use this identity when sending documents.
             </AlertDescription>
 
-            <hr className="mt-2 border-border/50" />
+            <hr className={classes.emailDivider} />
 
-            <div className="flex flex-row items-center justify-between pt-4">
+            <Group justify="space-between" wrap="nowrap" pt="md">
               <AvatarWithText
-                avatarClass="h-12 w-12"
+                avatarClass={classes.avatarLarge}
                 avatarSrc={formatAvatarUrl(team.avatarImageId)}
                 avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
-                primaryText={
-                  <span className="font-semibold text-foreground/80 text-sm">
-                    {teamEmail?.name || emailVerification?.name}
-                  </span>
+                primaryText={<span className={classes.emailName}>{teamEmail?.name || emailVerification?.name}</span>}
+                secondaryText={
+                  <Text span size="sm">
+                    {teamEmail?.email || emailVerification?.email}
+                  </Text>
                 }
-                secondaryText={<span className="text-sm">{teamEmail?.email || emailVerification?.email}</span>}
               />
 
-              <div className="flex flex-row items-center pr-2">
-                <div className="mr-4 flex flex-row items-center text-muted-foreground text-sm xl:mr-8">
+              <Group gap={0} wrap="nowrap" pr="xs">
+                <div className={classes.emailStatus}>
                   {match({
                     teamEmail,
                     emailVerification,
                   })
                     .with({ teamEmail: P.not(null) }, () => (
                       <>
-                        <CheckCircle2 className="mr-1.5 text-green-500 dark:text-green-300" />
+                        <CheckCircle2 className={cn(classes.statusIcon, classes.statusActive)} />
                         Active
                       </>
                     ))
@@ -116,14 +124,14 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                       },
                       () => (
                         <>
-                          <Clock className="mr-1.5 text-yellow-500 dark:text-yellow-200" />
+                          <Clock className={cn(classes.statusIcon, classes.statusExpired)} />
                           Expired
                         </>
                       ),
                     )
                     .with({ emailVerification: P.not(null) }, () => (
                       <>
-                        <Clock className="mr-1.5 text-blue-600 dark:text-blue-300" />
+                        <Clock className={cn(classes.statusIcon, classes.statusPending)} />
                         Awaiting email confirmation
                       </>
                     ))
@@ -132,10 +140,10 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
 
                 <DropdownMenu>
                   <DropdownMenuTrigger>
-                    <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
+                    <MoreHorizontalIcon className={classes.moreIcon} />
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent className="w-52" align="start" forceMount>
+                  <DropdownMenuContent className={classes.emailMenu} align="start" forceMount>
                     {!teamEmail && emailVerification && (
                       <DropdownMenuItem
                         disabled={isResendingEmailVerification}
@@ -145,9 +153,9 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         }}
                       >
                         {isResendingEmailVerification ? (
-                          <LoaderIcon className="mr-2 h-4 w-4 animate-spin" />
+                          <LoaderIcon className={cn(pageClasses.icon, classes.spin)} />
                         ) : (
-                          <MailIcon className="mr-2 h-4 w-4" />
+                          <MailIcon className={pageClasses.icon} />
                         )}
                         Resend verification
                       </DropdownMenuItem>
@@ -159,7 +167,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         teamEmail={teamEmail}
                         trigger={
                           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                            <EditIcon className="mr-2 h-4 w-4" />
+                            <EditIcon className={pageClasses.icon} />
                             Edit
                           </DropdownMenuItem>
                         }
@@ -173,52 +181,38 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                       teamName={team.name}
                       trigger={
                         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                          <XIcon className="mr-2 h-4 w-4" />
+                          <XIcon className={pageClasses.icon} />
                           Remove
                         </DropdownMenuItem>
                       }
                     />
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </div>
-            </div>
+              </Group>
+            </Group>
           </Alert>
         )}
 
         {!teamEmail && !emailVerification && (
-          <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-            <div className="mb-4 sm:mb-0">
-              <AlertTitle>Team email</AlertTitle>
-
-              <AlertDescription className="mr-2">
-                <ul className="mt-0.5 list-inside list-disc text-muted-foreground text-sm">
-                  {/* Feature not available yet. */}
-                  {/* <li>Display this name and email when sending documents</li> */}
-                  {/* <li>View documents associated with this email</li> */}
-
-                  <span>View documents associated with this email</span>
-                </ul>
-              </AlertDescription>
-            </div>
-
-            <TeamEmailAddDialog teamId={team.id} />
-          </Alert>
+          <SettingsActionAlert
+            title="Team email"
+            description={
+              <ul className={classes.insideList}>
+                <span>View documents associated with this email</span>
+              </ul>
+            }
+            action={<TeamEmailAddDialog teamId={team.id} />}
+          />
         )}
 
         {canExecuteTeamAction('DELETE_TEAM', team.currentTeamRole) && (
-          <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-            <div className="mb-4 sm:mb-0">
-              <AlertTitle>Delete team</AlertTitle>
-
-              <AlertDescription className="mr-2">
-                This team, and any associated data excluding billing invoices will be permanently deleted.
-              </AlertDescription>
-            </div>
-
-            <TeamDeleteDialog teamId={team.id} teamName={team.name} redirectTo="/" />
-          </Alert>
+          <SettingsActionAlert
+            title="Delete team"
+            description="This team, and any associated data excluding billing invoices will be permanently deleted."
+            action={<TeamDeleteDialog teamId={team.id} teamName={team.name} redirectTo="/" />}
+          />
         )}
-      </section>
+      </Stack>
     </div>
   );
 }

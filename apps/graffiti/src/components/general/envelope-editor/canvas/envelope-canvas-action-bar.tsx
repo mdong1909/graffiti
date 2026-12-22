@@ -1,6 +1,8 @@
 import type Konva from 'konva';
 import type { LucideIcon } from 'lucide-react';
 
+import classes from './envelope-canvas.module.css';
+
 const ACTION_BAR_OFFSET_PX = 5;
 
 /**
@@ -53,7 +55,7 @@ export const EnvelopeCanvasActionBar = ({ nodes, hidden = false, children }: Env
   return (
     <div
       data-testid="envelope-canvas-action-bar"
-      className="flex flex-col items-center"
+      className={classes.actionBar}
       style={{
         position: 'absolute',
         top: position.top,
@@ -69,21 +71,12 @@ export const EnvelopeCanvasActionBar = ({ nodes, hidden = false, children }: Env
   );
 };
 
-/**
- * Themed like the viewer toolbar, but the ring and shadow are stronger since
- * the bar sits directly on the page, which is usually white, rather than on
- * the viewer background.
- */
 export const EnvelopeCanvasActionButtonGroup = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="flex w-fit items-center gap-x-0.5 rounded-lg bg-popover p-1 text-popover-foreground shadow-black/25 shadow-lg ring-1 ring-black/15 dark:shadow-black/60 dark:ring-white/20">
-      {children}
-    </div>
-  );
+  return <div className={classes.actionButtonGroup}>{children}</div>;
 };
 
 export const EnvelopeCanvasActionDivider = () => {
-  return <div className="mx-0.5 h-4 w-px bg-border" />;
+  return <div className={classes.actionDivider} />;
 };
 
 type EnvelopeCanvasActionButtonProps = {
@@ -94,13 +87,8 @@ type EnvelopeCanvasActionButtonProps = {
 
 export const EnvelopeCanvasActionButton = ({ title, icon: Icon, onClick }: EnvelopeCanvasActionButtonProps) => {
   return (
-    <button
-      type="button"
-      title={title}
-      className="rounded-md p-1.5 text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-      onClick={onClick}
-    >
-      <Icon className="h-3.5 w-3.5" />
+    <button type="button" title={title} className={classes.actionButton} onClick={onClick}>
+      <Icon size={14} />
     </button>
   );
 };

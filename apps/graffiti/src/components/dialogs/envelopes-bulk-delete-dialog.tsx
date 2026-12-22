@@ -1,6 +1,7 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -10,13 +11,13 @@ import {
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useFateClient } from 'react-fate';
 
 import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type EnvelopesBulkDeleteDialogProps = {
   envelopeIds: Array<string>;
@@ -24,7 +25,7 @@ export type EnvelopesBulkDeleteDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 export const EnvelopesBulkDeleteDialog = ({
   envelopeIds,
@@ -109,9 +110,9 @@ export const EnvelopesBulkDeleteDialog = ({
               Please note that this action is <strong>irreversible</strong>.
             </p>
 
-            <p className="mt-1">Once confirmed, the following will occur:</p>
+            <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
-            <ul className="mt-0.5 list-inside list-disc">
+            <ul className={classes.list}>
               {isDocument ? (
                 <>
                   <li>Selected documents will be permanently deleted</li>

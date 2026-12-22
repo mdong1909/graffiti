@@ -1,6 +1,7 @@
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,10 +23,13 @@ import { UAParser } from 'ua-parser-js';
 import { z } from 'zod';
 
 import { authClient } from '../../client/auth-client';
+import shared from './dialogs.module.css';
+import classes from './passkey-create-dialog.module.css';
+
 export type PasskeyCreateDialogProps = {
   trigger?: React.ReactNode;
   onSuccess?: () => Promise<void> | void;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZCreatePasskeyFormSchema = z.object({
   passkeyName: ZNameSchema,
@@ -116,7 +119,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button variant="secondary">
-            <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />
+            <KeyRoundIcon size={20} className={classes.triggerIcon} />
             Add passkey
           </Button>
         )}
@@ -126,14 +129,14 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
         <DialogHeader>
           <DialogTitle>Add passkey</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={shared.spaced}>
             Passkeys allow you to sign in and authenticate using biometrics, password managers, etc.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="passkeyName"
@@ -141,7 +144,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                   <FormItem>
                     <FormLabel required>Passkey name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder="eg. Mac" {...field} />
+                      <Input placeholder="eg. Mac" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -153,7 +156,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                   When you click continue, you will be prompted to add the first available authenticator on your system.
                 </AlertDescription>
 
-                <AlertDescription className="mt-2">
+                <AlertDescription className={shared.spacedSm}>
                   If you do not want to use the authenticator prompted, you can close it, which will then display the
                   next available authenticator.
                 </AlertDescription>
@@ -167,11 +170,11 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                     ))
                     .with('InvalidStateError', () => (
                       <>
-                        <AlertTitle className="text-sm">
+                        <AlertTitle className={classes.alertTitle}>
                           Passkey creation cancelled due to one of the following reasons:
                         </AlertTitle>
                         <AlertDescription>
-                          <ul className="mt-1 list-inside list-disc">
+                          <ul className={classes.reasons}>
                             <li>Cancelled by user</li>
                             <li>Passkey already exists for the provided authenticator</li>
                             <li>Exceeded timeout</li>

@@ -10,11 +10,14 @@ import {
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
+import { Fieldset } from '@mantine/core';
 import type React from 'react';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { FieldValues, Path } from 'react-hook-form';
 import { z } from 'zod';
+
+import formClasses from '../form.module.css';
 
 /**
  * Schema for forms that accept a two factor code. Compose with `.extend()` or `.merge()`.
@@ -100,7 +103,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
           </DialogDescription>
         </DialogHeader>
 
-        <fieldset disabled={isSubmitting}>
+        <Fieldset variant="unstyled" disabled={isSubmitting}>
           {method === 'totp' && (
             <FormField
               control={form.control}
@@ -140,7 +143,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
             />
           )}
 
-          <DialogFooter className="mt-4">
+          <DialogFooter className={formClasses.spaceAbove}>
             <Button type="button" variant="secondary" onClick={onToggleMethod}>
               {method === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
             </Button>
@@ -149,7 +152,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
               {submitLabel}
             </Button>
           </DialogFooter>
-        </fieldset>
+        </Fieldset>
       </DialogContent>
     </Dialog>
   );

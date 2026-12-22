@@ -1,86 +1,92 @@
-import { Slot } from '@radix-ui/react-slot';
-import type { VariantProps } from 'class-variance-authority';
-import { cva } from 'class-variance-authority';
-import { Loader } from 'lucide-react';
-import * as React from 'react';
+import type { ButtonVariant, MantineSize } from '@mantine/core';
+import { Button as MantineButton } from '@mantine/core';
+import type { ReactNode } from 'react';
+import { Children, cloneElement, forwardRef, isValidElement } from 'react';
+import { Slot } from './slot';
 
 import { cn } from '../lib/utils';
 
-const buttonVariants = cva(
-  'inline-flex select-none items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background',
-  {
-    variants: {
-      variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive',
-        outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'underline-offset-4 hover:underline text-primary [text-decoration-skip-ink:auto] [text-decoration-thickness:from-font] [text-underline-position:from-font]',
-        none: '',
-      },
-      size: {
-        default: 'h-10 py-2 px-4',
-        sm: 'h-9 px-3 rounded-md',
-        lg: 'h-11 px-8 rounded-md',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
-  },
-);
+import classes from './button.module.css';
 
-const loaderVariants = cva('mr-2 animate-spin', {
-  variants: {
-    size: {
-      default: 'h-5 w-5',
-      sm: 'h-4 w-4',
-      lg: 'h-5 w-5',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-});
+export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link' | 'none' | null;
+  size?: 'default' | 'sm' | 'lg' | null;
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  /** Draws the button's look on its one child, such as a `Link`, instead of a `<button>`. */
   asChild?: boolean;
 
   /**
    * Will display the loading spinner and disable the button.
    */
   loading?: boolean;
-}
+};
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading, ...props }, ref) => {
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant, size, asChild = false, loading, type, className, children, ...props }, ref) => {
+    const look = VARIANTS[variant ?? 'default'];
+
+    const shared = {
+      variant: look.variant,
+      color: look.color,
+      size: SIZES[size ?? 'default'],
+      unstyled: variant === 'none',
+      loading: loading === true,
+      className: cn(classes.root, className),
+    };
+
     if (asChild) {
-      return <Slot className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
+      const child = Children.only(children);
+
+      if (!isValidElement<{ children?: ReactNode }>(child)) {
+        return null;
+      }
+
+      return (
+        <MantineButton
+          {...shared}
+          {...props}
+          renderRoot={({ children: inner, ...rootProps }: React.HTMLAttributes<HTMLElement>) => (
+            <Slot {...rootProps}>{cloneElement(child, undefined, inner)}</Slot>
+          )}
+        >
+          {child.props.children}
+        </MantineButton>
+      );
     }
 
-    const isLoading = loading === true;
-    const isDisabled = props.disabled || isLoading;
-
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
+      <MantineButton
+        {...shared}
         {...props}
+        ref={ref}
         // Native buttons default to submit; keep that default for forms that rely on it.
-        type={props.type === 'button' ? 'button' : props.type === 'reset' ? 'reset' : 'submit'}
-        disabled={isDisabled}
+        type={type === 'button' ? 'button' : type === 'reset' ? 'reset' : 'submit'}
       >
-        {isLoading && <Loader className={cn('mr-2 animate-spin', loaderVariants({ size }))} />}
-        {props.children}
-      </button>
+        {children}
+      </MantineButton>
     );
   },
 );
 
 Button.displayName = 'Button';
 
-export { Button, buttonVariants };
+export { Button };
+
+// graffiti's variants in Gravity's terms: its accent for the main action, `default` (the bordered
+// neutral) for the rest, `subtle` for the quiet ones.
+const VARIANTS: Record<NonNullable<ButtonProps['variant']>, { variant: ButtonVariant; color?: string }> = {
+  default: { variant: 'filled' },
+  destructive: { variant: 'filled', color: 'red' },
+  outline: { variant: 'default' },
+  secondary: { variant: 'default' },
+  ghost: { variant: 'subtle', color: 'gray' },
+  link: { variant: 'transparent' },
+  none: { variant: 'transparent' },
+};
+
+// Gravity's controls are a step denser than graffiti's were: its pages mostly use `xs` and `sm`.
+const SIZES: Record<NonNullable<ButtonProps['size']>, MantineSize> = {
+  default: 'sm',
+  sm: 'xs',
+  lg: 'md',
+};

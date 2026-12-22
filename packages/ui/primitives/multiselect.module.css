@@ -1,0 +1,174 @@
+/* Drawn like a Mantine `sm` input with pills, under Gravity's theme. */
+@layer ui {
+  .command {
+    height: auto;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .field {
+    position: relative;
+    min-height: calc(2.25rem * var(--mantine-scale));
+    border: 1px solid var(--gravity-color-control-border, var(--mantine-color-default-border));
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--gravity-color-field, var(--mantine-color-body));
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .field:focus-within {
+    border-color: var(--mantine-primary-color-filled);
+  }
+
+  .field:has([aria-invalid='true']) {
+    border-color: var(--mantine-color-error);
+  }
+
+  .field[data-has-selection] {
+    padding: 0.25rem;
+    cursor: text;
+  }
+
+  .field[data-clearable] {
+    padding-inline-end: 2.25rem;
+  }
+
+  .field[data-disabled] {
+    pointer-events: none;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    padding-inline: 0.5rem 1.75rem;
+    border-radius: var(--mantine-radius-xl);
+    background-color: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    cursor: default;
+  }
+
+  .pill[data-fixed='true'] {
+    padding-inline-end: 0.5rem;
+  }
+
+  .pillRemove {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--mantine-radius-xl) var(--mantine-radius-xl) 0;
+    background: transparent;
+    color: var(--mantine-color-dimmed);
+    cursor: pointer;
+  }
+
+  .pillRemove:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .input {
+    flex: 1;
+    min-width: 4rem;
+    margin-inline-start: 0.25rem;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--mantine-color-text);
+    font: inherit;
+  }
+
+  .field:not([data-has-selection]) .input {
+    margin: 0;
+    padding: 0.4375rem 0.75rem;
+  }
+
+  .input::placeholder {
+    color: var(--mantine-color-placeholder);
+  }
+
+  .input:disabled {
+    cursor: not-allowed;
+  }
+
+  .inputFull {
+    width: 100%;
+  }
+
+  .clear {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--mantine-color-dimmed);
+    cursor: pointer;
+  }
+
+  .clear:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .anchor {
+    position: relative;
+  }
+
+  .dropdown {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    z-index: 10;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--mantine-color-body);
+    box-shadow: var(--mantine-shadow-md);
+  }
+
+  .clear[hidden],
+  .dropdown[hidden] {
+    display: none;
+  }
+
+  .list {
+    padding: 0.25rem;
+    outline: none;
+  }
+
+  .group {
+    height: 100%;
+    overflow: auto;
+  }
+
+  .option {
+    cursor: pointer;
+  }
+
+  .empty {
+    padding: 1rem 0.5rem;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    text-align: center;
+  }
+}

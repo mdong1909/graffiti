@@ -21,10 +21,12 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './form.module.css';
 
 const ZReminderPreferencesFormSchema = z.object({
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriod,
@@ -67,12 +69,12 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="envelopeExpirationPeriod"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Default Envelope Expiration</FormLabel>
                 <FormControl>
                   <ExpirationPeriodPicker value={field.value} onChange={field.onChange} />
@@ -92,7 +94,7 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
             control={form.control}
             name="reminderSettings"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Default Signing Reminders</FormLabel>
                 <FormControl>
                   <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
@@ -112,7 +114,7 @@ export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPref
             isSubmitting={form.formState.isSubmitting}
             onReset={() => form.reset()}
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

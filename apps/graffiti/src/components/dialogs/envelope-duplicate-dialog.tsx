@@ -25,6 +25,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 type EnvelopeDuplicateDialogProps = {
   envelopeId: string;
@@ -119,12 +120,12 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className={classes.stack}>
           <Controller
             control={form.control}
             name="includeRecipients"
             render={({ field }) => (
-              <div className="flex items-center space-x-2">
+              <div className={classes.inline}>
                 <Checkbox
                   id="envelopeDuplicateIncludeRecipients"
                   checked={field.value}
@@ -145,14 +146,17 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
             control={form.control}
             name="includeFields"
             render={({ field }) => (
-              <div className="flex items-center space-x-2">
+              <div className={classes.inline}>
                 <Checkbox
                   id="envelopeDuplicateIncludeFields"
                   checked={field.value}
                   disabled={!includeRecipients}
                   onCheckedChange={(checked) => field.onChange(checked === true)}
                 />
-                <Label htmlFor="envelopeDuplicateIncludeFields" className={!includeRecipients ? 'opacity-50' : ''}>
+                <Label
+                  htmlFor="envelopeDuplicateIncludeFields"
+                  className={includeRecipients ? undefined : classes.faded}
+                >
                   Include Fields
                 </Label>
               </div>
@@ -163,7 +167,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
             control={form.control}
             name="includeContents"
             render={({ field }) => (
-              <div className="flex items-center space-x-2">
+              <div className={classes.inline}>
                 <Checkbox
                   id="envelopeDuplicateIncludeContents"
                   checked={field.value}

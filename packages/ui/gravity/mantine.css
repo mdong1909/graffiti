@@ -1,0 +1,9 @@
+/*
+ * Mantine's styles, in a layer, so any rule of ours beats them whichever sheet loads first. Without
+ * it a class of ours and Mantine's own weigh the same and the later sheet wins, which the dev
+ * server, a page's chunks, and a navigation each settle in their own order: a linked name lost its
+ * layout to `Anchor`'s `display: inline` on one page and kept it on the next. Words' defaults sit
+ * under Mantine's, so a `Text` inside Markdown keeps its own spacing.
+ */
+@layer words, mantine;
+@import '@mantine/core/styles.layer.css';

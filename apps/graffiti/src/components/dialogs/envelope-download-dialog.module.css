@@ -1,0 +1,89 @@
+@layer app {
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-color-body);
+    transition: background-color 150ms ease;
+  }
+
+  .item:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .loadingItem {
+    gap: 0.5rem;
+  }
+
+  .fileIcon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-primary-color-light);
+    color: var(--mantine-primary-color-filled);
+  }
+
+  .details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .buttonIcon {
+    margin-right: 0.5rem;
+  }
+
+  .boneIcon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .boneLines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .boneTitle {
+    width: 7rem;
+    height: 1rem;
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .boneSubtitle {
+    width: 5rem;
+    height: 1rem;
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .boneButton {
+    flex-shrink: 0;
+    width: 5rem;
+    height: 2.5rem;
+    border-radius: var(--mantine-radius-lg);
+  }
+}

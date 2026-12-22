@@ -1,4 +1,5 @@
 import type { SubscriptionClaim } from '@graffiti/db/types';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -18,6 +19,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
 import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
+import classes from './dialogs.module.css';
 
 export type ClaimUpdateDialogProps = {
   claim: Pick<SubscriptionClaim, 'id'> & Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>;
@@ -71,7 +73,7 @@ export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDial
         {trigger}
       </DialogTrigger>
 
-      <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className={cn(classes.narrow, classes.scrollable)}>
         <DialogHeader>
           <DialogTitle>Update Subscription Claim</DialogTitle>
           <DialogDescription>Modify the details of the subscription claim.</DialogDescription>

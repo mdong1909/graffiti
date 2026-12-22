@@ -1,10 +1,12 @@
 import type { Field } from '@graffiti/db/types';
+import { VisuallyHidden } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon, ChevronUpIcon, Link2Icon } from 'lucide-react';
 
-import { getRecipientColorStyles } from '../../lib/recipient-colors';
+import { getRecipientColorStyles } from '../../lib/recipient-color-classes';
 import type { TRecipientColor } from '../../lib/recipient-colors';
 import { cn } from '../../lib/utils';
+import classes from './field.module.css';
 
 const BAR_OFFSET_PX = 4;
 
@@ -55,7 +57,7 @@ export const EnvelopeFieldGroupBar = ({
 
   return (
     <div
-      className={cn('pointer-events-none absolute z-40', className)}
+      className={cn(classes.groupBarAnchor, className)}
       style={{
         left: `${Number(field.positionX)}%`,
         top: `${Number(field.positionY)}%`,
@@ -70,37 +72,32 @@ export const EnvelopeFieldGroupBar = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0 } }}
         exit={{ opacity: 0, transition: { duration: 0.15 } }}
-        className="pointer-events-auto absolute left-0 flex items-center gap-1 whitespace-nowrap rounded-md bg-neutral-900 py-0.5 pr-0.5 pl-2.5 text-white text-xs shadow-lg"
+        className={classes.groupBar}
         style={{ bottom: `${BAR_OFFSET_PX}px` }}
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}
       >
-        <Link2Icon className="mr-1.5 h-4 w-4 shrink-0" style={{ color: ringColor }} aria-hidden="true" />
+        <Link2Icon className={classes.groupBarIcon} size={16} style={{ color: ringColor }} aria-hidden="true" />
 
         <span>Grouped field</span>
 
-        <span className="mr-1 text-neutral-400">
+        <span className={classes.groupBarCount}>
           {position} of {count}
         </span>
 
         <button
           type="button"
           data-testid="field-group-bar-previous"
-          className="rounded p-1 transition-colors hover:bg-white/10"
+          className={classes.groupBarButton}
           onClick={onPrevious}
         >
-          <ChevronUpIcon className="h-4 w-4" />
-          <span className="sr-only">Previous field in group</span>
+          <ChevronUpIcon size={16} />
+          <VisuallyHidden>Previous field in group</VisuallyHidden>
         </button>
 
-        <button
-          type="button"
-          data-testid="field-group-bar-next"
-          className="rounded p-1 transition-colors hover:bg-white/10"
-          onClick={onNext}
-        >
-          <ChevronDownIcon className="h-4 w-4" />
-          <span className="sr-only">Next field in group</span>
+        <button type="button" data-testid="field-group-bar-next" className={classes.groupBarButton} onClick={onNext}>
+          <ChevronDownIcon size={16} />
+          <VisuallyHidden>Next field in group</VisuallyHidden>
         </button>
       </motion.div>
     </div>

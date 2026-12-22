@@ -6,6 +6,8 @@ import { ZEnvelopeExpirationDurationPeriod } from '@graffiti/lib/constants/envel
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
+import classes from './duration-picker.module.css';
+
 type ExpirationMode = 'duration' | 'disabled' | 'inherit';
 
 const getMode = (value: TEnvelopeExpirationPeriod | null | undefined): ExpirationMode => {
@@ -78,9 +80,9 @@ export const ExpirationPeriodPicker = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={classes.stack}>
       <Select value={mode} onValueChange={onModeChange} disabled={disabled}>
-        <SelectTrigger className="bg-background" data-testid="envelope-expiration-mode">
+        <SelectTrigger data-testid="envelope-expiration-mode">
           <SelectValue />
         </SelectTrigger>
 
@@ -94,11 +96,11 @@ export const ExpirationPeriodPicker = ({
       </Select>
 
       {mode === 'duration' && (
-        <div className="flex flex-row gap-2">
+        <div className={classes.row}>
           <Input
             type="number"
             min={1}
-            className="w-20 bg-background"
+            className={classes.amount}
             data-testid="envelope-expiration-amount"
             value={amount}
             onChange={(e) => onAmountChange(Number(e.target.value))}
@@ -106,7 +108,7 @@ export const ExpirationPeriodPicker = ({
           />
 
           <Select value={unit} onValueChange={onUnitChange} disabled={disabled}>
-            <SelectTrigger className="flex-1 bg-background" data-testid="envelope-expiration-unit">
+            <SelectTrigger className={classes.unit} data-testid="envelope-expiration-unit">
               <SelectValue />
             </SelectTrigger>
 

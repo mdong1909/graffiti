@@ -14,6 +14,8 @@ import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import shared from './dialogs.module.css';
+
 const ZSignFieldNameFormSchema = z.object({
   name: z.string().min(1, { message: 'Name is required' }),
 });
@@ -36,12 +38,12 @@ export const SignFieldNameDialog = createCallable<SignFieldNameDialogProps, stri
         <DialogHeader>
           <DialogTitle>Enter Name</DialogTitle>
 
-          <DialogDescription className="mt-4">Please enter your full name</DialogDescription>
+          <DialogDescription className={shared.spaced}>Please enter your full name</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit((data) => call.end(data.name))}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="name"

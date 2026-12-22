@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
@@ -18,6 +19,7 @@ import { match } from 'ts-pattern';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 /**
  * The reason a team member cannot be removed from the team. When set, the delete
@@ -95,8 +97,12 @@ export const TeamMemberDeleteDialog = ({
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            You are about to remove the following user from <span className="font-semibold">{teamName}</span>.
+          <DialogDescription className={classes.spaced}>
+            You are about to remove the following user from{' '}
+            <Text span fw={600}>
+              {teamName}
+            </Text>
+            .
           </DialogDescription>
         </DialogHeader>
 
@@ -112,9 +118,13 @@ export const TeamMemberDeleteDialog = ({
         ) : (
           <Alert variant="neutral" padding="tight">
             <AvatarWithText
-              avatarClass="h-12 w-12"
+              avatarClass={classes.avatarLarge}
               avatarFallback={memberName.slice(0, 1).toUpperCase()}
-              primaryText={<span className="font-semibold">{memberName}</span>}
+              primaryText={
+                <Text span fw={600}>
+                  {memberName}
+                </Text>
+              }
               secondaryText={memberEmail}
             />
           </Alert>

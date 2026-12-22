@@ -14,6 +14,8 @@ import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import shared from './dialogs.module.css';
+
 const ZSignFieldInitialsFormSchema = z.object({
   initials: z.string().min(1, { message: 'Initials are required' }),
 });
@@ -36,12 +38,12 @@ export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogPro
         <DialogHeader>
           <DialogTitle>Enter Initials</DialogTitle>
 
-          <DialogDescription className="mt-4">Please enter your initials</DialogDescription>
+          <DialogDescription className={shared.spaced}>Please enter your initials</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit((data) => call.end(data.initials))}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="initials"

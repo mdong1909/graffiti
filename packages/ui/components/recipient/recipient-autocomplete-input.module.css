@@ -1,0 +1,20 @@
+@layer app {
+  .content {
+    width: 100%;
+    padding: 0;
+  }
+
+  .empty {
+    padding: 0.375rem 0.5rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .group {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .item {
+    cursor: pointer;
+  }
+}

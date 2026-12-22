@@ -1,0 +1,25 @@
+@layer ui {
+  .root {
+    flex-shrink: 0;
+  }
+
+  .ringed {
+    border: 2px solid var(--mantine-color-body);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .withText {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+  }
+}

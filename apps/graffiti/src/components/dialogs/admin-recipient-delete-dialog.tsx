@@ -22,6 +22,7 @@ import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -30,6 +31,7 @@ import { z } from 'zod';
 
 import { AdminResultView } from '~/client/admin/documents-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 const ZAdminRecipientDeleteFormSchema = z.object({
   reason: z.string().trim().min(1, { message: 'A reason is required' }).max(500),
@@ -117,13 +119,13 @@ export const AdminRecipientDeleteDialog = ({
         <Tooltip>
           <TooltipTrigger asChild>
             <span>
-              <Button type="button" variant="ghost" className="pointer-events-none text-destructive" disabled>
+              <Button type="button" variant="ghost" color="red" disabled>
                 Remove Recipient
               </Button>
             </span>
           </TooltipTrigger>
 
-          <TooltipContent className="max-w-[40ch]">{disabledReason}</TooltipContent>
+          <TooltipContent className={classes.tooltipNarrow}>{disabledReason}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
     );
@@ -132,7 +134,7 @@ export const AdminRecipientDeleteDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
+        <Button type="button" variant="ghost" color="red">
           Remove Recipient
         </Button>
       </DialogTrigger>
@@ -142,8 +144,10 @@ export const AdminRecipientDeleteDialog = ({
           <DialogTitle>Remove Recipient</DialogTitle>
 
           <DialogDescription>
-            <span className="font-medium text-foreground">{recipientLabel}</span> and their fields will be removed from
-            this document. They and the document owner will be emailed.
+            <Text span fw={500}>
+              {recipientLabel}
+            </Text>{' '}
+            and their fields will be removed from this document. They and the document owner will be emailed.
           </DialogDescription>
         </DialogHeader>
 
@@ -156,7 +160,7 @@ export const AdminRecipientDeleteDialog = ({
               void form.handleSubmit(onFormSubmit)(event);
             }}
           >
-            <fieldset className="flex flex-col gap-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="reason"

@@ -14,12 +14,14 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { authClient } from '../../../client/auth-client';
 import { RecoveryCodeList } from './recovery-code-list';
+import formClasses from '../form.module.css';
 
 const ZViewRecoveryCodesForm = z.object({
   password: z.string().min(1, { message: 'Password is required' }),
@@ -70,13 +72,13 @@ export const ViewRecoveryCodesDialog = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="flex-shrink-0">Generate Codes</Button>
+        <Button className={formClasses.noShrink}>Generate Codes</Button>
       </DialogTrigger>
 
-      <DialogContent className="w-full max-w-xl md:max-w-xl lg:max-w-xl">
+      <DialogContent className={formClasses.wideDialog}>
         {recoveryCodes ? (
           <div>
-            <DialogHeader className="mb-4">
+            <DialogHeader className={formClasses.spaceBelow}>
               <DialogTitle>Recovery Codes</DialogTitle>
 
               <DialogDescription>
@@ -86,7 +88,7 @@ export const ViewRecoveryCodesDialog = () => {
 
             <RecoveryCodeList recoveryCodes={recoveryCodes} />
 
-            <DialogFooter className="mt-4">
+            <DialogFooter className={formClasses.spaceAbove}>
               <DialogClose asChild>
                 <Button variant="secondary">Close</Button>
               </DialogClose>
@@ -97,7 +99,7 @@ export const ViewRecoveryCodesDialog = () => {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onFormSubmit)}>
-              <DialogHeader className="mb-4">
+              <DialogHeader className={formClasses.spaceBelow}>
                 <DialogTitle>View Recovery Codes</DialogTitle>
 
                 <DialogDescription>
@@ -105,7 +107,7 @@ export const ViewRecoveryCodesDialog = () => {
                 </DialogDescription>
               </DialogHeader>
 
-              <fieldset className="flex flex-col space-y-4" disabled={form.formState.isSubmitting}>
+              <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
                 <FormField
                   name="password"
                   control={form.control}
@@ -143,7 +145,7 @@ export const ViewRecoveryCodesDialog = () => {
                     Generate
                   </Button>
                 </DialogFooter>
-              </fieldset>
+              </Fieldset>
             </form>
           </Form>
         )}

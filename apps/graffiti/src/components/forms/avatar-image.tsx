@@ -8,6 +8,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Group } from '@mantine/core';
 import { useMemo } from 'react';
 import { ErrorCode, useDropzone } from 'react-dropzone';
 import { useForm } from 'react-hook-form';
@@ -16,6 +17,8 @@ import { z } from 'zod';
 
 import { postAccountRoute } from '~/client/account-route';
 import { AVATAR_MAX_BYTES } from '~/shared/avatar';
+import classes from './avatar-image.module.css';
+import formClasses from './form.module.css';
 
 const ZAvatarImageFormSchema = z.object({
   file: z.instanceof(File).nullish(),
@@ -120,10 +123,10 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   return (
     <Form {...form}>
       <form
-        className={cn('flex w-full flex-col gap-y-4', className)}
+        className={cn(formClasses.form, className)}
         // onSubmit={form.handleSubmit(onFormSubmit)}
       >
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="file"
@@ -132,17 +135,17 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
                 <FormLabel>Avatar</FormLabel>
 
                 <FormControl>
-                  <div className="flex items-center gap-8">
-                    <div className="relative">
-                      <Avatar className="h-16 w-16 border-2 border-solid">
+                  <Group gap="xl">
+                    <div className={classes.preview}>
+                      <Avatar className={classes.avatar}>
                         {avatarImageId && <AvatarImage src={formatAvatarUrl(avatarImageId)} />}
-                        <AvatarFallback className="text-gray-400 text-sm">{initials}</AvatarFallback>
+                        <AvatarFallback className={classes.fallback}>{initials}</AvatarFallback>
                       </Avatar>
 
                       {hasAvatarImage && (
                         <button
                           type="button"
-                          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-background/70 text-destructive text-xs opacity-0 transition-opacity hover:opacity-100"
+                          className={classes.remove}
                           disabled={form.formState.isSubmitting}
                           onClick={() => void onFormSubmit({ file: null })}
                         >
@@ -162,14 +165,14 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
                       Upload Avatar
                       <input {...getInputProps()} />
                     </Button>
-                  </div>
+                  </Group>
                 </FormControl>
 
                 <FormMessage />
               </FormItem>
             )}
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

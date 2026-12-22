@@ -1,11 +1,11 @@
-import { Popover, PopoverContent } from '@graffiti/ui/primitives/popover';
+import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
 
-import { PopoverAnchor } from '@radix-ui/react-popover';
 import type React from 'react';
 import { useRef, useState } from 'react';
 
 import { Command, CommandGroup, CommandItem } from '../../primitives/command';
 import { Input } from '../../primitives/input';
+import classes from './recipient-autocomplete-input.module.css';
 
 export type RecipientAutoCompleteOption = {
   email: string;
@@ -57,7 +57,6 @@ export const RecipientAutoCompleteInput = ({
         <PopoverAnchor asChild>
           <Input
             ref={inputRef}
-            className="w-full"
             placeholder={placeholder}
             value={value}
             disabled={disabled}
@@ -68,25 +67,23 @@ export const RecipientAutoCompleteInput = ({
 
         <PopoverContent
           align="start"
-          className="w-full p-0"
+          className={classes.content}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
           }}
         >
           {/* Not using <CommandEmpty /> here due to some weird behaviour */}
           {options.length === 0 && (
-            <div className="px-2 py-1.5 text-sm">
-              {loading ? <>Loading suggestions...</> : <>No suggestions found</>}
-            </div>
+            <div className={classes.empty}>{loading ? <>Loading suggestions...</> : <>No suggestions found</>}</div>
           )}
 
           {options.length > 0 && (
-            <CommandGroup className="max-h-[250px] overflow-y-auto">
+            <CommandGroup className={classes.group}>
               {options.map((option, index) => (
                 <CommandItem
                   key={`${index}-${option.email}`}
                   value={`${option.email}`}
-                  className="cursor-pointer"
+                  className={classes.item}
                   onSelect={() => handleSelectItem(option)}
                 >
                   {option.name} ({option.email})

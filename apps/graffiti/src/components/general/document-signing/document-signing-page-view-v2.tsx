@@ -39,6 +39,8 @@ import { EnvelopeSignerRejectDialog } from '../envelope-signing/envelope-signing
 import { DocumentSigningMobileWidget } from './document-signing-mobile-widget';
 import { useRequiredEnvelopeSigningContext } from './envelope-signing-provider';
 
+import classes from './document-signing-page-view.module.css';
+
 export const DocumentSigningPageViewV2 = () => {
   const { envelopeItems, currentEnvelopeItem } = useCurrentEnvelopeRender();
 
@@ -66,7 +68,7 @@ export const DocumentSigningPageViewV2 = () => {
   }, [recipient.role, recipientFields, selectedAssistantRecipientFields]);
 
   return (
-    <div className="min-h-screen w-screen bg-gray-50 dark:bg-background">
+    <div className={classes.root}>
       <SignFieldEmailDialog.Root />
       <SignFieldTextDialog.Root />
       <SignFieldNumberDialog.Root />
@@ -78,30 +80,31 @@ export const DocumentSigningPageViewV2 = () => {
       <EnvelopeSignerHeader />
 
       {/* Main Content Area */}
-      <div className="flex h-[calc(100vh-4rem)] w-screen">
+      <div className={classes.main}>
         {/* Left Section - Step Navigation */}
         <div
           className={cn(
-            'embed--DocumentWidgetContainer hidden flex-shrink-0 flex-col border-border border-r bg-background transition-[width] duration-300 lg:flex',
-            isSidebarCollapsed ? 'w-12' : 'w-80',
+            'embed--DocumentWidgetContainer',
+            classes.sidebar,
+            isSidebarCollapsed && classes.sidebarCollapsed,
           )}
         >
           {isSidebarCollapsed && (
-            <div className="flex justify-center pt-4">
+            <div className={classes.expandRow}>
               <Button
                 variant="ghost"
-                className="h-7 w-7 p-0"
+                className={classes.iconButton}
                 aria-label="Expand sidebar"
                 onClick={() => setIsSidebarCollapsed(false)}
               >
-                <PanelLeftOpenIcon className="h-4 w-4" />
+                <PanelLeftOpenIcon className={classes.icon} />
               </Button>
             </div>
           )}
 
-          <div className={cn('flex flex-1 flex-col overflow-hidden py-4', isSidebarCollapsed && 'invisible w-0')}>
-            <div className="px-4">
-              <h3 className="flex items-end justify-between font-semibold text-foreground text-sm">
+          <div className={cn(classes.sidebarBody, isSidebarCollapsed && classes.sidebarBodyHidden)}>
+            <div className={classes.section}>
+              <h3 className={classes.heading}>
                 {match(recipient.role)
                   .with(RecipientRole.VIEWER, () => <>View Document</>)
                   .with(RecipientRole.SIGNER, () => <>Sign Document</>)
@@ -109,8 +112,8 @@ export const DocumentSigningPageViewV2 = () => {
                   .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                   .otherwise(() => null)}
 
-                <div className="ml-2 flex items-center gap-1">
-                  <span className="rounded border bg-muted/50 px-2 py-0.5 text-muted-foreground text-xs">
+                <div className={classes.headingActions}>
+                  <span className={classes.remaining}>
                     {recipientFieldsRemaining.length === 1
                       ? '1 Field Remaining'
                       : `${recipientFieldsRemaining.length} Fields Remaining`}
@@ -118,43 +121,43 @@ export const DocumentSigningPageViewV2 = () => {
 
                   <Button
                     variant="ghost"
-                    className="h-7 w-7 p-0"
+                    className={classes.iconButton}
                     aria-label="Collapse sidebar"
                     onClick={() => setIsSidebarCollapsed(true)}
                   >
-                    <PanelLeftCloseIcon className="h-4 w-4" />
+                    <PanelLeftCloseIcon className={classes.icon} />
                   </Button>
                 </div>
               </h3>
 
-              <div className="relative my-4 h-[4px] rounded-md bg-muted">
+              <div className={classes.progress}>
                 <motion.div
                   layout="size"
                   layoutId="document-flow-container-step"
-                  className="absolute inset-y-0 left-0 bg-primary"
+                  className={classes.progressBar}
                   style={{
                     width: `${requiredRecipientFields.length === 0 ? 100 : 100 - (100 / requiredRecipientFields.length) * (recipientFieldsRemaining.length ?? 0)}%`,
                   }}
                 />
               </div>
 
-              <div className="embed--DocumentWidgetContent mt-6 space-y-3">
+              <div className={cn('embed--DocumentWidgetContent', classes.widgetContent)}>
                 <EnvelopeSignerForm />
               </div>
             </div>
 
-            <Separator className="my-6" />
+            <Separator className={classes.separator} />
 
             {/* Quick Actions. */}
-            <div className="embed--Actions space-y-3 px-4">
-              <h4 className="font-semibold text-foreground text-sm">Actions</h4>
+            <div className={cn('embed--Actions', classes.actions)}>
+              <h4 className={classes.actionsHeading}>Actions</h4>
 
               <DocumentSigningAttachmentsPopover
                 envelopeId={envelope.id}
                 token={recipient.token}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start">
-                    <PaperclipIcon className="mr-2 h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={classes.actionButton}>
+                    <PaperclipIcon className={classes.actionIcon} />
                     Attachments
                   </Button>
                 }
@@ -166,8 +169,8 @@ export const DocumentSigningPageViewV2 = () => {
                 envelopeItems={envelope.envelopeItems}
                 token={recipient.token}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start">
-                    <DownloadCloudIcon className="mr-2 h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={classes.actionButton}>
+                    <DownloadCloudIcon className={classes.actionIcon} />
                     Download PDF
                   </Button>
                 }
@@ -175,42 +178,39 @@ export const DocumentSigningPageViewV2 = () => {
 
               <EnvelopeSignerRejectDialog
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-destructive">
-                    <BanIcon className="mr-2 h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={cn(classes.actionButton, classes.rejectButton)}>
+                    <BanIcon className={classes.actionIcon} />
                     Reject Document
                   </Button>
                 }
               />
             </div>
 
-            <div className="embed--DocumentWidgetFooter mt-auto">
+            <div className={cn('embed--DocumentWidgetFooter', classes.sidebarFooter)}>
               {/* Footer of left sidebar. */}
-              <div className="px-4">
-                <Button asChild variant="ghost" className="w-full justify-start">
+              <div className={classes.section}>
+                <Button asChild variant="ghost" className={classes.actionButton}>
                   <Link href="/">
-                    <ArrowLeftIcon className="mr-2 h-4 w-4" />
+                    <ArrowLeftIcon className={classes.actionIcon} />
                     Return
                   </Link>
                 </Button>
               </div>
 
-              <PublicLegalLinks className="mt-4 justify-start px-4 pt-4" />
+              <PublicLegalLinks className={classes.legalLinks} />
             </div>
           </div>
         </div>
 
-        <div
-          className="embed--DocumentContainer min-w-0 flex-1 overflow-x-auto overflow-y-auto"
-          ref={scrollableContainerRef}
-        >
-          <div className="flex flex-col">
+        <div className={cn('embed--DocumentContainer', classes.documentContainer)} ref={scrollableContainerRef}>
+          <div className={classes.documentColumn}>
             {/* Horizontal envelope item selector */}
             {envelopeItems.length > 1 && (
-              <EnvelopeRendererFileSelector fields={remainingFields} className="px-2 pt-4 pb-0 sm:px-4 sm:pb-1.5" />
+              <EnvelopeRendererFileSelector fields={remainingFields} className={classes.fileSelector} />
             )}
 
             {/* Document View */}
-            <div className="embed--DocumentViewer flex flex-col items-center justify-center p-2 sm:mt-4 sm:p-4">
+            <div className={cn('embed--DocumentViewer', classes.viewer)}>
               {currentEnvelopeItem ? (
                 <EnvelopeSigningFieldGroupProvider>
                   <EnvelopePdfViewer
@@ -220,17 +220,17 @@ export const DocumentSigningPageViewV2 = () => {
                     errorMessage={PDF_VIEWER_ERROR_MESSAGES.signing}
                     toolbar={['zoom']}
                     // Todo: Content - Decide how to manage zooming on mobile.
-                    toolbarClassName="hidden lg:flex"
+                    toolbarClassName={classes.toolbar}
                   />
                 </EnvelopeSigningFieldGroupProvider>
               ) : (
-                <div className="flex flex-col items-center justify-center py-32">
-                  <p className="text-foreground text-sm">No document selected</p>
+                <div className={classes.noDocument}>
+                  <p>No document selected</p>
                 </div>
               )}
 
               {/* Mobile widget - Additional padding to allow users to scroll */}
-              <div className="block pb-28 lg:hidden">
+              <div className={classes.mobileWidget}>
                 <DocumentSigningMobileWidget />
               </div>
             </div>

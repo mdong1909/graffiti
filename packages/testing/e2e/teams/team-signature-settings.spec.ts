@@ -50,7 +50,7 @@ test('[TEAMS]: check signature modes can be disabled', async ({ page }) => {
     for (const tab of allTabs) {
       const item = page.getByRole('option', { name: tab });
 
-      const isSelected = (await item.innerHTML()).includes('opacity-100');
+      const isSelected = (await item.getAttribute('data-checked')) !== null;
 
       if (isSelected) {
         await item.click();

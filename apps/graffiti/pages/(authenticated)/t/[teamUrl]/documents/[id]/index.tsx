@@ -9,6 +9,7 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
+import { Anchor, Box, Group, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { ChevronLeft, Users2 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -30,6 +31,7 @@ import {
 } from '~/client/envelope/views';
 import { AppFatePage } from '~/client/fate/app-fate-page';
 import { toHref } from '~/client/href';
+import classes from '~/components/pages/team/team-documents.module.css';
 
 import { DocumentPageViewButton } from '../../../../../../src/components/general/document/document-page-view-button';
 import { DocumentPageViewDropdown } from '../../../../../../src/components/general/document/document-page-view-dropdown';
@@ -109,28 +111,32 @@ const DocumentPageContent = ({
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
-      <div className="mx-auto -mt-4 w-full max-w-screen-xl px-4 md:px-8">
+      <div className={cn(classes.page, classes.detailPage)}>
         {envelope.status === DocumentStatus.PENDING && (
           <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
         )}
 
-        <Link href={toHref(documentRootPath)} className="flex items-center text-documenso-700 hover:opacity-80">
-          <ChevronLeft className="mr-2 inline-block h-5 w-5" />
+        <Anchor
+          c="accent"
+          className={classes.backLink}
+          renderRoot={(props) => <Link href={toHref(documentRootPath)} {...props} />}
+        >
+          <ChevronLeft className={classes.backIcon} />
           Documents
-        </Link>
+        </Anchor>
 
-        <div className="flex flex-row justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="mt-4 block font-semibold text-2xl md:text-3xl" title={envelope.title}>
+        <Group justify="space-between" gap="md" wrap="nowrap">
+          <Box miw={0}>
+            <h1 className={classes.title} title={envelope.title}>
               {envelope.title}
             </h1>
 
-            <div className="mt-2.5 flex items-center gap-x-6">
-              <DocumentStatusComponent inheritColor status={envelope.status} className="text-muted-foreground" />
+            <Group mt={10} gap="lg">
+              <DocumentStatusComponent inheritColor status={envelope.status} className={classes.dimmed} />
 
               {envelope.recipients.length > 0 && (
-                <div className="flex items-center text-muted-foreground">
-                  <Users2 className="mr-2 h-5 w-5" />
+                <Group gap={0} c="dimmed">
+                  <Users2 className={classes.recipientsIcon} />
 
                   <StackAvatarsWithTooltip
                     recipients={envelope.recipients}
@@ -143,31 +149,31 @@ const DocumentPageContent = ({
                         : `${envelope.recipients.length} Recipients`}
                     </span>
                   </StackAvatarsWithTooltip>
-                </div>
+                </Group>
               )}
 
               {envelope.deletedAt && <Badge variant="destructive">Document deleted</Badge>}
-            </div>
-          </div>
-        </div>
+            </Group>
+          </Box>
+        </Group>
 
-        <div className="mt-6 grid w-full grid-cols-12 gap-8">
-          <div className="relative col-span-12 lg:col-span-6 xl:col-span-7">
+        <div className={classes.grid}>
+          <div className={classes.viewer}>
             <DocumentPageRenderer teamUrl={teamUrl} envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
           </div>
 
-          <div className={cn('col-span-12 lg:col-span-6 xl:col-span-5', isMultiEnvelopeItem && 'mt-20')}>
-            <div className="space-y-6">
-              <section className="flex flex-col rounded-xl border border-border bg-widget pt-6 pb-4">
-                <div className="flex flex-row items-center justify-between px-4">
-                  <h3 className="font-semibold text-2xl text-foreground">
+          <div className={cn(classes.sidebar, isMultiEnvelopeItem && classes.sidebarOffset)}>
+            <Stack gap="lg">
+              <section className={classes.statusCard}>
+                <Group justify="space-between" px="md">
+                  <Title order={3} fz="1.5rem" fw={600}>
                     {FRIENDLY_STATUS_MAP[envelope.status].labelExtended}
-                  </h3>
+                  </Title>
 
                   <DocumentPageViewDropdown envelope={envelope} />
-                </div>
+                </Group>
 
-                <p className="mt-2 px-4 text-muted-foreground text-sm">
+                <Text mt="xs" px="md" c="dimmed" size="sm">
                   {match(envelope.status)
                     .with(DocumentStatus.COMPLETED, () => <>This document has been signed by all recipients</>)
                     .with(DocumentStatus.REJECTED, () => <>This document has been rejected by a recipient</>)
@@ -183,9 +189,9 @@ const DocumentPageContent = ({
                         : `Waiting on ${pendingRecipients.length} recipients`;
                     })
                     .exhaustive()}
-                </p>
+                </Text>
 
-                <div className="mt-4 border-t px-4 pt-4">
+                <div className={classes.statusCardFooter}>
                   <DocumentPageViewButton envelope={envelope} />
                 </div>
               </section>
@@ -198,7 +204,7 @@ const DocumentPageContent = ({
 
               {/* Recent activity section. */}
               <DocumentPageViewRecentActivity envelopeId={envelope.id} userId={user.id} />
-            </div>
+            </Stack>
           </div>
         </div>
       </div>
@@ -278,10 +284,10 @@ const DocumentPageRendererContent = ({
       showRecipientTooltip: true,
     }}
   >
-    {isMultiEnvelopeItem && <EnvelopeRendererFileSelector fields={envelope.fields} className="mb-4 p-0" />}
+    {isMultiEnvelopeItem && <EnvelopeRendererFileSelector fields={envelope.fields} className={classes.fileSelector} />}
 
-    <Card className="rounded-xl before:rounded-xl" gradient>
-      <CardContent className="p-2">
+    <Card className={classes.viewerCard} gradient>
+      <CardContent className={classes.viewerCardContent}>
         <EnvelopePdfViewer
           customPageRenderer={EnvelopeGenericPageRenderer}
           scrollParentRef="window"

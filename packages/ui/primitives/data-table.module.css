@@ -1,0 +1,13 @@
+@layer ui {
+  .frame {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-sm);
+    overflow: hidden;
+    background: var(--mantine-color-body);
+  }
+
+  .message {
+    height: 8rem;
+    text-align: center;
+  }
+}

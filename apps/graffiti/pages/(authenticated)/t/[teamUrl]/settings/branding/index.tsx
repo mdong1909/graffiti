@@ -1,6 +1,7 @@
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Text } from '@mantine/core';
 import { useState } from 'react';
 import type { FatePageMode } from 'void-fate/react';
 
@@ -11,6 +12,7 @@ import { BrandingPreferencesForm } from '~/components/forms/branding-preferences
 import type { TBrandingPreferencesFormSchema } from '~/components/forms/branding-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 import type { Props } from './index.server';
 
@@ -108,22 +110,22 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         />
 
         {cssWarnings.length > 0 && (
-          <Alert variant="warning" className="mt-6">
-            <AlertTitle>CSS rules were dropped during sanitisation</AlertTitle>
+          <Box mt="lg">
+            <Alert variant="warning">
+              <AlertTitle>CSS rules were dropped during sanitisation</AlertTitle>
 
-            <AlertDescription>
-              <ul className="list-disc pl-5">
-                {cssWarnings.map((warning, index) => (
-                  <li key={index}>
-                    {warning.detail}
-                    {warning.line !== undefined && (
-                      <span className="text-muted-foreground"> (line {warning.line})</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </AlertDescription>
-          </Alert>
+              <AlertDescription>
+                <ul className={classes.bulletList}>
+                  {cssWarnings.map((warning, index) => (
+                    <li key={index}>
+                      {warning.detail}
+                      {warning.line !== undefined && <Text span c="dimmed" inherit>{` (line ${warning.line})`}</Text>}
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          </Box>
         )}
       </section>
     </div>

@@ -12,8 +12,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { Separator } from '@graffiti/ui/primitives/separator';
-import { PlusIcon, Trash } from 'lucide-react';
+import { Box, Group } from '@mantine/core';
 import { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -25,6 +24,8 @@ import {
   EditorGenericReadOnlyField,
   EditorGenericRequiredField,
 } from './editor-field-generic-field-forms';
+import { EditorFormRemoveValueButton, EditorFormValueList, EditorFormValuesSection } from './editor-form-parts';
+import classes from './editor-form.module.css';
 
 const ZCheckboxFieldFormSchema = ZCheckboxFieldMeta.pick({
   label: true,
@@ -167,7 +168,7 @@ export const EditorFieldCheckboxForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
           <FormField
@@ -178,10 +179,7 @@ export const EditorFieldCheckboxForm = ({
                 <FormLabel>Direction</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      data-testid="field-form-direction"
-                      className="w-full bg-background text-muted-foreground"
-                    >
+                    <SelectTrigger data-testid="field-form-direction">
                       <SelectValue placeholder="Select direction" />
                     </SelectTrigger>
                     <SelectContent position="popper">
@@ -195,8 +193,8 @@ export const EditorFieldCheckboxForm = ({
             )}
           />
 
-          <div className="flex flex-row items-center justify-start gap-x-4">
-            <div className="flex w-2/3 flex-col">
+          <Group gap="md" wrap="nowrap" align="flex-end">
+            <Box flex={2} miw={0}>
               <FormField
                 control={form.control}
                 name="validationRule"
@@ -205,10 +203,7 @@ export const EditorFieldCheckboxForm = ({
                     <FormLabel>Validation</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
-                        <SelectTrigger
-                          data-testid="field-form-validationRule"
-                          className="w-full bg-background text-muted-foreground"
-                        >
+                        <SelectTrigger data-testid="field-form-validationRule">
                           <SelectValue placeholder="Select at least" />
                         </SelectTrigger>
                         <SelectContent position="popper">
@@ -224,8 +219,8 @@ export const EditorFieldCheckboxForm = ({
                   </FormItem>
                 )}
               />
-            </div>
-            <div className="mt-3 flex w-1/3 flex-col">
+            </Box>
+            <Box flex={1} miw={0}>
               <FormField
                 control={form.control}
                 name="validationLength"
@@ -254,10 +249,7 @@ export const EditorFieldCheckboxForm = ({
                           void form.trigger();
                         }}
                       >
-                        <SelectTrigger
-                          data-testid="field-form-validationLength"
-                          className="mt-5 w-full bg-background text-muted-foreground"
-                        >
+                        <SelectTrigger data-testid="field-form-validationLength">
                           <SelectValue placeholder="Pick a number" />
                         </SelectTrigger>
                         <SelectContent position="popper">
@@ -273,33 +265,21 @@ export const EditorFieldCheckboxForm = ({
                   </FormItem>
                 )}
               />
-            </div>
-          </div>
+            </Box>
+          </Group>
 
-          <div className="mt-1">
+          <Box mt={4}>
             <EditorGenericRequiredField formControl={form.control} />
-          </div>
+          </Box>
 
           <EditorGenericReadOnlyField formControl={form.control} />
 
           <EditorGenericHideLabelField formControl={form.control} />
 
-          <section className="space-y-2">
-            <div className="-mx-4 mt-2 mb-4">
-              <Separator />
-            </div>
-
-            <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">Checkbox values</p>
-
-              <button type="button" data-testid="field-form-values-add" onClick={() => addValue()}>
-                <PlusIcon className="h-4 w-4" />
-              </button>
-            </div>
-
-            <ul className="space-y-2">
+          <EditorFormValuesSection title="Checkbox values" onAdd={() => addValue()}>
+            <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
-                <li key={`checkbox-value-${index}`} className="flex flex-row items-center gap-2">
+                <Group component="li" key={`checkbox-value-${index}`} gap={8} wrap="nowrap">
                   <FormField
                     control={form.control}
                     name={`values.${index}.checked`}
@@ -308,7 +288,6 @@ export const EditorFieldCheckboxForm = ({
                         <FormControl>
                           <Checkbox
                             data-testid={`field-form-values-${index}-checked`}
-                            className="h-5 w-5 border-foreground/30 data-[state=checked]:bg-primary"
                             checked={field.value}
                             onCheckedChange={field.onChange}
                           />
@@ -321,25 +300,18 @@ export const EditorFieldCheckboxForm = ({
                     control={form.control}
                     name={`values.${index}.value`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className={classes.grow}>
                         <FormControl>
-                          <Input data-testid={`field-form-values-${index}-value`} className="w-full" {...field} />
+                          <Input data-testid={`field-form-values-${index}-value`} {...field} />
                         </FormControl>
                       </FormItem>
                     )}
                   />
 
-                  <button
-                    type="button"
-                    data-testid={`field-form-values-${index}-remove`}
-                    className="flex h-10 w-10 items-center justify-center text-slate-500 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => removeValue(index)}
-                  >
-                    <Trash className="h-5 w-5" />
-                  </button>
-                </li>
+                  <EditorFormRemoveValueButton index={index} onClick={() => removeValue(index)} />
+                </Group>
               ))}
-            </ul>
+            </EditorFormValueList>
 
             {!isValidationRuleMetForPreselectedValues && (
               <Alert variant="warning">
@@ -348,7 +320,7 @@ export const EditorFieldCheckboxForm = ({
                 </AlertDescription>
               </Alert>
             )}
-          </section>
+          </EditorFormValuesSection>
         </fieldset>
       </form>
     </Form>

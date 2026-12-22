@@ -1,0 +1,71 @@
+/*
+ * Above Mantine's layer, so these beat its modal styles, and below the `app` layer, so a caller's
+ * width or padding class still wins (`app.css` orders the layers).
+ */
+@layer ui {
+  .inner[data-position='start'] {
+    align-items: flex-start;
+  }
+
+  .inner[data-position='center'] {
+    align-items: center;
+  }
+
+  .inner[data-position='end'] {
+    align-items: flex-end;
+  }
+
+  .overlay {
+    background: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .content {
+    --modal-content-flex: 0 1 100%;
+    max-width: 32rem;
+    display: grid;
+    gap: 1rem;
+    padding: var(--gravity-modal-padding);
+  }
+
+  .close {
+    position: absolute;
+    top: calc(var(--gravity-modal-padding) - 0.25rem);
+    right: calc(var(--gravity-modal-padding) - 0.25rem);
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .footer {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+
+  .title {
+    font-size: var(--mantine-font-size-lg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .description {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  @media (min-width: 640px) {
+    .inner[data-position] {
+      align-items: center;
+    }
+
+    .footer {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+}

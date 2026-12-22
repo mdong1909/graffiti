@@ -7,6 +7,7 @@ import {
   SplitButtonDropdown,
   SplitButtonDropdownItem,
 } from '@graffiti/ui/primitives/split-button';
+import { Group, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { ScrollTextIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import { Suspense, useState } from 'react';
@@ -20,10 +21,11 @@ import { External2FAEndpointDeleteDialog } from '../dialogs/external-2fa-endpoin
 import { External2FAEndpointEditDialog } from '../dialogs/external-2fa-endpoint-edit-dialog';
 
 import { useExternal2FAEndpointTest } from './external-2fa-endpoint-test-button';
+import classes from './webhook-external-2fa-card.module.css';
 
 export const WebhookExternal2FACard = () => {
   return (
-    <Suspense fallback={<Skeleton className="h-20 w-full rounded-lg" />}>
+    <Suspense fallback={<Skeleton className={classes.skeleton} />}>
       <WebhookExternal2FACardContent />
     </Suspense>
   );
@@ -44,32 +46,31 @@ const WebhookExternal2FACardContent = () => {
   const { sendTest, isPending: isSendingTest } = useExternal2FAEndpointTest();
 
   return (
-    <section
-      aria-label="External 2FA codes"
-      className="flex flex-col gap-4 rounded-lg border border-border p-4 md:flex-row md:items-center md:justify-between"
-    >
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground text-sm">External 2FA codes</h3>
+    <section aria-label="External 2FA codes" className={classes.card}>
+      <div className={classes.details}>
+        <Group gap="xs">
+          <Title order={3} size="h6">
+            External 2FA codes
+          </Title>
 
           <Badge variant={endpoint ? 'default' : 'neutral'} size="small">
             {endpoint ? <>Active</> : <>Not set up</>}
           </Badge>
-        </div>
+        </Group>
 
         {endpoint ? (
-          <p className="mt-1 truncate text-muted-foreground text-sm" title={endpoint.webhookUrl}>
+          <Text mt={4} size="sm" c="dimmed" truncate title={endpoint.webhookUrl}>
             {endpoint.webhookUrl}
-          </p>
+          </Text>
         ) : (
-          <p className="mt-1 text-muted-foreground text-sm">
+          <Text mt={4} size="sm" c="dimmed">
             Send 2FA codes to your recipients through your own channel, such as SMS.
-          </p>
+          </Text>
         )}
       </div>
 
       {endpoint ? (
-        <SplitButton variant="outline" size="sm" className="flex-shrink-0 self-start md:self-center">
+        <SplitButton variant="outline" size="sm" className={classes.splitButton}>
           <External2FAEndpointEditDialog
             webhookUrl={endpoint.webhookUrl}
             trigger={<SplitButtonAction>Edit</SplitButtonAction>}
@@ -78,13 +79,13 @@ const WebhookExternal2FACardContent = () => {
           <SplitButtonDropdown loading={isSendingTest}>
             <SplitButtonDropdownItem asChild>
               <Link href={`/t/${team.url}/settings/webhooks/${endpoint.webhookId}`}>
-                <ScrollTextIcon className="mr-2 h-4 w-4" />
+                <ScrollTextIcon size={16} className={classes.menuIcon} />
                 Logs
               </Link>
             </SplitButtonDropdownItem>
 
             <SplitButtonDropdownItem onSelect={() => void sendTest()}>
-              <SendIcon className="mr-2 h-4 w-4" />
+              <SendIcon size={16} className={classes.menuIcon} />
               Send test
             </SplitButtonDropdownItem>
 
@@ -93,7 +94,7 @@ const WebhookExternal2FACardContent = () => {
               trigger={
                 <SplitButtonDropdownItem asChild onSelect={(e) => e.preventDefault()}>
                   <div>
-                    <Trash2Icon className="mr-2 h-4 w-4" />
+                    <Trash2Icon size={16} className={classes.menuIcon} />
                     Delete
                   </div>
                 </SplitButtonDropdownItem>
@@ -102,7 +103,7 @@ const WebhookExternal2FACardContent = () => {
           </SplitButtonDropdown>
         </SplitButton>
       ) : (
-        <Button variant="outline" size="sm" className="flex-shrink-0" onClick={() => setIsCreateDialogOpen(true)}>
+        <Button variant="outline" size="sm" className={classes.setUp} onClick={() => setIsCreateDialogOpen(true)}>
           Set up
         </Button>
       )}

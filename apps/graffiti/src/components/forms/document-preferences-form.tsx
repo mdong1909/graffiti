@@ -28,12 +28,14 @@ import {
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Group, Paper, Stack, Text } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { DocumentPreferencesResetDialog } from '~/components/dialogs/document-preferences-reset-dialog';
 import { useCurrentTeam } from '~/providers/team';
 import { DefaultRecipientsMultiSelectCombobox } from '../general/default-recipients-multiselect-combobox';
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './form.module.css';
 
 /**
  * Can't infer this from the schema since we need to keep the schema inside the component to allow
@@ -146,20 +148,17 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
           {!isPersonalLayoutMode && (
             <FormField
               control={form.control}
               name="documentVisibility"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Default Document Visibility</FormLabel>
                   <FormControl>
                     <Select {...field} value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        className="bg-background text-muted-foreground"
-                        data-testid="document-visibility-trigger"
-                      >
+                      <SelectTrigger data-testid="document-visibility-trigger">
                         <SelectValue />
                       </SelectTrigger>
 
@@ -236,9 +235,9 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
             control={form.control}
             name="signatureTypes"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>
-                  <span className="flex flex-row items-center">
+                  <span className={classes.inlineCenter}>
                     Default Signature Settings
                     <DocumentSignatureSettingsTooltip />
                   </span>
@@ -251,7 +250,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                     }))}
                     selectedValues={field.value}
                     onChange={field.onChange}
-                    className="w-full bg-background"
+                    className={classes.fullWidth}
                     enableSearch={false}
                     emptySelectionPlaceholder="Select signature types"
                     testId="signature-types-trigger"
@@ -276,9 +275,9 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
               const recipients = field.value;
 
               return (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Default Recipients</FormLabel>
-                  <div className="space-y-4">
+                  <Stack gap="md">
                     <DefaultRecipientsMultiSelectCombobox
                       listValues={recipients}
                       onChange={field.onChange}
@@ -287,23 +286,24 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
 
                     {recipients.map((recipient, index) => {
                       return (
-                        <div
-                          key={recipient.email}
-                          className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                        >
+                        <Paper key={recipient.email} withBorder radius="lg" p="sm" className={classes.recipientRow}>
                           <AvatarWithText
                             avatarFallback={recipientAbbreviation(recipient)}
                             primaryText={
-                              <span className="font-medium text-sm">{recipient.name || recipient.email}</span>
+                              <Text span size="sm" fw={500}>
+                                {recipient.name || recipient.email}
+                              </Text>
                             }
                             secondaryText={
                               recipient.name ? (
-                                <span className="text-muted-foreground text-xs">{recipient.email}</span>
+                                <Text span size="xs" c="dimmed">
+                                  {recipient.email}
+                                </Text>
                               ) : undefined
                             }
-                            className="flex-1"
+                            className={classes.grow}
                           />
-                          <div className="flex items-center gap-2">
+                          <Group gap="xs">
                             <RecipientRoleSelect
                               value={recipient.role}
                               onValueChange={(role: RecipientRole) => {
@@ -314,11 +314,11 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                                 );
                               }}
                             />
-                          </div>
-                        </div>
+                          </Group>
+                        </Paper>
                       );
                     })}
-                  </div>
+                  </Stack>
 
                   <FormDescription>Recipients that will be automatically added to new documents.</FormDescription>
                 </FormItem>
@@ -330,14 +330,14 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
             control={form.control}
             name="delegateDocumentOwnership"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Delegate Document Ownership</FormLabel>
                 <Select
                   {...field}
                   value={field.value.toString()}
                   onValueChange={(value) => field.onChange(value === 'true')}
                 >
-                  <SelectTrigger className="bg-background text-muted-foreground">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
 
@@ -359,7 +359,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
             control={form.control}
             name="allowDocumentRejection"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Allow Document Rejection</FormLabel>
                 <FormControl>
                   <Select
@@ -367,10 +367,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                     value={field.value.toString()}
                     onValueChange={(value) => field.onChange(value === 'true')}
                   >
-                    <SelectTrigger
-                      className="bg-background text-muted-foreground"
-                      data-testid="allow-document-rejection-trigger"
-                    >
+                    <SelectTrigger data-testid="allow-document-rejection-trigger">
                       <SelectValue />
                     </SelectTrigger>
 
@@ -394,7 +391,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
               control={form.control}
               name="aiFeaturesEnabled"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>AI Features</FormLabel>
                   <FormControl>
                     <Select
@@ -402,7 +399,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
                       value={field.value.toString()}
                       onValueChange={(value) => field.onChange(value === 'true')}
                     >
-                      <SelectTrigger className="bg-background text-muted-foreground">
+                      <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
 
@@ -439,7 +436,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit }: DocumentPref
               ) : undefined
             }
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

@@ -18,6 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -30,6 +31,8 @@ import { DocumentSigningDisclosure } from '~/components/general/document-signing
 import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningCompleteDialogProps = {
   isSubmitting: boolean;
@@ -225,7 +228,7 @@ export const DocumentSigningCompleteDialog = ({
     <Dialog open={showDialog} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
-          className="w-full"
+          className={classes.fullWidth}
           type="button"
           size={buttonSize}
           onClick={fieldsValidated}
@@ -245,27 +248,15 @@ export const DocumentSigningCompleteDialog = ({
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
           <DialogDescription>
-            <div className="max-w-[50ch] text-muted-foreground">
+            <div className={classes.completeDescription}>
               {match(recipient.role)
-                .with(RecipientRole.VIEWER, () => (
-                  <span className="inline-flex flex-wrap">
-                    You are about to complete viewing the following document
-                  </span>
-                ))
-                .with(RecipientRole.SIGNER, () => (
-                  <span className="inline-flex flex-wrap">
-                    You are about to complete signing the following document
-                  </span>
-                ))
+                .with(RecipientRole.VIEWER, () => <span>You are about to complete viewing the following document</span>)
+                .with(RecipientRole.SIGNER, () => <span>You are about to complete signing the following document</span>)
                 .with(RecipientRole.APPROVER, () => (
-                  <span className="inline-flex flex-wrap">
-                    You are about to complete approving the following document
-                  </span>
+                  <span>You are about to complete approving the following document</span>
                 ))
                 .with(RecipientRole.ASSISTANT, () => (
-                  <span className="inline-flex flex-wrap">
-                    You are about to complete assisting the following document
-                  </span>
+                  <span>You are about to complete assisting the following document</span>
                 ))
                 .with(RecipientRole.CC, () => null)
                 .exhaustive()}
@@ -273,8 +264,10 @@ export const DocumentSigningCompleteDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border border-border bg-muted/50 p-4 text-center">
-          <p className="font-medium text-muted-foreground text-sm">{documentTitle}</p>
+        <div className={classes.documentTitleBox}>
+          <Text c="dimmed" size="sm" fw={500}>
+            {documentTitle}
+          </Text>
         </div>
 
         {match({ hasChildren: Boolean(children), showTwoFactorForm })
@@ -287,45 +280,43 @@ export const DocumentSigningCompleteDialog = ({
             />
           ))
           .otherwise(() => (
-            <fieldset disabled={form.formState.isSubmitting} className="border-none p-0">
+            <fieldset disabled={form.formState.isSubmitting} className={classes.resetFieldset}>
               {recipientPayload && !recipientPayload.email && (
                 <Form {...recipientForm}>
-                  <div className="mb-4 flex flex-col gap-4">
-                    <div className="flex flex-col gap-4 md:flex-row">
-                      <FormField
-                        control={recipientForm.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem className="flex-1">
-                            <FormLabel>Your Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="mt-2"
-                                placeholder="Enter your name"
-                                disabled={disableNameInput}
-                              />
-                            </FormControl>
+                  <div className={classes.fieldRow}>
+                    <FormField
+                      control={recipientForm.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem className={classes.grow}>
+                          <FormLabel>Your Name</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
 
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                              placeholder="Enter your name"
+                              disabled={disableNameInput}
+                            />
+                          </FormControl>
 
-                      <FormField
-                        control={recipientForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem className="flex-1">
-                            <FormLabel>Your Email</FormLabel>
-                            <FormControl>
-                              <Input {...field} type="email" className="mt-2" placeholder="Enter your email" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={recipientForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem className={classes.grow}>
+                          <FormLabel>Your Email</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="email" placeholder="Enter your email" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 </Form>
               )}
@@ -333,48 +324,46 @@ export const DocumentSigningCompleteDialog = ({
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onFormSubmit)}>
                   {canDictateNextSigner && (
-                    <div className="mb-4 flex flex-col gap-4">
-                      <div className="flex flex-col gap-4 md:flex-row">
-                        <FormField
-                          control={form.control}
-                          name="name"
-                          render={({ field }) => (
-                            <FormItem className="flex-1">
-                              <FormLabel>Next Recipient Name</FormLabel>
-                              <FormControl>
-                                <Input {...field} className="mt-2" placeholder={`Enter the next signer's name`} />
-                              </FormControl>
+                    <div className={classes.fieldRow}>
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem className={classes.grow}>
+                            <FormLabel>Next Recipient Name</FormLabel>
+                            <FormControl>
+                              <Input {...field} placeholder={`Enter the next signer's name`} />
+                            </FormControl>
 
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                        <FormField
-                          control={form.control}
-                          name="email"
-                          render={({ field }) => (
-                            <FormItem className="flex-1">
-                              <FormLabel>Next Recipient Email</FormLabel>
-                              <FormControl>
-                                <Input
-                                  {...field}
-                                  type="email"
-                                  className="mt-2"
-                                  placeholder={`Enter the next signer's email`}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem className={classes.grow}>
+                            <FormLabel>Next Recipient Email</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="email"
+
+                                placeholder={`Enter the next signer's email`}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
                   )}
 
                   <DocumentSigningDisclosure />
 
-                  <DialogFooter className="mt-4">
+                  <DialogFooter className={classes.footerSpaced}>
                     <Button
                       type="button"
                       variant="secondary"

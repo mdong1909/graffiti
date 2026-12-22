@@ -1,10 +1,9 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, Combobox as MantineCombobox, InputBase, Popover } from '@mantine/core';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
-import { Button } from './button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from './command';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import classes from './combobox.module.css';
 
 type ComboboxProps = {
   className?: string;
@@ -37,40 +36,55 @@ const Combobox = ({
   const placeholderValue = placeholder ?? 'Select an option';
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
+    <Popover opened={open} onChange={setOpen} position="bottom-start" width="target" zIndex={1001} trapFocus>
+      <Popover.Target>
+        <InputBase
+          component="button"
+          type="button"
+          size="sm"
+          pointer
           role="combobox"
           aria-expanded={open}
-          className={cn('my-2 w-full justify-between', className)}
+          className={cn(classes.root, className)}
+          classNames={{ input: classes.trigger }}
           disabled={disabled}
           data-testid={testId}
+          rightSection={<MantineCombobox.Chevron />}
+          rightSectionPointerEvents="none"
+          onClick={() => setOpen((isOpen) => !isOpen)}
         >
-          {value ? value : triggerPlaceholder || placeholderValue}
-          <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
+          <span className={cn(classes.value, !value && classes.placeholder)}>
+            {value ? value : triggerPlaceholder || placeholderValue}
+          </span>
+        </InputBase>
+      </Popover.Target>
 
-      <PopoverContent className="z-[1001] p-0" side="bottom" align="start">
+      <Popover.Dropdown className={classes.dropdown} onKeyDown={stopEscapeAtDropdown}>
         <Command>
           <CommandInput placeholder={value || placeholderValue} />
 
           <CommandEmpty>No value found.</CommandEmpty>
 
-          <CommandGroup className="max-h-[250px] overflow-y-auto">
+          <CommandGroup className={classes.options}>
             {options.map((option, index) => (
               <CommandItem key={index} onSelect={() => onOptionSelected(option)}>
-                <Check className={cn('mr-2 h-4 w-4', option === value ? 'opacity-100' : 'opacity-0')} />
+                <CheckIcon className={cn(classes.check, option !== value && classes.checkHidden)} aria-hidden />
 
                 {option}
               </CommandItem>
             ))}
           </CommandGroup>
         </Command>
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };
 
 export { Combobox };
+
+// The dialog closes on a window Escape listener; an open dropdown inside it takes the key first.
+export const stopEscapeAtDropdown = (event: React.KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+  }
+};

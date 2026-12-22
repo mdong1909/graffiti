@@ -14,6 +14,7 @@ import {
   getPageSize,
   interactWithCanvasPastActionBar,
   placeContentOnPdf,
+  selectContentOnCanvas,
   selectEditorTab,
   uploadImage,
   waitForContentSelection,
@@ -336,7 +337,7 @@ const runSendGuardFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // Attach an image and the guard lifts.
   await selectEditorTab(root, 'Contents');
-  await getPageCanvas(root).click({ position: { x: 200, y: 200 }, force: true });
+  await selectContentOnCanvas(root, { x: 200, y: 200 });
   await expect(root.getByRole('heading', { name: 'Image Settings' })).toBeVisible();
 
   const logo = await createImageFile('logo.png', 120, 60);

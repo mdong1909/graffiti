@@ -1,0 +1,68 @@
+@layer app {
+  .root {
+    padding: 1rem 0;
+  }
+
+  .alert {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .methodButton {
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+  }
+
+  .methodButton :global(.mantine-Button-inner) {
+    justify-content: flex-start;
+  }
+
+  .methodIcon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .methodText {
+    text-align: left;
+  }
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .pinField {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pinContainer {
+    justify-content: center;
+    height: 3rem;
+  }
+
+  /* Raised over the slot's own size in the pin input module. */
+  .pinGroup .pinSlot {
+    width: 3rem;
+    height: 3rem;
+    font-size: var(--mantine-font-size-lg);
+  }
+
+  .expiry {
+    margin-top: 0.5rem;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    text-align: center;
+  }
+
+  .expired {
+    color: var(--mantine-color-red-text);
+  }
+
+  .fullWidth {
+    width: 100%;
+  }
+}

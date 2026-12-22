@@ -1,9 +1,12 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { AlertTriangleIcon, Loader2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { signEnvelopeWithCsc } from '~/client/signing/sign-routes';
+
+import classes from './signing-status.module.css';
 
 export type CscRecipientSigningInProgressPageProps = {
   sessionId: string;
@@ -57,16 +60,14 @@ export const CscRecipientSigningInProgressPage = ({
   const retryUrl = `/api/csc/oauth/authorize?scope=credential&session=${encodeURIComponent(sessionId)}`;
 
   return (
-    <div className="-mx-4 flex max-w-[100vw] flex-col items-center overflow-x-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-16 xl:pt-24">
+    <div className={classes.page}>
       {error ? (
         <>
-          <AlertTriangleIcon className="h-12 w-12 text-destructive" />
+          <AlertTriangleIcon className={cn(classes.iconLarge, classes.danger)} />
 
-          <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            Signing failed
-          </h2>
+          <h2 className={cn(classes.title, classes.mt6)}>Signing failed</h2>
 
-          <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+          <p className={classes.description}>
             {error === AppErrorCode.CSC_TSP_TIMEOUT ? (
               <>The signing provider did not respond in time. Please retry.</>
             ) : error === AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN ? (
@@ -78,19 +79,17 @@ export const CscRecipientSigningInProgressPage = ({
             )}
           </p>
 
-          <Button asChild className="mt-8">
+          <Button asChild className={classes.mt8}>
             <a href={retryUrl}>Reauthorise and retry</a>
           </Button>
         </>
       ) : (
         <>
-          <Loader2Icon className="h-12 w-12 animate-spin text-primary" />
+          <Loader2Icon className={cn(classes.iconLarge, classes.spin, classes.accent)} />
 
-          <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            Applying your signature
-          </h2>
+          <h2 className={cn(classes.title, classes.mt6)}>Applying your signature</h2>
 
-          <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+          <p className={classes.description}>
             Please don't close this tab. The signing provider is finalising your signature.
           </p>
         </>

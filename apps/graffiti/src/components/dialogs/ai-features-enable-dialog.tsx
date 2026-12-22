@@ -3,6 +3,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
 import { useUpdateTeamSettings } from '~/client/team/use-team-settings';
@@ -54,16 +55,16 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Enable AI features</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <p className="text-muted-foreground text-sm">
+        <Stack gap="md">
+          <Text c="dimmed" size="sm">
             Turn on AI detection to automatically find recipients and fields in your documents. AI providers do not
             retain your data for training.
-          </p>
+          </Text>
 
           <Alert variant="neutral">
             <AlertDescription>
@@ -73,18 +74,22 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
           </Alert>
 
           {canEnableAiFeatures ? (
-            <p className="text-muted-foreground text-sm">
+            <Text c="dimmed" size="sm">
               You're an admin. You can enable AI features for this team right away. Everyone on the team will see AI
               detection once enabled.
-            </p>
+            </Text>
           ) : (
-            <p className="text-muted-foreground text-sm">
+            <Text c="dimmed" size="sm">
               AI features are disabled for your team. Please ask a team admin to enable them.
-            </p>
+            </Text>
           )}
 
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-        </div>
+          {error ? (
+            <Text c="red" size="sm">
+              {error}
+            </Text>
+          ) : null}
+        </Stack>
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>

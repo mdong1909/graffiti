@@ -1,0 +1,7 @@
+@layer ui {
+  .required {
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    color: var(--mantine-color-error);
+  }
+}

@@ -1,5 +1,4 @@
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -16,6 +15,8 @@ import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { TeamQuotaFlagsView, teamQuotaFlagsRequest } from '~/client/team/views';
 import { useOptionalCurrentTeam } from '~/providers/team';
+
+import classes from './team-quota-banner.module.css';
 
 export const TeamQuotaBanner = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,15 +48,10 @@ export const TeamQuotaBanner = () => {
 
   return (
     <>
-      <div
-        className={cn({
-          'bg-yellow-200 text-yellow-900 dark:bg-yellow-400': !isAnyQuotaExceeded,
-          'bg-destructive text-destructive-foreground': isAnyQuotaExceeded,
-        })}
-      >
-        <div className="mx-auto flex max-w-screen-xl items-center justify-center gap-x-4 px-4 py-2 font-medium text-sm">
-          <div className="flex items-center">
-            <AlertTriangle className="mr-2.5 h-5 w-5" />
+      <div className={isAnyQuotaExceeded ? classes.exceeded : classes.banner}>
+        <div className={classes.inner}>
+          <div className={classes.message}>
+            <AlertTriangle size={20} className={classes.icon} />
 
             {isAnyQuotaExceeded ? (
               <>Your team has exceeded a fair use limit</>
@@ -64,15 +60,7 @@ export const TeamQuotaBanner = () => {
             )}
           </div>
 
-          <Button
-            variant="outline"
-            className={cn({
-              'text-yellow-900 hover:bg-yellow-100 dark:hover:bg-yellow-500': !isAnyQuotaExceeded,
-              'text-destructive-foreground hover:bg-destructive hover:text-white': isAnyQuotaExceeded,
-            })}
-            onClick={() => setIsOpen(true)}
-            size="sm"
-          >
+          <Button variant="outline" className={classes.button} onClick={() => setIsOpen(true)} size="sm">
             Learn more
           </Button>
         </div>
@@ -96,25 +84,13 @@ export const TeamQuotaBanner = () => {
 
           <Alert variant="neutral">
             <AlertDescription>
-              <ul className="list-inside list-disc text-sm">
-                {quotaFlags.isDocumentQuotaExceeded && (
-                  <li className="list-disc">Document creation has been temporarily paused</li>
-                )}
-                {quotaFlags.isEmailQuotaExceeded && (
-                  <li className="list-disc">Email sending has been temporarily paused</li>
-                )}
-                {quotaFlags.isApiQuotaExceeded && (
-                  <li className="list-disc">API requests have been temporarily paused</li>
-                )}
-                {quotaFlags.isDocumentQuotaNearing && (
-                  <li className="list-disc">Document usage is approaching fair use limits</li>
-                )}
-                {quotaFlags.isEmailQuotaNearing && (
-                  <li className="list-disc">Email usage is approaching fair use limits</li>
-                )}
-                {quotaFlags.isApiQuotaNearing && (
-                  <li className="list-disc">API usage is approaching fair use limits</li>
-                )}
+              <ul className={classes.list}>
+                {quotaFlags.isDocumentQuotaExceeded && <li>Document creation has been temporarily paused</li>}
+                {quotaFlags.isEmailQuotaExceeded && <li>Email sending has been temporarily paused</li>}
+                {quotaFlags.isApiQuotaExceeded && <li>API requests have been temporarily paused</li>}
+                {quotaFlags.isDocumentQuotaNearing && <li>Document usage is approaching fair use limits</li>}
+                {quotaFlags.isEmailQuotaNearing && <li>Email usage is approaching fair use limits</li>}
+                {quotaFlags.isApiQuotaNearing && <li>API usage is approaching fair use limits</li>}
               </ul>
             </AlertDescription>
           </Alert>

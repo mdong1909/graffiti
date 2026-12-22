@@ -2,13 +2,7 @@ import { RecipientStatusType } from '@graffiti/lib/client-only/recipient-type';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
 
-const ZIndexes: { [key: string]: string } = {
-  '10': 'z-10',
-  '20': 'z-20',
-  '30': 'z-30',
-  '40': 'z-40',
-  '50': 'z-50',
-};
+import classes from './stack-avatar.module.css';
 
 export type StackAvatarProps = {
   first?: boolean;
@@ -18,45 +12,19 @@ export type StackAvatarProps = {
   className?: string;
 };
 
-export const StackAvatar = ({ first, zIndex, fallbackText = '', type, className }: StackAvatarProps) => {
-  let classes = '';
-  let zIndexClass = '';
-  const firstClass = first ? '' : '-ml-3';
+export const StackAvatar = ({ first, zIndex, fallbackText = '', type, className }: StackAvatarProps) => (
+  <Avatar
+    className={cn(classes.root, !first && classes.stacked, className)}
+    style={zIndex ? { zIndex: Number(zIndex) } : undefined}
+  >
+    <AvatarFallback className={STATUS_CLASSES[type]}>{fallbackText}</AvatarFallback>
+  </Avatar>
+);
 
-  if (zIndex) {
-    zIndexClass = ZIndexes[zIndex] ?? '';
-  }
-
-  switch (type) {
-    case RecipientStatusType.UNSIGNED:
-      classes = 'bg-dawn-200 text-dawn-900';
-      break;
-    case RecipientStatusType.OPENED:
-      classes = 'bg-yellow-200 text-yellow-700';
-      break;
-    case RecipientStatusType.WAITING:
-      classes = 'bg-water text-water-700';
-      break;
-    case RecipientStatusType.COMPLETED:
-      classes = 'bg-documenso-200 text-documenso-800';
-      break;
-    case RecipientStatusType.REJECTED:
-      classes = 'bg-red-200 text-red-800';
-      break;
-    default:
-      break;
-  }
-
-  return (
-    <Avatar
-      className={cn(
-        zIndexClass,
-        firstClass,
-        'h-10 w-10 border-2 border-white border-solid dark:border-border',
-        className,
-      )}
-    >
-      <AvatarFallback className={classes}>{fallbackText}</AvatarFallback>
-    </Avatar>
-  );
+const STATUS_CLASSES: Record<RecipientStatusType, string> = {
+  [RecipientStatusType.UNSIGNED]: classes.unsigned,
+  [RecipientStatusType.OPENED]: classes.opened,
+  [RecipientStatusType.WAITING]: classes.waiting,
+  [RecipientStatusType.COMPLETED]: classes.completed,
+  [RecipientStatusType.REJECTED]: classes.rejected,
 };

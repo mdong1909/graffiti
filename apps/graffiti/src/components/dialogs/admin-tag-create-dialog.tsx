@@ -19,6 +19,7 @@ import { AdminTagView } from '~/client/admin/tags-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagForm } from '../forms/admin-tag-form';
+import classes from './dialogs.module.css';
 
 export type AdminTagCreateDialogProps = {
   subject: TAdminTagSubject;
@@ -92,8 +93,8 @@ export const AdminTagCreateDialog = ({
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button variant="outline" size="sm" className="shrink-0">
-            <PlusIcon className="mr-1.5 h-4 w-4" />
+          <Button variant="outline" size="sm" className={classes.noShrink}>
+            <PlusIcon size={16} className={classes.iconLeading} />
             Add tag
           </Button>
         )}

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { VisuallyHidden } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 
@@ -11,6 +12,7 @@ import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { EnvelopeIdView } from '~/client/envelope/views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type EnvelopeRenameDialogProps = {
   id: string;
@@ -93,10 +95,10 @@ export const EnvelopeRenameDialog = ({
           <DialogTitle>{isTemplate ? <>Rename Template</> : <>Rename Document</>}</DialogTitle>
         </DialogHeader>
 
-        <div className="py-2">
-          <Label htmlFor="title" className="sr-only">
-            Title
-          </Label>
+        <div className={classes.paddedY}>
+          <VisuallyHidden>
+            <Label htmlFor="title">Title</Label>
+          </VisuallyHidden>
           <Input
             id="title"
             value={title}
@@ -104,7 +106,7 @@ export const EnvelopeRenameDialog = ({
             onChange={(e) => setTitle(e.target.value)}
             disabled={isPending}
             maxLength={DOCUMENT_TITLE_MAX_LENGTH}
-            className="w-full"
+            className={classes.fullWidth}
             autoFocus
           />
         </div>

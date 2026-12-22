@@ -5,7 +5,7 @@ import {
   boundTransformerBoxToPageKeepingRatio,
   DEFAULT_TRANSFORMER_SELECTION_CONFIG,
 } from '@graffiti/lib/universal/konva/transformer';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
 import Konva from 'konva';
 import type { Transformer } from 'konva/lib/shapes/Transformer';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -155,7 +155,7 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
   );
 
   const attach = useCallback((layer: Konva.Layer) => {
-    const selectionColor = getRecipientColorStyles('green').baseRing;
+    const selectionColor = getRecipientCanvasColors('green').baseRing;
 
     const transformer = new Konva.Transformer({
       ...DEFAULT_TRANSFORMER_SELECTION_CONFIG,

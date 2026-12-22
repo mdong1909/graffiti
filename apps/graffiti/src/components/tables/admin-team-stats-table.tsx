@@ -2,8 +2,8 @@ import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Skeleton, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
@@ -20,6 +20,7 @@ import {
 import type { TTeamStatsOrderByColumn } from '~/client/admin/teams-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import classes from './tables.module.css';
 
 type OrderByColumn = TTeamStatsOrderByColumn;
 
@@ -174,20 +175,16 @@ const StatsDataTable = ({
     };
 
     const sortableHeader = (label: string, column: OrderByColumn) => (
-      <button
-        type="button"
-        className="flex cursor-pointer items-center whitespace-nowrap"
-        onClick={() => handleColumnSort(column)}
-      >
+      <button type="button" className={classes.sortHeader} onClick={() => handleColumnSort(column)}>
         {label}
         {orderByColumn === column ? (
           orderByDirection === 'asc' ? (
-            <ChevronUpIcon className="ml-2 h-4 w-4" />
+            <ChevronUpIcon size={16} className={classes.sortIcon} />
           ) : (
-            <ChevronDownIcon className="ml-2 h-4 w-4" />
+            <ChevronDownIcon size={16} className={classes.sortIcon} />
           )
         ) : (
-          <ChevronsUpDownIcon className="ml-2 h-4 w-4" />
+          <ChevronsUpDownIcon size={16} className={classes.sortIcon} />
         )}
       </button>
     );
@@ -197,7 +194,7 @@ const StatsDataTable = ({
         header: 'Team',
         accessorKey: 'teamName',
         cell: ({ row }) => (
-          <Link href={`/admin/teams/${row.original.teamId}`} className="text-sm hover:underline">
+          <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
             {row.original.teamName}
           </Link>
         ),
@@ -205,12 +202,20 @@ const StatsDataTable = ({
       {
         header: 'Claim',
         accessorKey: 'originalClaimId',
-        cell: ({ row }) => <span className="text-muted-foreground text-sm">{row.original.originalClaimId ?? '—'}</span>,
+        cell: ({ row }) => (
+          <Text span c="dimmed" size="sm">
+            {row.original.originalClaimId ?? '—'}
+          </Text>
+        ),
       },
       {
         header: 'Period',
         accessorKey: 'period',
-        cell: ({ row }) => <span className="text-sm">{row.original.period}</span>,
+        cell: ({ row }) => (
+          <Text span size="sm">
+            {row.original.period}
+          </Text>
+        ),
       },
       {
         header: () => sortableHeader('Documents', 'documentCount'),
@@ -235,7 +240,11 @@ const StatsDataTable = ({
       {
         header: () => sortableHeader('Total', 'totalCount'),
         accessorKey: 'totalCount',
-        cell: ({ row }) => <span className="font-medium">{row.original.totalCount}</span>,
+        cell: ({ row }) => (
+          <Text span fw={500} inherit>
+            {row.original.totalCount}
+          </Text>
+        ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
     // `searchParams` must be a dependency: `handleColumnSort` closes over `setSearchParams`,
@@ -249,7 +258,6 @@ const StatsDataTable = ({
       <DataTable
         columns={columns}
         data={results.data}
-        rowClassName="text-sm"
         perPage={results.perPage}
         currentPage={results.currentPage}
         totalPages={results.totalPages}
@@ -259,29 +267,29 @@ const StatsDataTable = ({
           rows: 5,
           component: (
             <>
-              <TableCell className="py-4 pr-4">
-                <Skeleton className="h-4 w-32 rounded-full" />
+              <TableCell className={classes.skeletonCell}>
+                <Skeleton h={16} w={128} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-24 rounded-full" />
+                <Skeleton h={16} w={96} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
+                <Skeleton h={16} w={40} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-16 rounded-full" />
+                <Skeleton h={16} w={64} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
+                <Skeleton h={16} w={40} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
+                <Skeleton h={16} w={40} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
+                <Skeleton h={16} w={40} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
+                <Skeleton h={16} w={40} radius="xl" />
               </TableCell>
             </>
           ),

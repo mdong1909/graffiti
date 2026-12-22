@@ -1,11 +1,9 @@
 import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
-import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Stack, TextInput } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { useRouter } from '@void/react';
@@ -21,11 +19,7 @@ const ZForgotPasswordFormSchema = z.object({
 
 export type TForgotPasswordFormSchema = z.infer<typeof ZForgotPasswordFormSchema>;
 
-export type ForgotPasswordFormProps = {
-  className?: string;
-};
-
-export const ForgotPasswordForm = ({ className }: ForgotPasswordFormProps) => {
+export const ForgotPasswordForm = () => {
   const { toast } = useToast();
 
   const router = useRouter();
@@ -85,39 +79,30 @@ export const ForgotPasswordForm = ({ className }: ForgotPasswordFormProps) => {
   };
 
   return (
-    <Form {...form}>
-      <form className={cn('flex w-full flex-col gap-y-4', className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input type="email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </fieldset>
+    <Stack component="form" gap="md" onSubmit={form.handleSubmit(onFormSubmit)}>
+      <Fieldset variant="unstyled" disabled={isSubmitting}>
+        <TextInput
+          type="email"
+          label="Email"
+          error={form.formState.errors.email?.message}
+          {...form.register('email')}
+        />
+      </Fieldset>
 
-        {turnstileSiteKey && (
-          <Turnstile
-            ref={turnstileRef}
-            siteKey={turnstileSiteKey}
-            options={{
-              size: 'flexible',
-              appearance: 'always',
-            }}
-          />
-        )}
+      {turnstileSiteKey && (
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={turnstileSiteKey}
+          options={{
+            size: 'flexible',
+            appearance: 'always',
+          }}
+        />
+      )}
 
-        <Button size="lg" loading={isSubmitting}>
-          {isSubmitting ? <>Sending Reset Email...</> : <>Reset Password</>}
-        </Button>
-      </form>
-    </Form>
+      <Button size="lg" loading={isSubmitting}>
+        {isSubmitting ? <>Sending Reset Email...</> : <>Reset Password</>}
+      </Button>
+    </Stack>
   );
 };

@@ -1,8 +1,11 @@
 import { RATE_LIMIT_WINDOW_REGEX } from '@graffiti/lib/types/subscription';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Group, Stack, Text } from '@mantine/core';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
+
+import classes from './rate-limit-array-input.module.css';
 
 type RateLimitEntryValue = { window: string; max: number };
 
@@ -97,54 +100,64 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
   const isAddDisabled = disabled || value.length === 0 || Boolean(draftEntry) || hasErrors;
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-muted-foreground text-xs">
-        <span className="w-20 shrink-0">Window</span>
-        <span className="flex-1">Max requests</span>
-        <span className="w-9 shrink-0" aria-hidden="true" />
-      </div>
+    <Stack gap="xs">
+      <Group gap="xs" wrap="nowrap" fz="xs" c="dimmed">
+        <span className={classes.window}>Window</span>
+        <span className={classes.max}>Max requests</span>
+        <span className={classes.removeSlot} aria-hidden="true" />
+      </Group>
 
       {entries.map((entry, index) => {
         const windowError = getWindowError(entry, index);
         const maxError = getMaxError(entry);
 
         return (
-          <div key={index} className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Input
-                className="w-20 shrink-0"
-                placeholder="5m"
-                value={entry.window}
-                disabled={disabled}
-                aria-invalid={Boolean(windowError)}
-                onChange={(e) => updateEntry(index, { window: e.target.value })}
-              />
-              <Input
-                className="flex-1"
-                type="number"
-                min={1}
-                placeholder="100"
-                value={entry.max || ''}
-                disabled={disabled}
-                aria-invalid={Boolean(maxError)}
-                onChange={(e) => updateEntry(index, { max: Number.parseInt(e.target.value, 10) || 0 })}
-              />
+          <Stack key={index} gap={4}>
+            <Group gap="xs" wrap="nowrap">
+              <div className={classes.window}>
+                <Input
+                  placeholder="5m"
+                  value={entry.window}
+                  disabled={disabled}
+                  aria-invalid={Boolean(windowError)}
+                  onChange={(e) => updateEntry(index, { window: e.target.value })}
+                />
+              </div>
+              <div className={classes.max}>
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="100"
+                  value={entry.max || ''}
+                  disabled={disabled}
+                  aria-invalid={Boolean(maxError)}
+                  onChange={(e) => updateEntry(index, { max: Number.parseInt(e.target.value, 10) || 0 })}
+                />
+              </div>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+                className={classes.removeButton}
                 disabled={disabled}
                 aria-label="Remove rate limit"
                 onClick={() => removeEntry(index)}
               >
-                <Trash2Icon className="h-4 w-4" />
+                <Trash2Icon size={16} />
               </Button>
-            </div>
+            </Group>
 
-            {windowError ? <p className="text-destructive text-xs">{windowError}</p> : null}
-            {maxError ? <p className="text-destructive text-xs">{maxError}</p> : null}
-          </div>
+            {windowError ? (
+              <Text size="xs" c="red">
+                {windowError}
+              </Text>
+            ) : null}
+            {maxError ? (
+              <Text size="xs" c="red">
+                {maxError}
+              </Text>
+            ) : null}
+          </Stack>
         );
       })}
 
@@ -152,13 +165,13 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
         type="button"
         variant="outline"
         size="sm"
-        className="w-full border-dashed"
+        className={classes.addButton}
         disabled={isAddDisabled}
         onClick={addEntry}
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon size={16} className={classes.addIcon} />
         Add rate limit window
       </Button>
-    </div>
+    </Stack>
   );
 };

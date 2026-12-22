@@ -1,11 +1,14 @@
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Divider, Flex, Group, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { MailsIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { authClient } from '~/client/auth-client';
+import classes from '~/components/pages/unauthenticated/auth-page.module.css';
 
 import type { Props } from './signin.server';
 
@@ -47,59 +50,61 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
 
   if (isVerificationRequired) {
     return (
-      <div className="w-screen max-w-lg px-4">
-        <div className="flex items-start">
-          <div className="mt-1 mr-4 hidden md:block">
-            <MailsIcon className="h-10 w-10 text-primary" strokeWidth={2} />
-          </div>
-          <div className="">
-            <h2 className="font-bold text-2xl md:text-4xl">Confirmation email sent</h2>
-
-            <p className="mt-4 text-muted-foreground">
-              To gain access to your account, please confirm your email address by clicking on the confirmation link
-              from your inbox.
-            </p>
-
-            <div className="mt-4 flex items-center gap-x-2">
-              <Button asChild>
-                <Link href={`/t/${teamUrl}/signin`}>Return</Link>
-              </Button>
-            </div>
-          </div>
+      <Flex align="flex-start" w="100%" maw="32rem">
+        <div className={classes.sideIcon}>
+          <MailsIcon className={cn(classes.bigIcon, classes.accentIcon)} strokeWidth={2} />
         </div>
-      </div>
+
+        <Box>
+          <Title order={2} className={classes.heading}>
+            Confirmation email sent
+          </Title>
+
+          <Text c="dimmed" mt="md">
+            To gain access to your account, please confirm your email address by clicking on the confirmation link from
+            your inbox.
+          </Text>
+
+          <Box mt="md">
+            <Button asChild>
+              <Link href={`/t/${teamUrl}/signin`}>Return</Link>
+            </Button>
+          </Box>
+        </Box>
+      </Flex>
     );
   }
 
   return (
-    <div className="w-screen max-w-lg px-4">
-      <div className="z-10 rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">
-        <h1 className="font-semibold text-2xl">Welcome to {teamName}</h1>
+    <Box w="100%" maw="32rem">
+      <div className={classes.card}>
+        <Title order={1} size="h2">
+          Welcome to {teamName}
+        </Title>
 
-        <p className="mt-2 text-muted-foreground text-sm">Sign in to your account</p>
+        <Text c="dimmed" size="sm" mt="xs">
+          Sign in to your account
+        </Text>
 
-        <hr className="-mx-6 my-4" />
+        <Divider className={classes.cardDivider} />
 
-        <div className="mb-4 flex items-center gap-x-2">
+        <Group gap="md" wrap="nowrap" mb="md">
           <Checkbox
             id={`flag-3rd-party-service`}
             checked={isConfirmationChecked}
             onCheckedChange={(checked) => setIsConfirmationChecked(checked === 'indeterminate' ? false : checked)}
           />
 
-          <label
-            className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
-            htmlFor={`flag-3rd-party-service`}
-          >
+          <Text component="label" c="dimmed" size="sm" htmlFor={`flag-3rd-party-service`}>
             I understand that I am providing my credentials to a 3rd party service configured by this team
-          </label>
-        </div>
+          </Text>
+        </Group>
 
         <Button
           type="button"
           size="lg"
           variant="outline"
-          className="w-full bg-background"
+          className={classes.fullWidth}
           loading={isSubmitting}
           disabled={!isConfirmationChecked}
           onClick={onSignInWithSsoClick}
@@ -107,16 +112,12 @@ export default function TeamSignIn({ teamName, teamUrl, providerId, isVerificati
           Sign In
         </Button>
 
-        <div className="relative mt-2 flex items-center justify-center gap-x-4 py-2 text-xs uppercase">
-          <div className="h-px flex-1 bg-border" />
-          <span className="bg-transparent text-muted-foreground">OR</span>
-          <div className="h-px flex-1 bg-border" />
-        </div>
+        <Divider label="OR" labelPosition="center" my="sm" />
 
-        <div className="mt-1 flex items-center justify-center text-muted-foreground text-xs">
+        <Text c="dimmed" size="xs" ta="center">
           <Link href="/signin">Return to Graffiti sign in page here</Link>
-        </div>
+        </Text>
       </div>
-    </div>
+    </Box>
   );
 }

@@ -1,11 +1,13 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
 import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
+import type { SelectProps } from '@graffiti/ui/primitives/select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import type { SelectProps } from '@radix-ui/react-select';
 import { InfoIcon } from 'lucide-react';
 import { forwardRef } from 'react';
+
+import classes from './settings-tooltip.module.css';
 
 export type DocumentVisibilitySelectType = SelectProps & {
   currentTeamMemberRole?: string;
@@ -22,11 +24,11 @@ export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVi
 
     return (
       <Select {...props} disabled={!canEdit || disabled}>
-        <SelectTrigger ref={ref} className="bg-background text-muted-foreground">
+        <SelectTrigger ref={ref}>
           <SelectValue data-testid="documentVisibilitySelectValue" placeholder="Everyone" />
         </SelectTrigger>
 
-        <SelectContent position="popper">
+        <SelectContent>
           <SelectItem value={DocumentVisibility.EVERYONE}>{DOCUMENT_VISIBILITY.EVERYONE.value}</SelectItem>
           <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE} disabled={!isAdmin && !isManager}>
             {DOCUMENT_VISIBILITY.MANAGER_AND_ABOVE.value}
@@ -46,10 +48,10 @@ export const DocumentVisibilityTooltip = () => {
   return (
     <Tooltip>
       <TooltipTrigger>
-        <InfoIcon className="mx-2 h-4 w-4" />
+        <InfoIcon size={16} className={classes.infoIcon} />
       </TooltipTrigger>
 
-      <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
+      <TooltipContent className={classes.tooltip}>
         <h2>
           <strong>Document visibility</strong>
         </h2>
@@ -59,7 +61,7 @@ export const DocumentVisibilityTooltip = () => {
           always have access.
         </p>
 
-        <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
+        <ul className={classes.list}>
           <li>
             <strong>Everyone</strong> - Visible to you and all team members.
           </li>

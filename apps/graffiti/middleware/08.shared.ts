@@ -48,6 +48,7 @@ export default defineMiddleware(async (c, next) => {
       htmlAttrs: {
         class: theme,
         'data-theme': theme,
+        'data-mantine-color-scheme': theme,
       },
     }),
     ...(isRecipientPath(c.req.path) && {

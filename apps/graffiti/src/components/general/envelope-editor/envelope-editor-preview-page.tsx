@@ -11,6 +11,7 @@ import { extractFieldInsertionValues } from '@graffiti/lib/utils/envelope-signin
 import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
+import { Text } from '@mantine/core';
 import { FileTextIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -19,6 +20,7 @@ import { EnvelopeGenericPageRenderer } from '~/components/general/envelope-edito
 import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
 
 import { EnvelopeRendererFileSelector } from './envelope-file-selector';
+import classes from './envelope-editor-preview-page.module.css';
 
 export const EnvelopeEditorPreviewPage = () => {
   const { envelope, editorFields } = useCurrentEnvelopeEditor();
@@ -217,18 +219,18 @@ export const EnvelopeEditorPreviewPage = () => {
         mode: 'export',
       }}
     >
-      <div className="relative flex h-full">
-        <div className="flex h-full w-full flex-col overflow-x-auto overflow-y-auto px-2" ref={scrollableContainerRef}>
+      <div className={classes.root}>
+        <div className={classes.scroller} ref={scrollableContainerRef}>
           {/* Horizontal envelope item selector */}
-          <EnvelopeRendererFileSelector className="px-0" fields={editorFields.localFields} />
+          <EnvelopeRendererFileSelector className={classes.fileSelector} fields={editorFields.localFields} />
 
-          <Alert variant="warning" className="mx-auto max-w-[800px]">
+          <Alert variant="warning" className={classes.alert}>
             <AlertTitle>Preview Mode</AlertTitle>
             <AlertDescription>Preview what the signed document will look like with placeholder data</AlertDescription>
           </Alert>
 
           {/* Document View */}
-          <div className="mt-4 flex h-full flex-col items-center justify-center">
+          <div className={classes.document}>
             {currentEnvelopeItem !== null ? (
               <EnvelopePdfViewer
                 customPageRenderer={EnvelopeGenericPageRenderer}
@@ -237,10 +239,14 @@ export const EnvelopeEditorPreviewPage = () => {
                 toolbar={['zoom']}
               />
             ) : (
-              <div className="flex flex-col items-center justify-center py-32">
-                <FileTextIcon className="h-10 w-10 text-muted-foreground" />
-                <p className="mt-1 text-foreground text-sm">No documents found</p>
-                <p className="mt-1 text-muted-foreground text-sm">Please upload a document to continue</p>
+              <div className={classes.empty}>
+                <FileTextIcon className={classes.emptyIcon} size={40} />
+                <Text mt={4} size="sm">
+                  No documents found
+                </Text>
+                <Text mt={4} size="sm" c="dimmed">
+                  Please upload a document to continue
+                </Text>
               </div>
             )}
           </div>

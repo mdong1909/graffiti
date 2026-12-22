@@ -1,0 +1,118 @@
+@layer app {
+  .trigger {
+    background-color: var(--mantine-color-body);
+    color: var(--mantine-color-dimmed);
+    font-weight: 400;
+  }
+
+  .trigger:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .trigger :global(.mantine-Button-inner) {
+    justify-content: space-between;
+  }
+
+  .trigger :global(.mantine-Button-label) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .triggerLabel {
+    flex: 1;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .triggerIcon {
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+  }
+
+  .popover {
+    padding: 0;
+  }
+
+  .empty {
+    display: inline-block;
+    padding-inline: 1rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .roleHeading {
+    margin: 0.5rem 0 0.25rem 0.5rem;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+  }
+
+  .roleEmpty {
+    padding: 0.625rem 1rem 1rem;
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 80%, transparent);
+    font-size: var(--mantine-font-size-xs);
+    text-align: center;
+  }
+
+  .item {
+    padding-inline: 0.5rem;
+  }
+
+  .item:last-child {
+    margin-bottom: 0.25rem;
+  }
+
+  .item:not(:first-child) {
+    margin-top: 0.25rem;
+  }
+
+  .item[data-sent] {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .item[data-locked] {
+    cursor: not-allowed;
+  }
+
+  .itemLabel {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--mantine-color-text) 70%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .itemLabel[data-selected] {
+    color: color-mix(in srgb, var(--mantine-color-text) 80%, transparent);
+  }
+
+  .item[data-locked] .itemLabel {
+    opacity: 0.5;
+  }
+
+  .itemStatus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+  }
+
+  .check {
+    flex-shrink: 0;
+    opacity: 0;
+  }
+
+  .check[data-selected] {
+    opacity: 1;
+  }
+
+  .infoIcon {
+    z-index: 50;
+    margin-left: 0.5rem;
+  }
+
+  .tooltip {
+    max-width: 20rem;
+    color: var(--mantine-color-dimmed);
+  }
+}

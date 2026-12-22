@@ -4,6 +4,7 @@ import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
+import tooltipClasses from './settings-tooltip.module.css';
 
 export interface DocumentGlobalAuthActionSelectProps {
   value?: Array<string>;
@@ -53,7 +54,6 @@ export const DocumentGlobalAuthActionSelect = ({
       onChange={handleChange}
       disabled={disabled}
       placeholder={placeholder || 'Select authentication methods'}
-      className="bg-background text-muted-foreground"
       hideClearAllButton={false}
       data-testid="documentActionSelectValue"
     />
@@ -65,10 +65,10 @@ DocumentGlobalAuthActionSelect.displayName = 'DocumentGlobalAuthActionSelect';
 export const DocumentGlobalAuthActionTooltip = () => (
   <Tooltip>
     <TooltipTrigger>
-      <InfoIcon className="mx-2 h-4 w-4" />
+      <InfoIcon size={16} className={tooltipClasses.infoIcon} />
     </TooltipTrigger>
 
-    <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
+    <TooltipContent className={tooltipClasses.tooltip}>
       <h2>Global recipient action authentication</h2>
 
       <p>The authentication methods required for recipients to sign the signature field.</p>
@@ -78,7 +78,7 @@ export const DocumentGlobalAuthActionTooltip = () => (
         Multiple methods can be selected.
       </p>
 
-      <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
+      <ul className={tooltipClasses.list}>
         <li>
           <strong>Require passkey</strong> - The recipient must have an account and passkey configured via their
           settings

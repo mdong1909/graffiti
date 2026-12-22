@@ -1,6 +1,10 @@
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Group, VisuallyHidden } from '@mantine/core';
 import { DownloadIcon, Trash2Icon, XCircleIcon, XIcon } from 'lucide-react';
 import { useEffect } from 'react';
+
+import classes from './tables.module.css';
 
 export type EnvelopesTableBulkActionBarProps = {
   selectedCount: number;
@@ -23,9 +27,8 @@ export const EnvelopesTableBulkActionBar = ({
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      // Radix dismissable layers (dialogs, dropdowns, etc) call preventDefault
-      // when handling Escape, so this only clears the selection when nothing
-      // else consumed the key press.
+      // Dialogs and popovers call preventDefault when they close on Escape, so
+      // this only clears the selection when nothing else consumed the key press.
       if (event.key === 'Escape' && !event.defaultPrevented) {
         onClearSelection();
       }
@@ -40,46 +43,31 @@ export const EnvelopesTableBulkActionBar = ({
   }
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-x-1 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-black/10 dark:ring-white/10">
-      <div className="flex items-center gap-x-2 px-2">
-        <span className="sr-only" aria-live="polite">
+    <div className={classes.bulkBar}>
+      <Group gap="xs" px="xs" wrap="nowrap">
+        <VisuallyHidden component="span" aria-live="polite">
           {selectedCount} selected
-        </span>
-        <span
-          aria-hidden="true"
-          className="flex h-5 min-w-5 items-center justify-center rounded-md bg-primary px-1 font-semibold text-primary-foreground text-xs tabular-nums"
-        >
+        </VisuallyHidden>
+        <span aria-hidden="true" className={classes.bulkCount}>
           {selectedCount}
         </span>
-        <span aria-hidden="true" className="font-medium text-foreground text-sm max-[420px]:hidden">
+        <span aria-hidden="true" className={classes.bulkLabel}>
           selected
         </span>
-      </div>
+      </Group>
 
-      <div className="mx-1 h-5 w-px bg-border" />
+      <div className={classes.bulkDivider} />
 
       {onDownloadClick && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onDownloadClick}
-          className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2"
-        >
-          <DownloadIcon className="size-4 shrink-0" />
+        <Button type="button" variant="ghost" size="sm" onClick={onDownloadClick} className={classes.bulkButton}>
+          <DownloadIcon size={16} className={classes.bulkIcon} />
           Download
         </Button>
       )}
 
       {onCancelClick && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onCancelClick}
-          className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2"
-        >
-          <XCircleIcon className="size-4 shrink-0" />
+        <Button type="button" variant="ghost" size="sm" onClick={onCancelClick} className={classes.bulkButton}>
+          <XCircleIcon size={16} className={classes.bulkIcon} />
           Cancel
         </Button>
       )}
@@ -89,13 +77,13 @@ export const EnvelopesTableBulkActionBar = ({
         variant="ghost"
         size="sm"
         onClick={onDeleteClick}
-        className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className={cn(classes.bulkButton, classes.bulkDelete)}
       >
-        <Trash2Icon className="size-4 shrink-0" />
+        <Trash2Icon size={16} className={classes.bulkIcon} />
         Delete
       </Button>
 
-      <div className="mx-1 h-5 w-px bg-border" />
+      <div className={classes.bulkDivider} />
 
       <Button
         type="button"
@@ -103,9 +91,9 @@ export const EnvelopesTableBulkActionBar = ({
         size="sm"
         onClick={onClearSelection}
         aria-label="Clear selection"
-        className="h-8 w-8 p-0"
+        className={classes.bulkClear}
       >
-        <XIcon className="size-4 shrink-0" />
+        <XIcon size={16} className={classes.bulkIcon} />
       </Button>
     </div>
   );

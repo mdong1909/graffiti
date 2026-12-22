@@ -1,7 +1,8 @@
-import { cn } from '@graffiti/ui/lib/utils';
 import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+
+import classes from './settings-layout-shell.module.css';
 
 export type SettingsLayoutShellProps = {
   sidebar: ReactNode;
@@ -44,8 +45,6 @@ export const SettingsLayoutShell = ({
   const currentLocationKeyRef = useRef(locationKey);
   const currentPathnameRef = useRef(pathname);
   const isPopRef = useRef(false);
-
-  const widthClassNames = WIDTH_CLASS_NAMES[width];
 
   useEffect(() => {
     const contentPane = contentPaneRef.current;
@@ -102,44 +101,19 @@ export const SettingsLayoutShell = ({
   }, [locationKey, pathname]);
 
   return (
-    <div className="flex flex-col md:min-h-0 md:flex-1 md:flex-row">
-      <aside
-        className={cn(
-          'hover-scrollbar w-full shrink-0 border-b bg-background md:overflow-y-auto md:border-r md:border-b-0',
-          widthClassNames.sidebar,
-        )}
-      >
-        <div className="flex h-full flex-col">
-          <div className="hidden md:block">{sidebar}</div>
-          <div className="md:hidden">{mobileSidebar}</div>
+    <div className={classes.root} data-width={width}>
+      <aside className={classes.sidebar}>
+        <div className={classes.sidebarInner}>
+          <div className={classes.desktopSidebar}>{sidebar}</div>
+          <div className={classes.mobileSidebar}>{mobileSidebar}</div>
         </div>
       </aside>
 
-      <main
-        ref={contentPaneRef}
-        className={cn(
-          'relative flex-1 px-4 md:overflow-y-auto',
-          isSizeContainer && 'md:[container-type:size]',
-          widthClassNames.main,
-        )}
-      >
-        <div className={cn('mx-auto w-full py-6 md:py-8', widthClassNames.content)} data-testid="settings-content">
+      <main ref={contentPaneRef} className={classes.main} data-size-container={isSizeContainer}>
+        <div className={classes.content} data-testid="settings-content">
           {children}
         </div>
       </main>
     </div>
   );
 };
-
-const WIDTH_CLASS_NAMES = {
-  default: {
-    sidebar: 'md:w-80',
-    main: 'md:px-12 lg:px-16',
-    content: 'max-w-3xl',
-  },
-  wide: {
-    sidebar: 'md:w-64',
-    main: 'md:px-6 lg:px-8',
-    content: 'max-w-5xl',
-  },
-} as const;

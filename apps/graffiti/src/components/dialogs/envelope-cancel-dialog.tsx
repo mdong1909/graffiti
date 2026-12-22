@@ -21,6 +21,7 @@ import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { EnvelopeIdView } from '~/client/envelope/views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type EnvelopeCancelDialogProps = {
   id: string;
@@ -93,11 +94,11 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
           </DialogDescription>
         </DialogHeader>
 
-        <Alert variant="warning" className="-mt-1">
+        <Alert variant="warning" className={classes.pullUp}>
           <AlertDescription>
             <p>Once confirmed, the following will occur:</p>
 
-            <ul className="mt-0.5 list-inside list-disc">
+            <ul className={classes.list}>
               <li>The document signing process will be stopped</li>
               <li>Recipients will be notified that the document was cancelled</li>
               <li>The document will remain in your dashboard marked as Cancelled</li>
@@ -105,7 +106,7 @@ export const EnvelopeCancelDialog = ({ id, title, trigger, onCancel }: EnvelopeC
           </AlertDescription>
         </Alert>
 
-        <div className="flex flex-col gap-2">
+        <div className={classes.stackSm}>
           <Label htmlFor="cancel-reason">Reason (optional)</Label>
 
           <Textarea

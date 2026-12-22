@@ -1,3 +1,4 @@
+import { Box } from '@mantine/core';
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminTeamOverviewTable } from '~/components/tables/admin-team-overview-table';
@@ -11,7 +12,7 @@ export default function TeamInsights({ teams, totalPages, page, perPage, sortBy,
         <DateRangeFilter currentRange={dateRange} />
       </SettingsHeader>
 
-      <div className="mt-4">
+      <Box mt="md">
         <AdminTeamOverviewTable
           teams={teams}
           totalPages={totalPages}
@@ -21,7 +22,7 @@ export default function TeamInsights({ teams, totalPages, page, perPage, sortBy,
           sortOrder={sortOrder}
           dateRange={dateRange}
         />
-      </div>
+      </Box>
     </div>
   );
 }

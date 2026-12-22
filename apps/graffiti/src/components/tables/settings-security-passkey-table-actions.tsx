@@ -1,5 +1,4 @@
 import { ZNameSchema } from '@graffiti/lib/types/name';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -15,11 +14,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Group } from '@mantine/core';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { authClient } from '../../client/auth-client';
+import classes from './tables.module.css';
 
 export type SettingsSecurityPasskeyTableActionsProps = {
   className?: string;
@@ -117,7 +118,7 @@ export const SettingsSecurityPasskeyTableActions = ({
   };
 
   return (
-    <div className={cn('flex justify-end space-x-2', className)}>
+    <Group justify="flex-end" gap="xs" wrap="nowrap" className={className}>
       <Dialog open={isUpdateDialogOpen} onOpenChange={(value) => !isUpdatingPasskey && setIsUpdateDialogOpen(value)}>
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
           <Button variant="outline">Edit</Button>
@@ -127,19 +128,19 @@ export const SettingsSecurityPasskeyTableActions = ({
           <DialogHeader>
             <DialogTitle>Update passkey</DialogTitle>
 
-            <DialogDescription className="mt-4">
+            <DialogDescription className={classes.spacedTop}>
               You are currently updating the <strong>{passkeyName}</strong> passkey.
             </DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(updatePasskey)}>
-              <fieldset className="flex h-full flex-col" disabled={isUpdatingPasskey}>
+              <Fieldset variant="unstyled" disabled={isUpdatingPasskey}>
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
-                    <FormItem className="w-full">
+                    <FormItem>
                       <FormLabel required>Name</FormLabel>
                       <FormControl>
                         <Input {...field} />
@@ -149,7 +150,7 @@ export const SettingsSecurityPasskeyTableActions = ({
                   )}
                 />
 
-                <DialogFooter className="mt-4">
+                <DialogFooter className={classes.spacedTop}>
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">
                       Cancel
@@ -160,7 +161,7 @@ export const SettingsSecurityPasskeyTableActions = ({
                     Update
                   </Button>
                 </DialogFooter>
-              </fieldset>
+              </Fieldset>
             </form>
           </Form>
         </DialogContent>
@@ -175,7 +176,7 @@ export const SettingsSecurityPasskeyTableActions = ({
           <DialogHeader>
             <DialogTitle>Delete passkey</DialogTitle>
 
-            <DialogDescription className="mt-4">
+            <DialogDescription className={classes.spacedTop}>
               Are you sure you want to remove the <strong>{passkeyName}</strong> passkey?
             </DialogDescription>
           </DialogHeader>
@@ -195,6 +196,6 @@ export const SettingsSecurityPasskeyTableActions = ({
           </fieldset>
         </DialogContent>
       </Dialog>
-    </div>
+    </Group>
   );
 };

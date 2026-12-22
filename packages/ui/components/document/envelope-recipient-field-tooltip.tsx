@@ -21,10 +21,10 @@ import type { ElementType } from 'react';
 import { isTemplateRecipientEmailPlaceholder } from '../../../lib/constants/template';
 import { extractInitials } from '../../../lib/utils/recipient-formatter';
 import { SignatureIcon } from '../../icons/signature';
-import { cn } from '../../lib/utils';
 import { Avatar, AvatarFallback } from '../../primitives/avatar';
 import { FRIENDLY_FIELD_TYPE } from '../../primitives/document-flow/types';
 import { PopoverHover } from '../../primitives/popover';
+import classes from './envelope-recipient-field-tooltip.module.css';
 
 interface EnvelopeRecipientFieldTooltipProps {
   field: Pick<
@@ -136,7 +136,7 @@ export function EnvelopeRecipientFieldTooltip({
   return (
     <div
       id="field-recipient-tooltip"
-      className={cn('absolute z-40')}
+      className={classes.root}
       style={{
         top: `${coords.y}px`,
         left: `${coords.x}px`,
@@ -144,61 +144,60 @@ export function EnvelopeRecipientFieldTooltip({
     >
       <PopoverHover
         trigger={
-          <Avatar className="absolute -top-3 -left-3 z-50 h-6 w-6 border-2 border-gray-200/50 border-solid transition-colors hover:border-gray-200">
-            <AvatarFallback className="bg-neutral-50 text-gray-400 text-xs">
+          <Avatar className={classes.avatar}>
+            <AvatarFallback className={classes.avatarFallback}>
               {extractInitials(field.recipient.name || field.recipient.email)}
             </AvatarFallback>
           </Avatar>
         }
         contentProps={{
-          className: 'flex w-64 flex-col overflow-hidden p-0 text-sm',
+          className: classes.content,
           sideOffset: 20,
           onOpenAutoFocus: (event) => event.preventDefault(),
         }}
       >
-        <div className="flex items-center gap-2 p-3">
-          <FieldIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <div className={classes.header}>
+          <FieldIcon size={16} className={classes.fieldIcon} />
 
-          <p className="min-w-0 flex-1 truncate font-medium">{FRIENDLY_FIELD_TYPE[field.type]} field</p>
+          <p className={classes.fieldName}>{FRIENDLY_FIELD_TYPE[field.type]} field</p>
 
           {showFieldStatus && (
-            <div className="flex shrink-0 items-center gap-1.5 text-xs">
+            <div className={classes.status}>
               {field?.fieldMeta?.readOnly ? (
                 <>
-                  <LockIcon className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-muted-foreground">Read Only</span>
+                  <LockIcon size={12} className={classes.dimmed} />
+                  <span className={classes.dimmed}>Read Only</span>
                 </>
               ) : field.recipient.signingStatus === SigningStatus.SIGNED ? (
                 <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                  <span className="text-green-600 dark:text-green-400">Signed</span>
+                  <span className={classes.dot} data-status="signed" />
+                  <span className={classes.statusText} data-status="signed">
+                    Signed
+                  </span>
                 </>
               ) : (
                 <>
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  <span className="text-amber-600 dark:text-amber-400">Pending</span>
+                  <span className={classes.dot} data-status="pending" />
+                  <span className={classes.statusText} data-status="pending">
+                    Pending
+                  </span>
                 </>
               )}
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-3 border-border/50 border-t bg-muted/50 px-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-xs">{field.recipient.name || field.recipient.email}</p>
+        <div className={classes.footer}>
+          <div className={classes.recipient}>
+            <p className={classes.recipientName}>{field.recipient.name || field.recipient.email}</p>
 
             {!isTemplateRecipientEmailPlaceholder(field.recipient.email) && field.recipient.name && (
-              <p className="truncate text-muted-foreground text-xs">{field.recipient.email}</p>
+              <p className={classes.recipientEmail}>{field.recipient.email}</p>
             )}
           </div>
 
-          <button
-            type="button"
-            className="-m-1 shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-background hover:text-foreground"
-            onClick={() => setHideField(true)}
-            title="Hide field"
-          >
-            <EyeOffIcon className="h-3.5 w-3.5" />
+          <button type="button" className={classes.hideButton} onClick={() => setHideField(true)} title="Hide field">
+            <EyeOffIcon size={14} />
           </button>
         </div>
       </PopoverHover>

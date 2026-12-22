@@ -1,14 +1,15 @@
 import { SigningStatus } from '@graffiti/db/enums';
 import { LocalTime } from '@graffiti/ui/components/common/local-time';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@graffiti/ui/primitives/table';
+import { Box } from '@mantine/core';
 import { ChevronDownIcon } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { match } from 'ts-pattern';
 
 import { AdminDocumentRecipientItemTable } from './admin-document-recipient-item-table';
 import type { RecipientItemProps } from './admin-document-recipient-item-table';
+import classes from './tables.module.css';
 
 export type AdminDocumentRecipientsTableProps = {
   envelopeId: string;
@@ -30,7 +31,7 @@ export const AdminDocumentRecipientsTable = ({
   };
 
   return (
-    <div className="rounded-md border">
+    <Box className={classes.bordered}>
       <Table>
         <TableHeader>
           <TableRow>
@@ -39,14 +40,14 @@ export const AdminDocumentRecipientsTable = ({
             <TableHead>Role</TableHead>
             <TableHead>Completed</TableHead>
             <TableHead>Completed At</TableHead>
-            <TableHead className="w-10" />
+            <TableHead className={classes.iconColumn} />
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {recipients.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="h-32 text-center">
+              <TableCell colSpan={6} className={classes.emptyCell}>
                 No recipients
               </TableCell>
             </TableRow>
@@ -58,11 +59,11 @@ export const AdminDocumentRecipientsTable = ({
             return (
               <Fragment key={recipient.id}>
                 <TableRow
-                  className="cursor-pointer"
+                  className={classes.clickableRow}
                   data-state={isExpanded ? 'open' : 'closed'}
                   onClick={() => toggleRecipient(recipient.id)}
                 >
-                  <TableCell className="font-medium">{recipient.name || '-'}</TableCell>
+                  <TableCell className={classes.strong}>{recipient.name || '-'}</TableCell>
                   <TableCell>{recipient.email}</TableCell>
                   <TableCell>
                     <Badge size="small" variant="secondary">
@@ -85,15 +86,13 @@ export const AdminDocumentRecipientsTable = ({
                     )}
                   </TableCell>
                   <TableCell>
-                    <ChevronDownIcon
-                      className={cn('h-4 w-4 text-muted-foreground transition-transform', isExpanded && 'rotate-180')}
-                    />
+                    <ChevronDownIcon size={16} className={classes.expandIcon} data-expanded={isExpanded || undefined} />
                   </TableCell>
                 </TableRow>
 
                 {isExpanded && (
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={6} className="bg-muted/30 p-4">
+                  <TableRow className={classes.detailRow}>
+                    <TableCell colSpan={6} className={classes.detailCell}>
                       <AdminDocumentRecipientItemTable
                         envelopeId={envelopeId}
                         isDocumentCompleted={isDocumentCompleted}
@@ -107,6 +106,6 @@ export const AdminDocumentRecipientsTable = ({
           })}
         </TableBody>
       </Table>
-    </div>
+    </Box>
   );
 };

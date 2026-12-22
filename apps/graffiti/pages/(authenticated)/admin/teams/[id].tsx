@@ -8,7 +8,6 @@ import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscripti
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
@@ -27,6 +26,7 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Box, Group, Stack, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { CopyIcon, InfoIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -61,6 +61,8 @@ import { ClaimLimitFields } from '~/components/general/claim-limit-fields';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { TeamUsagePanel } from '~/components/general/team-usage-panel';
+import { SettingsActionAlert } from '~/components/pages/settings/settings-action-alert';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './[id].server';
 
@@ -127,20 +129,26 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
       {
         header: 'Member',
         cell: ({ row }) => (
-          <div className="space-y-1">
-            <Link className="font-medium hover:underline" href={`/admin/users/${row.original.userId}`}>
+          <Stack gap={4}>
+            <Link className={classes.tableLink} href={`/admin/users/${row.original.userId}`}>
               {row.original.userName ?? row.original.userEmail}
             </Link>
             {row.original.userName && (
-              <div className="font-mono text-muted-foreground text-xs">{row.original.userEmail}</div>
+              <Text c="dimmed" size="xs" ff="monospace">
+                {row.original.userEmail}
+              </Text>
             )}
-          </div>
+          </Stack>
         ),
       },
       {
         header: 'User ID',
         accessorKey: 'userId',
-        cell: ({ row }) => <span className="font-mono text-muted-foreground text-xs">{row.original.userId}</span>,
+        cell: ({ row }) => (
+          <Text span c="dimmed" size="xs" ff="monospace">
+            {row.original.userId}
+          </Text>
+        ),
       },
       {
         header: 'Role',
@@ -156,9 +164,9 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         header: 'Joined',
         accessorKey: 'createdAt',
         cell: ({ row }) => (
-          <span className="whitespace-nowrap font-mono text-muted-foreground text-xs">
+          <Text span c="dimmed" size="xs" ff="monospace" className={classes.noWrap}>
             {formatDate(row.original.createdAt)}
-          </span>
+          </Text>
         ),
       },
       {
@@ -169,7 +177,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
           const memberName = row.original.userName ?? row.original.userEmail;
 
           return (
-            <div className="flex justify-end space-x-2">
+            <Group justify="flex-end" gap="xs">
               <AdminTeamMemberUpdateDialog
                 trigger={<Button variant="outline">Update role</Button>}
                 teamId={team.id}
@@ -186,7 +194,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                   memberEmail={row.original.userEmail}
                 />
               )}
-            </div>
+            </Group>
           );
         },
       },
@@ -224,13 +232,17 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         </Button>
       </SettingsHeader>
 
-      <div className="mt-8 rounded-lg border p-4">
+      <Box mt="xl" className={classes.panel}>
         <div>
-          <p className="font-medium text-sm">Team details</p>
-          <p className="mt-1 text-muted-foreground text-sm">Key identifiers for this team.</p>
+          <Text fw={500} size="sm">
+            Team details
+          </Text>
+          <Text mt={4} c="dimmed" size="sm">
+            Key identifiers for this team.
+          </Text>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <Box mt="md" className={classes.detailsGrid}>
           <DetailsCard
             label="Team ID"
             action={
@@ -238,11 +250,11 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 w-8 shrink-0 p-0"
+                className={classes.copyButton}
                 onClick={() => void onCopyToClipboard(String(team.id))}
                 title="Copy team ID"
               >
-                <CopyIcon className="h-4 w-4" />
+                <CopyIcon size={16} />
               </Button>
             }
           >
@@ -268,16 +280,23 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
               </DetailsCard>
             </>
           )}
-        </div>
-      </div>
+        </Box>
+      </Box>
 
-      <div className="mt-8">
+      <Box mt="xl">
         <GenericTeamAdminForm team={team} />
-      </div>
+      </Box>
 
-      {IS_GRAFFITI_CLOUD() && <AdminTagsSection subject={{ type: 'team', teamId: team.id }} className="my-10" />}
+      {IS_GRAFFITI_CLOUD() && (
+        <AdminTagsSection subject={{ type: 'team', teamId: team.id }} className={classes.tagsSection} />
+      )}
 
-      <SettingsHeader hideDivider title="Team usage" subtitle="Current usage against team limits." className="mt-6" />
+      <SettingsHeader
+        hideDivider
+        title="Team usage"
+        subtitle="Current usage against team limits."
+        className={classes.usageHeader}
+      />
 
       <TeamUsagePanel
         teamId={team.id}
@@ -288,69 +307,86 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
         }}
       />
 
-      <div className="mt-6 rounded-lg border p-4">
+      <Box mt="lg" className={classes.panel}>
         <Accordion type="single" collapsible>
-          <AccordionItem value="global-settings" className="border-b-0">
-            <AccordionTrigger className="py-0">
-              <div className="text-left">
-                <p className="font-semibold text-base">Global Settings</p>
-                <p className="mt-1 text-muted-foreground text-sm">Default settings applied to this team.</p>
-              </div>
+          <AccordionItem value="global-settings" className={classes.accordionItem}>
+            <AccordionTrigger className={classes.accordionControl}>
+              <Box ta="left">
+                <Text fw={600}>Global Settings</Text>
+                <Text mt={4} c="dimmed" size="sm">
+                  Default settings applied to this team.
+                </Text>
+              </Box>
             </AccordionTrigger>
             <AccordionContent>
-              <div className="mt-4">
+              <Box mt="md">
                 <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
-              </div>
+              </Box>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
-      </div>
+      </Box>
 
       <SettingsHeader
         hideDivider
         title="Manage claims"
         subtitle={`Manage the ${team.name} team limits and features`}
-        className="mt-16"
+        className={classes.sectionHeader}
       />
 
       <TeamAdminForm team={team} />
 
-      <div className="mt-16 space-y-10">
+      <Stack mt="4rem" gap="2.5rem">
         <div>
-          <h3 className="font-semibold text-base">Team Members</h3>
-          <p className="mt-1 text-muted-foreground text-sm">People with access to this team.</p>
+          <Text component="h3" fw={600}>
+            Team Members
+          </Text>
+          <Text mt={4} c="dimmed" size="sm">
+            People with access to this team.
+          </Text>
 
-          <div className="mt-3">
+          <Box mt="sm">
             <DataTable columns={membersColumns} data={[...members]} />
-          </div>
+          </Box>
         </div>
 
         <div>
-          <h3 className="font-semibold text-base">Pending Invites</h3>
-          <p className="mt-1 text-muted-foreground text-sm">Invites to this team that have not been answered yet.</p>
+          <Text component="h3" fw={600}>
+            Pending Invites
+          </Text>
+          <Text mt={4} c="dimmed" size="sm">
+            Invites to this team that have not been answered yet.
+          </Text>
 
-          <div className="mt-3">
+          <Box mt="sm">
             <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
-          </div>
+          </Box>
         </div>
-      </div>
+      </Stack>
 
-      <SettingsHeader hideDivider title="Danger Zone" subtitle="Irreversible actions for this team" className="mt-16" />
+      <SettingsHeader
+        hideDivider
+        title="Danger Zone"
+        subtitle="Irreversible actions for this team"
+        className={classes.sectionHeader}
+      />
 
-      <Alert className="my-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="destructive">
-        <div className="mb-4 sm:mb-0">
-          <AlertTitle>Delete team</AlertTitle>
-
-          <AlertDescription className="mr-2">
+      <SettingsActionAlert
+        variant="destructive"
+        className={classes.dangerAlert}
+        title="Delete team"
+        description={
+          <>
             Permanently delete this team. Documents will be orphaned (not deleted) so they remain accessible via the
             deleted-account service account.
-          </AlertDescription>
-        </div>
-
-        <div>
-          <AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />
-        </div>
-      </Alert>
+          </>
+        }
+        action={
+          <div>
+            <AdminTeamDeleteDialog teamId={team.id} teamName={team.name} />
+          </div>
+        }
+      />
     </div>
   );
 };
@@ -436,7 +472,7 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
         <FormField
           control={form.control}
           name="name"
@@ -461,9 +497,9 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                 <Input {...field} />
               </FormControl>
               {!form.formState.errors.url && (
-                <span className="font-normal text-foreground/50 text-xs">
+                <Text span size="xs" fw={400} className={classes.urlHint}>
                   {field.value ? `${getAppUrl()}/t/${field.value}` : <>A unique URL to identify the team</>}
-                </span>
+                </Text>
               )}
 
               <FormMessage />
@@ -471,11 +507,11 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           )}
         />
 
-        <div className="flex justify-end">
+        <Group justify="flex-end">
           <Button type="submit" loading={form.formState.isSubmitting}>
             Update
           </Button>
-        </div>
+        </Group>
       </form>
     </Form>
   );
@@ -558,20 +594,20 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
         <FormField
           control={form.control}
           name="originalSubscriptionClaimId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="flex items-center">
+              <FormLabel className={classes.labelWithIcon}>
                 Inherited subscription claim
                 <Tooltip>
                   <TooltipTrigger type="button">
-                    <InfoIcon className="mx-2 h-4 w-4" />
+                    <InfoIcon className={classes.labelIcon} />
                   </TooltipTrigger>
 
-                  <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
+                  <TooltipContent className={classes.claimTooltip}>
                     <h2>
                       <strong>Inherited subscription claim</strong>
                     </h2>
@@ -592,18 +628,22 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                   </TooltipContent>
                 </Tooltip>
               </FormLabel>
-              <div className="rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+              <div className={classes.claimValue}>
                 {field.value ? (
-                  <span className="font-mono text-foreground">{field.value}</span>
+                  <Text span inherit ff="monospace">
+                    {field.value}
+                  </Text>
                 ) : (
-                  <span className="text-muted-foreground">No inherited claim</span>
+                  <Text span inherit c="dimmed">
+                    No inherited claim
+                  </Text>
                 )}
               </div>
             </FormItem>
           )}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className={classes.formGrid}>
           <FormField
             control={form.control}
             name="claims.memberCount"
@@ -706,10 +746,14 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
         </div>
 
         <div>
-          <h3 className="font-semibold text-base">Feature Flags</h3>
-          <p className="mt-1 text-muted-foreground text-sm">Capabilities enabled for this team.</p>
+          <Text component="h3" fw={600}>
+            Feature Flags
+          </Text>
+          <Text mt={4} c="dimmed" size="sm">
+            Capabilities enabled for this team.
+          </Text>
 
-          <div className="mt-3 space-y-2 rounded-md border p-4">
+          <Box mt="sm" className={classes.flagsPanel}>
             {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => {
               return (
                 <FormField
@@ -717,25 +761,22 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
                   control={form.control}
                   name={`claims.flags.${key}`}
                   render={({ field }) => (
-                    <FormItem className="flex items-center space-x-2">
+                    <FormItem className={classes.flagItem}>
                       <FormControl>
-                        <div className="flex items-center">
+                        <Group gap="xs" wrap="nowrap">
                           <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
 
-                          <label
-                            className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
-                            htmlFor={`flag-${key}`}
-                          >
+                          <Text component="label" c="dimmed" size="sm" htmlFor={`flag-${key}`}>
                             {label}
-                          </label>
-                        </div>
+                          </Text>
+                        </Group>
                       </FormControl>
                     </FormItem>
                   )}
                 />
               );
             })}
-          </div>
+          </Box>
         </div>
 
         <ClaimLimitFields control={form.control} prefix="claims." />
@@ -745,15 +786,15 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           name="notifyTeam"
           render={({ field }) => (
             <FormItem>
-              <div className="flex items-center">
+              <Group gap="xs" wrap="nowrap">
                 <FormControl>
                   <Checkbox id="notify-team" checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
 
-                <label className="ml-2 text-muted-foreground text-sm" htmlFor="notify-team">
+                <Text component="label" c="dimmed" size="sm" htmlFor="notify-team">
                   Notify the team about limit changes
-                </label>
-              </div>
+                </Text>
+              </Group>
               <FormDescription>
                 Emails the team owner to let them know their limits have been updated. No email is sent if no limits
                 changed.
@@ -763,11 +804,11 @@ const TeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           )}
         />
 
-        <div className="flex justify-end">
+        <Group justify="flex-end">
           <Button type="submit" loading={form.formState.isSubmitting}>
             Update
           </Button>
-        </div>
+        </Group>
       </form>
     </Form>
   );

@@ -1,0 +1,86 @@
+@layer app {
+  .card {
+    position: relative;
+    z-index: 10;
+    padding: 1.5rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background: var(--mantine-color-gray-1);
+  }
+
+  [data-mantine-color-scheme='dark'] .card {
+    background: var(--mantine-color-body);
+  }
+
+  /* The divider runs edge to edge across the card's padding. */
+  .cardDivider {
+    margin: 1rem -1.5rem;
+  }
+
+  .fullWidth {
+    width: 100%;
+  }
+
+  .sideIcon {
+    display: none;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    margin-right: 1rem;
+  }
+
+  .bigIcon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .accentIcon {
+    color: var(--mantine-primary-color-filled);
+  }
+
+  .successIcon {
+    color: var(--mantine-color-green-6);
+  }
+
+  .dangerIcon {
+    color: var(--mantine-color-red-text);
+  }
+
+  .warningIcon {
+    color: var(--mantine-color-yellow-6);
+  }
+
+  .heading {
+    font-size: var(--mantine-font-size-h2, 1.5rem);
+    font-weight: 700;
+  }
+
+  .signup {
+    width: 100vw;
+    max-width: 1536px;
+    padding-inline: 1rem;
+  }
+
+  .prose {
+    max-width: 65ch;
+  }
+
+  @media (min-width: 768px) {
+    .sideIcon {
+      display: block;
+    }
+
+    .heading {
+      font-size: 2.25rem;
+    }
+
+    .signup {
+      padding-inline: 4rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .signup {
+      margin-top: -4rem;
+    }
+  }
+}

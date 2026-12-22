@@ -12,6 +12,7 @@ import type { TPublicProfileFormSchema } from '~/components/forms/public-profile
 import { PublicProfileForm } from '~/components/forms/public-profile-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 import type { Props } from './index.server';
 
@@ -100,10 +101,10 @@ export default function PublicProfilePage({ profile }: Props) {
         <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
           <TooltipTrigger asChild>
             <div
-              className={cn('flex flex-row items-center justify-center space-x-2 text-muted-foreground/50 text-xs', {
-                '[&>*:first-child]:text-muted-foreground': !isPublicProfileVisible,
-                '[&>*:last-child]:text-muted-foreground': isPublicProfileVisible,
-              })}
+              className={cn(
+                classes.visibilityToggle,
+                isPublicProfileVisible ? classes.visibilityShown : classes.visibilityHidden,
+              )}
             >
               <span>Hide</span>
               <Switch
@@ -115,7 +116,7 @@ export default function PublicProfilePage({ profile }: Props) {
             </div>
           </TooltipTrigger>
 
-          <TooltipContent className="max-w-[40ch] space-y-2 py-2 text-muted-foreground">
+          <TooltipContent className={classes.visibilityTooltip}>
             {isPublicProfileVisible ? (
               <>
                 <p>

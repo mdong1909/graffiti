@@ -4,6 +4,7 @@ import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
+import tooltipClasses from './settings-tooltip.module.css';
 
 export interface DocumentGlobalAuthAccessSelectProps {
   value?: Array<string>;
@@ -59,7 +60,6 @@ export const DocumentGlobalAuthAccessSelect = ({
       onChange={handleChange}
       disabled={disabled}
       placeholder={placeholder || 'Select access methods'}
-      className="bg-background text-muted-foreground"
       hideClearAllButton={false}
       data-testid="documentAccessSelectValue"
     />
@@ -71,19 +71,19 @@ DocumentGlobalAuthAccessSelect.displayName = 'DocumentGlobalAuthAccessSelect';
 export const DocumentGlobalAuthAccessTooltip = () => (
   <Tooltip>
     <TooltipTrigger>
-      <InfoIcon className="mx-2 h-4 w-4" />
+      <InfoIcon size={16} className={tooltipClasses.infoIcon} />
     </TooltipTrigger>
 
-    <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
+    <TooltipContent className={tooltipClasses.tooltip}>
       <h2>
         <strong>Document access</strong>
       </h2>
 
       <p>The authentication methods required for recipients to view the document.</p>
 
-      <p className="mt-2">Multiple access methods can be selected.</p>
+      <p>Multiple access methods can be selected.</p>
 
-      <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
+      <ul className={tooltipClasses.list}>
         <li>
           <strong>Require account</strong> - The recipient must be signed in to view the document
         </li>

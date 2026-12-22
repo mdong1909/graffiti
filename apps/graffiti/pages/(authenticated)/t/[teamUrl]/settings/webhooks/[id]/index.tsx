@@ -1,5 +1,6 @@
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box, Group } from '@mantine/core';
 import { Link } from '@void/react';
 import { PencilIcon, TerminalIcon } from 'lucide-react';
 import { useView } from 'react-fate';
@@ -16,6 +17,7 @@ import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { WebhookCallsTable } from '~/components/tables/webhook-calls-table';
 import { useCurrentTeam } from '~/providers/team';
+import pageClasses from '~/components/pages/page.module.css';
 
 import type { Props } from './index.server';
 
@@ -44,9 +46,9 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
       <div>
         <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />
 
-        <div className="mt-4">
+        <Box mt="md">
           <WebhookCallsTable webhookId={webhookId} hasEventFilter={false} />
-        </div>
+        </Box>
       </div>
     );
   }
@@ -85,10 +87,10 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
         }
         subtitle={webhook.webhookUrl}
       >
-        <div className="flex gap-2">
+        <Group gap="xs">
           <WebhookTestDialog webhook={webhook}>
             <Button variant="outline" disabled={!webhook.enabled}>
-              <TerminalIcon className="mr-2 h-4 w-4" />
+              <TerminalIcon className={pageClasses.icon} />
               Test
             </Button>
           </WebhookTestDialog>
@@ -97,17 +99,17 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
             webhook={webhook}
             trigger={
               <Button>
-                <PencilIcon className="mr-2 h-4 w-4" />
+                <PencilIcon className={pageClasses.icon} />
                 Edit
               </Button>
             }
           />
-        </div>
+        </Group>
       </SettingsHeader>
 
-      <div className="mt-4">
+      <Box mt="md">
         <WebhookCallsTable webhookId={webhookId} />
-      </div>
+      </Box>
     </div>
   );
 };

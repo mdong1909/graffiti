@@ -10,6 +10,7 @@ import type { BadgeProps } from '@graffiti/ui/primitives/badge';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Progress } from '@graffiti/ui/primitives/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Group, Stack, Text, Title } from '@mantine/core';
 
 import type { TeamClaim, TeamMonthlyStat } from '@graffiti/db/types';
 import type { LucideIcon } from 'lucide-react';
@@ -18,6 +19,7 @@ import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 
 import { TeamUsageResetButton } from './team-usage-reset-button';
+import classes from './team-usage-panel.module.css';
 
 type CapacityUsage = {
   members: number;
@@ -45,7 +47,7 @@ type UsageCardState = {
   };
   percent: number;
   hasFiniteLimit: boolean;
-  progressClassName: string;
+  progressClassName?: string;
   subtext: ReactNode;
 };
 
@@ -64,7 +66,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
       status: { label: <>Unlimited</>, variant: 'neutral' },
       percent,
       hasFiniteLimit,
-      progressClassName: '',
+      progressClassName: undefined,
       subtext: footnote ?? null,
     };
   }
@@ -74,7 +76,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
       status: { label: <>Blocked</>, variant: 'destructive' },
       percent,
       hasFiniteLimit,
-      progressClassName: '',
+      progressClassName: undefined,
       subtext: footnote ?? <>Resource blocked</>,
     };
   }
@@ -84,7 +86,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
       status: { label: <>Exceeded</>, variant: 'destructive' },
       percent,
       hasFiniteLimit,
-      progressClassName: '[&>div]:bg-destructive',
+      progressClassName: classes.exceeded,
       subtext: footnote ?? null,
     };
   }
@@ -94,7 +96,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
       status: { label: <>Limit reached</>, variant: 'orange' },
       percent,
       hasFiniteLimit,
-      progressClassName: '[&>div]:bg-orange-500 dark:[&>div]:bg-orange-400',
+      progressClassName: classes.limitReached,
       subtext: footnote ?? null,
     };
   }
@@ -104,7 +106,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
       status: { label: <>Near limit</>, variant: 'warning' },
       percent,
       hasFiniteLimit,
-      progressClassName: '[&>div]:bg-yellow-500 dark:[&>div]:bg-yellow-400',
+      progressClassName: classes.nearing,
       subtext: footnote ?? null,
     };
   }
@@ -113,7 +115,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
     status: { label: <>Within limit</>, variant: 'default' },
     percent,
     hasFiniteLimit,
-    progressClassName: '',
+    progressClassName: undefined,
     subtext: footnote ?? null,
   };
 };
@@ -133,42 +135,50 @@ const UsageStatCard = ({ label, icon: Icon, used, limit, countOnly = false, foot
   const { status, percent, hasFiniteLimit, progressClassName, subtext } = getUsageCardState({ used, limit, footnote });
 
   return (
-    <div className="flex flex-col rounded-lg border bg-background p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-medium text-foreground text-sm">
-          <Icon className="h-4 w-4 text-muted-foreground" />
+    <div className={classes.card}>
+      <Group justify="space-between" gap="sm" wrap="nowrap">
+        <Group gap="xs" wrap="nowrap" fz="sm" fw={500}>
+          <Text component="span" c="dimmed" display="flex">
+            <Icon size={16} />
+          </Text>
           <span>{label}</span>
-        </div>
+        </Group>
 
         {!countOnly && (
           <Badge variant={status.variant} size="small">
             {status.label}
           </Badge>
         )}
-      </div>
+      </Group>
 
-      <div className="mt-4 flex flex-1 flex-col">
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-semibold text-3xl text-foreground tabular-nums tracking-tight">
-              {used.toLocaleString()}
-            </span>
+      <div className={classes.cardBody}>
+        <Group justify="space-between" align="baseline" gap="xs">
+          <Group align="baseline" gap={6}>
+            <span className={cn(classes.count, classes.tabular)}>{used.toLocaleString()}</span>
             {hasFiniteLimit ? (
-              <span className="text-base text-muted-foreground tabular-nums">/ {limit?.toLocaleString()}</span>
+              <Text component="span" size="md" c="dimmed" className={classes.tabular}>
+                / {limit?.toLocaleString()}
+              </Text>
             ) : null}
-          </div>
+          </Group>
 
           {hasFiniteLimit ? (
-            <span className="font-medium text-muted-foreground text-sm tabular-nums">{percent}%</span>
+            <Text component="span" size="sm" fw={500} c="dimmed" className={classes.tabular}>
+              {percent}%
+            </Text>
           ) : null}
-        </div>
+        </Group>
 
-        {hasFiniteLimit ? <Progress className={cn('mt-3 h-2', progressClassName)} value={percent} /> : null}
+        {hasFiniteLimit ? <Progress className={cn(classes.progress, progressClassName)} value={percent} /> : null}
 
-        {subtext ? <p className="mt-2 text-muted-foreground text-xs">{subtext}</p> : null}
+        {subtext ? (
+          <Text mt="xs" size="xs" c="dimmed">
+            {subtext}
+          </Text>
+        ) : null}
       </div>
 
-      {action ? <div className="mt-4 flex justify-end border-t pt-4">{action}</div> : null}
+      {action ? <div className={classes.action}>{action}</div> : null}
     </div>
   );
 };
@@ -220,24 +230,24 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
   ];
 
   return (
-    <div className="mt-4 space-y-6">
+    <Stack gap="lg" className={classes.panel}>
       {capacityRows.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className={classes.grid}>
           {capacityRows.map((row) => (
             <UsageStatCard key={row.key} label={row.label} icon={row.icon} used={row.used} limit={row.limit} />
           ))}
         </div>
       ) : null}
 
-      <div className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 id={monthlyUsagePeriodId} className="font-semibold text-base">
+      <Stack gap="sm">
+        <div className={classes.monthlyHeader}>
+          <Title id={monthlyUsagePeriodId} order={3} size="h5">
             Monthly usage
-          </h3>
+          </Title>
 
           {monthlyStats.length > 0 ? (
             <Select value={selectedStat?.period} onValueChange={setSelectedPeriod}>
-              <SelectTrigger className="h-9 w-full sm:w-44" aria-labelledby={monthlyUsagePeriodId}>
+              <SelectTrigger className={classes.periodTrigger} aria-labelledby={monthlyUsagePeriodId}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -251,7 +261,7 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className={classes.grid}>
           {monthlyRows.map((row) => (
             <UsageStatCard
               key={row.counter}
@@ -276,7 +286,7 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, teamClaim, capacityUsage 
             footnote="Sent this period"
           />
         </div>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 };

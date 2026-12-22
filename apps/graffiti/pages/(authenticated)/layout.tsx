@@ -11,6 +11,7 @@ import { GenericErrorLayout } from '../../src/components/general/generic-error-l
 import { TeamQuotaBanner } from '../../src/components/general/teams/team-quota-banner';
 import { VerifyEmailBanner } from '../../src/components/general/verify-email-banner';
 import { TeamProvider } from '../../src/providers/team';
+import classes from '../../src/components/pages/authenticated-layout.module.css';
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
   const { banner } = useShared();
@@ -51,7 +52,7 @@ export default function AuthenticatedLayout({ children }: { children: ReactNode 
 
   return (
     <TeamProvider team={currentTeam || null}>
-      <div className={cn({ 'md:flex md:h-dvh md:flex-col md:overflow-hidden': layoutMode === 'settings' })}>
+      <div className={cn(layoutMode === 'settings' && classes.settingsShell)}>
         <TeamQuotaBanner />
 
         {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
@@ -61,10 +62,10 @@ export default function AuthenticatedLayout({ children }: { children: ReactNode 
         {!hideHeader && <Header fullWidth={layoutMode === 'settings'} />}
 
         <main
-          className={cn({
-            'mt-8 pb-8 md:mt-12 md:pb-12': !hideHeader && layoutMode !== 'settings',
-            'md:flex md:min-h-0 md:flex-1 md:flex-col': layoutMode === 'settings',
-          })}
+          className={cn(
+            !hideHeader && layoutMode !== 'settings' && classes.main,
+            layoutMode === 'settings' && classes.settingsMain,
+          )}
         >
           {children}
         </main>

@@ -7,6 +7,7 @@ import { Form, FormField, FormItem } from '@graffiti/ui/primitives/form/form';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Group, Stack, Text } from '@mantine/core';
 import { ArrowLeftIcon, KeyIcon, MailIcon, SmartphoneIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
@@ -17,6 +18,8 @@ import { z } from 'zod';
 import { requestAccessAuth2FAEmail, requestAccessAuthExternal2FACode } from '~/client/signing/sign-routes';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+
+import classes from './access-auth-2fa-form.module.css';
 
 type FormStep = 'method-selection' | 'code-input';
 type TwoFactorMethod = 'email' | 'authenticator' | 'external';
@@ -195,34 +198,40 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
   }, []);
 
   return (
-    <div className="space-y-4 py-4">
+    <Stack gap="md" className={classes.root}>
       {error && (
-        <Alert variant="destructive" padding="tight" className="text-sm">
+        <Alert variant="destructive" padding="tight" className={classes.alert}>
           {error}
         </Alert>
       )}
 
       {step === 'method-selection' && (
-        <div className="space-y-4">
+        <Stack gap="md">
           <div>
-            <h3 className="font-semibold text-lg">Choose verification method</h3>
-            <p className="text-muted-foreground text-sm">
+            <Text component="h3" fw={600} size="lg">
+              Choose verification method
+            </Text>
+            <Text c="dimmed" size="sm">
               Please select how you'd like to receive your verification code.
-            </p>
+            </Text>
           </div>
 
-          <div className="space-y-3">
+          <Stack gap="sm">
             <Button
               type="button"
               variant="outline"
-              className="flex h-auto w-full justify-start gap-3 p-4"
+              className={classes.methodButton}
               onClick={async () => onMethodSelect('email')}
               disabled={isRequestingCode}
             >
-              <MailIcon className="h-5 w-5" />
-              <div className="text-left">
-                <div className="font-medium">Email verification</div>
-                <div className="text-muted-foreground text-sm">We'll send a 6-digit code to your email</div>
+              <MailIcon className={classes.methodIcon} />
+              <div className={classes.methodText}>
+                <Text fw={500} size="sm">
+                  Email verification
+                </Text>
+                <Text c="dimmed" size="sm">
+                  We'll send a 6-digit code to your email
+                </Text>
               </div>
             </Button>
 
@@ -230,14 +239,18 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               <Button
                 type="button"
                 variant="outline"
-                className="flex h-auto w-full justify-start gap-3 p-4"
+                className={classes.methodButton}
                 onClick={async () => onMethodSelect('authenticator')}
                 disabled={isRequestingCode}
               >
-                <KeyIcon className="h-5 w-5" />
-                <div className="text-left">
-                  <div className="font-medium">Authenticator app</div>
-                  <div className="text-muted-foreground text-sm">Use your authenticator app to generate a code</div>
+                <KeyIcon className={classes.methodIcon} />
+                <div className={classes.methodText}>
+                  <Text fw={500} size="sm">
+                    Authenticator app
+                  </Text>
+                  <Text c="dimmed" size="sm">
+                    Use your authenticator app to generate a code
+                  </Text>
                 </div>
               </Button>
             )}
@@ -246,36 +259,40 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               <Button
                 type="button"
                 variant="outline"
-                className="flex h-auto w-full justify-start gap-3 p-4"
+                className={classes.methodButton}
                 onClick={async () => onMethodSelect('external')}
                 disabled={isRequestingCode}
               >
-                <SmartphoneIcon className="h-5 w-5" />
-                <div className="text-left">
-                  <div className="font-medium">Code from the sender</div>
-                  <div className="text-muted-foreground text-sm">
+                <SmartphoneIcon className={classes.methodIcon} />
+                <div className={classes.methodText}>
+                  <Text fw={500} size="sm">
+                    Code from the sender
+                  </Text>
+                  <Text c="dimmed" size="sm">
                     The sender of this document will send you a 6-digit code
-                  </div>
+                  </Text>
                 </div>
               </Button>
             )}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       )}
 
       {step === 'code-input' && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
+        <Stack gap="md">
+          <Group gap="xs">
             {hasMethodChoice && (
               <Button type="button" variant="ghost" size="sm" onClick={onGoBack}>
-                <ArrowLeftIcon className="h-4 w-4" />
+                <ArrowLeftIcon className={classes.icon} />
               </Button>
             )}
 
-            <h3 className="font-semibold text-lg">Enter verification code</h3>
-          </div>
+            <Text component="h3" fw={600} size="lg">
+              Enter verification code
+            </Text>
+          </Group>
 
-          <div className="text-muted-foreground text-sm">
+          <Text component="div" c="dimmed" size="sm">
             {match(selectedMethod)
               .with('email', () => (
                 <>
@@ -291,10 +308,10 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               .otherwise(() => (
                 <>Please open your authenticator app and enter the 6-digit code for this document.</>
               ))}
-          </div>
+          </Text>
 
           {externalCodeError && (
-            <Alert variant="destructive" padding="tight" className="text-sm">
+            <Alert variant="destructive" padding="tight" className={classes.alert}>
               {match(externalCodeError)
                 .with('not-sent', () => (
                   <>We could not send your code. Try again, or contact the sender of this document.</>
@@ -307,13 +324,13 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
           )}
 
           <Form {...form}>
-            <form id="access-auth-2fa-form" className="space-y-4" onSubmit={form.handleSubmit(onFormSubmit)}>
+            <form id="access-auth-2fa-form" onSubmit={form.handleSubmit(onFormSubmit)}>
               <fieldset disabled={isRequestingCode || form.formState.isSubmitting}>
                 <FormField
                   control={form.control}
                   name="token"
                   render={({ field }) => (
-                    <FormItem className="flex-1 items-center justify-center">
+                    <FormItem className={classes.pinField}>
                       <PinInput
                         {...field}
                         maxLength={6}
@@ -321,24 +338,20 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                         inputMode="numeric"
                         pattern="^\d+$"
                         aria-label="2FA code"
-                        containerClassName="h-12 justify-center"
+                        containerClassName={classes.pinContainer}
                       >
-                        <PinInputGroup>
-                          <PinInputSlot className="h-12 w-12 text-lg" index={0} />
-                          <PinInputSlot className="h-12 w-12 text-lg" index={1} />
-                          <PinInputSlot className="h-12 w-12 text-lg" index={2} />
-                          <PinInputSlot className="h-12 w-12 text-lg" index={3} />
-                          <PinInputSlot className="h-12 w-12 text-lg" index={4} />
-                          <PinInputSlot className="h-12 w-12 text-lg" index={5} />
+                        <PinInputGroup className={classes.pinGroup}>
+                          <PinInputSlot className={classes.pinSlot} index={0} />
+                          <PinInputSlot className={classes.pinSlot} index={1} />
+                          <PinInputSlot className={classes.pinSlot} index={2} />
+                          <PinInputSlot className={classes.pinSlot} index={3} />
+                          <PinInputSlot className={classes.pinSlot} index={4} />
+                          <PinInputSlot className={classes.pinSlot} index={5} />
                         </PinInputGroup>
                       </PinInput>
 
                       {expiresAt && millisecondsRemaining !== null && (
-                        <div
-                          className={cn('mt-2 text-center text-muted-foreground text-sm', {
-                            'text-destructive': millisecondsRemaining <= 0,
-                          })}
-                        >
+                        <div className={cn(classes.expiry, millisecondsRemaining <= 0 && classes.expired)}>
                           Expires in {DateTime.fromMillis(Math.max(millisecondsRemaining, 0)).toFormat('mm:ss')}
                         </div>
                       )}
@@ -346,11 +359,11 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                   )}
                 />
 
-                <div className="mt-4 space-y-2">
+                <Stack gap="xs" mt="md">
                   <Button
                     type="submit"
                     form="access-auth-2fa-form"
-                    className="w-full"
+                    className={classes.fullWidth}
                     disabled={!form.formState.isValid}
                     loading={isRequestingCode || form.formState.isSubmitting}
                   >
@@ -362,19 +375,19 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="w-full"
+                      className={classes.fullWidth}
                       onClick={selectedMethod === 'email' ? requestEmailCode : requestExternalCode}
                       loading={isRequestingCode}
                     >
                       Resend code
                     </Button>
                   )}
-                </div>
+                </Stack>
               </fieldset>
             </form>
           </Form>
-        </div>
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 };

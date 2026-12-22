@@ -20,6 +20,9 @@ import { DocumentSigningAuthPageView } from '~/components/general/document-signi
 import { RecipientBranding } from '~/components/general/recipient-branding';
 import { useCspNonce } from '~/utils/nonce';
 
+import classes from '~/components/general/document-signing/signing-complete-page.module.css';
+import statusClasses from '~/components/general/document-signing/signing-status.module.css';
+
 import type { Props } from './complete.server';
 
 export default function CompletedSigningPage(props: Props) {
@@ -59,27 +62,11 @@ export default function CompletedSigningPage(props: Props) {
   return (
     <>
       <RecipientBranding branding={branding} cspNonce={cspNonce} />
-      <div
-        className={cn(
-          '-mx-4 flex flex-col items-center overflow-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-20 xl:pt-28',
-          { 'pt-0 lg:pt-0 xl:pt-0': canSignUp },
-        )}
-      >
-        <div
-          className={cn('relative mt-6 flex w-full flex-col items-center justify-center', {
-            'mt-0 flex-col divide-y overflow-hidden pt-6 md:pt-16 lg:flex-row lg:divide-x lg:divide-y-0 lg:pt-20 xl:pt-24':
-              canSignUp,
-          })}
-        >
-          <div
-            className={cn('flex flex-col items-center', {
-              'mb-8 p-4 md:mb-0 md:p-12': canSignUp,
-            })}
-          >
-            <Badge variant="neutral" size="default" className="mb-6 rounded-xl border bg-transparent">
-              <span className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]">
-                {document.title}
-              </span>
+      <div className={cn(classes.page, canSignUp && classes.pageWithSignUp)}>
+        <div className={cn(classes.layout, canSignUp && classes.layoutWithSignUp)}>
+          <div className={cn(classes.summary, canSignUp && classes.summaryWithSignUp)}>
+            <Badge variant="neutral" size="default" className={classes.titleBadge}>
+              <span className={classes.badgeTitle}>{document.title}</span>
             </Badge>
 
             {/* Card with recipient */}
@@ -89,7 +76,7 @@ export default function CompletedSigningPage(props: Props) {
               signingCelebrationImage={signingCelebration}
             />
 
-            <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
+            <h2 className={cn(statusClasses.title, statusClasses.mt6)}>
               {recipient.role === RecipientRole.SIGNER && <>Document Signed</>}
               {recipient.role === RecipientRole.VIEWER && <>Document Viewed</>}
               {recipient.role === RecipientRole.APPROVER && <>Document Approved</>}
@@ -97,58 +84,58 @@ export default function CompletedSigningPage(props: Props) {
 
             {match({ status: signingStatus, deletedAt: document.deletedAt })
               .with({ status: 'COMPLETED' }, () => (
-                <div className="mt-4 flex items-center text-center text-documenso-700">
-                  <CheckCircle2 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">Everyone has signed</span>
+                <div className={cn(classes.status, classes.completed)}>
+                  <CheckCircle2 className={classes.statusIcon} />
+                  <span>Everyone has signed</span>
                 </div>
               ))
               .with({ status: 'PROCESSING' }, () => (
-                <div className="mt-4 flex items-center text-center text-orange-600">
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  <span className="text-sm">Processing document</span>
+                <div className={cn(classes.status, classes.processing)}>
+                  <Loader2 className={cn(classes.statusIcon, classes.spin)} />
+                  <span>Processing document</span>
                 </div>
               ))
               .with({ deletedAt: null }, () => (
-                <div className="mt-4 flex items-center text-center text-blue-600">
-                  <Clock8 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">Waiting for others to sign</span>
+                <div className={cn(classes.status, classes.waiting)}>
+                  <Clock8 className={classes.statusIcon} />
+                  <span>Waiting for others to sign</span>
                 </div>
               ))
               .otherwise(() => (
-                <div className="flex items-center text-center text-red-600">
-                  <Clock8 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">Document no longer available to sign</span>
+                <div className={cn(classes.status, classes.unavailable)}>
+                  <Clock8 className={classes.statusIcon} />
+                  <span>Document no longer available to sign</span>
                 </div>
               ))}
 
             {match({ status: signingStatus, deletedAt: document.deletedAt })
               .with({ status: 'COMPLETED' }, () => (
-                <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+                <p className={statusClasses.description}>
                   Everyone has signed! You will receive an email copy of the signed document.
                 </p>
               ))
               .with({ status: 'PROCESSING' }, () => (
-                <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+                <p className={statusClasses.description}>
                   All recipients have signed. The document is being processed and you will receive an email copy
                   shortly.
                 </p>
               ))
               .with({ deletedAt: null }, () => (
-                <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+                <p className={statusClasses.description}>
                   You will receive an email copy of the signed document once everyone has signed.
                 </p>
               ))
               .otherwise(() => (
-                <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
+                <p className={statusClasses.description}>
                   This document has been cancelled by the owner and is no longer available for others to sign.
                 </p>
               ))}
 
-            <div className="mt-8 flex w-full max-w-xs flex-col items-stretch gap-4 md:w-auto md:max-w-none md:flex-row md:items-center">
+            <div className={classes.actions}>
               <DocumentShareButton
                 envelopeId={document.envelopeId}
                 token={recipient.token}
-                className="w-full max-w-none md:flex-1"
+                className={classes.shareButton}
               />
 
               {isDocumentCompleted(document) && (
@@ -158,8 +145,8 @@ export default function CompletedSigningPage(props: Props) {
                   envelopeItems={document.envelopeItems}
                   token={recipient?.token}
                   trigger={
-                    <Button type="button" variant="outline" className="flex-1 md:flex-initial">
-                      <DownloadIcon className="mr-2 h-5 w-5" />
+                    <Button type="button" variant="outline" className={classes.downloadButton}>
+                      <DownloadIcon className={classes.buttonIcon} />
                       Download
                     </Button>
                   }
@@ -174,12 +161,12 @@ export default function CompletedSigningPage(props: Props) {
             </div>
           </div>
 
-          <div className="flex flex-col items-center">
+          <div className={classes.signUpColumn}>
             {canSignUp && (
-              <div className="flex max-w-xl flex-col items-center justify-center p-4 md:p-12">
-                <h2 className="mt-8 text-center font-semibold text-xl md:mt-0">Need to sign documents?</h2>
+              <div className={classes.signUp}>
+                <h2 className={classes.signUpTitle}>Need to sign documents?</h2>
 
-                <p className="mt-4 max-w-[55ch] text-center text-muted-foreground/60 leading-normal">
+                <p className={classes.signUpText}>
                   Create your account and start using state-of-the-art document signing.
                 </p>
 

@@ -3,6 +3,7 @@ import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
+import { Group, Stack, Text } from '@mantine/core';
 import { ChevronLeftIcon } from 'lucide-react';
 import { useState } from 'react';
 import { match, P } from 'ts-pattern';
@@ -12,6 +13,8 @@ import { DocumentSigningAuthAccount } from './document-signing-auth-account';
 import { DocumentSigningAuthPasskey } from './document-signing-auth-passkey';
 import { DocumentSigningAuthPassword } from './document-signing-auth-password';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthDialogProps = {
   title?: string;
@@ -83,12 +86,18 @@ export const DocumentSigningAuthDialog = ({
         <DialogHeader>
           <DialogTitle>
             {selectedAuthType && validAuthTypes.length > 1 && (
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={handleBackToChooser} className="h-6 w-6 p-0">
-                  <ChevronLeftIcon className="h-4 w-4" />
+              <Group gap="xs" wrap="nowrap" component="span">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBackToChooser}
+                  className={classes.iconButton}
+                >
+                  <ChevronLeftIcon className={classes.icon} />
                 </Button>
                 <span>{title || <>Sign field</>}</span>
-              </div>
+              </Group>
             )}
             {(!selectedAuthType || validAuthTypes.length === 1) && (title || <>Sign field</>)}
           </DialogTitle>
@@ -98,40 +107,42 @@ export const DocumentSigningAuthDialog = ({
 
         {/* Show chooser if no auth type is selected and there are multiple options */}
         {!selectedAuthType && validAuthTypes.length > 1 && (
-          <div className="space-y-4">
-            <p className="text-muted-foreground text-sm">Choose your preferred authentication method:</p>
-            <div className="grid gap-2">
+          <Stack gap="md">
+            <Text c="dimmed" size="sm">
+              Choose your preferred authentication method:
+            </Text>
+            <Stack gap="xs">
               {validAuthTypes.map((authType) => (
                 <Button
                   key={authType}
                   type="button"
                   variant="outline"
-                  className="h-auto justify-start p-4"
+                  className={classes.methodButton}
                   onClick={() => setSelectedAuthType(authType)}
                 >
-                  <div className="text-left">
-                    <div className="font-medium">
+                  <div className={classes.methodText}>
+                    <Text fw={500} size="sm">
                       {match(authType)
                         .with(DocumentAuth.ACCOUNT, () => <>Account</>)
                         .with(DocumentAuth.PASSKEY, () => <>Passkey</>)
                         .with(DocumentAuth.TWO_FACTOR_AUTH, () => <>2FA</>)
                         .with(DocumentAuth.PASSWORD, () => <>Password</>)
                         .exhaustive()}
-                    </div>
+                    </Text>
 
-                    <div className="text-muted-foreground text-sm">
+                    <Text c="dimmed" size="sm">
                       {match(authType)
                         .with(DocumentAuth.ACCOUNT, () => <>Sign in to your account</>)
                         .with(DocumentAuth.PASSKEY, () => <>Use your passkey for authentication</>)
                         .with(DocumentAuth.TWO_FACTOR_AUTH, () => <>Enter your 2FA code</>)
                         .with(DocumentAuth.PASSWORD, () => <>Enter your password</>)
                         .exhaustive()}
-                    </div>
+                    </Text>
                   </div>
                 </Button>
               ))}
-            </div>
-          </div>
+            </Stack>
+          </Stack>
         )}
 
         {/* Show the selected auth component */}

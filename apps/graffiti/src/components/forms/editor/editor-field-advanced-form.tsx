@@ -3,6 +3,7 @@ import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from '@graffi
 import { generateFieldGroupId } from '@graffiti/lib/utils/field-groups';
 import { FieldGroupAutoCompleteInput } from '@graffiti/ui/components/field/field-group-autocomplete-input';
 import type { FieldGroupAutoCompleteOption } from '@graffiti/ui/components/field/field-group-autocomplete-input';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
 import {
   Form,
@@ -19,6 +20,8 @@ import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
+
+import classes from './editor-form.module.css';
 
 export type EditorFieldAdvancedFormValue = {
   groupId: string | null;
@@ -114,21 +117,15 @@ export const EditorFieldAdvancedForm = ({
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <CollapsibleTrigger
-        data-testid="field-form-advanced-trigger"
-        className="flex w-full items-center justify-between py-1 text-left font-semibold text-foreground text-sm"
-      >
+      <CollapsibleTrigger data-testid="field-form-advanced-trigger" className={classes.advancedTrigger}>
         Advanced
-        <ChevronDownIcon
-          className="h-4 w-4 text-muted-foreground transition-transform duration-200"
-          style={{ transform: isOpen ? 'rotate(180deg)' : undefined }}
-        />
+        <ChevronDownIcon size={16} className={classes.advancedChevron} />
       </CollapsibleTrigger>
 
       <CollapsibleContent>
         <Form {...form}>
           <form onSubmit={(e) => e.preventDefault()}>
-            <fieldset className="mt-2 flex flex-col gap-2">
+            <fieldset className={cn(classes.fieldset, classes.advancedFieldset)}>
               {isGroupable && (
                 <FormField
                   control={form.control}

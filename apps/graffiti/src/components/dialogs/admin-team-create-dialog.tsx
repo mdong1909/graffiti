@@ -4,6 +4,7 @@ import { ZTeamUrlSchema } from '@graffiti/lib/types/team-url';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -26,11 +26,12 @@ import { z } from 'zod';
 
 import { AdminResultView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminTeamCreateDialogProps = {
   trigger?: React.ReactNode;
   ownerUserId: number;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZCreateAdminTeamFormSchema = z.object({
   name: ZNameSchema,
@@ -101,7 +102,7 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
-          <Button className="flex-shrink-0" variant="secondary">
+          <Button className={classes.noShrink} variant="secondary">
             Create team
           </Button>
         )}
@@ -116,7 +117,7 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="name"
@@ -146,7 +147,7 @@ export const AdminTeamCreateDialog = ({ trigger, ownerUserId, ...props }: AdminT
               />
 
               <Alert variant="neutral">
-                <AlertDescription className="mt-0">
+                <AlertDescription>
                   You will need to configure any claims or subscription after creating this team
                 </AlertDescription>
               </Alert>

@@ -1,3 +1,4 @@
+import { Box } from '@mantine/core';
 import { AppFatePage } from '../../../../../src/client/fate/app-fate-page';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
 import { SettingsSecurityActivityTable } from '../../../../../src/components/tables/settings-security-activity-table';
@@ -13,11 +14,11 @@ export default function SettingsSecurityActivity({ userId, ...page }: Props) {
         subtitle="View all security activity related to your account."
       />
 
-      <div className="mt-4">
+      <Box mt="md">
         <AppFatePage {...page} record={userId}>
           {(mode) => <SettingsSecurityActivityTable mode={mode} />}
         </AppFatePage>
-      </div>
+      </Box>
     </div>
   );
 }

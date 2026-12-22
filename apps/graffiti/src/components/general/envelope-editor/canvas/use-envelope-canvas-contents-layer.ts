@@ -18,7 +18,7 @@ import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
 import { getLocalContentOrderId, sortContentsForRender } from '@graffiti/lib/utils/envelope-content';
 import { FRIENDLY_CONTENT_TYPE } from '@graffiti/lib/utils/envelope-content-translations';
 import type { PercentageBox } from '@graffiti/lib/utils/geometry';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo } from 'react';
@@ -139,7 +139,7 @@ export const useEnvelopeCanvasContentsLayer = ({
         mode: 'edit',
         editable: isEditable,
         translations: FRIENDLY_CONTENT_TYPE,
-        hoverOutlineColor: getRecipientColorStyles('green').baseRing,
+        hoverOutlineColor: getRecipientCanvasColors('green').baseRing,
         images: contentImages.images,
       },
     );

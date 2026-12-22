@@ -1,8 +1,11 @@
 import type { GetUserWithDocumentMonthlyGrowth } from '@graffiti/lib/server-only/admin/get-users-stats';
+import { Stack, Text, Title } from '@mantine/core';
 import { DateTime } from 'luxon';
 import type { TooltipProps } from 'recharts';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
+
+import classes from './admin-chart.module.css';
 
 export type AdminStatsUsersWithDocumentsChartProps = {
   className?: string;
@@ -20,13 +23,15 @@ const CustomTooltip = ({
 }: TooltipProps<ValueType, NameType> & { tooltip?: string }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="z-100 w-60 space-y-1 rounded-md border border-solid bg-white p-2 px-3">
-        <p className="">{label}</p>
-        <p className="text-documenso">
+      <Stack gap={4} className={classes.tooltip}>
+        <p>{label}</p>
+        <Text c="accent">
           {`${tooltip} : `}
-          <span className="text-black">{payload[0].value}</span>
-        </p>
-      </div>
+          <Text component="span" inherit c="bright">
+            {payload[0].value}
+          </Text>
+        </Text>
+      </Stack>
     );
   }
 
@@ -59,9 +64,11 @@ export const AdminStatsUsersWithDocumentsChart = ({
 }: AdminStatsUsersWithDocumentsChartProps) => {
   return (
     <div className={className}>
-      <div className="flex flex-1 flex-col justify-center rounded-2xl border border-border p-6 pl-2">
-        <div className="mb-6 flex h-12 px-4">
-          <h3 className="font-semibold text-lg">{title}</h3>
+      <div className={classes.chart}>
+        <div className={classes.header}>
+          <Title order={3} size="h4">
+            {title}
+          </Title>
         </div>
 
         <ResponsiveContainer width="100%" height={400}>
@@ -72,12 +79,18 @@ export const AdminStatsUsersWithDocumentsChart = ({
             <Tooltip
               content={<CustomTooltip tooltip={tooltip} />}
               labelStyle={{
-                color: 'hsl(var(--primary-foreground))',
+                color: 'var(--mantine-color-text)',
               }}
-              cursor={{ fill: 'hsl(var(--primary) / 10%)' }}
+              cursor={{ fill: 'var(--mantine-primary-color-light)' }}
             />
 
-            <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={60} label={tooltip} />
+            <Bar
+              dataKey="count"
+              fill="var(--mantine-primary-color-filled)"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={60}
+              label={tooltip}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

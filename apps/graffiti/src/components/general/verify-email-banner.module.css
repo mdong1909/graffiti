@@ -1,0 +1,46 @@
+@layer app {
+  .banner {
+    background-color: var(--mantine-color-yellow-2);
+  }
+
+  [data-mantine-color-scheme='dark'] .banner {
+    background-color: var(--mantine-color-yellow-4);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 1rem;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.5rem 1rem;
+    color: var(--mantine-color-yellow-9);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+  }
+
+  .message {
+    display: flex;
+    align-items: center;
+  }
+
+  .icon {
+    margin-right: 0.625rem;
+  }
+
+  .button {
+    height: auto;
+    padding: 0.375rem 0.625rem;
+    color: var(--mantine-color-yellow-9);
+  }
+
+  .button:hover {
+    background-color: var(--mantine-color-yellow-1);
+    color: var(--mantine-color-yellow-9);
+  }
+
+  [data-mantine-color-scheme='dark'] .button:hover {
+    background-color: var(--mantine-color-yellow-5);
+  }
+}

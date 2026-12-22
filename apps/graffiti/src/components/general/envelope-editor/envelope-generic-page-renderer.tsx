@@ -10,8 +10,11 @@ import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
 import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
 import { logger } from '@graffiti/lib/utils/logger';
 import { EnvelopeRecipientFieldTooltip } from '@graffiti/ui/components/document/envelope-recipient-field-tooltip';
+import { cn } from '@graffiti/ui/lib/utils';
 import type Konva from 'konva';
 import { useEffect, useMemo } from 'react';
+
+import classes from './envelope-page-renderer.module.css';
 
 type GenericLocalField = TEnvelope['fields'][number] & {
   recipient: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>;
@@ -219,7 +222,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className="konva-container absolute inset-0 z-10 w-full" ref={konvaContainer}></div>
+      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

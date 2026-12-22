@@ -1,20 +1,24 @@
+import { Textarea as MantineTextarea } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+import { useCallerAria } from './use-caller-aria';
 
 type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, ref) => {
+// As with `Input`, callers' classes style the field itself rather than Mantine's wrapper.
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, forwardedRef) => {
+  const ref = useCallerAria(forwardedRef, {
+    'aria-describedby': props['aria-describedby'],
+    'aria-invalid': props['aria-invalid'],
+  });
+
   return (
-    <textarea
-      className={cn(
-        'flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-        className,
-        {
-          '!ring-destructive ring-2 transition-all': props['aria-invalid'],
-        },
-      )}
+    <MantineTextarea
       ref={ref}
+      size="sm"
+      minRows={3}
+      classNames={{ input: className }}
+      error={props['aria-invalid'] === true || props['aria-invalid'] === 'true'}
       {...props}
     />
   );

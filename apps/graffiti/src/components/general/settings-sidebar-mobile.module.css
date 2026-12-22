@@ -1,0 +1,12 @@
+@layer app {
+  .label {
+    letter-spacing: 0.025em;
+  }
+
+  .groupLabel {
+    font-size: var(--mantine-font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: var(--mantine-color-dimmed);
+  }
+}

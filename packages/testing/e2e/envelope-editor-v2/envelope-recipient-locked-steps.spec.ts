@@ -51,15 +51,15 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
   const stepHandles = page.getByTestId('step-drag-handle');
 
   // Step 1 contains a signed recipient, so it is locked.
-  await expect(stepHandles.nth(0)).toHaveClass(/pointer-events-none/);
+  await expect(stepHandles.nth(0)).toHaveAttribute('data-locked', 'true');
 
   // Its ungroup control is unavailable too — splitting it would rewrite the
   // signed recipient's persisted order.
   await expect(page.getByTestId('ungroup-step-button')).toBeDisabled();
 
   // Steps after it hold only recipients who cannot have acted yet.
-  await expect(stepHandles.nth(1)).not.toHaveClass(/pointer-events-none/);
-  await expect(stepHandles.nth(2)).not.toHaveClass(/pointer-events-none/);
+  await expect(stepHandles.nth(1)).not.toHaveAttribute('data-locked');
+  await expect(stepHandles.nth(2)).not.toHaveAttribute('data-locked');
 
   // Nothing was rewritten by simply opening the editor.
   const foundRecipients = await db.query.recipients.findMany({
@@ -111,11 +111,11 @@ test('[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it'
 
   // Step 1 has no signed recipient, but it sits before one — moving it would
   // reshuffle the signed recipient's position, so it is locked as well.
-  await expect(stepHandles.nth(0)).toHaveClass(/pointer-events-none/);
-  await expect(stepHandles.nth(1)).toHaveClass(/pointer-events-none/);
+  await expect(stepHandles.nth(0)).toHaveAttribute('data-locked', 'true');
+  await expect(stepHandles.nth(1)).toHaveAttribute('data-locked', 'true');
 
   // Only the step after the signed one remains movable.
-  await expect(stepHandles.nth(2)).not.toHaveClass(/pointer-events-none/);
+  await expect(stepHandles.nth(2)).not.toHaveAttribute('data-locked');
 });
 
 test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async ({ page }) => {
@@ -146,6 +146,6 @@ test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async 
 
   const stepHandles = page.getByTestId('step-drag-handle');
 
-  await expect(stepHandles.nth(0)).not.toHaveClass(/pointer-events-none/);
-  await expect(stepHandles.nth(1)).not.toHaveClass(/pointer-events-none/);
+  await expect(stepHandles.nth(0)).not.toHaveAttribute('data-locked');
+  await expect(stepHandles.nth(1)).not.toHaveAttribute('data-locked');
 });

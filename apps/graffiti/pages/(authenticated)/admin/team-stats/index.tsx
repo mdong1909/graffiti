@@ -3,6 +3,7 @@ import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Input } from '@graffiti/ui/primitives/input';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Box, Group, Text } from '@mantine/core';
 import { useMemo, useState } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
@@ -20,6 +21,7 @@ import { urlInteger, urlString, useUrlFilters } from '~/client/use-url-filters';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminTeamStatsTable } from '~/components/tables/admin-team-stats-table';
 import type { TeamStatsDisplayMode } from '~/components/tables/admin-team-stats-table';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './index.server';
 
@@ -131,16 +133,17 @@ const TeamStatsContent = () => {
         subtitle="View, sort and filter monthly usage stats across teams"
       />
 
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-        <Input
-          value={searchQuery}
-          onChange={(e) => onSearchQueryChange(e.target.value)}
-          placeholder="Search by team name, URL or ID"
-          className="flex-1"
-        />
+      <Box mt="md" className={classes.filterRow}>
+        <Box className={classes.filterGrow}>
+          <Input
+            value={searchQuery}
+            onChange={(e) => onSearchQueryChange(e.target.value)}
+            placeholder="Search by team name, URL or ID"
+          />
+        </Box>
 
         <Select value={selectedClaim} onValueChange={onClaimChange}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className={classes.filterSelect}>
             <SelectValue placeholder="All claims" />
           </SelectTrigger>
           <SelectContent>
@@ -154,7 +157,7 @@ const TeamStatsContent = () => {
         </Select>
 
         <Select value={selectedPeriod} onValueChange={onPeriodChange}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className={classes.filterSelect}>
             <SelectValue placeholder="Period" />
           </SelectTrigger>
           <SelectContent>
@@ -165,42 +168,42 @@ const TeamStatsContent = () => {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </Box>
 
-      <div className="mt-4">
+      <Box mt="md">
         <AdminTeamStatsTable displayMode={displayMode} />
-      </div>
+      </Box>
 
       <RadioGroup
         value={displayMode}
         onValueChange={(value) =>
           setDisplayMode(value === 'quotas' ? 'quotas' : value === 'averages' ? 'averages' : 'usage')
         }
-        className="mt-4 flex flex-col gap-3 rounded-lg border border-border p-4"
+        className={classes.radioPanel}
       >
-        <div className="flex items-center gap-2">
+        <Group gap="xs" wrap="nowrap">
           <RadioGroupItem id="display-usage" value="usage" />
-          <label htmlFor="display-usage" className="text-muted-foreground text-sm">
+          <Text component="label" htmlFor="display-usage" c="dimmed" size="sm">
             Show usage
-          </label>
-        </div>
+          </Text>
+        </Group>
 
-        <div className="flex items-center gap-2">
+        <Group gap="xs" wrap="nowrap">
           <RadioGroupItem id="display-quotas" value="quotas" />
-          <label htmlFor="display-quotas" className="text-muted-foreground text-sm">
+          <Text component="label" htmlFor="display-quotas" c="dimmed" size="sm">
             Show usage with quotas
-          </label>
-        </div>
+          </Text>
+        </Group>
 
-        <div className="flex items-center gap-2">
+        <Group gap="xs" wrap="nowrap">
           <RadioGroupItem id="display-averages" value="averages" />
-          <label htmlFor="display-averages" className="text-muted-foreground text-sm">
+          <Text component="label" htmlFor="display-averages" c="dimmed" size="sm">
             Show daily averages for documents, emails and API usages
-          </label>
-        </div>
+          </Text>
+        </Group>
       </RadioGroup>
 
-      <Alert variant="neutral" className="mt-4">
+      <Alert variant="neutral" className={classes.statsNote}>
         <AlertDescription>
           Documents, emails and api values may not be accurate since they record the amount of times the action was
           attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.

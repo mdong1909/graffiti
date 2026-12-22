@@ -10,6 +10,7 @@ import type { TTextFieldMeta as TextFieldMeta } from '@graffiti/lib/types/field-
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
+import { Box, Group } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -24,6 +25,7 @@ import {
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
 } from './editor-field-generic-field-forms';
+import classes from './editor-form.module.css';
 
 const ZTextFieldFormSchema = ZTextFieldMeta.pick({
   label: true,
@@ -104,14 +106,14 @@ export const EditorFieldTextForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
-          <EditorGenericFontSizeField className="w-full" formControl={form.control} />
+        <fieldset className={classes.fieldset}>
+          <EditorGenericFontSizeField formControl={form.control} />
 
-          <div className="flex w-full flex-row gap-x-4">
-            <EditorGenericTextAlignField className="w-full" formControl={form.control} />
+          <Group grow gap="md" wrap="nowrap" align="flex-start">
+            <EditorGenericTextAlignField formControl={form.control} />
 
-            <EditorGenericVerticalAlignField className="w-full" formControl={form.control} />
-          </div>
+            <EditorGenericVerticalAlignField formControl={form.control} />
+          </Group>
 
           <FormField
             control={form.control}
@@ -150,7 +152,6 @@ export const EditorFieldTextForm = ({
                 <FormControl>
                   <Textarea
                     data-testid="field-form-text"
-                    className="h-auto"
                     placeholder="Add text to the field"
                     {...field}
                     onChange={(e) => {
@@ -182,7 +183,6 @@ export const EditorFieldTextForm = ({
                 <FormControl>
                   <Input
                     data-testid="field-form-characterLimit"
-                    className="bg-background"
                     placeholder="Character limit"
                     {...field}
                     value={field.value || ''}
@@ -205,15 +205,15 @@ export const EditorFieldTextForm = ({
             )}
           />
 
-          <div className="flex w-full flex-row gap-x-4">
-            <EditorGenericLineHeightField className="w-full" formControl={form.control} />
+          <Group grow gap="md" wrap="nowrap" align="flex-start">
+            <EditorGenericLineHeightField formControl={form.control} />
 
-            <EditorGenericLetterSpacingField className="w-full" formControl={form.control} />
-          </div>
+            <EditorGenericLetterSpacingField formControl={form.control} />
+          </Group>
 
-          <div className="mt-1">
+          <Box mt={4}>
             <EditorGenericRequiredField formControl={form.control} />
-          </div>
+          </Box>
 
           <EditorGenericReadOnlyField formControl={form.control} />
         </fieldset>

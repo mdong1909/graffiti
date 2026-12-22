@@ -1,11 +1,13 @@
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
+import { Spinner } from '@graffiti/ui/primitives/spinner';
+import { Anchor, Box, Divider, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
-import { Loader2Icon } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { authClient } from '~/client/auth-client';
 import { SignInForm } from '~/components/forms/signin';
 import { SIGNUP_ERROR_MESSAGES } from '~/components/forms/signup';
+import classes from '~/components/pages/unauthenticated/auth-page.module.css';
 
 import type { Props } from './signin.server';
 
@@ -36,28 +38,34 @@ export default function SignIn({
 
   if (shouldAutoRedirectToOIDC) {
     return (
-      <div className="w-screen max-w-lg px-4">
-        <div className="flex flex-col items-center justify-center gap-y-4 py-12">
-          <Loader2Icon className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-muted-foreground text-sm">Redirecting to {oidcProviderLabel || 'OIDC'}...</p>
-        </div>
-      </div>
+      <Stack align="center" justify="center" gap="md" py="3rem" w="100%" maw="32rem">
+        <Spinner size="lg" />
+        <Text c="dimmed" size="sm">
+          Redirecting to {oidcProviderLabel || 'OIDC'}...
+        </Text>
+      </Stack>
     );
   }
 
   return (
-    <div className="w-screen max-w-lg px-4">
-      <div className="z-10 rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">
+    <Box w="100%" maw="32rem">
+      <div className={classes.card}>
         {signupError && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{signupError}</AlertDescription>
-          </Alert>
+          <Box mb="md">
+            <Alert variant="destructive">
+              <AlertDescription>{signupError}</AlertDescription>
+            </Alert>
+          </Box>
         )}
 
-        <h1 className="font-semibold text-2xl">Sign in to your account</h1>
+        <Title order={1} size="h2">
+          Sign in to your account
+        </Title>
 
-        <p className="mt-2 text-muted-foreground text-sm">Welcome back, we are lucky to have you.</p>
-        <hr className="-mx-6 my-4" />
+        <Text c="dimmed" size="sm" mt="xs">
+          Welcome back, we are lucky to have you.
+        </Text>
+        <Divider className={classes.cardDivider} />
 
         <SignInForm
           isEmailPasswordSigninEnabled={isEmailPasswordSigninEnabled}
@@ -69,17 +77,19 @@ export default function SignIn({
         />
 
         {isSignupEnabled && (
-          <p className="mt-6 text-center text-muted-foreground text-sm">
+          <Text c="dimmed" size="sm" ta="center" mt="lg">
             Don't have an account?{' '}
-            <Link
-              href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'}
-              className="text-documenso-700 duration-200 hover:opacity-70"
+            <Anchor
+              c="accent"
+              renderRoot={(props) => (
+                <Link href={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'} {...props} />
+              )}
             >
               Sign up
-            </Link>
-          </p>
+            </Anchor>
+          </Text>
         )}
       </div>
-    </div>
+    </Box>
   );
 }

@@ -9,8 +9,8 @@ import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/te
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Loader, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
-import { Loader } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
@@ -20,6 +20,7 @@ import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import classes from './envelope.module.css';
 
 export interface EnvelopeDropZoneWrapperProps {
   children: ReactNode;
@@ -127,27 +128,31 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   });
 
   return (
-    <div {...getRootProps()} className={cn('relative min-h-screen', className)}>
+    <div {...getRootProps()} className={cn(classes.dropZone, className)}>
       <input {...getInputProps()} />
       {children}
 
       {isDragActive && (
-        <div className="fixed top-0 left-0 z-[9999] h-full w-full bg-muted/60 backdrop-blur-[4px]">
-          <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center">
-            <h2 className="font-semibold text-2xl text-foreground">
+        <div className={classes.dragOverlay}>
+          <div className={classes.dragOverlayContent}>
+            <Title order={2} fz="1.5rem" fw={600}>
               {type === EnvelopeType.DOCUMENT ? <>Upload Document</> : <>Upload Template</>}
-            </h2>
+            </Title>
 
-            <p className="mt-4 text-base text-muted-foreground">Drag and drop your document here</p>
+            <Text mt="md" size="md" c="dimmed">
+              Drag and drop your document here
+            </Text>
           </div>
         </div>
       )}
 
       {isLoading && (
-        <div className="absolute inset-0 z-50 bg-muted/30 backdrop-blur-[2px]">
-          <div className="pointer-events-none flex h-1/2 w-full flex-col items-center justify-center">
-            <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-8 font-medium text-foreground">Uploading</p>
+        <div className={classes.loadingOverlay}>
+          <div className={classes.loadingOverlayContent}>
+            <Loader size={48} />
+            <Text mt="xl" fw={500}>
+              Uploading
+            </Text>
           </div>
         </div>
       )}

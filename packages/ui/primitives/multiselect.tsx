@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { useDebounce } from '../lib/use-debounce';
 import { cn } from '../lib/utils';
 import { Command, CommandGroup, CommandItem, CommandList } from './command';
+import classes from './multiselect.module.css';
 
 export interface Option {
   value: string;
@@ -125,9 +126,7 @@ const CommandEmpty = ({ className, ...props }: React.ComponentProps<typeof Comma
     return null;
   }
 
-  return (
-    <div className={cn('px-2 py-4 text-center text-sm', className)} cmdk-empty="" role="presentation" {...props} />
-  );
+  return <div className={cn(classes.empty, className)} cmdk-empty="" role="presentation" {...props} />;
 };
 
 CommandEmpty.displayName = 'CommandEmpty';
@@ -309,7 +308,7 @@ const MultiSelect = ({
     const Item = (
       <CommandItem
         value={inputValue}
-        className="cursor-pointer"
+        className={classes.option}
         onMouseDown={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -384,21 +383,16 @@ const MultiSelect = ({
         handleKeyDown(e);
         commandProps?.onKeyDown?.(e);
       }}
-      className={cn('h-auto overflow-visible bg-transparent', commandProps?.className)}
+      className={cn(classes.command, commandProps?.className)}
       shouldFilter={commandProps?.shouldFilter !== undefined ? commandProps.shouldFilter : !onSearch} // When onSearch is provided, we don&lsquo;t want to filter the options. You can still override it.
       filter={commandFilter()}
       data-testid={dataTestId}
     >
       <div
-        className={cn(
-          'relative min-h-[38px] rounded-md border border-input text-sm outline-none transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-aria-invalid:border-destructive has-disabled:opacity-50 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40',
-          {
-            'p-1': selected.length !== 0,
-            'cursor-text': !disabled && selected.length !== 0,
-          },
-          !hideClearAllButton && 'pe-9',
-          className,
-        )}
+        className={cn(classes.field, className)}
+        data-has-selection={selected.length !== 0 || undefined}
+        data-clearable={!hideClearAllButton || undefined}
+        data-disabled={disabled || undefined}
         onClick={() => {
           if (disabled) {
             return;
@@ -406,22 +400,19 @@ const MultiSelect = ({
           inputRef?.current?.focus();
         }}
       >
-        <div className="flex flex-wrap gap-1">
+        <div className={classes.values}>
           {selected.map((option) => {
             return (
               <div
                 key={option.value}
-                className={cn(
-                  'relative inline-flex h-7 animate-fadeIn cursor-default items-center rounded-md border bg-background ps-2 pe-7 pl-2 font-medium text-secondary-foreground text-xs transition-all hover:bg-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 data-fixed:pe-2',
-                  badgeClassName,
-                )}
+                className={cn(classes.pill, badgeClassName)}
                 data-fixed={option.fixed}
                 data-disabled={disabled || undefined}
               >
                 {option.label}
                 <button
                   type="button"
-                  className="absolute -inset-y-px -end-px flex size-7 items-center justify-center rounded-e-md border border-transparent p-0 text-muted-foreground/80 outline-none transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className={classes.pillRemove}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       handleUnselect(option);
@@ -463,15 +454,7 @@ const MultiSelect = ({
               inputProps?.onFocus?.(event);
             }}
             placeholder={hidePlaceholderWhenSelected && selected.length !== 0 ? '' : placeholder}
-            className={cn(
-              'flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70 disabled:cursor-not-allowed',
-              {
-                'w-full': hidePlaceholderWhenSelected,
-                'px-3 py-2': selected.length === 0,
-                'ml-1': selected.length !== 0,
-              },
-              inputProps?.className,
-            )}
+            className={cn(classes.input, hidePlaceholderWhenSelected && classes.inputFull, inputProps?.className)}
           />
           <button
             type="button"
@@ -479,32 +462,24 @@ const MultiSelect = ({
               setSelected(selected.filter((s) => s.fixed));
               onChange?.(selected.filter((s) => s.fixed));
             }}
-            className={cn(
-              'absolute end-0 top-0 flex size-9 items-center justify-center rounded-md border border-transparent text-muted-foreground/80 outline-none transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
-              (hideClearAllButton ||
-                disabled ||
-                selected.length < 1 ||
-                selected.filter((s) => s.fixed).length === selected.length) &&
-                'hidden',
-            )}
+            className={classes.clear}
+            hidden={
+              hideClearAllButton ||
+              disabled ||
+              selected.length < 1 ||
+              selected.filter((s) => s.fixed).length === selected.length
+            }
             aria-label="Clear all"
           >
             <XIcon size={16} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <div className="relative">
-        <div
-          className={cn(
-            'absolute top-2 z-10 w-full overflow-hidden rounded-md border border-input',
-            'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=open]:animate-in',
-            !open && 'hidden',
-          )}
-          data-state={open ? 'open' : 'closed'}
-        >
+      <div className={classes.anchor}>
+        <div className={classes.dropdown} data-state={open ? 'open' : 'closed'} hidden={!open}>
           {open && (
             <CommandList
-              className="bg-popover text-popover-foreground shadow-lg outline-none"
+              className={classes.list}
               onMouseLeave={() => {
                 setOnScrollbar(false);
               }}
@@ -521,9 +496,9 @@ const MultiSelect = ({
                 <>
                   {EmptyItem()}
                   {CreatableItem()}
-                  {!selectFirstItem && <CommandItem value="-" className="hidden" />}
+                  {!selectFirstItem && <CommandItem value="-" hidden />}
                   {Object.entries(selectables).map(([key, dropdowns]) => (
-                    <CommandGroup key={key} heading={key} className="h-full overflow-auto">
+                    <CommandGroup key={key} heading={key} className={classes.group}>
                       {dropdowns.map((option) => {
                         return (
                           <CommandItem
@@ -544,10 +519,7 @@ const MultiSelect = ({
                               setSelected(newOptions);
                               onChange?.(newOptions);
                             }}
-                            className={cn(
-                              'cursor-pointer',
-                              option.disable && 'pointer-events-none cursor-not-allowed opacity-50',
-                            )}
+                            className={classes.option}
                           >
                             {option.label}
                           </CommandItem>

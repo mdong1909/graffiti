@@ -2,6 +2,7 @@ import { EnvelopeType } from '@graffiti/db/enums';
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
+import { Group } from '@mantine/core';
 import { Upload } from 'lucide-react';
 import type { DropEvent, FileRejection } from 'react-dropzone';
 import { useDropzone } from 'react-dropzone';
@@ -52,11 +53,11 @@ export const DocumentUploadButton = ({
 
   return (
     <Button loading={loading} aria-disabled={disabled} {...getRootProps()} {...props}>
-      <div className="flex items-center gap-2">
+      <Group gap="xs" wrap="nowrap">
         <input data-testid="document-upload-input" {...getInputProps()} />
-        {!loading && <Upload className="h-4 w-4" />}
+        {!loading && <Upload size={16} />}
         {disabled ? disabledMessage : heading[type]}
-      </div>
+      </Group>
     </Button>
   );
 };

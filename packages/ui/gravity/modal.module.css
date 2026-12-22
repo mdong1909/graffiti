@@ -1,0 +1,25 @@
+/*
+ * A form modal (`variant="form"`) fills the screen on phones, in CSS rather than Mantine's
+ * `fullScreen`, which reads the screen in an effect and so draws a small dialog first. Its
+ * content is a column, so a footer can push itself to the bottom (`margin-top: auto`) even when
+ * the body is short.
+ */
+@media (max-width: 640px) {
+  .root {
+    --modal-radius: 0;
+  }
+
+  .inner {
+    --modal-inner-y-offset: 0;
+    --modal-inner-x-offset: 0;
+  }
+
+  .content {
+    --modal-content-flex: 0 0 100%;
+    --modal-content-max-height: 100dvh;
+    --modal-content-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+  }
+}

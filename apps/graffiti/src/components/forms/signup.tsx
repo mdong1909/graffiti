@@ -13,6 +13,7 @@ import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Divider, Fieldset, Text } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { Link, useRouter } from '@void/react';
@@ -27,6 +28,10 @@ import { toHref } from '~/client/href';
 import { authClient } from '../../client/auth-client';
 import { getAuthErrorCode } from '../../client/auth-errors';
 import { UserProfileTimur } from '../general/user-profile-timur';
+import { AuthDivider, AuthProviderButton } from './auth-form-parts';
+import authClasses from './auth-form.module.css';
+import formClasses from './form.module.css';
+import classes from './signup.module.css';
 
 const ZSignUpFormSchema = z
   .object({
@@ -220,44 +225,40 @@ export const SignUpForm = ({
   }, [form]);
 
   return (
-    <div className={cn('flex justify-center gap-x-12', className)}>
-      <div className="relative hidden flex-1 overflow-hidden rounded-xl border border-border xl:flex">
-        <div className="absolute -inset-8 -z-[2] backdrop-blur">
-          <img
-            src={communityCardsImage}
-            alt="community-cards"
-            className="h-full w-full object-cover dark:brightness-95 dark:contrast-[70%] dark:invert"
-          />
+    <div className={cn(classes.root, className)}>
+      <div className={classes.showcase}>
+        <div className={classes.showcaseBackdrop}>
+          <img src={communityCardsImage} alt="community-cards" className={classes.showcaseImage} />
         </div>
 
-        <div className="absolute -inset-8 -z-[1] bg-background/50 backdrop-blur-[2px]" />
+        <div className={classes.showcaseVeil} />
 
-        <div className="relative flex h-full w-full flex-col items-center justify-evenly">
-          <div className="rounded-2xl border bg-background px-4 py-1 font-medium text-sm">User profiles are here!</div>
+        <div className={classes.showcaseContent}>
+          <div className={classes.showcasePill}>User profiles are here!</div>
 
-          <div className="w-full max-w-md">
-            <UserProfileTimur rows={2} className="rounded-2xl border border-border bg-background shadow-md" />
+          <div className={classes.showcaseProfile}>
+            <UserProfileTimur rows={2} className={classes.profileCard} />
           </div>
 
           <div />
         </div>
       </div>
 
-      <div className="relative z-10 flex min-h-[min(850px,80vh)] w-full max-w-lg flex-col rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">
-        <div className="h-20">
-          <h1 className="font-semibold text-xl md:text-2xl">Create a new account</h1>
+      <div className={classes.panel}>
+        <div className={classes.header}>
+          <h1 className={classes.title}>Create a new account</h1>
 
-          <p className="mt-2 text-muted-foreground text-xs md:text-sm">
+          <p className={classes.intro}>
             Create your account and start using state-of-the-art document signing. Open and beautiful signing is within
             your grasp.
           </p>
         </div>
 
-        <hr className="-mx-6 my-4" />
+        <Divider className={classes.rule} />
 
         <Form {...form}>
-          <form className="flex w-full flex-1 flex-col gap-y-4" onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
+          <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
+            <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting}>
               {isEmailPasswordSignupEnabled && (
                 <>
                   <FormField
@@ -336,73 +337,55 @@ export const SignUpForm = ({
                 />
               )}
 
-              {hasSocialAuthEnabled && (
-                <div className="relative flex items-center justify-center gap-x-4 py-2 text-xs uppercase">
-                  <div className="h-px flex-1 bg-border" />
-                  <span className="bg-transparent text-muted-foreground">Or</span>
-                  <div className="h-px flex-1 bg-border" />
-                </div>
-              )}
+              {hasSocialAuthEnabled && <AuthDivider label="Or" />}
 
               {isGoogleSignupEnabled && (
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  className="border bg-background text-muted-foreground"
+                <AuthProviderButton
+                  icon={<FcGoogle className={authClasses.providerIcon} />}
                   disabled={isSubmitting}
                   onClick={onSignUpWithGoogleClick}
                 >
-                  <FcGoogle className="mr-2 h-5 w-5" />
                   Sign Up with Google
-                </Button>
+                </AuthProviderButton>
               )}
 
               {isMicrosoftSignupEnabled && (
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  className="border bg-background text-muted-foreground"
+                <AuthProviderButton
+                  icon={<img className={authClasses.providerImage} alt="Microsoft Logo" src="/static/microsoft.svg" />}
                   disabled={isSubmitting}
                   onClick={onSignUpWithMicrosoftClick}
                 >
-                  <img className="mr-2 h-4 w-4" alt="Microsoft Logo" src="/static/microsoft.svg" />
                   Sign Up with Microsoft
-                </Button>
+                </AuthProviderButton>
               )}
 
               {isOidcSignupEnabled && (
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  className="border bg-background text-muted-foreground"
+                <AuthProviderButton
+                  icon={<FaIdCardClip className={authClasses.providerIcon} />}
                   disabled={isSubmitting}
                   onClick={onSignUpWithOIDCClick}
                 >
-                  <FaIdCardClip className="mr-2 h-5 w-5" />
                   Sign Up with OIDC
-                </Button>
+                </AuthProviderButton>
               )}
 
-              <p className="mt-4 text-muted-foreground text-sm">
+              <Text size="sm" c="dimmed" mt="md">
                 Already have an account?{' '}
-                <Link href="/signin" className="text-documenso-700 duration-200 hover:opacity-70">
+                <Link href="/signin" className={authClasses.accentLink}>
                   Sign in instead
                 </Link>
-              </p>
-            </fieldset>
+              </Text>
+            </Fieldset>
 
             {isEmailPasswordSignupEnabled && (
-              <Button loading={form.formState.isSubmitting} type="submit" size="lg" className="mt-6 w-full">
+              <Button loading={form.formState.isSubmitting} type="submit" size="lg" className={classes.submit}>
                 Create account
               </Button>
             )}
           </form>
         </Form>
         {availableLegalLinks.length > 0 && (
-          <p className="mt-6 text-muted-foreground text-xs">
+          <Text size="xs" c="dimmed" mt="lg">
             By proceeding, you agree to our{' '}
             {availableLegalLinks.map((link, index) => (
               <Fragment key={link.href}>
@@ -411,14 +394,14 @@ export const SignUpForm = ({
                   href={toHref(link.href)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-documenso-700 duration-200 hover:opacity-70"
+                  className={authClasses.accentLink}
                 >
                   {link.label}
                 </Link>
               </Fragment>
             ))}
             .
-          </p>
+          </Text>
         )}
       </div>
     </div>

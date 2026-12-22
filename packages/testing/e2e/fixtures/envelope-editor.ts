@@ -160,8 +160,13 @@ export const toggleAllowDictateSigners = async (root: Page, enabled: boolean) =>
  * wide rows/cards, the cursor destination is compensated so the dragged
  * element's centre lands on the target's centre.
  */
-const dragHandleToTarget = async (root: Page, handle: Locator, target: Locator, options: { activeClass: string }) => {
-  const { activeClass } = options;
+const dragHandleToTarget = async (
+  root: Page,
+  handle: Locator,
+  target: Locator,
+  options: { activeAttribute: string },
+) => {
+  const { activeAttribute } = options;
 
   await handle.scrollIntoViewIfNeeded();
 
@@ -203,12 +208,10 @@ const dragHandleToTarget = async (root: Page, handle: Locator, target: Locator, 
   const itemOffsetY = draggedBox.y + draggedBox.height / 2 - cursorY;
 
   const hasBecomeActive = async () => {
-    const className = await target.getAttribute('class');
-
-    return Boolean(className?.includes(activeClass));
+    return (await target.getAttribute(activeAttribute)) !== null;
   };
 
-  // The highlight class is rendered from the library's own drag state, so it
+  // The highlight attribute is rendered from the library's own drag state, so it
   // cannot disagree with where a drop will land — both phases below only drop
   // once the target reports the drag as over it AND that state survives a
   // short confirmation dwell (it can flicker while crossing a card's
@@ -299,9 +302,7 @@ export const dragGroupCardOntoCard = async (root: Page, sourceCardIndex: number,
     await root.keyboard.press(direction);
     await root.waitForTimeout(250);
 
-    const targetClassName = await target.getAttribute('class');
-
-    if (targetClassName?.includes('ring-primary')) {
+    if ((await target.getAttribute('data-highlighted')) !== null) {
       // Drop while the target reports the combine state.
       await root.keyboard.press('Space');
       await root.waitForTimeout(400);
@@ -346,7 +347,7 @@ export const dragRecipientRowToGap = async (root: Page, rowIndex: number, gapInd
     getRecipientRowDragHandles(root).nth(rowIndex),
     getRecipientStepGaps(root).nth(gapIndex),
     // The marker class applied to a gap drop-zone while dragged over.
-    { activeClass: 'gap-active' },
+    { activeAttribute: 'data-active' },
   );
 };
 
@@ -358,7 +359,7 @@ export type SweepRecipientRowOverCardResult = {
    */
   sawGapActive: boolean;
   /**
-   * Whether the target card reported the row as a join target (`ring-primary`).
+   * Whether the target card reported the row as a join target (`data-highlighted`).
    */
   sawCardActive: boolean;
   /**
@@ -439,11 +440,9 @@ export const sweepRecipientRowOverCard = async (
     await root.mouse.move(sweepX, y, { steps: 2 });
 
     // Poll for activation: drag state is rendered on animation frames, so
-    // under load the classes can trail the cursor by hundreds of ms.
+    // under load the attributes can trail the cursor by hundreds of ms.
     for (let tick = 0; tick < 6; tick += 1) {
-      const cardClassName = (await card.getAttribute('class')) ?? '';
-
-      if (cardClassName.includes('ring-primary')) {
+      if ((await card.getAttribute('data-highlighted')) !== null) {
         result.sawCardActive = true;
 
         await root.mouse.up();
@@ -454,7 +453,7 @@ export const sweepRecipientRowOverCard = async (
       }
 
       if (!result.sawGapActive) {
-        const activeGapCount = await root.locator('[data-testid="recipient-step-gap"].gap-active').count();
+        const activeGapCount = await root.locator('[data-testid="recipient-step-gap"][data-active]').count();
 
         result.sawGapActive = activeGapCount > 0;
       }

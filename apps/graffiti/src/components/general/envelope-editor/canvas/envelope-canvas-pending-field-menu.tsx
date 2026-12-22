@@ -1,6 +1,8 @@
 import type { FieldType } from '@graffiti/db/enums';
+import { cn } from '@graffiti/ui/lib/utils';
 
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
+import classes from './envelope-canvas.module.css';
 
 type EnvelopeCanvasPendingFieldMenuProps = {
   onSelectType: (type: FieldType) => void;
@@ -8,16 +10,13 @@ type EnvelopeCanvasPendingFieldMenuProps = {
 
 export const EnvelopeCanvasPendingFieldMenu = ({ onSelectType }: EnvelopeCanvasPendingFieldMenuProps) => {
   return (
-    <div
-      // Don't use darkmode for this component, it should look the same for both light/dark modes.
-      className="grid w-max grid-cols-5 gap-x-1 gap-y-0.5 rounded-md border border-gray-300 bg-white p-1 text-gray-500 shadow-sm"
-    >
+    <div className={cn(classes.pendingMenu, classes.pendingFieldMenu)}>
       {fieldButtonList.map((field) => (
         <button
           key={field.type}
           type="button"
           onClick={() => onSelectType(field.type)}
-          className="col-span-1 w-full flex-shrink-0 rounded-sm px-2 py-1 text-xs hover:bg-gray-100 hover:text-gray-600"
+          className={classes.pendingMenuButton}
         >
           {field.name}
         </button>

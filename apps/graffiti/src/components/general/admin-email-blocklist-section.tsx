@@ -14,11 +14,14 @@ import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
+
+import classes from './admin-section.module.css';
 
 const ZEmailBlocklistFormSchema = z.object({
   enabled: z.boolean(),
@@ -100,14 +103,16 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
 
   return (
     <div>
-      <h2 className="font-semibold">Email Blocklist</h2>
-      <p className="mt-2 text-muted-foreground text-sm">
+      <Title order={2} size="h5">
+        Email Blocklist
+      </Title>
+      <Text mt="xs" size="sm" c="dimmed">
         Block signups from additional email domains on top of the bundled disposable email list. Subdomains are matched
         automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").
-      </p>
+      </Text>
 
       <Form {...form}>
-        <form className="mt-4 flex flex-col rounded-md" onSubmit={form.handleSubmit(onBlocklistUpdate)}>
+        <Stack component="form" gap={0} mt="md" onSubmit={form.handleSubmit(onBlocklistUpdate)}>
           <FormField
             control={form.control}
             name="enabled"
@@ -124,7 +129,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
             )}
           />
 
-          <fieldset className="mt-4" disabled={!enabled} aria-disabled={!enabled}>
+          <fieldset className={classes.fieldset} disabled={!enabled} aria-disabled={!enabled}>
             <FormField
               control={form.control}
               name="domains"
@@ -133,7 +138,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
                   <FormLabel>Blocked Domains</FormLabel>
 
                   <FormControl>
-                    <Textarea className="h-32 resize-none" placeholder="bad.com, spam.net, throwaway.io" {...field} />
+                    <Textarea className={classes.textarea} placeholder="bad.com, spam.net, throwaway.io" {...field} />
                   </FormControl>
 
                   <FormDescription>Comma-separated list of email domains to block from signing up.</FormDescription>
@@ -144,10 +149,10 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
             />
           </fieldset>
 
-          <Button type="submit" loading={isUpdateSiteSettingLoading} className="mt-4 justify-end self-end">
+          <Button type="submit" loading={isUpdateSiteSettingLoading} className={classes.submit}>
             Update Blocklist
           </Button>
-        </form>
+        </Stack>
       </Form>
     </div>
   );

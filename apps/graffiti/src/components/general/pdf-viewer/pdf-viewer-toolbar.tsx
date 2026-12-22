@@ -8,6 +8,7 @@ import { EyeIcon, EyeOffIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 
 import type { ScrollTarget } from '../virtual-list/use-virtual-list';
+import classes from './pdf-viewer.module.css';
 
 const TOOLBAR_BOTTOM_OFFSET = 24;
 
@@ -112,10 +113,7 @@ export const EnvelopePdfViewerToolbar = ({
 
   return (
     <div
-      className={cn(
-        'fixed z-40 flex w-fit -translate-x-1/2 items-center gap-x-0.5 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-black/10 dark:ring-white/10',
-        className,
-      )}
+      className={cn(classes.toolbar, className)}
       style={{
         left: position.left,
         bottom: position.bottom,
@@ -128,16 +126,16 @@ export const EnvelopePdfViewerToolbar = ({
             title="Zoom out"
             disabled={zoom <= ENVELOPE_VIEWER_MIN_ZOOM}
             onClick={zoomOut}
-            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+            className={classes.toolbarButton}
           >
-            <ZoomOutIcon className="h-4 w-4" />
+            <ZoomOutIcon className={classes.icon} />
           </button>
 
           <button
             type="button"
             title="Reset zoom"
             onClick={() => setZoom(1)}
-            className="min-w-12 rounded-md px-1 py-1.5 text-center text-muted-foreground text-xs tabular-nums transition-colors hover:bg-muted hover:text-foreground"
+            className={cn(classes.toolbarButton, classes.zoomValue)}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -147,28 +145,23 @@ export const EnvelopePdfViewerToolbar = ({
             title="Zoom in"
             disabled={zoom >= ENVELOPE_VIEWER_MAX_ZOOM}
             onClick={zoomIn}
-            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+            className={classes.toolbarButton}
           >
-            <ZoomInIcon className="h-4 w-4" />
+            <ZoomInIcon className={classes.icon} />
           </button>
         </>
       )}
 
-      {showZoom && (showFieldsToggle || showContentsToggle) && <div className="mx-1 h-5 w-px bg-border" />}
+      {showZoom && (showFieldsToggle || showContentsToggle) && <div className={classes.toolbarDivider} />}
 
       {showFieldsToggle && (
         <button
           type="button"
           title={isFieldsHidden ? 'Show fields' : 'Hide fields'}
           onClick={() => setFieldsVisibility(isFieldsHidden ? 'visible' : 'hidden')}
-          className={cn(
-            'flex items-center gap-x-1.5 rounded-md px-2 py-1.5 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground',
-            {
-              'text-muted-foreground/60': isFieldsHidden,
-            },
-          )}
+          className={cn(classes.toolbarButton, classes.toggle, isFieldsHidden && classes.toggleOff)}
         >
-          {isFieldsHidden ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+          {isFieldsHidden ? <EyeOffIcon className={classes.icon} /> : <EyeIcon className={classes.icon} />}
           Fields
         </button>
       )}
@@ -178,14 +171,9 @@ export const EnvelopePdfViewerToolbar = ({
           type="button"
           title={isContentsHidden ? 'Show contents' : 'Hide contents'}
           onClick={() => setContentsVisibility(isContentsHidden ? 'visible' : 'hidden')}
-          className={cn(
-            'flex items-center gap-x-1.5 rounded-md px-2 py-1.5 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground',
-            {
-              'text-muted-foreground/60': isContentsHidden,
-            },
-          )}
+          className={cn(classes.toolbarButton, classes.toggle, isContentsHidden && classes.toggleOff)}
         >
-          {isContentsHidden ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+          {isContentsHidden ? <EyeOffIcon className={classes.icon} /> : <EyeIcon className={classes.icon} />}
           Contents
         </button>
       )}

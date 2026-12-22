@@ -16,6 +16,7 @@ import { useMemo, useState } from 'react';
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
 import { EnvelopeRecipientSelectorCommand } from '../envelope-recipient-selector';
 import { EnvelopeCanvasActionButton, EnvelopeCanvasActionButtonGroup } from './envelope-canvas-action-bar';
+import classes from './envelope-canvas.module.css';
 
 type EnvelopeCanvasFieldActionButtonsProps = {
   selectedFieldFormIds: Array<string>;
@@ -117,9 +118,7 @@ export const EnvelopeCanvasFieldActionButtons = ({
 
           <CommandList>
             <CommandEmpty>
-              <span className="inline-block px-4 text-muted-foreground">
-                No field type matching this description was found.
-              </span>
+              <span className={classes.commandEmpty}>No field type matching this description was found.</span>
             </CommandEmpty>
 
             <CommandGroup>
@@ -130,14 +129,14 @@ export const EnvelopeCanvasFieldActionButtons = ({
                 return (
                   <CommandItem
                     key={field.type}
-                    className="px-2"
+                    className={classes.commandItem}
                     onSelect={() => {
                       onChangeFieldType(field.type);
                       setShowFieldTypeSelector(false);
                     }}
                   >
-                    <FieldIcon className="mr-2 h-4 w-4" />
-                    <span className="truncate">{label}</span>
+                    <FieldIcon className={classes.commandItemIcon} size={16} />
+                    <span className={classes.truncate}>{label}</span>
                   </CommandItem>
                 );
               })}

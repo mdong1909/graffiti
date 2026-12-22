@@ -1,10 +1,13 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box, Typography } from '@mantine/core';
 import { Link } from '@void/react';
+
+import classes from '~/components/pages/unauthenticated/auth-page.module.css';
 
 export default function SignatureDisclosure() {
   return (
     <div>
-      <article className="prose dark:prose-invert">
+      <Typography className={classes.prose} renderRoot={(props) => <article {...props} />}>
         <h1>Electronic Signature Disclosure</h1>
 
         <h2>Welcome</h2>
@@ -79,13 +82,13 @@ export default function SignatureDisclosure() {
           understood this disclosure. You agree to all terms and conditions related to the use of electronic signatures
           and electronic transactions as outlined herein.
         </p>
-      </article>
+      </Typography>
 
-      <div className="mt-8">
+      <Box mt="xl">
         <Button asChild>
           <Link href="/">Back home</Link>
         </Button>
-      </div>
+      </Box>
     </div>
   );
 }

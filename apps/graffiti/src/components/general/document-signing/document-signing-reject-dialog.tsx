@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/u
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -105,7 +106,7 @@ export function DocumentSigningRejectDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onRejectDocument)} className="space-y-4">
+          <Stack component="form" gap="md" onSubmit={form.handleSubmit(onRejectDocument)}>
             <FormField
               control={form.control}
               name="reason"
@@ -143,7 +144,7 @@ export function DocumentSigningRejectDialog({
                 Reject Document
               </Button>
             </DialogFooter>
-          </form>
+          </Stack>
         </Form>
       </DialogContent>
     </Dialog>

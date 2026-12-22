@@ -31,6 +31,7 @@ import { useCurrentTeam } from '~/providers/team';
 
 import { External2FAEndpointTestButton } from '../general/external-2fa-endpoint-test-button';
 import { WebhookSigningSecret } from '../general/webhook-signing-secret';
+import classes from './dialogs.module.css';
 
 type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZExternal2FAEndpointDataSchema>;
 
@@ -99,7 +100,6 @@ export const External2FAEndpointCreateDialog = ({
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && onOpenChange(value)}>
       <DialogContent
-        className="max-w-lg"
         position="center"
         onInteractOutside={(event) => {
           // The secret is shown once, so a stray click outside must not close the dialog.
@@ -138,7 +138,7 @@ export const External2FAEndpointCreateDialog = ({
 
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
-                <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+                <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
                   <FormField
                     control={form.control}
                     name="webhookUrl"
@@ -147,7 +147,7 @@ export const External2FAEndpointCreateDialog = ({
                         <FormLabel required>Endpoint URL</FormLabel>
 
                         <FormControl>
-                          <Input className="bg-background" placeholder="https://" {...field} />
+                          <Input placeholder="https://" {...field} />
                         </FormControl>
 
                         <FormDescription>Must use HTTPS and respond within 5 seconds.</FormDescription>

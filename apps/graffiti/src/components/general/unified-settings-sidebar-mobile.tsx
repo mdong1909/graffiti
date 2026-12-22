@@ -1,11 +1,12 @@
 import type { SettingsNavGroups, SettingsNavItem, UnifiedSettingsScope } from '@graffiti/lib/utils/settings-nav';
-import { cn } from '@graffiti/ui/lib/utils';
+import { Stack } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useMemo } from 'react';
 import { toHref } from '~/client/href';
 
 import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from './settings-sidebar-mobile';
 import { SettingsTeamSwitcher } from './settings-team-switcher';
+import classes from './unified-settings-sidebar-mobile.module.css';
 
 export type UnifiedSettingsSidebarMobileProps = {
   groups: SettingsNavGroups;
@@ -48,11 +49,10 @@ export const UnifiedSettingsSidebarMobile = ({
 
   const heading =
     visibleScopes.length > 1 ? (
-      <div className="flex border-border border-b" role="tablist">
+      <div className={classes.tabs} role="tablist">
         {visibleScopes.map((scope) => {
           const isActive = scope === activeScope;
-          const accent =
-            scope === 'team' ? 'border-blue-500 text-blue-700 dark:text-blue-300' : 'border-foreground text-foreground';
+
           return (
             <button
               key={scope}
@@ -60,10 +60,9 @@ export const UnifiedSettingsSidebarMobile = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => handleScopeChange(scope)}
-              className={cn(
-                'flex-1 border-b-2 py-2 text-center font-bold text-xs uppercase tracking-wide',
-                isActive ? accent : 'border-transparent text-muted-foreground',
-              )}
+              className={classes.tab}
+              data-scope={scope}
+              data-active={isActive}
               data-testid={`unified-settings-mobile-tab-${scope}`}
             >
               {scope === 'team' && <>Team</>}
@@ -87,9 +86,9 @@ export const UnifiedSettingsSidebarMobile = ({
       activeItem={activeItem}
     >
       {activeScope === 'team' && (
-        <div className="flex flex-col gap-2 px-4">
+        <Stack gap="xs" px="md">
           <SettingsTeamSwitcher currentTeamUrl={currentTeamUrl} />
-        </div>
+        </Stack>
       )}
     </SettingsSidebarMobile>
   );

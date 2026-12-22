@@ -6,16 +6,17 @@ import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import { resolveAttachedImageBox } from '@graffiti/lib/universal/content-renderer/content-image-box';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import type { Size } from '@graffiti/lib/utils/geometry';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter } from '@graffiti/ui/primitives/dialog';
-import { Loader2Icon } from 'lucide-react';
+import { Loader } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import { createCallable } from 'react-call';
 import { match } from 'ts-pattern';
 
 import { uploadEnvelopeContentImage } from '~/client/envelope/envelope-files';
 import { useCurrentTeam } from '~/providers/team';
+
+import classes from './content-image-upload-dialog.module.css';
 
 /** Exported so the e2e suite can find the input. */
 const getContentImageInputId = (formId: string) => `content-image-input-${formId}`;
@@ -208,15 +209,14 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
           id={getContentImageInputId(formId)}
           type="file"
           accept={APP_CONTENT_IMAGE_MIME_TYPES.join(',')}
-          className="hidden"
+          className={classes.fileInput}
           onChange={onFilePicked}
         />
 
         <Dialog open={true} onOpenChange={(open) => !open && !isBusy && call.end()}>
           <DialogContent
-            className={cn('max-w-xs', {
-              hidden: status === 'picking',
-            })}
+            data-hidden={status === 'picking' || undefined}
+            className={classes.content}
             hideClose
             onPointerDownOutside={(event) => isBusy && event.preventDefault()}
             onEscapeKeyDown={(event) => isBusy && event.preventDefault()}
@@ -224,26 +224,23 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
             {match(status)
               .with('picking', () => null) // Only show the overlay since the actual browser uploader should be shown.
               .with('uploading', () => (
-                <div
-                  className="flex flex-col items-center justify-center gap-2 py-4"
-                  data-testid="content-image-uploading"
-                >
-                  <Loader2Icon className="h-5 w-5 animate-spin text-muted-foreground" />
+                <div className={classes.uploading} data-testid="content-image-uploading">
+                  <Loader size={20} color="gray" />
                   <DialogDescription>Uploading Image</DialogDescription>
                 </div>
               ))
               .with('invalid-image', () => (
-                <DialogDescription className="text-destructive">
+                <DialogDescription className={classes.error}>
                   This image could not be read. Use a PNG, JPEG or WebP file.
                 </DialogDescription>
               ))
               .with('too-large', () => (
-                <DialogDescription className="text-destructive">
+                <DialogDescription className={classes.error}>
                   This image is larger than {getContentImageUploadSizeLimit()} MB.
                 </DialogDescription>
               ))
               .with('failed', () => (
-                <DialogDescription className="text-destructive">
+                <DialogDescription className={classes.error}>
                   The image could not be uploaded. Please try again.
                 </DialogDescription>
               ))

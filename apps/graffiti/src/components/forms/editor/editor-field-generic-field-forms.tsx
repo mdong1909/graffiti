@@ -4,11 +4,11 @@ import {
   FIELD_MIN_LETTER_SPACING,
   FIELD_MIN_LINE_HEIGHT,
 } from '@graffiti/lib/types/field-meta';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Group, Text } from '@mantine/core';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { Control } from 'react-hook-form';
@@ -38,7 +38,6 @@ export const EditorGenericFontSizeField = ({
               type="number"
               min={8}
               max={96}
-              className="bg-background"
               placeholder="Field font size"
               {...field}
               onChange={(e) => {
@@ -139,7 +138,6 @@ export const EditorGenericLineHeightField = ({
               type="number"
               min={FIELD_MIN_LINE_HEIGHT}
               max={FIELD_MAX_LINE_HEIGHT}
-              className="bg-background"
               placeholder="Line height"
               {...field}
             />
@@ -171,7 +169,6 @@ export const EditorGenericLetterSpacingField = ({
               type="number"
               min={FIELD_MIN_LETTER_SPACING}
               max={FIELD_MAX_LETTER_SPACING}
-              className="bg-background"
               placeholder="Letter spacing"
               {...field}
             />
@@ -205,9 +202,9 @@ export const EditorGenericRequiredField = ({
       control={formControl}
       name="required"
       render={({ field }) => (
-        <FormItem className={cn('flex items-center space-x-2', className)}>
+        <FormItem className={className}>
           <FormControl>
-            <div className="flex items-center">
+            <Group gap={8} wrap="nowrap">
               <Checkbox
                 data-testid="field-form-required"
                 id="field-required"
@@ -215,10 +212,10 @@ export const EditorGenericRequiredField = ({
                 onCheckedChange={field.onChange}
               />
 
-              <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-required">
+              <Text component="label" size="sm" c="dimmed" htmlFor="field-required">
                 Required Field
-              </label>
-            </div>
+              </Text>
+            </Group>
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -249,9 +246,9 @@ export const EditorGenericReadOnlyField = ({
       control={formControl}
       name="readOnly"
       render={({ field }) => (
-        <FormItem className={cn('flex items-center space-x-2', className)}>
+        <FormItem className={className}>
           <FormControl>
-            <div className="flex items-center">
+            <Group gap={8} wrap="nowrap">
               <Checkbox
                 data-testid="field-form-readOnly"
                 id="field-read-only"
@@ -259,10 +256,10 @@ export const EditorGenericReadOnlyField = ({
                 onCheckedChange={field.onChange}
               />
 
-              <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-read-only">
+              <Text component="label" size="sm" c="dimmed" htmlFor="field-read-only">
                 Read Only
-              </label>
-            </div>
+              </Text>
+            </Group>
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -286,9 +283,9 @@ export const EditorGenericHideLabelField = ({
       control={formControl}
       name="hideLabel"
       render={({ field }) => (
-        <FormItem className={cn('flex items-center space-x-2', className)}>
+        <FormItem className={className}>
           <FormControl>
-            <div className="flex items-center">
+            <Group gap={8} wrap="nowrap">
               <Checkbox
                 data-testid="field-form-hideLabel"
                 id="field-hide-label"
@@ -296,10 +293,10 @@ export const EditorGenericHideLabelField = ({
                 onCheckedChange={field.onChange}
               />
 
-              <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-hide-label">
+              <Text component="label" size="sm" c="dimmed" htmlFor="field-hide-label">
                 Hide Option Labels
-              </label>
-            </div>
+              </Text>
+            </Group>
           </FormControl>
           <FormMessage />
         </FormItem>

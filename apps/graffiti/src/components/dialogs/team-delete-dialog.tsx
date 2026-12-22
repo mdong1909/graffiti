@@ -22,6 +22,7 @@ import { z } from 'zod';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamDeleteDialogProps = {
   teamId: number;
@@ -110,7 +111,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
         <DialogHeader>
           <DialogTitle>Are you sure you wish to delete this team?</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.spaced}>
             Please note that you will lose access to all documents associated with this team & all the members will be
             removed and notified
           </DialogDescription>
@@ -118,17 +119,17 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="teamName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Confirm by typing <span className="text-destructive">{deleteMessage}</span>
+                      Confirm by typing <span className={classes.danger}>{deleteMessage}</span>
                     </FormLabel>
                     <FormControl>
-                      <Input className="bg-background" {...field} />
+                      <Input {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

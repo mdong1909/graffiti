@@ -2,6 +2,7 @@ import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import type { TAdminTagSubject } from '@graffiti/lib/types/admin/tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { Group, Stack, Text, Title } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { Suspense } from 'react';
 import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
@@ -18,6 +19,8 @@ import { AdminTagCreateDialog } from '~/components/dialogs/admin-tag-create-dial
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
+
+import classes from './admin-tags-section.module.css';
 
 export type AdminTagsSectionProps = {
   subject: TAdminTagSubject;
@@ -40,22 +43,22 @@ export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) 
 
   return (
     <section className={className} aria-labelledby="admin-tags-heading">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <Group justify="space-between" gap="md" wrap="nowrap" className={classes.header}>
         <div>
-          <h3 id="admin-tags-heading" className="font-semibold text-lg leading-none tracking-tight">
+          <Title id="admin-tags-heading" order={3} size="h4">
             Admin tags
-          </h3>
-          <p className="mt-1.5 text-muted-foreground text-sm">
+          </Title>
+          <Text mt={6} size="sm" c="dimmed">
             {isTeam ? (
               <>Tags on this team. Only admins can see them.</>
             ) : (
               <>Tags on this user. Only admins can see them.</>
             )}
-          </p>
+          </Text>
         </div>
 
         <AdminTagCreateDialog subject={subject} onCreated={reloadTags} defaultType="note" />
-      </div>
+      </Group>
 
       {isMounted ? (
         <Suspense fallback={<AdminTagsSkeleton />}>
@@ -68,7 +71,7 @@ export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) 
   );
 };
 
-const AdminTagsSkeleton = () => <Skeleton className="h-[88px] w-full rounded-lg" />;
+const AdminTagsSkeleton = () => <Skeleton className={classes.skeleton} />;
 
 const AdminTagList = ({ subject }: { subject: TAdminTagSubject }) => {
   const request = adminSubjectTagsRequest(subject);
@@ -89,14 +92,14 @@ const AdminTagList = ({ subject }: { subject: TAdminTagSubject }) => {
 
   if (tags.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">
+      <div className={classes.empty}>
         {subject.type === 'team' ? <>This team has no tags.</> : <>This user has no tags.</>}
       </div>
     );
   }
 
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className={classes.list}>
       {tags.map((tag) => (
         <AdminTagListItem key={tag.id} tag={tag} onDeleted={reloadTags} />
       ))}
@@ -129,16 +132,15 @@ const AdminTagListItem = ({ tag, onDeleted }: AdminTagListItemProps) => {
   const isEdited = tag.updatedAt !== tag.createdAt;
 
   return (
-    <li
-      data-testid="admin-tag"
-      className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-    >
-      <div className="min-w-0 space-y-1.5">
+    <li data-testid="admin-tag" className={classes.item}>
+      <Stack gap={6} className={classes.details}>
         <AdminTagTypeBadge type={tag.type} />
 
-        <p className="whitespace-pre-wrap text-foreground text-sm [overflow-wrap:anywhere]">{tag.description}</p>
+        <Text size="sm" className={classes.description}>
+          {tag.description}
+        </Text>
 
-        <p className="text-muted-foreground text-xs">
+        <Text size="xs" c="dimmed">
           {creatorEmail ? <>Added by {creatorEmail}</> : <>Added by a deleted user</>}
           {' · '}
           <time dateTime={tag.createdAt} title={formatFull(tag.createdAt)}>
@@ -152,10 +154,10 @@ const AdminTagListItem = ({ tag, onDeleted }: AdminTagListItemProps) => {
               </time>
             </>
           )}
-        </p>
-      </div>
+        </Text>
+      </Stack>
 
-      <div className="flex shrink-0 gap-2">
+      <Group gap="xs" wrap="nowrap" className={classes.actions}>
         <AdminTagUpdateDialog
           tag={tag}
           trigger={
@@ -174,7 +176,7 @@ const AdminTagListItem = ({ tag, onDeleted }: AdminTagListItemProps) => {
             </Button>
           }
         />
-      </div>
+      </Group>
     </li>
   );
 };

@@ -7,7 +7,7 @@ import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
 import { SignatureIcon } from '@graffiti/ui/icons/signature';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
 import {
@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import classes from './envelope-editor-drag-drop.module.css';
+
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
 
@@ -34,7 +36,7 @@ export const fieldButtonList = [
     type: FieldType.SIGNATURE,
     icon: SignatureIcon,
     name: 'Signature',
-    className: 'font-signature text-lg',
+    className: classes.signatureLabel,
   },
   {
     type: FieldType.EMAIL,
@@ -245,7 +247,7 @@ export const EnvelopeEditorFieldDragDrop = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-2 gap-y-2.5">
+      <div className={classes.buttons}>
         {fieldButtonList.map((field) => (
           <button
             disabled={isFieldsDisabled}
@@ -254,19 +256,10 @@ export const EnvelopeEditorFieldDragDrop = ({
             onClick={() => setSelectedField(field.type)}
             onMouseDown={() => setSelectedField(field.type)}
             data-selected={selectedField === field.type ? true : undefined}
-            className={cn(
-              'group flex h-12 cursor-pointer items-center justify-center rounded-lg border border-border px-4 transition-colors',
-              selectedRecipientStyles.fieldButton,
-            )}
+            className={cn(classes.button, selectedRecipientStyles.fieldButton)}
           >
-            <p
-              className={cn(
-                'flex items-center justify-center gap-x-1.5 font-normal font-noto text-muted-foreground text-sm group-data-[selected]:text-foreground',
-                field.className,
-                selectedRecipientStyles.fieldButtonText,
-              )}
-            >
-              {field.type !== FieldType.SIGNATURE && <field.icon className="h-4 w-4" />}
+            <p className={cn(classes.buttonLabel, field.className, selectedRecipientStyles.fieldButtonText)}>
+              {field.type !== FieldType.SIGNATURE && <field.icon size={16} />}
               {field.name}
             </p>
           </button>
@@ -275,14 +268,11 @@ export const EnvelopeEditorFieldDragDrop = ({
 
       {selectedField && (
         <div
+          data-outside={!isFieldWithinBounds || undefined}
           className={cn(
-            'pointer-events-none fixed z-50 flex cursor-pointer flex-col items-center justify-center rounded-[2px] bg-white font-noto text-muted-foreground ring-2 transition duration-200 [container-type:size] dark:text-muted',
+            classes.ghost,
             selectedRecipientStyles.base,
-            selectedField === FieldType.SIGNATURE && 'font-signature',
-            {
-              '-rotate-6 scale-90 opacity-50 dark:bg-black/20': !isFieldWithinBounds,
-              'dark:text-black/60': isFieldWithinBounds,
-            },
+            selectedField === FieldType.SIGNATURE && classes.ghostSignature,
           )}
           style={{
             top: coords.y,
@@ -291,7 +281,7 @@ export const EnvelopeEditorFieldDragDrop = ({
             width: fieldBounds.current.width,
           }}
         >
-          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{FRIENDLY_FIELD_TYPE[selectedField]}</span>
+          <span className={classes.ghostLabel}>{FRIENDLY_FIELD_TYPE[selectedField]}</span>
         </div>
       )}
     </>

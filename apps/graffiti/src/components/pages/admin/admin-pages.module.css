@@ -1,0 +1,303 @@
+/* Shared by the admin panel pages: grids, bordered panels, table cells and filter rows. */
+@layer app {
+  .tableLink {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .tableLink:hover {
+    text-decoration: underline;
+  }
+
+  .titleLink {
+    display: block;
+    max-width: 5rem;
+    overflow: hidden;
+    color: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    text-overflow: ellipsis;
+  }
+
+  .titleLink:hover {
+    text-decoration: underline;
+  }
+
+  .titleLinkWide {
+    max-width: 10rem;
+  }
+
+  .panel {
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .accordionItem {
+    border-bottom: 0;
+  }
+
+  .accordionControl {
+    padding-block: 0;
+  }
+
+  .claimValue {
+    padding: 0.625rem 0.75rem;
+    font-size: var(--mantine-font-size-sm);
+    background: var(--mantine-color-default-hover);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .flagsPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .metricGrid,
+  .twoColGrid,
+  .chartGrid,
+  .detailsGrid,
+  .formGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .chartGrid {
+    gap: 2rem;
+  }
+
+  .detailsGrid {
+    gap: 0.75rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .filterRow {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .filterGrow {
+    flex: 1;
+  }
+
+  .filterSelect {
+    width: 100%;
+  }
+
+  .roleSelect {
+    width: 200px;
+  }
+
+  .copyButton {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+  }
+
+  .ownerAvatar {
+    --avatar-size: 3rem;
+
+    width: 3rem;
+    height: 3rem;
+    border: 2px solid white;
+  }
+
+  .ownerAvatarFallback {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  [data-mantine-color-scheme='dark'] .ownerAvatar {
+    border-color: var(--mantine-color-default-border);
+  }
+
+  .ownerTooltip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 20rem;
+  }
+
+  .narrowTooltip {
+    max-width: 40ch;
+  }
+
+  .claimTooltip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 28rem;
+    padding: 1rem;
+    color: var(--mantine-color-text);
+  }
+
+  .labelIcon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-inline: 0.5rem;
+  }
+
+  .titleIcon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--mantine-color-red-text);
+  }
+
+  .buttonIcon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.375rem;
+  }
+
+  .dangerAlert {
+    margin-block: 1.5rem;
+  }
+
+  .radioPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .statsNote {
+    margin-top: 1rem;
+  }
+
+  .auditAccordion {
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .auditItem {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .auditControl {
+    padding-inline: 1rem;
+  }
+
+  .auditContent {
+    padding: 1rem 1rem 0;
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .dimmedLabel {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .sectionTitle {
+    letter-spacing: -0.025em;
+  }
+
+  .spinnerBox {
+    padding-block: 2rem;
+  }
+
+  .noWrap {
+    white-space: nowrap;
+  }
+
+  .tagsSection {
+    margin-block: 2.5rem;
+  }
+
+  .usageHeader {
+    margin-top: 1.5rem;
+  }
+
+  .sectionHeader {
+    margin-top: 4rem;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .urlHint {
+    color: color-mix(in srgb, var(--mantine-color-text) 50%, transparent);
+  }
+
+  .labelWithIcon {
+    display: flex;
+    align-items: center;
+  }
+
+  .flagItem {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .detailsGrid,
+    .formGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filterRow {
+      flex-direction: row;
+    }
+
+    .filterSelect {
+      width: 12rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .metricGrid,
+    .twoColGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .titleLink {
+      max-width: 10rem;
+    }
+
+    .titleLinkWide {
+      max-width: 15rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .detailsGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .metricGrid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .chartGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

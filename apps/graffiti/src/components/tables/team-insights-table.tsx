@@ -1,10 +1,12 @@
 import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import type { TeamDetailedInsights } from '@graffiti/lib/server-only/admin/get-team-detailed-insights';
 import type { DateRange } from '@graffiti/lib/types/search-params';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Box, Group, Paper, Stack, Text } from '@mantine/core';
 import { Link, useNavigation } from '@void/react';
 import { Loader, TrendingUp, Users } from 'lucide-react';
 import { useTransition } from 'react';
@@ -13,6 +15,7 @@ import { useUpdateSearchParams } from '../../../src/client/use-update-search-par
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
 import { DocumentStatus } from '~/components/general/document/document-status';
+import classes from './tables.module.css';
 
 type TeamInsightsTableProps = {
   insights: TeamDetailedInsights;
@@ -49,35 +52,35 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
 
   const usersColumns = [
     {
-      header: () => <span className="whitespace-nowrap">Name</span>,
+      header: () => <span className={classes.nowrap}>Name</span>,
       accessorKey: 'name',
       cell: ({ row }) => (
-        <Link className="block max-w-full truncate hover:underline" href={`/admin/users/${row.original.id}`}>
+        <Link className={classes.cellLink} href={`/admin/users/${row.original.id}`}>
           {row.getValue<string>('name') || row.getValue<string>('email')}
         </Link>
       ),
       size: 220,
     },
     {
-      header: () => <span className="whitespace-nowrap">Email</span>,
+      header: () => <span className={classes.nowrap}>Email</span>,
       accessorKey: 'email',
-      cell: ({ row }) => <span className="block max-w-full truncate">{row.getValue('email')}</span>,
+      cell: ({ row }) => <span className={classes.cellText}>{row.getValue('email')}</span>,
       size: 260,
     },
     {
-      header: () => <span className="whitespace-nowrap">Documents Created</span>,
+      header: () => <span className={classes.nowrap}>Documents Created</span>,
       accessorKey: 'documentCount',
       cell: ({ row }) => Number(row.getValue('documentCount')),
       size: 180,
     },
     {
-      header: () => <span className="whitespace-nowrap">Documents Completed</span>,
+      header: () => <span className={classes.nowrap}>Documents Completed</span>,
       accessorKey: 'signedDocumentCount',
       cell: ({ row }) => Number(row.getValue('signedDocumentCount')),
       size: 180,
     },
     {
-      header: () => <span className="whitespace-nowrap">Joined</span>,
+      header: () => <span className={classes.nowrap}>Joined</span>,
       accessorKey: 'createdAt',
       cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
       size: 160,
@@ -86,11 +89,11 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
 
   const documentsColumns = [
     {
-      header: () => <span className="whitespace-nowrap">Title</span>,
+      header: () => <span className={classes.nowrap}>Title</span>,
       accessorKey: 'title',
       cell: ({ row }) => (
         <Link
-          className="block max-w-[200px] truncate hover:underline"
+          className={cn(classes.cellLink, classes.maxWidthWide)}
           href={`/admin/documents/${row.original.id}`}
           title={row.getValue<string>('title')}
         >
@@ -100,29 +103,29 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
       size: 200,
     },
     {
-      header: () => <span className="whitespace-nowrap">Status</span>,
+      header: () => <span className={classes.nowrap}>Status</span>,
       accessorKey: 'status',
       cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>('status')} />,
       size: 120,
     },
     {
-      header: () => <span className="whitespace-nowrap">Team</span>,
+      header: () => <span className={classes.nowrap}>Team</span>,
       accessorKey: 'teamName',
       cell: ({ row }) => (
-        <span className="block max-w-[150px] truncate" title={row.getValue<string>('teamName')}>
+        <span className={cn(classes.cellText, classes.maxWidthNarrow)} title={row.getValue<string>('teamName')}>
           {row.getValue('teamName')}
         </span>
       ),
       size: 150,
     },
     {
-      header: () => <span className="whitespace-nowrap">Created</span>,
+      header: () => <span className={classes.nowrap}>Created</span>,
       accessorKey: 'createdAt',
       cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
       size: 140,
     },
     {
-      header: () => <span className="whitespace-nowrap">Completed</span>,
+      header: () => <span className={classes.nowrap}>Completed</span>,
       accessorKey: 'completedAt',
       cell: ({ row }) => {
         const completedAt = row.getValue<Date | null>('completedAt');
@@ -158,9 +161,9 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
   };
 
   return (
-    <div className="relative">
+    <Box pos="relative">
       {insights.summary && (
-        <div className="mb-6 grid grid-cols-2 gap-4">
+        <div className={classes.summaryGrid}>
           <SummaryCard icon={Users} title="Members" value={insights.summary.totalMembers} />
           <SummaryCard
             icon={TrendingUp}
@@ -170,8 +173,8 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
         </div>
       )}
 
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex gap-2">
+      <Group justify="space-between" mb="lg">
+        <Group gap="xs">
           <Button
             variant={view === 'users' ? 'default' : 'outline'}
             onClick={() => handleViewChange('users')}
@@ -186,11 +189,11 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
           >
             Documents
           </Button>
-        </div>
+        </Group>
         <DateRangeFilter currentRange={dateRange} />
-      </div>
+      </Group>
 
-      <div className={view === 'documents' ? 'overflow-hidden' : undefined}>
+      <div className={view === 'documents' ? classes.clip : undefined}>
         <DataTable<unknown, unknown>
           columns={getCurrentColumns()}
           data={getCurrentData()}
@@ -204,11 +207,11 @@ export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: 
       </div>
 
       {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-          <Loader className="h-8 w-8 animate-spin text-gray-500" />
+        <div className={classes.loadingOverlay}>
+          <Loader size={32} className={classes.spinner} />
         </div>
       )}
-    </div>
+    </Box>
   );
 };
 
@@ -223,12 +226,22 @@ const SummaryCard = ({
   value: number | string;
   subtitle?: string;
 }) => (
-  <div className="flex items-start gap-x-2 rounded-lg border bg-card px-4 py-3">
-    <Icon className="h-4 w-4 items-start text-muted-foreground" />
-    <div className="-mt-0.5 space-y-2">
-      <p className="font-medium text-muted-foreground text-sm">{title}</p>
-      <p className="font-bold text-2xl">{value}</p>
-      {subtitle && <p className="text-muted-foreground text-xs">{subtitle}</p>}
-    </div>
-  </div>
+  <Paper withBorder radius="lg" px="md" py="sm">
+    <Group align="flex-start" gap="xs" wrap="nowrap">
+      <Icon className={classes.summaryIcon} />
+      <Stack gap="xs" mt={-2}>
+        <Text size="sm" fw={500} c="dimmed">
+          {title}
+        </Text>
+        <Text fz={24} fw={700}>
+          {value}
+        </Text>
+        {subtitle && (
+          <Text size="xs" c="dimmed">
+            {subtitle}
+          </Text>
+        )}
+      </Stack>
+    </Group>
+  </Paper>
 );

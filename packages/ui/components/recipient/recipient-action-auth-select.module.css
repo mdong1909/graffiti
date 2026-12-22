@@ -1,0 +1,37 @@
+@layer app {
+  .root {
+    position: relative;
+  }
+
+  .trigger {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    display: inline-flex;
+    transform: translateY(-50%);
+  }
+
+  /* Clears the clear-all button, which shows once a method is picked. */
+  .trigger[data-has-value] {
+    right: 2rem;
+  }
+
+  .tooltip {
+    max-width: 28rem;
+    padding: 1rem;
+    color: var(--mantine-color-text);
+  }
+
+  .note {
+    margin-top: 0.5rem;
+  }
+
+  .list {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding-block: 0.5rem;
+    padding-inline-start: 0.875rem;
+    list-style: disc outside;
+  }
+}

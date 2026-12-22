@@ -13,10 +13,12 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Group, Paper, Stack, Text } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { ClaimLimitFields } from '../general/claim-limit-fields';
+import classes from './form.module.css';
 
 export type SubscriptionClaimFormValues = z.infer<typeof ZSubscriptionClaimDataSchema>;
 
@@ -53,7 +55,7 @@ export const SubscriptionClaimForm = ({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
+        <Fieldset variant="unstyled" disabled={form.formState.isSubmitting} className={classes.stack}>
           <FormField
             control={form.control}
             name="name"
@@ -168,10 +170,10 @@ export const SubscriptionClaimForm = ({
             )}
           />
 
-          <div>
+          <Stack gap="xs">
             <FormLabel>Feature Flags</FormLabel>
 
-            <div className="mt-2 space-y-2 rounded-md border p-4">
+            <Paper withBorder radius="md" p="md" className={classes.stackSm}>
               {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => {
                 return (
                   <FormField
@@ -179,31 +181,28 @@ export const SubscriptionClaimForm = ({
                     control={form.control}
                     name={`flags.${key}`}
                     render={({ field }) => (
-                      <FormItem className="flex items-center space-x-2">
+                      <FormItem>
                         <FormControl>
-                          <div className="flex items-center">
+                          <Group gap="xs">
                             <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
 
-                            <label
-                              className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
-                              htmlFor={`flag-${key}`}
-                            >
+                            <Text component="label" size="sm" c="dimmed" htmlFor={`flag-${key}`}>
                               {label}
-                            </label>
-                          </div>
+                            </Text>
+                          </Group>
                         </FormControl>
                       </FormItem>
                     )}
                   />
                 );
               })}
-            </div>
-          </div>
+            </Paper>
+          </Stack>
 
           <ClaimLimitFields control={form.control} disabled={form.formState.isSubmitting} />
 
           {formSubmitTrigger}
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

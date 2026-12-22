@@ -1,6 +1,7 @@
 import { CONTENT_TEXT_MAX_LENGTH } from '@graffiti/lib/constants/envelope-content';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
+import { Group } from '@mantine/core';
 import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
 import type { TContentTextFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
@@ -12,6 +13,7 @@ import {
   EditorGenericTextAlignField,
   EditorGenericVerticalAlignField,
 } from './editor-field-generic-field-forms';
+import classes from './editor-form.module.css';
 
 export const EditorContentTextForm = () => {
   const { form, isReady } = useContentSettingsForm<TContentTextFormSchema>();
@@ -22,7 +24,7 @@ export const EditorContentTextForm = () => {
 
   return (
     <div>
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className={classes.fieldset}>
         <FormField
           control={form.control}
           name="text"
@@ -32,7 +34,6 @@ export const EditorContentTextForm = () => {
               <FormControl>
                 <Textarea
                   data-testid="content-form-text"
-                  className="h-auto"
                   placeholder="Add text to the document"
                   rows={3}
                   maxLength={CONTENT_TEXT_MAX_LENGTH}
@@ -44,23 +45,23 @@ export const EditorContentTextForm = () => {
           )}
         />
 
-        <div className="flex w-full flex-row gap-x-4">
-          <EditorGenericFontSizeField className="w-full" formControl={form.control} />
+        <Group grow gap="md" wrap="nowrap" align="flex-start">
+          <EditorGenericFontSizeField formControl={form.control} />
 
-          <EditorContentColorField className="w-full" formControl={form.control} />
-        </div>
+          <EditorContentColorField formControl={form.control} />
+        </Group>
 
-        <div className="flex w-full flex-row gap-x-4">
-          <EditorGenericTextAlignField className="w-full" formControl={form.control} />
+        <Group grow gap="md" wrap="nowrap" align="flex-start">
+          <EditorGenericTextAlignField formControl={form.control} />
 
-          <EditorGenericVerticalAlignField className="w-full" formControl={form.control} />
-        </div>
+          <EditorGenericVerticalAlignField formControl={form.control} />
+        </Group>
 
-        <div className="flex w-full flex-row gap-x-4">
-          <EditorGenericLineHeightField className="w-full" formControl={form.control} />
+        <Group grow gap="md" wrap="nowrap" align="flex-start">
+          <EditorGenericLineHeightField formControl={form.control} />
 
-          <EditorGenericLetterSpacingField className="w-full" formControl={form.control} />
-        </div>
+          <EditorGenericLetterSpacingField formControl={form.control} />
+        </Group>
       </fieldset>
     </div>
   );

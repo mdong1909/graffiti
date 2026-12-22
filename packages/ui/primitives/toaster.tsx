@@ -1,22 +1,6 @@
-import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from './toast';
-import { useToast } from './use-toast';
+import '@mantine/notifications/styles.layer.css';
 
-export function Toaster() {
-  const { toasts } = useToast();
+import { Notifications } from '@mantine/notifications';
 
-  return (
-    <ToastProvider>
-      {toasts.map(({ id, title, description, action, ...props }) => (
-        <Toast key={id} {...props}>
-          <div className="grid gap-1">
-            {title && <ToastTitle>{title}</ToastTitle>}
-            {description && <ToastDescription>{description}</ToastDescription>}
-          </div>
-          {action}
-          <ToastClose />
-        </Toast>
-      ))}
-      <ToastViewport />
-    </ToastProvider>
-  );
-}
+// One toast at a time, as before: a newer one replaces the one on screen.
+export const Toaster = () => <Notifications position="bottom-right" limit={1} zIndex={1100} />;

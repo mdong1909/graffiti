@@ -1,3 +1,7 @@
+/* Lowest first: the reset, gravity's words and Mantine, the primitives' modules, then the app's and
+   components' modules, so a caller's class always beats the primitive it styles. */
+@layer reset, words, mantine, ui, app;
+
 @import '@graffiti/ui/styles/theme.css';
 
 /* Inter Variable Fonts */
@@ -62,16 +66,7 @@
   font-display: swap;
 }
 
-@layer base {
-  html {
-    @apply antialiased;
-    font-optical-sizing: auto;
-    font-synthesis: style;
-  }
-
-  :root {
-    --font-sans: 'Inter';
-    --font-signature: 'Caveat';
-    --font-noto: 'Noto Sans', 'Noto Sans Korean', 'Noto Sans Japanese', 'Noto Sans Chinese';
-  }
+:root {
+  --font-signature: 'Caveat';
+  --font-noto: 'Noto Sans', 'Noto Sans Korean', 'Noto Sans Japanese', 'Noto Sans Chinese';
 }

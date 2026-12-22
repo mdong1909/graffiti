@@ -6,6 +6,7 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
+import { Box, Stack } from '@mantine/core';
 import { Link } from '@void/react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useListView, useView, useViews } from 'react-fate';
@@ -26,6 +27,7 @@ import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { DocumentStatus } from '~/components/general/document/document-status';
 import { SettingsHeader } from '~/components/general/settings-header';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './index.server';
 
@@ -88,10 +90,7 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         accessorKey: 'title',
         cell: ({ row }) => {
           return (
-            <Link
-              href={`/admin/documents/${row.original.id}`}
-              className="block max-w-[5rem] truncate font-medium hover:underline md:max-w-[10rem]"
-            >
+            <Link href={`/admin/documents/${row.original.id}`} className={classes.titleLink}>
               {row.original.title}
             </Link>
           );
@@ -114,21 +113,21 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             <Tooltip delayDuration={200}>
               <TooltipTrigger>
                 <Link href={`/admin/users/${row.original.ownerId}`}>
-                  <Avatar className="h-12 w-12 border-2 border-white border-solid dark:border-border">
-                    <AvatarFallback className="text-muted-foreground text-xs">{avatarFallbackText}</AvatarFallback>
+                  <Avatar className={classes.ownerAvatar}>
+                    <AvatarFallback className={classes.ownerAvatarFallback}>{avatarFallbackText}</AvatarFallback>
                   </Avatar>
                 </Link>
               </TooltipTrigger>
 
-              <TooltipContent className="flex max-w-xs items-center gap-2">
-                <Avatar className="h-12 w-12 border-2 border-white border-solid dark:border-border">
-                  <AvatarFallback className="text-muted-foreground text-xs">{avatarFallbackText}</AvatarFallback>
+              <TooltipContent className={classes.ownerTooltip}>
+                <Avatar className={classes.ownerAvatar}>
+                  <AvatarFallback className={classes.ownerAvatarFallback}>{avatarFallbackText}</AvatarFallback>
                 </Avatar>
 
-                <div className="flex flex-col text-muted-foreground text-sm">
+                <Stack gap={0} c="dimmed" fz="sm">
                   <span>{row.original.ownerName}</span>
                   <span>{row.original.ownerEmail}</span>
-                </div>
+                </Stack>
               </TooltipContent>
             </Tooltip>
           );
@@ -153,7 +152,7 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     <div>
       <SettingsHeader hideDivider title="Manage documents" subtitle="Search and manage all documents" />
 
-      <div className="mt-4">
+      <Box mt="md">
         <div>
           <Input
             type="search"
@@ -162,7 +161,7 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             onChange={(e) => setTerm(e.target.value)}
           />
 
-          <div className="relative mt-4">
+          <Box pos="relative" mt="md">
             <DataTable
               columns={columns}
               data={results.data}
@@ -173,9 +172,9 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             >
               {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
             </DataTable>
-          </div>
+          </Box>
         </div>
-      </div>
+      </Box>
     </div>
   );
 };

@@ -1,0 +1,206 @@
+@layer app {
+  /* The pending menus look the same in light and dark mode: they sit on the white page. */
+  .pendingMenu {
+    width: max-content;
+    padding: 0.25rem;
+    border: 1px solid var(--mantine-color-gray-3);
+    border-radius: var(--mantine-radius-md);
+    background-color: var(--mantine-color-white);
+    box-shadow: var(--mantine-shadow-xs);
+    color: var(--mantine-color-gray-6);
+  }
+
+  .pendingFieldMenu {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.125rem 0.25rem;
+  }
+
+  .pendingContentMenu {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .pendingMenuButton {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--mantine-radius-sm);
+    background: none;
+    color: inherit;
+    font-size: var(--mantine-font-size-xs);
+    cursor: pointer;
+  }
+
+  .pendingMenuButton:hover {
+    background-color: var(--mantine-color-gray-1);
+    color: var(--mantine-color-gray-7);
+  }
+
+  .actionBar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Stronger ring and shadow than the viewer toolbar: the bar sits on the page, which is usually white. */
+  .actionButtonGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    width: fit-content;
+    padding: 0.25rem;
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-color-body);
+    color: var(--mantine-color-text);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 15%),
+      0 10px 15px -3px rgb(0 0 0 / 25%),
+      0 4px 6px -4px rgb(0 0 0 / 25%);
+  }
+
+  [data-mantine-color-scheme='dark'] .actionButtonGroup {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 20%),
+      0 10px 15px -3px rgb(0 0 0 / 60%),
+      0 4px 6px -4px rgb(0 0 0 / 60%);
+  }
+
+  .actionDivider {
+    width: 1px;
+    height: 1rem;
+    margin-inline: 0.125rem;
+    background-color: var(--mantine-color-default-border);
+  }
+
+  .actionButton {
+    display: inline-flex;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: var(--mantine-radius-md);
+    background: none;
+    color: color-mix(in srgb, var(--mantine-color-text) 70%, transparent);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+
+  .actionButton:hover {
+    background-color: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+  }
+
+  .commandEmpty {
+    display: inline-block;
+    padding-inline: 1rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .commandItem {
+    padding-inline: 0.5rem;
+  }
+
+  .commandItemIcon {
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+  }
+
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actionButton[aria-pressed='true'] {
+    background-color: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+  }
+
+  .colorButton {
+    display: inline-flex;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: var(--mantine-radius-md);
+    background: none;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+
+  .colorButton:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .colorSwatch {
+    position: relative;
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 20%);
+  }
+
+  [data-mantine-color-scheme='dark'] .colorSwatch {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+  }
+
+  .colorSwatchEmpty {
+    position: absolute;
+    top: 50%;
+    right: -0.25rem;
+    left: -0.25rem;
+    height: 1px;
+    background-color: var(--mantine-color-red-filled);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .strokeButton {
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+
+  .strokeSample {
+    display: block;
+    width: 0.875rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+
+  .sliderPopover {
+    width: 12rem;
+    padding: 0.75rem;
+  }
+
+  .sliderHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .sliderLabel {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .tabularNums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .choicePopover {
+    display: flex;
+    gap: 0.125rem;
+    width: auto;
+    padding: 0.25rem;
+  }
+}

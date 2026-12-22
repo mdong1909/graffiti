@@ -1,8 +1,11 @@
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
+import { Group, Text } from '@mantine/core';
 import { ArrowRightIcon } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+
+import classes from './envelope-editor-match-title-popover.module.css';
 
 export type EnvelopeItemMatchTitlePrompt = {
   envelopeItemId: string;
@@ -27,6 +30,20 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
   const anchorRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const isPointerHeld = useIsPointerHeld();
+
+  const [isRevealed, setIsRevealed] = useState(false);
+
+  useEffect(() => {
+    if (prompt === null) {
+      setIsRevealed(false);
+    } else if (!isPointerHeld) {
+      setIsRevealed(true);
+    }
+  }, [prompt, isPointerHeld]);
+
+  const isOpen = prompt !== null && (isRevealed || !isPointerHeld);
+
   const onRename = () => {
     if (!prompt) {
       return;
@@ -40,7 +57,7 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
 
   return (
     <Popover
-      open={prompt !== null}
+      open={isOpen}
       onOpenChange={(open) => {
         if (!open) {
           onClose();
@@ -48,17 +65,17 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
       }}
     >
       <PopoverAnchor asChild>
-        <div ref={anchorRef} className="min-w-0 max-w-full shrink">
+        <div ref={anchorRef} className={classes.anchor}>
           {children}
         </div>
       </PopoverAnchor>
 
-      {prompt && (
+      {prompt && isOpen && (
         <PopoverContent
           ref={contentRef}
           align="start"
           sideOffset={8}
-          className="w-80"
+          className={classes.content}
           aria-labelledby={titleId}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
@@ -77,21 +94,21 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
             }
           }}
         >
-          <p id={titleId} className="font-medium text-sm">
+          <Text id={titleId} size="sm" fw={500}>
             Rename the file too?
-          </p>
+          </Text>
 
-          <p className="mt-1 text-muted-foreground text-xs">
+          <Text mt={4} c="dimmed" size="xs">
             Downloads and email attachments use the file name, not the envelope title.
-          </p>
+          </Text>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-muted/60 px-3 py-2 text-xs">
-            <span className="break-words text-muted-foreground">{`${prompt.currentTitle}.pdf`}</span>
-            <ArrowRightIcon className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
-            <span className="break-words font-medium">{`${prompt.newTitle}.pdf`}</span>
+          <div className={classes.fileNames}>
+            <span className={classes.currentName}>{`${prompt.currentTitle}.pdf`}</span>
+            <ArrowRightIcon className={classes.arrow} size={12} />
+            <span className={classes.newName}>{`${prompt.newTitle}.pdf`}</span>
           </div>
 
-          <div className="mt-3 flex justify-end gap-2">
+          <Group mt="sm" justify="flex-end" gap="xs">
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
               Keep file name
             </Button>
@@ -99,9 +116,43 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
             <Button type="button" size="sm" onClick={onRename}>
               Rename file
             </Button>
-          </div>
+          </Group>
         </PopoverContent>
       )}
     </Popover>
   );
+};
+
+/**
+ * A click elsewhere ends the title edit on pointerdown, which would open the prompt under the pointer and
+ * swallow the click. Until the press (and the click it makes) is over, a prompt that has not shown yet waits.
+ */
+const useIsPointerHeld = () => {
+  const [isPointerHeld, setIsPointerHeld] = useState(false);
+
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const onPointerDown = () => {
+      clearTimeout(timeout);
+      setIsPointerHeld(true);
+    };
+
+    const onPointerUp = () => {
+      timeout = setTimeout(() => setIsPointerHeld(false));
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('pointerup', onPointerUp, true);
+    document.addEventListener('pointercancel', onPointerUp, true);
+
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('pointerup', onPointerUp, true);
+      document.removeEventListener('pointercancel', onPointerUp, true);
+    };
+  }, []);
+
+  return isPointerHeld;
 };

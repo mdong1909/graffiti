@@ -1,0 +1,29 @@
+@layer app {
+  /* Only the role's icon shows, so the field is narrow, with a tighter chevron section. */
+  .trigger {
+    width: 4rem;
+    --input-padding: 0.625rem;
+    --input-right-section-width: 1.75rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+  }
+
+  .optionLabel {
+    display: flex;
+    align-items: center;
+    width: 150px;
+  }
+
+  .optionIcon {
+    display: inline-flex;
+    margin-inline-end: 0.5rem;
+  }
+
+  .tooltip {
+    max-width: 28rem;
+    padding: 1rem;
+  }
+}

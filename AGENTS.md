@@ -68,8 +68,12 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 ## UI & Styling
 
-- Use Shadcn UI, Radix, and Tailwind CSS with mobile-first approach
-- Use `<Form>` `<FormItem>` elements with fieldset having `:disabled` attribute when loading
+- The UI is gravity's system: Mantine 9 (`@mantine/core`) under the theme copied into `packages/ui/gravity/` (keep that folder identical to gravity's; don't edit it here). There is no Tailwind
+- Build screens from the wrappers in `packages/ui/primitives/*` and Mantine's layout and type components (`Stack`, `Group`, `Text`, `Title`, ...) with their style props. Anything else goes in a CSS Module beside the component (`x.module.css`), never inline `style` for static styling
+- CSS layers, lowest first: `reset, words, mantine, ui, app` (`apps/graffiti/src/app.css`). Primitives' modules go in `@layer ui`; every other module goes in `@layer app`, so a caller's class beats the primitive it styles
+- Mobile-first: write the base rule for small screens and add `@media (min-width: …)` for larger ones. Dark mode is `[data-mantine-color-scheme='dark']` or `light-dark()`
+- Put on/off states in `data-*` attributes styled by the module, not in conditional class names
+- Use `<Form>` `<FormItem>` elements, with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
 - Use Lucide icons with longhand names (HomeIcon vs Home)
 
 ## Data (fate)

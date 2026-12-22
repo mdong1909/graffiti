@@ -13,11 +13,13 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { AdminTeamView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminTeamMemberDeleteDialogProps = {
   teamId: number;
@@ -85,11 +87,11 @@ export const AdminTeamMemberDeleteDialog = ({
       </DialogTrigger>
 
       <DialogContent>
-        <DialogHeader className="space-y-4">
+        <DialogHeader className={classes.headerLoose}>
           <DialogTitle>Remove Team Member</DialogTitle>
 
           <Alert variant="destructive">
-            <AlertDescription className="selection:bg-red-100">
+            <AlertDescription className={classes.dangerSelection}>
               This action is not reversible. Please be certain.
             </AlertDescription>
           </Alert>
@@ -97,14 +99,22 @@ export const AdminTeamMemberDeleteDialog = ({
 
         <div>
           <DialogDescription>
-            You are about to remove the following user from the team <span className="font-semibold">{teamName}</span>:
+            You are about to remove the following user from the team{' '}
+            <Text span fw={600}>
+              {teamName}
+            </Text>
+            :
           </DialogDescription>
 
-          <Alert className="mt-4" variant="neutral" padding="tight">
+          <Alert className={classes.spaced} variant="neutral" padding="tight">
             <AvatarWithText
-              avatarClass="h-12 w-12"
+              avatarClass={classes.avatarLarge}
               avatarFallback={memberName.slice(0, 1).toUpperCase()}
-              primaryText={<span className="font-semibold">{memberName}</span>}
+              primaryText={
+                <Text span fw={600}>
+                  {memberName}
+                </Text>
+              }
               secondaryText={memberEmail}
             />
           </Alert>

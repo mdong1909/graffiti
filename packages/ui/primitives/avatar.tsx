@@ -1,42 +1,59 @@
-import * as AvatarPrimitive from '@radix-ui/react-avatar';
+import { Avatar as MantineAvatar, Text } from '@mantine/core';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
+import classes from './avatar.module.css';
 
-const Avatar = React.forwardRef<
-  React.ElementRef<typeof AvatarPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>
->(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Root
-    ref={ref}
-    className={cn('relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full', className)}
-    {...props}
-  />
-));
+type AvatarImageProps = {
+  src?: string;
+  alt?: string;
+};
 
-Avatar.displayName = AvatarPrimitive.Root.displayName;
+type AvatarFallbackProps = {
+  className?: string;
+  children?: React.ReactNode;
+};
 
-const AvatarImage = React.forwardRef<
-  React.ElementRef<typeof AvatarPrimitive.Image>,
-  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
->(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Image ref={ref} className={cn('aspect-square h-full w-full', className)} {...props} />
-));
+/** The picture of an `Avatar`, which draws it; it renders nothing on its own. */
+const AvatarImage = (_props: AvatarImageProps) => null;
 
-AvatarImage.displayName = AvatarPrimitive.Image.displayName;
+/** What an `Avatar` shows while it has no picture, or its picture fails to load; it renders nothing on its own. */
+const AvatarFallback = (_props: AvatarFallbackProps) => null;
 
-const AvatarFallback = React.forwardRef<
-  React.ElementRef<typeof AvatarPrimitive.Fallback>,
-  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
->(({ className, ...props }, ref) => (
-  <AvatarPrimitive.Fallback
-    ref={ref}
-    className={cn('flex h-full w-full items-center justify-center rounded-full bg-muted', className)}
-    {...props}
-  />
-));
+// Radix's parts on Mantine's avatar, which takes the picture as `src` and the fallback as children and swaps one
+// for the other itself, so the parts given as children are read for those.
+const Avatar = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, children, ...props }, ref) => {
+    let image: AvatarImageProps | undefined;
+    let fallback: AvatarFallbackProps | undefined;
 
-AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
+    React.Children.forEach(children, (child) => {
+      if (React.isValidElement<AvatarImageProps>(child) && child.type === AvatarImage) {
+        image = child.props;
+      }
+
+      if (React.isValidElement<AvatarFallbackProps>(child) && child.type === AvatarFallback) {
+        fallback = child.props;
+      }
+    });
+
+    return (
+      <MantineAvatar
+        ref={ref}
+        size={40}
+        src={image?.src}
+        alt={image?.alt}
+        className={cn(classes.root, className)}
+        classNames={{ placeholder: fallback?.className }}
+        {...props}
+      >
+        {fallback?.children}
+      </MantineAvatar>
+    );
+  },
+);
+
+Avatar.displayName = 'Avatar';
 
 type AvatarWithTextProps = {
   avatarClass?: string;
@@ -60,15 +77,21 @@ const AvatarWithText = ({
   rightSideComponent,
   textSectionClassName,
 }: AvatarWithTextProps) => (
-  <div className={cn('flex w-full max-w-xs items-center gap-2', className)}>
-    <Avatar className={cn('h-10 w-10 border-2 border-white border-solid dark:border-border', avatarClass)}>
+  <div className={cn(classes.withText, className)}>
+    <Avatar className={cn(classes.ringed, avatarClass)}>
       {avatarSrc && <AvatarImage src={avatarSrc} />}
-      <AvatarFallback className="text-gray-400 text-xs">{avatarFallback}</AvatarFallback>
+      <AvatarFallback>{avatarFallback}</AvatarFallback>
     </Avatar>
 
-    <div className={cn('flex flex-col truncate text-left font-normal text-sm', textSectionClassName)}>
-      <span className="truncate text-foreground">{primaryText}</span>
-      {secondaryText && <span className="truncate text-muted-foreground text-xs">{secondaryText}</span>}
+    <div className={cn(classes.text, textSectionClassName)}>
+      <Text span size="sm" truncate>
+        {primaryText}
+      </Text>
+      {secondaryText && (
+        <Text span size="xs" c="dimmed" truncate>
+          {secondaryText}
+        </Text>
+      )}
     </div>
 
     {rightSideComponent}

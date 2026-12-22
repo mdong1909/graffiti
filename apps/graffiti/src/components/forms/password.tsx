@@ -6,9 +6,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Group } from '@mantine/core';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import classes from './form.module.css';
 
 import { authClient } from '../../client/auth-client';
 import { hasTwoFactorCode, TwoFactorCodeDialog, ZTwoFactorCodeFieldSchema } from './2fa/two-factor-code-dialog';
@@ -105,12 +108,8 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
   return (
     <Form {...form}>
       {/* method="post" so a pre-hydration native submit can't leak passwords into the URL. */}
-      <form
-        method="post"
-        className={cn('flex w-full flex-col gap-y-4', className)}
-        onSubmit={form.handleSubmit(onFormSubmit)}
-      >
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
+      <form method="post" className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
             name="currentPassword"
@@ -152,13 +151,13 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
               </FormItem>
             )}
           />
-        </fieldset>
+        </Fieldset>
 
-        <div className="mt-4 ml-auto">
+        <Group justify="flex-end" mt="md">
           <Button type="submit" loading={isSubmitting}>
             {isSubmitting ? <>Updating password...</> : <>Update password</>}
           </Button>
-        </div>
+        </Group>
       </form>
 
       <TwoFactorCodeDialog<TPasswordFormSchema>

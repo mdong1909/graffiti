@@ -13,6 +13,7 @@ import {
   DEFAULT_CONTENT_VERTICAL_ALIGN,
   EnvelopeContentType,
 } from '@graffiti/lib/types/envelope-content-meta';
+import { cn } from '@graffiti/ui/lib/utils';
 import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
 import { FormField } from '@graffiti/ui/primitives/form/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
@@ -40,6 +41,7 @@ import type {
 } from '~/components/general/envelope-editor/content-settings-form-provider';
 
 import { EnvelopeCanvasActionButton, EnvelopeCanvasActionDivider } from './envelope-canvas-action-bar';
+import classes from './envelope-canvas.module.css';
 
 type EnvelopeCanvasContentActionsProps = {
   content: TLocalContent;
@@ -243,12 +245,9 @@ const ColorAction = ({ title, value, defaultValue, onChange }: ColorActionProps)
       defaultValue={defaultValue}
       onChange={onChange}
       trigger={
-        <button type="button" title={title} className="rounded-md p-1.5 transition-colors hover:bg-muted">
-          <span
-            className="relative block h-3.5 w-3.5 overflow-hidden rounded-full ring-1 ring-black/20 ring-inset dark:ring-white/30"
-            style={{ backgroundColor: value ?? 'transparent' }}
-          >
-            {!value && <span className="absolute -inset-x-1 top-1/2 h-px -translate-y-1/2 rotate-45 bg-destructive" />}
+        <button type="button" title={title} className={classes.colorButton}>
+          <span className={classes.colorSwatch} style={{ backgroundColor: value ?? 'transparent' }}>
+            {!value && <span className={classes.colorSwatchEmpty} />}
           </span>
         </button>
       }
@@ -265,19 +264,15 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          title="Font size"
-          className="rounded-md p-1.5 text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <ALargeSmallIcon className="h-3.5 w-3.5" />
+        <button type="button" title="Font size" className={classes.actionButton}>
+          <ALargeSmallIcon size={14} />
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-48 p-3" onOpenAutoFocus={(event) => event.preventDefault()}>
-        <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Font size</span>
-          <span className="tabular-nums">{value}</span>
+      <PopoverContent className={classes.sliderPopover} onOpenAutoFocus={(event) => event.preventDefault()}>
+        <div className={classes.sliderHeader}>
+          <span className={classes.sliderLabel}>Font size</span>
+          <span className={classes.tabularNums}>{value}</span>
         </div>
 
         <Slider
@@ -306,16 +301,12 @@ const ChoiceAction = <T extends string>({ title, value, options, onChange }: Cho
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          title={title}
-          className="rounded-md p-1.5 text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <CurrentIcon className="h-3.5 w-3.5" />
+        <button type="button" title={title} className={classes.actionButton}>
+          <CurrentIcon size={14} />
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className="flex w-auto gap-0.5 p-1" onOpenAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent className={classes.choicePopover} onOpenAutoFocus={(event) => event.preventDefault()}>
         {options.map((option) => {
           const OptionIcon = option.icon;
 
@@ -326,9 +317,9 @@ const ChoiceAction = <T extends string>({ title, value, options, onChange }: Cho
               title={option.label}
               aria-pressed={option.value === value}
               onClick={() => onChange(option.value)}
-              className="rounded-md p-1.5 text-foreground/70 transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+              className={classes.actionButton}
             >
-              <OptionIcon className="h-4 w-4" />
+              <OptionIcon size={16} />
             </button>
           );
         })}
@@ -346,19 +337,15 @@ const StrokeWidthAction = ({ value, onChange }: StrokeWidthActionProps) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          title="Thickness"
-          className="flex h-[26px] w-[26px] items-center justify-center rounded-md text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <span className="block w-3.5 rounded-full bg-current" style={{ height: Math.max(1.5, Math.min(value, 6)) }} />
+        <button type="button" title="Thickness" className={cn(classes.actionButton, classes.strokeButton)}>
+          <span className={classes.strokeSample} style={{ height: Math.max(1.5, Math.min(value, 6)) }} />
         </button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-48 p-3" onOpenAutoFocus={(event) => event.preventDefault()}>
-        <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Thickness</span>
-          <span className="tabular-nums">{value}</span>
+      <PopoverContent className={classes.sliderPopover} onOpenAutoFocus={(event) => event.preventDefault()}>
+        <div className={classes.sliderHeader}>
+          <span className={classes.sliderLabel}>Thickness</span>
+          <span className={classes.tabularNums}>{value}</span>
         </div>
 
         <Slider

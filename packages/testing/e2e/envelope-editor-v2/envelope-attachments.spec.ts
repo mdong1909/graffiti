@@ -57,7 +57,7 @@ const addAttachment = async (root: Page, { label, url }: { label: string; url: s
   await root.getByRole('button', { name: 'Add', exact: true }).click();
 };
 
-const getAttachmentItems = (root: Page) => root.locator('.rounded-md.border.border-border.p-2');
+const getAttachmentItems = (root: Page) => root.getByTestId('envelope-attachment-item');
 
 const getAttachmentDeleteButtons = (root: Page) => getAttachmentItems(root).locator('button');
 

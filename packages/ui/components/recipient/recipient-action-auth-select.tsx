@@ -5,7 +5,7 @@ import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
 
-import { cn } from '../../lib/utils';
+import classes from './recipient-action-auth-select.module.css';
 
 export interface RecipientActionAuthSelectProps {
   value?: Array<string>;
@@ -48,7 +48,7 @@ export const RecipientActionAuthSelect = ({
   };
 
   return (
-    <div className="relative">
+    <div className={classes.root}>
       <MultiSelect
         value={selectedOptions}
         defaultOptions={defaultOptions}
@@ -56,30 +56,25 @@ export const RecipientActionAuthSelect = ({
         onChange={handleChange}
         disabled={disabled}
         placeholder={placeholder || 'Select authentication methods'}
-        className="bg-background text-muted-foreground"
         maxSelected={4} // Allow selecting up to 4 auth methods
         hideClearAllButton={false}
       />
 
       <Tooltip>
-        <TooltipTrigger
-          className={cn('absolute top-1/2 right-2 -translate-y-1/2', {
-            'right-8': selectedOptions.length > 0,
-          })}
-        >
-          <InfoIcon className="h-4 w-4" />
+        <TooltipTrigger className={classes.trigger} data-has-value={selectedOptions.length > 0 || undefined}>
+          <InfoIcon size={16} />
         </TooltipTrigger>
 
-        <TooltipContent className="max-w-md p-4 text-foreground">
+        <TooltipContent className={classes.tooltip}>
           <h2>
             <strong>Recipient action authentication</strong>
           </h2>
 
           <p>The authentication methods required for recipients to sign fields</p>
 
-          <p className="mt-2">These will override any global settings. Multiple methods can be selected.</p>
+          <p className={classes.note}>These will override any global settings. Multiple methods can be selected.</p>
 
-          <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
+          <ul className={classes.list}>
             <li>
               <strong>Inherit authentication method</strong> - Use the global action signing authentication method
               configured in the "General Settings" step

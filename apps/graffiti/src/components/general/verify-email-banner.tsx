@@ -6,6 +6,8 @@ import { AlertTriangle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { auth } from 'void/client';
 
+import classes from './verify-email-banner.module.css';
+
 export type VerifyEmailBannerProps = {
   email: string;
 };
@@ -72,17 +74,17 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
   return (
     <>
-      <div className="bg-yellow-200 dark:bg-yellow-400">
-        <div className="mx-auto flex max-w-screen-xl items-center justify-center gap-x-4 px-4 py-2 font-medium text-sm text-yellow-900">
-          <div className="flex items-center">
-            <AlertTriangle className="mr-2.5 h-5 w-5" />
+      <div className={classes.banner}>
+        <div className={classes.inner}>
+          <div className={classes.message}>
+            <AlertTriangle size={20} className={classes.icon} />
             Verify your email address to unlock all features.
           </div>
 
           <div>
             <Button
               variant="ghost"
-              className="h-auto px-2.5 py-1.5 text-yellow-900 hover:bg-yellow-100 hover:text-yellow-900 dark:hover:bg-yellow-500"
+              className={classes.button}
               disabled={isButtonDisabled}
               onClick={() => setIsOpen(true)}
               size="sm"

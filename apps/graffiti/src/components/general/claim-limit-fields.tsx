@@ -1,9 +1,11 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Stack, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 
 import { RateLimitArrayInput } from './rate-limit-array-input';
+import classes from './claim-limit-fields.module.css';
 
 /**
  * The rate-limit editor renders its own per-row inline errors, but a submit
@@ -57,7 +59,7 @@ export const ClaimLimitFields = <T extends FieldValues>({
       name={name(group.quotaKey)}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="text-muted-foreground text-xs">Monthly quota</FormLabel>
+          <FormLabel className={classes.quotaLabel}>Monthly quota</FormLabel>
           <FormControl>
             <Input
               type="number"
@@ -90,26 +92,30 @@ export const ClaimLimitFields = <T extends FieldValues>({
   );
 
   return (
-    <div className="space-y-3">
+    <Stack gap="sm">
       <div>
-        <h3 className="font-semibold text-base">Limits</h3>
-        <p className="mt-1 text-muted-foreground text-sm">
+        <Title order={3} size="h5">
+          Limits
+        </Title>
+        <Text mt={4} size="sm" c="dimmed">
           Empty quota means unlimited, 0 blocks the resource. Rate limit windows accept values like 5m, 1h or 24h.
-        </p>
+        </Text>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
-        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+      <div className={classes.table}>
+        <div className={classes.grid}>
           {limitGroups.map((group) => (
-            <div key={group.quotaKey} className="space-y-4 p-4">
-              <h4 className="font-semibold text-sm">{group.title}</h4>
+            <Stack key={group.quotaKey} gap="md" className={classes.group}>
+              <Title order={4} size="h6">
+                {group.title}
+              </Title>
 
               {renderQuotaField(group)}
               {renderRateLimitField(group)}
-            </div>
+            </Stack>
           ))}
         </div>
       </div>
-    </div>
+    </Stack>
   );
 };

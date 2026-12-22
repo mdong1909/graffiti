@@ -30,6 +30,7 @@ import type { z } from 'zod';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { External2faEndpointView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 const ZEditExternal2FAEndpointFormSchema = ZExternal2FAEndpointDataSchema;
 
@@ -92,7 +93,7 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
-      <DialogContent className="max-w-lg" position="center">
+      <DialogContent position="center">
         <DialogHeader>
           <DialogTitle>Edit endpoint</DialogTitle>
 
@@ -101,7 +102,7 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="webhookUrl"
@@ -110,7 +111,7 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
                     <FormLabel required>Endpoint URL</FormLabel>
 
                     <FormControl>
-                      <Input className="bg-background" placeholder="https://" {...field} />
+                      <Input placeholder="https://" {...field} />
                     </FormControl>
 
                     <FormDescription>Must use HTTPS and respond within 5 seconds.</FormDescription>

@@ -8,6 +8,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { Box, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { EditIcon, MoreHorizontalIcon, ScrollTextIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -24,6 +25,8 @@ import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { WebhookExternal2FACard } from '~/components/general/webhook-external-2fa-card';
 import { useCurrentTeam } from '~/providers/team';
+import pageClasses from '~/components/pages/page.module.css';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 import type { Props } from './index.server';
 
@@ -63,10 +66,12 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
         header: 'Webhook',
         cell: ({ row }) => (
           <Link href={`/t/${team.url}/settings/webhooks/${row.original.id}`}>
-            <p className="text-muted-foreground text-xs">{row.original.id}</p>
-            <p className="max-w-sm truncate font-semibold text-foreground text-xs" title={row.original.webhookUrl}>
+            <Text c="dimmed" size="xs">
+              {row.original.id}
+            </Text>
+            <Text size="xs" fw={600} maw="24rem" truncate title={row.original.webhookUrl}>
               {row.original.webhookUrl}
-            </p>
+            </Text>
           </Link>
         ),
       },
@@ -81,9 +86,9 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
       {
         header: 'Listening to',
         cell: ({ row }) => (
-          <p className="text-foreground" title={row.original.events.join(', ')}>
+          <Text inherit title={row.original.events.join(', ')}>
             {row.original.events.length === 1 ? '1 Event' : `${row.original.events.length} Events`}
-          </p>
+          </Text>
         ),
       },
       {
@@ -107,9 +112,9 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
         <WebhookCreateDialog onCreated={() => void refetch()} />
       </SettingsHeader>
 
-      <div className="mb-4">
+      <Box mb="md">
         <WebhookExternal2FACard />
-      </div>
+      </Box>
 
       <DataTable
         columns={columns}
@@ -118,7 +123,7 @@ const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePage
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         emptyState={
-          <div className="flex h-60 flex-col items-center justify-center gap-y-4 text-muted-foreground/60">
+          <div className={pageClasses.emptyState}>
             <p>You have no webhooks yet. Your webhooks will be shown here once you create them.</p>
           </div>
         }
@@ -140,7 +145,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-testid="webhook-table-action-btn">
-        <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
+        <MoreHorizontalIcon className={classes.moreIcon} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" forceMount>
@@ -148,7 +153,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
 
         <DropdownMenuItem asChild>
           <Link href={`/t/${team.url}/settings/webhooks/${webhook.id}`}>
-            <ScrollTextIcon className="mr-2 h-4 w-4" />
+            <ScrollTextIcon className={pageClasses.icon} />
             Logs
           </Link>
         </DropdownMenuItem>
@@ -158,7 +163,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <EditIcon className="mr-2 h-4 w-4" />
+                <EditIcon className={pageClasses.icon} />
                 Edit
               </div>
             </DropdownMenuItem>
@@ -168,7 +173,7 @@ const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
         <WebhookDeleteDialog webhook={webhook}>
           <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
             <div>
-              <Trash2Icon className="mr-2 h-4 w-4" />
+              <Trash2Icon className={pageClasses.icon} />
               Delete
             </div>
           </DropdownMenuItem>

@@ -2,13 +2,16 @@ import { OTPInput, OTPInputContext } from 'input-otp';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
+import classes from './pin-input.module.css';
 
+// input-otp stays: its one hidden input takes a pasted or autofilled code whole, which Mantine's PinInput, one input
+// per digit, does not.
 const PinInput = React.forwardRef<React.ElementRef<typeof OTPInput>, React.ComponentPropsWithoutRef<typeof OTPInput>>(
   ({ className, containerClassName, ...props }, ref) => (
     <OTPInput
       ref={ref}
-      containerClassName={cn('flex items-center gap-2 has-[:disabled]:opacity-50', containerClassName)}
-      className={cn('disabled:cursor-not-allowed', className)}
+      containerClassName={cn(classes.container, containerClassName)}
+      className={cn(classes.input, className)}
       {...props}
     />
   ),
@@ -17,7 +20,7 @@ const PinInput = React.forwardRef<React.ElementRef<typeof OTPInput>, React.Compo
 PinInput.displayName = 'PinInput';
 
 const PinInputGroup = React.forwardRef<React.ElementRef<'div'>, React.ComponentPropsWithoutRef<'div'>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn('flex items-center', className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} className={cn(classes.group, className)} {...props} />,
 );
 
 PinInputGroup.displayName = 'PinInputGroup';
@@ -30,19 +33,11 @@ const PinInputSlot = React.forwardRef<
   const { char, hasFakeCaret, isActive } = context.slots[index];
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        'relative flex h-10 w-10 items-center justify-center border-input border-y border-r font-mono shadow-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md',
-        isActive && 'z-10 ring-1 ring-ring',
-        className,
-      )}
-      {...props}
-    >
+    <div ref={ref} data-active={isActive || undefined} className={cn(classes.slot, className)} {...props}>
       {char}
       {hasFakeCaret && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
+        <div className={classes.caretFrame}>
+          <div className={classes.caret} />
         </div>
       )}
     </div>

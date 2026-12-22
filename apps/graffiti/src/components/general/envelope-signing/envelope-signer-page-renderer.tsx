@@ -26,6 +26,7 @@ import { EnvelopeRecipientFieldTooltip } from '@graffiti/ui/components/document/
 import { EnvelopeFieldGroupBar } from '@graffiti/ui/components/field/envelope-field-group-bar';
 import { EnvelopeFieldToolTip } from '@graffiti/ui/components/field/envelope-field-tooltip';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
+import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { AnimatePresence } from 'framer-motion';
 import Konva from 'konva';
@@ -47,6 +48,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from '../document-signing/document-signing-auth-provider';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { useEnvelopeSigningFieldGroups } from './envelope-signing-field-group-provider';
+import classes from './envelope-signer-page-renderer.module.css';
 
 type GenericLocalField = TEnvelope['fields'][number] & {
   recipient: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>;
@@ -732,7 +734,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className="konva-container absolute inset-0 z-10 w-full" ref={konvaContainer}></div>
+      <div className={cn('konva-container', classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

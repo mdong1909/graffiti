@@ -1,56 +1,141 @@
-import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { Tabs as MantineTabs } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
+import type { ReactNode } from 'react';
 import * as React from 'react';
+import { Slot } from './slot';
 
 import { cn } from '../lib/utils';
+import classes from './tabs.module.css';
 
-const Tabs = TabsPrimitive.Root;
+type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+};
 
-const TabsList = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      'inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground',
-      className,
-    )}
-    {...props}
-  />
-));
+const TabsValueContext = React.createContext<string | null>(null);
 
-TabsList.displayName = TabsPrimitive.List.displayName;
+// Radix took `""` as a tab's value (an "All" tab); Mantine refuses it, so it travels as this instead.
+const EMPTY_VALUE = '__empty__';
 
-const TabsTrigger = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 font-medium text-sm ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm',
-      className,
-    )}
-    {...props}
-  />
-));
+const toMantineValue = (value: string) => (value === '' ? EMPTY_VALUE : value);
 
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+const fromMantineValue = (value: string) => (value === EMPTY_VALUE ? '' : value);
 
-const TabsContent = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
-    className={cn(
-      'mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      className,
-    )}
-    {...props}
-  />
-));
+// Radix's API on Mantine's tabs. The selected value is tracked here as well, so each trigger can carry Radix's
+// `data-state`, which the E2E fixtures read.
+const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
+  ({ value, defaultValue, onValueChange, className, children, ...props }, ref) => {
+    const [selected, setSelected] = useUncontrolled<string | null>({
+      value,
+      defaultValue,
+      finalValue: null,
+      onChange: (next) => {
+        if (next !== null) {
+          onValueChange?.(fromMantineValue(next));
+        }
+      },
+    });
 
-TabsContent.displayName = TabsPrimitive.Content.displayName;
+    return (
+      <TabsValueContext.Provider value={selected}>
+        <MantineTabs
+          ref={ref}
+          unstyled
+          keepMounted={false}
+          value={selected === null ? null : toMantineValue(selected)}
+          onChange={(next) => setSelected(next === null ? null : fromMantineValue(next))}
+          className={className}
+          {...props}
+        >
+          {children}
+        </MantineTabs>
+      </TabsValueContext.Provider>
+    );
+  },
+);
+
+Tabs.displayName = 'Tabs';
+
+const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, children, ...props }, ref) => (
+    <MantineTabs.List ref={ref} className={cn(classes.list, className)} {...props}>
+      {children}
+    </MantineTabs.List>
+  ),
+);
+
+TabsList.displayName = 'TabsList';
+
+type TabsTriggerProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value'> & {
+  value: string;
+
+  /** Draws the tab on its one child, such as a `Link`, instead of a `<button>`. */
+  asChild?: boolean;
+};
+
+const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
+  ({ value, asChild = false, className, children, ...props }, ref) => {
+    const selected = React.useContext(TabsValueContext);
+
+    const shared = {
+      value: toMantineValue(value),
+      className: cn(classes.trigger, className),
+      'data-state': selected === value ? 'active' : 'inactive',
+    };
+
+    if (asChild) {
+      const child = React.Children.only(children);
+
+      if (!React.isValidElement<{ children?: ReactNode }>(child)) {
+        return null;
+      }
+
+      return (
+        <MantineTabs.Tab
+          {...shared}
+          {...props}
+          renderRoot={({ children: inner, ...rootProps }: React.HTMLAttributes<HTMLElement>) => (
+            <Slot {...rootProps}>{React.cloneElement(child, undefined, inner)}</Slot>
+          )}
+        >
+          {child.props.children}
+        </MantineTabs.Tab>
+      );
+    }
+
+    return (
+      <MantineTabs.Tab ref={ref} {...shared} {...props}>
+        {children}
+      </MantineTabs.Tab>
+    );
+  },
+);
+
+TabsTrigger.displayName = 'TabsTrigger';
+
+type TabsContentProps = React.HTMLAttributes<HTMLDivElement> & {
+  value: string;
+};
+
+const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
+  ({ value, className, children, ...props }, ref) => {
+    const selected = React.useContext(TabsValueContext);
+
+    return (
+      <MantineTabs.Panel
+        ref={ref}
+        value={toMantineValue(value)}
+        className={cn(classes.content, className)}
+        data-state={selected === value ? 'active' : 'inactive'}
+        {...props}
+      >
+        {children}
+      </MantineTabs.Panel>
+    );
+  },
+);
+
+TabsContent.displayName = 'TabsContent';
 
 export { Tabs, TabsContent, TabsList, TabsTrigger };

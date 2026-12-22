@@ -13,12 +13,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { authClient } from '../../../client/auth-client';
+import formClasses from '../form.module.css';
 
 const ZDisable2FAForm = z.object({
   password: z.string().min(1, { message: 'Password is required' }),
@@ -81,7 +83,7 @@ export const DisableAuthenticatorAppDialog = () => {
   return (
     <Dialog open={isOpen} onOpenChange={onCloseTwoFactorDisableDialog}>
       <DialogTrigger asChild={true}>
-        <Button className="flex-shrink-0" variant="destructive">
+        <Button className={formClasses.noShrink} variant="destructive">
           Disable 2FA
         </Button>
       </DialogTrigger>
@@ -95,7 +97,7 @@ export const DisableAuthenticatorAppDialog = () => {
 
         <Form {...disable2FAForm}>
           <form onSubmit={disable2FAForm.handleSubmit(onDisable2FAFormSubmit)}>
-            <fieldset className="flex flex-col gap-y-4" disabled={isDisable2FASubmitting}>
+            <Fieldset variant="unstyled" className={formClasses.stack} disabled={isDisable2FASubmitting}>
               <FormField
                 name="password"
                 control={disable2FAForm.control}
@@ -119,7 +121,7 @@ export const DisableAuthenticatorAppDialog = () => {
                   Disable 2FA
                 </Button>
               </DialogFooter>
-            </fieldset>
+            </Fieldset>
           </form>
         </Form>
       </DialogContent>

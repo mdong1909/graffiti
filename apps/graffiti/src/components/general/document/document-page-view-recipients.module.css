@@ -1,0 +1,71 @@
+@layer app {
+  .editLink {
+    display: flex;
+    align-items: center;
+    margin-inline-start: 0.5rem;
+    color: inherit;
+  }
+
+  .list {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 1.5rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .email,
+  .expires,
+  .rejectionReason {
+    margin: 0;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .email {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .role {
+    margin: 0;
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 70%, transparent);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+  }
+
+  .badgeIcon {
+    margin-inline-end: 0.25rem;
+  }
+
+  .expires {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .rejectionTitle {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .rejectionReason {
+    margin-top: 0.25rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .copy[data-highlight] {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}

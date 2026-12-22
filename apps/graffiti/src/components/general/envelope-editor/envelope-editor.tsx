@@ -1,7 +1,6 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import type { EnvelopeEditorStep } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
@@ -36,6 +35,7 @@ import { EnvelopeEditorFieldsPage } from './envelope-editor-fields-page';
 import EnvelopeEditorHeader from './envelope-editor-header';
 import { EnvelopeEditorPreviewPage } from './envelope-editor-preview-page';
 import { EnvelopeEditorUploadPage } from './envelope-editor-upload-page';
+import classes from './envelope-editor.module.css';
 
 type EnvelopeEditorStepData = {
   id: EnvelopeEditorStep;
@@ -142,22 +142,18 @@ export const EnvelopeEditor = () => {
   const currentStepData = envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
 
   return (
-    <div className="h-screen w-screen bg-envelope-editor-background">
+    <div className={classes.root}>
       <EnvelopeEditorHeader />
 
       {/* Main Content Area */}
-      <div className="flex h-[calc(100vh-4rem)] w-screen">
+      <div className={classes.body}>
         {/* Left Section - Step Navigation */}
-        <div
-          className={cn('flex w-80 flex-shrink-0 flex-col overflow-y-auto border-border border-r bg-background py-4', {
-            'w-14': minimizeLeftSidebar,
-          })}
-        >
+        <div data-minimized={minimizeLeftSidebar || undefined} className={classes.sidebar}>
           {/* Left section step selector. */}
           {minimizeLeftSidebar ? (
-            <div className="flex justify-center px-4">
-              <div className="relative flex h-10 w-10 items-center justify-center">
-                <svg className="size-10 -rotate-90" viewBox="0 0 40 40" aria-hidden>
+            <div className={classes.progressRingBox}>
+              <div className={classes.progressRing}>
+                <svg className={classes.progressRingSvg} viewBox="0 0 40 40" aria-hidden>
                   {/* Track circle */}
                   <circle
                     cx="20"
@@ -166,7 +162,7 @@ export const EnvelopeEditor = () => {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3"
-                    className="text-muted"
+                    className={classes.progressTrack}
                   />
                   {/* Progress arc */}
                   <motion.circle
@@ -177,7 +173,7 @@ export const EnvelopeEditor = () => {
                     stroke="currentColor"
                     strokeWidth="3"
                     strokeLinecap="round"
-                    className="text-primary"
+                    className={classes.progressFill}
                     strokeDasharray={2 * Math.PI * 16}
                     initial={false}
                     animate={{
@@ -187,26 +183,26 @@ export const EnvelopeEditor = () => {
                     transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                   />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center font-semibold text-[10px] text-foreground">
+                <span className={classes.progressRingLabel}>
                   {currentStepData.order}/{envelopeEditorSteps.length}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="px-4">
-              <h3 className="flex items-end justify-between font-semibold text-foreground text-sm">
+            <div className={classes.progress}>
+              <h3 className={classes.heading}>
                 {isDocument ? <>Document Editor</> : <>Template Editor</>}
 
-                <span className="ml-2 rounded border bg-muted/50 px-2 py-0.5 text-muted-foreground text-xs">
+                <span className={classes.stepCount}>
                   Step {currentStepData.order}/{envelopeEditorSteps.length}
                 </span>
               </h3>
 
-              <div className="relative my-4 h-[4px] rounded-md bg-muted">
+              <div className={classes.progressBar}>
                 <motion.div
                   layout="size"
                   layoutId="document-flow-container-step"
-                  className="absolute inset-y-0 left-0 bg-primary"
+                  className={classes.progressBarFill}
                   style={{
                     width: `${(100 / envelopeEditorSteps.length) * (currentStepData.order ?? 0)}%`,
                   }}
@@ -215,12 +211,7 @@ export const EnvelopeEditor = () => {
             </div>
           )}
 
-          <div
-            className={cn('space-y-3', {
-              'px-4': !minimizeLeftSidebar,
-              'mt-4 flex flex-col items-center': minimizeLeftSidebar,
-            })}
-          >
+          <div className={classes.steps}>
             {envelopeEditorSteps.map((step) => {
               const Icon = step.icon;
               const isActive = searchParamsStep === step.id;
@@ -230,41 +221,19 @@ export const EnvelopeEditor = () => {
                   key={step.id}
                   data-testid={`envelope-editor-step-${step.id}`}
                   type="button"
-                  className={cn(
-                    `cursor-pointer rounded-lg text-left transition-colors ${
-                      isActive
-                        ? 'border border-green-200 bg-green-50 dark:border-green-500/20 dark:bg-green-500/10'
-                        : 'border border-gray-200 hover:bg-gray-50 dark:border-gray-400/20 dark:hover:bg-gray-400/10'
-                    }`,
-                    {
-                      'p-3': !minimizeLeftSidebar,
-                    },
-                  )}
+                  data-active={isActive || undefined}
+                  className={classes.step}
                   onClick={() => void navigateToStep(step.id)}
                 >
-                  <div className="flex items-center space-x-3">
-                    <div
-                      className={`rounded border p-2 ${
-                        isActive
-                          ? 'border-green-200 bg-green-50 dark:border-green-500/20 dark:bg-green-500/10'
-                          : 'border-gray-100 bg-gray-100 dark:border-gray-400/20 dark:bg-gray-400/10'
-                      }`}
-                    >
-                      <Icon className={`h-4 w-4 ${isActive ? 'text-green-600' : 'text-gray-600'}`} />
+                  <div className={classes.stepRow}>
+                    <div className={classes.stepIcon}>
+                      <Icon size={16} />
                     </div>
 
                     {!minimizeLeftSidebar && (
                       <div>
-                        <div
-                          className={`font-medium text-sm ${
-                            isActive
-                              ? 'text-green-900 dark:text-green-400'
-                              : 'text-foreground dark:text-muted-foreground'
-                          }`}
-                        >
-                          {step.title}
-                        </div>
-                        <div className="text-muted-foreground text-xs">{step.description}</div>
+                        <div className={classes.stepTitle}>{step.title}</div>
+                        <div className={classes.stepDescription}>{step.description}</div>
                       </div>
                     )}
                   </div>
@@ -273,28 +242,22 @@ export const EnvelopeEditor = () => {
             })}
           </div>
 
-          <Separator
-            className={cn('my-6', {
-              'mx-auto mb-4 w-4/5': minimizeLeftSidebar,
-            })}
-          />
+          <Separator className={classes.separator} />
 
           {/* Quick Actions. */}
-          <div
-            className={cn('space-y-3 px-4 [&_.lucide]:text-muted-foreground', {
-              'px-2': minimizeLeftSidebar,
-            })}
-          >
-            {!minimizeLeftSidebar && <h4 className="font-semibold text-foreground text-sm">Quick Actions</h4>}
+          <div className={classes.actions}>
+            {!minimizeLeftSidebar && <h4 className={classes.actionsHeading}>Quick Actions</h4>}
 
             {editorConfig.settings && (
               <EnvelopeEditorSettingsDialog
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Settings">
-                    <SettingsIcon className="h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={classes.action} title="Settings">
+                    <SettingsIcon size={16} />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">{isDocument ? <>Document Settings</> : <>Template Settings</>}</span>
+                      <span className={classes.actionLabel}>
+                        {isDocument ? <>Document Settings</> : <>Template Settings</>}
+                      </span>
                     )}
                   </Button>
                 }
@@ -306,10 +269,10 @@ export const EnvelopeEditor = () => {
                 <EnvelopeDistributeDialog
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Send Envelope">
-                      <SendIcon className="h-4 w-4" />
+                    <Button variant="ghost" size="sm" className={classes.action} title="Send Envelope">
+                      <SendIcon size={16} />
 
-                      {!minimizeLeftSidebar && <span className="ml-2">Send Document</span>}
+                      {!minimizeLeftSidebar && <span className={classes.actionLabel}>Send Document</span>}
                     </Button>
                   }
                 />
@@ -317,10 +280,10 @@ export const EnvelopeEditor = () => {
                 <EnvelopeRedistributeDialog
                   envelope={envelope}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Resend Envelope">
-                      <SendIcon className="h-4 w-4" />
+                    <Button variant="ghost" size="sm" className={classes.action} title="Resend Envelope">
+                      <SendIcon size={16} />
 
-                      {!minimizeLeftSidebar && <span className="ml-2">Resend Document</span>}
+                      {!minimizeLeftSidebar && <span className={classes.actionLabel}>Resend Document</span>}
                     </Button>
                   }
                 />
@@ -332,11 +295,13 @@ export const EnvelopeEditor = () => {
                 envelopeId={envelope.id}
                 envelopeType={envelope.type}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Duplicate Envelope">
-                    <CopyPlusIcon className="h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={classes.action} title="Duplicate Envelope">
+                    <CopyPlusIcon size={16} />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">{isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}</span>
+                      <span className={classes.actionLabel}>
+                        {isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}
+                      </span>
                     )}
                   </Button>
                 }
@@ -349,10 +314,10 @@ export const EnvelopeEditor = () => {
                 envelopeStatus={envelope.status}
                 envelopeItems={envelope.envelopeItems}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Download PDF">
-                    <DownloadCloudIcon className="h-4 w-4" />
+                  <Button variant="ghost" size="sm" className={classes.action} title="Download PDF">
+                    <DownloadCloudIcon size={16} />
 
-                    {!minimizeLeftSidebar && <span className="ml-2">Download PDF</span>}
+                    {!minimizeLeftSidebar && <span className={classes.actionLabel}>Download PDF</span>}
                   </Button>
                 }
               />
@@ -366,17 +331,13 @@ export const EnvelopeEditor = () => {
                 title={envelope.title}
                 canManageDocument={true}
                 trigger={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-start"
-                    title="Delete Envelope"
-                  >
-                    <Trash2Icon className="h-4 w-4" />
+                  <Button type="button" variant="ghost" size="sm" className={classes.action} title="Delete Envelope">
+                    <Trash2Icon size={16} />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">{isDocument ? <>Delete Document</> : <>Delete Template</>}</span>
+                      <span className={classes.actionLabel}>
+                        {isDocument ? <>Delete Document</> : <>Delete Template</>}
+                      </span>
                     )}
                   </Button>
                 }
@@ -394,23 +355,15 @@ export const EnvelopeEditor = () => {
           </div>
 
           {/* Footer of left sidebar. */}
-          <div
-            className={cn('mt-auto px-4', {
-              'px-2': minimizeLeftSidebar,
-            })}
-          >
-            <Button
-              variant="ghost"
-              className={cn('w-full justify-start', {
-                'flex items-center justify-center': minimizeLeftSidebar,
-              })}
-              asChild
-            >
+          <div className={classes.footer}>
+            <Button variant="ghost" className={classes.action} asChild>
               <Link href={toHref(relativePath.basePath)}>
-                <ArrowLeftIcon className="h-4 w-4 flex-shrink-0" />
+                <ArrowLeftIcon className={classes.actionIcon} size={16} />
 
                 {!minimizeLeftSidebar && (
-                  <span className="ml-2">{isDocument ? <>Return to documents</> : <>Return to templates</>}</span>
+                  <span className={classes.actionLabel}>
+                    {isDocument ? <>Return to documents</> : <>Return to templates</>}
+                  </span>
                 )}
               </Link>
             </Button>
@@ -418,14 +371,14 @@ export const EnvelopeEditor = () => {
         </div>
 
         {/* Main Content - Changes based on current step */}
-        <div className="flex-1 overflow-y-auto">
+        <div className={classes.main}>
           {match({
             pageToRender,
             allowUploadAndRecipientStep,
             allowAddFieldsStep,
             allowPreviewStep,
           })
-            .with({ pageToRender: 'loading' }, () => <SpinnerBox className="py-32" />)
+            .with({ pageToRender: 'loading' }, () => <SpinnerBox className={classes.loading} />)
             .with({ pageToRender: 'upload', allowUploadAndRecipientStep: true }, () => <EnvelopeEditorUploadPage />)
             .with({ pageToRender: 'addFields', allowAddFieldsStep: true }, () => <EnvelopeEditorFieldsPage />)
             .with({ pageToRender: 'preview', allowPreviewStep: true }, () => <EnvelopeEditorPreviewPage />)

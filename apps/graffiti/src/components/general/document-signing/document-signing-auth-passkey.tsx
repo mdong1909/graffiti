@@ -8,6 +8,7 @@ import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack } from '@mantine/core';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -19,6 +20,8 @@ import { postAccountRoute } from '~/client/account-route';
 import { PasskeyCreateDialog } from '~/components/dialogs/passkey-create-dialog';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthPasskeyProps = {
   actionTarget?: 'FIELD' | 'DOCUMENT';
@@ -113,7 +116,7 @@ export const DocumentSigningAuthPasskey = ({
 
   if (!browserSupportsWebAuthn()) {
     return (
-      <div className="space-y-4">
+      <Stack gap="md">
         <Alert variant="warning">
           <AlertDescription>
             {match({ role: recipient.role, actionTarget })
@@ -156,21 +159,21 @@ export const DocumentSigningAuthPasskey = ({
             Close
           </Button>
         </DialogFooter>
-      </div>
+      </Stack>
     );
   }
 
   if (passkeyData.isInitialLoading || (passkeyData.isError && passkeyData.passkeys.length === 0)) {
     return (
-      <div className="flex h-28 items-center justify-center">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className={classes.loaderBox}>
+        <Loader className={classes.spinner} />
       </div>
     );
   }
 
   if (passkeyData.isError) {
     return (
-      <div className="h-28 space-y-4">
+      <Stack gap="md" h={112}>
         <Alert variant="destructive">
           <AlertDescription>Something went wrong while loading your passkeys.</AlertDescription>
         </Alert>
@@ -184,13 +187,13 @@ export const DocumentSigningAuthPasskey = ({
             Retry
           </Button>
         </DialogFooter>
-      </div>
+      </Stack>
     );
   }
 
   if (passkeyData.passkeys.length === 0) {
     return (
-      <div className="space-y-4">
+      <Stack gap="md">
         <Alert variant="warning">
           <AlertDescription>
             {match({ role: recipient.role, actionTarget })
@@ -235,7 +238,7 @@ export const DocumentSigningAuthPasskey = ({
 
           <PasskeyCreateDialog onSuccess={async () => refetchPasskeys()} trigger={<Button>Setup</Button>} />
         </DialogFooter>
-      </div>
+      </Stack>
     );
   }
 
@@ -243,7 +246,7 @@ export const DocumentSigningAuthPasskey = ({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)}>
         <fieldset disabled={isCurrentlyAuthenticating}>
-          <div className="space-y-4">
+          <Stack gap="md">
             <FormField
               control={form.control}
               name="passkeyId"
@@ -253,7 +256,7 @@ export const DocumentSigningAuthPasskey = ({
 
                   <FormControl>
                     <Select {...field} onValueChange={field.onChange}>
-                      <SelectTrigger className="bg-background text-muted-foreground">
+                      <SelectTrigger className={classes.selectMuted}>
                         <SelectValue data-testid="documentAccessSelectValue" placeholder="Select passkey" />
                       </SelectTrigger>
 
@@ -290,7 +293,7 @@ export const DocumentSigningAuthPasskey = ({
                 Sign
               </Button>
             </DialogFooter>
-          </div>
+          </Stack>
         </fieldset>
       </form>
     </Form>

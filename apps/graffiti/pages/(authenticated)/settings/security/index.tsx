@@ -1,7 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { isSigninEnabledForProvider } from '@graffiti/lib/constants/auth';
-import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Stack } from '@mantine/core';
 import { Link } from '@void/react';
 
 import { DisableAuthenticatorAppDialog } from '../../../../src/components/forms/2fa/disable-authenticator-app-dialog';
@@ -10,6 +10,7 @@ import { ViewRecoveryCodesDialog } from '../../../../src/components/forms/2fa/vi
 import { PasswordForm } from '../../../../src/components/forms/password';
 import { PasswordSetupRequestButton } from '../../../../src/components/forms/password-setup-request-button';
 import { SettingsHeader } from '../../../../src/components/general/settings-header';
+import { SettingsActionAlert } from '../../../../src/components/pages/settings/settings-action-alert';
 
 import type { Props } from './index.server';
 
@@ -22,110 +23,85 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
     <div>
       <SettingsHeader title="Security" subtitle="Here you can manage your password and security settings." />
 
-      {hasEmailPasswordAccount && <PasswordForm user={user} />}
+      <Stack gap="lg">
+        {hasEmailPasswordAccount && <PasswordForm user={user} />}
 
-      {!hasEmailPasswordAccount && isEmailPasswordSigninEnabled && (
-        <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-          <div className="mb-4 sm:mb-0">
-            <AlertTitle>Set a password</AlertTitle>
+        {!hasEmailPasswordAccount && isEmailPasswordSigninEnabled && (
+          <SettingsActionAlert
+            title="Set a password"
+            description={
+              <>
+                Your account has no password. Add one to sign in with your email and to sign documents that require it.
+                We'll email you a link.
+              </>
+            }
+            action={<PasswordSetupRequestButton />}
+          />
+        )}
 
-            <AlertDescription className="mr-4">
-              Your account has no password. Add one to sign in with your email and to sign documents that require it.
-              We'll email you a link.
-            </AlertDescription>
-          </div>
-
-          <PasswordSetupRequestButton />
-        </Alert>
-      )}
-
-      <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-        <div className="mb-4 sm:mb-0">
-          <AlertTitle>Two factor authentication</AlertTitle>
-
-          <AlertDescription className="mr-4">
-            {hasEmailPasswordAccount ? (
+        <SettingsActionAlert
+          title="Two factor authentication"
+          description={
+            hasEmailPasswordAccount ? (
               <>
                 Add an authenticator to serve as a secondary authentication method when signing in, or when signing
                 documents.
               </>
             ) : (
               <>Add an authenticator to serve as a secondary authentication method for signing documents.</>
-            )}
-          </AlertDescription>
-        </div>
+            )
+          }
+          action={user.twoFactorEnabled ? <DisableAuthenticatorAppDialog /> : <EnableAuthenticatorAppDialog />}
+        />
 
-        {user.twoFactorEnabled ? <DisableAuthenticatorAppDialog /> : <EnableAuthenticatorAppDialog />}
-      </Alert>
+        {user.twoFactorEnabled && (
+          <SettingsActionAlert
+            title="Recovery codes"
+            description="Two factor authentication recovery codes are used to access your account in the event that you lose access to your authenticator app."
+            action={<ViewRecoveryCodesDialog />}
+          />
+        )}
 
-      {user.twoFactorEnabled && (
-        <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-          <div className="mb-4 sm:mb-0">
-            <AlertTitle>Recovery codes</AlertTitle>
+        <SettingsActionAlert
+          title="Passkeys"
+          description="Allows authenticating using biometrics, password managers, hardware keys, etc."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/settings/security/passkeys">Manage passkeys</Link>
+            </Button>
+          }
+        />
 
-            <AlertDescription className="mr-4">
-              Two factor authentication recovery codes are used to access your account in the event that you lose access
-              to your authenticator app.
-            </AlertDescription>
-          </div>
+        <SettingsActionAlert
+          title="Recent activity"
+          description="View all recent security activity related to your account."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/settings/security/activity">View activity</Link>
+            </Button>
+          }
+        />
 
-          <ViewRecoveryCodesDialog />
-        </Alert>
-      )}
+        <SettingsActionAlert
+          title="Active sessions"
+          description="View and manage all active sessions for your account."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/settings/security/sessions">Manage sessions</Link>
+            </Button>
+          }
+        />
 
-      <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-        <div className="mb-4 sm:mb-0">
-          <AlertTitle>Passkeys</AlertTitle>
-
-          <AlertDescription className="mr-4">
-            Allows authenticating using biometrics, password managers, hardware keys, etc.
-          </AlertDescription>
-        </div>
-
-        <Button asChild variant="outline" className="bg-background">
-          <Link href="/settings/security/passkeys">Manage passkeys</Link>
-        </Button>
-      </Alert>
-
-      <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-        <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>Recent activity</AlertTitle>
-
-          <AlertDescription className="mr-2">
-            View all recent security activity related to your account.
-          </AlertDescription>
-        </div>
-
-        <Button asChild variant="outline" className="bg-background">
-          <Link href="/settings/security/activity">View activity</Link>
-        </Button>
-      </Alert>
-
-      <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-        <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>Active sessions</AlertTitle>
-
-          <AlertDescription className="mr-2">View and manage all active sessions for your account.</AlertDescription>
-        </div>
-
-        <Button asChild variant="outline" className="bg-background">
-          <Link href="/settings/security/sessions">Manage sessions</Link>
-        </Button>
-      </Alert>
-
-      <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
-        <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>Linked Accounts</AlertTitle>
-
-          <AlertDescription className="mr-2">
-            View and manage all login methods linked to your account.
-          </AlertDescription>
-        </div>
-
-        <Button asChild variant="outline" className="bg-background">
-          <Link href="/settings/security/linked-accounts">Manage linked accounts</Link>
-        </Button>
-      </Alert>
+        <SettingsActionAlert
+          title="Linked Accounts"
+          description="View and manage all login methods linked to your account."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/settings/security/linked-accounts">Manage linked accounts</Link>
+            </Button>
+          }
+        />
+      </Stack>
     </div>
   );
 }

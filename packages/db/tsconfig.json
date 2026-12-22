@@ -1,5 +1,5 @@
 {
   "extends": "@graffiti/tsconfig/react-library.json",
-  "include": ["."],
+  "include": [".", "../ui/css-modules.d.ts"],
   "exclude": ["dist", "build", "node_modules"]
 }

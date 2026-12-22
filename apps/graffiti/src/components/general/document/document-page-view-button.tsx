@@ -12,6 +12,8 @@ import { toHref } from '~/client/href';
 import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 
+import classes from './document-page-view-button.module.css';
+
 export type DocumentPageViewButtonProps = {
   envelope: TDocumentPageEnvelope;
 };
@@ -39,24 +41,24 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     isExpired,
   })
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
-      <Button className="w-full" asChild>
+      <Button className={classes.button} asChild>
         <a href={`/sign/${recipient?.token}`}>
           {match(role)
             .with(RecipientRole.SIGNER, () => (
               <>
-                <Pencil className="mr-2 -ml-1 h-4 w-4" />
+                <Pencil size={16} className={classes.icon} />
                 Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
-                <CheckCircle className="mr-2 -ml-1 h-4 w-4" />
+                <CheckCircle size={16} className={classes.icon} />
                 Approve
               </>
             ))
             .otherwise(() => (
               <>
-                <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
+                <EyeIcon size={16} className={classes.icon} />
                 View
               </>
             ))}
@@ -64,7 +66,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
       </Button>
     ))
     .with({ isComplete: false }, () => (
-      <Button className="w-full" asChild>
+      <Button className={classes.button} asChild>
         <Link href={toHref(formatPath)}>Edit</Link>
       </Button>
     ))
@@ -75,8 +77,8 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         envelopeItems={envelope.envelopeItems}
         token={recipient?.token}
         trigger={
-          <Button className="w-full">
-            <Download className="mr-2 -ml-1 inline h-4 w-4" />
+          <Button className={classes.button}>
+            <Download size={16} className={classes.icon} />
             Download
           </Button>
         }

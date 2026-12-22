@@ -1,0 +1,159 @@
+@layer app {
+  .trigger {
+    flex-shrink: 0;
+  }
+
+  /*
+   * A fixed height the fields area shares out, capped at what the modal leaves of the screen, so
+   * the footer stays inside the dialog however short the window is.
+   */
+  .content {
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    width: 100%;
+    max-width: 64rem;
+    height: min(57.5rem, calc(100dvh - 2 * var(--modal-y-offset, 5dvh)));
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 20rem;
+    border-right: 1px solid var(--mantine-color-default-border);
+    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 20%, transparent);
+  }
+
+  .sidebarHeader {
+    padding: 1.5rem 1.5rem 1rem;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem 0.5rem;
+    margin-bottom: 2rem;
+    padding-inline: 1rem;
+  }
+
+  .tab {
+    width: 100%;
+  }
+
+  .tab :global(.mantine-Button-inner) {
+    justify-content: flex-start;
+  }
+
+  .tab[data-active] {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .tabIcon {
+    margin-right: 0.5rem;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .mainHeader {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 1.5rem;
+    overflow-y: auto;
+    border: 0;
+    min-width: 0;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .infoIcon {
+    margin-inline: 0.5rem;
+  }
+
+  .fullWidth {
+    width: 100%;
+  }
+
+  .tooltip {
+    max-width: 20rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .tooltipWide {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 28rem;
+    padding: 1rem;
+    color: var(--mantine-color-text);
+  }
+
+  .tooltipList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0 0 0 0.875rem;
+    padding: 0.5rem 0;
+    list-style: disc outside;
+  }
+
+  .tooltipPadded {
+    padding: 1rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .optional {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .message {
+    height: 4rem;
+    resize: none;
+  }
+
+  .footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .tabs {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      width: 100%;
+    }
+  }
+}

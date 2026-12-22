@@ -12,9 +12,13 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import shared from './dialogs.module.css';
+import classes from './sign-field-dialogs.module.css';
 
 const createSignFieldTextFormSchema = ({
   isInserted,
@@ -97,12 +101,12 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
           <DialogHeader>
             <DialogTitle>{fieldMeta?.label || <>Enter Text</>}</DialogTitle>
 
-            <DialogDescription className="mt-4">Please enter a value</DialogDescription>
+            <DialogDescription className={shared.spaced}>Please enter a value</DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onFormSubmit)}>
-              <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
                 <FormField
                   control={form.control}
                   name="text"
@@ -111,46 +115,39 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
 
                     return (
                       <FormItem>
-                        {/* The dialog doesn't scroll, so the max height leaves 20rem for its title and buttons. */}
                         <FormControl>
                           <Textarea
                             id="custom-text"
                             placeholder={fieldMeta?.placeholder ?? 'Enter your text here'}
-                            className={cn(
-                              'h-auto max-h-[calc(100dvh-20rem)] min-h-20 w-full rounded-md [field-sizing:content]',
-                              {
-                                'border-2 border-red-300 text-left ring-2 ring-red-200 ring-offset-2 ring-offset-red-200 focus-visible:border-red-400 focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:ring-offset-2 focus-visible:ring-offset-red-200':
-                                  fieldState.error,
-                              },
-                            )}
+                            className={cn(classes.field, classes.textArea)}
                             {...field}
                           />
                         </FormControl>
 
                         {(fieldState.error !== undefined || isCounterVisible || isInserted) && (
-                          <div className="flex items-center gap-x-4 text-sm">
-                            <FormMessage className="text-sm" />
+                          <div className={classes.meta}>
+                            <FormMessage />
 
                             {isCounterVisible &&
                               (field.value.length <= characterLimit ? (
-                                <span className="text-muted-foreground">
+                                <Text span c="dimmed" size="sm">
                                   {characterLimit - field.value.length === 1
                                     ? `${characterLimit - field.value.length} character remaining`
                                     : `${characterLimit - field.value.length} characters remaining`}
-                                </span>
+                                </Text>
                               ) : (
-                                <span className="text-destructive">
+                                <Text span c="red" size="sm">
                                   {field.value.length - characterLimit === 1
                                     ? `${field.value.length - characterLimit} character over the limit`
                                     : `${field.value.length - characterLimit} characters over the limit`}
-                                </span>
+                                </Text>
                               ))}
 
                             {isInserted && (
                               <Button
                                 type="button"
                                 variant="link"
-                                className="ml-auto h-auto p-0 text-destructive"
+                                className={classes.remove}
                                 onClick={() => call.end({ action: 'remove' })}
                               >
                                 Remove

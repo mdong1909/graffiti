@@ -2,6 +2,7 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import type { EnvelopeItem } from '@graffiti/db/types';
 import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -13,6 +14,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -20,6 +22,8 @@ import { useFateClient } from 'react-fate';
 import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
 import { fetchEnvelopeItemsByToken } from '~/client/signing/sign-routes';
 import { useOptionalCurrentTeam } from '~/providers/team';
+
+import classes from './envelope-download-dialog.module.css';
 
 type EnvelopeItemToDownload = Pick<EnvelopeItem, 'id' | 'envelopeId' | 'title' | 'order'>;
 
@@ -136,49 +140,45 @@ export const EnvelopeDownloadDialog = ({
           <DialogDescription>Select the files you would like to download.</DialogDescription>
         </DialogHeader>
 
-        <div className="flex w-full flex-col gap-4 overflow-hidden">
+        <div className={classes.list}>
           {isLoadingEnvelopeItems
             ? Array.from({ length: 1 }).map((_, index) => (
-                <div key={index} className="flex items-center gap-2 rounded-lg border border-border bg-card p-4">
-                  <Skeleton className="h-10 w-10 flex-shrink-0 rounded-lg" />
+                <div key={index} className={cn(classes.item, classes.loadingItem)}>
+                  <Skeleton className={classes.boneIcon} />
 
-                  <div className="flex w-full flex-col gap-2">
-                    <Skeleton className="h-4 w-28 rounded-lg" />
-                    <Skeleton className="h-4 w-20 rounded-lg" />
+                  <div className={classes.boneLines}>
+                    <Skeleton className={classes.boneTitle} />
+                    <Skeleton className={classes.boneSubtitle} />
                   </div>
 
-                  <Skeleton className="h-10 w-20 flex-shrink-0 rounded-lg" />
+                  <Skeleton className={classes.boneButton} />
                 </div>
               ))
             : envelopeItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:bg-accent/50"
-                >
-                  <div className="flex-shrink-0">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                      <FileTextIcon className="h-5 w-5 text-primary" />
-                    </div>
+                <div key={item.id} className={classes.item}>
+                  <div className={classes.fileIcon}>
+                    <FileTextIcon size={20} />
                   </div>
 
-                  <div className="min-w-0 flex-1">
+                  <div className={classes.details}>
                     {/* Todo: Envelopes - Fix overflow */}
-                    <h4 className="truncate font-medium text-foreground text-sm" title={item.title}>
+                    <Text component="h4" size="sm" fw={500} truncate title={item.title}>
                       {item.title}
-                    </h4>
-                    <p className="mt-0.5 text-muted-foreground text-xs">PDF Document</p>
+                    </Text>
+                    <Text c="dimmed" size="xs" mt={2}>
+                      PDF Document
+                    </Text>
                   </div>
 
-                  <div className="flex flex-shrink-0 items-center gap-2">
+                  <div className={classes.actions}>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs"
                       onClick={async () => onDownload(item, 'original')}
                       loading={isDownloadingState[generateDownloadKey(item.id, 'original')]}
                     >
                       {!isDownloadingState[generateDownloadKey(item.id, 'original')] && (
-                        <DownloadIcon className="mr-2 h-4 w-4" />
+                        <DownloadIcon size={16} className={classes.buttonIcon} />
                       )}
                       Original
                     </Button>
@@ -187,12 +187,11 @@ export const EnvelopeDownloadDialog = ({
                       <Button
                         variant="default"
                         size="sm"
-                        className="text-xs"
                         onClick={async () => onDownload(item, secondaryDownload.version)}
                         loading={isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)]}
                       >
                         {!isDownloadingState[generateDownloadKey(item.id, secondaryDownload.version)] && (
-                          <DownloadIcon className="mr-2 h-4 w-4" />
+                          <DownloadIcon size={16} className={classes.buttonIcon} />
                         )}
                         {secondaryDownload.label}
                       </Button>

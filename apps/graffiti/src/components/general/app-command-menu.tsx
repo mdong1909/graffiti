@@ -1,9 +1,9 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/constants/keyboard-shortcuts';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
+import { VisuallyHidden } from '@mantine/core';
 import { Link, useRouter } from '@void/react';
 import { defaultFilter as commandScore } from 'cmdk';
 import {
@@ -33,6 +33,7 @@ import { useDocumentSearch } from '~/client/envelope/use-document-search';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 
 import { useAdminSearchCategories } from './use-admin-search-categories';
+import classes from './app-command-menu.module.css';
 
 /**
  * The maximum number of results the personal document search returns.
@@ -43,9 +44,6 @@ const PERSONAL_SEARCH_RESULTS_CAP = 20;
  * The minimum score for a hardcoded item to count as a fuzzy match.
  */
 const MIN_FUZZY_SCORE = 0.1;
-
-const PROMPT_GROUP_CLASSNAME =
-  'border-0 p-0 pt-1 [&_[cmdk-group-heading]]:mt-0 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.07em] [&_[cmdk-group-heading]]:opacity-100';
 
 export type AppCommandMenuProps = {
   open?: boolean;
@@ -328,11 +326,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   return (
     <Dialog open={isPromptOpen} onOpenChange={setOpen}>
-      <DialogContent
-        hideClose={true}
-        overlayClassName="bg-foreground/40 backdrop-blur-[3px]"
-        className="mt-[11vh] flex max-h-[min(560px,76vh)] w-[620px] max-w-[calc(100vw-2rem)] flex-col gap-0 self-start overflow-hidden rounded-[10px] p-0 shadow-2xl sm:max-w-[620px]"
-      >
+      <DialogContent hideClose={true} overlayClassName={classes.overlay} className={classes.dialog}>
         <Command
           shouldFilter={false}
           loop={true}
@@ -340,12 +334,12 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
           onValueChange={setCommandValue}
           onKeyDown={handleKeyDown}
         >
-          <div className="relative flex-none">
+          <div className={classes.inputArea}>
             <CommandInput
               value={search}
               onValueChange={setSearch}
               placeholder={placeholder}
-              className="h-14 pr-14 text-[15px]"
+              className={classes.input}
             />
 
             <button
@@ -360,14 +354,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
                 setOpen(false);
               }}
-              className="absolute top-1/2 right-3 inline-flex -translate-y-1/2 items-center rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+              className={classes.escButton}
             >
               esc
             </button>
           </div>
 
           {activePage === null && (
-            <div className="flex flex-none gap-1.5 overflow-x-auto border-b px-3.5 py-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className={classes.chips}>
               <PromptChip
                 label="All"
                 count={formatChipCount(totalAllCount, isAllCountCapped)}
@@ -390,7 +384,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             </div>
           )}
 
-          <CommandList className="max-h-none flex-1 overscroll-contain px-2 pt-0.5 pb-2">
+          <CommandList className={classes.list}>
             {activePage === null && (
               <>
                 {isSearchLoading && (
@@ -398,9 +392,9 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   // search is in flight. Mirrors the padding and content
                   // height of the no results state below so swapping between
                   // them doesn't change the height of the prompt.
-                  <div className="flex items-center justify-center px-5 pt-12 pb-11">
-                    <div className="flex h-11 items-center">
-                      <LoaderIcon className="h-4 w-4 animate-spin text-muted-foreground" />
+                  <div className={classes.loading}>
+                    <div className={classes.loadingInner}>
+                      <LoaderIcon size={16} className={classes.spinner} />
                     </div>
                   </div>
                 )}
@@ -411,16 +405,16 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                       key={category.id}
                       heading={
                         category.isGlobal ? (
-                          <span className="inline-flex items-center gap-1.5">
-                            <GlobeIcon aria-hidden="true" className="h-3 w-3" />
-                            <span className="sr-only">Global </span>
+                          <span className={classes.inlineGroup}>
+                            <GlobeIcon aria-hidden="true" size={12} />
+                            <VisuallyHidden component="span">Global </VisuallyHidden>
                             {category.label}
                           </span>
                         ) : (
                           category.label
                         )
                       }
-                      className={PROMPT_GROUP_CLASSNAME}
+                      className={classes.group}
                     >
                       {category.items.map((item) => (
                         <PromptCommandItem key={item.id} item={item} query={trimmedSearch} push={push} />
@@ -431,27 +425,23 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                 {showSearchError && totalVisibleCount > 0 && (
                   // Partial failure: the results from the searches that
                   // succeeded stay visible, flagged as incomplete.
-                  <div className="px-5 pt-2 pb-3 text-center text-muted-foreground text-xs">
-                    Some searches failed — results may be incomplete.
-                  </div>
+                  <div className={classes.partialError}>Some searches failed — results may be incomplete.</div>
                 )}
 
                 {showSearchError && totalVisibleCount === 0 && (
                   // Total failure: an honest error state instead of a
                   // misleading "No results", height-matched to it so the
                   // prompt doesn't jump.
-                  <div className="px-5 pt-12 pb-11 text-center">
-                    <div className="font-medium text-sm">Something went wrong</div>
-                    <div className="mt-1 text-muted-foreground text-sm">
-                      We couldn’t complete the search. Try again.
-                    </div>
+                  <div className={classes.state}>
+                    <div className={classes.stateTitle}>Something went wrong</div>
+                    <div className={classes.stateDescription}>We couldn’t complete the search. Try again.</div>
                   </div>
                 )}
 
                 {showNoResults && (
-                  <div className="px-5 pt-12 pb-11 text-center">
-                    <div className="font-medium text-sm">No results for “{trimmedSearch}”</div>
-                    <div className="mt-1 text-muted-foreground text-sm">Try a different search or switch category.</div>
+                  <div className={classes.state}>
+                    <div className={classes.stateTitle}>No results for “{trimmedSearch}”</div>
+                    <div className={classes.stateDescription}>Try a different search or switch category.</div>
                   </div>
                 )}
               </>
@@ -462,24 +452,24 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             )}
           </CommandList>
 
-          <div className="flex h-10 flex-none items-center justify-between gap-3 border-t bg-muted/50 px-3.5">
-            <div className="hidden items-center gap-3.5 text-muted-foreground text-xs sm:flex">
-              <span className="inline-flex items-center gap-1.5">
+          <div className={classes.footer}>
+            <div className={classes.hints}>
+              <span className={classes.inlineGroup}>
                 <PromptKbd>↑</PromptKbd>
                 <PromptKbd>↓</PromptKbd>
                 Navigate
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className={classes.inlineGroup}>
                 <PromptKbd>↵</PromptKbd>
                 Open
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className={classes.inlineGroup}>
                 <PromptKbd>esc</PromptKbd>
                 {activePage === null ? <>Close</> : <>Back</>}
               </span>
             </div>
 
-            <span className="ml-auto text-muted-foreground text-xs">
+            <span className={classes.count}>
               {hasValidSearch
                 ? isVisibleCountCapped
                   ? totalVisibleCount === 1
@@ -513,35 +503,21 @@ const PromptChip = ({
   onSelect: () => void;
 }) => {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={isActive}
-      className={cn(
-        'inline-flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 font-medium text-[13px] transition-colors',
-        isActive
-          ? 'border-input bg-muted text-foreground'
-          : 'border-border bg-background text-muted-foreground hover:bg-muted/50',
-      )}
-    >
+    <button type="button" onClick={onSelect} aria-pressed={isActive} className={classes.chip}>
       {isGlobal && (
         <>
-          <GlobeIcon aria-hidden="true" className="h-3.5 w-3.5" />
-          <span className="sr-only">Global </span>
+          <GlobeIcon aria-hidden="true" size={14} />
+          <VisuallyHidden component="span">Global </VisuallyHidden>
         </>
       )}
       {label}
-      <span className="font-normal opacity-60">{count}</span>
+      <span className={classes.chipCount}>{count}</span>
     </button>
   );
 };
 
 const PromptKbd = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-border bg-background px-1 font-mono text-[11px]">
-      {children}
-    </span>
-  );
+  return <span className={classes.kbd}>{children}</span>;
 };
 
 const HighlightedText = ({ text, query }: { text: string; query: string }) => {
@@ -558,7 +534,7 @@ const HighlightedText = ({ text, query }: { text: string; query: string }) => {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="rounded-[3px] bg-primary/40 text-inherit">{text.slice(index, index + query.length)}</mark>
+      <mark className={classes.highlight}>{text.slice(index, index + query.length)}</mark>
       {text.slice(index + query.length)}
     </>
   );
@@ -590,48 +566,38 @@ const PromptCommandItem = ({
 
   const content = (
     <>
-      <span
-        className={cn(
-          'inline-flex h-[34px] w-[34px] flex-none items-center justify-center rounded-lg border border-border bg-background text-muted-foreground',
-          item.initials && 'border-transparent bg-primary/10 font-semibold text-primary text-xs',
-        )}
-      >
-        {item.initials ? item.initials : item.icon && <item.icon className="h-4 w-4" />}
+      <span className={classes.itemIcon} data-initials={Boolean(item.initials)}>
+        {item.initials ? item.initials : item.icon && <item.icon size={16} />}
       </span>
 
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-foreground text-sm">
+      <span className={classes.itemText}>
+        <span className={classes.itemLabel}>
           <HighlightedText text={label} query={query} />
         </span>
         {item.sublabel && (
-          <span className="mt-px block truncate text-muted-foreground text-xs">
+          <span className={classes.itemSublabel}>
             <HighlightedText text={item.sublabel} query={query} />
           </span>
         )}
       </span>
 
-      {item.shortcut && <span className="text-muted-foreground text-xs tracking-widest">{item.shortcut}</span>}
+      {item.shortcut && <span className={classes.itemShortcut}>{item.shortcut}</span>}
 
-      {item.isChecked && <CheckIcon className="h-4 w-4 flex-none text-primary" />}
+      {item.isChecked && <CheckIcon size={16} className={classes.itemCheck} />}
 
-      <span className="hidden h-[22px] w-[22px] flex-none items-center justify-center rounded border border-border bg-background text-muted-foreground group-aria-selected:inline-flex">
-        <CornerDownLeftIcon className="h-3 w-3" />
+      <span className={classes.itemEnter}>
+        <CornerDownLeftIcon size={12} />
       </span>
     </>
   );
 
   return (
-    <CommandItem
-      value={item.id}
-      onSelect={onSelect}
-      disabled={disabled}
-      className="group items-center gap-3 rounded-lg px-2.5 py-2"
-    >
+    <CommandItem value={item.id} onSelect={onSelect} disabled={disabled} className={classes.item}>
       {item.path ? (
         <Link
           href={toHref(item.path)}
           tabIndex={-1}
-          className="flex w-full min-w-0 items-center gap-3"
+          className={classes.itemLink}
           onClick={(event) => {
             // Let the browser handle modified clicks natively, such as opening
             // the link in a new tab, without navigating or closing the prompt.
@@ -700,7 +666,7 @@ const PromptThemeCommands = ({
     <>
       <PromptBackCommand onBack={onBack} />
 
-      <CommandGroup heading="Theme" className={PROMPT_GROUP_CLASSNAME}>
+      <CommandGroup heading="Theme" className={classes.group}>
         {visibleThemes.map((item) => (
           <PromptCommandItem
             key={item.id}

@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Divider, Fieldset, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { DateTime } from 'luxon';
 import { Suspense, useMemo, useState } from 'react';
@@ -31,6 +32,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { AdminRecipientDeleteDialog } from '~/components/dialogs/admin-recipient-delete-dialog';
+import classes from './tables.module.css';
 
 const RECIPIENT_ROLE_LABELS: Record<RecipientRole, string> = {
   [RecipientRole.SIGNER]: 'Signer',
@@ -117,7 +119,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               <img
                 src={row.original.signature.signatureImageAsBase64}
                 alt="Signature"
-                className="h-12 w-full dark:invert"
+                className={classes.signatureImage}
               />
             )}
           </div>
@@ -157,102 +159,121 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-4 gap-4 text-sm">
+      <SimpleGrid cols={4} spacing="md" mb="md" fz="sm">
         <div>
-          <span className="text-muted-foreground">Send Status</span>
-          <p className="font-medium">{recipient.sendStatus}</p>
+          <Text span c="dimmed" inherit>
+            Send Status
+          </Text>
+          <Text fw={500} inherit>
+            {recipient.sendStatus}
+          </Text>
         </div>
 
         <div>
-          <span className="text-muted-foreground">Read Status</span>
-          <p className="font-medium">{recipient.readStatus}</p>
+          <Text span c="dimmed" inherit>
+            Read Status
+          </Text>
+          <Text fw={500} inherit>
+            {recipient.readStatus}
+          </Text>
         </div>
 
         <div>
-          <span className="text-muted-foreground">Signing Status</span>
-          <p className="font-medium">{recipient.signingStatus}</p>
+          <Text span c="dimmed" inherit>
+            Signing Status
+          </Text>
+          <Text fw={500} inherit>
+            {recipient.signingStatus}
+          </Text>
         </div>
 
         <div>
-          <span className="text-muted-foreground">Signing Order</span>
-          <p className="font-medium">{recipient.signingOrder ?? '-'}</p>
+          <Text span c="dimmed" inherit>
+            Signing Order
+          </Text>
+          <Text fw={500} inherit>
+            {recipient.signingOrder ?? '-'}
+          </Text>
         </div>
-      </div>
+      </SimpleGrid>
 
-      <hr className="mb-4" />
+      <Divider mb="md" />
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onUpdateRecipientFormSubmit)}>
-          <fieldset
-            className="flex h-full max-w-xl flex-col gap-y-4"
+          <Fieldset
+            variant="unstyled"
+            maw={576}
             disabled={form.formState.isSubmitting || recipient.signingStatus === SigningStatus.SIGNED}
           >
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormLabel required>Name</FormLabel>
+            <Stack gap="md">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Name</FormLabel>
 
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
 
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormLabel required>Email</FormLabel>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Email</FormLabel>
 
-                  <FormControl>
-                    <Input type="email" {...field} />
-                  </FormControl>
+                    <FormControl>
+                      <Input type="email" {...field} />
+                    </FormControl>
 
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormLabel required>Role</FormLabel>
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Role</FormLabel>
 
-                  <FormControl>
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      disabled={form.formState.isSubmitting || recipient.signingStatus === SigningStatus.SIGNED}
-                    >
-                      <SelectTrigger className="bg-background">
-                        <SelectValue />
-                      </SelectTrigger>
+                    <FormControl>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        disabled={form.formState.isSubmitting || recipient.signingStatus === SigningStatus.SIGNED}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
 
-                      <SelectContent>
-                        {Object.values(RecipientRole).map((role) => (
-                          <SelectItem key={role} value={role}>
-                            {RECIPIENT_ROLE_LABELS[role]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
+                        <SelectContent>
+                          {Object.values(RecipientRole).map((role) => (
+                            <SelectItem key={role} value={role}>
+                              {RECIPIENT_ROLE_LABELS[role]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
 
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </fieldset>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </Stack>
+          </Fieldset>
 
-          <div className="mt-4 flex gap-x-4">
+          <Group mt="md" gap="md">
             <Button
               type="submit"
               loading={form.formState.isSubmitting}
@@ -267,17 +288,19 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               recipientEmail={recipient.email}
               disabledReason={removeDisabledReason}
             />
-          </div>
+          </Group>
         </form>
       </Form>
 
-      <hr className="my-4" />
+      <Divider my="md" />
 
-      <h2 className="mb-4 font-semibold text-lg">Fields</h2>
+      <Title order={2} size="lg" fw={600} mb="md">
+        Fields
+      </Title>
 
-      <DataTable className="bg-background" columns={columns} data={recipient.fields} />
+      <DataTable className={classes.surface} columns={columns} data={recipient.fields} />
 
-      <hr className="my-4" />
+      <Divider my="md" />
 
       <RecipientActivity envelopeId={envelopeId} recipientId={recipient.id} />
     </div>
@@ -289,15 +312,17 @@ const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; re
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-lg">Activity</h2>
+      <Group justify="space-between" mb="md">
+        <Title order={2} size="lg" fw={600}>
+          Activity
+        </Title>
 
         <CollapsibleTrigger asChild>
           <Button variant="outline" size="sm">
             {isOpen ? <>Hide</> : <>Show</>}
           </Button>
         </CollapsibleTrigger>
-      </div>
+      </Group>
 
       <CollapsibleContent>
         {isOpen && (
@@ -362,6 +387,11 @@ const RecipientActivityTable = ({
   }, []);
 
   return (
-    <DataTable className="bg-background" columns={columns} data={auditLogs} skeleton={{ enable: isLoading, rows: 3 }} />
+    <DataTable
+      className={classes.surface}
+      columns={columns}
+      data={auditLogs}
+      skeleton={{ enable: isLoading, rows: 3 }}
+    />
   );
 };

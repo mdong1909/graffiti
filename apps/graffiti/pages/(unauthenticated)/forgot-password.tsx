@@ -1,26 +1,27 @@
+import { Anchor, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 
 import { ForgotPasswordForm } from '~/components/forms/forgot-password';
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="w-screen max-w-lg px-4">
-      <div className="w-full">
-        <h1 className="font-semibold text-3xl">Forgot your password?</h1>
+    <Stack gap="md" w="100%" maw="32rem">
+      <Stack gap="xs">
+        <Title order={1}>Forgot your password?</Title>
 
-        <p className="mt-2 text-muted-foreground text-sm">
+        <Text c="dimmed" size="sm">
           No worries, it happens! Enter your email and we'll email you a special link to reset your password.
-        </p>
+        </Text>
+      </Stack>
 
-        <ForgotPasswordForm className="mt-4" />
+      <ForgotPasswordForm />
 
-        <p className="mt-6 text-center text-muted-foreground text-sm">
-          Remembered your password?{' '}
-          <Link href="/signin" className="text-primary duration-200 hover:opacity-70">
-            Sign In
-          </Link>
-        </p>
-      </div>
-    </div>
+      <Text c="dimmed" size="sm" ta="center" mt="xs">
+        Remembered your password?{' '}
+        <Anchor c="accent" renderRoot={(props) => <Link href="/signin" {...props} />}>
+          Sign In
+        </Anchor>
+      </Text>
+    </Stack>
   );
 }

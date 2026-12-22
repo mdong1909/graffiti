@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box, Group, Text } from '@mantine/core';
 
 import { RecipientRole } from '@graffiti/db/enums';
 import { motion } from 'framer-motion';
@@ -11,6 +12,8 @@ import { SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE } from '~/utils/scroll-to-signing-fi
 import EnvelopeSignerForm from '../envelope-signing/envelope-signer-form';
 import { EnvelopeSignerCompleteDialog } from '../envelope-signing/envelope-signing-complete-dialog';
 import { useRequiredEnvelopeSigningContext } from './envelope-signing-provider';
+
+import classes from './document-signing-mobile-widget.module.css';
 
 export const DocumentSigningMobileWidget = () => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -27,39 +30,39 @@ export const DocumentSigningMobileWidget = () => {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed right-0 bottom-0 left-0 z-50 flex justify-center px-2 pb-2 sm:px-4 sm:pb-6">
-      <div className="pointer-events-auto w-full max-w-[760px]" {...{ [SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE]: '' }}>
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+    <div className={classes.dock}>
+      <div className={classes.frame} {...{ [SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE]: '' }}>
+        <div className={classes.card}>
           {/* Main Header Bar */}
-          <div className="flex items-center justify-between gap-4 p-4">
-            <div className="flex-1">
-              <div className="flex items-center gap-3">
+          <div className={classes.header}>
+            <Box flex={1}>
+              <Group gap="sm" wrap="nowrap">
                 {recipient.role !== RecipientRole.VIEWER && (
                   <Button
                     variant="outline"
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="flex h-8 w-8 items-center justify-center"
+                    className={classes.toggle}
                     aria-label={isExpanded ? 'Collapse' : 'Expand'}
                   >
                     {isExpanded ? (
-                      <LucideChevronDown className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+                      <LucideChevronDown className={classes.chevron} />
                     ) : (
-                      <LucideChevronUp className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
+                      <LucideChevronUp className={classes.chevron} />
                     )}
                   </Button>
                 )}
 
                 <div>
-                  <h2 className="font-semibold text-foreground text-lg">
+                  <Text component="h2" fw={600} size="lg">
                     {match(recipient.role)
                       .with(RecipientRole.VIEWER, () => <>View Document</>)
                       .with(RecipientRole.SIGNER, () => <>Sign Document</>)
                       .with(RecipientRole.APPROVER, () => <>Approve Document</>)
                       .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                       .otherwise(() => null)}
-                  </h2>
+                  </Text>
 
-                  <p className="-mt-0.5 text-muted-foreground text-sm">
+                  <Text c="dimmed" size="sm" mt={-2}>
                     {recipientFieldsRemaining.length === 0
                       ? match(recipient.role)
                           .with(RecipientRole.VIEWER, () => <>Please mark as viewed to complete</>)
@@ -70,10 +73,10 @@ export const DocumentSigningMobileWidget = () => {
                       : recipientFieldsRemaining.length === 1
                         ? '1 Field Remaining'
                         : `${recipientFieldsRemaining.length} Fields Remaining`}
-                  </p>
+                  </Text>
                 </div>
-              </div>
-            </div>
+              </Group>
+            </Box>
 
             <div>
               <EnvelopeSignerCompleteDialog />
@@ -82,12 +85,12 @@ export const DocumentSigningMobileWidget = () => {
 
           {/* Progress Bar */}
           {recipient.role !== RecipientRole.VIEWER && recipient.role !== RecipientRole.ASSISTANT && (
-            <div className="px-4 pb-3">
-              <div className="relative h-[4px] rounded-md bg-muted">
+            <div className={classes.progressWrap}>
+              <div className={classes.progress}>
                 <motion.div
                   layout="size"
                   layoutId="document-signing-mobile-widget-progress-bar"
-                  className="absolute inset-y-0 left-0 bg-primary"
+                  className={classes.progressBar}
                   style={{
                     width: `${requiredRecipientFields.length === 0 ? 100 : 100 - (100 / requiredRecipientFields.length) * (recipientFieldsRemaining.length ?? 0)}%`,
                   }}
@@ -98,7 +101,7 @@ export const DocumentSigningMobileWidget = () => {
 
           {/* Expandable Content */}
           {isExpanded && (
-            <div className="slide-in-from-bottom-2 animate-in border-border border-t p-4 duration-200">
+            <div className={classes.body}>
               <EnvelopeSignerForm />
             </div>
           )}

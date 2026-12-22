@@ -1,6 +1,7 @@
 import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 
+import { VisuallyHidden } from '@mantine/core';
 import { Undo2 } from 'lucide-react';
 import type { StrokeOptions } from 'perfect-freehand';
 import { getStroke } from 'perfect-freehand';
@@ -11,6 +12,7 @@ import { cn } from '../../lib/utils';
 import { checkSignatureValidity, getSvgPathFromStroke } from './helper';
 import { Point } from './point';
 import { SignaturePadColorPicker } from './signature-pad-color-picker';
+import classes from './signature-pad.module.css';
 
 export type SignaturePadDrawProps = {
   className?: string;
@@ -263,13 +265,11 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
   });
 
   return (
-    <div className={cn('h-full w-full', className)}>
+    <div className={cn(classes.fill, className)}>
       <canvas
         data-testid="signature-pad-draw"
         ref={$el}
-        className={cn('h-full w-full', {
-          'dark:hue-rotate-180 dark:invert': selectedColor === 'black',
-        })}
+        className={cn(classes.fill, selectedColor === 'black' && classes.invertOnDark)}
         style={{ touchAction: 'none' }}
         onPointerMove={(event) => onMouseMove(event)}
         onPointerDown={(event) => onPointerDown(event)}
@@ -280,45 +280,26 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
       />
 
       <SignaturePadColorPicker
-        className={cn('transition-opacity duration-100', {
-          'pointer-events-none opacity-0': isPressed,
-        })}
+        className={cn(classes.fadeable, isPressed && classes.hiddenWhilePressed)}
         selectedColor={selectedColor}
         setSelectedColor={setSelectedColor}
       />
 
-      <div
-        className={cn('absolute right-3 bottom-3 flex gap-2 transition-opacity duration-100', {
-          'pointer-events-none opacity-0': isPressed,
-        })}
-      >
-        <button
-          type="button"
-          className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => onClearClick()}
-        >
+      <div className={cn(classes.bottomRight, classes.fadeable, isPressed && classes.hiddenWhilePressed)}>
+        <button type="button" className={classes.ghostButton} onClick={() => onClearClick()}>
           Clear Signature
         </button>
       </div>
 
-      <div
-        className={cn('absolute bottom-4 left-4 flex items-center gap-2 transition-opacity duration-100', {
-          'pointer-events-none opacity-0': isPressed,
-        })}
-      >
+      <div className={cn(classes.bottomLeft, classes.fadeable, isPressed && classes.hiddenWhilePressed)}>
         {lines.length > 0 && (
-          <button
-            type="button"
-            title="Undo"
-            className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={onUndoClick}
-          >
-            <Undo2 className="h-4 w-4" />
-            <span className="sr-only">Undo</span>
+          <button type="button" title="Undo" className={classes.ghostButton} onClick={onUndoClick}>
+            <Undo2 className={classes.icon} />
+            <VisuallyHidden>Undo</VisuallyHidden>
           </button>
         )}
 
-        {isSignatureValid === false && <span className="text-destructive text-xs">Signature is too small</span>}
+        {isSignatureValid === false && <span className={classes.error}>Signature is too small</span>}
       </div>
     </div>
   );

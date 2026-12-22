@@ -1,46 +1,32 @@
-import { cva } from 'class-variance-authority';
-import { Loader } from 'lucide-react';
+import { Center, Loader } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+type SpinnerProps = {
+  size?: 'default' | 'sm' | 'lg';
+  className?: string;
+};
 
-const spinnerVariants = cva('text-muted-foreground animate-spin', {
-  variants: {
-    size: {
-      default: 'h-6 w-6',
-      sm: 'h-4 w-4',
-      lg: 'h-8 w-8',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-});
+// Gravity's orbit loader (`gravity/app-theme.ts`).
+const Spinner = ({ size = 'default', className }: SpinnerProps) => (
+  <Loader size={SIZES[size]} color="dimmed" className={className} />
+);
 
-type SpinnerSize = 'default' | 'sm' | 'lg';
-
-interface SpinnerProps extends Omit<React.ComponentPropsWithoutRef<typeof Loader>, 'size'> {
-  size?: SpinnerSize;
-}
-
-const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(({ className, size = 'default', ...props }, ref) => {
-  return <Loader ref={ref} className={cn(spinnerVariants({ size }), className)} {...props} />;
-});
-
-Spinner.displayName = 'Spinner';
-
-interface SpinnerBoxProps extends React.HTMLAttributes<HTMLDivElement> {
+type SpinnerBoxProps = React.HTMLAttributes<HTMLDivElement> & {
   spinnerProps?: SpinnerProps;
-}
+};
 
-const SpinnerBox = React.forwardRef<HTMLDivElement, SpinnerBoxProps>(({ className, spinnerProps, ...props }, ref) => {
-  return (
-    <div ref={ref} className={cn('flex items-center justify-center rounded-lg', className)} {...props}>
-      <Spinner {...spinnerProps} />
-    </div>
-  );
-});
+const SpinnerBox = React.forwardRef<HTMLDivElement, SpinnerBoxProps>(({ spinnerProps, ...props }, ref) => (
+  <Center ref={ref} {...props}>
+    <Spinner {...spinnerProps} />
+  </Center>
+));
 
 SpinnerBox.displayName = 'SpinnerBox';
 
 export { Spinner, SpinnerBox };
+
+const SIZES = {
+  default: 24,
+  sm: 16,
+  lg: 32,
+} as const;

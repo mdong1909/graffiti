@@ -8,6 +8,8 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
+import classes from './duration-picker.module.css';
+
 type ReminderMode = 'enabled' | 'disabled' | 'inherit';
 
 const getMode = (value: TEnvelopeReminderSettings | null | undefined): ReminderMode => {
@@ -116,9 +118,9 @@ export const ReminderSettingsPicker = ({
   const repeatMode = value?.repeatEvery && 'disabled' in value.repeatEvery ? 'disabled' : 'enabled';
 
   return (
-    <div className="flex flex-col gap-4" data-testid="reminder-settings-picker">
+    <div className={classes.stackLoose} data-testid="reminder-settings-picker">
       <Select value={mode} onValueChange={onModeChange} disabled={disabled}>
-        <SelectTrigger className="bg-background" data-testid="reminder-mode-select">
+        <SelectTrigger data-testid="reminder-mode-select">
           <SelectValue />
         </SelectTrigger>
 
@@ -132,15 +134,15 @@ export const ReminderSettingsPicker = ({
       </Select>
 
       {mode === 'enabled' && (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label className="text-muted-foreground text-sm">Send first reminder after</Label>
+        <div className={classes.stackLoose}>
+          <div className={classes.stack}>
+            <Label className={classes.label}>Send first reminder after</Label>
 
-            <div className="flex flex-row gap-2">
+            <div className={classes.row}>
               <Input
                 type="number"
                 min={1}
-                className="w-20 bg-background"
+                className={classes.amount}
                 value={sendAfterAmount}
                 onChange={(e) => updateSendAfter({ amount: Number(e.target.value) })}
                 disabled={disabled}
@@ -161,11 +163,11 @@ export const ReminderSettingsPicker = ({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label className="text-muted-foreground text-sm">Then repeat every</Label>
+          <div className={classes.stack}>
+            <Label className={classes.label}>Then repeat every</Label>
 
             <Select value={repeatMode} onValueChange={onRepeatModeChange} disabled={disabled}>
-              <SelectTrigger className="bg-background" data-testid="reminder-repeat-mode-select">
+              <SelectTrigger data-testid="reminder-repeat-mode-select">
                 <SelectValue />
               </SelectTrigger>
 
@@ -177,11 +179,11 @@ export const ReminderSettingsPicker = ({
             </Select>
 
             {repeatMode === 'enabled' && (
-              <div className="flex flex-row gap-2">
+              <div className={classes.row}>
                 <Input
                   type="number"
                   min={1}
-                  className="w-20 bg-background"
+                  className={classes.amount}
                   value={repeatEveryAmount}
                   onChange={(e) => updateRepeatEvery({ amount: Number(e.target.value) })}
                   disabled={disabled}
@@ -222,7 +224,7 @@ const UnitSelect = ({
   testId: string;
 }) => (
   <Select value={value} onValueChange={onChange} disabled={disabled}>
-    <SelectTrigger className="flex-1 bg-background" data-testid={testId}>
+    <SelectTrigger className={classes.unit} data-testid={testId}>
       <SelectValue />
     </SelectTrigger>
 

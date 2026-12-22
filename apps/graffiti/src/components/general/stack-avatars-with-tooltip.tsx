@@ -12,6 +12,7 @@ import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
 import { cn } from '@graffiti/ui/lib/utils';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import type { LucideIcon } from 'lucide-react';
 import {
   CheckIcon,
@@ -25,6 +26,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { StackAvatar } from './stack-avatar';
+import classes from './stack-avatars-with-tooltip.module.css';
 
 export type StackAvatarsWithTooltipProps = {
   documentStatus: DocumentStatus;
@@ -53,8 +55,7 @@ export const StackAvatarsWithTooltip = ({
     <PopoverHover
       trigger={children || <RecipientAvatarStack recipients={recipients} />}
       contentProps={{
-        className:
-          'max-h-[var(--radix-popover-content-available-height)] w-72 divide-y divide-border/50 overflow-y-auto p-0 text-sm',
+        className: classes.content,
         side: position,
         // Keep clear of the sticky app header (h-16, z-[60]) which paints above popovers.
         collisionPadding: { top: 72, bottom: 8, left: 8, right: 8 },
@@ -63,14 +64,14 @@ export const StackAvatarsWithTooltip = ({
       }}
     >
       {sections.map((section) => (
-        <div key={section.type} className="px-3 py-2">
-          <div className={cn('flex items-center gap-1.5 font-medium text-xs', section.className)}>
-            <section.icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+        <div key={section.type} className={classes.section}>
+          <div className={cn(classes.sectionHeading, section.className)}>
+            <section.icon size={14} className={classes.sectionIcon} strokeWidth={2} />
             <span>{section.label}</span>
             <span>{section.recipients.length}</span>
           </div>
 
-          <div className="mt-1">
+          <div className={classes.recipients}>
             {section.recipients.map((recipient) => (
               <RecipientRow
                 key={recipient.id}
@@ -124,37 +125,34 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
         first={true}
         type={getRecipientType(recipient)}
         fallbackText={recipientAbbreviation(recipient)}
-        className="h-6 w-6 shrink-0 border-0 text-[10px]"
+        className={classes.avatar}
       />
 
-      <div className="min-w-0 flex-1 text-xs leading-snug">
-        <p className="truncate text-foreground">{recipient.email || recipient.name}</p>
-        <p className="truncate text-muted-foreground">{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>
+      <div className={classes.details}>
+        <Text inherit truncate>
+          {recipient.email || recipient.name}
+        </Text>
+        <Text inherit truncate c="dimmed">
+          {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
+        </Text>
       </div>
     </>
   );
 
   if (!signingToken) {
-    return <div className={recipientRowClassName}>{content}</div>;
+    return <div className={classes.row}>{content}</div>;
   }
 
   return (
     <button
       type="button"
-      className={cn(
-        recipientRowClassName,
-        'group w-[calc(100%+1rem)] cursor-pointer text-left transition-colors duration-300 hover:bg-muted',
-      )}
+      className={cn(classes.row, classes.copyRow)}
       title="Click to copy signing link for sending to recipient"
       onClick={onCopySigningLink}
     >
       {content}
 
-      {isCopied ? (
-        <CheckIcon className="h-3 w-3 shrink-0 text-green-600 dark:text-green-400" />
-      ) : (
-        <CopyIcon className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-      )}
+      {isCopied ? <CheckIcon size={12} className={classes.copied} /> : <CopyIcon size={12} className={classes.copy} />}
     </button>
   );
 };
@@ -224,8 +222,6 @@ const MAX_VISIBLE_AVATARS = 5;
 
 const COPIED_INDICATOR_DURATION_MS = 2000;
 
-const recipientRowClassName = '-mx-2 flex items-center gap-2 rounded-md px-2 py-1';
-
 type RecipientStatusSection = {
   type: RecipientStatusType;
   label: string;
@@ -240,35 +236,35 @@ const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
     type: RecipientStatusType.COMPLETED,
     label: 'Completed',
     icon: CircleCheckIcon,
-    className: 'text-green-600 dark:text-green-400',
+    className: classes.completed,
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.REJECTED,
     label: 'Rejected',
     icon: CircleXIcon,
-    className: 'text-red-600 dark:text-red-400',
+    className: classes.rejected,
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.WAITING,
     label: 'Waiting',
     icon: ClockIcon,
-    className: 'text-blue-600 dark:text-blue-400',
+    className: classes.waiting,
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.OPENED,
     label: 'Opened',
     icon: MailOpenIcon,
-    className: 'text-amber-600 dark:text-amber-400',
+    className: classes.opened,
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.UNSIGNED,
     label: 'Uncompleted',
     icon: CircleDashedIcon,
-    className: 'text-muted-foreground',
+    className: classes.unsigned,
     hasSigningLink: true,
   },
 ];

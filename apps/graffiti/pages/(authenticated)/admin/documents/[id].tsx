@@ -5,6 +5,7 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Divider, Group, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -19,6 +20,7 @@ import { DocumentStatus } from '~/components/general/document/document-status';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminDocumentLogsTable } from '~/components/tables/admin-document-logs-table';
 import { AdminDocumentRecipientsTable } from '~/components/tables/admin-document-recipients-table';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import type { Props } from './[id].server';
@@ -90,7 +92,9 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         title={envelope.title}
         badge={
           <>
-            <DocumentStatus status={envelope.status} className="text-sm" />
+            <Text component="div" size="sm">
+              <DocumentStatus status={envelope.status} />
+            </Text>
 
             {envelope.deletedAt && <Badge variant="destructive">Deleted</Badge>}
           </>
@@ -98,17 +102,19 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         subtitle={<>Document ID: {envelope.id}</>}
       />
 
-      <div className="text-muted-foreground text-sm">
+      <Text component="div" c="dimmed" size="sm">
         <div>Created on: {formatDate(envelope.createdAt, DateTime.DATETIME_MED)}</div>
 
         <div>Last updated at: {formatDate(envelope.updatedAt, DateTime.DATETIME_MED)}</div>
-      </div>
+      </Text>
 
-      <hr className="my-4" />
+      <Divider my="md" />
 
-      <h2 className="font-semibold text-lg">Admin Actions</h2>
+      <Text component="h2" fw={600} size="lg">
+        Admin Actions
+      </Text>
 
-      <div className="mt-2 flex gap-x-4">
+      <Group mt="xs" gap="md">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -127,7 +133,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
               </Button>
             </TooltipTrigger>
 
-            <TooltipContent className="max-w-[40ch]">
+            <TooltipContent className={classes.narrowTooltip}>
               Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous
               document.
             </TooltipContent>
@@ -137,43 +143,49 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         <Button variant="outline" asChild>
           <Link href={`/admin/users/${envelope.userId}`}>Go to owner</Link>
         </Button>
-      </div>
+      </Group>
 
-      <hr className="my-4" />
-      <h2 className="font-semibold text-lg">Recipients</h2>
+      <Divider my="md" />
+      <Text component="h2" fw={600} size="lg">
+        Recipients
+      </Text>
 
-      <div className="mt-4">
+      <Box mt="md">
         <AdminDocumentRecipientsTable
           envelopeId={envelope.id}
           isDocumentCompleted={Boolean(envelope.completedAt)}
           recipients={envelope.recipients}
         />
-      </div>
+      </Box>
 
-      <hr className="my-4" />
+      <Divider my="md" />
 
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-lg">Audit Logs</h2>
+      <Group justify="space-between">
+        <Text component="h2" fw={600} size="lg">
+          Audit Logs
+        </Text>
 
         <Button variant="outline" loading={isDownloadAuditLogsLoading} onClick={() => void onDownloadAuditLogsClick()}>
-          {!isDownloadAuditLogsLoading && <DownloadIcon className="mr-1.5 h-4 w-4" />}
+          {!isDownloadAuditLogsLoading && <DownloadIcon className={classes.buttonIcon} />}
           Download Audit Logs
         </Button>
-      </div>
+      </Group>
 
-      <Accordion type="single" collapsible className="mt-4 w-full">
-        <AccordionItem value="audit-logs" className="rounded-lg border">
-          <AccordionTrigger className="px-4">
-            <h2 className="font-semibold text-lg">View Audit Logs</h2>
+      <Accordion type="single" collapsible className={classes.auditAccordion}>
+        <AccordionItem value="audit-logs" className={classes.auditItem}>
+          <AccordionTrigger className={classes.auditControl}>
+            <Text component="h2" fw={600} size="lg">
+              View Audit Logs
+            </Text>
           </AccordionTrigger>
 
-          <AccordionContent className="border-t px-4 pt-4">
+          <AccordionContent className={classes.auditContent}>
             <AdminDocumentLogsTable envelopeId={envelope.id} />
           </AccordionContent>
         </AccordionItem>
       </Accordion>
 
-      <hr className="my-4" />
+      <Divider my="md" />
 
       {envelope && <AdminDocumentDeleteDialog envelopeId={envelope.id} />}
     </div>

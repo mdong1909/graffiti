@@ -1,8 +1,10 @@
 import { getImprintUrl, getPrivacyPolicyUrl, getTermsOfServiceUrl } from '@graffiti/lib/constants/app';
-import { cn } from '@graffiti/ui/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@graffiti/ui/primitives/dropdown-menu';
+import { Anchor, Group } from '@mantine/core';
 import { Link } from '@void/react';
 import { toHref } from '~/client/href';
+
+import classes from './public-legal-links.module.css';
 
 export type PublicLegalLinksProps = {
   className?: string;
@@ -16,24 +18,18 @@ export const PublicLegalLinks = ({ className }: PublicLegalLinksProps) => {
   }
 
   return (
-    <div
-      className={cn(
-        'flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-muted-foreground text-xs',
-        className,
-      )}
-    >
+    <Group justify="center" gap="md" className={className}>
       {links.map((link) => (
-        <Link
+        <Anchor
           key={link.href}
-          href={toHref(link.href)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="duration-200 hover:text-foreground hover:underline"
+          size="xs"
+          c="dimmed"
+          renderRoot={(props) => <Link href={toHref(link.href)} target="_blank" rel="noopener noreferrer" {...props} />}
         >
           {link.label}
-        </Link>
+        </Anchor>
       ))}
-    </div>
+    </Group>
   );
 };
 
@@ -49,7 +45,7 @@ export const PublicLegalLinksDropdownMenuItems = () => {
       <DropdownMenuSeparator />
 
       {links.map((link) => (
-        <DropdownMenuItem key={link.href} asChild className="text-muted-foreground text-xs">
+        <DropdownMenuItem key={link.href} asChild className={classes.menuLink}>
           <Link href={toHref(link.href)} target="_blank" rel="noopener noreferrer">
             {link.label}
           </Link>

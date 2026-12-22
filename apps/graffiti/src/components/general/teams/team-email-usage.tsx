@@ -10,11 +10,14 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamEmailIdView } from '~/client/team/views';
+
+import classes from './teams.module.css';
 
 export type TeamEmailUsageProps = {
   teamEmail: {
@@ -67,53 +70,63 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
   };
 
   return (
-    <Alert variant="neutral" className="flex flex-row items-center justify-between p-6">
-      <div>
-        <AlertTitle className="mb-0">Team Email</AlertTitle>
-        <AlertDescription>
-          <p>
-            Your email is currently being used by team <span className="font-semibold">{teamEmail.teamName}</span> (
-            {teamEmail.teamUrl}
-            ).
-          </p>
+    <Alert variant="neutral" className={classes.alert}>
+      <div className={classes.row}>
+        <div>
+          <AlertTitle>Team Email</AlertTitle>
+          <AlertDescription>
+            <p>
+              Your email is currently being used by team{' '}
+              <Text component="span" inherit fw={600}>
+                {teamEmail.teamName}
+              </Text>{' '}
+              ({teamEmail.teamUrl}
+              ).
+            </p>
 
-          <p className="mt-1">They have permission on your behalf to:</p>
+            <Text mt={4} inherit>
+              They have permission on your behalf to:
+            </Text>
 
-          <ul className="mt-0.5 list-inside list-disc">
-            <li>Display your name and email in documents</li>
-            <li>View all documents sent to your account</li>
-          </ul>
-        </AlertDescription>
+            <ul className={classes.list}>
+              <li>Display your name and email in documents</li>
+              <li>View all documents sent to your account</li>
+            </ul>
+          </AlertDescription>
+        </div>
+
+        <Dialog open={open} onOpenChange={(value) => !isDeletingTeamEmail && setOpen(value)}>
+          <DialogTrigger asChild>
+            <Button variant="destructive">Revoke access</Button>
+          </DialogTrigger>
+
+          <DialogContent position="center">
+            <DialogHeader>
+              <DialogTitle>Are you sure?</DialogTitle>
+
+              <DialogDescription className={classes.dialogDescription}>
+                You are about to revoke access for team{' '}
+                <Text component="span" inherit fw={600}>
+                  {teamEmail.teamName}
+                </Text>{' '}
+                ({teamEmail.teamUrl}) to use your email.
+              </DialogDescription>
+            </DialogHeader>
+
+            <fieldset disabled={isDeletingTeamEmail}>
+              <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
+
+                <Button type="submit" variant="destructive" loading={isDeletingTeamEmail} onClick={deleteTeamEmail}>
+                  Revoke
+                </Button>
+              </DialogFooter>
+            </fieldset>
+          </DialogContent>
+        </Dialog>
       </div>
-
-      <Dialog open={open} onOpenChange={(value) => !isDeletingTeamEmail && setOpen(value)}>
-        <DialogTrigger asChild>
-          <Button variant="destructive">Revoke access</Button>
-        </DialogTrigger>
-
-        <DialogContent position="center">
-          <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
-
-            <DialogDescription className="mt-4">
-              You are about to revoke access for team <span className="font-semibold">{teamEmail.teamName}</span> (
-              {teamEmail.teamUrl}) to use your email.
-            </DialogDescription>
-          </DialogHeader>
-
-          <fieldset disabled={isDeletingTeamEmail}>
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-
-              <Button type="submit" variant="destructive" loading={isDeletingTeamEmail} onClick={deleteTeamEmail}>
-                Revoke
-              </Button>
-            </DialogFooter>
-          </fieldset>
-        </DialogContent>
-      </Dialog>
     </Alert>
   );
 };

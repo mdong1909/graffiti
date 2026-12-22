@@ -1,3 +1,4 @@
+import { Box } from '@mantine/core';
 import { useRefetch } from 'react-fate';
 
 import { AppFatePage } from '~/client/fate/app-fate-page';
@@ -31,9 +32,9 @@ const TeamsSettingsContent = () => {
 
       <UserTeamsTable />
 
-      <div className="mt-8 space-y-8">
+      <Box mt="xl">
         <TeamInvitations />
-      </div>
+      </Box>
     </div>
   );
 };

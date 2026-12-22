@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +24,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -34,6 +34,7 @@ import { useCurrentTeam } from '~/providers/team';
 
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
 import { WebhookSigningSecret } from '../general/webhook-signing-secret';
+import classes from './dialogs.module.css';
 
 type TCreateWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
@@ -43,7 +44,7 @@ export type WebhookCreateDialogProps = {
    * Runs once the webhook exists, to reload the list it belongs in.
    */
   onCreated?: () => void;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCreateDialogProps) => {
   const { toast } = useToast();
@@ -111,11 +112,10 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
   return (
     <Dialog open={open} onOpenChange={onOpenChange} {...props}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? <Button className="flex-shrink-0">Create Webhook</Button>}
+        {trigger ?? <Button className={classes.noShrink}>Create Webhook</Button>}
       </DialogTrigger>
 
       <DialogContent
-        className="max-w-lg"
         position="center"
         onInteractOutside={(event) => {
           // The secret is shown once, so a stray click outside must not close the dialog.
@@ -153,16 +153,16 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
 
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
-                <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
-                  <div className="flex flex-col-reverse gap-4 md:flex-row">
+                <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
+                  <div className={classes.splitRow}>
                     <FormField
                       control={form.control}
                       name="webhookUrl"
                       render={({ field }) => (
-                        <FormItem className="flex-1">
+                        <FormItem className={classes.grow}>
                           <FormLabel required>Webhook URL</FormLabel>
                           <FormControl>
-                            <Input className="bg-background" placeholder="https://" {...field} />
+                            <Input placeholder="https://" {...field} />
                           </FormControl>
 
                           <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
@@ -181,11 +181,7 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
 
                           <div>
                             <FormControl>
-                              <Switch
-                                className="bg-background"
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
+                              <Switch checked={field.value} onCheckedChange={field.onChange} />
                             </FormControl>
                           </div>
 
@@ -199,7 +195,7 @@ export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCre
                     control={form.control}
                     name="events"
                     render={({ field: { onChange, value } }) => (
-                      <FormItem className="flex flex-col gap-2">
+                      <FormItem className={classes.stackSm}>
                         <FormLabel required>Events</FormLabel>
                         <FormControl>
                           <WebhookMultiSelectCombobox listValues={value} onChange={onChange} />

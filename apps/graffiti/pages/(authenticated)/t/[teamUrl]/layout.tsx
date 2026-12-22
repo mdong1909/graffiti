@@ -1,9 +1,9 @@
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link, useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 
 import { toHref } from '~/client/href';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 import { getLayoutMode } from '../../../../src/client/layout-mode';
 import { GenericErrorLayout } from '../../../../src/components/general/generic-error-layout';
@@ -43,7 +43,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
 
   // The key forces a re-render when the team changes, otherwise the page would keep the old team's content.
   return (
-    <div key={team.url} className={cn({ 'md:flex md:min-h-0 md:flex-1 md:flex-col': layoutMode === 'settings' })}>
+    <div key={team.url} className={layoutMode === 'settings' ? classes.settingsLayout : undefined}>
       {children}
     </div>
   );

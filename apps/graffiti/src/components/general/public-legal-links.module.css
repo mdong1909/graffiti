@@ -1,0 +1,6 @@
+@layer app {
+  .menuLink {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+}

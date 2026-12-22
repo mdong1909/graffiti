@@ -7,9 +7,9 @@ import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Skeleton, Stack } from '@mantine/core';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { Suspense, useMemo, useState } from 'react';
@@ -27,6 +27,7 @@ import {
 import { useSearchParams } from '~/client/use-search-params';
 import { useUpdateSearchParams } from '~/client/use-update-search-params';
 import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
+import classes from './tables.module.css';
 
 export type AdminDocumentLogsTableProps = {
   envelopeId: string;
@@ -73,13 +74,13 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
           row.original.name || row.original.email ? (
             <div>
               {row.original.name && (
-                <p className="truncate" title={row.original.name}>
+                <p className={classes.truncate} title={row.original.name}>
                   {row.original.name}
                 </p>
               )}
 
               {row.original.email && (
-                <p className="truncate" title={row.original.email}>
+                <p className={classes.truncate} title={row.original.email}>
                   {row.original.email}
                 </p>
               )}
@@ -137,25 +138,25 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         component: (
           <>
             <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
-            <TableCell className="w-1/2 py-4 pr-4">
-              <div className="ml-2 flex flex-grow flex-col">
-                <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
-                <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
-              </div>
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+            <TableCell className={classes.skeletonCellHalf}>
+              <Stack gap={0}>
+                <Skeleton h={16} w="33%" maw={128} />
+                <Skeleton mt={4} h={16} w="50%" maw={192} />
+              </Stack>
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-10 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-10 rounded-full" />
+              <Skeleton h={16} w={40} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-8 rounded-full" />
+              <Skeleton h={16} w={40} radius="xl" />
+            </TableCell>
+            <TableCell>
+              <Skeleton h={16} w={32} radius="xl" />
             </TableCell>
           </>
         ),
@@ -172,23 +173,21 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
       </Suspense>
 
       <Dialog open={selectedAuditLog !== null} onOpenChange={() => setSelectedAuditLog(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className={classes.wideDialog}>
           <DialogHeader>
             <DialogTitle>Audit Log Details</DialogTitle>
           </DialogHeader>
 
           {selectedAuditLog && (
-            <div className="group relative">
-              <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className={classes.jsonBox}>
+              <div className={classes.jsonCopy}>
                 <CopyTextButton
                   value={JSON.stringify(selectedAuditLog, null, 2)}
                   onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
 
-              <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-muted/50 p-4 font-mono text-foreground text-xs leading-relaxed">
-                {JSON.stringify(selectedAuditLog, null, 2)}
-              </pre>
+              <pre className={classes.json}>{JSON.stringify(selectedAuditLog, null, 2)}</pre>
             </div>
           )}
         </DialogContent>

@@ -19,6 +19,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminUserEnableDialogProps = {
   className?: string;
@@ -67,23 +68,23 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
 
   return (
     <div className={className}>
-      <Alert className="flex flex-col items-center justify-between gap-4 p-6 md:flex-row" variant="neutral">
+      <Alert className={classes.alertRow} variant="neutral">
         <div>
           <AlertTitle>Enable Account</AlertTitle>
-          <AlertDescription className="mr-2">
+          <AlertDescription className={classes.alertSummary}>
             Enabling the account results in the user being able to use the account again, and all the related features
             such as webhooks, teams, and API keys for example.
           </AlertDescription>
         </div>
 
-        <div className="flex-shrink-0">
+        <div className={classes.noShrink}>
           <Dialog>
             <DialogTrigger asChild>
               <Button>Enable Account</Button>
             </DialogTrigger>
 
             <DialogContent>
-              <DialogHeader className="space-y-4">
+              <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Enable Account</DialogTitle>
               </DialogHeader>
 
@@ -93,7 +94,12 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
                   ).
                 </DialogDescription>
 
-                <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  className={classes.spacedSm}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
               <DialogFooter>

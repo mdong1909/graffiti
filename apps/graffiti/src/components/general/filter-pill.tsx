@@ -1,4 +1,3 @@
-import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -12,10 +11,13 @@ import {
 } from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { Group } from '@mantine/core';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react/dist/lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+
+import classes from './filter-pill.module.css';
 
 export type FilterPillOption = {
   value: string;
@@ -105,20 +107,19 @@ export const FilterPill = (props: FilterPillProps) => {
         <Button
           variant="outline"
           disabled={loading}
-          className={cn('border-dashed text-muted-foreground', {
-            'border-solid text-foreground': hasSelection,
-          })}
+          className={classes.trigger}
+          data-has-selection={hasSelection || undefined}
           data-testid={testId}
         >
-          <Icon className="mr-2 h-4 w-4" />
+          <Icon size={16} className={classes.icon} />
           {label}
 
           {hasSelection && (
             <>
-              <Separator orientation="vertical" className="mx-2 h-4" />
+              <Separator orientation="vertical" className={classes.divider} />
 
               {props.multiple ? (
-                <span className="flex items-center gap-x-1">
+                <Group component="span" gap={4} wrap="nowrap">
                   {selectedOptions.slice(0, 2).map((option) => (
                     <Badge key={option.value} variant="neutral" size="small">
                       {option.label}
@@ -130,18 +131,18 @@ export const FilterPill = (props: FilterPillProps) => {
                       +{extraCount} more
                     </Badge>
                   )}
-                </span>
+                </Group>
               ) : (
-                <span className="font-medium">{props.selectedLabel ?? selectedOptions[0].label}</span>
+                <span className={classes.selected}>{props.selectedLabel ?? selectedOptions[0].label}</span>
               )}
             </>
           )}
 
-          <ChevronDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronDownIcon size={16} className={classes.chevron} />
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-52 p-0" align="start">
+      <PopoverContent className={classes.content} align="start">
         <Command>
           {enableSearch && <CommandInput placeholder={searchPlaceholder} />}
 
@@ -152,17 +153,14 @@ export const FilterPill = (props: FilterPillProps) => {
               {options.map((option) => (
                 <CommandItem key={option.value} onSelect={() => onSelect(option.value)}>
                   <CheckIcon
-                    className={cn(
-                      'mr-2 h-4 w-4 shrink-0',
-                      selectedValues.includes(option.value) ? 'opacity-100' : 'opacity-0',
-                    )}
+                    size={16}
+                    className={classes.check}
+                    data-checked={selectedValues.includes(option.value) || undefined}
                   />
 
                   {option.label}
 
-                  {option.trailing !== undefined && (
-                    <span className="ml-auto pl-4 text-muted-foreground text-xs">{option.trailing}</span>
-                  )}
+                  {option.trailing !== undefined && <span className={classes.trailing}>{option.trailing}</span>}
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -171,7 +169,7 @@ export const FilterPill = (props: FilterPillProps) => {
               <>
                 <CommandSeparator />
                 <CommandGroup>
-                  <CommandItem className="justify-center text-center text-muted-foreground" onSelect={onClear}>
+                  <CommandItem className={classes.clear} onSelect={onClear}>
                     Clear
                   </CommandItem>
                 </CommandGroup>

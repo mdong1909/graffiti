@@ -6,6 +6,7 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { RowSelectionState } from '@graffiti/ui/primitives/data-table';
+import { Box, Group } from '@mantine/core';
 import { XIcon } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
@@ -41,6 +42,7 @@ import {
   parseDocumentsSearchParams,
   useDocumentsSearchParams,
 } from '../../../../../src/utils/documents-search-params';
+import classes from '../../../../../src/components/pages/team/team-documents.module.css';
 
 import type { Props } from './index.server';
 
@@ -182,22 +184,22 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
       <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT}>
-        <div className="mx-auto w-full max-w-screen-xl px-4 md:px-8">
-          <div className="flex flex-row items-center">
-            <Avatar className="mr-3 h-12 w-12 border-2 border-white border-solid dark:border-border">
+        <div className={classes.page}>
+          <Group gap={0} wrap="nowrap">
+            <Avatar className={classes.teamAvatar}>
               {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
-              <AvatarFallback className="text-muted-foreground text-xs">{team.name.slice(0, 1)}</AvatarFallback>
+              <AvatarFallback className={classes.teamAvatarFallback}>{team.name.slice(0, 1)}</AvatarFallback>
             </Avatar>
 
-            <h1 className="font-semibold text-2xl leading-tight tracking-tight md:text-3xl">Documents</h1>
+            <h1 className={classes.heading}>Documents</h1>
 
-            <div className="ml-auto">
+            <Box ml="auto">
               <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
-            </div>
-          </div>
+            </Box>
+          </Group>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-4">
-            <div className="w-56">
+          <div className={classes.filters}>
+            <div className={classes.search}>
               <DocumentSearch />
             </div>
 
@@ -208,14 +210,14 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
             <DocumentsTablePeriodFilter />
 
             {hasActiveFilters && (
-              <Button variant="ghost" className="px-2 text-muted-foreground lg:px-3" onClick={onResetFilters}>
+              <Button variant="ghost" className={classes.resetButton} onClick={onResetFilters}>
                 Reset
-                <XIcon className="ml-1 h-4 w-4" />
+                <XIcon className={classes.resetIcon} />
               </Button>
             )}
           </div>
 
-          <div className="mt-8">
+          <Box mt="xl">
             <div>
               {data && data.count === 0 ? (
                 <DocumentsTableEmptyState status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL} />
@@ -229,7 +231,7 @@ const DocumentsPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePa
                 />
               )}
             </div>
-          </div>
+          </Box>
 
           <EnvelopesTableBulkActionBar
             selectedCount={selectedEnvelopeIds.length}

@@ -4,9 +4,9 @@ import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-sche
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { logger } from '@graffiti/lib/utils/logger';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogClose,
@@ -21,7 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Text } from '@mantine/core';
 import { AlertTriangleIcon, FileIcon, UploadIcon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
@@ -31,6 +31,9 @@ import { z } from 'zod';
 
 import { replaceEnvelopeItemPdf } from '~/client/envelope/envelope-files';
 import { useCurrentTeam } from '~/providers/team';
+
+import shared from './dialogs.module.css';
+import classes from './envelope-item-edit-dialog.module.css';
 
 const ZEditEnvelopeItemFormSchema = z.object({
   title: ZDocumentTitleSchema,
@@ -45,7 +48,7 @@ export type EnvelopeItemEditDialogProps = {
   envelopeItem: { id: string; title: string };
   allowConfigureTitle: boolean;
   trigger: React.ReactNode;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 export const EnvelopeItemEditDialog = ({
   envelopeItem,
@@ -204,7 +207,7 @@ export const EnvelopeItemEditDialog = ({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
+            <fieldset disabled={form.formState.isSubmitting} className={shared.form}>
               <FormField
                 control={form.control}
                 name="title"
@@ -228,22 +231,21 @@ export const EnvelopeItemEditDialog = ({
                 <FormLabel>Replace PDF</FormLabel>
 
                 {replacementFile ? (
-                  <div className="mt-1.5 space-y-2">
-                    <div
-                      data-testid="envelope-item-edit-selected-file"
-                      className="flex items-center justify-between rounded-md border border-border bg-muted/50 px-3 py-2"
-                    >
-                      <div className="flex min-w-0 items-center space-x-2">
-                        <FileIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-sm">{replacementFile.file.name}</p>
-                          <p className="text-muted-foreground text-xs">
+                  <div className={classes.selection}>
+                    <div data-testid="envelope-item-edit-selected-file" className={classes.selectedFile}>
+                      <div className={classes.fileName}>
+                        <FileIcon size={16} className={classes.fileIcon} />
+                        <div className={shared.grow}>
+                          <Text size="sm" fw={500} truncate>
+                            {replacementFile.file.name}
+                          </Text>
+                          <Text c="dimmed" size="xs">
                             {formatFileSize(replacementFile.file.size)}
                             {isDropping ? ' · …' : ' · '}
                             {!isDropping &&
                               replacementFile.pageCount !== null &&
                               (replacementFile.pageCount === 1 ? '1 page' : `${replacementFile.pageCount} pages`)}
-                          </p>
+                          </Text>
                         </div>
                       </div>
                       <Button
@@ -255,13 +257,13 @@ export const EnvelopeItemEditDialog = ({
                           setReplacementFile(null);
                         }}
                       >
-                        <XIcon className="h-4 w-4" />
+                        <XIcon size={16} />
                       </Button>
                     </div>
 
                     {fieldsOnExcessPages.length > 0 && (
                       <Alert variant="warning" padding="tight">
-                        <AlertTriangleIcon className="h-4 w-4" />
+                        <AlertTriangleIcon size={16} />
                         <AlertDescription data-testid="envelope-item-edit-field-warning">
                           {fieldsOnExcessPages.length === 1
                             ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
@@ -274,16 +276,12 @@ export const EnvelopeItemEditDialog = ({
                   <div
                     data-testid="envelope-item-edit-dropzone"
                     {...getRootProps()}
-                    className={cn(
-                      'mt-1.5 flex cursor-pointer items-center justify-center rounded-md border border-border border-dashed px-4 py-4 transition-colors',
-                      isDragActive
-                        ? 'border-primary/50 bg-primary/5'
-                        : 'hover:border-muted-foreground/50 hover:bg-muted/50',
-                    )}
+                    className={classes.dropzone}
+                    data-drag-active={isDragActive}
                   >
                     <input {...getInputProps()} />
-                    <div className="flex items-center space-x-2 text-muted-foreground text-sm">
-                      <UploadIcon className="h-4 w-4" />
+                    <div className={classes.dropzonePrompt}>
+                      <UploadIcon size={16} />
                       <span>Drop PDF here or click to select</span>
                     </div>
                   </div>

@@ -2,10 +2,13 @@ import LogoImage from '@graffiti/assets/logo.png';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Sheet, SheetContent } from '@graffiti/ui/primitives/sheet';
 import { ThemeSwitcher } from '@graffiti/ui/primitives/theme-switcher';
+import { Stack, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { useMemo } from 'react';
 import { auth } from 'void/client';
 import { toHref } from '~/client/href';
+
+import classes from './app-nav-mobile.module.css';
 
 import { useOptionalCurrentTeam } from '~/providers/team';
 
@@ -51,43 +54,34 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
 
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
-      <SheetContent className="flex w-full max-w-[350px] flex-col">
+      <SheetContent className={classes.sheet}>
         <Link href="/" onClick={handleMenuItemClick}>
-          <img src={LogoImage} alt="Graffiti Logo" className="dark:invert" width={84} height={25} />
+          <img src={LogoImage} alt="Graffiti Logo" className={classes.logo} width={84} height={25} />
         </Link>
 
-        <div className="mt-8 flex w-full flex-col items-start gap-y-4">
+        <Stack mt="xl" w="100%" align="flex-start" gap="md">
           {menuNavigationLinks.map(({ href, text }) => (
-            <Link
-              key={href}
-              className="flex items-center gap-2 font-semibold text-2xl text-foreground hover:text-foreground/80"
-              href={toHref(href)}
-              onClick={() => handleMenuItemClick()}
-            >
+            <Link key={href} className={classes.navItem} href={toHref(href)} onClick={() => handleMenuItemClick()}>
               {text}
             </Link>
           ))}
 
-          <button
-            type="button"
-            className="font-semibold text-2xl text-foreground hover:text-foreground/80"
-            onClick={async () => auth.signOut()}
-          >
+          <button type="button" className={classes.navItem} onClick={async () => auth.signOut()}>
             Sign Out
           </button>
-        </div>
+        </Stack>
 
-        <div className="mt-auto flex w-full flex-col space-y-4 self-end">
-          <div className="w-fit">
+        <Stack mt="auto" w="100%" gap="md">
+          <div className={classes.themeSwitcher}>
             <ThemeSwitcher />
           </div>
 
-          <p className="text-muted-foreground text-sm">
+          <Text size="sm" c="dimmed">
             © {new Date().getFullYear()} Graffiti, Inc.
             <br />
             All rights reserved.
-          </p>
-        </div>
+          </Text>
+        </Stack>
       </SheetContent>
     </Sheet>
   );

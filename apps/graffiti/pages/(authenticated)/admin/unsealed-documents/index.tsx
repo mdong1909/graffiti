@@ -1,9 +1,11 @@
+import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Group, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { AlertTriangleIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -27,6 +29,7 @@ import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './index.server';
 
@@ -98,10 +101,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         accessorKey: 'title',
         cell: ({ row }) => {
           return (
-            <Link
-              href={`/admin/documents/${row.original.id}`}
-              className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[15rem]"
-            >
+            <Link href={`/admin/documents/${row.original.id}`} className={cn(classes.titleLink, classes.titleLinkWide)}>
               {row.original.title}
             </Link>
           );
@@ -111,10 +111,10 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         header: 'Owner',
         accessorKey: 'ownerEmail',
         cell: ({ row }) => (
-          <div className="text-muted-foreground text-sm">
+          <Text component="div" c="dimmed" size="sm">
             <div>{row.original.ownerName}</div>
             <div>{row.original.ownerEmail}</div>
-          </div>
+          </Text>
         ),
       },
       {
@@ -122,7 +122,11 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         accessorKey: 'lastSignedAt',
         cell: ({ row }) => {
           if (!row.original.lastSignedAt) {
-            return <span className="text-muted-foreground">-</span>;
+            return (
+              <Text span c="dimmed" inherit>
+                -
+              </Text>
+            );
           }
 
           return formatDate(row.original.lastSignedAt, {
@@ -136,7 +140,11 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         accessorKey: 'stuckDuration',
         cell: ({ row }) => {
           if (!row.original.lastSignedAt) {
-            return <span className="text-muted-foreground">-</span>;
+            return (
+              <Text span c="dimmed" inherit>
+                -
+              </Text>
+            );
           }
 
           const signedAt = DateTime.fromJSDate(new Date(row.original.lastSignedAt));
@@ -183,15 +191,15 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
       <SettingsHeader
         hideDivider
         title={
-          <span className="flex items-center gap-2">
-            <AlertTriangleIcon className="h-5 w-5 text-destructive" />
+          <Group component="span" gap="xs">
+            <AlertTriangleIcon className={classes.titleIcon} />
             Unsealed Documents
-          </span>
+          </Group>
         }
         subtitle="Documents where all recipients have signed but the document has not been sealed. Documents stuck for more than 6 hours are no longer retried by the sweep job."
       />
 
-      <div className="relative mt-4">
+      <Box pos="relative" mt="md">
         <DataTable
           columns={columns}
           data={results.data}
@@ -202,7 +210,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
         >
           {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
         </DataTable>
-      </div>
+      </Box>
     </div>
   );
 };

@@ -1,11 +1,10 @@
-import type * as LabelPrimitive from '@radix-ui/react-label';
-import { Slot } from '@radix-ui/react-slot';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Input, Stack } from '@mantine/core';
 import * as React from 'react';
 import type { ControllerProps, FieldPath, FieldValues } from 'react-hook-form';
 import { Controller, FormProvider, useFormContext } from 'react-hook-form';
+import type { SlotProps } from '../slot';
+import { Slot } from '../slot';
 
-import { cn } from '../../lib/utils';
 import { Label } from '../label';
 
 const Form = FormProvider;
@@ -39,10 +38,6 @@ const useFormField = () => {
 
   const fieldState = getFieldState(fieldContext.name, formState);
 
-  if (!fieldContext) {
-    throw new Error('useFormField should be used within <FormField>');
-  }
-
   const { id } = itemContext;
 
   return {
@@ -61,13 +56,14 @@ type FormItemContextValue = {
 
 const FormItemContext = React.createContext<FormItemContextValue>({ id: '' });
 
+// Spaced as Mantine's own input wrapper spaces a label, field, description and error.
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
     const id = React.useId();
 
     return (
       <FormItemContext.Provider value={{ id }}>
-        <div ref={ref} className={cn('space-y-2', className)} {...props} />
+        <Stack ref={ref} gap={6} className={className} {...props} />
       </FormItemContext.Provider>
     );
   },
@@ -75,53 +71,43 @@ const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
 FormItem.displayName = 'FormItem';
 
 const FormLabel = React.forwardRef<
-  React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & { required?: boolean }
->(({ className, ...props }, ref) => {
+  HTMLLabelElement,
+  React.LabelHTMLAttributes<HTMLLabelElement> & {
+    required?: boolean;
+  }
+>((props, ref) => {
   const { formItemId } = useFormField();
 
+  return <Label ref={ref} htmlFor={formItemId} {...props} />;
+});
+FormLabel.displayName = 'FormLabel';
+
+const FormControl = React.forwardRef<HTMLElement, Omit<SlotProps, 'ref'>>(({ ...props }, ref) => {
+  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+
   return (
-    <Label
+    <Slot
       ref={ref}
-      className={cn(
-        className,
-        // error && 'text-destructive', // Uncomment to apply styling on error.
-      )}
-      htmlFor={formItemId}
+      id={formItemId}
+      aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
+      aria-invalid={!!error}
       {...props}
     />
   );
 });
-FormLabel.displayName = 'FormLabel';
-
-const FormControl = React.forwardRef<React.ElementRef<typeof Slot>, React.ComponentPropsWithoutRef<typeof Slot>>(
-  ({ ...props }, ref) => {
-    const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
-
-    return (
-      <Slot
-        ref={ref}
-        id={formItemId}
-        aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
-        aria-invalid={!!error}
-        {...props}
-      />
-    );
-  },
-);
 FormControl.displayName = 'FormControl';
 
 const FormDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => {
+  (props, ref) => {
     const { formDescriptionId } = useFormField();
 
-    return <p ref={ref} id={formDescriptionId} className={cn('text-muted-foreground text-sm', className)} {...props} />;
+    return <Input.Description ref={ref} id={formDescriptionId} {...props} />;
   },
 );
 FormDescription.displayName = 'FormDescription';
 
 const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, children, ...props }, ref) => {
+  ({ children, ...props }, ref) => {
     const { error, formMessageId } = useFormField();
 
     const body = error ? String(error?.message) : children;
@@ -131,26 +117,9 @@ const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<
     }
 
     return (
-      <AnimatePresence>
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: -10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: 10,
-          }}
-        >
-          <p ref={ref} id={formMessageId} className={cn('text-destructive text-xs', className)} {...props}>
-            {body}
-          </p>
-        </motion.div>
-      </AnimatePresence>
+      <Input.Error ref={ref} id={formMessageId} {...props}>
+        {body}
+      </Input.Error>
     );
   },
 );

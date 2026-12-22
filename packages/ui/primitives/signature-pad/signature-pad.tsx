@@ -13,6 +13,7 @@ import { SignaturePadDraw } from './signature-pad-draw';
 import { SignaturePadType } from './signature-pad-type';
 import { SignaturePadUpload } from './signature-pad-upload';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './signature-tabs';
+import classes from './signature-pad.module.css';
 
 type SignaturePadValue = {
   type: DocumentSignatureType;
@@ -138,54 +139,41 @@ export const SignaturePad = ({
   return (
     <Tabs
       defaultValue={tab}
-      className={cn({
-        'pointer-events-none': disabled,
-      })}
+      className={cn(disabled && classes.disabled)}
       onValueChange={(value) => onTabChange(parseOneOf(['draw', 'text', 'image'], value))}
     >
       <TabsList>
         {drawSignatureEnabled && (
           <TabsTrigger value="draw">
-            <SignatureIcon className="mr-2 size-4" />
+            <SignatureIcon className={classes.tabIcon} />
             Draw
           </TabsTrigger>
         )}
 
         {typedSignatureEnabled && (
           <TabsTrigger value="text">
-            <KeyboardIcon className="mr-2 size-4" />
+            <KeyboardIcon className={classes.tabIcon} />
             Type
           </TabsTrigger>
         )}
 
         {uploadSignatureEnabled && (
           <TabsTrigger value="image">
-            <UploadCloudIcon className="mr-2 size-4" />
+            <UploadCloudIcon className={classes.tabIcon} />
             Upload
           </TabsTrigger>
         )}
       </TabsList>
 
-      <TabsContent
-        value="draw"
-        className="relative flex aspect-signature-pad items-center justify-center rounded-md border border-border bg-muted/25 text-center"
-      >
-        <SignaturePadDraw className="h-full w-full" onChange={onDrawSignatureChange} value={drawSignature} />
+      <TabsContent value="draw" className={classes.panel}>
+        <SignaturePadDraw className={classes.fill} onChange={onDrawSignatureChange} value={drawSignature} />
       </TabsContent>
 
-      <TabsContent
-        value="text"
-        className="relative flex aspect-signature-pad items-center justify-center rounded-md border border-border bg-muted/25 text-center"
-      >
+      <TabsContent value="text" className={classes.panel}>
         <SignaturePadType value={typedSignature} defaultValue={fullName} onChange={onTypedSignatureChange} />
       </TabsContent>
 
-      <TabsContent
-        value="image"
-        className={cn('relative aspect-signature-pad rounded-md border border-border bg-muted/25', {
-          'bg-background': imageSignature,
-        })}
-      >
+      <TabsContent value="image" className={cn(classes.panel, imageSignature && classes.panelFilled)}>
         <SignaturePadUpload value={imageSignature} onChange={onImageSignatureChange} />
       </TabsContent>
     </Tabs>

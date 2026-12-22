@@ -1,0 +1,36 @@
+@layer app {
+  .window {
+    flex-shrink: 0;
+    width: 5rem;
+  }
+
+  .max {
+    flex: 1;
+  }
+
+  .removeSlot {
+    flex-shrink: 0;
+    width: 2.25rem;
+  }
+
+  .removeButton {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .removeButton:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .addButton {
+    width: 100%;
+    border-style: dashed;
+  }
+
+  .addIcon {
+    margin-right: 0.5rem;
+  }
+}

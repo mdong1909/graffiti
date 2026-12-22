@@ -11,6 +11,8 @@ import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './download-button.module.css';
+
 export type DocumentCertificateDownloadButtonProps = {
   className?: string;
   envelopeId: string;
@@ -50,13 +52,13 @@ export const DocumentCertificateDownloadButton = ({
 
   return (
     <Button
-      className={cn('w-full sm:w-auto', className)}
+      className={cn(classes.button, className)}
       loading={isPending}
       variant="outline"
       disabled={!isDocumentCompleted(documentStatus)}
       onClick={() => void onDownloadCertificatesClick()}
     >
-      {!isPending && <DownloadIcon className="mr-1.5 h-4 w-4" />}
+      {!isPending && <DownloadIcon size={16} className={classes.icon} />}
       Download Certificate
     </Button>
   );

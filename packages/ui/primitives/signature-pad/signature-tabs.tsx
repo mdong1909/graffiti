@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import * as React from 'react';
 
 import { cn } from '../../lib/utils';
+import classes from './signature-pad.module.css';
 
 interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultValue?: string;
@@ -46,7 +47,7 @@ export function Tabs({ defaultValue, value, onValueChange, children, className, 
 
   return (
     <TabsContext.Provider value={contextValue}>
-      <div className={cn('w-full', className)} {...props}>
+      <div className={cn(classes.tabs, className)} {...props}>
         {children}
       </div>
     </TabsContext.Provider>
@@ -59,7 +60,7 @@ interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function TabsList({ children, className, ...props }: TabsListProps) {
   return (
-    <div className={cn('flex flex-wrap border-border border-b', className)} role="tablist" {...props}>
+    <div className={cn(classes.tabList, className)} role="tablist" {...props}>
       {children}
     </div>
   );
@@ -82,20 +83,15 @@ export function TabsTrigger({ value, icon, children, className, ...props }: Tabs
       aria-selected={isSelected}
       data-state={isSelected ? 'active' : 'inactive'}
       onClick={() => onValueChange(value)}
-      className={cn(
-        'relative flex items-center px-4 py-3 font-medium text-sm transition-all',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        isSelected ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-        className,
-      )}
+      className={cn(classes.tab, className)}
       {...props}
     >
-      {icon && <span className="flex items-center">{icon}</span>}
+      {icon && <span className={classes.tabIconSlot}>{icon}</span>}
       {children}
       {isSelected && (
         <motion.div
           layoutId="activeTabIndicator"
-          className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-foreground/40"
+          className={classes.tabIndicator}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{
@@ -123,7 +119,12 @@ export function TabsContent({ value, children, className, ...props }: TabsConten
   }
 
   return (
-    <div role="tabpanel" data-state={isSelected ? 'active' : 'inactive'} className={cn('mt-4', className)} {...props}>
+    <div
+      role="tabpanel"
+      data-state={isSelected ? 'active' : 'inactive'}
+      className={cn(classes.tabPanel, className)}
+      {...props}
+    >
       {children}
     </div>
   );

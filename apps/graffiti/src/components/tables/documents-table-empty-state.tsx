@@ -1,6 +1,9 @@
 import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
+import { Stack, Text, Title } from '@mantine/core';
 import { Bird, CheckCircle2, TimerOff, XCircle } from 'lucide-react';
 import { match } from 'ts-pattern';
+
+import classes from './tables.module.css';
 
 export type DocumentsTableEmptyStateProps = { status: ExtendedDocumentStatus };
 
@@ -50,17 +53,18 @@ export const DocumentsTableEmptyState = ({ status }: DocumentsTableEmptyStatePro
     }));
 
   return (
-    <div
-      className="flex h-60 flex-col items-center justify-center gap-y-4 text-muted-foreground/60"
-      data-testid="empty-document-state"
-    >
-      <Icon className="h-12 w-12" strokeWidth={1.5} />
+    <Stack className={classes.emptyState} align="center" justify="center" gap="md" data-testid="empty-document-state">
+      <Icon size={48} strokeWidth={1.5} />
 
-      <div className="text-center">
-        <h3 className="font-semibold text-lg">{title}</h3>
+      <div className={classes.emptyStateText}>
+        <Title order={3} size="lg" fw={600} c="inherit">
+          {title}
+        </Title>
 
-        <p className="mt-2 max-w-[60ch]">{message}</p>
+        <Text mt="xs" maw="60ch" inherit>
+          {message}
+        </Text>
       </div>
-    </div>
+    </Stack>
   );
 };

@@ -2,6 +2,7 @@ import type { TWebhookDocumentEventType } from '@graffiti/lib/types/webhook-even
 import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
+import { Text } from '@mantine/core';
 
 type WebhookMultiSelectComboboxProps = {
   listValues: Array<TWebhookDocumentEventType>;
@@ -34,7 +35,11 @@ export const WebhookMultiSelectCombobox = ({ listValues, onChange }: WebhookMult
       placeholder="Select events"
       hideClearAllButton
       hidePlaceholderWhenSelected
-      emptyIndicator={<p className="text-center text-sm">No events available</p>}
+      emptyIndicator={
+        <Text size="sm" ta="center">
+          No events available
+        </Text>
+      }
     />
   );
 };

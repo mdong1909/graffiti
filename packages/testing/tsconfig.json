@@ -4,6 +4,6 @@
     "types": ["@types/node"],
     "moduleResolution": "Bundler"
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "../ui/css-modules.d.ts"],
   "exclude": ["dist", "build", "node_modules"]
 }

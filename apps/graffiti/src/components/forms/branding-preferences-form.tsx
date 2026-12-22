@@ -25,7 +25,7 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader } from 'lucide-react';
+import { Box, Fieldset, Loader, SimpleGrid, Stack } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -35,6 +35,8 @@ import { useCurrentTeam } from '~/providers/team';
 import { useCspNonce } from '~/utils/nonce';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './branding-preferences-form.module.css';
+import formClasses from './form.module.css';
 
 const ZBrandingPreferencesFormSchema = z.object({
   brandingEnabled: z.boolean(),
@@ -190,12 +192,12 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <fieldset className="flex h-full flex-col gap-y-4" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={formClasses.stack} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="brandingEnabled"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Enable Custom Branding</FormLabel>
                 <FormControl>
                   <Select
@@ -203,11 +205,11 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                     value={field.value.toString()}
                     onValueChange={(value) => field.onChange(value === 'true')}
                   >
-                    <SelectTrigger className="bg-background text-muted-foreground" data-testid="enable-branding">
+                    <SelectTrigger data-testid="enable-branding">
                       <SelectValue />
                     </SelectTrigger>
 
-                    <SelectContent className="z-[9999]">
+                    <SelectContent>
                       <SelectItem value="true">Yes</SelectItem>
 
                       <SelectItem value="false">No</SelectItem>
@@ -220,33 +222,33 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
             )}
           />
 
-          <div className="relative flex w-full flex-col gap-y-4">
-            {!isBrandingEnabled && <div className="absolute inset-0 z-30 bg-background/60" />}
+          <div className={classes.section}>
+            {!isBrandingEnabled && <div className={classes.disabledVeil} />}
 
             <FormField
               control={form.control}
               name="brandingLogo"
               render={({ field: { value: _value, onChange, ...field } }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Branding Logo</FormLabel>
-                  <div className="flex flex-col gap-4">
-                    <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border bg-background">
+                  <Stack gap="md">
+                    <div className={classes.logoPreview}>
                       {previewUrl ? (
-                        <img src={previewUrl} alt="Logo preview" className="h-full w-full object-contain p-4" />
+                        <img src={previewUrl} alt="Logo preview" className={classes.logoImage} />
                       ) : (
-                        <div className="relative flex h-full w-full items-center justify-center bg-muted/20 text-muted-foreground text-sm dark:bg-muted">
+                        <div className={classes.logoEmpty}>
                           Please upload a logo
                           {!hasLoadedPreview && (
-                            <div className="absolute inset-0 z-[999] flex items-center justify-center bg-muted dark:bg-muted">
-                              <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
+                            <div className={classes.logoLoading}>
+                              <Loader size="md" color="dimmed" />
                             </div>
                           )}
                         </div>
                       )}
                     </div>
 
-                    <div className="relative">
-                      <FormControl className="relative">
+                    <div className={classes.fileField}>
+                      <FormControl>
                         <Input
                           type="file"
                           accept={BRANDING_LOGO_ALLOWED_TYPES.join(',')}
@@ -266,24 +268,17 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                               onChange(file);
                             }
                           }}
-                          className={cn(
-                            'h-auto p-2',
-                            'file:text-primary hover:file:bg-primary/90',
-                            'file:mr-4 file:cursor-pointer file:rounded-md file:border-0',
-                            'file:p-2 file:py-2 file:font-medium',
-                            'file:bg-primary file:text-primary-foreground',
-                            !isBrandingEnabled && 'cursor-not-allowed',
-                          )}
+                          className={classes.fileInput}
                           {...field}
                         />
                       </FormControl>
 
-                      <div className="absolute top-0 right-2 inline-flex h-full items-center justify-center">
+                      <div className={classes.fileRemove}>
                         <Button
                           type="button"
                           variant="link"
                           size="sm"
-                          className="text-destructive text-xs"
+                          className={classes.fileRemoveButton}
                           onClick={() => {
                             setPreviewUrl('');
                             onChange(null);
@@ -297,7 +292,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                     <FormDescription>Upload your brand logo (max 5MB, JPG, PNG, or WebP)</FormDescription>
 
                     <FormMessage />
-                  </div>
+                  </Stack>
                 </FormItem>
               )}
             />
@@ -306,7 +301,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
               control={form.control}
               name="brandingUrl"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Brand Website</FormLabel>
                   <FormControl>
                     <Input type="url" placeholder="https://example.com" disabled={!isBrandingEnabled} {...field} />
@@ -323,12 +318,12 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
               control={form.control}
               name="brandingCompanyDetails"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem>
                   <FormLabel>Brand Details</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Enter your brand details"
-                      className="min-h-[100px] resize-y"
+                      className={classes.detailsTextarea}
                       disabled={!isBrandingEnabled}
                       {...field}
                     />
@@ -343,17 +338,17 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
           </div>
 
           {hasAdvancedBranding && (
-            <div className="relative flex w-full flex-col gap-y-6">
-              {!isBrandingEnabled && <div className="absolute inset-0 z-30 bg-background/60" />}
+            <div className={cn(classes.section, classes.sectionLoose)}>
+              {!isBrandingEnabled && <div className={classes.disabledVeil} />}
 
               <div>
                 <FormLabel>Brand Colours</FormLabel>
 
-                <FormDescription className="mt-1 mb-4">
+                <FormDescription className={formClasses.spaceBelow}>
                   Customise the colours used on your signing pages.
                 </FormDescription>
 
-                <div className="grid grid-cols-2 gap-4">
+                <SimpleGrid cols={2} spacing="md">
                   <FormField
                     control={form.control}
                     name="brandingColors.background"
@@ -473,9 +468,9 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                       </FormItem>
                     )}
                   />
-                </div>
+                </SimpleGrid>
 
-                <div className="mt-4">
+                <Box mt="md">
                   <FormField
                     control={form.control}
                     name="brandingColors.radius"
@@ -496,28 +491,26 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
                       </FormItem>
                     )}
                   />
-                </div>
+                </Box>
               </div>
 
               <Accordion type="single" collapsible>
-                <AccordionItem value="custom-css" className="border-none">
-                  <AccordionTrigger className="rounded border px-3 py-2 text-left text-foreground hover:bg-muted/40 hover:no-underline">
-                    Advanced — Custom CSS
-                  </AccordionTrigger>
+                <AccordionItem value="custom-css" className={classes.cssItem}>
+                  <AccordionTrigger className={classes.cssTrigger}>Advanced — Custom CSS</AccordionTrigger>
 
-                  <AccordionContent className="-mx-1 px-1 pt-4 text-muted-foreground text-sm leading-relaxed">
+                  <AccordionContent className={classes.cssContent}>
                     <FormField
                       control={form.control}
                       name="brandingCss"
                       render={({ field }) => (
-                        <FormItem className="flex-1">
+                        <FormItem>
                           <FormControl>
                             <Textarea
                               placeholder={`/* Write CSS targeting your signing pages. Selectors are scoped automatically. */
 .my-button {
   background: red;
 }`}
-                              className="min-h-[200px] font-mono text-xs"
+                              className={classes.cssTextarea}
                               {...field}
                               value={field.value ?? ''}
                             />
@@ -553,7 +546,7 @@ export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormS
               ) : undefined
             }
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

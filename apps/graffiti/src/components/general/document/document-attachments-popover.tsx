@@ -18,6 +18,8 @@ import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './document-attachments-popover.module.css';
+
 export type DocumentAttachmentsPopoverProps = {
   envelopeId: string;
   buttonClassName?: string;
@@ -122,37 +124,34 @@ export const DocumentAttachmentsPopover = ({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className={cn('gap-2', buttonClassName)} size={buttonSize}>
-          <Paperclip className="h-4 w-4" />
+        <Button variant="outline" className={cn(classes.trigger, buttonClassName)} size={buttonSize}>
+          <Paperclip size={16} />
 
           <span>
             Attachments
-            {attachments.length > 0 && <span className="ml-1">({attachments.length})</span>}
+            {attachments.length > 0 && <span className={classes.count}>({attachments.length})</span>}
           </span>
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-96" align="end">
-        <div className="space-y-4">
+      <PopoverContent className={classes.content} align="end">
+        <div className={classes.body}>
           <div>
-            <h4 className="font-medium">Attachments</h4>
-            <p className="mt-1 text-muted-foreground text-sm">Add links to relevant documents or resources.</p>
+            <h4 className={classes.title}>Attachments</h4>
+            <p className={classes.description}>Add links to relevant documents or resources.</p>
           </div>
 
           {attachments.length > 0 && (
-            <div className="space-y-2">
+            <div className={classes.list}>
               {attachments.map((attachment) => (
-                <div
-                  key={attachment.id}
-                  className="flex items-center justify-between rounded-md border border-border p-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm">{attachment.label}</p>
+                <div key={attachment.id} data-testid="envelope-attachment-item" className={classes.item}>
+                  <div className={classes.itemText}>
+                    <p className={classes.itemLabel}>{attachment.label}</p>
                     <a
                       href={toSafeHref(attachment.data)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="truncate text-muted-foreground text-xs underline hover:text-foreground"
+                      className={classes.itemLink}
                     >
                       {attachment.data}
                     </a>
@@ -162,9 +161,9 @@ export const DocumentAttachmentsPopover = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => void onDeleteAttachment(attachment.id)}
-                    className="ml-2 h-8 w-8 p-0"
+                    className={classes.remove}
                   >
-                    <X className="h-4 w-4" />
+                    <X size={16} />
                   </Button>
                 </div>
               ))}
@@ -172,15 +171,15 @@ export const DocumentAttachmentsPopover = ({
           )}
 
           {!isAdding && (
-            <Button variant="outline" size="sm" className="w-full" onClick={() => setIsAdding(true)}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button variant="outline" size="sm" className={classes.add} onClick={() => setIsAdding(true)}>
+              <Plus size={16} className={classes.addIcon} />
               Add Attachment
             </Button>
           )}
 
           {isAdding && (
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+              <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
                 <FormField
                   control={form.control}
                   name="label"
@@ -207,12 +206,12 @@ export const DocumentAttachmentsPopover = ({
                   )}
                 />
 
-                <div className="flex gap-2">
+                <div className={classes.actions}>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="flex-1"
+                    className={classes.action}
                     onClick={() => {
                       setIsAdding(false);
                       form.reset();
@@ -220,7 +219,7 @@ export const DocumentAttachmentsPopover = ({
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" size="sm" className="flex-1" loading={isCreating}>
+                  <Button type="submit" size="sm" className={classes.action} loading={isCreating}>
                     Add
                   </Button>
                 </div>

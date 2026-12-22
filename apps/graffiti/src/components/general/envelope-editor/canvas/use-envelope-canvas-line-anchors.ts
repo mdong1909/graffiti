@@ -6,7 +6,7 @@ import {
   CONTENT_LINE_NODE_NAME,
   calculateContentLineGeometry,
 } from '@graffiti/lib/universal/content-renderer/content-renderer';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
 import Konva from 'konva';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -112,7 +112,7 @@ export const useEnvelopeCanvasLineAnchors = ({
         // screen size, mirroring the transformer anchors.
         radius: LINE_ANCHOR_RADIUS / scale,
         fill: '#ffffff',
-        stroke: getRecipientColorStyles('green').baseRing,
+        stroke: getRecipientCanvasColors('green').baseRing,
         strokeWidth: 1.5,
         strokeScaleEnabled: false,
         draggable: true,

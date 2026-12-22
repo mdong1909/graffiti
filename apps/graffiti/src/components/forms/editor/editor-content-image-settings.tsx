@@ -2,11 +2,12 @@ import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/en
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { cn } from '@graffiti/ui/lib/utils';
-import { Button } from '@graffiti/ui/primitives/button';
+import { ActionIcon, Box, Group, Text } from '@mantine/core';
 import { FileImageIcon, ImageUpIcon, RefreshCwIcon, TrashIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
+
+import classes from './editor-form.module.css';
 
 type EditorContentImageSettingsProps = {
   formId: string;
@@ -44,44 +45,42 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
 
   if (dataContentId) {
     return (
-      <div className="mt-2 flex items-center gap-3 rounded-lg border border-border p-2">
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/40">
-          <FileImageIcon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+      <div className={classes.imageCard}>
+        <div className={classes.imageThumb}>
+          <FileImageIcon size={16} strokeWidth={1.5} />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-foreground text-xs">Image</p>
+        <Box flex={1} miw={0}>
+          <Text size="xs" fw={500} truncate>
+            Image
+          </Text>
 
-          <p className="truncate text-muted-foreground text-xs">
+          <Text size="xs" c="dimmed" truncate>
             {[details ? formatFileSize(details.fileSize) : null, image ? `${image.width} * ${image.height}` : null]
               .filter((part) => part !== null)
               .join(' · ')}
-          </p>
-        </div>
+          </Text>
+        </Box>
 
-        <div className="flex shrink-0 flex-row gap-1">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-7 px-2 text-xs"
+        <Group gap={4} wrap="nowrap">
+          <ActionIcon
+            variant="default"
+            size={28}
             title="Replace image"
             onClick={() => void ContentImageUploadDialog.call({ formId })}
           >
-            <RefreshCwIcon className="h-4 w-4" strokeWidth={1.5} />
-          </Button>
+            <RefreshCwIcon size={16} strokeWidth={1.5} />
+          </ActionIcon>
 
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-7 px-2 text-xs"
+          <ActionIcon
+            variant="default"
+            size={28}
             title="Remove image"
             onClick={() => editorContents.updateContentByFormId(formId, { dataContentId: null })}
           >
-            <TrashIcon className="h-4 w-4" strokeWidth={1.5} />
-          </Button>
-        </div>
+            <TrashIcon size={16} strokeWidth={1.5} />
+          </ActionIcon>
+        </Group>
       </div>
     );
   }
@@ -103,16 +102,16 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
           }
         },
       })}
-      className={cn(
-        'mt-2 flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-border border-dashed px-4 py-6 text-center transition-colors hover:border-primary/60',
-        isDragActive && 'border-primary bg-primary/5',
-      )}
+      className={classes.imageDropzone}
+      data-drag-active={isDragActive || undefined}
     >
       <input {...getInputProps()} />
-      <ImageUpIcon className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
-      <p className="text-foreground text-sm">Click to upload or drag and drop</p>
+      <ImageUpIcon size={24} strokeWidth={1.5} color="var(--mantine-color-dimmed)" />
+      <Text size="sm">Click to upload or drag and drop</Text>
 
-      <p className="text-muted-foreground text-xs">PNG, JPEG or WebP up to {getContentImageUploadSizeLimit()} MB</p>
+      <Text size="xs" c="dimmed">
+        PNG, JPEG or WebP up to {getContentImageUploadSizeLimit()} MB
+      </Text>
     </div>
   );
 };

@@ -1,0 +1,24 @@
+@layer app {
+  .scroller {
+    max-height: 24rem;
+    margin: 0 -0.75rem;
+    padding: 0 0.75rem;
+    overflow-y: auto;
+  }
+
+  .list {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+}

@@ -1,79 +1,55 @@
+import { Card as MantineCard, Text, Title } from '@mantine/core';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
+import classes from './card.module.css';
 
 type CardProps = React.HTMLAttributes<HTMLDivElement> & {
-  spotlight?: boolean;
+  /** Draws the edge as a gradient from the accent, for a card that invites an action. */
   gradient?: boolean;
   degrees?: number;
 
   /**
-   * Not sure if this is needed, but added a toggle so it defaults to true since that was how it was before.
-   *
-   * This is required to be set false if you want drag drop to work within this element.
+   * Blurs what is behind the card. Defaults to true; set it false for drag and drop inside the card, which the
+   * blur's stacking context breaks.
    */
   backdropBlur?: boolean;
 };
 
-const cardGradientStyle = (degrees: number): React.CSSProperties & { '--card-gradient-degrees': string } => ({
-  '--card-gradient-degrees': `${degrees}deg`,
-});
-
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, children, gradient = false, degrees = 120, backdropBlur = true, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        style={cardGradientStyle(degrees)}
-        className={cn(
-          'group relative rounded-lg border-2 bg-background text-foreground',
-          {
-            'backdrop-blur-[2px]': backdropBlur,
-            'gradient-border-mask before:pointer-events-none before:absolute before:-inset-[2px] before:rounded-lg before:p-[2px] before:[background:linear-gradient(var(--card-gradient-degrees),theme(colors.primary.DEFAULT/50%)_5%,theme(colors.border/80%)_30%)]':
-              gradient,
-            'dark:gradient-border-mask before:pointer-events-none before:absolute before:-inset-[2px] before:rounded-lg before:p-[2px] before:[background:linear-gradient(var(--card-gradient-degrees),theme(colors.primary.DEFAULT/70%)_5%,theme(colors.border/80%)_30%)]':
-              gradient,
-            'shadow-[0_0_0_4px_theme(colors.gray.100/70%),0_0_0_1px_theme(colors.gray.100/70%),0_0_0_0.5px_var(colors.primary.DEFAULT/70%)]': true,
-            'dark:shadow-[0]': true,
-          },
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  },
+  ({ className, style, gradient = false, degrees = 120, backdropBlur = true, ...props }, ref) => (
+    <MantineCard
+      ref={ref}
+      padding={0}
+      className={cn(classes.card, gradient && classes.gradient, backdropBlur && classes.blur, className)}
+      style={{ '--card-gradient-degrees': `${degrees}deg`, ...style }}
+      {...props}
+    />
+  ),
 );
 
 Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />
-  ),
+  ({ className, ...props }, ref) => <div ref={ref} className={cn(classes.header, className)} {...props} />,
 );
 
 CardHeader.displayName = 'CardHeader';
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('font-semibold text-lg leading-none tracking-tight', className)} {...props} />
-  ),
-);
+const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>((props, ref) => (
+  <Title ref={ref} order={3} size="h4" {...props} />
+));
 
 CardTitle.displayName = 'CardTitle';
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('text-muted-foreground text-sm', className)} {...props} />
-  ),
+  (props, ref) => <Text ref={ref} size="sm" c="dimmed" {...props} />,
 );
 
 CardDescription.displayName = 'CardDescription';
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn('p-6 pt-0', className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} className={cn(classes.content, className)} {...props} />,
 );
 
 CardContent.displayName = 'CardContent';

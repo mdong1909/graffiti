@@ -1,8 +1,11 @@
 import { formatPath } from '@graffiti/lib/constants/app';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { auth } from 'void/client';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthPageViewProps = {
   email?: string;
@@ -40,11 +43,11 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
   };
 
   return (
-    <div className="mx-auto flex h-[70vh] w-full max-w-md flex-col items-center justify-center">
-      <div className="w-full">
-        <h1 className="font-semibold text-3xl">Authentication required</h1>
+    <div className={classes.authPage}>
+      <div className={classes.fullWidth}>
+        <Title order={1}>Authentication required</Title>
 
-        <p className="mt-2 text-muted-foreground text-sm">
+        <Text c="dimmed" size="sm" mt="xs">
           {email ? (
             <>
               You need to be logged in as <strong>{email}</strong> to view this page.
@@ -52,10 +55,10 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
           ) : (
             <>You need to be logged in to view this page.</>
           )}
-        </p>
+        </Text>
 
         <Button
-          className="mt-4 w-full"
+          className={classes.authButton}
           type="submit"
           onClick={async () => handleChangeAccount(email)}
           loading={isSigningOut}

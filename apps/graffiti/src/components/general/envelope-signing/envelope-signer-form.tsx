@@ -1,12 +1,15 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
+import { Group, Stack, Text } from '@mantine/core';
 import { useMemo } from 'react';
 
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import classes from './envelope-signer-form.module.css';
 
 export default function EnvelopeSignerForm() {
   const {
@@ -35,9 +38,9 @@ export default function EnvelopeSignerForm() {
 
   if (recipient.role === RecipientRole.ASSISTANT) {
     return (
-      <fieldset className="embed--DocumentWidgetForm rounded-2xl border-border sm:border sm:p-3 dark:bg-background">
+      <fieldset className={cn('embed--DocumentWidgetForm', classes.assistantFieldset)}>
         <RadioGroup
-          className="gap-0 space-y-2 shadow-none sm:space-y-3"
+          className={classes.assistantGroup}
           value={selectedAssistantRecipient?.id?.toString()}
           onValueChange={(value) => {
             setSelectedAssistantRecipientId(Number(value));
@@ -46,30 +49,28 @@ export default function EnvelopeSignerForm() {
           {assistantRecipients
             .filter((r) => r.fields.length > 0)
             .map((r) => (
-              <div key={r.id} className="relative flex flex-col gap-4 rounded-lg border border-border bg-widget p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem
-                      id={r.id.toString()}
-                      value={r.id.toString()}
-                      className="after:absolute after:inset-0"
-                    />
+              <div key={r.id} className={classes.assistant}>
+                <Group justify="space-between" wrap="nowrap">
+                  <Group gap="sm" wrap="nowrap">
+                    <RadioGroupItem id={r.id.toString()} value={r.id.toString()} className={classes.assistantRadio} />
 
-                    <div className="grid grow gap-1">
-                      <Label className="inline-flex items-start" htmlFor={r.id.toString()}>
+                    <Stack gap={4} flex={1}>
+                      <Label className={classes.assistantName} htmlFor={r.id.toString()}>
                         {r.name}
 
-                        {r.id === recipient.id && <span className="ml-2 text-muted-foreground">(You)</span>}
+                        {r.id === recipient.id && <span className={classes.you}>(You)</span>}
                       </Label>
-                      <p className="text-muted-foreground text-xs">{r.email}</p>
-                    </div>
-                  </div>
-                  <div className="text-muted-foreground text-xs leading-[inherit]">
+                      <Text c="dimmed" size="xs">
+                        {r.email}
+                      </Text>
+                    </Stack>
+                  </Group>
+                  <div className={classes.fieldCount}>
                     {assistantFields.filter((field) => field.recipientId === r.id).length === 1
                       ? `${assistantFields.filter((field) => field.recipientId === r.id).length} field`
                       : `${assistantFields.filter((field) => field.recipientId === r.id).length} fields`}
                   </div>
-                </div>
+                </Group>
               </div>
             ))}
         </RadioGroup>
@@ -78,15 +79,15 @@ export default function EnvelopeSignerForm() {
   }
 
   return (
-    <fieldset disabled={isSubmitting} className="flex flex-1 flex-col gap-4">
-      <div className="flex flex-1 flex-col gap-y-4">
+    <fieldset disabled={isSubmitting} className={classes.form}>
+      <Stack gap="md" flex={1}>
         <div>
           <Label htmlFor="full-name">Full Name</Label>
 
           <Input
             type="text"
             id="full-name"
-            className="mt-2 bg-background"
+            className={classes.nameInput}
             value={fullName}
             onChange={(e) => setFullName(e.target.value.trimStart())}
           />
@@ -97,7 +98,7 @@ export default function EnvelopeSignerForm() {
             <Label htmlFor="Signature">Signature</Label>
 
             <SignaturePadDialog
-              className="mt-2"
+              className={classes.signaturePad}
               disabled={isSubmitting}
               fullName={fullName}
               value={signature ?? ''}
@@ -108,7 +109,7 @@ export default function EnvelopeSignerForm() {
             />
           </div>
         )}
-      </div>
+      </Stack>
     </fieldset>
   );
 }

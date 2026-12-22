@@ -1,5 +1,6 @@
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -11,7 +12,6 @@ import {
 import { Label } from '@graffiti/ui/primitives/label';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useFateClient } from 'react-fate';
 
 import { useEffect, useState } from 'react';
@@ -19,13 +19,14 @@ import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refr
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type EnvelopesBulkCancelDialogProps = {
   envelopeIds: Array<string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 export const EnvelopesBulkCancelDialog = ({
   envelopeIds,
@@ -112,9 +113,9 @@ export const EnvelopesBulkCancelDialog = ({
           <AlertDescription>
             <p>Only pending documents you have permission to manage will be cancelled.</p>
 
-            <p className="mt-1">Once confirmed, the following will occur:</p>
+            <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
-            <ul className="mt-0.5 list-inside list-disc">
+            <ul className={classes.list}>
               <li>The document signing process will be stopped</li>
               <li>Recipients will be notified that the document was cancelled</li>
               <li>The documents will remain in your dashboard marked as Cancelled</li>
@@ -122,7 +123,7 @@ export const EnvelopesBulkCancelDialog = ({
           </AlertDescription>
         </Alert>
 
-        <div className="flex flex-col gap-2">
+        <div className={classes.stackSm}>
           <Label htmlFor="bulk-cancel-reason">Reason (optional)</Label>
 
           <Textarea

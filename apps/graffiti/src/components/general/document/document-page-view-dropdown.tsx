@@ -37,6 +37,8 @@ import { EnvelopeRenameDialog } from '~/components/dialogs/envelope-rename-dialo
 import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/document-recipient-link-copy-dialog';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './document-page-view-dropdown.module.css';
+
 export type DocumentPageViewDropdownProps = {
   envelope: TDocumentPageEnvelope;
 };
@@ -68,16 +70,16 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-testid="document-page-view-action-btn">
-        <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
+        <MoreHorizontal size={20} className={classes.triggerIcon} />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-52" align="end" forceMount>
+      <DropdownMenuContent className={classes.content} align="end" forceMount>
         <DropdownMenuLabel>Action</DropdownMenuLabel>
 
         {(isOwner || isCurrentTeamDocument) && !isComplete && (
           <DropdownMenuItem asChild>
             <Link href={toHref(`${documentsPath}/${envelope.id}/edit`)}>
-              <Edit className="mr-2 h-4 w-4" />
+              <Edit size={16} className={classes.itemIcon} />
               Edit
             </Link>
           </DropdownMenuItem>
@@ -85,7 +87,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-            <Pencil className="mr-2 h-4 w-4" />
+            <Pencil size={16} className={classes.itemIcon} />
             Rename
           </DropdownMenuItem>
         )}
@@ -98,7 +100,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Download className="mr-2 h-4 w-4" />
+                <Download size={16} className={classes.itemIcon} />
                 Download
               </div>
             </DropdownMenuItem>
@@ -107,7 +109,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         <DropdownMenuItem asChild>
           <Link href={toHref(`${documentsPath}/${envelope.id}/logs`)}>
-            <ScrollTextIcon className="mr-2 h-4 w-4" />
+            <ScrollTextIcon size={16} className={classes.itemIcon} />
             Audit Logs
           </Link>
         </DropdownMenuItem>
@@ -118,7 +120,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <Copy className="mr-2 h-4 w-4" />
+                <Copy size={16} className={classes.itemIcon} />
                 Duplicate
               </div>
             </DropdownMenuItem>
@@ -137,7 +139,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           trigger={
             <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
               <div>
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 size={16} className={classes.itemIcon} />
                 Delete
               </div>
             </DropdownMenuItem>
@@ -151,7 +153,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             recipients={envelope.recipients}
             trigger={
               <DropdownMenuItem disabled={!isPending || isDeleted} onSelect={(e) => e.preventDefault()}>
-                <Copy className="mr-2 h-4 w-4" />
+                <Copy size={16} className={classes.itemIcon} />
                 Signing Links
               </DropdownMenuItem>
             }
@@ -165,7 +167,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             trigger={
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
-                  <History className="mr-2 h-4 w-4" />
+                  <History size={16} className={classes.itemIcon} />
                   Resend
                 </div>
               </DropdownMenuItem>
@@ -178,8 +180,12 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           token={isOwner ? undefined : recipient?.token}
           trigger={({ loading, disabled }) => (
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
-              <div className="flex items-center">
-                {loading ? <Loader className="mr-2 h-4 w-4" /> : <Share className="mr-2 h-4 w-4" />}
+              <div className={classes.itemRow}>
+                {loading ? (
+                  <Loader size={16} className={classes.itemIcon} />
+                ) : (
+                  <Share size={16} className={classes.itemIcon} />
+                )}
                 Share Signing Card
               </div>
             </DropdownMenuItem>

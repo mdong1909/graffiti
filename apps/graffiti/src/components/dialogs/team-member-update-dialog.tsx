@@ -3,6 +3,7 @@ import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -25,6 +26,7 @@ import { z } from 'zod';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamMemberUpdateDialogProps = {
   currentUserTeamRole: TeamMemberRole;
@@ -33,7 +35,7 @@ export type TeamMemberUpdateDialogProps = {
   memberId: string;
   memberName: string;
   memberTeamRole: TeamMemberRole;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZUpdateTeamMemberFormSchema = z.object({
   role: z.nativeEnum(TeamMemberRole),
@@ -125,26 +127,30 @@ export const TeamMemberUpdateDialog = ({
           <DialogTitle>Update team member</DialogTitle>
 
           <DialogDescription>
-            You are currently updating <span className="font-bold">{memberName}</span>.
+            You are currently updating{' '}
+            <Text span fw={700}>
+              {memberName}
+            </Text>
+            .
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="role"
                 render={({ field }) => (
-                  <FormItem className="w-full">
+                  <FormItem className={classes.fullWidth}>
                     <FormLabel required>Role</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
-                        <SelectTrigger className="text-muted-foreground">
+                        <SelectTrigger className={classes.muted}>
                           <SelectValue />
                         </SelectTrigger>
 
-                        <SelectContent className="w-full" position="popper">
+                        <SelectContent className={classes.fullWidth} position="popper">
                           {TEAM_MEMBER_ROLE_HIERARCHY[currentUserTeamRole].map((role) => (
                             <SelectItem key={role} value={role}>
                               {EXTENDED_TEAM_MEMBER_ROLE_MAP[role] ?? role}
@@ -158,7 +164,7 @@ export const TeamMemberUpdateDialog = ({
                 )}
               />
 
-              <DialogFooter className="mt-4">
+              <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

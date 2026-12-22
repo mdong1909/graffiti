@@ -1,0 +1,40 @@
+@layer ui {
+  .card {
+    position: relative;
+    overflow: visible;
+  }
+
+  .blur {
+    backdrop-filter: blur(2px);
+  }
+
+  .gradient::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      var(--card-gradient-degrees),
+      color-mix(in srgb, var(--mantine-primary-color-filled) 60%, transparent) 5%,
+      var(--mantine-color-default-border) 30%
+    );
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: var(--gravity-card-padding);
+  }
+
+  .content {
+    padding: var(--gravity-card-padding);
+    padding-top: 0;
+  }
+}

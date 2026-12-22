@@ -8,6 +8,8 @@ import type { HTMLAttributes } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { toHref } from '~/client/href';
 
+import classes from './app-nav-desktop.module.css';
+
 import { useOptionalCurrentTeam } from '~/providers/team';
 
 export type AppNavDesktopProps = HTMLAttributes<HTMLDivElement> & {
@@ -52,7 +54,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
   }, [currentTeam, teams]);
 
   return (
-    <div className={cn('ml-8 hidden flex-1 items-center gap-x-12 md:flex md:justify-between', className)} {...props}>
+    <div className={cn(classes.root, className)} {...props}>
       <div>
         <AnimatePresence>
           {menuNavigationLinks.length > 0 && (
@@ -60,18 +62,14 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex items-baseline gap-x-6"
+              className={classes.links}
             >
               {menuNavigationLinks.map(({ href, label }) => (
                 <Link
                   key={href}
                   href={toHref(href)}
-                  className={cn(
-                    'rounded-md font-medium text-muted-foreground leading-5 ring-offset-background hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-muted-foreground/60',
-                    {
-                      'text-foreground dark:text-muted-foreground': pathname?.startsWith(href),
-                    },
-                  )}
+                  className={classes.link}
+                  data-active={pathname?.startsWith(href) ?? false}
                 >
                   {label}
                 </Link>
@@ -81,21 +79,13 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
         </AnimatePresence>
       </div>
 
-      <Button
-        variant="outline"
-        className="flex w-full max-w-96 items-center justify-between rounded-lg text-muted-foreground"
-        onClick={() => setIsCommandMenuOpen(true)}
-      >
-        <div className="flex items-center">
-          <Search className="mr-2 h-5 w-5" />
+      <Button variant="outline" className={classes.search} onClick={() => setIsCommandMenuOpen(true)}>
+        <span className={classes.searchLabel}>
+          <Search size={20} />
           Search
-        </div>
+        </span>
 
-        <div>
-          <div className="flex items-center rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground text-xs tracking-wider">
-            {modifierKey}+K
-          </div>
-        </div>
+        <kbd className={classes.shortcut}>{modifierKey}+K</kbd>
       </Button>
     </div>
   );

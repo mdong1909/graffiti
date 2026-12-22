@@ -16,6 +16,8 @@ import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './recipient-row.module.css';
+
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 
 export type RecipientRowProps = {
@@ -63,25 +65,16 @@ const RecipientRowInner = ({
   const rowErrors = form.formState.errors.signers?.[signerIndex];
 
   return (
-    <fieldset data-native-id={signer.id} disabled={isSubmitting || !canBeModified} className="py-1">
-      <div className="flex flex-row items-center gap-x-2">
+    <fieldset data-native-id={signer.id} disabled={isSubmitting || !canBeModified} className={classes.fieldset}>
+      <div className={classes.row}>
         {isSequential && !isCcRecipient(signer) && (
           <span
             {...(dragHandleProps ?? {})}
             data-testid="recipient-row-drag-handle"
-            className={cn(
-              'mt-auto -ml-1.5 flex h-10 w-8 flex-shrink-0 cursor-grab items-center justify-center rounded-md hover:bg-foreground/5 active:cursor-grabbing',
-              {
-                'mb-6': rowErrors,
-                'cursor-default hover:bg-transparent': !dragHandleProps,
-              },
-            )}
+            data-static={!dragHandleProps || undefined}
+            className={cn(classes.dragHandle, rowErrors && classes.errorSpace)}
           >
-            <GripVerticalIcon
-              className={cn('h-5 w-5 flex-shrink-0 opacity-40', {
-                'opacity-10': !dragHandleProps,
-              })}
-            />
+            <GripVerticalIcon className={classes.dragIcon} size={20} />
           </span>
         )}
 
@@ -89,11 +82,7 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.email`}
           render={({ field }) => (
-            <FormItem
-              className={cn('relative w-full', {
-                'mb-6': rowErrors && !rowErrors.email,
-              })}
-            >
+            <FormItem className={cn(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}>
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="email"
@@ -122,11 +111,7 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.name`}
           render={({ field }) => (
-            <FormItem
-              className={cn('w-full', {
-                'mb-6': rowErrors && !rowErrors.name,
-              })}
-            >
+            <FormItem className={cn(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}>
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="text"
@@ -154,11 +139,7 @@ const RecipientRowInner = ({
           control={form.control}
           name={`signers.${signerIndex}.role`}
           render={({ field }) => (
-            <FormItem
-              className={cn('mt-auto w-fit', {
-                'mb-6': rowErrors && !rowErrors.role,
-              })}
-            >
+            <FormItem className={cn(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}>
               <FormControl>
                 <RecipientRoleSelect
                   {...field}
@@ -181,14 +162,12 @@ const RecipientRowInner = ({
 
         <Button
           variant="ghost"
-          className={cn('mt-auto px-2', {
-            'mb-6': rowErrors,
-          })}
+          className={cn(classes.remove, rowErrors && classes.errorSpace)}
           data-testid="remove-signer-button"
           disabled={isFieldDisabled || isRemoveDisabled}
           onClick={() => onRemove(signerIndex)}
         >
-          <TrashIcon className="h-4 w-4" />
+          <TrashIcon size={16} />
         </Button>
       </div>
 
@@ -198,10 +177,11 @@ const RecipientRowInner = ({
           name={`signers.${signerIndex}.actionAuth`}
           render={({ field }) => (
             <FormItem
-              className={cn('mt-2 w-full', {
-                'mb-6': rowErrors && !rowErrors.actionAuth,
-                'pl-6': isSequential,
-              })}
+              className={cn(
+                classes.actionAuth,
+                rowErrors && !rowErrors.actionAuth && classes.errorSpace,
+                isSequential && classes.indented,
+              )}
             >
               <FormControl>
                 <RecipientActionAuthSelect {...field} onValueChange={field.onChange} disabled={isFieldDisabled} />

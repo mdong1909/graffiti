@@ -10,7 +10,8 @@ import { DocumentDropzone } from '@graffiti/ui/primitives/document-dropzone';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { FileWarningIcon, GripVerticalIcon, Loader2Icon, PencilIcon, XIcon } from 'lucide-react';
+import { Loader, Text } from '@mantine/core';
+import { FileWarningIcon, GripVerticalIcon, PencilIcon, XIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
@@ -24,6 +25,7 @@ import { useCspNonce } from '~/utils/nonce';
 import { logger } from '@graffiti/lib/utils/logger';
 import { EnvelopeEditorRecipientForm } from './envelope-editor-recipient-form';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
+import classes from './envelope-editor-upload-page.module.css';
 
 type LocalFile = {
   id: string;
@@ -291,11 +293,11 @@ export const EnvelopeEditorUploadPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-8">
+    <div className={classes.root}>
       <input {...getReplaceInputProps()} />
 
-      <Card backdropBlur={false} className="border">
-        <CardHeader className="pb-3">
+      <Card backdropBlur={false} className={classes.card}>
+        <CardHeader className={classes.cardHeader}>
           <CardTitle>Documents</CardTitle>
           <CardDescription>Add and configure multiple documents</CardDescription>
         </CardHeader>
@@ -306,7 +308,7 @@ export const EnvelopeEditorUploadPage = () => {
               data-testid="envelope-item-dropzone"
               onDrop={onFileDrop}
               allowMultiple
-              className="pt-6 pb-4"
+              className={classes.dropzone}
               disabled={dropzoneDisabledMessage !== null}
               disabledMessage={dropzoneDisabledMessage || undefined}
               disabledHeading="Upload disabled"
@@ -316,7 +318,7 @@ export const EnvelopeEditorUploadPage = () => {
           )}
 
           {/* Uploaded Files List */}
-          <div className="mt-4">
+          <div className={classes.files}>
             <DragDropContext nonce={cspNonce} onDragEnd={onDragEnd}>
               <Droppable droppableId="files">
                 {(provided) => (
@@ -324,7 +326,7 @@ export const EnvelopeEditorUploadPage = () => {
                     data-testid="envelope-items-list"
                     {...provided.droppableProps}
                     ref={provided.innerRef}
-                    className="space-y-2"
+                    className={classes.fileList}
                   >
                     {localFiles.map((localFile, index) => (
                       <Draggable
@@ -345,22 +347,21 @@ export const EnvelopeEditorUploadPage = () => {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             style={provided.draggableProps.style}
-                            className={`flex items-center justify-between rounded-lg bg-accent/50 p-3 transition-shadow ${
-                              snapshot.isDragging ? 'shadow-md' : ''
-                            }`}
+                            data-dragging={snapshot.isDragging || undefined}
+                            className={classes.file}
                           >
-                            <div className="flex min-w-0 items-center space-x-3">
+                            <div className={classes.fileStart}>
                               {uploadConfig?.allowConfigureOrder && (
                                 <div
                                   {...provided.dragHandleProps}
                                   data-testid={`envelope-item-drag-handle-${localFile.id}`}
-                                  className="cursor-grab active:cursor-grabbing"
+                                  className={classes.dragHandle}
                                 >
-                                  <GripVerticalIcon className="h-5 w-5 flex-shrink-0 opacity-40" />
+                                  <GripVerticalIcon className={classes.dragIcon} size={20} />
                                 </div>
                               )}
 
-                              <div className="min-w-0">
+                              <div className={classes.fileText}>
                                 {localFile.envelopeItemId !== null ? (
                                   <EnvelopeItemTitleInput
                                     disabled={
@@ -380,10 +381,12 @@ export const EnvelopeEditorUploadPage = () => {
                                     }}
                                   />
                                 ) : (
-                                  <p className="font-medium text-sm">{localFile.title}</p>
+                                  <Text size="sm" fw={500}>
+                                    {localFile.title}
+                                  </Text>
                                 )}
 
-                                <div className="text-muted-foreground text-xs">
+                                <div className={classes.fileStatus}>
                                   {localFile.isUploading ? (
                                     <>Uploading</>
                                   ) : localFile.isError ? (
@@ -392,16 +395,16 @@ export const EnvelopeEditorUploadPage = () => {
                                 </div>
                               </div>
                             </div>
-                            <div className="flex shrink-0 items-center space-x-2">
+                            <div className={classes.fileEnd}>
                               {localFile.isUploading && (
-                                <div className="flex h-6 w-10 items-center justify-center">
-                                  <Loader2Icon className="h-4 w-4 animate-spin text-muted-foreground" />
+                                <div className={classes.statusIcon}>
+                                  <Loader size={16} color="gray" />
                                 </div>
                               )}
 
                               {localFile.isError && (
-                                <div className="flex h-6 w-10 items-center justify-center">
-                                  <FileWarningIcon className="h-4 w-4 text-destructive" />
+                                <div className={classes.statusIcon}>
+                                  <FileWarningIcon className={classes.errorIcon} size={16} />
                                 </div>
                               )}
 
@@ -419,9 +422,9 @@ export const EnvelopeEditorUploadPage = () => {
                                     }}
                                   >
                                     {localFile.isReplacing ? (
-                                      <Loader2Icon className="h-4 w-4 animate-spin text-muted-foreground" />
+                                      <Loader size={16} color="gray" />
                                     ) : (
-                                      <PencilIcon className="h-4 w-4" />
+                                      <PencilIcon size={16} />
                                     )}
                                   </Button>
                                 )}
@@ -440,7 +443,7 @@ export const EnvelopeEditorUploadPage = () => {
                                       data-testid={`envelope-item-remove-button-${localFile.id}`}
                                       disabled={localFile.isReplacing || localFile.isUploading}
                                     >
-                                      <XIcon className="h-4 w-4" />
+                                      <XIcon size={16} />
                                     </Button>
                                   }
                                 />
@@ -463,7 +466,7 @@ export const EnvelopeEditorUploadPage = () => {
       <EnvelopeEditorRecipientForm />
 
       {editorConfig.general.allowAddFieldsStep && (
-        <div className="flex justify-end">
+        <div className={classes.footer}>
           <Button type="button" onClick={() => void navigateToStep('addFields')}>
             Add Fields
           </Button>

@@ -1,0 +1,58 @@
+@layer app {
+  .textarea {
+    height: 8rem;
+    resize: none;
+  }
+
+  .submit {
+    align-self: flex-end;
+    margin-top: 1rem;
+  }
+
+  .fieldset {
+    margin-top: 1rem;
+  }
+
+  .bannerRow {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .bannerColors {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  .settingsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  @media (min-width: 640px) {
+    .settingsGrid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .bannerRow,
+    .bannerColors {
+      flex-direction: row;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .settingsGrid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}

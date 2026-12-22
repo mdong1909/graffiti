@@ -12,11 +12,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { Spinner } from '@graffiti/ui/primitives/spinner';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Center, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { usePageRequest } from 'void-fate/react';
@@ -27,6 +28,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamAuthenticationPortalView, teamAuthenticationPortalRequest } from '~/client/team/views';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
+import classes from '~/components/pages/settings/settings-pages.module.css';
 
 import type { Props } from './index.server';
 
@@ -68,7 +70,11 @@ function TeamSettingsSsoPageContent({ teamUrl }: { teamUrl: string }) {
   const authenticationPortal = useView(TeamAuthenticationPortalView, teamRef)?.authenticationPortal;
 
   if (!authenticationPortal) {
-    return <SpinnerBox className="py-32" />;
+    return (
+      <Center py={128}>
+        <Spinner />
+      </Center>
+    );
   }
 
   return (
@@ -188,13 +194,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <fieldset disabled={form.formState.isSubmitting} className="space-y-6">
-          <div className="space-y-2">
+        <fieldset disabled={form.formState.isSubmitting} className={classes.fieldset}>
+          <Stack gap="xs">
             <Label>Team authentication portal URL</Label>
 
-            <div className="relative">
-              <Input className="pr-12" disabled value={formatTeamLoginUrl(team.url)} />
-              <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
+            <div className={classes.copyField}>
+              <Input className={classes.copyInput} disabled value={formatTeamLoginUrl(team.url)} />
+              <div className={classes.copyButton}>
                 <CopyTextButton
                   value={formatTeamLoginUrl(team.url)}
                   onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
@@ -202,17 +208,17 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               </div>
             </div>
 
-            <p className="text-muted-foreground text-xs">
+            <Text c="dimmed" size="xs">
               This is the URL which users will use to sign in to your team.
-            </p>
-          </div>
+            </Text>
+          </Stack>
 
-          <div className="space-y-2">
+          <Stack gap="xs">
             <Label>Redirect URI</Label>
 
-            <div className="relative">
-              <Input className="pr-12" disabled value={formatTeamCallbackUrl(team.id)} />
-              <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
+            <div className={classes.copyField}>
+              <Input className={classes.copyInput} disabled value={formatTeamCallbackUrl(team.id)} />
+              <div className={classes.copyButton}>
                 <CopyTextButton
                   value={formatTeamCallbackUrl(team.id)}
                   onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
@@ -220,18 +226,20 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               </div>
             </div>
 
-            <p className="text-muted-foreground text-xs">Add this URL to your provider's allowed redirect URIs</p>
-          </div>
+            <Text c="dimmed" size="xs">
+              Add this URL to your provider's allowed redirect URIs
+            </Text>
+          </Stack>
 
-          <div className="space-y-2">
+          <Stack gap="xs">
             <Label>Required scopes</Label>
 
-            <Input className="pr-12" disabled value={`openid profile email`} />
+            <Input className={classes.copyInput} disabled value={`openid profile email`} />
 
-            <p className="text-muted-foreground text-xs">
+            <Text c="dimmed" size="xs">
               This is the required scopes you must set in your provider's settings
-            </p>
-          </div>
+            </Text>
+          </Stack>
 
           <FormField
             control={form.control}
@@ -244,14 +252,16 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                 </FormControl>
 
                 {!form.formState.errors.wellKnownUrl && (
-                  <p className="text-muted-foreground text-xs">The OpenID discovery endpoint URL for your provider</p>
+                  <Text c="dimmed" size="xs">
+                    The OpenID discovery endpoint URL for your provider
+                  </Text>
                 )}
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             <FormField
               control={form.control}
               name="clientId"
@@ -285,7 +295,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
                 </FormItem>
               )}
             />
-          </div>
+          </SimpleGrid>
 
           <FormField
             control={form.control}
@@ -319,13 +329,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               <FormItem>
                 <FormLabel>Allowed Email Domains</FormLabel>
                 <FormControl>
-                  <Textarea {...field} placeholder="your-domain.com another-domain.com" className="min-h-[80px]" />
+                  <Textarea {...field} placeholder="your-domain.com another-domain.com" className={classes.textarea} />
                 </FormControl>
 
                 {!form.formState.errors.allowedDomains && (
-                  <p className="text-muted-foreground text-xs">
+                  <Text c="dimmed" size="xs">
                     Space-separated list of domains. Leave empty to allow all domains.
-                  </p>
+                  </Text>
                 )}
 
                 <FormMessage />
@@ -337,13 +347,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             control={form.control}
             name="allowPersonalTeams"
             render={({ field }) => (
-              <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
-                <div className="space-y-0.5">
+              <FormItem className={classes.switchRow}>
+                <Stack gap={2}>
                   <FormLabel>Allow Personal Teams</FormLabel>
-                  <p className="text-muted-foreground text-sm">
+                  <Text c="dimmed" size="sm">
                     When enabled, users signing in via SSO for the first time will also receive their own personal team.
-                  </p>
-                </div>
+                  </Text>
+                </Stack>
                 <FormControl>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
@@ -356,11 +366,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             control={form.control}
             name="enabled"
             render={({ field }) => (
-              <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
-                <div className="space-y-0.5">
+              <FormItem className={classes.switchRow}>
+                <Stack gap={2}>
                   <FormLabel>Enable SSO portal</FormLabel>
-                  <p className="text-muted-foreground text-sm">Whether to enable the SSO portal for your team</p>
-                </div>
+                  <Text c="dimmed" size="sm">
+                    Whether to enable the SSO portal for your team
+                  </Text>
+                </Stack>
                 <FormControl>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
@@ -375,11 +387,11 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             </AlertDescription>
           </Alert>
 
-          <div className="flex justify-end gap-2">
+          <Group justify="flex-end" gap="xs">
             <Button loading={form.formState.isSubmitting} type="submit">
               Update
             </Button>
-          </div>
+          </Group>
         </fieldset>
       </form>
     </Form>

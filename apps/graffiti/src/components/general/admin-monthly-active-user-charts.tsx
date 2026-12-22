@@ -1,8 +1,11 @@
 import type { GetMonthlyActiveUsersResult } from '@graffiti/lib/server-only/admin/get-users-stats';
+import { Stack, Text, Title } from '@mantine/core';
 import { DateTime } from 'luxon';
 import type { TooltipProps } from 'recharts';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
+
+import classes from './admin-chart.module.css';
 
 export type MonthlyActiveUsersChartProps = {
   className?: string;
@@ -14,13 +17,15 @@ export type MonthlyActiveUsersChartProps = {
 const CustomTooltip = ({ active, payload, label }: TooltipProps<ValueType, NameType>) => {
   if (active && payload && payload.length) {
     return (
-      <div className="z-100 w-60 space-y-1 rounded-md border border-solid bg-white p-2 px-3">
+      <Stack gap={4} className={classes.tooltip}>
         <p>{label}</p>
-        <p className="text-documenso">
+        <Text c="accent">
           {payload[0].name === 'cume_count' ? 'Cumulative MAU' : 'Monthly Active Users'}:{' '}
-          <span className="text-black">{Number(payload[0].value).toLocaleString('en-US')}</span>
-        </p>
-      </div>
+          <Text component="span" inherit c="bright">
+            {Number(payload[0].value).toLocaleString('en-US')}
+          </Text>
+        </Text>
+      </Stack>
     );
   }
 
@@ -43,9 +48,11 @@ export const MonthlyActiveUsersChart = ({
 
   return (
     <div className={className}>
-      <div className="flex flex-1 flex-col justify-center rounded-2xl border border-border p-6 pl-2">
-        <div className="mb-6 flex px-4">
-          <h3 className="font-semibold text-lg">{title}</h3>
+      <div className={classes.chart}>
+        <div className={classes.header}>
+          <Title order={3} size="h4">
+            {title}
+          </Title>
         </div>
 
         <ResponsiveContainer width="100%" height={400}>
@@ -53,11 +60,11 @@ export const MonthlyActiveUsersChart = ({
             <XAxis dataKey="month" />
             <YAxis />
 
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--primary) / 10%)' }} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--mantine-primary-color-light)' }} />
 
             <Bar
               dataKey={cummulative ? 'cume_count' : 'count'}
-              fill="hsl(var(--primary))"
+              fill="var(--mantine-primary-color-filled)"
               radius={[4, 4, 0, 0]}
               maxBarSize={60}
               label={cummulative ? 'Cumulative MAU' : 'Monthly Active Users'}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { cn } from '../../lib/utils';
+import classes from './signature-pad.module.css';
 
 export type SignaturePadTypeProps = {
   className?: string;
@@ -21,11 +22,11 @@ export const SignaturePadType = ({ className, value, defaultValue, onChange }: S
   }, [defaultValue, value, onChange]);
 
   return (
-    <div className={cn('flex h-full w-full items-center justify-center', className)}>
+    <div className={cn(classes.centerFill, className)}>
       <input
         data-testid="signature-pad-type-input"
         placeholder="Type your signature"
-        className="w-full bg-transparent px-4 text-center font-signature text-7xl text-foreground placeholder:text-4xl focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+        className={classes.typeInput}
         // style={{ color: selectedColor }}
         value={value}
         onChange={(event) => {

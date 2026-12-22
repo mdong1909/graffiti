@@ -5,6 +5,7 @@ import { HexColorInput, HexColorPicker, setNonce } from 'react-colorful';
 
 import { cn } from '../lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import classes from './color-picker.module.css';
 
 export type ColorPickerProps = {
   disabled?: boolean;
@@ -78,20 +79,16 @@ export const ColorPicker = ({
       {trigger ? (
         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       ) : (
-        <PopoverTrigger>
-          <button
-            type="button"
-            disabled={disabled}
-            className="h-12 w-12 rounded-md border bg-background p-1 disabled:pointer-events-none disabled:opacity-50"
-          >
-            <div className="h-full w-full rounded-sm" style={{ backgroundColor: color }} />
+        <PopoverTrigger asChild>
+          <button type="button" disabled={disabled} className={classes.trigger}>
+            <div className={classes.swatch} style={{ backgroundColor: color }} />
           </button>
         </PopoverTrigger>
       )}
 
-      <PopoverContent className="w-auto">
+      <PopoverContent className={classes.content}>
         <HexColorPicker
-          className={cn(className, 'w-full aria-disabled:pointer-events-none aria-disabled:opacity-50')}
+          className={cn(classes.picker, className)}
           color={color}
           onChange={onColorChange}
           aria-disabled={disabled}
@@ -100,7 +97,7 @@ export const ColorPicker = ({
         />
 
         <HexColorInput
-          className="mt-4 h-10 rounded-md border bg-transparent px-3 py-2 text-sm disabled:pointer-events-none disabled:opacity-50"
+          className={classes.input}
           color={inputColor}
           onChange={onInputChange}
           onBlur={onInputBlur}

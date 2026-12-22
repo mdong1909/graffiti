@@ -1,0 +1,242 @@
+@layer app {
+  .page {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .detailPage {
+    margin-top: -1rem;
+  }
+
+  @media (min-width: 768px) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .teamAvatar {
+    width: 3rem;
+    height: 3rem;
+    margin-right: 0.75rem;
+    border: 2px solid light-dark(var(--mantine-color-white), var(--mantine-color-default-border));
+  }
+
+  .teamAvatarFallback {
+    font-size: var(--mantine-font-size-xs);
+    color: var(--mantine-color-dimmed);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  @media (min-width: 768px) {
+    .heading {
+      font-size: 1.875rem;
+    }
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .search {
+    width: 14rem;
+  }
+
+  .resetIcon {
+    width: 1rem;
+    height: 1rem;
+    margin-left: 0.25rem;
+  }
+
+  .backLink {
+    display: flex;
+    align-items: center;
+  }
+
+  .backLink:hover {
+    opacity: 0.8;
+    text-decoration: none;
+  }
+
+  .backIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.5rem;
+  }
+
+  .title {
+    display: block;
+    margin: 1rem 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .title {
+      font-size: 1.875rem;
+    }
+  }
+
+  .logsTitle {
+    max-width: 20rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 768px) {
+    .logsTitle {
+      max-width: 30rem;
+    }
+  }
+
+  .dimmed {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .recipientsIcon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+
+  .viewer,
+  .sidebar {
+    grid-column: span 12 / span 12;
+  }
+
+  .viewer {
+    position: relative;
+  }
+
+  .sidebarOffset {
+    margin-top: 5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .viewer,
+    .sidebar {
+      grid-column: span 6 / span 6;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .viewer {
+      grid-column: span 7 / span 7;
+    }
+
+    .sidebar {
+      grid-column: span 5 / span 5;
+    }
+  }
+
+  .statusCard {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+
+  .statusCardFooter {
+    margin-top: 1rem;
+    padding: 1rem 1rem 0;
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .fileSelector {
+    margin-bottom: 1rem;
+    padding: 0;
+  }
+
+  .viewerCard {
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .viewerCardContent {
+    padding: 0.5rem;
+  }
+
+  .downloads {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .downloads {
+      width: auto;
+      margin-top: 0;
+      align-self: flex-end;
+    }
+  }
+
+  .statusRow {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .statusRow {
+      flex-direction: row;
+    }
+  }
+
+  .infoCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .infoCard {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .infoList {
+    margin: 0;
+    padding: 0;
+    list-style: disc inside;
+    color: var(--mantine-color-dimmed);
+  }
+}
+
+@layer app {
+  .resetButton {
+    padding-inline: 0.5rem;
+    color: var(--mantine-color-dimmed);
+  }
+
+  @media (min-width: 1024px) {
+    .resetButton {
+      padding-inline: 0.75rem;
+    }
+  }
+}

@@ -1,0 +1,107 @@
+/*
+ * Three paper sheets fan out on hover (framer-motion moves and turns them). Hovering an enabled dropzone inks them in
+ * the accent; a disabled one in red.
+ */
+@layer ui {
+  .dropzone {
+    --dropzone-ink: var(--mantine-primary-color-filled);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .dropzone[data-disabled] {
+    --dropzone-ink: var(--mantine-color-red-filled);
+  }
+
+  .dropzone:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .sheets {
+    display: flex;
+  }
+
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 6rem;
+    aspect-ratio: 3 / 4;
+    padding: 1rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--mantine-color-dimmed) 20%, transparent);
+    border-radius: var(--mantine-radius-sm);
+    background: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
+    backdrop-filter: blur(4px);
+    transition:
+      border-color var(--gravity-duration-fast) var(--gravity-ease),
+      background-color var(--gravity-duration-fast) var(--gravity-ease);
+  }
+
+  .sideSheet {
+    z-index: 1;
+  }
+
+  .leftSheet {
+    transform-origin: top right;
+  }
+
+  .rightSheet {
+    transform-origin: top left;
+  }
+
+  .centerSheet {
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--mantine-color-dimmed) 20%, transparent);
+    transition: background-color var(--gravity-duration-fast) var(--gravity-ease);
+  }
+
+  .shortLine {
+    width: 83%;
+  }
+
+  .mark {
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 20%, transparent);
+    transition: color var(--gravity-duration-fast) var(--gravity-ease);
+  }
+
+  .dropzone:hover .sheet {
+    border-color: color-mix(in srgb, var(--dropzone-ink) 60%, transparent);
+  }
+
+  .dropzone:hover .line {
+    background: var(--dropzone-ink);
+  }
+
+  .dropzone:hover .mark {
+    color: var(--dropzone-ink);
+  }
+
+  .dropzone[data-disabled]:hover .line {
+    background: color-mix(in srgb, var(--dropzone-ink) 10%, transparent);
+  }
+
+  .dropzone[data-disabled]:hover .centerSheet {
+    background: color-mix(in srgb, var(--dropzone-ink) 5%, transparent);
+  }
+}

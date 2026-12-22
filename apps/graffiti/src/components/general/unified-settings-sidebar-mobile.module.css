@@ -1,0 +1,36 @@
+@layer app {
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    font: inherit;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: var(--mantine-color-dimmed);
+    cursor: pointer;
+  }
+
+  .tab[data-active='true'] {
+    border-bottom-color: var(--mantine-color-text);
+    color: var(--mantine-color-text);
+  }
+
+  .tab[data-active='true'][data-scope='team'] {
+    border-bottom-color: #3b82f6;
+    color: #1d4ed8;
+  }
+
+  [data-mantine-color-scheme='dark'] .tab[data-active='true'][data-scope='team'] {
+    color: #93c5fd;
+  }
+}

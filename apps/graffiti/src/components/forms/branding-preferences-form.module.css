@@ -1,0 +1,131 @@
+@layer app {
+  .section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-md);
+    width: 100%;
+  }
+
+  .sectionLoose {
+    gap: 1.5rem;
+  }
+
+  .disabledVeil {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background-color: color-mix(in srgb, var(--mantine-color-body) 60%, transparent);
+  }
+
+  .logoPreview {
+    position: relative;
+    width: 100%;
+    height: 12rem;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-color-body);
+  }
+
+  .logoImage {
+    width: 100%;
+    height: 100%;
+    padding: 1rem;
+    object-fit: contain;
+  }
+
+  .logoEmpty {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: light-dark(
+      color-mix(in srgb, var(--mantine-color-default-hover) 20%, transparent),
+      var(--mantine-color-default-hover)
+    );
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .logoLoading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .fileField {
+    position: relative;
+  }
+
+  .fileInput {
+    height: auto;
+    padding: 0.5rem;
+  }
+
+  .fileInput:disabled {
+    cursor: not-allowed;
+  }
+
+  .fileInput::file-selector-button {
+    margin-right: 1rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--mantine-radius-md);
+    background-color: var(--mantine-primary-color-filled);
+    color: var(--mantine-primary-color-contrast);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .fileInput::file-selector-button:hover {
+    background-color: var(--mantine-primary-color-filled-hover);
+  }
+
+  .fileRemove {
+    position: absolute;
+    top: 0;
+    right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .fileRemoveButton {
+    color: var(--mantine-color-red-text);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .detailsTextarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .cssItem {
+    border-bottom: 0;
+  }
+
+  .cssTrigger {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-sm);
+    text-align: left;
+  }
+
+  .cssContent {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.625;
+  }
+
+  .cssTextarea {
+    min-height: 200px;
+    font-family: var(--mantine-font-family-monospace);
+    font-size: var(--mantine-font-size-xs);
+  }
+}

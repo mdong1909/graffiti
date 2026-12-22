@@ -14,12 +14,14 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamEmailIdView, TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamEmailDeleteDialogProps = {
   trigger?: React.ReactNode;
@@ -133,22 +135,30 @@ export const TeamEmailDeleteDialog = ({
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            You are about to delete the following team email from <span className="font-semibold">{teamName}</span>.
+          <DialogDescription className={classes.spaced}>
+            You are about to delete the following team email from{' '}
+            <Text span fw={600}>
+              {teamName}
+            </Text>
+            .
           </DialogDescription>
         </DialogHeader>
 
         <Alert variant="neutral" padding="tight">
           <AvatarWithText
-            avatarClass="h-12 w-12"
+            avatarClass={classes.avatarLarge}
             avatarSrc={formatAvatarUrl(team.avatarImageId)}
             avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? '')}
             primaryText={
-              <span className="font-semibold text-foreground/80 text-sm">
+              <Text span fw={600} size="sm">
                 {teamEmail?.name || emailVerification?.name}
-              </span>
+              </Text>
             }
-            secondaryText={<span className="text-sm">{teamEmail?.email || emailVerification?.email}</span>}
+            secondaryText={
+              <Text span size="sm">
+                {teamEmail?.email || emailVerification?.email}
+              </Text>
+            }
           />
         </Alert>
 

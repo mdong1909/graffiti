@@ -1,6 +1,7 @@
 import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import { VisuallyHidden } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { UploadCloudIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import type { PointerEvent } from 'react';
@@ -11,6 +12,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '../../lib/utils';
 import { useToast } from '../use-toast';
 import { checkSignatureValidity } from './helper';
+import classes from './signature-pad.module.css';
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 4;
@@ -358,14 +360,16 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
   });
 
   return (
-    <div className={cn('relative h-full w-full', className)}>
+    <div className={cn(classes.relativeFill, className)}>
       <canvas
         data-testid="signature-pad-upload"
         ref={$el}
-        className={cn('h-full w-full dark:hue-rotate-180 dark:invert', {
-          'cursor-grab': hasImage && !isDragging,
-          'cursor-grabbing': isDragging,
-        })}
+        className={cn(
+          classes.fill,
+          classes.invertOnDark,
+          hasImage && !isDragging && classes.grab,
+          isDragging && classes.grabbing,
+        )}
         style={{ touchAction: 'none' }}
         {...props}
         onPointerDown={onPointerDown}
@@ -374,67 +378,67 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
         onPointerCancel={onPointerEnd}
       />
 
-      <input ref={$fileInput} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+      <input
+        ref={$fileInput}
+        type="file"
+        accept="image/*"
+        className={classes.hiddenInput}
+        onChange={handleImageUpload}
+      />
 
       {hasImage && (
-        <div className="absolute top-2 right-2 flex items-center gap-2">
+        <div className={classes.topRight}>
           <button
             type="button"
             title="Zoom out"
             disabled={zoom <= MIN_ZOOM}
-            className="rounded-full p-0 text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            className={classes.ghostButton}
             onClick={() => applyZoom($transform.current.zoom / ZOOM_STEP)}
           >
-            <ZoomOutIcon className="h-4 w-4" />
-            <span className="sr-only">Zoom out</span>
+            <ZoomOutIcon className={classes.icon} />
+            <VisuallyHidden>Zoom out</VisuallyHidden>
           </button>
 
           <button
             type="button"
             title="Zoom in"
             disabled={zoom >= MAX_ZOOM}
-            className="rounded-full p-0 text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            className={classes.ghostButton}
             onClick={() => applyZoom($transform.current.zoom * ZOOM_STEP)}
           >
-            <ZoomInIcon className="h-4 w-4" />
-            <span className="sr-only">Zoom in</span>
+            <ZoomInIcon className={classes.icon} />
+            <VisuallyHidden>Zoom in</VisuallyHidden>
           </button>
         </div>
       )}
 
       {hasImage && (
-        <div className="absolute right-3 bottom-3 flex gap-2">
-          <button
-            type="button"
-            className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => $fileInput.current?.click()}
-          >
+        <div className={classes.bottomRight}>
+          <button type="button" className={classes.ghostButton} onClick={() => $fileInput.current?.click()}>
             Upload New Image
           </button>
         </div>
       )}
 
       {isSignatureValid === false && (
-        <div className="absolute bottom-4 left-4 flex gap-2">
-          <span className="text-destructive text-xs">Signature is too small</span>
+        <div className={classes.bottomLeft}>
+          <span className={classes.error}>Signature is too small</span>
         </div>
       )}
 
       {!hasImage && (
         <motion.button
           type="button"
-          className="absolute inset-0 flex h-full w-full items-center justify-center"
+          className={classes.uploadButton}
           initial="initial"
           animate="animate"
           whileHover="hover"
           onClick={() => $fileInput.current?.click()}
         >
           <motion.div>
-            <div className="flex flex-col items-center justify-center text-muted-foreground">
-              <div className="flex flex-col items-center">
-                <UploadCloudIcon className="h-8 w-8" />
-                <span className="font-semibold text-lg">Upload Signature</span>
-              </div>
+            <div className={classes.uploadPrompt}>
+              <UploadCloudIcon className={classes.uploadIcon} />
+              <span className={classes.uploadLabel}>Upload Signature</span>
             </div>
           </motion.div>
         </motion.button>

@@ -5,6 +5,7 @@ import { match, P } from 'ts-pattern';
 
 import { cn } from '../lib/utils';
 import { Card, CardContent } from '../primitives/card';
+import classes from './signing-card.module.css';
 
 export type SigningCardProps = {
   className?: string;
@@ -101,9 +102,9 @@ export const SigningCard3D = ({ className, name, signature, signingCelebrationIm
   }, [onMouseMove]);
 
   return (
-    <div className={cn('relative w-full max-w-sm md:max-w-md', className)} style={{ perspective: 800 }}>
+    <div className={cn(classes.root, className)} style={{ perspective: 800 }}>
       <motion.div
-        className="w-full rounded-lg bg-background [--sheen-color:180_180_180] dark:[--sheen-color:200_200_200]"
+        className={classes.sheen}
         ref={cardRef}
         style={{
           perspective: '800',
@@ -113,7 +114,7 @@ export const SigningCard3D = ({ className, name, signature, signingCelebrationIm
           rotateY,
         }}
       >
-        <SigningCardContent className="bg-transparent" name={name} signature={signature} />
+        <SigningCardContent className={classes.transparent} name={name} signature={signature} />
       </motion.div>
 
       {signingCelebrationImage && <SigningCardImage signingCelebrationImage={signingCelebrationImage} />}
@@ -129,24 +130,20 @@ type SigningCardContentProps = {
 
 const SigningCardContent = ({ className, name, signature }: SigningCardContentProps) => {
   return (
-    <Card
-      className={cn('group z-10 mx-auto flex aspect-[21/9] w-full items-center justify-center', className)}
-      degrees={-145}
-      gradient
-    >
+    <Card className={cn(classes.card, className)} degrees={-145} gradient>
       <CardContent
-        className="p-6 text-center font-signature"
+        className={classes.content}
         style={{
           container: 'main',
         }}
       >
         {match(signature)
           .with({ signatureImageAsBase64: P.string }, (signature) => (
-            <img src={signature.signatureImageAsBase64} alt="signature" className="h-full max-w-[100%] dark:invert" />
+            <img src={signature.signatureImageAsBase64} alt="signature" className={classes.signatureImage} />
           ))
           .with({ typedSignature: P.string }, (signature) => (
             <span
-              className="break-all font-semibold text-muted-foreground/60 duration-300 group-hover:text-primary/80"
+              className={classes.name}
               style={{
                 fontSize: `max(min(4rem, ${(100 / signature.typedSignature.length / 2).toFixed(4)}cqw), 1.875rem)`,
               }}
@@ -156,7 +153,7 @@ const SigningCardContent = ({ className, name, signature }: SigningCardContentPr
           ))
           .otherwise(() => (
             <span
-              className="break-all font-semibold text-muted-foreground/60 duration-300 group-hover:text-primary/80"
+              className={classes.name}
               style={{
                 fontSize: `max(min(4rem, ${(100 / name.length / 2).toFixed(4)}cqw), 1.875rem)`,
               }}
@@ -176,7 +173,7 @@ type SigningCardImageProps = {
 const SigningCardImage = ({ signingCelebrationImage }: SigningCardImageProps) => {
   return (
     <motion.div
-      className="pointer-events-none absolute -inset-32 -z-50 flex items-center justify-center md:-inset-44 xl:-inset-60 2xl:-inset-80"
+      className={classes.celebration}
       initial={{
         opacity: 0,
         scale: 0.6,
@@ -193,7 +190,7 @@ const SigningCardImage = ({ signingCelebrationImage }: SigningCardImageProps) =>
       <img
         src={signingCelebrationImage}
         alt="background pattern"
-        className="w-full dark:brightness-150 dark:contrast-[70%] dark:invert dark:sepia"
+        className={classes.celebrationImage}
         style={{
           mask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 67%)',
           WebkitMask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 67%)',

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { shouldHideRecipientHeader } from '../../src/client/layout-mode';
 import { Header as AuthenticatedHeader } from '../../src/components/general/app-header';
+import classes from '../../src/components/general/recipient-layout.module.css';
 
 /**
  * A layout for scenarios where the user is a recipient of a given resource and we do not care
@@ -32,16 +33,10 @@ export default function RecipientLayout({ children }: { children: ReactNode }) {
   const hideHeader = shouldHideRecipientHeader(path);
 
   return (
-    <div className="min-h-screen">
+    <div className={classes.root}>
       {!hideHeader && sessionData?.user && <AuthenticatedHeader />}
 
-      <main
-        className={cn({
-          'mt-8 mb-8 px-4 md:mt-12 md:mb-12 md:px-8': !hideHeader,
-        })}
-      >
-        {children}
-      </main>
+      <main className={cn(!hideHeader && classes.main)}>{children}</main>
     </div>
   );
 }

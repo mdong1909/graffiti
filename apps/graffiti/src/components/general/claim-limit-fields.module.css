@@ -1,0 +1,36 @@
+@layer app {
+  .table {
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .quotaLabel {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .group {
+    padding: 1rem;
+  }
+
+  .group + .group {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .group + .group {
+      border-top: 0;
+      border-left: 1px solid var(--mantine-color-default-border);
+    }
+  }
+}

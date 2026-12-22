@@ -1,9 +1,6 @@
+import { Group, Pagination, Select, Text } from '@mantine/core';
 import type { Table } from '@tanstack/react-table';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-
-import { Button } from './button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -20,9 +17,12 @@ export function DataTablePagination<TData>({
   table,
   additionalInformation = 'VisibleCount',
 }: DataTablePaginationProps<TData>) {
+  const { pageIndex, pageSize } = table.getState().pagination;
+  const pageCount = table.getPageCount() || 1;
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4 px-2 tabular-nums">
-      <div className="flex-1 text-muted-foreground text-sm">
+    <Group justify="space-between" gap="md" px="xs" wrap="wrap" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Text size="sm" c="dimmed" style={{ flex: 1 }}>
         {match(additionalInformation)
           .with('SelectedCount', () => (
             <span>
@@ -41,72 +41,50 @@ export function DataTablePagination<TData>({
           })
           .with('None', () => null)
           .exhaustive()}
-      </div>
+      </Text>
 
-      <div className="flex items-center gap-x-2">
-        <p className="whitespace-nowrap font-medium text-sm">Rows per page</p>
+      <Group gap="xs" wrap="nowrap">
+        <Text size="sm" fw={500} style={{ whiteSpace: 'nowrap' }}>
+          Rows per page
+        </Text>
+
         <Select
-          value={`${table.getState().pagination.pageSize}`}
-          onValueChange={(value) => {
-            table.setPageSize(Number(value));
+          size="xs"
+          w={76}
+          aria-label="Rows per page"
+          allowDeselect={false}
+          comboboxProps={{ position: 'top' }}
+          data={PAGE_SIZES}
+          value={`${pageSize}`}
+          onChange={(value) => {
+            if (value !== null) {
+              table.setPageSize(Number(value));
+            }
           }}
-        >
-          <SelectTrigger className="h-8 w-[70px]">
-            <SelectValue placeholder={table.getState().pagination.pageSize} />
-          </SelectTrigger>
-          <SelectContent side="top">
-            {[10, 20, 30, 40, 50].map((pageSize) => (
-              <SelectItem key={pageSize} value={`${pageSize}`}>
-                {pageSize}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:gap-x-8">
-        <div className="flex items-center font-medium text-sm md:justify-center">
-          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
-        </div>
+        />
+      </Group>
 
-        <div className="flex items-center gap-x-2">
-          <Button
-            variant="outline"
-            className="hidden h-8 w-8 p-0 lg:flex"
-            onClick={() => table.setPageIndex(0)}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <span className="sr-only">Go to first page</span>
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            className="h-8 w-8 p-0"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <span className="sr-only">Go to previous page</span>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            className="h-8 w-8 p-0"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <span className="sr-only">Go to next page</span>
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            className="hidden h-8 w-8 p-0 lg:flex"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
-          >
-            <span className="sr-only">Go to last page</span>
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    </div>
+      <Group gap="lg" wrap="wrap">
+        <Text size="sm" fw={500}>
+          Page {pageIndex + 1} of {pageCount}
+        </Text>
+
+        <Pagination.Root
+          size="sm"
+          total={pageCount}
+          value={pageIndex + 1}
+          onChange={(page) => table.setPageIndex(page - 1)}
+        >
+          <Group gap="xs" wrap="nowrap">
+            <Pagination.First aria-label="Go to first page" visibleFrom="lg" />
+            <Pagination.Previous aria-label="Go to previous page" />
+            <Pagination.Next aria-label="Go to next page" />
+            <Pagination.Last aria-label="Go to last page" visibleFrom="lg" />
+          </Group>
+        </Pagination.Root>
+      </Group>
+    </Group>
   );
 }
+
+const PAGE_SIZES = ['10', '20', '30', '40', '50'];

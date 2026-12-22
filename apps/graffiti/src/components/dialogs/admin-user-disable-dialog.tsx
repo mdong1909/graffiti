@@ -19,6 +19,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminUserDisableDialogProps = {
   className?: string;
@@ -68,27 +69,27 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
 
   return (
     <div className={className}>
-      <Alert className="flex flex-col items-center justify-between gap-4 p-6 md:flex-row" variant="neutral">
+      <Alert className={classes.alertRow} variant="neutral">
         <div>
           <AlertTitle>Disable Account</AlertTitle>
-          <AlertDescription className="mr-2">
+          <AlertDescription className={classes.alertSummary}>
             Disabling the user results in the user not being able to use the account. It also disables all the related
             contents such as subscription, webhooks, teams, and API keys.
           </AlertDescription>
         </div>
 
-        <div className="flex-shrink-0">
+        <div className={classes.noShrink}>
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">Disable Account</Button>
             </DialogTrigger>
 
             <DialogContent>
-              <DialogHeader className="space-y-4">
+              <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Disable Account</DialogTitle>
 
                 <Alert variant="destructive">
-                  <AlertDescription className="selection:bg-red-100">
+                  <AlertDescription className={classes.dangerSelection}>
                     This action is reversible, but please be careful as the account may be affected permanently (e.g.
                     their settings and contents not being restored properly).
                   </AlertDescription>
@@ -101,7 +102,12 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
                   ).
                 </DialogDescription>
 
-                <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  className={classes.spacedSm}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
               <DialogFooter>

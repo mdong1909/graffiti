@@ -5,8 +5,8 @@ import { formatDate } from '@graffiti/lib/utils/format-date';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Skeleton, Stack } from '@mantine/core';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,6 +23,7 @@ import {
 import { useCurrentTeam } from '~/providers/team';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import classes from './tables.module.css';
 
 export type DocumentLogsTableProps = {
   envelopeId: string;
@@ -128,13 +129,13 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
           row.original.name || row.original.email ? (
             <div>
               {row.original.name && (
-                <p className="truncate" title={row.original.name}>
+                <p className={classes.truncate} title={row.original.name}>
                   {row.original.name}
                 </p>
               )}
 
               {row.original.email && (
-                <p className="truncate" title={row.original.email}>
+                <p className={classes.truncate} title={row.original.email}>
                   {row.original.email}
                 </p>
               )}
@@ -186,22 +187,22 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
         component: (
           <>
             <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
-            <TableCell className="w-1/2 py-4 pr-4">
-              <div className="ml-2 flex flex-grow flex-col">
-                <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
-                <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
-              </div>
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+            <TableCell className={classes.skeletonCellHalf}>
+              <Stack gap={0}>
+                <Skeleton h={16} w="33%" maw={128} />
+                <Skeleton mt={4} h={16} w="50%" maw={192} />
+              </Stack>
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-10 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-10 rounded-full" />
+              <Skeleton h={16} w={40} radius="xl" />
+            </TableCell>
+            <TableCell>
+              <Skeleton h={16} w={40} radius="xl" />
             </TableCell>
           </>
         ),

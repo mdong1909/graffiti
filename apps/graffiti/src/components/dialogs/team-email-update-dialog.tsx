@@ -1,6 +1,7 @@
 import type { TeamEmail } from '@graffiti/db/types';
 import { ZUpdateTeamEmailMutationSchema } from '@graffiti/lib/types/team/schema';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -23,12 +23,13 @@ import type { z } from 'zod';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamEmailUpdateDialogProps = {
   teamId: number;
   teamEmail: Pick<TeamEmail, 'email' | 'name'>;
   trigger?: React.ReactNode;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZUpdateTeamEmailFormSchema = ZUpdateTeamEmailMutationSchema.pick({
   data: true,
@@ -93,25 +94,21 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
   return (
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button variant="outline" className="bg-background">
-            Update team email
-          </Button>
-        )}
+        {trigger ?? <Button variant="outline">Update team email</Button>}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
           <DialogTitle>Update team email</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.spaced}>
             To change the email you must remove and add a new email address.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="name"
@@ -119,7 +116,7 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
                   <FormItem>
                     <FormLabel required>Name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder="eg. Legal" {...field} />
+                      <Input placeholder="eg. Legal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -129,7 +126,7 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
               <FormItem>
                 <FormLabel required>Email</FormLabel>
                 <FormControl>
-                  <Input className="bg-background" value={teamEmail.email} disabled={true} />
+                  <Input value={teamEmail.email} disabled={true} />
                 </FormControl>
               </FormItem>
 

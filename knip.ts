@@ -49,8 +49,6 @@ const config: KnipConfig = {
       project: ['**/*.{ts,tsx,css}'],
     },
     'packages/*': {
-      // Tailwind loads `tailwind.config.*` by path, and the ui config pulls in `lib/recipient-colors.ts` for its safelist.
-      entry: ['tailwind.config.{js,cjs}'],
       project: ['**/*.{ts,tsx,css}'],
     },
   },
@@ -63,6 +61,11 @@ const config: KnipConfig = {
   // `tsrs` ships inside vite-plus, so no package.json lists it. CI runs `pnpm exec playwright` at the
   // root, where it is hoisted from `@playwright/test` in packages/testing.
   ignoreBinaries: ['tsrs', 'playwright'],
+  // A copy of the gravity repo's theme, kept as it is there so it can be compared and updated; graffiti uses only
+  // part of what it exports.
+  ignoreIssues: {
+    'packages/ui/gravity/**': ['exports', 'types', 'duplicates'],
+  },
 };
 
 export default config;

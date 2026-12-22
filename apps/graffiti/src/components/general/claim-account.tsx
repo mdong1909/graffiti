@@ -17,6 +17,8 @@ import { useForm } from 'react-hook-form';
 import { auth } from 'void/client';
 import { z } from 'zod';
 
+import classes from './claim-account.module.css';
+
 const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
   SIGNUP_DISABLED: 'Signup is currently disabled or not available for your email domain.',
   SIGNUP_DISPOSABLE_EMAIL: 'Disposable email addresses are not allowed. Please sign up with a permanent email address.',
@@ -125,10 +127,10 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
   };
 
   return (
-    <div className="mt-2 w-full">
+    <div className={classes.root}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onFormSubmit)}>
-          <fieldset disabled={form.formState.isSubmitting} className="mt-4">
+          <fieldset disabled={form.formState.isSubmitting} className={classes.fieldset}>
             <FormField
               name="name"
               control={form.control}
@@ -146,7 +148,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               name="email"
               control={form.control}
               render={({ field }) => (
-                <FormItem className="mt-4">
+                <FormItem className={classes.field}>
                   <FormLabel>Email address</FormLabel>
                   <FormControl>
                     <Input {...field} placeholder="Enter your email" />
@@ -159,7 +161,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               name="password"
               control={form.control}
               render={({ field }) => (
-                <FormItem className="mt-4">
+                <FormItem className={classes.field}>
                   <FormLabel>Set a password</FormLabel>
                   <FormControl>
                     <PasswordInput {...field} placeholder="Pick a password" />
@@ -170,7 +172,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
             />
 
             {turnstileSiteKey && (
-              <div className="mt-4">
+              <div className={classes.field}>
                 <Turnstile
                   ref={turnstileRef}
                   siteKey={turnstileSiteKey}
@@ -182,7 +184,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               </div>
             )}
 
-            <Button type="submit" className="mt-6 w-full" loading={form.formState.isSubmitting}>
+            <Button type="submit" className={classes.submit} loading={form.formState.isSubmitting}>
               Claim account
             </Button>
           </fieldset>

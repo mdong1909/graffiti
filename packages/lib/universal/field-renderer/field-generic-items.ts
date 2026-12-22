@@ -1,4 +1,4 @@
-import { DEFAULT_RECT_BACKGROUND, getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { DEFAULT_RECT_BACKGROUND, getRecipientCanvasColors } from '@graffiti/ui/lib/recipient-colors';
 import Konva from 'konva';
 
 import { resolvePrimaryColor } from './field-canvas-style';
@@ -77,7 +77,7 @@ export const upsertFieldRect = (field: FieldToRender, options: RenderFieldElemen
     width: fieldWidth,
     height: fieldHeight,
     fill: fieldCanvasStyle?.backgroundColor ?? DEFAULT_RECT_BACKGROUND,
-    stroke: fieldCanvasStyle?.borderColor ?? (color ? getRecipientColorStyles(color).baseRing : '#e5e7eb'),
+    stroke: fieldCanvasStyle?.borderColor ?? (color ? getRecipientCanvasColors(color).baseRing : '#e5e7eb'),
     strokeWidth: fieldCanvasStyle?.borderWidth ?? 2,
     cornerRadius: fieldCanvasStyle?.borderRadius ?? 2,
     strokeScaleEnabled: false,
@@ -275,7 +275,7 @@ export const createFieldHoverInteraction = ({ options, fieldGroup, fieldRect }: 
     return;
   }
 
-  const hoverColor = getRecipientColorStyles(options.color).baseRingHover;
+  const hoverColor = getRecipientCanvasColors(options.color).baseRingHover;
 
   const setIsHovered = (isHovered: boolean) => {
     fieldGroup.setAttr(FIELD_IS_HOVERED_ATTR, isHovered);

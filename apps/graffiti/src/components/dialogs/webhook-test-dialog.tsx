@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -20,6 +21,7 @@ import { z } from 'zod';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type WebhookTestDialogProps = {
   webhook: {
@@ -97,7 +99,7 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="event"
@@ -123,9 +125,13 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
                 )}
               />
 
-              <div className="rounded-md border p-4">
-                <h4 className="mb-2 font-medium text-sm">Webhook URL</h4>
-                <p className="break-all text-muted-foreground text-sm">{webhook.webhookUrl}</p>
+              <div className={classes.urlBox}>
+                <Text component="h4" size="sm" fw={500} mb="xs">
+                  Webhook URL
+                </Text>
+                <Text size="sm" c="dimmed" className={classes.breakAll}>
+                  {webhook.webhookUrl}
+                </Text>
               </div>
 
               <DialogFooter>

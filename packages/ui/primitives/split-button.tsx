@@ -1,10 +1,12 @@
-import { ChevronDownIcon, Loader } from 'lucide-react';
+import { Loader, VisuallyHidden } from '@mantine/core';
+import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
 import type { ButtonProps } from './button';
 import { Button } from './button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu';
+import classes from './split-button.module.css';
 
 type SplitButtonContextValue = Pick<ButtonProps, 'variant' | 'size'>;
 
@@ -14,7 +16,7 @@ const SplitButton = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, children, variant = 'default', size = 'default', ...props }, ref) => {
     return (
       <SplitButtonContext.Provider value={{ variant, size }}>
-        <div ref={ref} className={cn('inline-flex', className)} {...props}>
+        <div ref={ref} className={cn(classes.root, className)} {...props}>
           {children}
         </div>
       </SplitButtonContext.Provider>
@@ -29,13 +31,7 @@ const SplitButtonAction = React.forwardRef<HTMLButtonElement, Omit<ButtonProps, 
     const { variant, size } = React.useContext(SplitButtonContext);
 
     return (
-      <Button
-        ref={ref}
-        variant={variant}
-        size={size}
-        className={cn('flex-1 rounded-r-none border-r-0', className)}
-        {...props}
-      >
+      <Button ref={ref} variant={variant} size={size} className={cn(classes.action, className)} {...props}>
         {children}
       </Button>
     );
@@ -58,15 +54,10 @@ const SplitButtonDropdown = React.forwardRef<HTMLDivElement, SplitButtonDropdown
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant={variant}
-            size={size}
-            className="rounded-l-none px-2 focus-visible:ring-offset-0"
-            disabled={loading}
-          >
-            {loading ? <Loader className="h-4 w-4 animate-spin" /> : <ChevronDownIcon className="h-4 w-4" />}
+          <Button variant={variant} size={size} className={classes.toggle} disabled={loading}>
+            {loading ? <Loader size={14} color="currentColor" /> : <ChevronDownIcon size={16} />}
 
-            <span className="sr-only">More options</span>
+            <VisuallyHidden>More options</VisuallyHidden>
           </Button>
         </DropdownMenuTrigger>
 

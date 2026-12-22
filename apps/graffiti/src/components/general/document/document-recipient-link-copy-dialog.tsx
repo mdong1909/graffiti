@@ -22,6 +22,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from '../../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../../src/client/use-update-search-params';
 
+import classes from './document-recipient-link-copy-dialog.module.css';
+
 export type DocumentRecipientLinkCopyDialogProps = {
   trigger?: React.ReactNode;
   recipients: Array<TRecipientLite>;
@@ -68,28 +70,22 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle className="pb-0.5">Copy Signing Links</DialogTitle>
+          <DialogTitle className={classes.title}>Copy Signing Links</DialogTitle>
 
           <DialogDescription>
             You can copy and share these links to recipients so they can action the document.
           </DialogDescription>
         </DialogHeader>
 
-        <ul className="divide-y rounded-lg border text-muted-foreground">
-          {recipients.length === 0 && (
-            <li className="flex flex-col items-center justify-center py-6 text-sm">No recipients</li>
-          )}
+        <ul className={classes.list}>
+          {recipients.length === 0 && <li className={classes.empty}>No recipients</li>}
 
           {recipients.map((recipient) => (
-            <li key={recipient.id} className="flex items-center justify-between px-4 py-3 text-sm">
+            <li key={recipient.id} className={classes.row}>
               <AvatarWithText
                 avatarFallback={recipient.email.slice(0, 1).toUpperCase()}
-                primaryText={<p className="text-muted-foreground text-sm">{recipient.email}</p>}
-                secondaryText={
-                  <p className="text-muted-foreground/70 text-xs">
-                    {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-                  </p>
-                }
+                primaryText={<p className={classes.email}>{recipient.email}</p>}
+                secondaryText={<p className={classes.role}>{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>}
               />
 
               {recipient.role !== RecipientRole.CC && (
@@ -101,8 +97,8 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
                       description: 'The signing link has been copied to your clipboard.',
                     });
                   }}
-                  badgeContentUncopied={<p className="ml-1 text-xs">Copy</p>}
-                  badgeContentCopied={<p className="ml-1 text-xs">Copied</p>}
+                  badgeContentUncopied={<p className={classes.badge}>Copy</p>}
+                  badgeContentCopied={<p className={classes.badge}>Copied</p>}
                 />
               )}
             </li>

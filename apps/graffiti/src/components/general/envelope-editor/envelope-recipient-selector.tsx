@@ -4,7 +4,7 @@ import type { Field } from '@graffiti/db/types';
 import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@graffiti/lib/constants/recipient-roles';
 import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@graffiti/ui/primitives/command';
@@ -13,6 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { sortBy } from 'remeda';
+
+import classes from './envelope-recipient-selector.module.css';
 
 export interface EnvelopeRecipientSelectorProps {
   className?: string;
@@ -46,20 +48,18 @@ export const EnvelopeRecipientSelector = ({
           variant="outline"
           role="combobox"
           className={cn(
-            'justify-between bg-background font-normal text-muted-foreground hover:text-foreground',
+            classes.trigger,
             getRecipientColorStyles(recipients.findIndex((r) => r.id === selectedRecipient?.id)).comboBoxTrigger,
             className,
           )}
         >
-          {selectedRecipient && (
-            <span className="flex-1 truncate text-left">{getRecipientLabel(selectedRecipient)}</span>
-          )}
+          {selectedRecipient && <span className={classes.triggerLabel}>{getRecipientLabel(selectedRecipient)}</span>}
 
-          <ChevronsUpDown className="ml-2 h-4 w-4" />
+          <ChevronsUpDown className={classes.triggerIcon} size={16} />
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="p-0" align={align}>
+      <PopoverContent className={classes.popover} align={align}>
         <EnvelopeRecipientSelectorCommand
           fields={fields}
           selectedRecipient={selectedRecipient}
@@ -136,19 +136,15 @@ export const EnvelopeRecipientSelectorCommand = ({
       <CommandInput placeholder={placeholder} />
 
       <CommandEmpty>
-        <span className="inline-block px-4 text-muted-foreground">
-          No recipient matching this description was found.
-        </span>
+        <span className={classes.empty}>No recipient matching this description was found.</span>
       </CommandEmpty>
 
       {recipientsByRoleToDisplay().map(([role, roleRecipients], roleIndex) => (
         <CommandGroup key={roleIndex}>
-          <div className="mt-2 mb-1 ml-2 font-medium text-muted-foreground text-xs">
-            {RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}
-          </div>
+          <div className={classes.roleHeading}>{RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}</div>
 
           {roleRecipients.length === 0 && (
-            <div key={`${role}-empty`} className="px-4 pt-2.5 pb-4 text-center text-muted-foreground/80 text-xs">
+            <div key={`${role}-empty`} className={classes.roleEmpty}>
               No recipients with this role
             </div>
           )}
@@ -156,13 +152,11 @@ export const EnvelopeRecipientSelectorCommand = ({
           {roleRecipients.map((recipient) => (
             <CommandItem
               key={recipient.id}
+              data-sent={recipient.sendStatus === SendStatus.SENT || undefined}
+              data-locked={isRecipientDisabled(recipient.id) || undefined}
               className={cn(
-                'px-2 last:mb-1 [&:not(:first-child)]:mt-1',
+                classes.item,
                 getRecipientColorStyles(recipients.findIndex((r) => r.id === recipient.id)).comboBoxItem,
-                {
-                  'text-muted-foreground': recipient.sendStatus === SendStatus.SENT,
-                  'cursor-not-allowed': isRecipientDisabled(recipient.id),
-                },
               )}
               onSelect={() => {
                 if (!isRecipientDisabled(recipient.id)) {
@@ -170,31 +164,25 @@ export const EnvelopeRecipientSelectorCommand = ({
                 }
               }}
             >
-              <span
-                className={cn('truncate text-foreground/70', {
-                  'text-foreground/80': recipient.id === selectedRecipient?.id,
-                  'opacity-50': isRecipientDisabled(recipient.id),
-                })}
-              >
+              <span data-selected={recipient.id === selectedRecipient?.id || undefined} className={classes.itemLabel}>
                 {getRecipientLabel(recipient)}
               </span>
 
-              <div className="ml-auto flex items-center justify-center">
+              <div className={classes.itemStatus}>
                 {!isRecipientDisabled(recipient.id) ? (
                   <Check
                     aria-hidden={recipient.id !== selectedRecipient?.id}
-                    className={cn('h-4 w-4 flex-shrink-0', {
-                      'opacity-0': recipient.id !== selectedRecipient?.id,
-                      'opacity-100': recipient.id === selectedRecipient?.id,
-                    })}
+                    data-selected={recipient.id === selectedRecipient?.id || undefined}
+                    className={classes.check}
+                    size={16}
                   />
                 ) : (
                   <Tooltip>
                     <TooltipTrigger disabled={false}>
-                      <Info className="z-50 ml-2 h-4 w-4" />
+                      <Info className={classes.infoIcon} size={16} />
                     </TooltipTrigger>
 
-                    <TooltipContent className="max-w-xs text-muted-foreground">
+                    <TooltipContent className={classes.tooltip}>
                       This document has already been sent to this recipient. You can no longer edit this recipient.
                     </TooltipContent>
                   </Tooltip>

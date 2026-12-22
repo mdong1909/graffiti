@@ -10,7 +10,6 @@ import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { normalizeGroupedSigningOrders } from '@graffiti/lib/utils/recipient-groups';
 import { canEditorRecipientBeModified } from '@graffiti/lib/utils/recipients';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
@@ -32,6 +31,7 @@ import { AiRecipientDetectionDialog } from '~/components/dialogs/ai-recipient-de
 import { useCurrentTeam } from '~/providers/team';
 
 import { RecipientStepList } from './recipient-step-list';
+import classes from './envelope-editor-recipient-form.module.css';
 
 export const EnvelopeEditorRecipientForm = () => {
   const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, editorConfig } =
@@ -364,14 +364,14 @@ export const EnvelopeEditorRecipientForm = () => {
   const isOverRecipientLimit = recipientCountLimit > 0 && watchedSigners.length > recipientCountLimit;
 
   return (
-    <Card backdropBlur={false} className="border">
-      <CardHeader className="flex flex-row justify-between">
+    <Card backdropBlur={false} className={classes.card}>
+      <CardHeader className={classes.header}>
         <div>
           <CardTitle>Recipients</CardTitle>
-          <CardDescription className="mt-1.5">Add recipients to your document</CardDescription>
+          <CardDescription className={classes.description}>Add recipients to your document</CardDescription>
         </div>
 
-        <div className="flex flex-row items-center space-x-2">
+        <div className={classes.actions}>
           {editorConfig.recipients?.allowAIDetection && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -382,7 +382,7 @@ export const EnvelopeEditorRecipientForm = () => {
                   disabled={isSubmitting}
                   onClick={onDetectRecipientsClick}
                 >
-                  <SparklesIcon className="h-4 w-4" />
+                  <SparklesIcon size={16} />
                 </Button>
               </TooltipTrigger>
 
@@ -394,7 +394,6 @@ export const EnvelopeEditorRecipientForm = () => {
 
           <Button
             variant="outline"
-            className="flex flex-row items-center"
             size="sm"
             disabled={isSubmitting || isUserAlreadyARecipient}
             onClick={() => onAddSelfSigner()}
@@ -405,12 +404,12 @@ export const EnvelopeEditorRecipientForm = () => {
           <Button
             variant="outline"
             type="button"
-            className="flex-1"
+            className={classes.grow}
             size="sm"
             disabled={isSubmitting}
             onClick={() => onAddSigner()}
           >
-            <PlusIcon className="mr-1 -ml-1 h-5 w-5" />
+            <PlusIcon className={classes.addIcon} size={20} />
             Add Signer
           </Button>
         </div>
@@ -418,7 +417,7 @@ export const EnvelopeEditorRecipientForm = () => {
 
       <CardContent>
         {isOverRecipientLimit && (
-          <Alert variant="destructive" className="mb-4">
+          <Alert variant="destructive" className={classes.limitAlert}>
             <AlertDescription>
               This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
               more.
@@ -428,22 +427,20 @@ export const EnvelopeEditorRecipientForm = () => {
 
         <Form {...form}>
           <div
-            className={cn('-mt-2 mb-2 space-y-4 rounded-md bg-accent/50 p-4', {
-              hidden: !editorConfig.recipients?.allowConfigureSigningOrder && !team.teamClaim.flags.cfr21,
-            })}
+            data-hidden={
+              (!editorConfig.recipients?.allowConfigureSigningOrder && !team.teamClaim.flags.cfr21) || undefined
+            }
+            className={classes.options}
           >
             {team.teamClaim.flags.cfr21 && (
-              <div className="flex flex-row items-center">
+              <div className={classes.checkRow}>
                 <Checkbox
                   id="showAdvancedRecipientSettings"
                   checked={showAdvancedSettings}
                   onCheckedChange={(value) => setShowAdvancedSettings(Boolean(value))}
                 />
 
-                <label
-                  className="ml-2 text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  htmlFor="showAdvancedRecipientSettings"
-                >
+                <label className={classes.checkLabel} htmlFor="showAdvancedRecipientSettings">
                   Show advanced settings
                 </label>
               </div>
@@ -454,7 +451,7 @@ export const EnvelopeEditorRecipientForm = () => {
                 control={form.control}
                 name="signingOrder"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                  <FormItem className={classes.checkRow}>
                     <FormControl>
                       <Checkbox
                         {...field}
@@ -480,21 +477,18 @@ export const EnvelopeEditorRecipientForm = () => {
                       />
                     </FormControl>
 
-                    <div className="flex items-center text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      <FormLabel
-                        htmlFor="signingOrder"
-                        className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
+                    <div className={classes.labelGroup}>
+                      <FormLabel htmlFor="signingOrder" className={classes.checkLabel}>
                         Enable signing order
                       </FormLabel>
 
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="ml-1 cursor-help text-muted-foreground">
-                            <HelpCircleIcon className="h-3.5 w-3.5" />
+                          <span className={classes.help}>
+                            <HelpCircleIcon size={14} />
                           </span>
                         </TooltipTrigger>
-                        <TooltipContent className="max-w-80 p-4">
+                        <TooltipContent className={classes.helpTooltip}>
                           <p>Add 2 or more signers to enable signing order.</p>
                         </TooltipContent>
                       </Tooltip>
@@ -509,7 +503,7 @@ export const EnvelopeEditorRecipientForm = () => {
                 control={form.control}
                 name="allowDictateNextSigner"
                 render={({ field: { value, ...field } }) => (
-                  <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                  <FormItem className={classes.checkRow}>
                     <FormControl>
                       <Checkbox
                         {...field}
@@ -522,21 +516,18 @@ export const EnvelopeEditorRecipientForm = () => {
                       />
                     </FormControl>
 
-                    <div className="flex items-center text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      <FormLabel
-                        htmlFor="allowDictateNextSigner"
-                        className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
+                    <div className={classes.labelGroup}>
+                      <FormLabel htmlFor="allowDictateNextSigner" className={classes.checkLabel}>
                         Allow signers to dictate next signer
                       </FormLabel>
 
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <span className="ml-1 cursor-help text-muted-foreground">
-                            <HelpCircleIcon className="h-3.5 w-3.5" />
+                          <span className={classes.help}>
+                            <HelpCircleIcon size={14} />
                           </span>
                         </TooltipTrigger>
-                        <TooltipContent className="max-w-80 p-4">
+                        <TooltipContent className={classes.helpTooltip}>
                           <p>
                             When enabled, signers can choose who should sign next in the sequence instead of following
                             the predefined order.
@@ -553,7 +544,7 @@ export const EnvelopeEditorRecipientForm = () => {
           <RecipientStepList showAdvancedSettings={showAdvancedSettings} />
 
           <FormErrorMessage
-            className="mt-2"
+            className={classes.error}
             // Dirty hack to handle errors when .root is populated for an array type
             error={'signers__root' in errors && errors['signers__root']}
           />

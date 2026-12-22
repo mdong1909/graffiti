@@ -1,0 +1,43 @@
+@layer ui {
+  .root {
+    margin-block: 0.5rem;
+  }
+
+  .trigger {
+    display: flex;
+    align-items: center;
+    text-align: start;
+  }
+
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .placeholder {
+    color: var(--input-placeholder-color, var(--mantine-color-placeholder));
+  }
+
+  .dropdown {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .options {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .check {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    margin-inline-end: 0.5rem;
+  }
+
+  .checkHidden {
+    visibility: hidden;
+  }
+}

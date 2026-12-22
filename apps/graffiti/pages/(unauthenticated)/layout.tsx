@@ -2,27 +2,20 @@ import backgroundPattern from '@graffiti/assets/images/background-pattern.png';
 import type { ReactNode } from 'react';
 
 import { PublicLegalLinks } from '../../src/components/general/public-legal-links';
+import classes from '../../src/components/general/unauthenticated-layout.module.css';
 
 export default function UnauthenticatedLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-between overflow-hidden px-4 py-12 md:p-12 lg:p-24">
-      <div className="flex w-full flex-1 flex-col items-center justify-center">
-        <div className="absolute -inset-[min(600px,max(400px,60vw))] -z-[1] flex items-center justify-center opacity-70">
-          <img
-            src={backgroundPattern}
-            alt="background pattern"
-            className="dark:brightness-95 dark:contrast-[70%] dark:invert dark:sepia"
-            style={{
-              mask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
-              WebkitMask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
-            }}
-          />
+    <main className={classes.main}>
+      <div className={classes.content}>
+        <div className={classes.pattern}>
+          <img src={backgroundPattern} alt="background pattern" className={classes.patternImage} />
         </div>
 
-        <div className="relative flex w-full items-center justify-center">{children}</div>
+        <div className={classes.page}>{children}</div>
       </div>
 
-      <footer className="z-10 mt-8 w-full">
+      <footer className={classes.footer}>
         <PublicLegalLinks />
       </footer>
     </main>

@@ -1,10 +1,13 @@
 import { toSafeHref } from '@graffiti/lib/utils/is-http-url';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
+import { Box, Group, Stack, Text } from '@mantine/core';
 import { ExternalLink, PaperclipIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { fetchAttachmentsByToken } from '~/client/signing/sign-routes';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningAttachmentsPopoverProps = {
   envelopeId: string;
@@ -27,23 +30,27 @@ export const DocumentSigningAttachmentsPopover = ({
     <Popover>
       <PopoverTrigger asChild>
         {trigger ?? (
-          <Button variant="outline" className="gap-2">
-            <PaperclipIcon className="h-4 w-4" />
-            <span>
-              Attachments <span className="ml-1">({attachments.length})</span>
-            </span>
+          <Button variant="outline">
+            <Group gap="xs" wrap="nowrap">
+              <PaperclipIcon className={classes.icon} />
+              <span>Attachments ({attachments.length})</span>
+            </Group>
           </Button>
         )}
       </PopoverTrigger>
 
-      <PopoverContent className="w-96" align="start">
-        <div className="space-y-4">
+      <PopoverContent className={classes.attachmentsContent} align="start">
+        <Stack gap="md">
           <div>
-            <h4 className="font-medium">Attachments</h4>
-            <p className="mt-1 text-muted-foreground text-sm">Documents and resources related to this envelope.</p>
+            <Text component="h4" fw={500}>
+              Attachments
+            </Text>
+            <Text c="dimmed" size="sm" mt={4}>
+              Documents and resources related to this envelope.
+            </Text>
           </div>
 
-          <div className="space-y-2">
+          <Stack gap="xs">
             {attachments.map((attachment) => (
               <a
                 key={attachment.id}
@@ -51,23 +58,21 @@ export const DocumentSigningAttachmentsPopover = ({
                 title={attachment.data}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between rounded-md border border-border px-3 py-2.5 transition duration-200 hover:bg-muted/50"
+                className={classes.attachment}
               >
-                <div className="flex flex-1 items-center gap-2.5">
-                  <div className="rounded bg-muted p-2">
-                    <PaperclipIcon className="h-4 w-4" />
-                  </div>
+                <Group gap={10} flex={1} wrap="nowrap" miw={0}>
+                  <Box className={classes.attachmentIcon}>
+                    <PaperclipIcon className={classes.icon} />
+                  </Box>
 
-                  <span className="block truncate text-muted-foreground text-sm underline hover:text-foreground">
-                    {attachment.label}
-                  </span>
-                </div>
+                  <span className={classes.attachmentLabel}>{attachment.label}</span>
+                </Group>
 
-                <ExternalLink className="h-4 w-4 opacity-0 transition duration-200 group-hover:opacity-100" />
+                <ExternalLink className={classes.attachmentOpen} />
               </a>
             ))}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       </PopoverContent>
     </Popover>
   );

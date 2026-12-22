@@ -1,7 +1,10 @@
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { AlertTriangleIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
+
+import classes from './signing-status.module.css';
 
 export type CscRecipientBlockedPageProps = {
   code: string;
@@ -24,18 +27,14 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
   const { title, description } = getCscRecipientBlockedCopy(code);
 
   return (
-    <div className="-mx-4 flex max-w-[100vw] flex-col items-center overflow-x-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-16 xl:pt-24">
-      <AlertTriangleIcon className="h-12 w-12 text-destructive" />
+    <div className={classes.page}>
+      <AlertTriangleIcon className={cn(classes.iconLarge, classes.danger)} />
 
-      <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-        {title}
-      </h2>
+      <h2 className={cn(classes.title, classes.mt6)}>{title}</h2>
 
-      <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-        {description}
-      </p>
+      <p className={classes.description}>{description}</p>
 
-      <Button asChild className="mt-8">
+      <Button asChild className={classes.mt8}>
         <a href={retryUrl}>Try again</a>
       </Button>
     </div>

@@ -6,6 +6,7 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Group } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { UAParser } from 'ua-parser-js';
@@ -15,6 +16,7 @@ import { authClient } from '../../../../../src/client/auth-client';
 import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { SessionLogoutAllDialog } from '../../../../../src/components/dialogs/session-logout-all-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
+import classes from '../../../../../src/components/pages/settings/settings-pages.module.css';
 
 const parser = new UAParser();
 
@@ -59,12 +61,12 @@ export default function SettingsSecuritySessions() {
           const isCurrentSession = row.original.id === String(session?.id);
 
           return (
-            <div className="flex items-center gap-2">
+            <Group gap="xs">
               <span>
                 {browser} ({os})
               </span>
               {isCurrentSession && <Badge>Current</Badge>}
-            </div>
+            </Group>
           );
         },
       },
@@ -102,9 +104,9 @@ export default function SettingsSecuritySessions() {
         <SessionLogoutAllDialog onSuccess={refetch} disabled={results.length === 1 || isLoading} />
       </SettingsHeader>
 
-      <div className="mt-4">
+      <Box mt="md">
         <SessionsTable columns={columns} data={results} isLoading={isLoading} isLoadingError={isLoadingError} />
-      </div>
+      </Box>
     </div>
   );
 }
@@ -131,19 +133,19 @@ const SessionsTable = ({ columns, data, isLoading, isLoadingError }: SessionsTab
         component: (
           <>
             <TableCell>
-              <Skeleton className="h-4 w-40 rounded-full" />
+              <Skeleton className={classes.skeletonWide} />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-24 rounded-full" />
+              <Skeleton className={classes.skeletonNarrow} />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-24 rounded-full" />
+              <Skeleton className={classes.skeletonNarrow} />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-24 rounded-full" />
+              <Skeleton className={classes.skeletonNarrow} />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-8 w-16 rounded" />
+              <Skeleton className={classes.skeletonButton} />
             </TableCell>
           </>
         ),

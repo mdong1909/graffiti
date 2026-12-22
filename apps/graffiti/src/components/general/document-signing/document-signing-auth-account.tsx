@@ -10,6 +10,8 @@ import { auth } from 'void/client';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 
+import classes from './document-signing.module.css';
+
 export type DocumentSigningAuthAccountProps = {
   actionTarget?: 'FIELD' | 'DOCUMENT';
   onOpenChange: (value: boolean) => void;
@@ -49,7 +51,7 @@ export const DocumentSigningAuthAccount = ({
   };
 
   return (
-    <fieldset disabled={isSigningOut} className="space-y-4">
+    <fieldset disabled={isSigningOut} className={classes.stackFieldset}>
       <Alert variant="warning">
         <AlertDescription>
           <span>

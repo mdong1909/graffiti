@@ -15,6 +15,7 @@ import { EditorEnvelopeView, editorEnvelopeRequest } from '~/client/envelope/edi
 import { useEnvelopeEditorTransport } from '~/client/envelope/use-envelope-editor-transport';
 import { AppFatePage } from '~/client/fate/app-fate-page';
 import { toHref } from '~/client/href';
+import classes from '~/components/pages/team/team-settings.module.css';
 
 import { useSearchParams } from '../../../../../../src/client/use-search-params';
 import { EnvelopeEditor } from '../../../../../../src/components/general/envelope-editor/envelope-editor';
@@ -94,7 +95,7 @@ const EnvelopeEditorForTeam = ({ envelope }: { envelope: TEditorEnvelope }) => {
 
   if (isOtherTeam) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
+      <div className={classes.redirecting}>
         <Spinner />
         Redirecting
       </div>

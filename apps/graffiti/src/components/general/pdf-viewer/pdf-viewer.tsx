@@ -14,6 +14,7 @@ import { useVirtualList } from '../virtual-list/use-virtual-list';
 import { PdfViewerPageImage } from './pdf-viewer-page-image';
 import { PdfViewerErrorState, PdfViewerLoadingState } from './pdf-viewer-states';
 import { useScrollToPage } from './use-scroll-to-page';
+import classes from './pdf-viewer.module.css';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
@@ -193,14 +194,14 @@ export default function PDFViewer({
 
   if (!data) {
     return (
-      <div ref={$el} className={cn('h-full w-full', className)} {...props}>
-        <p className="py-32 text-center text-muted-foreground text-sm">No document found</p>
+      <div ref={$el} className={cn(classes.root, className)} {...props}>
+        <p className={classes.emptyMessage}>No document found</p>
       </div>
     );
   }
 
   return (
-    <div ref={$el} className={cn('h-full w-full', className)} {...props}>
+    <div ref={$el} className={cn(classes.root, className)} {...props}>
       {/* Loading State */}
       {isLoading && <PdfViewerLoadingState />}
 
@@ -362,12 +363,7 @@ const VirtualizedPageList = ({
               customPageRenderer={customPageRenderer}
             />
 
-            <p
-              className={cn('my-2 text-center text-[11px] text-muted-foreground/80', {
-                // Allocate room for the floating viewer toolbar.
-                'pb-20': index === numPages - 1,
-              })}
-            >
+            <p className={cn(classes.pageLabel, index === numPages - 1 && classes.lastPageLabel)}>
               Page {pageNumber} of {numPages}
             </p>
           </div>
@@ -449,9 +445,7 @@ const PdfViewerPage = ({
   const isPageReady = imageLoadingState === 'loaded' && (!CustomPageRenderer || isCustomRendererReady);
 
   return (
-    // Must use ring instead of border since borders take up space inside the box,
-    // which shrinks the page image (constrained to the box by `max-width: 100%`)
-    <div className="relative w-full rounded ring-1 ring-border" style={{ width: scaledWidth, height: scaledHeight }}>
+    <div className={classes.page} style={{ width: scaledWidth, height: scaledHeight }}>
       {CustomPageRenderer && imageLoadingState === 'loaded' && (
         <CustomPageRenderer
           pageData={{
@@ -599,7 +593,7 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
       className: PDF_VIEWER_PAGE_CLASSNAME,
       width: scaledWidth,
       height: scaledHeight,
-      // Pin the rendered size to the page size. Tailwind's preflight applies
+      // Pin the rendered size to the page size. The reset (`theme.css`) applies
       // `max-width: 100%; height: auto` to images, which would otherwise let
       // the container clamp the image out of alignment with the page overlay.
       style: {

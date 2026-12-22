@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useState } from 'react';
+import classes from './dialogs.module.css';
 
 export type DocumentPreferencesResetDialogProps = {
   isSubmitting: boolean;
@@ -65,7 +66,7 @@ export const DocumentPreferencesResetDialog = ({
           <AlertDescription>
             <p>Once confirmed, the following will be reset:</p>
 
-            <ul className="mt-0.5 list-inside list-disc">
+            <ul className={classes.list}>
               {showDocumentVisibility && <li>Default document visibility</li>}
               <li>Default document language</li>
               <li>Default date format</li>

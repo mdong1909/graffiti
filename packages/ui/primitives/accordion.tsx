@@ -1,57 +1,52 @@
-import * as AccordionPrimitive from '@radix-ui/react-accordion';
-import { ChevronDown } from 'lucide-react';
+import { Accordion as MantineAccordion } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+type AccordionProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+  type: 'single';
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  // Radix's single accordion could refuse to close its open item; Mantine's always can, so this is accepted and ignored.
+  collapsible?: boolean;
+};
 
-const Accordion = AccordionPrimitive.Root;
+const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
+  ({ type: _type, collapsible: _collapsible, value, defaultValue, onValueChange, ...props }, ref) => (
+    <MantineAccordion
+      ref={ref}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={(next) => onValueChange?.(next ?? '')}
+      {...props}
+    />
+  ),
+);
 
-const AccordionItem = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
->(({ className, ...props }, ref) => (
-  <AccordionPrimitive.Item ref={ref} className={cn('border-b', className)} {...props} />
+Accordion.displayName = 'Accordion';
+
+type AccordionItemProps = React.HTMLAttributes<HTMLDivElement> & {
+  value: string;
+};
+
+const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>((props, ref) => (
+  <MantineAccordion.Item ref={ref} {...props} />
 ));
 
 AccordionItem.displayName = 'AccordionItem';
 
-const AccordionTrigger = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Header className="flex">
-    <AccordionPrimitive.Trigger
-      ref={ref}
-      className={cn(
-        'flex flex-1 items-center justify-between py-4 font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <ChevronDown className="h-4 w-4 transition-transform duration-200" />
-    </AccordionPrimitive.Trigger>
-  </AccordionPrimitive.Header>
+const AccordionTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
+  (props, ref) => <MantineAccordion.Control ref={ref} {...props} />,
+);
+
+AccordionTrigger.displayName = 'AccordionTrigger';
+
+const AccordionContent = React.forwardRef<HTMLDivElement, ContentProps>((props, ref) => (
+  <MantineAccordion.Panel ref={ref} {...props} />
 ));
 
-AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
+AccordionContent.displayName = 'AccordionContent';
 
-const AccordionContent = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Content
-    ref={ref}
-    className={cn(
-      'overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down',
-      className,
-    )}
-    {...props}
-  >
-    <div className="pt-0 pb-4">{children}</div>
-  </AccordionPrimitive.Content>
-));
-
-AccordionContent.displayName = AccordionPrimitive.Content.displayName;
+// Mantine's collapse calls its transition handlers with no event.
+type ContentProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onTransitionEnd' | 'onTransitionStart'>;
 
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

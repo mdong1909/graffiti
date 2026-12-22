@@ -1,6 +1,5 @@
 import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
 import type { RecipientStep } from '@graffiti/lib/utils/recipient-groups';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
@@ -9,6 +8,7 @@ import { GripVerticalIcon, Users2Icon } from 'lucide-react';
 
 import { RecipientRow } from './recipient-row';
 import type { RecipientRowProps } from './recipient-row';
+import classes from './recipient-step-card.module.css';
 
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 
@@ -84,23 +84,22 @@ export type RecipientStepCardProps = {
  * - It must keep a CONSTANT size: droppable geometry is captured when a drag
  *   starts, so resizing during the drag would leave the visible strip and the
  *   actual hit area in different places. Only colors may change mid-drag.
+ * - The strip after the last card is taller. A row dragged over that card
+ *   grows its drop area by the row's height, which covers a strip of the
+ *   normal size entirely, leaving no place to drop after the last group.
  */
-const RecipientStepGap = ({ droppableId }: { droppableId: string }) => (
+const RecipientStepGap = ({ droppableId, isEnd = false }: { droppableId: string; isEnd?: boolean }) => (
   <Droppable droppableId={droppableId} type="RECIPIENT">
     {(provided, snapshot) => (
       <div
         ref={provided.innerRef}
         {...provided.droppableProps}
         data-testid="recipient-step-gap"
-        className={cn('flex h-6 items-center', {
-          'gap-active': snapshot.isDraggingOver,
-        })}
+        data-active={snapshot.isDraggingOver || undefined}
+        data-end={isEnd || undefined}
+        className={classes.gap}
       >
-        <div
-          className={cn('h-[3px] w-full rounded-full bg-primary opacity-0 transition-opacity duration-100', {
-            'opacity-100': snapshot.isDraggingOver,
-          })}
-        />
+        <div className={classes.gapLine} />
         {provided.placeholder}
       </div>
     )}
@@ -138,9 +137,7 @@ export const RecipientStepCard = ({
       ref={draggableProvided.innerRef}
       {...draggableProvided.draggableProps}
       style={getDraggableStyle(draggableProvided, draggableSnapshot)}
-      className={cn({
-        'pointer-events-none': draggableSnapshot.isDragging,
-      })}
+      className={draggableSnapshot.isDragging ? classes.dragging : undefined}
     >
       <RecipientStepGap droppableId={`gap-${stepAnchor}`} />
 
@@ -154,33 +151,26 @@ export const RecipientStepCard = ({
               ref={droppableProvided.innerRef}
               {...droppableProvided.droppableProps}
               data-testid="recipient-step-card"
-              className={cn('relative rounded-lg border bg-background px-3 pt-2 pb-1 transition-shadow', {
-                'border-primary/60 bg-primary/5': isGroup,
-                'bg-widget-foreground shadow-lg': draggableSnapshot.isDragging,
-                'border-primary ring-1 ring-primary': isHighlighted,
-              })}
+              data-group={isGroup || undefined}
+              data-dragging={draggableSnapshot.isDragging || undefined}
+              data-highlighted={isHighlighted || undefined}
+              className={classes.card}
             >
               {isHighlighted && (
-                <Badge
-                  variant="default"
-                  size="small"
-                  className="absolute -top-3 right-4 z-10 flex items-center gap-x-1 shadow-sm"
-                >
-                  <Users2Icon className="h-3 w-3" />
+                <Badge variant="default" size="small" className={classes.releaseBadge}>
+                  <Users2Icon size={12} />
                   Release to group
                 </Badge>
               )}
 
-              <div className="flex flex-row items-center gap-x-1">
+              <div className={classes.header}>
                 <span
                   {...(draggableProvided.dragHandleProps ?? {})}
                   data-testid="step-drag-handle"
-                  className={cn(
-                    '-my-1 -ml-1.5 flex h-8 w-8 flex-shrink-0 cursor-grab items-center justify-center rounded-md hover:bg-foreground/5 active:cursor-grabbing',
-                    { 'pointer-events-none opacity-30': isStepLocked },
-                  )}
+                  data-locked={isStepLocked || undefined}
+                  className={classes.dragHandle}
                 >
-                  <GripVerticalIcon className="h-4 w-4 opacity-60" />
+                  <GripVerticalIcon className={classes.dragIcon} size={16} />
                 </span>
 
                 <Badge variant={isGroup ? 'default' : 'neutral'} size="small">
@@ -189,8 +179,8 @@ export const RecipientStepCard = ({
 
                 {isGroup && (
                   <>
-                    <span className="ml-1 flex items-center gap-x-1.5 text-green-700 text-xs dark:text-green-400">
-                      <Users2Icon className="h-3.5 w-3.5" />
+                    <span className={classes.groupInfo}>
+                      <Users2Icon size={14} />
                       {step.members.length === 1
                         ? `${step.members.length} recipient · any order`
                         : `${step.members.length} recipients · any order`}
@@ -201,7 +191,7 @@ export const RecipientStepCard = ({
                       variant="link"
                       size="sm"
                       data-testid="ungroup-step-button"
-                      className="ml-auto h-auto p-0 text-xs"
+                      className={classes.ungroup}
                       disabled={isStepLocked || isSubmitting}
                       onClick={() => onUngroup(stepIndex)}
                     >
@@ -227,9 +217,7 @@ export const RecipientStepCard = ({
                         ref={memberProvided.innerRef}
                         {...memberProvided.draggableProps}
                         style={getDraggableStyle(memberProvided, memberSnapshot)}
-                        className={cn({
-                          'rounded-md bg-widget-foreground shadow-lg': memberSnapshot.isDragging,
-                        })}
+                        className={memberSnapshot.isDragging ? classes.memberDragging : undefined}
                       >
                         <RecipientRow
                           signerIndex={signerIndex}
@@ -253,7 +241,7 @@ export const RecipientStepCard = ({
         }}
       </Droppable>
 
-      {isLastStep && <RecipientStepGap droppableId="gap-end" />}
+      {isLastStep && <RecipientStepGap droppableId="gap-end" isEnd />}
     </div>
   );
 };

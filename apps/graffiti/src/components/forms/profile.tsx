@@ -8,9 +8,12 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset, Stack } from '@mantine/core';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import classes from './form.module.css';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { ViewerProfileView } from '~/client/viewer/views';
@@ -71,8 +74,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
   return (
     <Form {...form}>
-      <form className={cn('flex w-full flex-col gap-y-4', className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
+      <form className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
             name="name"
@@ -87,12 +90,12 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
             )}
           />
 
-          <div>
-            <Label htmlFor="email" className="text-muted-foreground">
+          <Stack gap="xs">
+            <Label htmlFor="email" className={classes.dimmed}>
               Email
             </Label>
-            <Input id="email" type="email" className="mt-2 bg-muted" value={user.email} disabled />
-          </div>
+            <Input id="email" type="email" value={user.email} disabled />
+          </Stack>
 
           <FormField
             control={form.control}
@@ -112,9 +115,9 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
               </FormItem>
             )}
           />
-        </fieldset>
+        </Fieldset>
 
-        <Button type="submit" loading={isSubmitting} className="self-end">
+        <Button type="submit" loading={isSubmitting} className={classes.alignEnd}>
           Update profile
         </Button>
       </form>

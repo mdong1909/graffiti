@@ -7,6 +7,7 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { Box } from '@mantine/core';
 import { Link } from '@void/react';
 import { EditIcon, LoaderIcon } from 'lucide-react';
 import { Suspense, useDeferredValue, useMemo } from 'react';
@@ -23,6 +24,7 @@ import {
 } from '~/client/admin/users-views';
 import type { TAdminUsersFilters } from '~/client/admin/users-views';
 import { useUrlFilters } from '~/client/use-url-filters';
+import classes from './tables.module.css';
 
 export const AdminDashboardUsersTable = () => {
   const [searchParams, setSearchParams] = useUrlFilters(ADMIN_USERS_URL_FILTERS);
@@ -76,9 +78,8 @@ export const AdminDashboardUsersTable = () => {
 
   return (
     <div>
-      <div className="my-6 flex flex-col gap-4 sm:flex-row">
+      <div className={classes.filterBar}>
         <Input
-          className="flex-1"
           type="text"
           placeholder="Search by name or email"
           value={searchParams.query}
@@ -86,7 +87,7 @@ export const AdminDashboardUsersTable = () => {
         />
 
         <Select value={searchParams.role ?? ALL_ROLES_VALUE} onValueChange={onRoleChange}>
-          <SelectTrigger className="w-full sm:w-48" aria-label="Filter by role">
+          <SelectTrigger className={classes.filterSelect} aria-label="Filter by role">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -96,17 +97,17 @@ export const AdminDashboardUsersTable = () => {
         </Select>
       </div>
 
-      <div className="relative">
-        <Suspense fallback={<SpinnerBox className="py-16" />}>
+      <Box pos="relative">
+        <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
           <AdminUsersResults filters={shownFilters} onPaginationChange={onPaginationChange} />
         </Suspense>
 
         {filters !== shownFilters && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-            <LoaderIcon className="h-8 w-8 animate-spin text-muted-foreground" />
+          <div className={classes.loadingOverlay}>
+            <LoaderIcon size={32} className={classes.spinner} />
           </div>
         )}
-      </div>
+      </Box>
     </div>
   );
 };
@@ -165,9 +166,9 @@ const AdminUsersResults = ({
         accessorKey: 'edit',
         cell: ({ row }) => {
           return (
-            <Button className="w-24" asChild>
+            <Button className={classes.editButton} asChild>
               <Link href={`/admin/users/${row.original.id}`}>
-                <EditIcon className="mr-2 -ml-1 h-4 w-4" />
+                <EditIcon size={16} className={classes.buttonIcon} />
                 Edit
               </Link>
             </Button>

@@ -1,5 +1,6 @@
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -16,6 +17,7 @@ import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Box, Fieldset, Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { renderSVG } from 'uqr';
@@ -23,6 +25,8 @@ import { z } from 'zod';
 
 import { authClient } from '../../../client/auth-client';
 import { RecoveryCodeList } from './recovery-code-list';
+import formClasses from '../form.module.css';
+import classes from './two-factor.module.css';
 
 const ZEnable2FAForm = z.object({
   token: z.string(),
@@ -138,7 +142,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild={true}>
-        <Button className="flex-shrink-0">Enable 2FA</Button>
+        <Button className={formClasses.noShrink}>Enable 2FA</Button>
       </DialogTrigger>
 
       <DialogContent position="center">
@@ -152,7 +156,11 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                 </DialogDescription>
               </DialogHeader>
 
-              <fieldset disabled={isSettingUp2FA} className="mt-4 flex flex-col gap-y-4">
+              <Fieldset
+                variant="unstyled"
+                disabled={isSettingUp2FA}
+                className={cn(formClasses.stack, formClasses.spaceAbove)}
+              >
                 <FormField
                   name="password"
                   control={passwordForm.control}
@@ -178,7 +186,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                     Continue
                   </Button>
                 </DialogFooter>
-              </fieldset>
+              </Fieldset>
             </form>
           </Form>
         )}
@@ -193,11 +201,11 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="mt-4">
+              <Box mt="md">
                 <RecoveryCodeList recoveryCodes={recoveryCodes} />
-              </div>
+              </Box>
 
-              <DialogFooter className="mt-4">
+              <DialogFooter className={formClasses.spaceAbove}>
                 <DialogClose asChild>
                   <Button variant="secondary">Close</Button>
                 </DialogClose>
@@ -215,33 +223,35 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                   </DialogDescription>
                 </DialogHeader>
 
-                <fieldset disabled={isEnabling2FA} className="mt-4 flex flex-col gap-y-4">
+                <Fieldset
+                  variant="unstyled"
+                  disabled={isEnabling2FA}
+                  className={cn(formClasses.stack, formClasses.spaceAbove)}
+                >
                   <div
-                    className="flex h-36 justify-center"
+                    className={classes.qrCode}
                     dangerouslySetInnerHTML={{
                       __html: renderSVG(setup2FAData?.uri ?? ''),
                     }}
                   />
 
-                  <p className="text-muted-foreground text-sm">
+                  <Text size="sm" c="dimmed">
                     If your authenticator app does not support QR codes, you can use the following code instead:
-                  </p>
+                  </Text>
 
-                  <p className="rounded-lg bg-muted/60 p-2 text-center font-mono text-muted-foreground tracking-widest">
-                    {setup2FAData?.secret}
-                  </p>
+                  <p className={classes.secret}>{setup2FAData?.secret}</p>
 
-                  <p className="text-muted-foreground text-sm">
+                  <Text size="sm" c="dimmed">
                     Once you have scanned the QR code or entered the code manually, enter the code provided by your
                     authenticator app below.
-                  </p>
+                  </Text>
 
                   <FormField
                     name="token"
                     control={enable2FAForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-muted-foreground">Token</FormLabel>
+                        <FormLabel className={classes.dimmedLabel}>Token</FormLabel>
                         <FormControl>
                           <PinInput {...field} value={field.value ?? ''} maxLength={6}>
                             {Array(6)
@@ -267,7 +277,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                       Enable 2FA
                     </Button>
                   </DialogFooter>
-                </fieldset>
+                </Fieldset>
               </form>
             </Form>
           ))}

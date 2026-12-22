@@ -2,12 +2,14 @@ import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '@graffiti/lib/constants/pdf';
 import { FIELD_SIGNATURE_META_DEFAULT_VALUES, ZSignatureFieldMeta } from '@graffiti/lib/types/field-meta';
 import type { TSignatureFieldMeta } from '@graffiti/lib/types/field-meta';
 import { Form } from '@graffiti/ui/primitives/form/form';
+import { Text } from '@mantine/core';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { zodFormResolver } from '~/utils/zod-form-resolver';
 import { EditorGenericFontSizeField } from './editor-field-generic-field-forms';
+import classes from './editor-form.module.css';
 
 const ZSignatureFieldFormSchema = ZSignatureFieldMeta.pick({
   fontSize: true,
@@ -57,10 +59,12 @@ export const EditorFieldSignatureForm = ({
   return (
     <Form {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className={classes.fieldset}>
           <div>
             <EditorGenericFontSizeField formControl={form.control} />
-            <p className="mt-0.5 text-muted-foreground text-xs">The typed signature font size</p>
+            <Text mt={2} size="xs" c="dimmed">
+              The typed signature font size
+            </Text>
           </div>
         </fieldset>
       </form>

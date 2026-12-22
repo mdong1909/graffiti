@@ -1,4 +1,5 @@
 import { RecipientRole } from '@graffiti/db/enums';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -20,6 +21,7 @@ import { BrandingLogoIcon } from '../branding-logo-icon';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { EnvelopeSignerCompleteDialog } from './envelope-signing-complete-dialog';
 import { EnvelopeSignerRejectDialog } from './envelope-signing-reject-dialog';
+import classes from './envelope-signer-header.module.css';
 
 export const EnvelopeSignerHeader = () => {
   const { envelopeData, envelope, recipientFieldsRemaining, recipient } = useRequiredEnvelopeSigningContext();
@@ -27,30 +29,30 @@ export const EnvelopeSignerHeader = () => {
   const hasCustomBrandingLogo = envelopeData.settings.brandingEnabled && Boolean(envelopeData.settings.brandingLogo);
 
   return (
-    <nav className="embed--DocumentWidgetHeader flex max-w-screen flex-row justify-between border-border border-b bg-background px-4 py-3 md:px-6">
+    <nav className={cn('embed--DocumentWidgetHeader', classes.header)}>
       {/* Left side - Logo and title */}
-      <div className="flex min-w-0 flex-1 items-center space-x-2 md:w-auto md:flex-none">
+      <div className={classes.brand}>
         {hasCustomBrandingLogo ? (
           <img
             src={`/api/branding/logo/team/${envelope.teamId}`}
             alt={`${envelope.team.name}'s Logo`}
-            className="h-6 w-auto flex-shrink-0"
+            className={classes.logo}
           />
         ) : (
-          <Link href="/" className="flex-shrink-0">
-            <BrandingLogo className="hidden h-6 w-auto md:block" />
-            <BrandingLogoIcon className="h-6 w-auto md:hidden" />
+          <Link href="/" className={classes.logoLink}>
+            <BrandingLogo className={classes.logoFull} />
+            <BrandingLogoIcon className={classes.logoIcon} />
           </Link>
         )}
 
-        <h1 title={envelope.title} className="min-w-0 truncate font-semibold text-base text-foreground md:hidden">
+        <h1 title={envelope.title} className={classes.mobileTitle}>
           {envelope.title}
         </h1>
 
-        <Separator orientation="vertical" className="hidden h-6 md:block" />
+        <Separator orientation="vertical" className={classes.divider} />
 
-        <div className="hidden items-center space-x-2 md:flex">
-          <h1 className="whitespace-nowrap font-medium text-foreground text-sm">{envelope.title}</h1>
+        <div className={classes.titleGroup}>
+          <h1 className={classes.title}>{envelope.title}</h1>
 
           <Badge>
             {match(recipient.role)
@@ -64,8 +66,8 @@ export const EnvelopeSignerHeader = () => {
       </div>
 
       {/* Right side - Desktop content */}
-      <div className="hidden items-center space-x-2 lg:flex">
-        <p className="mr-2 flex-shrink-0 text-muted-foreground text-sm">
+      <div className={classes.desktopActions}>
+        <p className={classes.remaining}>
           {recipientFieldsRemaining.length === 1
             ? '1 Field Remaining'
             : `${recipientFieldsRemaining.length} Fields Remaining`}
@@ -75,7 +77,7 @@ export const EnvelopeSignerHeader = () => {
       </div>
 
       {/* Mobile Actions button */}
-      <div className="flex-shrink-0 lg:hidden">
+      <div className={classes.mobileActions}>
         <MobileDropdownMenu />
       </div>
     </nav>
@@ -102,7 +104,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <DownloadCloudIcon className="mr-2 h-4 w-4" />
+                <DownloadCloudIcon className={classes.menuIcon} />
                 Download PDF
               </div>
             </DropdownMenuItem>
@@ -113,7 +115,7 @@ const MobileDropdownMenu = () => {
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
-                <BanIcon className="mr-2 h-4 w-4" />
+                <BanIcon className={classes.menuIcon} />
                 Reject
               </div>
             </DropdownMenuItem>

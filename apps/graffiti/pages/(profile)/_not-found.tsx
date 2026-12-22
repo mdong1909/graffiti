@@ -3,6 +3,8 @@ import { Link } from '@void/react';
 import { ChevronLeft } from 'lucide-react';
 
 import { GenericErrorLayout } from '../../src/components/general/generic-error-layout';
+import pageClasses from '../../src/components/pages/page.module.css';
+import classes from '../../src/components/pages/profile/profile.module.css';
 
 const ERROR_CODE_MAP = {
   404: {
@@ -19,9 +21,9 @@ export default function ProfileNotFoundPage() {
       errorCodeMap={ERROR_CODE_MAP}
       secondaryButton={null}
       primaryButton={
-        <Button asChild className="w-32">
+        <Button asChild className={classes.backButton}>
           <Link href="/">
-            <ChevronLeft className="mr-2 h-4 w-4" />
+            <ChevronLeft className={pageClasses.icon} />
             Go Back
           </Link>
         </Button>

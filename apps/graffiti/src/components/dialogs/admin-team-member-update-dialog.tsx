@@ -1,6 +1,7 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -23,6 +24,7 @@ import { z } from 'zod';
 
 import { AdminTeamView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminTeamMemberUpdateDialogProps = {
   trigger?: React.ReactNode;
@@ -34,7 +36,7 @@ export type AdminTeamMemberUpdateDialogProps = {
     teamRole: TeamMemberRole;
   };
   isOwner: boolean;
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 const ZUpdateTeamMemberFormSchema = z.object({
   role: z.enum(['OWNER', 'ADMIN', 'MANAGER', 'MEMBER']),
@@ -126,27 +128,31 @@ export const AdminTeamMemberUpdateDialog = ({
         <DialogHeader>
           <DialogTitle>Update team member</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            You are currently updating <span className="font-bold">{teamMemberName}</span>.
+          <DialogDescription className={classes.spaced}>
+            You are currently updating{' '}
+            <Text span fw={700}>
+              {teamMemberName}
+            </Text>
+            .
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className="flex h-full flex-col" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="role"
                 render={({ field }) => (
-                  <FormItem className="w-full">
+                  <FormItem className={classes.fullWidth}>
                     <FormLabel required>Role</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
-                        <SelectTrigger className="text-muted-foreground">
+                        <SelectTrigger className={classes.muted}>
                           <SelectValue />
                         </SelectTrigger>
 
-                        <SelectContent className="w-full" position="popper">
+                        <SelectContent className={classes.fullWidth} position="popper">
                           <SelectItem value="OWNER">Owner</SelectItem>
                           <SelectItem value={TeamMemberRole.ADMIN}>Admin</SelectItem>
                           <SelectItem value={TeamMemberRole.MANAGER}>Manager</SelectItem>
@@ -159,7 +165,7 @@ export const AdminTeamMemberUpdateDialog = ({
                 )}
               />
 
-              <DialogFooter className="mt-4">
+              <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>

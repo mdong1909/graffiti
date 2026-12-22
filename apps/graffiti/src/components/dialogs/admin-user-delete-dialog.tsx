@@ -20,6 +20,7 @@ import { match } from 'ts-pattern';
 import { AdminResultView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminUserDeleteDialogProps = {
   className?: string;
@@ -71,27 +72,27 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
 
   return (
     <div className={className}>
-      <Alert className="flex flex-col items-center justify-between gap-4 p-6 md:flex-row" variant="neutral">
+      <Alert className={classes.alertRow} variant="neutral">
         <div>
           <AlertTitle>Delete Account</AlertTitle>
-          <AlertDescription className="mr-2">
+          <AlertDescription className={classes.alertSummary}>
             Delete the users account and all its contents. This action is irreversible and will cancel their
             subscription, so proceed with caution.
           </AlertDescription>
         </div>
 
-        <div className="flex-shrink-0">
+        <div className={classes.noShrink}>
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
 
             <DialogContent>
-              <DialogHeader className="space-y-4">
+              <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Delete Account</DialogTitle>
 
                 <Alert variant="destructive">
-                  <AlertDescription className="selection:bg-red-100">
+                  <AlertDescription className={classes.dangerSelection}>
                     This action is not reversible. Please be certain.
                   </AlertDescription>
                 </Alert>
@@ -102,7 +103,12 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
                   To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
 
-                <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  className={classes.spacedSm}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
               <DialogFooter>

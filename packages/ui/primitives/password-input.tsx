@@ -1,32 +1,23 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { PasswordInput as MantinePasswordInput } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
-import { Button } from './button';
 import type { InputProps } from './input';
-import { Input } from './input';
 
 const PasswordInput = React.forwardRef<HTMLInputElement, Omit<InputProps, 'type'>>(({ className, ...props }, ref) => {
-  const [showPassword, setShowPassword] = React.useState(false);
+  const [isVisible, setIsVisible] = React.useState(false);
 
   return (
-    <div className="relative">
-      <Input type={showPassword ? 'text' : 'password'} className={cn('pr-10', className)} ref={ref} {...props} />
-
-      <Button
-        variant="link"
-        type="button"
-        className="absolute top-0 right-0 flex h-full items-center justify-center pr-3"
-        aria-label={showPassword ? 'Mask password' : 'Reveal password'}
-        onClick={() => setShowPassword((show) => !show)}
-      >
-        {showPassword ? (
-          <EyeOff aria-hidden className="h-5 w-5 text-muted-foreground" />
-        ) : (
-          <Eye aria-hidden className="h-5 w-5 text-muted-foreground" />
-        )}
-      </Button>
-    </div>
+    <MantinePasswordInput
+      ref={ref}
+      size="sm"
+      classNames={{ innerInput: className }}
+      error={props['aria-invalid'] === true || props['aria-invalid'] === 'true'}
+      visible={isVisible}
+      onVisibilityChange={setIsVisible}
+      // Mantine hides the toggle from assistive technology unless it is given props; it is named, as before.
+      visibilityToggleButtonProps={{ 'aria-label': isVisible ? 'Mask password' : 'Reveal password' }}
+      {...props}
+    />
   );
 });
 

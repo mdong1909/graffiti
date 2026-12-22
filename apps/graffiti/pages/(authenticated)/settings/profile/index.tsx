@@ -1,6 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { isPersonalLayout } from '@graffiti/lib/utils/teams';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
+import { Stack } from '@mantine/core';
 import { AnimatePresence } from 'framer-motion';
 import { useRefetch, useView } from 'react-fate';
 import type { FatePageMode } from 'void-fate/react';
@@ -21,16 +22,16 @@ export default function SettingsProfile({ userId, ...page }: Props) {
     <div>
       <SettingsHeader title="Profile" subtitle="Here you can edit your personal details." />
 
-      <AvatarImageForm className="mb-8 max-w-xl" />
-      <ProfileForm className="mb-8 max-w-xl" />
+      <Stack gap="xl" maw="36rem">
+        <AvatarImageForm />
+        <ProfileForm />
 
-      <div className="max-w-xl space-y-8">
         <AppFatePage {...page} record={userId} preview={null}>
           {(mode) => <ViewerTeamEmail mode={mode} />}
         </AppFatePage>
 
         <AccountDeleteDialog />
-      </div>
+      </Stack>
     </div>
   );
 }

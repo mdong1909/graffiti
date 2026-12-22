@@ -8,6 +8,7 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { Input } from '@graffiti/ui/primitives/input';
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
+import { Group, Text } from '@mantine/core';
 import { Link, useRouter } from '@void/react';
 import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -27,6 +28,7 @@ import { useUpdateSearchParams } from '../../../src/client/use-update-search-par
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { WebhookLogsSheet } from '~/components/general/webhook-logs-sheet';
+import classes from './tables.module.css';
 
 export type WebhookCallsTableProps = {
   webhookId: string;
@@ -82,9 +84,9 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         cell: ({ row }) => (
           <Badge variant={row.original.status === 'SUCCESS' ? 'default' : 'destructive'}>
             {row.original.status === 'SUCCESS' ? (
-              <CheckCircle2Icon className="mr-2 h-4 w-4" />
+              <CheckCircle2Icon size={12} className={classes.badgeIcon} />
             ) : (
-              <XCircleIcon className="mr-2 h-4 w-4" />
+              <XCircleIcon size={12} className={classes.badgeIcon} />
             )}
             {row.original.responseCode}
           </Badge>
@@ -95,8 +97,12 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         accessorKey: 'eventType',
         cell: ({ row }) => (
           <div>
-            <p className="font-semibold text-foreground text-sm">{row.original.eventType}</p>
-            <p className="text-muted-foreground text-xs">{row.original.id}</p>
+            <Text size="sm" fw={600}>
+              {row.original.eventType}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {row.original.id}
+            </Text>
           </div>
         ),
       },
@@ -104,7 +110,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         header: 'Sent',
         accessorKey: 'createdAt',
         cell: ({ row }) => (
-          <div className="flex items-center justify-between gap-2">
+          <Group justify="space-between" gap="xs" wrap="nowrap">
             <p>
               {formatDate(row.original.createdAt, {
                 timeStyle: 'short',
@@ -112,10 +118,10 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
               })}
             </p>
 
-            <div className="opacity-0 transition-opacity group-hover:opacity-100 data-state-selected:block">
-              <ChevronRightIcon className="h-4 w-4" />
+            <div className={classes.revealOnRowHover}>
+              <ChevronRightIcon size={16} />
             </div>
-          </div>
+          </Group>
         ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
@@ -146,25 +152,25 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
   return (
     <>
       <div>
-        <div className="mb-4 flex flex-row items-center justify-between gap-x-4">
+        <Group justify="space-between" gap="md" mb="md" wrap="nowrap">
           <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by ID" />
 
           {hasEventFilter && <WebhookEventCombobox />}
 
-          <Tabs value={parsedSearchParams.status || ''} className="flex-shrink-0">
+          <Tabs value={parsedSearchParams.status || ''} className={classes.noShrink}>
             <TabsList>
-              <TabsTrigger className="min-w-[60px] hover:text-foreground" value="" asChild>
+              <TabsTrigger className={classes.statusTab} value="" asChild>
                 <Link href={getTabHref('')}>All</Link>
               </TabsTrigger>
-              <TabsTrigger className="min-w-[60px] hover:text-foreground" value="SUCCESS" asChild>
+              <TabsTrigger className={classes.statusTab} value="SUCCESS" asChild>
                 <Link href={getTabHref(WebhookCallStatus.SUCCESS)}>Success</Link>
               </TabsTrigger>
-              <TabsTrigger className="min-w-[60px] hover:text-foreground" value="FAILED" asChild>
+              <TabsTrigger className={classes.statusTab} value="FAILED" asChild>
                 <Link href={getTabHref(WebhookCallStatus.FAILED)}>Failed</Link>
               </TabsTrigger>
             </TabsList>
           </Tabs>
-        </div>
+        </Group>
 
         <DataTable
           columns={columns}
@@ -178,7 +184,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
               webhookCall: row,
             })
           }
-          rowClassName="cursor-pointer group"
+          rowClassName={classes.clickableRow}
         >
           {(table) =>
             results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />
@@ -224,9 +230,9 @@ const WebhookEventCombobox = () => {
   return (
     <MultiSelectCombobox
       emptySelectionPlaceholder={
-        <p className="font-normal text-muted-foreground">
-          <span className="text-muted-foreground/70">Events:</span> All
-        </p>
+        <Text span c="dimmed" inherit>
+          <span className={classes.faint}>Events:</span> All
+        </Text>
       }
       enableClearAllButton={true}
       inputPlaceholder="Search"

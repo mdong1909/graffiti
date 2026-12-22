@@ -1,8 +1,11 @@
+import { cn } from '@graffiti/ui/lib/utils';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
+
+import classes from './pdf-viewer.module.css';
 
 export const PdfViewerLoadingState = () => {
   return (
-    <div className="flex h-[80vh] max-h-[60rem] w-full flex-col items-center justify-center overflow-hidden opacity-50">
+    <div className={cn(classes.state, classes.loadingState)}>
       <Spinner />
     </div>
   );
@@ -10,10 +13,10 @@ export const PdfViewerLoadingState = () => {
 
 export const PdfViewerErrorState = () => {
   return (
-    <div className="flex h-[80vh] max-h-[60rem] flex-col items-center justify-center bg-white/50 dark:bg-background">
-      <div className="text-center text-muted-foreground">
+    <div className={cn(classes.state, classes.errorState)}>
+      <div className={classes.stateText}>
         <p>Something went wrong while loading the document.</p>
-        <p className="mt-1 text-sm">Please try again or contact our support.</p>
+        <p className={classes.stateHint}>Please try again or contact our support.</p>
       </div>
     </div>
   );

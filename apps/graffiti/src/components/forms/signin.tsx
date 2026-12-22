@@ -11,6 +11,7 @@ import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@graffiti/ui/primitives/pin-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
@@ -25,6 +26,9 @@ import { z } from 'zod';
 
 import { authClient } from '../../client/auth-client';
 import { AuthErrorCode, getAuthErrorCode } from '../../client/auth-errors';
+import { AuthDivider, AuthProviderButton } from './auth-form-parts';
+import classes from './auth-form.module.css';
+import formClasses from './form.module.css';
 
 const CommonErrorMessages: Record<string, string> = {
   [AuthErrorCode.UserBanned]: 'This account has been disabled. Please contact support.',
@@ -351,8 +355,8 @@ export const SignInForm = ({
 
   return (
     <Form {...form}>
-      <form className={cn('flex w-full flex-col gap-y-4', className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting || isPasskeyLoading}>
+      <form className={cn(formClasses.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+        <Fieldset variant="unstyled" className={formClasses.stack} disabled={isSubmitting || isPasskeyLoading}>
           {isEmailPasswordSigninEnabled && (
             <>
               <FormField
@@ -385,11 +389,8 @@ export const SignInForm = ({
                     <FormMessage />
 
                     {!hideForgotPassword && (
-                      <p className="mt-2 text-right">
-                        <Link
-                          href="/forgot-password"
-                          className="text-muted-foreground text-sm duration-200 hover:opacity-70"
-                        >
+                      <p className={classes.forgotPassword}>
+                        <Link href="/forgot-password" className={classes.mutedLink}>
                           Forgot your password?
                         </Link>
                       </p>
@@ -409,80 +410,53 @@ export const SignInForm = ({
                 />
               )}
 
-              <Button
-                type="submit"
-                size="lg"
-                loading={isSubmitting}
-                className="dark:bg-documenso dark:hover:opacity-90"
-              >
+              <Button type="submit" size="lg" loading={isSubmitting}>
                 {isSubmitting ? <>Signing in...</> : <>Sign In</>}
               </Button>
             </>
           )}
 
-          {isEmailPasswordSigninEnabled && hasSocialAuthEnabled && (
-            <div className="relative flex items-center justify-center gap-x-4 py-2 text-xs uppercase">
-              <div className="h-px flex-1 bg-border" />
-              <span className="bg-transparent text-muted-foreground">Or continue with</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-          )}
+          {isEmailPasswordSigninEnabled && hasSocialAuthEnabled && <AuthDivider label="Or continue with" />}
 
           {isGoogleSSOEnabled && (
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="border bg-background text-muted-foreground"
+            <AuthProviderButton
+              icon={<FcGoogle className={classes.providerIcon} />}
               disabled={isSubmitting}
               onClick={onSignInWithGoogleClick}
             >
-              <FcGoogle className="mr-2 h-5 w-5" />
               Google
-            </Button>
+            </AuthProviderButton>
           )}
 
           {isMicrosoftSSOEnabled && (
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="border bg-background text-muted-foreground"
+            <AuthProviderButton
+              icon={<img className={classes.providerImage} alt="Microsoft Logo" src="/static/microsoft.svg" />}
               disabled={isSubmitting}
               onClick={onSignInWithMicrosoftClick}
             >
-              <img className="mr-2 h-4 w-4" alt="Microsoft Logo" src="/static/microsoft.svg" />
               Microsoft
-            </Button>
+            </AuthProviderButton>
           )}
 
           {isOIDCSSOEnabled && (
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              className="border bg-background text-muted-foreground"
+            <AuthProviderButton
+              icon={<FaIdCardClip className={classes.providerIcon} />}
               disabled={isSubmitting}
               onClick={onSignInWithOIDCClick}
             >
-              <FaIdCardClip className="mr-2 h-5 w-5" />
               {oidcProviderLabel || 'OIDC'}
-            </Button>
+            </AuthProviderButton>
           )}
 
-          <Button
-            type="button"
-            size="lg"
-            variant="outline"
+          <AuthProviderButton
+            icon={<KeyRoundIcon className={classes.providerIcon} />}
             disabled={isSubmitting}
             loading={isPasskeyLoading}
-            className="border bg-background text-muted-foreground"
             onClick={onSignInWithPasskey}
           >
-            {!isPasskeyLoading && <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />}
             Passkey
-          </Button>
-        </fieldset>
+          </AuthProviderButton>
+        </Fieldset>
       </form>
 
       <Dialog open={isTwoFactorAuthenticationDialogOpen} onOpenChange={onCloseTwoFactorAuthenticationDialog}>
@@ -492,7 +466,7 @@ export const SignInForm = ({
           </DialogHeader>
 
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset disabled={isSubmitting}>
+            <Fieldset variant="unstyled" disabled={isSubmitting}>
               {twoFactorAuthenticationMethod === 'totp' && (
                 <FormField
                   control={form.control}
@@ -533,7 +507,7 @@ export const SignInForm = ({
                 />
               )}
 
-              <DialogFooter className="mt-4">
+              <DialogFooter className={formClasses.spaceAbove}>
                 <Button type="button" variant="secondary" onClick={onToggleTwoFactorAuthenticationMethodClick}>
                   {twoFactorAuthenticationMethod === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
                 </Button>
@@ -542,7 +516,7 @@ export const SignInForm = ({
                   {isSubmitting ? <>Signing in...</> : <>Sign In</>}
                 </Button>
               </DialogFooter>
-            </fieldset>
+            </Fieldset>
           </form>
         </DialogContent>
       </Dialog>

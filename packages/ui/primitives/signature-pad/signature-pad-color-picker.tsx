@@ -1,6 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
 import { cn } from '../../lib/utils';
+import classes from './signature-pad.module.css';
 
 export type SignaturePadColorPickerProps = {
   selectedColor: string;
@@ -14,37 +15,37 @@ export const SignaturePadColorPicker = ({
   className,
 }: SignaturePadColorPickerProps) => {
   return (
-    <div className={cn('absolute top-2 right-2 text-foreground filter', className)}>
+    <div className={cn(classes.colorPicker, className)}>
       <Select defaultValue={selectedColor} onValueChange={(value) => setSelectedColor(value)}>
-        <SelectTrigger className="h-auto w-auto border-none p-0.5">
+        <SelectTrigger className={classes.colorPickerTrigger}>
           <SelectValue placeholder="" />
         </SelectTrigger>
 
-        <SelectContent className="w-[100px]" align="end">
+        <SelectContent className={classes.colorPickerContent} align="end">
           <SelectItem value="black">
-            <div className="flex items-center text-[0.688rem] text-muted-foreground">
-              <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-black shadow-sm" />
+            <div className={classes.colorOption}>
+              <div className={classes.swatch} data-color="black" />
               Black
             </div>
           </SelectItem>
 
           <SelectItem value="red">
-            <div className="flex items-center text-[0.688rem] text-muted-foreground">
-              <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[red] shadow-sm" />
+            <div className={classes.colorOption}>
+              <div className={classes.swatch} data-color="red" />
               Red
             </div>
           </SelectItem>
 
           <SelectItem value="blue">
-            <div className="flex items-center text-[0.688rem] text-muted-foreground">
-              <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[blue] shadow-sm" />
+            <div className={classes.colorOption}>
+              <div className={classes.swatch} data-color="blue" />
               Blue
             </div>
           </SelectItem>
 
           <SelectItem value="green">
-            <div className="flex items-center text-[0.688rem] text-muted-foreground">
-              <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[green] shadow-sm" />
+            <div className={classes.colorOption}>
+              <div className={classes.swatch} data-color="green" />
               Green
             </div>
           </SelectItem>

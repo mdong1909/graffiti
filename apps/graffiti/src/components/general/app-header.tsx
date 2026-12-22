@@ -7,6 +7,7 @@ import type { HTMLAttributes } from 'react';
 import { toHref } from '~/client/href';
 
 import { BrandingLogo } from '~/components/general/branding-logo';
+import classes from './app-header.module.css';
 
 import { AppCommandMenu } from './app-command-menu';
 import { AppNavDesktop } from './app-nav-desktop';
@@ -14,7 +15,7 @@ import { AppNavMobile } from './app-nav-mobile';
 import { TeamMenuSwitcher } from './team-menu-switcher';
 
 export type HeaderProps = HTMLAttributes<HTMLDivElement> & {
-  /** Span the full viewport width instead of the centered max-w-screen-xl container. */
+  /** Span the full viewport width instead of the centered 1280px container. */
   fullWidth?: boolean;
 };
 
@@ -36,41 +37,25 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
   }, []);
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-[60] flex h-16 w-full items-center border-b border-b-transparent bg-background/95 backdrop-blur duration-200 supports-backdrop-blur:bg-background/60',
-        (scrollY > 5 || fullWidth) && 'border-b-border',
-        className,
-      )}
-      {...props}
-    >
-      <div
-        className={cn(
-          'mx-auto flex w-full items-center justify-between gap-x-4 px-4 md:justify-normal',
-          fullWidth ? 'md:px-6' : 'max-w-screen-xl md:px-8',
-        )}
-        data-testid="app-header-container"
-      >
-        <Link
-          href={toHref(getRootHref(params))}
-          className="hidden rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:inline"
-        >
-          <BrandingLogo className="h-6 w-auto" />
+    <header className={cn(classes.header, className)} data-bordered={scrollY > 5 || fullWidth} {...props}>
+      <div className={classes.container} data-full-width={fullWidth} data-testid="app-header-container">
+        <Link href={toHref(getRootHref(params))} className={classes.logoLink}>
+          <BrandingLogo className={classes.logo} />
         </Link>
 
         <AppNavDesktop setIsCommandMenuOpen={setIsCommandMenuOpen} />
 
-        <div className="md:ml-4">
+        <div className={classes.teamSwitcher}>
           <TeamMenuSwitcher />
         </div>
 
-        <div className="flex flex-row items-center space-x-4 md:hidden">
-          <button type="button" onClick={() => setIsCommandMenuOpen(true)}>
-            <SearchIcon className="h-6 w-6 text-muted-foreground" />
+        <div className={classes.mobileActions}>
+          <button type="button" className={classes.mobileButton} onClick={() => setIsCommandMenuOpen(true)}>
+            <SearchIcon className={classes.mobileIcon} />
           </button>
 
-          <button type="button" onClick={() => setIsHamburgerMenuOpen(true)}>
-            <MenuIcon className="h-6 w-6 text-muted-foreground" />
+          <button type="button" className={classes.mobileButton} onClick={() => setIsHamburgerMenuOpen(true)}>
+            <MenuIcon className={classes.mobileIcon} />
           </button>
 
           <AppCommandMenu open={isCommandMenuOpen} onOpenChange={setIsCommandMenuOpen} />

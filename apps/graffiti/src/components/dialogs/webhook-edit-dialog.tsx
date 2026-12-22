@@ -1,7 +1,9 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import type { DialogProps } from '@graffiti/ui/primitives/dialog';
 import {
   Dialog,
   DialogClose,
@@ -25,7 +27,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -36,6 +37,7 @@ import { WebhookView } from '~/client/webhook/views';
 import { useCurrentTeam } from '~/providers/team';
 
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
+import classes from './dialogs.module.css';
 
 type TEditWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
@@ -47,7 +49,7 @@ export type WebhookEditDialogProps = {
     events: ReadonlyArray<string>;
     enabled: boolean;
   };
-} & Omit<DialogPrimitive.DialogProps, 'children'>;
+} & Omit<DialogProps, 'children'>;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
   const { toast } = useToast();
@@ -106,7 +108,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
         {trigger}
       </DialogTrigger>
 
-      <DialogContent className="max-w-lg" position="center">
+      <DialogContent position="center">
         <DialogHeader>
           <DialogTitle>Edit webhook</DialogTitle>
           <DialogDescription>{webhook.id}</DialogDescription>
@@ -114,16 +116,16 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
-              <div className="flex flex-col-reverse gap-4 md:flex-row">
+            <fieldset className={cn(classes.form, classes.formLoose)} disabled={form.formState.isSubmitting}>
+              <div className={classes.splitRow}>
                 <FormField
                   control={form.control}
                   name="webhookUrl"
                   render={({ field }) => (
-                    <FormItem className="flex-1">
+                    <FormItem className={classes.grow}>
                       <FormLabel required>Webhook URL</FormLabel>
                       <FormControl>
-                        <Input className="bg-background" {...field} />
+                        <Input {...field} />
                       </FormControl>
 
                       <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
@@ -142,7 +144,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
                       <div>
                         <FormControl>
-                          <Switch className="bg-background" checked={field.value} onCheckedChange={field.onChange} />
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
                         </FormControl>
                       </div>
 
@@ -156,7 +158,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                 control={form.control}
                 name="events"
                 render={({ field: { onChange, value } }) => (
-                  <FormItem className="flex flex-col gap-2">
+                  <FormItem className={classes.stackSm}>
                     <FormLabel required>Events</FormLabel>
                     <FormControl>
                       <WebhookMultiSelectCombobox listValues={value} onChange={onChange} />

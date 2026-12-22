@@ -1,6 +1,7 @@
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
+import { Text } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Plus } from 'lucide-react';
 import type { FileRejection } from 'react-dropzone';
@@ -17,6 +18,7 @@ import {
 } from '../lib/document-dropzone-constants';
 import { cn } from '../lib/utils';
 import { Card, CardContent } from './card';
+import classes from './document-dropzone.module.css';
 
 export type DocumentDropzoneProps = {
   className?: string;
@@ -66,83 +68,61 @@ export const DocumentDropzone = ({
     <motion.div variants={DocumentDropzoneContainerVariants} initial="initial" animate="animate" whileHover="hover">
       <Card
         role="button"
-        className={cn(
-          'group flex flex-1 cursor-pointer flex-col items-center justify-center ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-          className,
-        )}
+        className={cn(classes.dropzone, className)}
+        data-disabled={disabled || undefined}
         gradient={!disabled}
         degrees={120}
         aria-disabled={disabled}
         {...getRootProps()}
         {...props}
       >
-        <CardContent className="flex flex-col items-center justify-center p-6 text-muted-foreground/40">
-          {disabled ? (
-            // Disabled State
-            <div className="flex">
-              <motion.div
-                className="a z-10 flex aspect-[3/4] w-24 origin-top-right -rotate-[22deg] flex-col gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-destructive/10 group-hover:bg-destructive/2"
-                variants={DocumentDropzoneDisabledCardLeftVariants}
-              >
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-                <div className="h-2 w-5/6 rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-              </motion.div>
-              <motion.div
-                className="z-20 flex aspect-[3/4] w-24 flex-col items-center justify-center gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-destructive/50 group-hover:bg-destructive/5"
-                variants={DocumentDropzoneDisabledCardCenterVariants}
-              >
-                <AlertTriangle
-                  strokeWidth="2px"
-                  className="h-12 w-12 text-muted-foreground/20 group-hover:text-destructive"
-                />
-              </motion.div>
-              <motion.div
-                className="z-10 flex aspect-[3/4] w-24 origin-top-left rotate-[22deg] flex-col gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-destructive/10 group-hover:bg-destructive/2"
-                variants={DocumentDropzoneDisabledCardRightVariants}
-              >
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-                <div className="h-2 w-5/6 rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/10 group-hover:bg-destructive/10" />
-              </motion.div>
-            </div>
-          ) : (
-            // Non Disabled State
-            <div className="flex">
-              <motion.div
-                className="a z-10 flex aspect-[3/4] w-24 origin-top-right -rotate-[22deg] flex-col gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-documenso/80"
-                variants={DocumentDropzoneCardLeftVariants}
-              >
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-                <div className="h-2 w-5/6 rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-              </motion.div>
-              <motion.div
-                className="z-20 flex aspect-[3/4] w-24 flex-col items-center justify-center gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-documenso/80"
-                variants={DocumentDropzoneCardCenterVariants}
-              >
-                <Plus strokeWidth="2px" className="h-12 w-12 text-muted-foreground/20 group-hover:text-documenso" />
-              </motion.div>
-              <motion.div
-                className="z-10 flex aspect-[3/4] w-24 origin-top-left rotate-[22deg] flex-col gap-y-1 rounded-lg border border-muted-foreground/20 bg-background/80 px-2 py-4 backdrop-blur-sm group-hover:border-documenso/80"
-                variants={DocumentDropzoneCardRightVariants}
-              >
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-                <div className="h-2 w-5/6 rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-                <div className="h-2 w-full rounded-[2px] bg-muted-foreground/20 group-hover:bg-documenso" />
-              </motion.div>
-            </div>
-          )}
+        <CardContent className={classes.content}>
+          <div className={classes.sheets}>
+            <motion.div
+              className={cn(classes.sheet, classes.sideSheet, classes.leftSheet)}
+              variants={disabled ? DocumentDropzoneDisabledCardLeftVariants : DocumentDropzoneCardLeftVariants}
+            >
+              <SheetLines />
+            </motion.div>
+
+            <motion.div
+              className={cn(classes.sheet, classes.centerSheet)}
+              variants={disabled ? DocumentDropzoneDisabledCardCenterVariants : DocumentDropzoneCardCenterVariants}
+            >
+              {disabled ? (
+                <AlertTriangle strokeWidth="2px" size={48} className={classes.mark} />
+              ) : (
+                <Plus strokeWidth="2px" size={48} className={classes.mark} />
+              )}
+            </motion.div>
+
+            <motion.div
+              className={cn(classes.sheet, classes.sideSheet, classes.rightSheet)}
+              variants={disabled ? DocumentDropzoneDisabledCardRightVariants : DocumentDropzoneCardRightVariants}
+            >
+              <SheetLines />
+            </motion.div>
+          </div>
 
           <input {...getInputProps()} />
 
-          <p className="mt-6 font-medium text-foreground">{heading[type]}</p>
+          <Text fw={500} mt="lg">
+            {heading[type]}
+          </Text>
 
-          <p className="mt-1 text-center text-muted-foreground/80 text-sm">
+          <Text size="sm" c="dimmed" ta="center" mt={4}>
             {disabled ? disabledMessage : 'Drag & drop your document here.'}
-          </p>
+          </Text>
         </CardContent>
       </Card>
     </motion.div>
   );
 };
+
+const SheetLines = () => (
+  <>
+    <div className={classes.line} />
+    <div className={cn(classes.line, classes.shortLine)} />
+    <div className={classes.line} />
+  </>
+);

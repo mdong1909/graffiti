@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Text } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
@@ -19,6 +20,7 @@ import { z } from 'zod';
 
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useCurrentTeam } from '~/providers/team';
+import classes from './dialogs.module.css';
 
 export type WebhookDeleteDialogProps = {
   webhook: {
@@ -90,13 +92,7 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {children ?? (
-          <Button className="mr-4" variant="destructive">
-            Delete
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{children ?? <Button variant="destructive">Delete</Button>}</DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
@@ -109,17 +105,20 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
               <FormField
                 control={form.control}
                 name="webhookUrl"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Confirm by typing: <span className="font-semibold text-destructive text-sm">{deleteMessage}</span>
+                      Confirm by typing:{' '}
+                      <Text span fw={600} size="sm" className={classes.danger}>
+                        {deleteMessage}
+                      </Text>
                     </FormLabel>
                     <FormControl>
-                      <Input className="bg-background" type="text" {...field} />
+                      <Input type="text" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

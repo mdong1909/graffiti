@@ -9,9 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@graffiti/ui/primitives/select';
+import { Box, Stack, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 import { toHref } from '~/client/href';
+
+import classes from './settings-sidebar-mobile.module.css';
 
 export type SettingsSidebarMobileProps = {
   heading: ReactNode;
@@ -36,18 +39,18 @@ export const SettingsSidebarMobile = ({
   children,
   'data-testid': testId,
 }: SettingsSidebarMobileProps) => {
-  // The heading may be a full-bleed tab row (its border-b acts as a full-width divider); the
-  // sections under it get `px-4` to line up with the content pane's own `px-4` inset, and
-  // `pb-4` keeps the last control off the aside's bottom border.
+  // The heading may be a full-bleed tab row (its bottom border acts as a full-width divider); the
+  // sections under it are inset to line up with the content pane's own inset, and the bottom
+  // padding keeps the last control off the aside's bottom border.
   return (
-    <div className="flex flex-col gap-3 pb-4" data-testid={testId}>
+    <Stack gap="sm" pb="md" data-testid={testId}>
       {heading}
       {children}
 
-      <div className="px-4">
+      <Box px="md">
         <SettingsNavJumpSelect groups={groups} activeItem={activeItem} />
-      </div>
-    </div>
+      </Box>
+    </Stack>
   );
 };
 
@@ -57,9 +60,9 @@ export type SettingsSidebarMobileHeadingProps = {
 
 export const SettingsSidebarMobileHeading = ({ children }: SettingsSidebarMobileHeadingProps) => {
   return (
-    <div className="px-4 py-2 text-center font-bold text-muted-foreground text-xs uppercase tracking-wide">
+    <Text px="md" py="xs" ta="center" size="xs" fw={700} c="dimmed" tt="uppercase" className={classes.label}>
       {children}
-    </div>
+    </Text>
   );
 };
 
@@ -85,7 +88,9 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
 
   return (
     <>
-      <div className="mb-1 font-bold text-[10px] text-muted-foreground uppercase tracking-wide">Jump to</div>
+      <Text mb={4} fz={10} fw={700} c="dimmed" tt="uppercase" className={classes.label}>
+        Jump to
+      </Text>
 
       <Select
         value={isOnSubPage ? pathname : activeItem?.path}
@@ -106,11 +111,7 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
         <SelectContent>
           {groups.map((group, index) => (
             <SelectGroup key={group.label ?? index}>
-              {group.label && (
-                <SelectLabel className="text-muted-foreground text-xs uppercase tracking-wide">
-                  {group.label}
-                </SelectLabel>
-              )}
+              {group.label && <SelectLabel className={classes.groupLabel}>{group.label}</SelectLabel>}
 
               {group.items
                 .filter((item) => !item.isSubNavParent)

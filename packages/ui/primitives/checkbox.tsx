@@ -1,31 +1,37 @@
-import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { Check } from 'lucide-react';
+import { Checkbox as MantineCheckbox } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+type CheckboxProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'checked' | 'defaultChecked' | 'size' | 'type'
+> & {
+  checked?: boolean | 'indeterminate';
+  defaultChecked?: boolean;
+  // Method syntax, as Radix declared it, so callers that only take a boolean still type-check.
+  onCheckedChange?(this: void, checked: boolean | 'indeterminate'): void;
+};
 
-const Checkbox = React.forwardRef<
-  React.ElementRef<typeof CheckboxPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> & {
-    checkClassName?: string;
-  }
->(({ className, checkClassName, ...props }, ref) => (
-  <CheckboxPrimitive.Root
-    ref={ref}
-    className={cn(
-      'peer h-4 w-4 shrink-0 rounded-sm border border-input bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary',
-      className,
-    )}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator
-      className={cn('flex items-center justify-center text-primary-foreground', checkClassName)}
-    >
-      <Check className="h-3 w-3 stroke-[3px]" />
-    </CheckboxPrimitive.Indicator>
-  </CheckboxPrimitive.Root>
-));
+// Radix's API on Mantine's checkbox. `aria-checked` and `data-state` stay on the input, where the E2E fixtures
+// read them.
+const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
+  ({ checked, onCheckedChange, onChange, className, ...props }, ref) => (
+    <MantineCheckbox
+      ref={ref}
+      size="sm"
+      className={className}
+      checked={checked === undefined ? undefined : checked === true}
+      indeterminate={checked === 'indeterminate'}
+      aria-checked={checked === 'indeterminate' ? 'mixed' : checked}
+      data-state={checked === 'indeterminate' ? 'indeterminate' : checked ? 'checked' : 'unchecked'}
+      onChange={(event) => {
+        onChange?.(event);
+        onCheckedChange?.(event.currentTarget.checked);
+      }}
+      {...props}
+    />
+  ),
+);
 
-Checkbox.displayName = CheckboxPrimitive.Root.displayName;
+Checkbox.displayName = 'Checkbox';
 
 export { Checkbox };

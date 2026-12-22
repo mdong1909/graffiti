@@ -1,3 +1,4 @@
+import { Box } from '@mantine/core';
 import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { PasskeyCreateDialog } from '../../../../../src/components/dialogs/passkey-create-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
@@ -15,14 +16,14 @@ export default function SettingsPasskeys() {
         <PasskeyCreateDialog onSuccess={refetch} />
       </SettingsHeader>
 
-      <div className="mt-4">
+      <Box mt="md">
         <SettingsSecurityPasskeyTable
           passkeys={data}
           isLoading={isLoading}
           isLoadingError={isLoadingError}
           onChange={refetch}
         />
-      </div>
+      </Box>
     </div>
   );
 }

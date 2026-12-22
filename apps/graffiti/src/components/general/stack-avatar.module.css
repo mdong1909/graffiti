@@ -1,0 +1,37 @@
+@layer app {
+  .root {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid light-dark(var(--mantine-color-white), var(--mantine-color-default-border));
+  }
+
+  .stacked {
+    margin-left: -0.75rem;
+  }
+
+  .unsigned {
+    background-color: var(--mantine-color-gray-2);
+    color: var(--mantine-color-gray-9);
+  }
+
+  .opened {
+    background-color: var(--mantine-color-yellow-2);
+    color: var(--mantine-color-yellow-8);
+  }
+
+  .waiting {
+    background-color: var(--mantine-color-blue-1);
+    color: var(--mantine-color-blue-8);
+  }
+
+  .completed {
+    background-color: var(--mantine-color-green-2);
+    color: var(--mantine-color-green-9);
+  }
+
+  .rejected {
+    background-color: var(--mantine-color-red-2);
+    color: var(--mantine-color-red-9);
+  }
+}

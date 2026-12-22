@@ -1,6 +1,9 @@
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { ActionIcon, SimpleGrid } from '@mantine/core';
 import { Copy } from 'lucide-react';
+
+import classes from './two-factor.module.css';
 
 export type RecoveryCodeListProps = {
   recoveryCodes: Array<string>;
@@ -32,22 +35,22 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
   };
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <SimpleGrid cols={2} spacing="md">
       {recoveryCodes.map((code) => (
-        <div key={code} className="relative rounded-lg bg-muted p-4 font-mono text-muted-foreground md:text-center">
+        <div key={code} className={classes.recoveryCode}>
           <span>{code}</span>
 
-          <div className="absolute inset-y-0 right-4 flex items-center justify-center">
-            <button
-              type="button"
-              className="opacity-60 hover:opacity-80"
-              onClick={() => void onCopyRecoveryCodeClick(code)}
-            >
-              <Copy className="h-5 w-5" />
-            </button>
-          </div>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label="Copy recovery code"
+            className={classes.recoveryCodeCopy}
+            onClick={() => void onCopyRecoveryCodeClick(code)}
+          >
+            <Copy size={20} />
+          </ActionIcon>
         </div>
       ))}
-    </div>
+    </SimpleGrid>
   );
 };

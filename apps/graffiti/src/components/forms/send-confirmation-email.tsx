@@ -5,8 +5,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import classes from './form.module.css';
 
 import { authClient } from '../../client/auth-client';
 
@@ -59,8 +62,8 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
 
   return (
     <Form {...form}>
-      <form className={cn('mt-6 flex w-full flex-col gap-y-4', className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
+      <form className={cn(classes.form, classes.spaceAboveLg, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
             name="email"
@@ -79,7 +82,7 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
           <Button size="lg" type="submit" disabled={isSubmitting} loading={isSubmitting}>
             Send confirmation email
           </Button>
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

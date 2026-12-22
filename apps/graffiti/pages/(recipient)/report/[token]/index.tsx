@@ -1,7 +1,9 @@
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { reportSender } from '~/client/signing/sign-routes';
+import classes from '~/components/general/document-signing/signing-status.module.css';
 
 import type { Props } from './index.server';
 
@@ -32,10 +34,10 @@ export default function ReportSenderPage({ token }: Props) {
 
   if (isReported) {
     return (
-      <div className="-mx-4 flex flex-col items-center px-4 pt-16 md:-mx-8 md:px-8 lg:pt-20 xl:pt-28">
-        <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">Sender reported</h1>
+      <div className={classes.page}>
+        <h1 className={classes.title}>Sender reported</h1>
 
-        <p className="mt-4 max-w-[60ch] text-center text-muted-foreground leading-normal">
+        <p className={cn(classes.text, classes.reportText, classes.mt4)}>
           Thank you for letting us know, we have flagged this sender for review.{' '}
         </p>
       </div>
@@ -43,16 +45,14 @@ export default function ReportSenderPage({ token }: Props) {
   }
 
   return (
-    <div className="-mx-4 flex flex-col items-center px-4 pt-16 md:-mx-8 md:px-8 lg:pt-20 xl:pt-28">
-      <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">
-        Report this sender?
-      </h1>
+    <div className={classes.page}>
+      <h1 className={classes.title}>Report this sender?</h1>
 
-      <p className="mt-4 max-w-[60ch] text-center text-muted-foreground leading-normal">
+      <p className={cn(classes.text, classes.reportText, classes.mt4)}>
         If you did not expect this email or believe it is spam, you can report the sender to our team for review.
       </p>
 
-      <Button className="mt-6" loading={isPending} onClick={() => void onReportClick()}>
+      <Button className={classes.mt6} loading={isPending} onClick={() => void onReportClick()}>
         Report sender
       </Button>
     </div>

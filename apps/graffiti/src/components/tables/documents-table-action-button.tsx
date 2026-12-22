@@ -13,6 +13,7 @@ import { toHref } from '~/client/href';
 import { useCurrentTeam } from '~/providers/team';
 
 import { EnvelopeDownloadDialog } from '../dialogs/envelope-download-dialog';
+import classes from './tables.module.css';
 
 export type DocumentsTableActionButtonProps = {
   row: TDocumentRow;
@@ -58,38 +59,38 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     isCurrentTeamDocument,
   })
     .with(isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true }, () => (
-      <Button className="w-32" asChild>
+      <Button className={classes.actionButton} asChild>
         <Link href={toHref(formatPath)}>
-          <Edit className="mr-2 -ml-1 h-4 w-4" />
+          <Edit size={16} className={classes.buttonIcon} />
           Edit
         </Link>
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
-      <Button className="w-32" disabled={true}>
-        <TimerOffIcon className="mr-2 -ml-1 h-4 w-4" />
+      <Button className={classes.actionButton} disabled={true}>
+        <TimerOffIcon size={16} className={classes.buttonIcon} />
         Expired
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false }, () => (
-      <Button className="w-32" asChild>
+      <Button className={classes.actionButton} asChild>
         <a href={`/sign/${recipient?.token}`}>
           {match(role)
             .with(RecipientRole.SIGNER, () => (
               <>
-                <Pencil className="mr-2 -ml-1 h-4 w-4" />
+                <Pencil size={16} className={classes.buttonIcon} />
                 Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
-                <CheckCircle className="mr-2 -ml-1 h-4 w-4" />
+                <CheckCircle size={16} className={classes.buttonIcon} />
                 Approve
               </>
             ))
             .otherwise(() => (
               <>
-                <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
+                <EyeIcon size={16} className={classes.buttonIcon} />
                 View
               </>
             ))}
@@ -97,8 +98,8 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
       </Button>
     ))
     .with({ isPending: true, isSigned: true }, () => (
-      <Button className="w-32" disabled={true}>
-        <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
+      <Button className={classes.actionButton} disabled={true}>
+        <EyeIcon size={16} className={classes.buttonIcon} />
         View
       </Button>
     ))
@@ -108,8 +109,8 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         envelopeStatus={row.status}
         token={recipient?.token}
         trigger={
-          <Button className="w-32">
-            <Download className="mr-2 -ml-1 inline h-4 w-4" />
+          <Button className={classes.actionButton}>
+            <Download size={16} className={classes.buttonIcon} />
             Download
           </Button>
         }

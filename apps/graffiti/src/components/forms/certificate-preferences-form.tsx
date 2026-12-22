@@ -2,10 +2,12 @@ import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
+import classes from './form.module.css';
 
 const ZCertificatePreferencesFormSchema = z.object({
   includeSigningCertificate: z.boolean(),
@@ -45,12 +47,12 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
   return (
     <Form {...form}>
       <form onSubmit={handleFormSubmit}>
-        <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
+        <Fieldset variant="unstyled" className={classes.stackLg} disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
             name="includeSigningCertificate"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Include the Signing Certificate in the Document</FormLabel>
                 <FormControl>
                   <Select
@@ -58,10 +60,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
                     value={field.value.toString()}
                     onValueChange={(value) => field.onChange(value === 'true')}
                   >
-                    <SelectTrigger
-                      className="bg-background text-muted-foreground"
-                      data-testid="include-signing-certificate-trigger"
-                    >
+                    <SelectTrigger data-testid="include-signing-certificate-trigger">
                       <SelectValue />
                     </SelectTrigger>
 
@@ -85,7 +84,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
             control={form.control}
             name="includeAuditLog"
             render={({ field }) => (
-              <FormItem className="flex-1">
+              <FormItem>
                 <FormLabel>Include the Audit Logs in the Document</FormLabel>
                 <FormControl>
                   <Select
@@ -93,10 +92,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
                     value={field.value.toString()}
                     onValueChange={(value) => field.onChange(value === 'true')}
                   >
-                    <SelectTrigger
-                      className="bg-background text-muted-foreground"
-                      data-testid="include-audit-log-trigger"
-                    >
+                    <SelectTrigger data-testid="include-audit-log-trigger">
                       <SelectValue />
                     </SelectTrigger>
 
@@ -121,7 +117,7 @@ export const CertificatePreferencesForm = ({ settings, onFormSubmit }: Certifica
             isSubmitting={form.formState.isSubmitting}
             onReset={() => form.reset()}
           />
-        </fieldset>
+        </Fieldset>
       </form>
     </Form>
   );

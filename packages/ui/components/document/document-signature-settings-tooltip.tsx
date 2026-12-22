@@ -1,21 +1,22 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
+import tooltipClasses from './settings-tooltip.module.css';
 
 export const DocumentSignatureSettingsTooltip = () => {
   return (
     <Tooltip>
       <TooltipTrigger type="button">
-        <InfoIcon className="mx-2 h-4 w-4" />
+        <InfoIcon size={16} className={tooltipClasses.infoIcon} />
       </TooltipTrigger>
 
-      <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
+      <TooltipContent className={tooltipClasses.tooltip}>
         <h2>
           <strong>Signature types</strong>
         </h2>
 
         <p>The types of signatures that recipients are allowed to use when signing the document.</p>
 
-        <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
+        <ul className={tooltipClasses.list}>
           <li>
             <strong>Drawn</strong>
             {' - '}

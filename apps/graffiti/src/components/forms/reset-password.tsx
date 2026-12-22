@@ -5,10 +5,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fieldset } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
+
+import classes from './form.module.css';
 
 import { authClient } from '../../client/auth-client';
 import { AuthErrorCode, getAuthErrorCode } from '../../client/auth-errors';
@@ -81,8 +84,8 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
 
   return (
     <Form {...form}>
-      <form className={cn('flex w-full flex-col gap-y-4', className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <fieldset className="flex w-full flex-col gap-y-4" disabled={isSubmitting}>
+      <form className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <FormField
             control={form.control}
             name="password"
@@ -110,7 +113,7 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
               </FormItem>
             )}
           />
-        </fieldset>
+        </Fieldset>
 
         <Button type="submit" size="lg" loading={isSubmitting}>
           {isSubmitting ? <>Resetting Password...</> : <>Reset Password</>}

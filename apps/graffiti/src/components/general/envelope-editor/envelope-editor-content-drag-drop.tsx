@@ -18,7 +18,7 @@ import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-
 import { CONTENT_IMAGE_DEFAULT_SIZE } from '@graffiti/lib/universal/content-renderer/content-image-box';
 import { canContentBeChanged } from '@graffiti/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
-import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-color-classes';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import type { LucideIcon } from 'lucide-react';
@@ -26,6 +26,8 @@ import { HighlighterIcon, ImageIcon, ScanLineIcon, SquareIcon, TextIcon } from '
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 import { useCurrentTeam } from '~/providers/team';
+
+import classes from './envelope-editor-drag-drop.module.css';
 
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
@@ -218,7 +220,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
   if (!canContentBeChanged(envelope)) {
     return (
       <Alert variant="warning">
-        <AlertDescription className="text-sm">
+        <AlertDescription>
           {match(envelope.status)
             .with(DocumentStatus.COMPLETED, () => (
               <>This document has been completed, so its content can no longer be changed.</>
@@ -239,7 +241,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
   if (contentLimits.isContentLimitReached || contentLimits.isImageLimitReached) {
     return (
       <Alert variant="warning" data-testid="content-limit-reached-alert">
-        <AlertDescription className="text-sm">
+        <AlertDescription>
           {contentLimits.isContentLimitReached
             ? contentLimits.contentLimit === 1
               ? `This envelope cannot have more than ${contentLimits.contentLimit} content. Remove some, or contact support if you need more.`
@@ -254,7 +256,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-2 gap-y-2.5">
+      <div className={classes.buttons}>
         {contentButtonList.map((content) => (
           <button
             key={content.key}
@@ -262,10 +264,10 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
             onClick={() => setSelectedContent(content)}
             onMouseDown={() => setSelectedContent(content)}
             data-selected={selectedContent?.key === content.key ? true : undefined}
-            className="group flex h-12 cursor-pointer items-center justify-center rounded-lg border border-border px-4 transition-colors"
+            className={classes.button}
           >
-            <p className="flex items-center justify-center gap-x-1.5 font-normal font-noto text-muted-foreground text-sm group-data-[selected]:text-foreground">
-              {<content.icon className="h-4 w-4" />}
+            <p className={classes.buttonLabel}>
+              <content.icon size={16} />
               {content.name}
             </p>
           </button>
@@ -274,14 +276,8 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
       {selectedContent && (
         <div
-          className={cn(
-            'pointer-events-none fixed z-50 flex cursor-pointer flex-col items-center justify-center rounded-[2px] bg-white font-noto text-muted-foreground ring-2 transition duration-200 [container-type:size] dark:text-muted',
-            getRecipientColorStyles('green').base,
-            {
-              '-rotate-6 scale-90 opacity-50 dark:bg-black/20': !isContentWithinBounds,
-              'dark:text-black/60': isContentWithinBounds,
-            },
-          )}
+          data-outside={!isContentWithinBounds || undefined}
+          className={cn(classes.ghost, getRecipientColorStyles('green').base)}
           style={{
             top: coords.y,
             left: coords.x,
@@ -289,7 +285,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
             width: contentBounds.current.width,
           }}
         >
-          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{selectedContent.name}</span>
+          <span className={classes.ghostLabel}>{selectedContent.name}</span>
         </div>
       )}
     </>

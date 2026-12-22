@@ -7,6 +7,8 @@ import { useFateClient } from 'react-fate';
 import { AdminTeamView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
+import classes from './team-usage-reset-button.module.css';
+
 type TeamUsageResetButtonProps = {
   teamId: number;
   counter: 'document' | 'email' | 'api';
@@ -47,7 +49,7 @@ export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonPr
 
   return (
     <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
-      <RotateCcwIcon className="mr-2 h-3.5 w-3.5" />
+      <RotateCcwIcon size={14} className={classes.icon} />
       Reset
     </Button>
   );

@@ -1,7 +1,7 @@
 import LogoIcon from '@graffiti/assets/logo_icon.png';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Group, Text } from '@mantine/core';
 import { Link, useHead } from '@void/react';
 import { PlusIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { Header as AuthenticatedHeader } from '../../src/components/general/app-header';
 import { BrandingLogo } from '../../src/components/general/branding-logo';
+import classes from '../../src/components/pages/profile/profile.module.css';
 
 export default function PublicProfileLayout({ children }: { children: ReactNode }) {
   const { sessionData } = useOptionalSession();
@@ -30,54 +31,40 @@ export default function PublicProfileLayout({ children }: { children: ReactNode 
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className={classes.root}>
       {sessionData ? (
         <AuthenticatedHeader />
       ) : (
-        <header
-          className={cn(
-            'sticky top-0 z-[60] flex h-16 w-full items-center border-b border-b-transparent bg-background/95 backdrop-blur duration-200 supports-backdrop-blur:bg-background/60',
-            scrollY > 5 && 'border-b-border',
-          )}
-        >
-          <div className="mx-auto flex w-full max-w-screen-xl items-center justify-between gap-x-4 px-4 md:px-8">
-            <Link
-              href="/"
-              className="rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:inline"
-            >
-              <BrandingLogo className="hidden h-6 w-auto sm:block" />
+        <header className={classes.header} data-scrolled={scrollY > 5 || undefined}>
+          <div className={classes.headerInner}>
+            <Link href="/" className={classes.homeLink}>
+              <BrandingLogo className={classes.logoWide} />
 
-              <img
-                src={LogoIcon}
-                alt="Graffiti Logo"
-                width={48}
-                height={48}
-                className="h-10 w-auto sm:hidden dark:invert"
-              />
+              <img src={LogoIcon} alt="Graffiti Logo" width={48} height={48} className={classes.logoIcon} />
             </Link>
 
-            <div className="flex flex-row items-center justify-center">
-              <p className="mr-4 text-muted-foreground">
-                <span className="text-sm sm:hidden">Want your own public profile?</span>
-                <span className="hidden text-sm sm:block">Like to have your own public profile with agreements?</span>
-              </p>
+            <Group gap={0} justify="center" wrap="nowrap">
+              <Text c="dimmed" size="sm" mr="md">
+                <span className={classes.narrowOnly}>Want your own public profile?</span>
+                <span className={classes.wideOnly}>Like to have your own public profile with agreements?</span>
+              </Text>
 
               <Button asChild variant="secondary">
                 <Link href="/signup">
-                  <div className="hidden flex-row items-center sm:flex">
-                    <PlusIcon className="mr-1 h-5 w-5" />
+                  <span className={classes.wideOnly}>
+                    <PlusIcon className={classes.ctaIcon} />
                     Create now
-                  </div>
+                  </span>
 
-                  <span className="sm:hidden">Create</span>
+                  <span className={classes.narrowOnly}>Create</span>
                 </Link>
               </Button>
-            </div>
+            </Group>
           </div>
         </header>
       )}
 
-      <main className="my-8 px-4 md:my-12 md:px-8">{children}</main>
+      <main className={classes.main}>{children}</main>
     </div>
   );
 }

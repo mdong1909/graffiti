@@ -10,8 +10,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Group, Skeleton, Stack, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { Suspense, useCallback, useMemo } from 'react';
 import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
@@ -19,6 +19,8 @@ import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fa
 import { useSearchParams } from '~/client/use-search-params';
 import { useUpdateSearchParams } from '~/client/use-update-search-params';
 import { parseTeamTableSearchParams } from '~/shared/team-table-search-params';
+
+import classes from './tables.module.css';
 
 import { TeamSummaryListView, TeamSummaryView, TeamsPageView, teamsRequest } from '../../client/team/views';
 import { TeamLeaveDialog } from '../dialogs/team-leave-dialog';
@@ -107,9 +109,13 @@ const TeamsDataTable = ({
           <Link href={`/t/${row.original.url}`} preserveScroll={true}>
             <AvatarWithText
               avatarSrc={formatAvatarUrl(row.original.avatarImageId)}
-              avatarClass="h-12 w-12"
+              avatarClass={classes.avatarLarge}
               avatarFallback={row.original.name.slice(0, 1).toUpperCase()}
-              primaryText={<span className="font-semibold text-foreground/80">{row.original.name}</span>}
+              primaryText={
+                <Text span fw={600} inherit>
+                  {row.original.name}
+                </Text>
+              }
               secondaryText={`${getAppUrl()}/t/${row.original.url}`}
             />
           </Link>
@@ -129,7 +135,7 @@ const TeamsDataTable = ({
       {
         id: 'actions',
         cell: ({ row }) => (
-          <div className="flex justify-end space-x-2">
+          <Group justify="flex-end" gap="xs" wrap="nowrap">
             {canExecuteTeamAction('MANAGE_TEAM', row.original.currentTeamRole) && (
               <Button variant="outline" asChild>
                 <Link href={`/t/${row.original.url}/settings/general`}>Manage</Link>
@@ -152,7 +158,7 @@ const TeamsDataTable = ({
                 </Button>
               }
             />
-          </div>
+          </Group>
         ),
       },
     ] satisfies Array<DataTableColumnDef<TTeamRow>>;
@@ -171,27 +177,27 @@ const TeamsDataTable = ({
         rows: 3,
         component: (
           <>
-            <TableCell className="w-1/3 py-4 pr-4">
-              <div className="flex w-full flex-row items-center">
-                <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
+            <TableCell className={classes.skeletonCellThird}>
+              <Group w="100%" gap={0} wrap="nowrap">
+                <Skeleton h={48} w={48} circle className={classes.noShrink} />
 
-                <div className="ml-2 flex flex-grow flex-col">
-                  <Skeleton className="h-4 w-1/2 max-w-[8rem]" />
-                  <Skeleton className="mt-1 h-4 w-2/3 max-w-[12rem]" />
-                </div>
-              </div>
+                <Stack ml="xs" gap={0} flex={1}>
+                  <Skeleton h={16} w="50%" maw={128} />
+                  <Skeleton mt={4} h={16} w="67%" maw={192} />
+                </Stack>
+              </Group>
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
+              <Skeleton h={16} w={48} radius="xl" />
             </TableCell>
             <TableCell>
-              <Skeleton className="h-4 w-20 rounded-full" />
+              <Skeleton h={16} w={80} radius="xl" />
             </TableCell>
             <TableCell>
-              <div className="flex flex-row justify-end space-x-2">
-                <Skeleton className="h-10 w-20 rounded" />
-                <Skeleton className="h-10 w-16 rounded" />
-              </div>
+              <Group justify="flex-end" gap="xs" wrap="nowrap">
+                <Skeleton h={40} w={80} radius="sm" />
+                <Skeleton h={40} w={64} radius="sm" />
+              </Group>
             </TableCell>
           </>
         ),

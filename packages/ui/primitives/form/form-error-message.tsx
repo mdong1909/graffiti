@@ -1,6 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
-
-import { cn } from '../../lib/utils';
+import { Input } from '@mantine/core';
 
 export type FormErrorMessageProps = {
   className?: string;
@@ -12,29 +10,9 @@ const isErrorWithMessage = (error: unknown): error is { message?: string } => {
 };
 
 export const FormErrorMessage = ({ error, className }: FormErrorMessageProps) => {
-  const errorMessage = isErrorWithMessage(error) ? error.message : '';
+  if (!isErrorWithMessage(error)) {
+    return null;
+  }
 
-  return (
-    <AnimatePresence>
-      {isErrorWithMessage(error) && (
-        <motion.p
-          initial={{
-            opacity: 0,
-            y: -10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: 10,
-          }}
-          className={cn('text-destructive text-xs', className)}
-        >
-          {errorMessage}
-        </motion.p>
-      )}
-    </AnimatePresence>
-  );
+  return <Input.Error className={className}>{error.message}</Input.Error>;
 };

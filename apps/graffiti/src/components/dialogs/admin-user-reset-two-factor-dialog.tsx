@@ -19,6 +19,7 @@ import { match } from 'ts-pattern';
 import { AdminUserView } from '~/client/admin/users-views';
 import type { TAdminUser } from '~/client/admin/users-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminUserResetTwoFactorDialogProps = {
   className?: string;
@@ -81,28 +82,28 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
 
   return (
     <div className={className}>
-      <Alert className="flex flex-col items-center justify-between gap-4 p-6 md:flex-row" variant="neutral">
+      <Alert className={classes.alertRow} variant="neutral">
         <div>
           <AlertTitle>Reset Two Factor Authentication</AlertTitle>
-          <AlertDescription className="mr-2">
+          <AlertDescription className={classes.alertSummary}>
             Reset the users two factor authentication. This action is irreversible and will disable two factor
             authentication for the user.
           </AlertDescription>
         </div>
 
-        <div className="flex-shrink-0">
+        <div className={classes.noShrink}>
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
               <Button variant="destructive">Reset 2FA</Button>
             </DialogTrigger>
 
             <DialogContent>
-              <DialogHeader className="space-y-4">
+              <DialogHeader className={classes.headerLoose}>
                 <DialogTitle>Reset Two Factor Authentication</DialogTitle>
               </DialogHeader>
 
               <Alert variant="destructive">
-                <AlertDescription className="selection:bg-red-100">
+                <AlertDescription className={classes.dangerSelection}>
                   This action is irreversible. Please ensure you have informed the user before proceeding.
                 </AlertDescription>
               </Alert>
@@ -112,7 +113,12 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                   To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
 
-                <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  className={classes.spacedSm}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
               <DialogFooter>

@@ -2,7 +2,10 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
+import { Group, Stack, Text, Title } from '@mantine/core';
 import { DateTime } from 'luxon';
+
+import classes from '~/components/pages/profile/profile.module.css';
 
 import type { Props } from './index.server';
 
@@ -21,57 +24,53 @@ export default function PublicProfilePage({ publicProfile }: Props) {
   const { profile } = publicProfile;
 
   return (
-    <div className="flex flex-col items-center justify-center py-4 sm:py-32">
-      <div className="flex flex-col items-center">
-        <Avatar className="h-24 w-24 border-2 border-solid dark:border-border">
+    <div className={classes.profile}>
+      <Stack align="center" gap={0}>
+        <Avatar className={classes.avatar}>
           {publicProfile.avatarImageId && <AvatarImage src={formatAvatarUrl(publicProfile.avatarImageId)} />}
 
-          <AvatarFallback className="text-gray-400 text-sm">{extractInitials(publicProfile.name)}</AvatarFallback>
+          <AvatarFallback className={classes.avatarFallback}>{extractInitials(publicProfile.name)}</AvatarFallback>
         </Avatar>
 
-        <div className="mt-4 flex flex-row items-center justify-center">
-          <h2 className="font-semibold text-xl md:text-2xl">{publicProfile.name}</h2>
+        <Group gap="xs" justify="center" mt="md">
+          <Title order={2} className={classes.profileName}>
+            {publicProfile.name}
+          </Title>
 
           {publicProfile.badge && (
             <Tooltip>
               <TooltipTrigger>
-                <img
-                  className="ml-2 flex items-center justify-center"
-                  alt="Profile badge"
-                  src={BADGE_DATA[publicProfile.badge.type].imageSrc}
-                  height={24}
-                  width={24}
-                />
+                <img alt="Profile badge" src={BADGE_DATA[publicProfile.badge.type].imageSrc} height={24} width={24} />
               </TooltipTrigger>
 
-              <TooltipContent className="!pl-3 !pr-3.5 flex flex-row items-start py-2">
+              <TooltipContent className={classes.badgeTooltip}>
                 <img
-                  className="mt-0.5"
+                  className={classes.badgeTooltipImage}
                   alt="Profile badge"
                   src={BADGE_DATA[publicProfile.badge.type].imageSrc}
                   height={24}
                   width={24}
                 />
 
-                <div className="ml-2">
-                  <p className="font-semibold text-base text-foreground">{BADGE_DATA[publicProfile.badge.type].name}</p>
-                  <p className="mt-0.5 text-muted-foreground text-sm">
+                <div>
+                  <Text fw={600}>{BADGE_DATA[publicProfile.badge.type].name}</Text>
+                  <Text c="dimmed" size="sm" mt={2}>
                     Since {DateTime.fromJSDate(publicProfile.badge.since).toFormat('LLL ‘yy')}
-                  </p>
+                  </Text>
                 </div>
               </TooltipContent>
             </Tooltip>
           )}
-        </div>
+        </Group>
 
-        <div className="mt-4 space-y-1 text-muted-foreground">
+        <Stack gap={4} mt="md" align="center">
           {(profile.bio ?? '').split('\n').map((line, index) => (
-            <p key={index} className="max-w-[60ch] whitespace-pre-wrap break-words text-center text-sm">
+            <Text key={index} c="dimmed" size="sm" ta="center" className={classes.bioLine}>
               {line}
-            </p>
+            </Text>
           ))}
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </div>
   );
 }

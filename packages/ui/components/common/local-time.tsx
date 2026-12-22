@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { cn } from '../../lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '../../primitives/popover';
+import classes from './local-time.module.css';
 
 const HOVER_DELAY_MS = 500;
 
@@ -60,10 +61,7 @@ export const LocalTime = ({ date, className }: LocalTimeProps) => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        className={cn(
-          'cursor-pointer underline decoration-muted-foreground/50 decoration-dotted underline-offset-4',
-          className,
-        )}
+        className={cn(classes.trigger, className)}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
@@ -71,14 +69,14 @@ export const LocalTime = ({ date, className }: LocalTimeProps) => {
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-auto p-3"
+        className={classes.content}
         align="start"
         onMouseEnter={() => {
           isMouseOver.current = true;
         }}
         onMouseLeave={onMouseLeave}
       >
-        <div className="space-y-1.5 text-xs">
+        <div className={classes.rows}>
           <TimeRow
             label="Local"
             value={local}
@@ -106,14 +104,14 @@ type TimeRowProps = {
 };
 
 const TimeRow = ({ label, value, isCopied, onCopy }: TimeRowProps) => (
-  <div className="flex items-center justify-between gap-x-4">
+  <div className={classes.row}>
     <div>
-      <span className="text-muted-foreground">{label}: </span>
-      <span className="font-mono">{value}</span>
+      <span className={classes.label}>{label}: </span>
+      <span className={classes.value}>{value}</span>
     </div>
 
-    <button type="button" className="text-muted-foreground hover:text-foreground" onClick={onCopy}>
-      {isCopied ? <CheckIcon className="h-3 w-3" /> : <CopyIcon className="h-3 w-3" />}
+    <button type="button" className={classes.copy} onClick={onCopy}>
+      {isCopied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
     </button>
   </div>
 );

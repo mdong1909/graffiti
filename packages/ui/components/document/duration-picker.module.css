@@ -1,0 +1,31 @@
+@layer app {
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stackLoose {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .amount {
+    width: 5rem;
+  }
+
+  .unit {
+    flex: 1;
+  }
+
+  .label {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+}

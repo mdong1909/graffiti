@@ -1,8 +1,11 @@
 import backgroundPattern from '@graffiti/assets/images/background-pattern.png';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
+
+import classes from './generic-error-layout.module.css';
 
 type ErrorCodeMap = Record<number, { subHeading: string; heading: string; message: string }>;
 
@@ -48,44 +51,42 @@ export const GenericErrorLayout = ({
   const { subHeading, heading, message } = errorCodeMap[errorCode || 500] ?? defaultErrorCodeMap[500];
 
   return (
-    <div className="fixed inset-0 z-0 flex h-screen w-screen items-center justify-center">
-      <div className="absolute -inset-24 -z-10">
+    <div className={classes.root}>
+      <div className={classes.pattern}>
         <motion.div
-          className="flex h-full w-full items-center justify-center"
+          className={classes.patternInner}
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.8, transition: { duration: 0.5, delay: 0.5 } }}
         >
-          <img
-            src={backgroundPattern}
-            alt="background pattern"
-            className="-mt-[15vh] -ml-[50vw] h-full scale-100 object-cover md:scale-100 lg:scale-[100%] dark:contrast-[70%] dark:invert dark:sepia"
-            style={{
-              mask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
-              WebkitMask: 'radial-gradient(rgba(255, 255, 255, 1) 0%, transparent 80%)',
-            }}
-          />
+          <img src={backgroundPattern} alt="background pattern" className={classes.patternImage} />
         </motion.div>
       </div>
 
-      <div className="inset-0 mx-auto flex h-full flex-grow items-center justify-center px-6 py-32">
+      <div className={classes.content}>
         <div>
-          <p className="font-semibold text-muted-foreground">{subHeading}</p>
+          <Text fw={600} c="dimmed">
+            {subHeading}
+          </Text>
 
-          <h1 className="mt-3 font-bold text-2xl md:text-3xl">{heading}</h1>
+          <Title order={1} className={classes.heading}>
+            {heading}
+          </Title>
 
-          <p className="mt-4 text-muted-foreground text-sm">{message}</p>
+          <Text mt="md" size="sm" c="dimmed">
+            {message}
+          </Text>
 
-          <div className="mt-6 flex gap-x-2.5 gap-y-4 md:items-center">
+          <div className={classes.actions}>
             {secondaryButton ||
               (secondaryButton !== null && (
                 <Button
                   variant="ghost"
-                  className="w-32"
+                  className={classes.back}
                   onClick={() => {
                     void window.history.back();
                   }}
                 >
-                  <ChevronLeft className="mr-2 h-4 w-4" />
+                  <ChevronLeft size={16} className={classes.backIcon} />
                   Go Back
                 </Button>
               ))}

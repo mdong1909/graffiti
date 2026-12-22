@@ -4,7 +4,6 @@ import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { getSettingsNavGroups } from '@graffiti/lib/utils/settings-nav';
 import { computeSwitcherContinuityPath } from '@graffiti/lib/utils/settings-switcher';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { cn } from '@graffiti/ui/lib/utils';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
@@ -13,6 +12,8 @@ import { useRouter } from '@void/react';
 import { ChevronsUpDownIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toHref } from '~/client/href';
+
+import classes from './settings-switcher.module.css';
 
 const SEARCH_THRESHOLD = 5;
 
@@ -84,42 +85,34 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          data-testid="settings-team-switcher-trigger"
-          className="flex h-auto w-full items-center justify-start gap-2 rounded-lg border bg-background px-1.5 py-1 hover:bg-muted"
-        >
+        <Button variant="ghost" data-testid="settings-team-switcher-trigger" className={classes.trigger}>
           <AvatarWithText
-            className="max-w-none"
-            avatarClass="h-8 w-8"
+            className={classes.triggerContent}
+            avatarClass={classes.avatar}
             avatarSrc={formatAvatarUrl(currentTeam.avatarImageId)}
             avatarFallback={currentTeam.name.slice(0, 1).toUpperCase()}
-            primaryText={<span className="font-semibold text-muted-foreground">{currentTeam.name}</span>}
-            rightSideComponent={<ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />}
+            primaryText={<span className={classes.triggerName}>{currentTeam.name}</span>}
+            rightSideComponent={<ChevronsUpDownIcon size={16} className={classes.chevron} />}
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-[var(--radix-popover-trigger-width)] p-0"
-        data-testid="settings-team-switcher-content"
-      >
+      <PopoverContent align="start" className={classes.content} data-testid="settings-team-switcher-content">
         {manageableTeams.length >= SEARCH_THRESHOLD && (
-          <div className="border-b p-2">
-            <div className="relative">
-              <SearchIcon className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className={classes.searchSection}>
+            <div className={classes.searchField}>
+              <SearchIcon size={16} className={classes.searchIcon} />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search teams…"
-                className="h-8 pl-7"
+                className={classes.searchInput}
                 data-testid="settings-team-switcher-search"
               />
             </div>
           </div>
         )}
 
-        <ul className="max-h-72 space-y-1 overflow-auto p-1">
+        <ul className={classes.list}>
           {filtered.map((team) => {
             const isCurrent = team.url === currentTeam.url;
             return (
@@ -127,17 +120,15 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
                 <button
                   type="button"
                   onClick={() => handleSelect(team.url)}
-                  className={cn(
-                    'flex w-full items-center rounded-md px-2 py-2 text-left hover:bg-muted',
-                    isCurrent && 'bg-muted',
-                  )}
+                  className={classes.item}
+                  data-current={isCurrent}
                   data-testid={`settings-team-switcher-item-${team.url}`}
                 >
                   <AvatarWithText
-                    avatarClass="h-8 w-8"
+                    avatarClass={classes.avatar}
                     avatarSrc={formatAvatarUrl(team.avatarImageId)}
                     avatarFallback={team.name.slice(0, 1).toUpperCase()}
-                    primaryText={<span className={cn(isCurrent && 'font-semibold')}>{team.name}</span>}
+                    primaryText={<span className={isCurrent ? classes.currentName : undefined}>{team.name}</span>}
                     secondaryText={EXTENDED_TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
                   />
                 </button>
@@ -146,10 +137,10 @@ export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherPro
           })}
         </ul>
 
-        <div className="border-t p-1">
-          <Button variant="ghost" asChild className="w-full justify-start" data-testid="settings-team-switcher-create">
+        <div className={classes.footer}>
+          <Button variant="ghost" asChild className={classes.createButton} data-testid="settings-team-switcher-create">
             <a href="/settings/teams?action=add-team">
-              <PlusIcon className="mr-2 h-4 w-4" />
+              <PlusIcon size={16} className={classes.createIcon} />
               Create team
             </a>
           </Button>

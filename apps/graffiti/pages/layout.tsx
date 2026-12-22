@@ -1,6 +1,7 @@
 import '../src/app.css';
 
 import { SessionProvider } from '@graffiti/lib/client-only/providers/session';
+import { GravityProvider } from '@graffiti/ui/gravity/provider';
 import { Toaster } from '@graffiti/ui/primitives/toaster';
 import { TooltipProvider } from '@graffiti/ui/primitives/tooltip';
 import { useRouter, useShared } from '@void/react';
@@ -35,15 +36,17 @@ export default function Layout({ children }: { children: ReactNode }) {
         <style>{`*, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }`}</style>
       )}
 
-      <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
-        <AppSessionProvider initialSession={session} pathname={router.path}>
-          <TooltipProvider>
-            {children}
+      <LiveGravityProvider>
+        <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
+          <AppSessionProvider initialSession={session} pathname={router.path}>
+            <TooltipProvider>
+              {children}
 
-            <Toaster />
-          </TooltipProvider>
-        </AppSessionProvider>
-      </VoidFateClient>
+              <Toaster />
+            </TooltipProvider>
+          </AppSessionProvider>
+        </VoidFateClient>
+      </LiveGravityProvider>
     </ThemeProvider>
   );
 }
@@ -72,6 +75,13 @@ const AppSessionProvider = ({
       {children}
     </SessionProvider>
   );
+};
+
+// The shared `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
+const LiveGravityProvider = ({ children }: { children: ReactNode }) => {
+  const [theme] = useTheme();
+
+  return <GravityProvider colorScheme={theme}>{children}</GravityProvider>;
 };
 
 // remix-themes only keeps the theme in state; Void renders `<html>` itself, so nothing else puts the chosen theme on it after the page loads.

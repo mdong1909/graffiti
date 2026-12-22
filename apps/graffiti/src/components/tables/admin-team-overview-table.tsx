@@ -5,10 +5,12 @@ import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Box } from '@mantine/core';
 import { Link } from '@void/react';
 import { ChevronDownIcon, ChevronsUpDown, ChevronUpIcon, Loader } from 'lucide-react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import classes from './tables.module.css';
 
 export type TeamOverview = {
   id: number;
@@ -47,16 +49,16 @@ export const AdminTeamOverviewTable = ({
     return [
       {
         header: () => (
-          <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('name')}>
+          <div className={classes.sortHeader} onClick={() => handleColumnSort('name')}>
             Name
             {sortBy === 'name' ? (
               sortOrder === 'asc' ? (
-                <ChevronUpIcon className="ml-2 h-4 w-4" />
+                <ChevronUpIcon size={16} className={classes.sortIcon} />
               ) : (
-                <ChevronDownIcon className="ml-2 h-4 w-4" />
+                <ChevronDownIcon size={16} className={classes.sortIcon} />
               )
             ) : (
-              <ChevronsUpDown className="ml-2 h-4 w-4" />
+              <ChevronsUpDown size={16} className={classes.sortIcon} />
             )}
           </div>
         ),
@@ -64,7 +66,7 @@ export const AdminTeamOverviewTable = ({
         cell: ({ row }) => {
           return (
             <div>
-              <Link className="hover:underline" href={`/admin/team-insights/${row.original.id}?dateRange=${dateRange}`}>
+              <Link className={classes.link} href={`/admin/team-insights/${row.original.id}?dateRange=${dateRange}`}>
                 {row.getValue('name')}
               </Link>
             </div>
@@ -74,16 +76,16 @@ export const AdminTeamOverviewTable = ({
       },
       {
         header: () => (
-          <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('signingVolume')}>
-            <span className="whitespace-nowrap">Document Volume</span>
+          <div className={classes.sortHeader} onClick={() => handleColumnSort('signingVolume')}>
+            <span className={classes.nowrap}>Document Volume</span>
             {sortBy === 'signingVolume' ? (
               sortOrder === 'asc' ? (
-                <ChevronUpIcon className="ml-2 h-4 w-4" />
+                <ChevronUpIcon size={16} className={classes.sortIcon} />
               ) : (
-                <ChevronDownIcon className="ml-2 h-4 w-4" />
+                <ChevronDownIcon size={16} className={classes.sortIcon} />
               )
             ) : (
-              <ChevronsUpDown className="ml-2 h-4 w-4" />
+              <ChevronsUpDown size={16} className={classes.sortIcon} />
             )}
           </div>
         ),
@@ -102,16 +104,16 @@ export const AdminTeamOverviewTable = ({
       {
         header: () => {
           return (
-            <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('createdAt')}>
-              <span className="whitespace-nowrap">Created</span>
+            <div className={classes.sortHeader} onClick={() => handleColumnSort('createdAt')}>
+              <span className={classes.nowrap}>Created</span>
               {sortBy === 'createdAt' ? (
                 sortOrder === 'asc' ? (
-                  <ChevronUpIcon className="ml-2 h-4 w-4" />
+                  <ChevronUpIcon size={16} className={classes.sortIcon} />
                 ) : (
-                  <ChevronDownIcon className="ml-2 h-4 w-4" />
+                  <ChevronDownIcon size={16} className={classes.sortIcon} />
                 )
               ) : (
-                <ChevronsUpDown className="ml-2 h-4 w-4" />
+                <ChevronsUpDown size={16} className={classes.sortIcon} />
               )}
             </div>
           );
@@ -161,14 +163,10 @@ export const AdminTeamOverviewTable = ({
   };
 
   return (
-    <div className="relative">
-      <Input
-        className="my-6 flex flex-row gap-4"
-        type="text"
-        placeholder="Search by team name"
-        value={searchString}
-        onChange={handleChange}
-      />
+    <Box pos="relative">
+      <Box my="lg">
+        <Input type="text" placeholder="Search by team name" value={searchString} onChange={handleChange} />
+      </Box>
       <DataTable
         columns={columns}
         data={teams}
@@ -181,10 +179,10 @@ export const AdminTeamOverviewTable = ({
       </DataTable>
 
       {isPending && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-          <Loader className="h-8 w-8 animate-spin text-gray-500" />
+        <div className={classes.loadingOverlay}>
+          <Loader size={32} className={classes.spinner} />
         </div>
       )}
-    </div>
+    </Box>
   );
 };

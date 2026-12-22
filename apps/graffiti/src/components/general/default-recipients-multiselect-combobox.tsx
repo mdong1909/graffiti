@@ -4,6 +4,7 @@ import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients'
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Text } from '@mantine/core';
 import { Suspense } from 'react';
 import { useListView, useRequest, useView, useViews } from 'react-fate';
 
@@ -120,8 +121,18 @@ const DefaultRecipientsMultiSelect = ({
       hideClearAllButton
       hidePlaceholderWhenSelected
       creatable
-      loadingIndicator={isLoading ? <p className="text-center text-sm">Loading...</p> : undefined}
-      emptyIndicator={<p className="text-center text-sm">Type an email address to add a recipient</p>}
+      loadingIndicator={
+        isLoading ? (
+          <Text ta="center" size="sm">
+            Loading...
+          </Text>
+        ) : undefined
+      }
+      emptyIndicator={
+        <Text ta="center" size="sm">
+          Type an email address to add a recipient
+        </Text>
+      }
     />
   );
 };

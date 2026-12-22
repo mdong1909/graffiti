@@ -3,6 +3,8 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import classes from './animated-document-scanner.module.css';
+
 export type AnimatedDocumentScannerProps = {
   className?: string;
   interval?: number;
@@ -24,47 +26,35 @@ export const AnimatedDocumentScanner = ({ className, interval = 2500 }: Animated
   }, [interval]);
 
   return (
-    <div className={cn('relative mx-auto h-36 w-56', className)}>
-      {/* Magnifying glass */}
+    <div className={cn(classes.root, className)}>
       <div
-        className="pointer-events-none absolute z-50 transition-all duration-1000 ease-in-out"
+        className={classes.magnifier}
         style={{
           left: magPosition.page === 0 ? '25%' : '75%',
           top: '50%',
           transform: `translate(calc(-50% + ${magPosition.x}px), calc(-50% + ${magPosition.y}px))`,
         }}
       >
-        <SearchIcon className="h-8 w-8 text-foreground" />
+        <SearchIcon size={32} />
       </div>
 
-      {/* Book container */}
-      <div className="relative h-full w-full animate-pulse" style={{ perspective: '800px' }}>
-        <div className="relative h-full w-full" style={{ transformStyle: 'preserve-3d' }}>
-          {/* Left page */}
-          <div
-            className="absolute top-0 left-0 h-full w-[calc(50%)] origin-right overflow-hidden rounded-l-md border border-border bg-card shadow-md"
-            style={{ transform: 'rotateY(15deg) skewY(-1deg)' }}
-          >
-            <div className="absolute inset-3 space-y-2">
-              <div className="h-1.5 w-3/4 rounded-sm bg-muted" />
-              <div className="h-1.5 w-full rounded-sm bg-muted" />
-              <div className="h-1.5 w-5/6 rounded-sm bg-muted" />
-              <div className="h-1.5 w-2/3 rounded-sm bg-muted" />
-              <div className="mt-3 h-6 w-3/4 rounded border border-primary border-dashed" />
+      <div className={classes.book}>
+        <div className={classes.spread}>
+          <div className={cn(classes.page, classes.leftPage)}>
+            <div className={classes.lines}>
+              {LEFT_PAGE_LINE_WIDTHS.map((width) => (
+                <div key={width} className={classes.line} style={{ width }} />
+              ))}
+              <div className={classes.field} style={{ width: '75%' }} />
             </div>
           </div>
 
-          {/* Right page */}
-          <div
-            className="absolute top-0 right-0 h-full w-[calc(50%)] origin-left overflow-hidden rounded-r-md border border-border bg-card shadow-md"
-            style={{ transform: 'rotateY(-15deg) skewY(1deg)' }}
-          >
-            <div className="absolute inset-3 space-y-2">
-              <div className="h-1.5 w-full rounded-sm bg-muted" />
-              <div className="h-1.5 w-4/5 rounded-sm bg-muted" />
-              <div className="h-1.5 w-full rounded-sm bg-muted" />
-              <div className="h-1.5 w-3/5 rounded-sm bg-muted" />
-              <div className="mt-3 h-6 w-2/3 rounded border border-primary border-dashed" />
+          <div className={cn(classes.page, classes.rightPage)}>
+            <div className={classes.lines}>
+              {RIGHT_PAGE_LINE_WIDTHS.map((width, index) => (
+                <div key={index} className={classes.line} style={{ width }} />
+              ))}
+              <div className={classes.field} style={{ width: '66.67%' }} />
             </div>
           </div>
         </div>
@@ -72,3 +62,6 @@ export const AnimatedDocumentScanner = ({ className, interval = 2500 }: Animated
     </div>
   );
 };
+
+const LEFT_PAGE_LINE_WIDTHS = ['75%', '100%', '83.33%', '66.67%'];
+const RIGHT_PAGE_LINE_WIDTHS = ['100%', '80%', '100%', '60%'];

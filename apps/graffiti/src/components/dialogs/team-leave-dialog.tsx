@@ -20,6 +20,7 @@ import { useFateClient } from 'react-fate';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useAsyncAction } from '~/client/fate/use-async-action';
 import { TeamIdView } from '~/client/team/views';
+import classes from './dialogs.module.css';
 
 export type TeamLeaveDialogProps = {
   teamId: number;
@@ -86,12 +87,12 @@ export const TeamLeaveDialog = ({
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">You are about to leave the following team.</DialogDescription>
+          <DialogDescription className={classes.spaced}>You are about to leave the following team.</DialogDescription>
         </DialogHeader>
 
         <Alert variant="neutral" padding="tight">
           <AvatarWithText
-            avatarClass="h-12 w-12"
+            avatarClass={classes.avatarLarge}
             avatarSrc={formatAvatarUrl(teamAvatarImageId)}
             avatarFallback={teamName.slice(0, 1).toUpperCase()}
             primaryText={teamName}

@@ -1,0 +1,34 @@
+@layer app {
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    max-width: 350px;
+  }
+
+  [data-mantine-color-scheme='dark'] .logo {
+    filter: invert(1);
+  }
+
+  .navItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--mantine-color-text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .navItem:hover {
+    color: color-mix(in srgb, var(--mantine-color-text) 80%, transparent);
+  }
+
+  .themeSwitcher {
+    width: fit-content;
+  }
+}

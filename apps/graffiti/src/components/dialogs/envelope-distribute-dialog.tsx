@@ -9,6 +9,7 @@ import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { getRecipientsWithMissingFields } from '@graffiti/lib/utils/recipients';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -28,6 +29,7 @@ import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Group, Stack, Text } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
@@ -43,6 +45,9 @@ import { toHref } from '~/client/href';
 import { useCurrentTeam } from '~/providers/team';
 import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
 import { zodFormResolver } from '~/utils/zod-form-resolver';
+
+import classes from './dialogs.module.css';
+import styles from './envelope-distribute-dialog.module.css';
 
 export type EnvelopeDistributeDialogProps = {
   onDistribute?: () => Promise<void>;
@@ -273,7 +278,7 @@ export const EnvelopeDistributeDialog = ({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
-      <DialogContent className="max-w-md" hideClose>
+      <DialogContent className={classes.narrow} hideClose>
         <DialogHeader>
           <DialogTitle>Send Document</DialogTitle>
 
@@ -283,18 +288,20 @@ export const EnvelopeDistributeDialog = ({
         {!invalidEnvelopeCode || isSyncing ? (
           <Form {...form}>
             <form onSubmit={handleSubmit(onFormSubmit)}>
-              <fieldset disabled={isSubmitting}>
+              <fieldset className={classes.form} disabled={isSubmitting}>
                 {hasOverlappingEnvelopeFields && (
-                  <Alert variant="warning" className="mb-4 flex flex-row items-start gap-3">
-                    <AlertTriangleIcon className="mt-0.5 h-5 w-5 flex-shrink-0" />
+                  <Alert variant="warning">
+                    <Group align="flex-start" gap="sm" wrap="nowrap">
+                      <AlertTriangleIcon size={20} className={styles.warningIcon} />
 
-                    <div className="flex flex-col gap-1">
-                      <AlertTitle>Overlapping fields detected</AlertTitle>
-                      <AlertDescription>
-                        Some fields are placed on top of each other. This may complicate the signing process or cause
-                        fields to not work as expected.
-                      </AlertDescription>
-                    </div>
+                      <Stack gap={4}>
+                        <AlertTitle>Overlapping fields detected</AlertTitle>
+                        <AlertDescription>
+                          Some fields are placed on top of each other. This may complicate the signing process or cause
+                          fields to not work as expected.
+                        </AlertDescription>
+                      </Stack>
+                    </Group>
                   </Alert>
                 )}
 
@@ -303,19 +310,18 @@ export const EnvelopeDistributeDialog = ({
                     setValue('meta.distributionMethod', parseOneOf(Object.values(DocumentDistributionMethod), value))
                   }
                   value={distributionMethod}
-                  className="mb-2"
                 >
-                  <TabsList className="w-full">
-                    <TabsTrigger className="w-full" value={DocumentDistributionMethod.EMAIL}>
+                  <TabsList className={classes.fullWidth}>
+                    <TabsTrigger className={classes.fullWidth} value={DocumentDistributionMethod.EMAIL}>
                       Email
                     </TabsTrigger>
-                    <TabsTrigger className="w-full" value={DocumentDistributionMethod.NONE}>
+                    <TabsTrigger className={classes.fullWidth} value={DocumentDistributionMethod.NONE}>
                       None
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
 
-                <div className="min-h-72">
+                <div className={styles.panel}>
                   <AnimatePresence initial={false} mode="wait">
                     {isSyncing ? (
                       <motion.div
@@ -324,7 +330,7 @@ export const EnvelopeDistributeDialog = ({
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
                       >
-                        <SpinnerBox spinnerProps={{ size: 'sm' }} className="h-72" />
+                        <SpinnerBox spinnerProps={{ size: 'sm' }} className={styles.loading} />
                       </motion.div>
                     ) : distributionMethod === DocumentDistributionMethod.EMAIL ? (
                       <motion.div
@@ -335,7 +341,7 @@ export const EnvelopeDistributeDialog = ({
                       >
                         <Form {...form}>
                           <fieldset
-                            className="mt-2 flex flex-col gap-y-4 rounded-lg"
+                            className={cn(classes.form, classes.spacedSm)}
                             disabled={form.formState.isSubmitting}
                           >
                             <FormField
@@ -344,7 +350,7 @@ export const EnvelopeDistributeDialog = ({
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>
-                                    Reply To Email <span className="text-muted-foreground">(Optional)</span>
+                                    Reply To Email <span className={classes.muted}>(Optional)</span>
                                   </FormLabel>
 
                                   <FormControl>
@@ -362,7 +368,7 @@ export const EnvelopeDistributeDialog = ({
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>
-                                    Subject <span className="text-muted-foreground">(Optional)</span>
+                                    Subject <span className={classes.muted}>(Optional)</span>
                                   </FormLabel>
 
                                   <FormControl>
@@ -378,24 +384,20 @@ export const EnvelopeDistributeDialog = ({
                               name="meta.message"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="flex flex-row items-center">
-                                    Message <span className="text-muted-foreground">(Optional)</span>
+                                  <FormLabel className={styles.label}>
+                                    Message <span className={classes.muted}>(Optional)</span>
                                     <Tooltip>
                                       <TooltipTrigger type="button">
-                                        <InfoIcon className="mx-2 h-4 w-4" />
+                                        <InfoIcon size={16} className={styles.info} />
                                       </TooltipTrigger>
-                                      <TooltipContent className="p-4 text-muted-foreground">
+                                      <TooltipContent className={styles.helper}>
                                         <DocumentSendEmailMessageHelper />
                                       </TooltipContent>
                                     </Tooltip>
                                   </FormLabel>
 
                                   <FormControl>
-                                    <Textarea
-                                      className="mt-2 h-16 resize-none bg-background"
-                                      {...field}
-                                      maxLength={5000}
-                                    />
+                                    <Textarea className={styles.message} {...field} maxLength={5000} />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -410,16 +412,16 @@ export const EnvelopeDistributeDialog = ({
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                        className="min-h-60 rounded-lg border"
+                        className={styles.links}
                       >
-                        <div className="py-24 text-center text-muted-foreground text-sm">
-                          <p>We won't send anything to notify recipients.</p>
+                        <Text component="div" size="sm" c="dimmed" ta="center" py={96}>
+                          <Text size="sm">We won't send anything to notify recipients.</Text>
 
-                          <p className="mt-2">
+                          <Text size="sm" mt="xs">
                             We will generate signing links for you, which you can send to the recipients through your
                             method of choice.
-                          </p>
-                        </div>
+                          </Text>
+                        </Text>
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
@@ -449,7 +451,7 @@ export const EnvelopeDistributeDialog = ({
                 .with('MISSING_SIGNATURES', () => (
                   <AlertDescription>
                     The following signers are missing signature fields:
-                    <ul className="mt-1 ml-2 list-inside list-disc">
+                    <ul className={styles.list}>
                       {recipientsMissingSignatureFields.map((recipient) => (
                         <li key={recipient.id}>
                           {recipient.email || recipient.name || `Recipient ${recipient.index + 1}`}
@@ -461,7 +463,7 @@ export const EnvelopeDistributeDialog = ({
                 .with('MISSING_REQUIRED_EMAIL', () => (
                   <AlertDescription>
                     The following recipients require an email address:
-                    <ul className="mt-1 ml-2 list-inside list-disc">
+                    <ul className={styles.list}>
                       {recipientsMissingRequiredEmail.map((recipient) => (
                         <li key={recipient.id}>
                           {recipient.email || recipient.name || `Recipient ${recipient.index + 1}`}

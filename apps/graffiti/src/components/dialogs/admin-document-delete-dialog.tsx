@@ -17,6 +17,7 @@ import { useFateClient } from 'react-fate';
 
 import { AdminResultView } from '~/client/admin/documents-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import classes from './dialogs.module.css';
 
 export type AdminDocumentDeleteDialogProps = {
   envelopeId: string;
@@ -73,26 +74,26 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
   return (
     <div>
       <div>
-        <Alert className="flex flex-col items-center justify-between gap-4 p-6 md:flex-row" variant="neutral">
+        <Alert className={classes.alertRow} variant="neutral">
           <div>
             <AlertTitle>Delete Document</AlertTitle>
-            <AlertDescription className="mr-2">
+            <AlertDescription className={classes.alertSummary}>
               Delete the document. This action is irreversible so proceed with caution.
             </AlertDescription>
           </div>
 
-          <div className="flex-shrink-0">
+          <div className={classes.noShrink}>
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="destructive">Delete Document</Button>
               </DialogTrigger>
 
               <DialogContent>
-                <DialogHeader className="space-y-4">
+                <DialogHeader className={classes.headerLoose}>
                   <DialogTitle>Delete Document</DialogTitle>
 
                   <Alert variant="destructive">
-                    <AlertDescription className="selection:bg-red-100">
+                    <AlertDescription className={classes.dangerSelection}>
                       This action is not reversible. Please be certain.
                     </AlertDescription>
                   </Alert>
@@ -101,7 +102,12 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
                 <div>
                   <DialogDescription>To confirm, please enter the reason</DialogDescription>
 
-                  <Input className="mt-2" type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
+                  <Input
+                    className={classes.spacedSm}
+                    type="text"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
                 </div>
 
                 <DialogFooter>

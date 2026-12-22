@@ -9,6 +9,7 @@ import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack } from '@mantine/core';
 import { Loader2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFateClient } from 'react-fate';
@@ -19,6 +20,8 @@ import { ViewerAuthMethodsView, viewerAuthMethodsRequest } from '~/client/viewer
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningAuthSetPassword } from './document-signing-auth-set-password';
+
+import classes from './document-signing.module.css';
 
 export type DocumentSigningAuthPasswordProps = {
   open: boolean;
@@ -117,8 +120,8 @@ export const DocumentSigningAuthPassword = ({
 
   if (user && isAuthMethodsPending) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2Icon className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className={classes.loaderPadded}>
+        <Loader2Icon className={classes.spinner} />
       </div>
     );
   }
@@ -132,7 +135,7 @@ export const DocumentSigningAuthPassword = ({
       {/* method="post" so a pre-hydration native submit can't leak the password into the URL. */}
       <form method="post" onSubmit={form.handleSubmit(onFormSubmit)}>
         <fieldset disabled={isCurrentlyAuthenticating}>
-          <div className="space-y-4">
+          <Stack gap="md">
             {formErrorCode && (
               <Alert variant="destructive">
                 <AlertTitle>Unauthorized</AlertTitle>
@@ -172,7 +175,7 @@ export const DocumentSigningAuthPassword = ({
                 Sign
               </Button>
             </DialogFooter>
-          </div>
+          </Stack>
         </fieldset>
       </form>
     </Form>

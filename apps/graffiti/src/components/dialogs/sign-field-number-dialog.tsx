@@ -1,6 +1,5 @@
 import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
 import type { TNumberFieldMeta } from '@graffiti/lib/types/field-meta';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -16,6 +15,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import shared from './dialogs.module.css';
+import classes from './sign-field-dialogs.module.css';
 
 export type SignFieldNumberDialogProps = {
   fieldMeta: TNumberFieldMeta;
@@ -102,24 +104,21 @@ export const SignFieldNumberDialog = createCallable<SignFieldNumberDialogProps, 
           <DialogHeader>
             <DialogTitle>{fieldMeta?.label || <>Enter Number</>}</DialogTitle>
 
-            <DialogDescription className="mt-4">Please enter a number</DialogDescription>
+            <DialogDescription className={shared.spaced}>Please enter a number</DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit((data) => call.end(data.number.trim()))}>
-              <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
                 <FormField
                   control={form.control}
                   name="number"
-                  render={({ field, fieldState }) => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormControl>
                         <Input
                           placeholder={fieldMeta.placeholder ?? 'Enter your number here'}
-                          className={cn('w-full rounded-md', {
-                            'border-2 border-red-300 text-left ring-2 ring-red-200 ring-offset-2 ring-offset-red-200 focus-visible:border-red-400 focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:ring-offset-2 focus-visible:ring-offset-red-200':
-                              fieldState.error,
-                          })}
+                          className={classes.field}
                           {...field}
                         />
                       </FormControl>

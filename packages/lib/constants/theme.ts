@@ -1,23 +1,11 @@
 import type { TCssVarsSchema } from '../types/css-vars';
 
 /**
- * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
- *
- * KEEP THIS FILE IN SYNC WITH `packages/ui/styles/theme.css`.
- *
- * These are the light-mode default values for the CSS custom properties
- * defined under `:root` in the theme stylesheet, exposed here as hex strings
- * so they can be used as defaults for colour-picker UI components and other
- * places that don't render through CSS variables.
- *
- * If you change a value in `theme.css`, update it here too. There is NO
- * automated check linking the two files; they have drifted historically
- * and will drift again unless you update both.
- *
- * Computed via `colord({ h, s, l }).toHex()` — see the inline HSL comments
- * for the source-of-truth values from `theme.css`.
- *
- * !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+ * The default branding colours: where the branding colour pickers start, and
+ * what emails render with when a team sets none. They are the old shadcn
+ * theme's light-mode tokens (HSL in the inline comments), which branding is
+ * still stored as; `apps/graffiti/src/utils/css-vars.ts` maps them onto
+ * gravity's Mantine variables on recipient pages.
  */
 export const DEFAULT_BRAND_COLORS = {
   background: '#ffffff', //              0 0% 100%

@@ -1,4 +1,5 @@
 import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/team-claims';
+import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,6 +20,7 @@ import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
 import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
+import classes from './dialogs.module.css';
 
 export const ClaimCreateDialog = () => {
   const { toast } = useToast();
@@ -61,12 +63,12 @@ export const ClaimCreateDialog = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
-        <Button className="flex-shrink-0" variant="secondary">
+        <Button className={classes.noShrink} variant="secondary">
           Create claim
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className={cn(classes.narrow, classes.scrollable)}>
         <DialogHeader>
           <DialogTitle>Create Subscription Claim</DialogTitle>
           <DialogDescription>Fill in the details to create a new subscription claim.</DialogDescription>

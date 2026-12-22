@@ -1,7 +1,7 @@
-import { cn } from '../lib/utils';
+import { Skeleton as MantineSkeleton } from '@mantine/core';
+import type * as React from 'react';
 
-function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />;
-}
+// Gravity's bone and shimmer (`gravity/loading.css`); callers size it with classes.
+const Skeleton = (props: React.HTMLAttributes<HTMLDivElement>) => <MantineSkeleton {...props} />;
 
 export { Skeleton };

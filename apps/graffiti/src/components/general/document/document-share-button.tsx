@@ -19,6 +19,8 @@ import { FaXTwitter } from 'react-icons/fa6';
 
 import { useCopyShareLink, useCreateShareLink } from '~/client/envelope/use-copy-share-link';
 
+import classes from './document-share-button.module.css';
+
 export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
   token?: string;
   envelopeId: string;
@@ -129,10 +131,10 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
           <Button
             variant="outline"
             disabled={!token || !envelopeId}
-            className={cn('h-11 w-full max-w-lg flex-1', className)}
+            className={cn(classes.trigger, className)}
             loading={isLoading}
           >
-            {!isLoading && <Sparkles className="mr-2 h-5 w-5" />}
+            {!isLoading && <Sparkles size={20} className={classes.icon} />}
             Share
           </Button>
         )}
@@ -140,51 +142,41 @@ export const DocumentShareButton = ({ token, envelopeId, className, trigger }: D
 
       <DialogContent position="end">
         <DialogHeader>
-          <DialogTitle className="w-full max-w-full whitespace-pre-line break-words">
-            Share your signing experience!
-          </DialogTitle>
+          <DialogTitle className={classes.title}>Share your signing experience!</DialogTitle>
 
-          <DialogDescription className="mt-4">
+          <DialogDescription className={classes.description}>
             Rest assured, your document is strictly confidential and will never be shared. Only your signing experience
             will be highlighted. Share your personalized signing card to showcase your signature!
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex w-full flex-col">
-          <div className="rounded-md border p-4">
+        <div className={classes.body}>
+          <div className={classes.preview}>
             I just {token ? 'signed' : 'sent'} a document in style with{' '}
-            <span className="font-medium text-blue-400">@documenso</span>. Check it out!
-            <span className="mt-2 block" />
-            <span
-              className={cn('break-all font-medium text-blue-400', {
-                'animate-pulse': !shareLink?.slug,
-              })}
-            >
+            <span className={classes.highlight}>@documenso</span>. Check it out!
+            <span className={classes.spacer} />
+            <span className={cn(classes.highlight, classes.link)} data-loading={!shareLink?.slug || undefined}>
               {getAppUrl()}/share/{shareLink?.slug || '...'}
             </span>
-            <div
-              className={cn('mt-4 aspect-[1200/630] overflow-hidden rounded-lg border bg-muted/40', {
-                'animate-pulse': !shareLink?.slug,
-              })}
-            >
+            <div className={classes.image} data-loading={!shareLink?.slug || undefined}>
               {shareLink?.slug && (
                 <img
                   src={`${getAppUrl()}/share/${shareLink.slug}/opengraph`}
                   alt="sharing link"
-                  className="h-full w-full object-cover"
+                  className={classes.imageContent}
                 />
               )}
             </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-4">
-            <Button variant="outline" className="flex-1" onClick={onTweetClick}>
-              <FaXTwitter className="mr-2 h-4 w-4" />
+          <div className={classes.actions}>
+            <Button variant="outline" className={classes.action} onClick={onTweetClick}>
+              <FaXTwitter size={16} className={classes.actionIcon} />
               Tweet
             </Button>
 
-            <Button variant="outline" className="flex-1" onClick={onCopyClick}>
-              <Copy className="mr-2 h-4 w-4" />
+            <Button variant="outline" className={classes.action} onClick={onCopyClick}>
+              <Copy size={16} className={classes.actionIcon} />
               Copy Link
             </Button>
           </div>

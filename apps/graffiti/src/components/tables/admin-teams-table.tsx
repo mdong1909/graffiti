@@ -11,8 +11,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Group, Skeleton } from '@mantine/core';
 import { Link } from '@void/react';
 import { MoreHorizontalIcon, SettingsIcon, UserIcon } from 'lucide-react';
 import { Suspense, useMemo } from 'react';
@@ -28,6 +28,7 @@ import {
 } from '~/client/admin/teams-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import classes from './tables.module.css';
 
 export const AdminTeamsTable = () => (
   <Suspense fallback={<TeamsDataTable isLoading />}>
@@ -123,22 +124,22 @@ const TeamsDataTable = ({
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
+              <MoreHorizontalIcon size={20} className={classes.dimmedIcon} />
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent className="w-52" align="start" forceMount>
+            <DropdownMenuContent className={classes.menu} align="start" forceMount>
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <DropdownMenuItem asChild>
                 <Link href={`/admin/teams/${row.original.id}`}>
-                  <SettingsIcon className="mr-2 h-4 w-4" />
+                  <SettingsIcon size={16} className={classes.itemIcon} />
                   Manage
                 </Link>
               </DropdownMenuItem>
 
               <DropdownMenuItem asChild>
                 <Link href={`/admin/users/${row.original.ownerId}`}>
-                  <UserIcon className="mr-2 h-4 w-4" />
+                  <UserIcon size={16} className={classes.itemIcon} />
                   View owner
                 </Link>
               </DropdownMenuItem>
@@ -163,22 +164,22 @@ const TeamsDataTable = ({
           rows: 3,
           component: (
             <>
-              <TableCell className="py-4 pr-4">
-                <Skeleton className="h-4 w-20 rounded-full" />
+              <TableCell className={classes.skeletonCell}>
+                <Skeleton h={16} w={80} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
+                <Skeleton h={16} w={48} radius="xl" />
               </TableCell>
               <TableCell>
-                <div className="flex flex-row justify-end space-x-2">
-                  <Skeleton className="h-2 w-6 rounded" />
-                </div>
+                <Group justify="flex-end" gap="xs" wrap="nowrap">
+                  <Skeleton h={8} w={24} radius="sm" />
+                </Group>
               </TableCell>
             </>
           ),

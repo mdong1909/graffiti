@@ -15,6 +15,8 @@ import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import shared from './dialogs.module.css';
+
 const ZSignFieldEmailFormSchema = z.object({
   email: zEmail().min(1, { message: 'Email is required' }),
 });
@@ -40,12 +42,12 @@ export const SignFieldEmailDialog = createCallable<SignFieldEmailDialogProps, st
           <DialogHeader>
             <DialogTitle>Enter Email</DialogTitle>
 
-            <DialogDescription className="mt-4">Please enter your email address</DialogDescription>
+            <DialogDescription className={shared.spaced}>Please enter your email address</DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit((data) => call.end(data.email))}>
-              <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
                 <FormField
                   control={form.control}
                   name="email"

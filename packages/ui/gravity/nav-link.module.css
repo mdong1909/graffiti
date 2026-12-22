@@ -1,0 +1,60 @@
+/*
+ * Every NavLink looks like an entry in the app's sidebar: 36px tall, a squircle highlight,
+ * dimmed until hovered or current, and the current one in plain text, the strongest in the
+ * list. Its icon takes `--nav-accent` while current, so a list can tint it like the sidebar
+ * tints a tool's icon.
+ */
+
+.root {
+  min-height: 36px;
+  padding: 0 10px 0 0;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-dimmed);
+  transition:
+    background-color var(--gravity-duration-fast) var(--gravity-ease),
+    color var(--gravity-duration-fast) var(--gravity-ease);
+  user-select: none;
+}
+
+.root:where([data-active]) {
+  color: var(--mantine-color-text);
+}
+
+/* Hover is clearly there but a step quieter than the page shown (the nav tokens), and the page
+   shown keeps its fill under the pointer, so hovering never reads as being there. */
+@media (hover: hover) {
+  .root:hover {
+    background-color: var(--nl-hover);
+    color: var(--mantine-color-text);
+  }
+
+  .root:where([data-active], [aria-current='page']):hover {
+    background-color: var(--nl-bg);
+  }
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.label {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+/* The icon's column, as wide as the sidebar's, so labels line up with it. */
+.section[data-position='left'] {
+  display: inline-flex;
+  justify-content: center;
+  width: 35px;
+  margin-inline-end: 0;
+}
+
+.root:not(:has(.section[data-position='left'])) {
+  padding-inline-start: 12px;
+}
+
+.root:where([data-active]) .section[data-position='left'] {
+  color: var(--nav-accent, inherit);
+}

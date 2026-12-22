@@ -5,12 +5,12 @@ import { formatDate } from '@graffiti/lib/utils/format-date';
 import { formatSigningLink, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { SignatureIcon } from '@graffiti/ui/icons/signature';
+import { cn } from '@graffiti/ui/lib/utils';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { TooltipArrow } from '@radix-ui/react-tooltip';
 import { Link } from '@void/react';
 import {
   AlertTriangle,
@@ -29,6 +29,9 @@ import { match } from 'ts-pattern';
 import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 import { useSearchParams } from '../../../../src/client/use-search-params';
+
+import cardClasses from './document-page-view-card.module.css';
+import classes from './document-page-view-recipients.module.css';
 
 export type DocumentPageViewRecipientsProps = {
   envelope: TDocumentPageEnvelope;
@@ -57,57 +60,51 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
   }, [searchParams, setSearchParams]);
 
   return (
-    <section className="flex flex-col rounded-xl border border-border bg-widget dark:bg-background">
-      <div className="flex flex-row items-center justify-between px-4 py-3">
-        <h1 className="font-medium text-foreground">Recipients</h1>
+    <section className={cardClasses.card}>
+      <div className={cardClasses.header}>
+        <h1 className={cardClasses.title}>Recipients</h1>
 
         {!isDocumentCompleted(envelope.status) && (
           <Link
             href={toHref(`${documentRootPath}/${envelope.id}/edit?step=signers`)}
             title="Modify recipients"
-            className="flex flex-row items-center justify-between"
+            className={classes.editLink}
           >
-            {recipients.length === 0 ? <PlusIcon className="ml-2 h-4 w-4" /> : <PenIcon className="ml-2 h-3 w-3" />}
+            {recipients.length === 0 ? <PlusIcon size={16} /> : <PenIcon size={12} />}
           </Link>
         )}
       </div>
 
-      <ul className="divide-y border-t text-muted-foreground">
-        {recipients.length === 0 && (
-          <li className="flex flex-col items-center justify-center py-6 text-sm">No recipients</li>
-        )}
+      <ul className={cn(cardClasses.list, classes.list)}>
+        {recipients.length === 0 && <li className={classes.empty}>No recipients</li>}
 
         {recipients.map((recipient, i) => (
-          <li key={recipient.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
+          <li key={recipient.id} className={cardClasses.row}>
             <AvatarWithText
               avatarFallback={recipient.email.slice(0, 1).toUpperCase()}
-              primaryText={<p className="text-muted-foreground text-sm">{recipient.email}</p>}
-              secondaryText={
-                <p className="text-muted-foreground/70 text-xs">
-                  {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-                </p>
-              }
+              primaryText={<p className={classes.email}>{recipient.email}</p>}
+              secondaryText={<p className={classes.role}>{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>}
             />
 
-            <div className="flex flex-row items-center">
+            <div className={classes.status}>
               {envelope.status !== DocumentStatus.DRAFT && recipient.signingStatus === SigningStatus.SIGNED && (
                 <Badge variant="default">
                   {match(recipient.role)
                     .with(RecipientRole.APPROVER, () => (
                       <>
-                        <CheckIcon className="mr-1 h-3 w-3" />
+                        <CheckIcon size={12} className={classes.badgeIcon} />
                         Approved
                       </>
                     ))
                     .with(RecipientRole.CC, () =>
                       envelope.status === DocumentStatus.COMPLETED ? (
                         <>
-                          <MailIcon className="mr-1 h-3 w-3" />
+                          <MailIcon size={12} className={classes.badgeIcon} />
                           Sent
                         </>
                       ) : (
                         <>
-                          <CheckIcon className="mr-1 h-3 w-3" />
+                          <CheckIcon size={12} className={classes.badgeIcon} />
                           Ready
                         </>
                       ),
@@ -115,19 +112,19 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 
                     .with(RecipientRole.SIGNER, () => (
                       <>
-                        <SignatureIcon className="mr-1 h-3 w-3" />
+                        <SignatureIcon size={12} className={classes.badgeIcon} />
                         Signed
                       </>
                     ))
                     .with(RecipientRole.VIEWER, () => (
                       <>
-                        <MailOpenIcon className="mr-1 h-3 w-3" />
+                        <MailOpenIcon size={12} className={classes.badgeIcon} />
                         Viewed
                       </>
                     ))
                     .with(RecipientRole.ASSISTANT, () => (
                       <>
-                        <UserIcon className="mr-1 h-3 w-3" />
+                        <UserIcon size={12} className={classes.badgeIcon} />
                         Assisted
                       </>
                     ))
@@ -139,7 +136,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                 recipient.signingStatus === SigningStatus.NOT_SIGNED &&
                 isRecipientExpired(recipient) && (
                   <Badge variant="destructive">
-                    <Clock8Icon className="mr-1 h-3 w-3" />
+                    <Clock8Icon size={12} className={classes.badgeIcon} />
                     Expired
                   </Badge>
                 )}
@@ -151,18 +148,18 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                   <PopoverHover
                     trigger={
                       <Badge variant="secondary">
-                        <Clock className="mr-1 h-3 w-3" />
+                        <Clock size={12} className={classes.badgeIcon} />
                         Pending
                       </Badge>
                     }
                   >
-                    <p className="text-muted-foreground text-xs">
+                    <p className={classes.expires}>
                       Expires {recipient.expiresAt ? formatDate(recipient.expiresAt, DateTime.DATETIME_MED) : 'N/A'}
                     </p>
                   </PopoverHover>
                 ) : (
                   <Badge variant="secondary">
-                    <Clock className="mr-1 h-3 w-3" />
+                    <Clock size={12} className={classes.badgeIcon} />
                     Pending
                   </Badge>
                 ))}
@@ -171,14 +168,14 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                 <PopoverHover
                   trigger={
                     <Badge variant="destructive">
-                      <AlertTriangle className="mr-1 h-3 w-3" />
+                      <AlertTriangle size={12} className={classes.badgeIcon} />
                       Rejected
                     </Badge>
                   }
                 >
-                  <p className="text-sm">Reason for rejection:</p>
+                  <p className={classes.rejectionTitle}>Reason for rejection:</p>
 
-                  <p className="mt-1 text-muted-foreground text-sm">{recipient.rejectionReason}</p>
+                  <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>
                 </PopoverHover>
               )}
 
@@ -190,7 +187,8 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                     <Tooltip open={shouldHighlightCopyButtons && i === 0}>
                       <TooltipTrigger asChild>
                         <div
-                          className={shouldHighlightCopyButtons ? 'animate-pulse' : ''}
+                          className={classes.copy}
+                          data-highlight={shouldHighlightCopyButtons || undefined}
                           onClick={() => setShouldHighlightCopyButtons(false)}
                         >
                           <CopyTextButton
@@ -205,10 +203,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                           />
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent sideOffset={2}>
-                        Copy Signing Links
-                        <TooltipArrow className="fill-background" />
-                      </TooltipContent>
+                      <TooltipContent sideOffset={2}>Copy Signing Links</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 )}

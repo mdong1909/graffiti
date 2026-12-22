@@ -1,0 +1,23 @@
+@layer app {
+  .root {
+    padding: 1.5rem;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .text {
+    margin-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+}

@@ -1,13 +1,10 @@
-import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-
-import { AnimatePresence } from 'framer-motion';
-import { Check, ChevronsUpDown, Loader, XIcon } from 'lucide-react';
+import { CheckIcon, CloseButton, Combobox, InputBase, Loader, Popover } from '@mantine/core';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
-import { Button } from './button';
+import { stopEscapeAtDropdown } from './combobox';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from './command';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import classes from './multi-select-combobox.module.css';
 
 type OptionValue = string | number | boolean | null;
 
@@ -96,72 +93,71 @@ export function MultiSelectCombobox<T = OptionValue>({
     return selectedOptions.map((option) => option.label).join(', ');
   }, [selectedOptions, emptySelectionPlaceholder, loading]);
 
-  const showClearButton = enableClearAllButton && selectedValues.length > 0;
+  const showClearButton = enableClearAllButton && selectedValues.length > 0 && !loading;
 
   return (
-    <Popover open={open && !loading} onOpenChange={setOpen}>
-      <div className="relative">
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            disabled={loading}
-            aria-expanded={open}
-            className={cn('w-[200px] px-3', className)}
-            data-testid={testId}
-          >
-            <AnimatePresence>
-              {loading ? (
-                <div className="flex items-center justify-center">
-                  <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-                </div>
-              ) : (
-                <AnimateGenericFadeInOut className="flex w-full justify-between">
-                  <span className="truncate">{buttonLabel}</span>
+    <Popover
+      opened={open && !loading}
+      onChange={setOpen}
+      position="bottom-start"
+      width="target"
+      zIndex={1001}
+      trapFocus={enableSearch}
+    >
+      <Popover.Target>
+        <InputBase
+          component="button"
+          type="button"
+          size="sm"
+          pointer
+          role="combobox"
+          aria-expanded={open}
+          className={cn(classes.root, className)}
+          classNames={{ input: classes.trigger }}
+          disabled={loading}
+          data-testid={testId}
+          rightSection={
+            loading ? (
+              <Loader size={14} />
+            ) : showClearButton ? (
+              <CloseButton
+                size="sm"
+                aria-label="Clear all"
+                onMouseDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onChange([]);
+                }}
+              />
+            ) : (
+              <Combobox.Chevron />
+            )
+          }
+          rightSectionPointerEvents={showClearButton ? 'all' : 'none'}
+          onClick={() => setOpen((isOpen) => !isOpen)}
+        >
+          <span className={cn(classes.value, selectedOptions.length === 0 && classes.placeholder)}>{buttonLabel}</span>
+        </InputBase>
+      </Popover.Target>
 
-                  <div
-                    className={cn('ml-2 flex flex-row items-center', {
-                      'ml-6': showClearButton,
-                    })}
-                  >
-                    <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-                  </div>
-                </AnimateGenericFadeInOut>
-              )}
-            </AnimatePresence>
-          </Button>
-        </PopoverTrigger>
-
-        {/* This is placed outside the trigger since we can't have nested buttons. */}
-        {showClearButton && !loading && (
-          <div className="absolute top-0 right-8 bottom-0 flex items-center justify-center">
-            <button
-              type="button"
-              className="flex h-4 w-4 items-center justify-center rounded-full bg-muted-foreground/20"
-              onClick={() => onChange([])}
-            >
-              <XIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            </button>
-          </div>
-        )}
-      </div>
-
-      <PopoverContent className={cn('z-[50000000] w-full p-0', contentClassName)}>
+      <Popover.Dropdown className={cn(classes.dropdown, contentClassName)} onKeyDown={stopEscapeAtDropdown}>
         <Command>
           {enableSearch && <CommandInput placeholder={inputPlaceholder} />}
           <CommandEmpty>No value found.</CommandEmpty>
           <CommandGroup>
             {options.map((option, i) => (
-              <CommandItem key={i} onSelect={() => handleSelect(option.value)}>
-                <Check
-                  className={cn('mr-2 h-4 w-4', selectedValues.includes(option.value) ? 'opacity-100' : 'opacity-0')}
-                />
+              <CommandItem
+                key={i}
+                data-checked={selectedValues.includes(option.value) || undefined}
+                onSelect={() => handleSelect(option.value)}
+              >
+                <CheckIcon className={classes.check} aria-hidden />
                 {option.label}
               </CommandItem>
             ))}
           </CommandGroup>
         </Command>
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 }

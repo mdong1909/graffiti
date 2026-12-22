@@ -1,5 +1,5 @@
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { motion } from 'framer-motion';
+import { Center, SegmentedControl, VisuallyHidden } from '@mantine/core';
 import { Monitor, MoonStar, Sun } from 'lucide-react';
 import { Theme, useTheme } from 'remix-themes';
 
@@ -7,50 +7,29 @@ export const ThemeSwitcher = () => {
   const [theme, setTheme] = useTheme();
   const isMounted = useIsMounted();
 
+  // The saved theme is only known in the browser, so nothing is marked selected until then.
+  const value = !isMounted ? '' : theme === Theme.LIGHT ? 'light' : theme === Theme.DARK ? 'dark' : 'system';
+
   return (
-    <div className="flex items-center gap-x-1 rounded-full bg-muted p-1">
-      <button
-        type="button"
-        className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
-        onClick={() => setTheme(Theme.LIGHT)}
-      >
-        {isMounted && theme === Theme.LIGHT && (
-          <motion.div
-            className="absolute inset-0 rounded-full bg-background mix-blend-color-burn"
-            layoutId="selected-theme"
-          />
-        )}
-        <Sun className="h-5 w-5" />
-      </button>
-
-      <button
-        type="button"
-        className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
-        onClick={() => setTheme(Theme.DARK)}
-      >
-        {isMounted && theme === Theme.DARK && (
-          <motion.div
-            className="absolute inset-0 rounded-full bg-background mix-blend-exclusion"
-            layoutId="selected-theme"
-          />
-        )}
-
-        <MoonStar className="h-5 w-5" />
-      </button>
-
-      <button
-        type="button"
-        className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
-        onClick={() => setTheme(null)}
-      >
-        {isMounted && theme === null && (
-          <motion.div
-            className="absolute inset-0 rounded-full bg-background mix-blend-exclusion"
-            layoutId="selected-theme"
-          />
-        )}
-        <Monitor className="h-5 w-5" />
-      </button>
-    </div>
+    <SegmentedControl
+      radius="xl"
+      value={value}
+      onChange={(next) => setTheme(next === 'light' ? Theme.LIGHT : next === 'dark' ? Theme.DARK : null)}
+      data={OPTIONS.map(({ value: option, label, Icon }) => ({
+        value: option,
+        label: (
+          <Center>
+            <Icon size={18} aria-hidden />
+            <VisuallyHidden>{label}</VisuallyHidden>
+          </Center>
+        ),
+      }))}
+    />
   );
 };
+
+const OPTIONS = [
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: MoonStar },
+  { value: 'system', label: 'System', Icon: Monitor },
+];

@@ -18,6 +18,7 @@ import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Stack, Text, Title } from '@mantine/core';
 import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
@@ -25,6 +26,8 @@ import type { z } from 'zod';
 import { useCspNonce } from '~/utils/nonce';
 
 import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
+
+import classes from './admin-section.module.css';
 
 const ZBannerFormSchema = ZSiteSettingsBannerSchema;
 
@@ -84,20 +87,22 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
   return (
     <div>
-      <h2 className="font-semibold">Site Banner</h2>
-      <p className="mt-2 text-muted-foreground text-sm">
+      <Title order={2} size="h5">
+        Site Banner
+      </Title>
+      <Text mt="xs" size="sm" c="dimmed">
         The site banner is a message that is shown at the top of the site. It can be used to display important
         information to your users.
-      </p>
+      </Text>
 
       <Form {...form}>
-        <form className="mt-4 flex flex-col rounded-md" onSubmit={form.handleSubmit(onBannerUpdate)}>
-          <div className="mt-4 flex flex-col gap-4 md:flex-row">
+        <Stack component="form" gap={0} mt="md" onSubmit={form.handleSubmit(onBannerUpdate)}>
+          <div className={classes.bannerRow}>
             <FormField
               control={form.control}
               name="enabled"
               render={({ field }) => (
-                <FormItem className="flex-1">
+                <FormItem className={classes.grow}>
                   <FormLabel>Enabled</FormLabel>
 
                   <FormControl>
@@ -109,7 +114,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
               )}
             />
 
-            <fieldset className="flex flex-col gap-4 md:flex-row" disabled={!enabled} aria-disabled={!enabled}>
+            <fieldset className={classes.bannerColors} disabled={!enabled} aria-disabled={!enabled}>
               <FormField
                 control={form.control}
                 name="data.bgColor"
@@ -157,7 +162,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                   <FormLabel>Content</FormLabel>
 
                   <FormControl>
-                    <Textarea className="h-32 resize-none" {...field} />
+                    <Textarea className={classes.textarea} {...field} />
                   </FormControl>
 
                   <FormDescription>The content to show in the banner, HTML is allowed</FormDescription>
@@ -168,10 +173,10 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
             />
           </fieldset>
 
-          <Button type="submit" loading={isUpdateSiteSettingLoading} className="mt-4 justify-end self-end">
+          <Button type="submit" loading={isUpdateSiteSettingLoading} className={classes.submit}>
             Update Banner
           </Button>
-        </form>
+        </Stack>
       </Form>
     </div>
   );

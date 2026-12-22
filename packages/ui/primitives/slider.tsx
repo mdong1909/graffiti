@@ -1,24 +1,34 @@
-import * as SliderPrimitive from '@radix-ui/react-slider';
+import { Slider as MantineSlider } from '@mantine/core';
 import * as React from 'react';
 
-import { cn } from '../lib/utils';
+type SliderProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'dir'> & {
+  value?: Array<number>;
+  defaultValue?: Array<number>;
+  onValueChange?: (value: Array<number>) => void;
+  onValueCommit?: (value: Array<number>) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  name?: string;
+};
 
-const Slider = React.forwardRef<
-  React.ElementRef<typeof SliderPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
->(({ className, ...props }, ref) => (
-  <SliderPrimitive.Root
-    ref={ref}
-    className={cn('relative flex w-full touch-none select-none items-center', className)}
-    {...props}
-  >
-    <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
-      <SliderPrimitive.Range className="absolute h-full bg-primary" />
-    </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
-  </SliderPrimitive.Root>
-));
+// Radix's array-valued API on Mantine's single-thumb slider; every caller has one thumb.
+const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
+  ({ value, defaultValue, onValueChange, onValueCommit, ...props }, ref) => (
+    <MantineSlider
+      ref={ref}
+      size="sm"
+      label={null}
+      value={value?.[0]}
+      defaultValue={defaultValue?.[0]}
+      onChange={(next) => onValueChange?.([next])}
+      onChangeEnd={(next) => onValueCommit?.([next])}
+      {...props}
+    />
+  ),
+);
 
-Slider.displayName = SliderPrimitive.Root.displayName;
+Slider.displayName = 'Slider';
 
 export { Slider };

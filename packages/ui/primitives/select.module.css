@@ -1,0 +1,48 @@
+@layer ui {
+  .trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: start;
+  }
+
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .content {
+    box-shadow: var(--mantine-shadow-md);
+  }
+
+  .options {
+    max-height: 15rem;
+    overflow-y: auto;
+  }
+
+  .label {
+    padding: var(--combobox-option-padding);
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  .itemText {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -9,6 +9,8 @@ import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { useCurrentTeam } from '~/providers/team';
 
+import classes from './download-button.module.css';
+
 export type DocumentAuditLogDownloadButtonProps = {
   className?: string;
   envelopeId: string;
@@ -43,11 +45,11 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
 
   return (
     <Button
-      className={cn('w-full sm:w-auto', className)}
+      className={cn(classes.button, className)}
       loading={isPending}
       onClick={() => void onDownloadAuditLogsClick()}
     >
-      {!isPending && <DownloadIcon className="mr-1.5 h-4 w-4" />}
+      {!isPending && <DownloadIcon size={16} className={classes.icon} />}
       Download Audit Logs
     </Button>
   );

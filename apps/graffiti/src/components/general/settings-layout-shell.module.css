@@ -1,0 +1,119 @@
+@layer app {
+  .root {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The track keeps a constant width so revealing the thumb on hover doesn't shift layout. */
+  .sidebar {
+    flex-shrink: 0;
+    width: 100%;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-body);
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .sidebar:hover {
+    scrollbar-color: color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent) transparent;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: transparent;
+    background-clip: padding-box;
+    transition: background-color 200ms ease;
+  }
+
+  .sidebar:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent);
+  }
+
+  .sidebarInner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .desktopSidebar {
+    display: none;
+  }
+
+  .main {
+    position: relative;
+    flex: 1;
+    padding-inline: 1rem;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding-block: 1.5rem;
+  }
+
+  .root[data-width='wide'] .content {
+    max-width: 64rem;
+  }
+
+  @media (min-width: 768px) {
+    .root {
+      flex: 1;
+      flex-direction: row;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 20rem;
+      overflow-y: auto;
+      border-right: 1px solid var(--mantine-color-default-border);
+      border-bottom: 0;
+    }
+
+    .root[data-width='wide'] .sidebar {
+      width: 16rem;
+    }
+
+    .desktopSidebar {
+      display: block;
+    }
+
+    .mobileSidebar {
+      display: none;
+    }
+
+    .main {
+      overflow-y: auto;
+      padding-inline: 3rem;
+    }
+
+    .root[data-width='wide'] .main {
+      padding-inline: 1.5rem;
+    }
+
+    .main[data-size-container='true'] {
+      container-type: size;
+    }
+
+    .content {
+      padding-block: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .main {
+      padding-inline: 4rem;
+    }
+
+    .root[data-width='wide'] .main {
+      padding-inline: 2rem;
+    }
+  }
+}

@@ -6,8 +6,8 @@ import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import type { DataTableColumnDef, RowSelectionState } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Box, Group, Skeleton } from '@mantine/core';
 import { Link } from '@void/react';
 import { Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -25,6 +25,7 @@ import { formatDate } from '@graffiti/lib/utils/format-date';
 import { StackAvatarsWithTooltip } from '../general/stack-avatars-with-tooltip';
 import { DocumentsTableActionButton } from './documents-table-action-button';
 import { DocumentsTableActionDropdown } from './documents-table-action-dropdown';
+import classes from './tables.module.css';
 
 export type DocumentsTableProps = {
   data?: {
@@ -125,10 +126,10 @@ export const DocumentsTable = ({
         header: 'Actions',
         cell: ({ row }) =>
           (!row.original.deletedAt || isDocumentCompleted(row.original.status)) && (
-            <div className="flex items-center gap-x-4">
+            <Group gap="md" wrap="nowrap">
               <DocumentsTableActionButton row={row.original} />
               <DocumentsTableActionDropdown row={row.original} />
-            </div>
+            </Group>
           ),
       },
     );
@@ -153,7 +154,7 @@ export const DocumentsTable = ({
   };
 
   return (
-    <div className="relative">
+    <Box pos="relative">
       <DataTable
         columns={columns}
         data={results.data}
@@ -174,25 +175,25 @@ export const DocumentsTable = ({
             <>
               {enableSelection && (
                 <TableCell>
-                  <Skeleton className="h-4 w-4 rounded" />
+                  <Skeleton h={16} w={16} radius="sm" />
                 </TableCell>
               )}
               <TableCell>
-                <Skeleton className="h-4 w-40 rounded-full" />
+                <Skeleton h={16} w={160} radius="xl" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-20 rounded-full" />
+                <Skeleton h={16} w={80} radius="xl" />
               </TableCell>
-              <TableCell className="py-4">
-                <div className="flex w-full flex-row items-center">
-                  <Skeleton className="h-10 w-10 flex-shrink-0 rounded-full" />
-                </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-20 rounded-full" />
+              <TableCell className={classes.skeletonCell}>
+                <Group w="100%" gap={0} wrap="nowrap">
+                  <Skeleton h={40} w={40} circle className={classes.noShrink} />
+                </Group>
               </TableCell>
               <TableCell>
-                <Skeleton className="h-10 w-24 rounded" />
+                <Skeleton h={16} w={80} radius="xl" />
+              </TableCell>
+              <TableCell>
+                <Skeleton h={40} w={96} radius="sm" />
               </TableCell>
             </>
           ),
@@ -206,11 +207,11 @@ export const DocumentsTable = ({
       </DataTable>
 
       {isPending && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-          <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
+        <div className={classes.loadingOverlay}>
+          <Loader size={32} className={classes.spinner} />
         </div>
       )}
-    </div>
+    </Box>
   );
 };
 
@@ -242,24 +243,14 @@ const DataTableTitle = ({ row, teamUrl, teamEmail }: DataTableTitleProps) => {
     isCurrentTeamDocument,
   })
     .with({ isOwner: true }, { isCurrentTeamDocument: true }, () => (
-      <Link
-        href={toHref(formatPath)}
-        title={row.title}
-        className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]"
-      >
+      <Link href={toHref(formatPath)} title={row.title} className={classes.titleLink}>
         {row.title}
       </Link>
     ))
     .with({ isRecipient: true }, () => (
-      <Link
-        href={`/sign/${recipient?.token}`}
-        title={row.title}
-        className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]"
-      >
+      <Link href={`/sign/${recipient?.token}`} title={row.title} className={classes.titleLink}>
         {row.title}
       </Link>
     ))
-    .otherwise(() => (
-      <span className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]">{row.title}</span>
-    ));
+    .otherwise(() => <span className={classes.titleLink}>{row.title}</span>);
 };

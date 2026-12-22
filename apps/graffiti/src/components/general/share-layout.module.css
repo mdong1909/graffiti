@@ -1,0 +1,29 @@
+@layer app {
+  .main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 3rem 1rem;
+    overflow: hidden;
+  }
+
+  .content {
+    position: relative;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .main {
+      padding: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .main {
+      padding: 6rem;
+    }
+  }
+}

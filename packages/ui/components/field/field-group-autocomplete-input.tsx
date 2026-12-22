@@ -1,11 +1,12 @@
-import { Popover, PopoverContent } from '@graffiti/ui/primitives/popover';
-import { PopoverAnchor } from '@radix-ui/react-popover';
+import { Popover, PopoverAnchor, PopoverContent } from '@graffiti/ui/primitives/popover';
+import { Text } from '@mantine/core';
 import { PlusIcon } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Command, CommandGroup, CommandItem } from '../../primitives/command';
 import { Input } from '../../primitives/input';
+import classes from './field.module.css';
 
 const CREATE_GROUP_OPTION_VALUE = '__create_group__';
 
@@ -130,7 +131,6 @@ export const FieldGroupAutoCompleteInput = ({
         <PopoverAnchor asChild>
           <Input
             ref={inputRef}
-            className="w-full"
             placeholder={placeholder}
             value={searchQuery}
             disabled={disabled}
@@ -146,13 +146,13 @@ export const FieldGroupAutoCompleteInput = ({
 
         <PopoverContent
           align="start"
-          className="w-[var(--radix-popover-trigger-width)] p-0"
+          className={classes.autocompletePopover}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
           }}
         >
           <CommandGroup
-            className="max-h-[250px] overflow-y-auto"
+            className={classes.autocompleteGroup}
             // Keeps the focus in the input. Otherwise pressing on a suggestion would blur the
             // input, which commits the typed query before the suggestion is picked.
             onMouseDown={(event) => event.preventDefault()}
@@ -161,18 +161,24 @@ export const FieldGroupAutoCompleteInput = ({
               <CommandItem
                 key={option.groupId}
                 value={option.groupId}
-                className="cursor-pointer flex-col items-start gap-0.5"
+                className={classes.autocompleteOption}
                 onSelect={() => handleSelectOption(option)}
               >
-                <span className="font-medium">{option.groupId}</span>
-                <span className="text-muted-foreground text-xs">
+                <Text span fw={500} size="sm">
+                  {option.groupId}
+                </Text>
+                <Text span c="dimmed" size="xs">
                   {option.itemCount === 1 ? `${option.itemCount} item` : `${option.itemCount} items`}
-                </span>
+                </Text>
               </CommandItem>
             ))}
 
-            <CommandItem value={CREATE_GROUP_OPTION_VALUE} className="cursor-pointer" onSelect={handleCreateGroup}>
-              <PlusIcon className="mr-2 h-4 w-4" />
+            <CommandItem
+              value={CREATE_GROUP_OPTION_VALUE}
+              className={classes.autocompleteCreate}
+              onSelect={handleCreateGroup}
+            >
+              <PlusIcon className={classes.autocompleteCreateIcon} size={16} />
               Create Group
             </CommandItem>
           </CommandGroup>

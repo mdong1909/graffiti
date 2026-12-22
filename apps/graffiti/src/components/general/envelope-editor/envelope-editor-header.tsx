@@ -19,6 +19,8 @@ import { EnvelopeItemMatchTitlePopover } from './envelope-editor-match-title-pop
 import type { EnvelopeItemMatchTitlePrompt } from './envelope-editor-match-title-popover';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
 
+import classes from './envelope-editor-header.module.css';
+
 export default function EnvelopeEditorHeader() {
   const { envelope, isDocument, updateEnvelope, autosaveError, relativePath, editorConfig } =
     useCurrentEnvelopeEditor();
@@ -81,15 +83,15 @@ export default function EnvelopeEditorHeader() {
   };
 
   return (
-    <nav className="w-full border-border border-b bg-background px-4 py-3 md:px-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-1 items-center space-x-4">
+    <nav className={classes.nav}>
+      <div className={classes.bar}>
+        <div className={classes.start}>
           <Link href="/">
-            <BrandingLogo className="h-6 w-auto" />
+            <BrandingLogo className={classes.logo} />
           </Link>
-          <Separator orientation="vertical" className="h-6 shrink-0" />
+          <Separator orientation="vertical" className={classes.separator} />
 
-          <div className="flex min-w-0 items-center space-x-2">
+          <div className={classes.title}>
             <EnvelopeItemMatchTitlePopover prompt={matchTitlePrompt} onClose={() => setMatchTitlePrompt(null)}>
               <EnvelopeItemTitleInput
                 dataTestId="envelope-title-input"
@@ -110,27 +112,27 @@ export default function EnvelopeEditorHeader() {
             {envelope.type === EnvelopeType.DOCUMENT &&
               match(envelope.status)
                 .with(DocumentStatus.DRAFT, () => (
-                  <Badge variant="warning" className="shrink-0">
+                  <Badge variant="warning" className={classes.badge}>
                     Draft
                   </Badge>
                 ))
                 .with(DocumentStatus.PENDING, () => (
-                  <Badge variant="secondary" className="shrink-0">
+                  <Badge variant="secondary" className={classes.badge}>
                     Pending
                   </Badge>
                 ))
                 .with(DocumentStatus.COMPLETED, () => (
-                  <Badge variant="default" className="shrink-0">
+                  <Badge variant="default" className={classes.badge}>
                     Completed
                   </Badge>
                 ))
                 .with(DocumentStatus.REJECTED, () => (
-                  <Badge variant="destructive" className="shrink-0">
+                  <Badge variant="destructive" className={classes.badge}>
                     Rejected
                   </Badge>
                 ))
                 .with(DocumentStatus.CANCELLED, () => (
-                  <Badge variant="destructive" className="shrink-0">
+                  <Badge variant="destructive" className={classes.badge}>
                     Cancelled
                   </Badge>
                 ))
@@ -138,19 +140,20 @@ export default function EnvelopeEditorHeader() {
 
             {autosaveError && (
               <>
-                <Badge variant="destructive" className="shrink-0">
-                  <AlertTriangleIcon className="mr-2 h-4 w-4" />
+                <Badge variant="destructive" className={classes.badge}>
+                  <AlertTriangleIcon className={classes.icon} size={16} />
                   Sync failed, changes not saved
                 </Badge>
 
                 <button
                   type="button"
+                  className={classes.reload}
                   onClick={() => {
                     window.location.reload();
                   }}
                 >
-                  <Badge variant="destructive" className="shrink-0">
-                    <RefreshCwIcon className="mr-2 h-4 w-4" />
+                  <Badge variant="destructive" className={classes.badge}>
+                    <RefreshCwIcon className={classes.icon} size={16} />
                     Reload
                   </Badge>
                 </button>
@@ -159,14 +162,14 @@ export default function EnvelopeEditorHeader() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center space-x-2">
+        <div className={classes.end}>
           {allowAttachments && <DocumentAttachmentsPopover envelopeId={envelope.id} buttonSize="sm" />}
 
           {editorConfig.settings && (
             <EnvelopeEditorSettingsDialog
               trigger={
                 <Button variant="outline" size="sm">
-                  <SettingsIcon className="h-4 w-4" />
+                  <SettingsIcon size={16} />
                 </Button>
               }
             />
@@ -179,7 +182,7 @@ export default function EnvelopeEditorHeader() {
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
                     <Button size="sm">
-                      <SendIcon className="mr-2 h-4 w-4" />
+                      <SendIcon className={classes.icon} size={16} />
                       Send Document
                     </Button>
                   }
@@ -189,7 +192,7 @@ export default function EnvelopeEditorHeader() {
                   envelope={envelope}
                   trigger={
                     <Button size="sm">
-                      <SendIcon className="mr-2 h-4 w-4" />
+                      <SendIcon className={classes.icon} size={16} />
                       Resend Document
                     </Button>
                   }

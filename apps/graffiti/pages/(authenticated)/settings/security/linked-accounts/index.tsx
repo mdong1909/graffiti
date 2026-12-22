@@ -13,6 +13,7 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Box, Text } from '@mantine/core';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 
@@ -21,6 +22,7 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { authClient } from '../../../../../src/client/auth-client';
 import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
+import classes from '../../../../../src/components/pages/settings/settings-pages.module.css';
 
 export default function SettingsSecurityLinkedAccounts() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
@@ -61,7 +63,7 @@ export default function SettingsSecurityLinkedAccounts() {
     <div>
       <SettingsHeader title="Linked Accounts" subtitle="View and manage all login methods linked to your account." />
 
-      <div className="mt-4">
+      <Box mt="md">
         <DataTable
           columns={columns}
           data={results}
@@ -75,19 +77,19 @@ export default function SettingsSecurityLinkedAccounts() {
             component: (
               <>
                 <TableCell>
-                  <Skeleton className="h-4 w-40 rounded-full" />
+                  <Skeleton className={classes.skeletonWide} />
                 </TableCell>
                 <TableCell>
-                  <Skeleton className="h-4 w-24 rounded-full" />
+                  <Skeleton className={classes.skeletonNarrow} />
                 </TableCell>
                 <TableCell>
-                  <Skeleton className="h-8 w-16 rounded" />
+                  <Skeleton className={classes.skeletonButton} />
                 </TableCell>
               </>
             ),
           }}
         />
-      </div>
+      </Box>
     </div>
   );
 }
@@ -145,9 +147,12 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            You are about to remove the <span className="font-semibold">{provider}</span> login method from your
-            account.
+          <DialogDescription className={classes.spacedTop}>
+            You are about to remove the{' '}
+            <Text span fw={600}>
+              {provider}
+            </Text>{' '}
+            login method from your account.
           </DialogDescription>
         </DialogHeader>
 

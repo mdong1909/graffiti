@@ -18,6 +18,7 @@ import { toHref } from '~/client/href';
 import { logger } from '@graffiti/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+import classes from './envelope.module.css';
 
 export type EnvelopeUploadButtonProps = {
   className?: string;
@@ -119,7 +120,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   };
 
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn(classes.uploadButton, className)}>
       <DocumentUploadButton
         loading={isLoading}
         disabled={!user.emailVerified}

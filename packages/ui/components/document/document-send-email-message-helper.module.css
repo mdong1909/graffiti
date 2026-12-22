@@ -1,0 +1,15 @@
+@layer app {
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    list-style-position: inside;
+  }
+
+  .code {
+    padding: 0.25rem;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+  }
+}

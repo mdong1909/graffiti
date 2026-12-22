@@ -1,0 +1,40 @@
+@layer app {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.125rem;
+    font-weight: 400;
+    background: var(--mantine-color-default-hover);
+    border-radius: var(--mantine-radius-md);
+    cursor: pointer;
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+  }
+
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--mantine-radius-xs);
+    transition: background-color 150ms;
+  }
+
+  .icon[data-has-badge] {
+    margin-inline-start: 0.25rem;
+  }
+
+  .icon:hover {
+    background: color-mix(in srgb, var(--mantine-color-dimmed) 10%, transparent);
+  }
+
+  .icon:hover:active {
+    background: color-mix(in srgb, var(--mantine-color-dimmed) 20%, transparent);
+  }
+}

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Box, Divider, Group, Stack, Text } from '@mantine/core';
 import { Link } from '@void/react';
 import { Suspense } from 'react';
 import { useFateClient, useView } from 'react-fate';
@@ -30,6 +31,7 @@ import { AdminTagsSection } from '~/components/general/admin-tags-section';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminUserTeamsTable } from '~/components/tables/admin-user-teams-table';
+import classes from '~/components/pages/admin/admin-pages.module.css';
 
 import type { Props } from './[id].server';
 
@@ -126,13 +128,13 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <fieldset className="mt-4 flex w-full flex-col gap-y-4">
+          <Stack component="fieldset" mt="md" w="100%" gap="md" className={classes.fieldset}>
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground">Name</FormLabel>
+                  <FormLabel className={classes.dimmedLabel}>Name</FormLabel>
                   <FormControl>
                     <Input type="text" {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -145,7 +147,7 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground">Email</FormLabel>
+                  <FormLabel className={classes.dimmedLabel}>Email</FormLabel>
                   <FormControl>
                     <Input type="text" {...field} />
                   </FormControl>
@@ -159,10 +161,10 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground">Role</FormLabel>
+                  <FormLabel className={classes.dimmedLabel}>Role</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
-                      <SelectTrigger className="w-[200px]">
+                      <SelectTrigger className={classes.roleSelect}>
                         <SelectValue />
                       </SelectTrigger>
                     </FormControl>
@@ -176,30 +178,34 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
               )}
             />
 
-            <div className="mt-4">
+            <Box mt="md">
               <Button type="submit" loading={form.formState.isSubmitting}>
                 Update user
               </Button>
-            </div>
-          </fieldset>
+            </Box>
+          </Stack>
         </form>
       </Form>
 
-      <hr className="my-8" />
+      <Divider my="xl" />
 
       {IS_GRAFFITI_CLOUD() && (
         <>
           <AdminTagsSection subject={{ type: 'user', userId: user.id }} />
 
-          <hr className="my-8" />
+          <Divider my="xl" />
         </>
       )}
 
       <div>
-        <div className="mb-4 flex items-center justify-between">
+        <Group justify="space-between" mb="md">
           <div>
-            <h3 className="font-semibold text-lg leading-none tracking-tight">User Teams</h3>
-            <p className="mt-1.5 text-muted-foreground text-sm">Teams that this user is a member of and their roles.</p>
+            <Text component="h3" fw={600} size="lg" lh={1} className={classes.sectionTitle}>
+              User Teams
+            </Text>
+            <Text c="dimmed" size="sm" mt={6}>
+              Teams that this user is a member of and their roles.
+            </Text>
           </div>
 
           <AdminTeamCreateDialog
@@ -210,19 +216,19 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
               </Button>
             }
           />
-        </div>
+        </Group>
 
-        <Suspense fallback={<SpinnerBox className="py-8" />}>
+        <Suspense fallback={<SpinnerBox className={classes.spinnerBox} />}>
           <AdminUserTeamsTable userId={user.id} />
         </Suspense>
       </div>
 
-      <div className="mt-16 flex flex-col gap-4">
+      <Stack mt="4rem" gap="md">
         {user && user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
         {user && user.banned && <AdminUserEnableDialog userToEnable={user} />}
         {user && !user.banned && <AdminUserDisableDialog userToDisable={user} />}
         {user && <AdminUserDeleteDialog user={user} />}
-      </div>
+      </Stack>
     </div>
   );
 };

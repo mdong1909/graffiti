@@ -1,7 +1,6 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
-import { cn } from '@graffiti/ui/lib/utils';
 import { AlertTriangle, CheckCheckIcon, CheckIcon, Loader, MailOpen } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useState } from 'react';
@@ -18,6 +17,9 @@ import {
   documentAuditLogsRequest,
 } from '~/client/envelope/views';
 import { useCurrentTeam } from '~/providers/team';
+
+import cardClasses from './document-page-view-card.module.css';
+import classes from './document-page-view-recent-activity.module.css';
 
 export type DocumentPageViewRecentActivityProps = {
   envelopeId: string;
@@ -100,27 +102,23 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
   const hasNoActivity = pages.length === 1 && firstPage?.count === 0;
 
   return (
-    <section className="flex flex-col rounded-xl border border-border bg-widget dark:bg-background">
-      <div className="flex flex-row items-center justify-between border-b px-4 py-3">
-        <h1 className="font-medium text-foreground">Recent activity</h1>
+    <section className={cardClasses.card}>
+      <div className={cardClasses.header} data-bordered>
+        <h1 className={cardClasses.title}>Recent activity</h1>
 
         {/* Can add dropdown menu here for additional options. */}
       </div>
 
       {isLoading && (
-        <div className="flex h-full items-center justify-center py-16">
-          <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
+        <div className={classes.state}>
+          <Loader size={24} className={classes.spinner} />
         </div>
       )}
 
       {isLoadingError && (
-        <div className="flex h-full flex-col items-center justify-center py-16">
-          <p className="text-foreground/80 text-sm">Unable to load document history</p>
-          <button
-            type="button"
-            onClick={async () => refetch()}
-            className="mt-2 text-foreground/70 text-sm hover:text-muted-foreground"
-          >
+        <div className={classes.state}>
+          <p className={classes.errorText}>Unable to load document history</p>
+          <button type="button" onClick={async () => refetch()} className={classes.retry}>
             Click here to retry
           </button>
         </div>
@@ -128,30 +126,26 @@ export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentP
 
       <AnimateGenericFadeInOut>
         {data && (
-          <ul role="list" className="space-y-6 p-4">
+          <ul role="list" className={classes.timeline}>
             {hasNextPage && (
-              <li className="relative flex gap-x-4">
-                <div className="absolute top-0 -bottom-6 left-0 flex w-6 justify-center">
-                  <div className="w-px bg-border" />
+              <li className={classes.entry}>
+                <div className={classes.line}>
+                  <div className={classes.lineRule} />
                 </div>
 
-                <div className="relative flex h-6 w-6 flex-none items-center justify-center bg-widget">
-                  <div className="h-1.5 w-1.5 rounded-full bg-widget ring-1 ring-gray-300 dark:ring-neutral-600" />
+                <div className={classes.marker}>
+                  <div className={classes.dot} />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={async () => fetchNextPage()}
-                  className="text-foreground/70 text-xs hover:text-muted-foreground"
-                >
+                <button type="button" onClick={async () => fetchNextPage()} className={classes.loadMore}>
                   {isFetchingNextPage ? 'Loading...' : 'Load older activity'}
                 </button>
               </li>
             )}
 
             {hasNoActivity && (
-              <div className="flex items-center justify-center py-4">
-                <p className="text-muted-foreground/70 text-sm">No recent activity</p>
+              <div className={classes.empty}>
+                <p className={classes.emptyText}>No recent activity</p>
               </div>
             )}
 
@@ -193,53 +187,46 @@ const RecentActivityPage = ({
   return (
     <>
       {documentAuditLogs.map((auditLog, auditLogIndex) => (
-        <li key={auditLog.id} className="relative flex gap-x-4">
+        <li key={auditLog.id} className={classes.entry}>
           <div
-            className={cn(
-              isLastPage && auditLogIndex === documentAuditLogs.length - 1 ? 'h-6' : '-bottom-6',
-              'absolute top-0 left-0 flex w-6 justify-center',
-            )}
+            className={classes.line}
+            data-last={(isLastPage && auditLogIndex === documentAuditLogs.length - 1) || undefined}
           >
-            <div className="w-px bg-border" />
+            <div className={classes.lineRule} />
           </div>
 
-          <div className="relative flex h-6 w-6 flex-none items-center justify-center bg-widget text-foreground/40">
+          <div className={classes.marker} data-faded>
             {match(auditLog.type)
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED, () => (
-                <div className="rounded-full border border-gray-300 bg-widget p-1 dark:border-neutral-600">
-                  <CheckCheckIcon className="h-3 w-3" aria-hidden="true" />
+                <div className={classes.iconRing}>
+                  <CheckCheckIcon size={12} aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => (
-                <div className="rounded-full border border-gray-300 bg-widget p-1 dark:border-neutral-600">
-                  <CheckIcon className="h-3 w-3" aria-hidden="true" />
+                <div className={classes.iconRing}>
+                  <CheckIcon size={12} aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => (
-                <div className="rounded-full border border-gray-300 bg-widget p-1 dark:border-neutral-600">
-                  <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                <div className={classes.iconRing}>
+                  <AlertTriangle size={12} aria-hidden="true" />
                 </div>
               ))
               .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED, () => (
-                <div className="rounded-full border border-gray-300 bg-widget p-1 dark:border-neutral-600">
-                  <MailOpen className="h-3 w-3" aria-hidden="true" />
+                <div className={classes.iconRing}>
+                  <MailOpen size={12} aria-hidden="true" />
                 </div>
               ))
               .otherwise(() => (
-                <div className="h-1.5 w-1.5 rounded-full bg-widget ring-1 ring-gray-300 dark:ring-neutral-600" />
+                <div className={classes.dot} />
               ))}
           </div>
 
-          <p
-            className="flex-auto truncate py-0.5 text-muted-foreground text-xs leading-5 dark:text-muted-foreground/70"
-            title={formatDocumentAuditLogAction(auditLog, userId).description}
-          >
+          <p className={classes.description} title={formatDocumentAuditLogAction(auditLog, userId).description}>
             {formatDocumentAuditLogAction(auditLog, userId).description}
           </p>
 
-          <time className="flex-none py-0.5 text-muted-foreground text-xs leading-5 dark:text-muted-foreground/70">
-            {DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: 'short' })}
-          </time>
+          <time className={classes.time}>{DateTime.fromJSDate(auditLog.createdAt).toRelative({ style: 'short' })}</time>
         </li>
       ))}
     </>

@@ -1,0 +1,197 @@
+@layer app {
+  .authPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 28rem;
+    height: 70vh;
+    margin: 0 auto;
+  }
+
+  .fullWidth {
+    width: 100%;
+  }
+
+  .completeDescription {
+    max-width: 50ch;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .documentTitleBox {
+    padding: 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
+    text-align: center;
+  }
+
+  .fieldRow {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  .footerSpaced {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .fieldRow {
+      flex-direction: row;
+    }
+  }
+
+  .authButton {
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .disclosure {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .disclosureMore {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  .disclosureLink {
+    color: var(--mantine-primary-color-filled);
+    text-decoration: underline;
+  }
+
+  .attachmentsContent {
+    width: 24rem;
+  }
+
+  .attachment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 200ms;
+  }
+
+  .attachment:hover {
+    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
+  }
+
+  .attachmentIcon {
+    padding: 0.5rem;
+    border-radius: var(--mantine-radius-xs);
+    background-color: var(--mantine-color-default-hover);
+    line-height: 0;
+  }
+
+  .attachmentLabel {
+    display: block;
+    overflow: hidden;
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-sm);
+    text-decoration: underline;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .attachmentLabel:hover {
+    color: var(--mantine-color-text);
+  }
+
+  .attachmentOpen {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  .attachment:hover .attachmentOpen {
+    opacity: 1;
+  }
+
+  .icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .loaderBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 7rem;
+  }
+
+  .loaderPadded {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .spinner {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--mantine-color-dimmed);
+    animation: spin 1s linear infinite;
+  }
+
+  .boxH28 {
+    height: 7rem;
+  }
+
+  .selectMuted button {
+    background-color: var(--mantine-color-body);
+    color: var(--mantine-color-dimmed);
+  }
+
+  .resetFieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .stackFieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .iconButton {
+    width: 1.5rem;
+    height: 1.5rem;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .methodButton {
+    justify-content: flex-start;
+    height: auto;
+    padding: 1rem;
+  }
+
+  .methodText {
+    text-align: left;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Button } from '@graffiti/ui/primitives/button';
+import { Box, Center, Text, Title } from '@mantine/core';
 import { Link } from '@void/react';
 import { toHref } from '~/client/href';
 
@@ -14,18 +15,22 @@ export default function WaitingForTurnToSignPage(props: Props) {
   return (
     <>
       <RecipientBranding branding={branding} cspNonce={cspNonce} />
-      <div className="relative flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md text-center">
-          <h2 className="font-bold text-3xl tracking-tight">Waiting for Your Turn</h2>
+      <Center pos="relative" py={48} px="md">
+        <Box w="100%" maw="28rem" ta="center">
+          <Title order={2} fz={30} fw={700}>
+            Waiting for Your Turn
+          </Title>
 
-          <p className="mt-2 text-muted-foreground text-sm">
+          <Text c="dimmed" size="sm" mt="xs">
             It's currently not your turn to sign. You will receive an email with instructions once it's your turn to
             sign the document.
-          </p>
+          </Text>
 
-          <p className="mt-4 text-muted-foreground text-sm">Please check your email for updates.</p>
+          <Text c="dimmed" size="sm" mt="md">
+            Please check your email for updates.
+          </Text>
 
-          <div className="mt-4">
+          <Box mt="md">
             {documentPathForEditing ? (
               <Button variant="link" asChild>
                 <Link href={toHref(documentPathForEditing)}>Were you trying to edit this document instead?</Link>
@@ -35,9 +40,9 @@ export default function WaitingForTurnToSignPage(props: Props) {
                 <Link href="/">Return Home</Link>
               </Button>
             )}
-          </div>
-        </div>
-      </div>
+          </Box>
+        </Box>
+      </Center>
     </>
   );
 }
