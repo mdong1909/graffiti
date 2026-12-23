@@ -32,6 +32,7 @@ import {
 import { getMultipleEnvelopeWhere } from "./get-envelopes-by-ids.server";
 import { envelopeRecordId, parseEnvelopeRecordId } from "./record-ids.server";
 import { replaceSigner } from "./replace-signer.server";
+import { requestSignatures } from "./request-signatures.server";
 import { sendDocument } from "./send-document.server";
 import { updateEnvelope } from "./update-envelope.server";
 import { updateDocumentMeta } from "./upsert-document-meta.server";
@@ -91,6 +92,11 @@ export const ZReplaceSignerInputSchema = z.object({
 
 const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   reason: z.string().optional(),
+});
+
+export const ZRequestSignaturesInputSchema = z.object({
+  teamId: z.number().int(),
+  fileId: z.string().min(1),
 });
 
 export const ZDistributeEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
@@ -258,6 +264,28 @@ export const envelopeMutations = {
       });
 
       return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+    },
+  }),
+
+  "envelope.requestSignatures": viewerMutation({
+    type: "Envelope",
+    input: ZRequestSignaturesInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const { teamId, fileId } = input;
+
+      const envelope = await requestSignatures({
+        userId: viewer.id,
+        teamId,
+        fileId,
+        requestMetadata: ctx.metadata,
+      });
+
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(teamId, envelope.id),
+        selection,
+      );
     },
   }),
 

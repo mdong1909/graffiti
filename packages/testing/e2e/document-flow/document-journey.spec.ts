@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, envelopes, fields, files } from "@db/schema/index";
+import { envelopeItems, envelopes, fields, fileVersions } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
@@ -37,7 +37,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
 }) => {
   test.slow();
 
-  const { user, team } = await seedUser();
+  const { user } = await seedUser();
   const signerEmail = seedTestEmail();
 
   await apiSignin({
@@ -113,22 +113,10 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await page.goto("/esignature?status=COMPLETED");
   await expectDocumentTotal(page, 1);
 
-  await expect
-    .poll(
-      async () =>
-        await db
-          .select({
-            teamId: files.teamId,
-          })
-          .from(files)
-          .innerJoin(envelopeItems, eq(envelopeItems.fileId, files.id))
-          .where(eq(envelopeItems.envelopeId, envelopeId)),
-      { timeout: 30_000 },
-    )
-    .toEqual([{ teamId: team.id }]);
-
   await page.goto("/files");
   await waitForHydration(page, "tbody tr");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody tr")).toContainText("Ongoing");
   await page.locator("tbody tr").click();
   await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });
@@ -215,6 +203,17 @@ test("[DOCUMENT_FLOW]: a recipient rejects a document and the owner is told why"
         },
       ],
     });
+
+  // The stamped copy stays with the request, so Files keeps showing the upload.
+  const versions = await db
+    .select({
+      kind: fileVersions.kind,
+    })
+    .from(fileVersions)
+    .innerJoin(envelopeItems, eq(envelopeItems.fileId, fileVersions.fileId))
+    .where(eq(envelopeItems.envelopeId, document.id));
+
+  expect(versions).toEqual([{ kind: "UPLOADED" }]);
 
   await getDevInboxLink({
     to: user.email,

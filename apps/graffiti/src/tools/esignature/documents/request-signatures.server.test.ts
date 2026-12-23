@@ -1,0 +1,311 @@
+import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { DocumentStatus, RecipientRole, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { PDF } from "@libpdf/core";
+import { asc, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../../db/client";
+import {
+  envelopeItems,
+  envelopes,
+  files,
+  fileVersions,
+  vendors,
+} from "../../../../db/schema/index";
+import { seedFile } from "../../../../db/seed/files";
+import { seedTeamMember } from "../../../../db/seed/teams";
+import { seedUser } from "../../../../db/seed/users";
+import { assertFound } from "../../../../db/seed/utils";
+import { createTestDb } from "../../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
+import { addUploadedPdf } from "../../files/add-file.server";
+import { addSignedFiles } from "../pdf/add-signed-files.server";
+import { deleteDraftDocument } from "./delete-draft-document.server";
+import { UNSAFE_replaceEnvelopeItemPdf } from "./replace-envelope-item-pdf.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+const stored = new Map<string, Uint8Array>();
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+
+  setStorageProvider({
+    uploadFile: async ({ name, body }) => {
+      const key = `${stored.size}/${name}`;
+
+      stored.set(key, new Uint8Array(body));
+
+      return { key };
+    },
+    getFile: async (key) => stored.get(key) ?? null,
+    deleteFile: async (key) => {
+      stored.delete(key);
+    },
+  });
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const createPdf = async (password?: string) => {
+  const pdf = PDF.create();
+
+  pdf.addPage();
+
+  if (password) {
+    pdf.setProtection({
+      userPassword: password,
+    });
+  }
+
+  return await pdf.save();
+};
+
+const seedUpload = async (bytes?: Uint8Array) => {
+  const { user: owner, team } = await seedUser();
+  const upload = bytes ?? (await createPdf());
+  const { id } = await addUploadedPdf(owner.id, { name: "Lift contract.pdf", bytes: upload });
+
+  return { owner, teamId: team.id, fileId: id, upload };
+};
+
+const request = async (userId: number, teamId: number, fileId: string) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: "envelope.requestSignatures",
+    input: {
+      teamId,
+      fileId,
+    },
+    select: ["envelopeId"],
+  });
+
+const findItems = async (fileId: string) =>
+  await db.query.envelopeItems.findMany({
+    where: eq(envelopeItems.fileId, fileId),
+  });
+
+const findVersions = async (fileId: string) =>
+  await db.query.fileVersions.findMany({
+    where: eq(fileVersions.fileId, fileId),
+    orderBy: asc(fileVersions.createdAt),
+  });
+
+const requestItem = async ({ owner, teamId, fileId }: Awaited<ReturnType<typeof seedUpload>>) => {
+  expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+
+  return assertFound((await findItems(fileId))[0], "envelope item");
+};
+
+describe("envelope.requestSignatures", () => {
+  it("starts a draft named after the file, and leaves the upload as it was", async () => {
+    const seeded = await seedUpload();
+    const { envelopeId, title } = await requestItem(seeded);
+
+    const envelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    });
+    const [version, ...others] = await findVersions(seeded.fileId);
+
+    expect(envelope).toMatchObject({ status: "DRAFT", title: "Lift contract" });
+    expect(title).toBe("Lift contract");
+    expect(others).toEqual([]);
+    expect(stored.get(version.storageKey)).toEqual(seeded.upload);
+  });
+
+  it.each([DocumentStatus.DRAFT, DocumentStatus.PENDING, DocumentStatus.COMPLETED])(
+    "refuses a file whose request is %s",
+    async (status) => {
+      const seeded = await seedUpload();
+      const { owner, teamId, fileId } = seeded;
+      const { envelopeId } = await requestItem(seeded);
+
+      await db.update(envelopes).set({ status }).where(eq(envelopes.id, envelopeId));
+
+      expect(refusalCodeOf(await request(owner.id, teamId, fileId))).toBe("INVALID_REQUEST");
+      expect(await findItems(fileId)).toHaveLength(1);
+    },
+  );
+
+  it.each([DocumentStatus.REJECTED, DocumentStatus.CANCELLED])(
+    "starts again from the upload after a request was %s",
+    async (status) => {
+      const seeded = await seedUpload();
+      const { owner, teamId, fileId } = seeded;
+      const { envelopeId } = await requestItem(seeded);
+
+      await db.update(envelopes).set({ status }).where(eq(envelopes.id, envelopeId));
+
+      expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+      expect(await findItems(fileId)).toHaveLength(2);
+    },
+  );
+
+  it("refuses a council member, another estate's agent, and a signed file, and starts nothing", async () => {
+    const { teamId, fileId, owner } = await seedUpload();
+    const council = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+    const other = await seedUser();
+    const signed = await seedFile({ teamId });
+
+    stored.set(
+      assertFound((await findVersions(signed.id))[0], "version").storageKey,
+      new Uint8Array(),
+    );
+
+    const results = [
+      await request(council.id, teamId, fileId),
+      await request(other.user.id, teamId, fileId),
+      await request(other.user.id, other.team.id, fileId),
+      await request(owner.id, teamId, signed.id),
+    ];
+
+    expect(results.map(({ ok }) => ok)).toEqual(Array(4).fill(false));
+    expect([...(await findItems(fileId)), ...(await findItems(signed.id))]).toEqual([]);
+  });
+
+  it("refuses a PDF that needs a password", async () => {
+    const { owner, teamId, fileId } = await seedUpload(await createPdf("secret"));
+
+    expect(refusalCodeOf(await request(owner.id, teamId, fileId))).toBe("INVALID_DOCUMENT_FILE");
+    expect(await findItems(fileId)).toEqual([]);
+  });
+});
+
+describe("a draft request's file", () => {
+  it("stays when the draft is thrown away, and can be asked for again", async () => {
+    const seeded = await seedUpload();
+    const { owner, teamId, fileId } = seeded;
+    const { envelopeId } = await requestItem(seeded);
+
+    await deleteDraftDocument(envelopeId);
+
+    expect(await findVersions(fileId)).toHaveLength(1);
+    expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+  });
+
+  it("keeps its first upload when the PDF is replaced", async () => {
+    const seeded = await seedUpload();
+    const item = await requestItem(seeded);
+    const replacement = await createPdf();
+
+    await UNSAFE_replaceEnvelopeItemPdf({
+      envelope: {
+        id: item.envelopeId,
+        type: "DOCUMENT",
+        status: "DRAFT",
+        formValues: null,
+      },
+      envelopeItemId: item.id,
+      oldDocumentDataId: item.documentDataId,
+      data: {
+        file: new File([new Uint8Array(replacement)], "Newer.pdf", { type: "application/pdf" }),
+      },
+      user: seeded.owner,
+      apiRequestMetadata: { requestMetadata: {}, source: "app", auth: "session" },
+    });
+
+    const versions = await findVersions(seeded.fileId);
+
+    expect(versions.map(({ kind }) => kind)).toEqual(["UPLOADED", "UPLOADED"]);
+    expect(versions.map(({ storageKey }) => stored.get(storageKey))).toEqual([
+      seeded.upload,
+      replacement,
+    ]);
+  });
+});
+
+const signer = (name: string, userId: number | null = null) => ({
+  name,
+  userId,
+  role: RecipientRole.SIGNER,
+});
+
+const findFile = async (fileId: string) => {
+  const [file] = await db
+    .select({
+      signedAt: files.signedAt,
+      vendor: vendors.name,
+    })
+    .from(files)
+    .leftJoin(vendors, eq(vendors.id, files.vendorId))
+    .where(eq(files.id, fileId));
+
+  return file;
+};
+
+describe("a completed envelope's files", () => {
+  const SIGNED_AT = new Date("2026-12-23T04:00:00Z");
+
+  const complete = async (
+    fileId: string,
+    storageKey: string,
+    recipients = [signer("Up and Down Example")],
+    signedAt = SIGNED_AT,
+  ) => {
+    await db.transaction(async (tx) => {
+      await addSignedFiles(tx, {
+        recipients,
+        sealedFiles: [{ fileId, storageKey, contentPageCount: 1 }],
+        signedAt,
+      });
+    });
+  };
+
+  it("get the signed PDF once when the step runs twice, under the one signer from outside", async () => {
+    const { owner, fileId } = await seedUpload();
+    const recipients = [signer("Up and Down Example"), signer("Casey Example", owner.id)];
+
+    await complete(fileId, "sealed", recipients);
+    await complete(fileId, "sealed", recipients);
+
+    expect((await findVersions(fileId)).map(({ kind }) => kind)).toEqual(["UPLOADED", "SIGNED"]);
+    expect(await findFile(fileId)).toEqual({
+      signedAt: SIGNED_AT,
+      vendor: "Up and Down Example",
+    });
+  });
+
+  it("show a resealed PDF, and keep when it was signed", async () => {
+    const { owner, fileId } = await seedUpload();
+
+    await complete(fileId, "sealed");
+    await complete(fileId, "resealed", undefined, new Date("2027-01-01T00:00:00Z"));
+
+    const resealed = (await findVersions(fileId)).find(
+      ({ storageKey }) => storageKey === "resealed",
+    );
+
+    expect(
+      await callFateAs(owner.id, { kind: "query", name: "files", select: ["files.pdfId"] }),
+    ).toMatchObject({
+      data: {
+        files: {
+          items: [{ node: { pdfId: resealed?.id } }],
+        },
+      },
+    });
+    expect((await findFile(fileId)).signedAt).toEqual(SIGNED_AT);
+  });
+
+  it("keep the vendor a person gave, and don't guess between two signers", async () => {
+    const known = await seedUpload();
+    const unclear = await seedUpload();
+
+    await callFateAs(known.owner.id, {
+      kind: "mutation",
+      name: "file.update",
+      input: {
+        id: known.fileId,
+        vendor: "Chosen Example",
+      },
+      select: ["id"],
+    });
+    await complete(known.fileId, "known");
+    await complete(unclear.fileId, "unclear", [signer("Lee Lorem"), signer("Sam Sample")]);
+
+    expect((await findFile(known.fileId)).vendor).toBe("Chosen Example");
+    expect((await findFile(unclear.fileId)).vendor).toBeNull();
+  });
+});

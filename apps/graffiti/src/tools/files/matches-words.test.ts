@@ -20,6 +20,7 @@ const LIFTS = {
   endedBy: null,
   pdfId: "file_version_1",
   envelopeId: "envelope_1",
+  envelopeStatus: "COMPLETED",
 } as const;
 
 describe("matchesWords", () => {

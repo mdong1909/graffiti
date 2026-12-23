@@ -8,6 +8,7 @@ import {
   recipients,
 } from "@db/schema/index";
 import { seedBlankDocument } from "@db/seed/documents";
+import { seedFileCopy } from "@db/seed/files";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
@@ -131,7 +132,7 @@ const addContent = async (page: Page, teamId: number, envelopeId: string, envelo
  */
 const addSecondEnvelopeItem = async (
   envelopeId: string,
-  firstEnvelopeItem: { documentData: { data: string; initialData: string } },
+  firstEnvelopeItem: { fileId: string; documentData: { data: string; initialData: string } },
 ) => {
   const [documentData] = await db
     .insert(documentDatas)
@@ -149,6 +150,7 @@ const addSecondEnvelopeItem = async (
       title: "Second item",
       documentDataId: assertFound(documentData, "document data").id,
       order: 2,
+      fileId: await seedFileCopy(firstEnvelopeItem.fileId),
     })
     .returning();
 

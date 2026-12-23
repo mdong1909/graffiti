@@ -10,7 +10,8 @@ import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
-import { formatDocumentPath } from "../esignature/paths";
+import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
+import { formatDocumentEditPath, formatDocumentPath } from "../esignature/paths";
 import { formatDay } from "./format-day";
 import { getMissing } from "./get-missing";
 import type { FileRow } from "./views";
@@ -27,6 +28,7 @@ export const FileDetails = ({ file, onEdit, onEnd }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canTag = hasPermission(team.currentTeamRole, "files.tag");
   const canManage = hasPermission(team.currentTeamRole, "files.manage");
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
   const missing = getMissing(file);
 
   return (
@@ -34,6 +36,12 @@ export const FileDetails = ({ file, onEdit, onEnd }: FileDetailsProps) => {
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
       <FactGrid groups={getFacts(file)} />
       <Stack gap="sm">
+        {canSend && canRequestSignatures(file) && <RequestSignaturesButton fileId={file.id} />}
+        {canSend && file.envelopeId && file.envelopeStatus === "DRAFT" && (
+          <Button component={AppLink} href={formatDocumentEditPath(file.envelopeId)}>
+            Continue draft
+          </Button>
+        )}
         {missing.length > 0 && (
           <Notice tone="warning">Still missing: {WORDS.format(missing)}</Notice>
         )}
@@ -96,6 +104,11 @@ const ConfirmDates = ({ file }: Pick<FileDetailsProps, "file">) => {
     </Notice>
   );
 };
+
+/** It isn't signed, and its last request, if there was one, was refused or cancelled. */
+const canRequestSignatures = ({ signedOn, envelopeStatus }: FileRow) =>
+  signedOn === null &&
+  (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");
 
 /** It has dates that nobody has confirmed. */
 export const hasUncheckedDates = ({ startsOn, endsOn, areDatesConfirmed }: FileRow) =>

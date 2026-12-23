@@ -11,6 +11,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, gt, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
+import type { Tx } from "../../../../db/client";
 import {
   documentAuditLogs,
   documentDatas,
@@ -19,6 +20,7 @@ import {
   fields,
 } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
+import { addUploadedVersion, deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
@@ -80,7 +82,8 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   user,
   apiRequestMetadata,
 }: UnsafeReplaceEnvelopeItemPdfOptions): Promise<UnsafeReplaceEnvelopeItemPdfResult> => {
-  let buffer: Buffer = toBuffer(await data.file.arrayBuffer());
+  const uploaded = toBuffer(await data.file.arrayBuffer());
+  let buffer: Buffer = uploaded;
 
   if (envelope.formValues) {
     buffer = await insertFormValuesInPdf({ pdf: buffer, formValues: envelope.formValues });
@@ -97,10 +100,15 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     arrayBuffer: async () => normalized,
   });
 
+  const upload = await storeUpload({
+    name: data.file.name,
+    bytes: uploaded,
+  });
+
   let didFieldsChange = false;
   let didContentsChange = false;
 
-  const updatedEnvelopeItem = await db.transaction(async (tx) => {
+  const replacePdf = async (tx: Tx) => {
     await lockDraftEnvelope(tx, envelope.id);
 
     const [updatedItem] = await tx
@@ -118,6 +126,8 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
         message: "Envelope item not found",
       });
     }
+
+    await addUploadedVersion(tx, updatedItem.fileId, upload.storageKey);
 
     // Todo: Audit log if we're updating the title or order.
 
@@ -200,6 +210,12 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     );
 
     return updatedItem;
+  };
+
+  const updatedEnvelopeItem = await db.transaction(replacePdf).catch(async (error: unknown) => {
+    await deleteUnusedObjects([upload.storageKey]);
+
+    throw error;
   });
 
   // Delete the old DocumentData (now orphaned).

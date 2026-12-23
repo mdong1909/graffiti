@@ -89,6 +89,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "envelope.setContents": "esignature.send",
   "envelope.distribute": "esignature.send",
   "envelope.redistribute": "esignature.send",
+  "envelope.requestSignatures": "esignature.send",
   "envelope.cancel": "esignature.send",
   // The one change to who signs a document that is already out, and only for a signer whose account is off.
   "envelope.replaceSigner": "esignature.send",

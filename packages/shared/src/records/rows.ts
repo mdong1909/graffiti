@@ -130,7 +130,7 @@ export const EnvelopeItemSchema = z.object({
   order: zPostgresInteger(),
   documentDataId: z.string(),
   envelopeId: z.string(),
-  fileId: z.string().nullable(),
+  fileId: z.string(),
 });
 
 export const EnvelopeAttachmentSchema = z.object({

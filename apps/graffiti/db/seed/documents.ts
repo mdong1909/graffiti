@@ -36,9 +36,11 @@ import {
   envelopeItems,
   envelopes,
   fields,
+  files,
   recipients as recipientsTable,
   teams,
 } from "../schema/index";
+import { seedItemFile } from "./files";
 import { repoPath } from "./repo-path";
 import { seedStorageKey } from "./storage-objects";
 import { seedTeam } from "./teams";
@@ -130,6 +132,22 @@ const insertEnvelopeWithItem = async ({
     })
     .returning();
 
+  const fileId = await seedItemFile({
+    teamId,
+    uploadedById: envelope.userId,
+    name: envelope.title,
+    storageKey: documentData.initialData,
+  });
+
+  if (status === DocumentStatus.COMPLETED) {
+    await db
+      .update(files)
+      .set({
+        signedAt: completedAt ?? new Date(),
+      })
+      .where(eq(files.id, fileId));
+  }
+
   const [envelopeItem] = await db
     .insert(envelopeItems)
     .values({
@@ -138,6 +156,7 @@ const insertEnvelopeWithItem = async ({
       title,
       documentDataId: documentData.id,
       order: 1,
+      fileId,
     })
     .returning();
 
@@ -336,6 +355,10 @@ const seedTeamEnvelopeWithMeta = async (
               {
                 title: `[TEST] Document ${nanoid(8)} - Draft`,
                 documentDataId: documentData.id,
+                file: {
+                  name: "[TEST] Document",
+                  storageKey: documentData.initialData,
+                },
               },
             ],
           },
@@ -348,6 +371,10 @@ const seedTeamEnvelopeWithMeta = async (
             envelopeItems: [
               {
                 documentDataId: documentData.id,
+                file: {
+                  name: "[TEST] Template",
+                  storageKey: documentData.initialData,
+                },
               },
             ],
           },

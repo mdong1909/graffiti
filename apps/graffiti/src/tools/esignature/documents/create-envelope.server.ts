@@ -59,6 +59,8 @@ import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../../../server/user/find-user-by-provided-email";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
+import { linkFiles } from "./link-files.server";
+import type { ItemFile } from "./link-files.server";
 import { canSendInTeam } from "./team-membership.server";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
@@ -105,6 +107,7 @@ export type CreateEnvelopeOptions = {
       title?: string;
       documentDataId: string;
       order?: number;
+      file: ItemFile;
     }>;
     formValues?: TDocumentFormValues;
 
@@ -248,6 +251,7 @@ export const createEnvelope = async ({
           title: titleToUse.endsWith(".pdf") ? titleToUse.slice(0, -4) : titleToUse,
           documentDataId: newDocumentData.id,
           order: item.order,
+          file: item.file,
         };
       }),
     );
@@ -386,6 +390,12 @@ export const createEnvelope = async ({
     // an admin, and must not miss this one.
     await assertUserNotDisabledById({ userId: envelopeOwnerId, client: tx });
 
+    const fileIds = await linkFiles(tx, {
+      teamId,
+      uploadedById: userId,
+      itemFiles: envelopeItems.map(({ file }) => file),
+    });
+
     const createdEnvelopeItems =
       envelopeItems.length > 0
         ? await tx
@@ -397,6 +407,7 @@ export const createEnvelope = async ({
                 title: item.title || title,
                 order: item.order !== undefined ? item.order : i + 1,
                 documentDataId: item.documentDataId,
+                fileId: fileIds[i],
               })),
             )
             .returning()

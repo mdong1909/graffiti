@@ -5,6 +5,7 @@ import {
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
 } from "@db/seed/documents";
+import { seedFileCopy } from "@db/seed/files";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
@@ -42,6 +43,7 @@ async function addSecondEnvelopeItem(envelopeId: string) {
     title: `${firstItem.title} - Page 2`,
     documentDataId: assertFound(newDocumentData, "document data").id,
     order: 2,
+    fileId: await seedFileCopy(firstItem.fileId),
     envelopeId,
   });
 }

@@ -43,6 +43,7 @@ import {
   users,
 } from "../schema/index";
 import { seedPendingDocument } from "./documents";
+import { seedItemFile } from "./files";
 import { insertSeedPassword } from "./insert-user";
 import { repoPath } from "./repo-path";
 import { SEED_LOGO_KEY, seedStorageKey } from "./storage-objects";
@@ -118,7 +119,7 @@ const createSeedEnvelope = async ({
   userId: number;
   teamId: number;
   source: DocumentSource;
-  items: Array<{ title: string; documentDataId: string }>;
+  items: Array<{ title: string; documentData: { id: string; initialData: string } }>;
   recipient: { name: string; email: string };
 }) => {
   const [documentMeta] = await db.insert(documentMetas).values({}).returning();
@@ -141,13 +142,21 @@ const createSeedEnvelope = async ({
   const createdItems = await db
     .insert(envelopeItems)
     .values(
-      items.map((item, index) => ({
-        id: prefixedId("envelope_item"),
-        envelopeId: envelope.id,
-        title: item.title,
-        documentDataId: item.documentDataId,
-        order: index + 1,
-      })),
+      await Promise.all(
+        items.map(async (item, index) => ({
+          id: prefixedId("envelope_item"),
+          envelopeId: envelope.id,
+          title: item.title,
+          documentDataId: item.documentData.id,
+          order: index + 1,
+          fileId: await seedItemFile({
+            teamId,
+            uploadedById: userId,
+            name: item.title,
+            storageKey: item.documentData.initialData,
+          }),
+        })),
+      ),
     )
     .returning();
 
@@ -271,6 +280,12 @@ const insertExampleEnvelope = async ({
     title,
     documentDataId: documentData.id,
     order: 1,
+    fileId: await seedItemFile({
+      teamId: owner.team.id,
+      uploadedById: owner.user.id,
+      name: title,
+      storageKey: documentData.initialData,
+    }),
   });
 
   await db.insert(recipients).values({
@@ -475,7 +490,7 @@ export const seedFieldGroupsTestDocument = async ({
     userId,
     teamId,
     source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
-    items: [{ title: "field-groups", documentDataId: documentData.id }],
+    items: [{ title: "field-groups", documentData }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 
@@ -539,8 +554,8 @@ export const seedAlignmentTestDocument = async ({
     teamId,
     source: DocumentSource.DOCUMENT,
     items: [
-      { title: `alignment-pdf`, documentDataId: alignmentDocumentData.id },
-      { title: `field-meta-pdf`, documentDataId: fieldMetaDocumentData.id },
+      { title: `alignment-pdf`, documentData: alignmentDocumentData },
+      { title: `field-meta-pdf`, documentData: fieldMetaDocumentData },
     ],
     recipient: { name: recipientName, email: recipientEmail },
   });
@@ -609,7 +624,7 @@ export const seedContentAlignmentTestDocument = async ({
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [{ title: "content-alignment-pdf", documentDataId: documentData.id }],
+    items: [{ title: "content-alignment-pdf", documentData }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 
@@ -684,7 +699,7 @@ export const seedOverflowTestDocument = async ({
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [{ title: "field-overflow", documentDataId: overflowDocumentData.id }],
+    items: [{ title: "field-overflow", documentData: overflowDocumentData }],
     recipient: { name: recipientName, email: recipientEmail },
   });
 

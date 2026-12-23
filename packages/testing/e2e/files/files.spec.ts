@@ -1,13 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { db } from "@db/client";
+import {
+  envelopeItems,
+  envelopes,
+  fields,
+  files,
+  fileVersions,
+  recipients,
+} from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
-import { seedUser } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { asc, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { callFate } from "../fixtures/fate";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -141,4 +153,123 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await expect(panel.getByRole("definition").filter({ hasText: council.name })).toBeVisible();
   await expect(panel.getByText("Still missing")).toHaveCount(0);
+});
+
+test("[FILES]: an agent uploads a PDF and starts a request for signatures on it", async ({
+  page,
+}) => {
+  const { team } = await seedUser();
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+
+  await apiSignin({ page, email: agent.email, redirectPath: "/files" });
+  await waitForHydration(page, 'input[aria-label="Search files"]');
+  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
+  await rowOf(page, "example").click();
+
+  const panel = page.getByRole("dialog", { name: "example" });
+
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await panel.getByRole("button", { name: "Request signatures" }).click();
+  await page.waitForURL(/envelope_[a-z0-9]+\/edit/);
+  await expect(page.getByText("Recipients").first()).toBeVisible();
+
+  await page.goto("/files");
+  await waitForHydration(page, "tbody tr");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await rowOf(page, "example").click();
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("link", { name: "Continue draft" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Request signatures" })).toHaveCount(0);
+});
+
+test("[FILES]: two people asking for signatures on one file at once start one request", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
+  await waitForHydration(page, 'input[aria-label="Search files"]');
+  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
+  await expect(rowOf(page, "example")).toBeVisible();
+
+  const file = assertFound(
+    await db.query.files.findFirst({
+      where: eq(files.teamId, team.id),
+    }),
+    "file",
+  );
+
+  const results = await Promise.all(
+    Array.from(
+      { length: 4 },
+      async () =>
+        await callFate(page, {
+          kind: "mutation",
+          name: "envelope.requestSignatures",
+          input: {
+            teamId: team.id,
+            fileId: file.id,
+          },
+          select: ["envelopeId"],
+        }),
+    ),
+  );
+
+  expect(results.filter(({ ok }) => ok)).toHaveLength(1);
+  expect(
+    await db.query.envelopeItems.findMany({
+      where: eq(envelopeItems.fileId, file.id),
+    }),
+  ).toHaveLength(1);
+});
+
+test("[FILES]: sealing a contract signs its file, and sealing it again shows the newer PDF", async ({
+  page,
+}) => {
+  const { user: admin, team } = await seedUser();
+  const contract = await seedPendingDocument(admin, team.id, [seedTestEmail()]);
+  const { fileId } = contract.envelopeItems[0];
+
+  await db.delete(fields).where(eq(fields.envelopeId, contract.id));
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.SIGNED,
+    })
+    .where(eq(recipients.envelopeId, contract.id));
+  await apiSignin({ page, email: admin.email });
+
+  const seal = async () => {
+    const result = await callFate(page, {
+      kind: "mutation",
+      name: "adminDocument.reseal",
+      input: {
+        id: contract.id,
+      },
+      select: ["id"],
+    });
+
+    expect(result.ok).toBe(true);
+  };
+
+  const findKinds = async () => {
+    const versions = await db.query.fileVersions.findMany({
+      where: eq(fileVersions.fileId, fileId),
+      orderBy: asc(fileVersions.createdAt),
+    });
+
+    return versions.map(({ kind }) => kind);
+  };
+
+  await seal();
+  await expect.poll(findKinds, { timeout: 30_000 }).toEqual(["UPLOADED", "SIGNED"]);
+
+  const sealed = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, contract.id),
+  });
+
+  expect(sealed?.status).toBe("COMPLETED");
+
+  await seal();
+  await expect.poll(findKinds, { timeout: 30_000 }).toEqual(["UPLOADED", "SIGNED", "SIGNED"]);
 });

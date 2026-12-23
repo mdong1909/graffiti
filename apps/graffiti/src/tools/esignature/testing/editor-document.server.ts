@@ -7,6 +7,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { documentDatas, envelopeItems, fields, recipients } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
+import { seedFileCopy } from "../../../../db/seed/files";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { callFateAs } from "../../../server/fate/call-fate-as";
@@ -85,7 +86,7 @@ export const seedEditorDocument = async (
 
 /** Adds a file with the same contents as the document's first one. */
 export const addEnvelopeItem = async (envelopeId: string, order: number) => {
-  const { documentData } = assertFound(
+  const { documentData, fileId } = assertFound(
     await db.query.envelopeItems.findFirst({
       where: eq(envelopeItems.envelopeId, envelopeId),
       with: {
@@ -111,6 +112,7 @@ export const addEnvelopeItem = async (envelopeId: string, order: number) => {
       documentDataId: copy.id,
       order,
       envelopeId,
+      fileId: await seedFileCopy(fileId),
     })
     .returning();
 

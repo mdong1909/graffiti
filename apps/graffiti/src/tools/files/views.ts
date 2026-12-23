@@ -20,6 +20,7 @@ export const FileView = view<FileRecord>()({
   endedBy: true,
   pdfId: true,
   envelopeId: true,
+  envelopeStatus: true,
 });
 
 export const FileListView = {

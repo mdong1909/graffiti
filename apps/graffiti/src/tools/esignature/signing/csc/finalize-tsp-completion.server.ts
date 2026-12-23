@@ -18,6 +18,8 @@ import { db } from "../../../../../db/client";
 import { documentAuditLogs, documentDatas, envelopes } from "../../../../../db/schema/index";
 import type { DocumentData } from "../../../../../db/types";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
+import { addSignedFiles } from "../../pdf/add-signed-files.server";
+import type { SealedFile } from "../../pdf/add-signed-files.server";
 
 /**
  * TSP envelope finalisation step run from the `seal-document` job.
@@ -50,10 +52,9 @@ export type FinalizeTspEnvelopeCompletionOptions = {
   requestMetadata?: RequestMetadata;
 };
 
-type ArchivedItem = {
+type ArchivedItem = SealedFile & {
   /** Existing `envelopeItem.documentDataId` — target of the in-place update. */
   envelopeItemDataId: string;
-  uploadedData: string;
 };
 
 export const finalizeTspEnvelopeCompletion = async (
@@ -94,18 +95,22 @@ export const finalizeTspEnvelopeCompletion = async (
 
     archivedItems.push({
       envelopeItemDataId: envelopeItem.documentData.id,
-      uploadedData: uploaded.data,
+      fileId: envelopeItem.fileId,
+      storageKey: uploaded.data,
+      contentPageCount: pdfDoc.getPageCount(),
     });
   }
 
   // Single tx: per-item in-place data updates + envelope status flip +
   // completion audit log. `envelopeItem.documentDataId` is preserved; the
   // freshly-uploaded `DocumentData` rows orbit as orphans.
+  const completedAt = new Date();
+
   await db.transaction(async (tx) => {
-    for (const { envelopeItemDataId, uploadedData } of archivedItems) {
+    for (const { envelopeItemDataId, storageKey } of archivedItems) {
       await tx
         .update(documentDatas)
-        .set({ data: uploadedData })
+        .set({ data: storageKey })
         .where(eq(documentDatas.id, envelopeItemDataId));
     }
 
@@ -113,11 +118,17 @@ export const finalizeTspEnvelopeCompletion = async (
       .update(envelopes)
       .set({
         status: DocumentStatus.COMPLETED,
-        completedAt: new Date(),
+        completedAt,
       })
       .where(eq(envelopes.id, envelope.id));
 
     await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
+
+    await addSignedFiles(tx, {
+      recipients: envelope.recipients,
+      sealedFiles: archivedItems,
+      signedAt: completedAt,
+    });
   });
 };
 

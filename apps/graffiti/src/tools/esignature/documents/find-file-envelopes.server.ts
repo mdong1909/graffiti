@@ -1,17 +1,20 @@
-import { inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopeItems } from "../../../../db/schema/index";
+import { envelopeItems, envelopes } from "../../../../db/schema/index";
 
-/** The envelope each file was signed in, by the file's id. A file that was never in one is left out. */
+/** The last request for signatures on each file, by the file's id. A file that was never in one is left out. */
 export const findFileEnvelopes = async (fileIds: ReadonlyArray<string>) => {
-  const items = await db
-    .select({
+  const requests = await db
+    .selectDistinctOn([envelopeItems.fileId], {
       fileId: envelopeItems.fileId,
-      envelopeId: envelopeItems.envelopeId,
+      envelopeId: envelopes.id,
+      status: envelopes.status,
     })
     .from(envelopeItems)
-    .where(inArray(envelopeItems.fileId, [...fileIds]));
+    .innerJoin(envelopes, eq(envelopes.id, envelopeItems.envelopeId))
+    .where(inArray(envelopeItems.fileId, [...fileIds]))
+    .orderBy(envelopeItems.fileId, desc(envelopes.createdAt));
 
-  return new Map(items.map(({ fileId, envelopeId }) => [fileId, envelopeId]));
+  return new Map(requests.map((request) => [request.fileId, request]));
 };

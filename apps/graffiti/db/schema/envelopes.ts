@@ -118,8 +118,10 @@ export const envelopeItems = pgTable(
     envelopeId: text()
       .notNull()
       .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    // The file it is about. Null until the contract is completed and filed.
-    fileId: text().references(() => files.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    // The file it is about.
+    fileId: text()
+      .notNull()
+      .references(() => files.id, { onDelete: "restrict", onUpdate: "cascade" }),
   },
   (t) => [
     unique("EnvelopeItem_documentDataId_key").on(t.documentDataId),

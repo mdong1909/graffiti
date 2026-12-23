@@ -1,5 +1,6 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { and, eq } from "drizzle-orm";
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { fileVersions, files } from "../../../db/schema/index";
@@ -22,14 +23,37 @@ export const readFilePdf = async (userId: number, versionId: string) => {
     return null;
   }
 
-  const bytes = await getStorageProvider().getFile(file.storageKey);
+  return await readStored(file);
+};
+
+/** The newest upload of a team's file, signed or not, or null when the team has no such file. */
+export const readUpload = async (teamId: number, fileId: string) => {
+  const [file] = await db
+    .select({
+      storageKey: fileVersions.storageKey,
+      name: files.name,
+    })
+    .from(fileVersions)
+    .innerJoin(files, eq(files.id, fileVersions.fileId))
+    .where(
+      and(
+        eq(files.id, fileId),
+        eq(files.teamId, teamId),
+        eq(fileVersions.kind, FileVersionKind.UPLOADED),
+      ),
+    )
+    .orderBy(desc(fileVersions.createdAt))
+    .limit(1);
+
+  return file ? await readStored(file) : null;
+};
+
+const readStored = async ({ storageKey, name }: { storageKey: string; name: string }) => {
+  const bytes = await getStorageProvider().getFile(storageKey);
 
   if (!bytes) {
-    throw new Error(`File version ${versionId} is not in storage.`);
+    throw new Error(`${storageKey} is not in storage.`);
   }
 
-  return {
-    name: file.name,
-    bytes,
-  };
+  return { name, bytes };
 };

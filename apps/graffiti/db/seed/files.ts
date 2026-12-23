@@ -1,10 +1,35 @@
 import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
+import { insertUploadedFile } from "../../src/tools/files/add-file.server";
 import { db } from "../client";
 import { files, fileVersions, teams, vendors } from "../schema/index";
 import { assertFound } from "./utils";
+
+/** The file an envelope item is about, for one whose signing copy was seeded with `storageKey`. */
+export const seedItemFile = async (upload: {
+  teamId: number;
+  uploadedById: number;
+  name: string;
+  storageKey: string;
+}) => await db.transaction(async (tx) => await insertUploadedFile(tx, upload));
+
+/** A file with the same upload as another, for a second item of an envelope. */
+export const seedFileCopy = async (fileId: string) => {
+  const [source] = await db
+    .select({
+      teamId: files.teamId,
+      uploadedById: files.uploadedById,
+      name: files.name,
+      storageKey: fileVersions.storageKey,
+    })
+    .from(files)
+    .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
+    .where(and(eq(files.id, fileId), eq(fileVersions.kind, FileVersionKind.UPLOADED)));
+
+  return await seedItemFile(assertFound(source, "upload"));
+};
 
 type SeedFileOptions = {
   teamId: number;

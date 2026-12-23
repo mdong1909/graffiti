@@ -12,6 +12,7 @@ import type { z } from "zod";
 import { db } from "../../../../db/client";
 import { teams } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
+import { deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
 
@@ -77,7 +78,8 @@ export const createEnvelopeFromUpload = async ({
   // For each file: validate it is a PDF, normalize, then upload.
   const envelopeItems = await Promise.all(
     files.map(async (file) => {
-      let pdf = await readPdfUpload(file);
+      const uploaded = await readPdfUpload(file);
+      let pdf = uploaded;
 
       if (formValues) {
         pdf = await insertFormValuesInPdf({
@@ -90,7 +92,7 @@ export const createEnvelopeFromUpload = async ({
         flattenForm: true,
       });
 
-      const { documentData, filePageCount } = await putPdfFileServerSide({
+      const { documentData } = await putPdfFileServerSide({
         name: file.name,
         type: "application/pdf",
         arrayBuffer: async () => normalized,
@@ -99,7 +101,10 @@ export const createEnvelopeFromUpload = async ({
       return {
         title: file.name,
         documentDataId: documentData.id,
-        pageCount: filePageCount,
+        file: await storeUpload({
+          name: file.name,
+          bytes: uploaded,
+        }),
       };
     }),
   );
@@ -149,6 +154,10 @@ export const createEnvelopeFromUpload = async ({
     attachments,
     meta,
     requestMetadata: apiRequestMetadata,
+  }).catch(async (error: unknown) => {
+    await deleteUnusedObjects(envelopeItems.map(({ file }) => file.storageKey));
+
+    throw error;
   });
 
   return {

@@ -38,6 +38,8 @@ import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { putFileServerSide } from "../../../server/upload/put-file";
 import { loadContentImages } from "../editor/load-content-images.server";
 import { finalizeTspEnvelopeCompletion } from "../signing/csc/finalize-tsp-completion.server";
+import { addSignedFiles } from "./add-signed-files.server";
+import type { SealedFile } from "./add-signed-files.server";
 import { generateAuditLogPdf } from "./generate-audit-log-pdf.server";
 import { generateCertificatePdf } from "./generate-certificate-pdf.server";
 import { insertPageOverlays } from "./insert-page-overlay.server";
@@ -161,10 +163,12 @@ export const run = async ({
       });
     });
   } else {
-    const newDocumentData: Array<{ oldDocumentDataId: string; newDocumentDataId: string }> = [];
+    const sealedItems: Array<
+      SealedFile & { oldDocumentDataId: string; newDocumentDataId: string }
+    > = [];
 
     for (const itemId of itemIds) {
-      const { unsignedKey } = await io.runTask(`render-${itemId}`, async () => {
+      const { unsignedKey, contentPageCount } = await io.runTask(`render-${itemId}`, async () => {
         const envelope = await loadSealEnvelope(envelopeId);
 
         return await renderEnvelopeItem({
@@ -189,14 +193,15 @@ export const run = async ({
         return await storeSealedEnvelopeItem({ envelope, itemId, signedKey, unsignedKey });
       });
 
-      newDocumentData.push(result);
+      sealedItems.push({ ...result, storageKey: signedKey, contentPageCount });
     }
 
     await io.runTask("finalize-seal", async () => {
       const finalEnvelopeStatus = isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED;
+      const completedAt = new Date();
 
       await db.transaction(async (tx) => {
-        for (const { oldDocumentDataId, newDocumentDataId } of newDocumentData) {
+        for (const { oldDocumentDataId, newDocumentDataId } of sealedItems) {
           await tx
             .update(envelopeItemsTable)
             .set({
@@ -214,11 +219,22 @@ export const run = async ({
           .update(envelopes)
           .set({
             status: finalEnvelopeStatus,
-            completedAt: new Date(),
+            completedAt,
           })
           .where(eq(envelopes.id, envelopeId));
 
         await tx.insert(documentAuditLogs).values(createCompletedAuditLog());
+
+        // The stamped copy of a refused contract stays with its envelope.
+        if (!isRejected) {
+          await addSignedFiles(tx, {
+            recipients: await tx.query.recipients.findMany({
+              where: eq(recipients.envelopeId, envelopeId),
+            }),
+            sealedFiles: sealedItems,
+            signedAt: completedAt,
+          });
+        }
       });
     });
   }
@@ -235,15 +251,6 @@ export const run = async ({
       payload: {
         envelopeId,
         requestMetadata,
-      },
-    });
-  }
-
-  if (!isRejected) {
-    await io.triggerJob("file-completed-envelope", {
-      name: "internal.file-completed-envelope",
-      payload: {
-        envelopeId,
       },
     });
   }
@@ -367,7 +374,7 @@ const renderEnvelopeItem = async ({
     ]);
   }
 
-  const unsignedBytes = await decorateEnvelopeItemPdf({
+  const { bytes: unsignedBytes, contentPageCount } = await decorateEnvelopeItemPdf({
     envelopeItemFields: originalEnvelopeItem.field,
     // Contents are inserted into the PDF when the envelope is sent, so the current bytes already
     // carry them and must not be drawn again. Only a reseal starts over from the `initialData` and
@@ -386,7 +393,7 @@ const renderEnvelopeItem = async ({
     arrayBuffer: async () => unsignedBytes,
   });
 
-  return { unsignedKey };
+  return { unsignedKey, contentPageCount };
 };
 
 type SignEnvelopeItemOptions = {
@@ -455,6 +462,7 @@ const storeSealedEnvelopeItem = async ({
   return {
     oldDocumentDataId: envelopeItem.documentData.id,
     newDocumentDataId: newDocumentData.id,
+    fileId: envelopeItem.fileId,
   };
 };
 
@@ -522,5 +530,8 @@ const decorateEnvelopeItemPdf = async ({
   // create native arcoFields
   pdfDoc.flattenAll();
 
-  return await pdfDoc.save({ useXRefStream: true });
+  return {
+    bytes: await pdfDoc.save({ useXRefStream: true }),
+    contentPageCount: documentPageCount,
+  };
 };

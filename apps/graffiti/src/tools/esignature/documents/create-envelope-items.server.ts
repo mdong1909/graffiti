@@ -9,8 +9,11 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
+import type { Tx } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
+import { deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
+import { linkFiles } from "./link-files.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeCreateEnvelopeItemsOptions = {
@@ -46,7 +49,8 @@ export const UNSAFE_createEnvelopeItems = async ({
   // For each file: normalize, then upload.
   const envelopeItemsToCreate = await Promise.all(
     files.map(async ({ file, orderOverride, clientId }, index) => {
-      let buffer: Buffer = toBuffer(await file.arrayBuffer());
+      const uploaded = toBuffer(await file.arrayBuffer());
+      let buffer: Buffer = uploaded;
 
       if (envelope.formValues) {
         buffer = await insertFormValuesInPdf({ pdf: buffer, formValues: envelope.formValues });
@@ -68,20 +72,31 @@ export const UNSAFE_createEnvelopeItems = async ({
         clientId,
         documentDataId: documentData.id,
         order: orderOverride ?? currentHighestOrderValue + index + 1,
+        file: await storeUpload({
+          name: file.name,
+          bytes: uploaded,
+        }),
       };
     }),
   );
 
-  return await db.transaction(async (tx) => {
+  const createItems = async (tx: Tx) => {
     await lockDraftEnvelope(tx, envelope.id);
 
+    const fileIds = await linkFiles(tx, {
+      teamId: envelope.teamId,
+      uploadedById: user.id,
+      itemFiles: envelopeItemsToCreate.map(({ file }) => file),
+    });
+
     await tx.insert(envelopeItems).values(
-      envelopeItemsToCreate.map((item) => ({
+      envelopeItemsToCreate.map((item, index) => ({
         id: item.id,
         envelopeId: envelope.id,
         title: item.title,
         documentDataId: item.documentDataId,
         order: item.order,
+        fileId: fileIds[index],
       })),
     );
 
@@ -121,5 +136,11 @@ export const UNSAFE_createEnvelopeItems = async ({
         clientId,
       };
     });
+  };
+
+  return await db.transaction(createItems).catch(async (error: unknown) => {
+    await deleteUnusedObjects(envelopeItemsToCreate.map(({ file }) => file.storageKey));
+
+    throw error;
   });
 };

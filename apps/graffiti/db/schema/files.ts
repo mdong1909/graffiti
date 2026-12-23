@@ -116,16 +116,18 @@ export const fileVersions = pgTable(
       .references(() => files.id, { onDelete: "cascade", onUpdate: "cascade" }),
     kind: fileVersionKindEnum().notNull(),
     // The R2 object key.
-    storageKey: text().notNull().unique(),
-    // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
+    storageKey: text().notNull(),
+    // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none,
+    // and for a contract sealed before this was kept.
     contentPageCount: integer(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
-    index("FileVersion_fileId_idx").on(t.fileId),
+    // Sealing can run its last step again. Two files can share an object: duplicated requests used to.
+    uniqueIndex("FileVersion_fileId_storageKey_key").on(t.fileId, t.storageKey),
     check(
       "FileVersion_contentPageCount_check",
-      sql`(${t.kind} = 'SIGNED') = (${t.contentPageCount} IS NOT NULL)`,
+      sql`${t.kind} = 'SIGNED' OR ${t.contentPageCount} IS NULL`,
     ),
   ],
 );

@@ -2,7 +2,7 @@ import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
 import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -12,13 +12,20 @@ import { requireFilesTeam } from "./require-files-team.server";
 
 const PDF_TYPE = "application/pdf";
 
-/** Adds what someone uploaded to their estate's files, its bytes kept exactly as they came. The caller checks it is a PDF. */
-export const addUploadedPdf = async (
-  userId: number,
-  { name, bytes }: { name: string; bytes: Uint8Array },
-) => {
-  const teamId = await requireFilesTeam(userId, "files.upload");
+/** What someone uploaded, already in storage. */
+export type StoredUpload = {
+  name: string;
+  storageKey: string;
+};
 
+/** Stores a PDF's bytes exactly as they came. */
+export const storeUpload = async ({
+  name,
+  bytes,
+}: {
+  name: string;
+  bytes: Uint8Array;
+}): Promise<StoredUpload> => {
   const fileName = toFileName(name);
 
   const { data: storageKey } = await putFileServerSide({
@@ -27,72 +34,125 @@ export const addUploadedPdf = async (
     arrayBuffer: async () => bytes,
   });
 
+  return { name: fileName, storageKey };
+};
+
+/** Adds what someone uploaded to their estate's files. The caller checks it is a PDF. */
+export const addUploadedPdf = async (
+  userId: number,
+  upload: { name: string; bytes: Uint8Array },
+) => {
+  const teamId = await requireFilesTeam(userId, "files.upload");
+  const stored = await storeUpload(upload);
+
   try {
-    return await db.transaction(async (tx) => {
-      const [file] = await tx
-        .insert(files)
-        .values({
-          teamId,
-          uploadedById: userId,
-          contentType: PDF_TYPE,
-          name: fileName,
-        })
-        .returning({
-          id: files.id,
-        });
-
-      await tx.insert(fileVersions).values({
-        fileId: file.id,
-        kind: FileVersionKind.UPLOADED,
-        storageKey,
-      });
-
-      return file;
-    });
+    return await db.transaction(async (tx) => ({
+      id: await insertUploadedFile(tx, {
+        ...stored,
+        teamId,
+        uploadedById: userId,
+      }),
+    }));
   } catch (error) {
-    await deleteUnusedObjects([storageKey]);
+    await deleteUnusedObjects([stored.storageKey]);
 
     throw error;
   }
 };
 
-type SignedPdf = {
-  teamId: number;
-  uploadedById: number;
-  name: string;
-  signedAt: Date;
-  /** Null when it isn't clear who it is. */
-  vendorName: string | null;
-  /** Files keeps this object, so it must be a copy nothing else uses. */
-  storageKey: string;
-  contentPageCount: number;
-};
-
-/** Adds a PDF that was signed here, and gives the file's id. */
-export const addSignedPdf = async (
+/** Adds a stored upload as a file of its own, and gives the file's id. */
+export const insertUploadedFile = async (
   tx: Tx,
-  { vendorName, storageKey, contentPageCount, ...file }: SignedPdf,
+  {
+    teamId,
+    uploadedById,
+    name,
+    storageKey,
+  }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
   const [{ id }] = await tx
     .insert(files)
     .values({
-      ...file,
+      teamId,
+      uploadedById,
       contentType: PDF_TYPE,
-      vendorId: vendorName === null ? null : await findOrCreateVendor(tx, file.teamId, vendorName),
+      name: toFileName(name),
     })
     .returning({
       id: files.id,
     });
 
-  await tx.insert(fileVersions).values({
-    fileId: id,
-    kind: FileVersionKind.SIGNED,
-    storageKey,
-    contentPageCount,
-  });
+  await addUploadedVersion(tx, id, storageKey);
 
   return id;
 };
+
+/** Puts a newer upload in place of a file's last one, which is kept. */
+export const addUploadedVersion = async (tx: Tx, fileId: string, storageKey: string) => {
+  await tx.insert(fileVersions).values({
+    fileId,
+    kind: FileVersionKind.UPLOADED,
+    storageKey,
+  });
+};
+
+type SignedVersion = {
+  fileId: string;
+  /** Nothing may change or delete this object afterwards. */
+  storageKey: string;
+  contentPageCount: number;
+  signedAt: Date;
+  /** Null when it isn't clear who it is. */
+  vendorName: string | null;
+};
+
+/** Gives a file its signed PDF. Does nothing when it has this one already. */
+export const addSignedVersion = async (
+  tx: Tx,
+  { fileId, storageKey, contentPageCount, signedAt, vendorName }: SignedVersion,
+) => {
+  const [file] = await tx
+    .select({
+      teamId: files.teamId,
+      signedAt: files.signedAt,
+      vendorId: files.vendorId,
+    })
+    .from(files)
+    .where(eq(files.id, fileId))
+    .for("no key update");
+
+  await tx
+    .insert(fileVersions)
+    .values({
+      fileId,
+      kind: FileVersionKind.SIGNED,
+      storageKey,
+      contentPageCount,
+    })
+    .onConflictDoNothing();
+
+  await tx
+    .update(files)
+    .set({
+      signedAt: file.signedAt ?? signedAt,
+      vendorId:
+        file.vendorId ??
+        (vendorName === null ? null : await findOrCreateVendor(tx, file.teamId, vendorName)),
+    })
+    .where(eq(files.id, fileId));
+};
+
+/** Locks the team's files, out of `ids`, until the transaction ends. Lock an envelope before its files, never after. */
+export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<string>) =>
+  await tx
+    .select({
+      id: files.id,
+      signedAt: files.signedAt,
+    })
+    .from(files)
+    .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids])))
+    .orderBy(asc(files.id))
+    .for("no key update");
 
 /** Deletes the stored objects, out of `storageKeys`, that no file uses. */
 export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) => {

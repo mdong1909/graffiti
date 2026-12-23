@@ -38,7 +38,7 @@ export const findFiles = async ({ teamId, ids, now }: FindFilesOptions) => {
     .where(and(eq(files.teamId, teamId), ids && inArray(files.id, [...ids])))
     .orderBy(desc(files.createdAt), asc(files.id));
 
-  const envelopeIds = await findFileEnvelopes(rows.map(({ file }) => file.id));
+  const requests = await findFileEnvelopes(rows.map(({ file }) => file.id));
   const timeZone = await getEstateTimeZone(teamId);
   const today = getDay(now, timeZone);
 
@@ -59,7 +59,8 @@ export const findFiles = async ({ teamId, ids, now }: FindFilesOptions) => {
     endedOn: file.endedAt && getDay(file.endedAt, timeZone),
     endedBy,
     pdfId,
-    envelopeId: envelopeIds.get(file.id) ?? null,
+    envelopeId: requests.get(file.id)?.envelopeId ?? null,
+    envelopeStatus: requests.get(file.id)?.status ?? null,
   }));
 };
 
