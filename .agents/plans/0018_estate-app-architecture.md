@@ -6,7 +6,7 @@ status: approved, with the questions at the end still open
 
 ## What this is for
 
-The whole-app plan: what every feature shares, how features connect, and what order to build them in. It stays short on purpose. Each feature gets its own plan for its screens and details, and [`0017_esignature-feature.md`](0017_esignature-feature.md) is the first. The owner's decisions are listed there and hold here too.
+The whole-app plan: what every feature shares, how features connect, and what order to build them in. It stays short on purpose. Each feature gets its own plan for its screens and details, starting with [`0017_esignature-feature.md`](0017_esignature-feature.md) and [`0019_documents-feature.md`](0019_documents-feature.md). The owner's decisions are listed there and hold here too.
 
 `ARCHITECTURE.md` describes the code as it is now. This describes where it is going.
 
@@ -42,7 +42,7 @@ Two rules hold it together:
 | Account    | Better Auth `user` | Unchanged                                                                                                                      |
 | Membership | `TeamMember`       | A person's role (admin, agent or council), when it started, and when it ended                                                  |
 | Invite     | `TeamMemberInvite` | Email and role; the only way to get an account                                                                                 |
-| Vendor     | nothing            | A company and its contacts, with no account. Arrives with tenders; until then a vendor is a name and email on a contract       |
+| Vendor     | nothing            | A company, with no account. Documents adds it as a name; tenders adds its contacts                                             |
 
 - **People leave; they are never deleted.** Ending a membership switches the account off and keeps the row. That covers an employee leaving, a council term ending and a change of managing agent.
 - **The estate must not belong to a person.** Today `Team.ownerUserId` cascades, and `deleteUser` tears down every team the user owns. People can also delete their own account from settings. With one estate, the owner doing either would delete all of its records. Closing this is part of step 5 of the esignature plan.
@@ -120,7 +120,7 @@ Unchanged: one Workflow runs every job, and each job lives with its tool. Emails
 | ------------ | -------------------------------------------- | ---------------------------------------------------------------------- |
 | `esignature` | Contracts, signers, fields, signing evidence | Documents, to file a completed contract                                |
 | `tasks`      | Nothing at first                             | Every tool's waiting list                                              |
-| `documents`  | Folders, filed documents and their versions  | Nothing                                                                |
+| `documents`  | Filed documents, areas of work and vendors   | Nothing                                                                |
 | `attendance` | Clock-ins, clock-outs and corrections        | Nothing                                                                |
 | `tenders`    | Tenders, bids, votes and the award           | Documents, for bid files; `esignature`, to draft the winner's contract |
 | `feed`       | Nothing                                      | Events                                                                 |
@@ -143,7 +143,7 @@ Steps 5 to 7 work without tenders. Until that tool exists, the agent starts at s
 
 ### Notes for each later plan
 
-- **Documents** takes folders over from signing, which has its own today (`Folder`). It also needs a way to export everything, since the estate owns its data.
+- **Documents** has no folders: people find things by search and filters. Signing keeps its own `Folder`. Documents also needs a way to export everything, since the estate owns its data.
 - **Attendance** records are never edited. A correction is a new entry with a reason and who made it. Location is personal data: take it only at the moment of clocking in, and say so on the screen.
 - **Tenders** gives outsiders a link that can submit, so it needs the protections signing links have: hard to guess, limited to one tender, expiring and rate-limited. Bids stay sealed until the tender closes, for the agent too.
 - **Feed** is one page over events. If it needs its own table, something has gone wrong.
@@ -153,13 +153,13 @@ Steps 5 to 7 work without tenders. Until that tool exists, the agent starts at s
 |     | What                            | Why here                                                                    |
 | --- | ------------------------------- | --------------------------------------------------------------------------- |
 | 1   | `esignature`, all 11 steps      | The first real use. Also delivers the estate, people, roles and permissions |
-| 2   | Events, notifications and tasks | Every later tool plugs into them. Signing is the first to report            |
-| 3   | `documents`                     | Contracts are being completed and need a home                               |
+| 2   | `documents`                     | Contracts are being completed and need a home                               |
+| 3   | Events, notifications and tasks | Every later tool plugs into them. Signing and documents report first        |
 | 4   | `attendance`                    | Depends on nothing but people, so it can move earlier                       |
 | 5   | `tenders`                       | Needs documents, tasks and signing                                          |
 | 6   | `feed`                          | Needs enough events to be worth reading                                     |
 
-Events come after signing rather than before, so the first contract isn't held up. Contracts signed before then can be given events from `DocumentAuditLog`, so no history is lost.
+Events come after signing and documents rather than before, so neither is held up. Contracts signed before then can be given events from `DocumentAuditLog`, so no history is lost.
 
 ## Not doing
 
@@ -176,5 +176,5 @@ None of these block `esignature`. Each has a recommendation to use if there's no
 1. **How does a council vote pass?** Recommended: the admin sets how many votes are needed for each tender, members see each other's votes once voting closes, and anyone with a link to a vendor abstains.
 2. **Can the council pick no one?** Recommended: yes. The tender closes without an award and the reason is recorded.
 3. **How is a clock-in checked?** Recommended: the phone's location at that moment, with entries outside the estate marked rather than blocked.
-4. **Can a contract be deleted once it's sent?** Today the sender can erase one that is still being signed and hide a completed one, and an admin can erase either. Recommended: only drafts can be deleted. A sent contract can be cancelled but stays on record, and a completed one stays for good.
+4. **Can a contract be deleted once it's sent?** Today the sender can erase one that is still being signed and hide a completed one, and an admin can erase either. Recommended: only drafts can be deleted. A sent contract can be cancelled but stays on record, and a completed one stays for good. The copy filed in Documents can't be deleted either way.
 5. **How long are records kept?** Recommended: contracts and filed documents always, clock-ins for a set period. Ask the managing agent what the estate is required to keep, and what the rules are for tenders and council votes. This plan hasn't checked the law on either.
