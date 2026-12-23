@@ -1,3 +1,6 @@
+// `FragmentInstance` is empty in React's own types; its DOM methods are declared in React DOM's.
+/// <reference types="react-dom" />
+
 import { isElement } from "@graffiti/shared/dom.ts";
 import { gapSize, longScroll } from "@graffiti/shared/long-list/index.ts";
 import type { ListGap, ListPart } from "@graffiti/shared/long-list/index.ts";

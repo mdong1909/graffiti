@@ -96,9 +96,9 @@ const config: KnipConfig = {
         .map((match) => `import '${match[1]}';`)
         .join("\n"),
   },
-  // `tsrs` ships inside vite-plus, so no package.json lists it. CI runs `pnpm exec playwright` at the
-  // root, where it is hoisted from `@playwright/test` in packages/testing.
-  ignoreBinaries: ["tsrs", "playwright"],
+  // CI runs `pnpm exec playwright` at the root, where it is hoisted from `@playwright/test` in
+  // packages/testing.
+  ignoreBinaries: ["playwright"],
   ignoreIssues: Object.fromEntries(
     DESIGN_LANGUAGE_PATHS.map((path) => [
       path,
