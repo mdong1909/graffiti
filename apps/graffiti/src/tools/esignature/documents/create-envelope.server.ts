@@ -9,7 +9,6 @@ import type { TemplateType } from "@graffiti/shared/records/enums.ts";
 import {
   DocumentSource,
   EnvelopeType,
-  FolderType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -37,7 +36,7 @@ import {
   assertFieldGroupAllowedForType,
   assertFieldGroupsValid,
 } from "@graffiti/shared/utils/field-groups.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import {
@@ -49,7 +48,6 @@ import {
   envelopeItems as envelopeItemsTable,
   envelopes,
   fields,
-  folders,
   recipients,
   teams,
 } from "../../../../db/schema/index";
@@ -120,7 +118,6 @@ export type CreateEnvelopeOptions = {
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     recipients?: Array<CreateEnvelopeRecipientOptions>;
     contents?: Array<CreateEnvelopeContentOptions>;
-    folderId?: string;
     delegatedDocumentOwner?: string;
     signatureLevel?: TSignatureLevel;
   };
@@ -153,7 +150,6 @@ export const createEnvelope = async ({
     externalId,
     formValues,
     userTimezone,
-    folderId,
     templateType,
     globalAccessAuth,
     publicTitle,
@@ -184,32 +180,6 @@ export const createEnvelope = async ({
       type: "document",
       count: 1,
     });
-  }
-
-  // Verify that the folder exists and is associated with the team.
-  if (folderId) {
-    const folder = await db.query.folders.findFirst({
-      where: and(
-        eq(folders.id, folderId),
-        eq(
-          folders.type,
-          data.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
-        ),
-        inArray(
-          folders.teamId,
-          db
-            .select({ id: teams.id })
-            .from(teams)
-            .where(and(eq(teams.id, teamId), canSendInTeam(userId))),
-        ),
-      ),
-    });
-
-    if (!folder) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Folder not found",
-      });
-    }
   }
 
   const settings = await getTeamSettings({
@@ -374,7 +344,6 @@ export const createEnvelope = async ({
         userId: envelopeOwnerId,
         teamId,
         authOptions,
-        folderId,
         formValues,
         source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
         documentMetaId: documentMeta.id,
@@ -532,7 +501,6 @@ export const createEnvelope = async ({
         documentMeta: true,
         recipients: true,
         fields: true,
-        folder: true,
         envelopeAttachments: true,
         envelopeItems: {
           with: {

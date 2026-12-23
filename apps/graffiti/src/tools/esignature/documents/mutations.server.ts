@@ -10,12 +10,12 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import pMap from "p-map";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes, folders } from "../../../../db/schema/index";
+import { envelopes } from "../../../../db/schema/index";
 import type { FateContext } from "../../../server/fate/context";
 import { readRecord, viewerMutation } from "../../../server/fate/define";
 import type { FateSelection } from "../../../server/fate/define";
@@ -51,7 +51,7 @@ const deletedEnvelopeAttachmentDataView = dataView<{ id: string }>("EnvelopeAtta
 export type EnvelopeBulkResultRecord = {
   id: string;
   /**
-   * How many envelopes were moved, deleted or cancelled.
+   * How many envelopes were deleted or cancelled.
    */
   count: number;
   /**
@@ -105,13 +105,6 @@ export const ZDistributeEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
 
 export const ZRedistributeEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   recipients: z.array(z.number()).min(1),
-});
-
-export const ZBulkMoveEnvelopesInputSchema = z.object({
-  teamId: z.number().int(),
-  envelopeIds: ZEnvelopeIdsSchema,
-  envelopeType: z.nativeEnum(EnvelopeType),
-  folderId: z.string().nullable(),
 });
 
 export const ZBulkDeleteEnvelopesInputSchema = z.object({
@@ -352,63 +345,6 @@ export const envelopeMutations = {
       });
 
       return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
-    },
-  }),
-
-  "envelope.bulkMove": viewerMutation({
-    type: "EnvelopeBulkResult",
-    input: ZBulkMoveEnvelopesInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeIds, envelopeType, folderId } = input;
-
-      const { envelopeWhere, team } = await getMultipleEnvelopeWhere({
-        ids: {
-          type: "envelopeId",
-          ids: envelopeIds,
-        },
-        userId: viewer.id,
-        teamId,
-        type: envelopeType,
-        permission: "esignature.send",
-      });
-
-      if (folderId) {
-        // The user's membership of the team was already validated by the envelope condition above.
-        const folder = await db.query.folders.findFirst({
-          where: and(
-            eq(folders.id, folderId),
-            eq(folders.teamId, team.id),
-            eq(folders.type, envelopeType),
-          ),
-        });
-
-        if (!folder) {
-          throw new AppError(AppErrorCode.NOT_FOUND, {
-            message: "Folder not found or access denied",
-          });
-        }
-      }
-
-      const movedEnvelopes = await db
-        .update(envelopes)
-        .set({
-          folderId,
-        })
-        .where(envelopeWhere)
-        .returning({
-          id: envelopes.id,
-        });
-
-      return await readRecord(
-        ctx,
-        envelopeBulkResultDataView,
-        {
-          id: crypto.randomUUID(),
-          count: movedEnvelopes.length,
-          failedIds: [],
-        },
-        selection,
-      );
     },
   }),
 

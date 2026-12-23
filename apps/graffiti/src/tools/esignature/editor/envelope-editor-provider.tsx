@@ -36,7 +36,7 @@ type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, "data" | "meta">;
  */
 export type SavedEnvelope = Pick<
   TEditorEnvelope,
-  "title" | "externalId" | "folderId" | "authOptions" | "status"
+  "title" | "externalId" | "authOptions" | "status"
 >;
 
 export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnvelope>;

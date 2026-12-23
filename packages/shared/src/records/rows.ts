@@ -120,7 +120,6 @@ export const EnvelopeSchema = z.object({
   publicDescription: z.string(),
   userId: zPostgresInteger(),
   teamId: zPostgresInteger(),
-  folderId: z.string().nullable(),
   documentMetaId: z.string(),
 });
 

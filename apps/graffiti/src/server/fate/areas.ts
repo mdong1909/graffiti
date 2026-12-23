@@ -1,5 +1,4 @@
 import envelopeTypes from "../../tools/esignature/documents/fate.server";
-import folderTypes from "../../tools/esignature/documents/folders.fate.server";
 import { envelopeMutations } from "../../tools/esignature/documents/mutations.server";
 import recipientSuggestionsTypes from "../../tools/esignature/documents/recipient-suggestions.fate.server";
 import envelopeEditorTypes from "../../tools/esignature/editor/fate.server";
@@ -26,7 +25,6 @@ export * from "../../tools/esignature/editor/mutations.server";
 export * from "../../tools/esignature/editor/fate.server";
 export * from "../../tools/esignature/documents/mutations.server";
 export * from "../../tools/esignature/documents/fate.server";
-export * from "../../tools/esignature/documents/folders.fate.server";
 export * from "../../tools/esignature/documents/recipient-suggestions.fate.server";
 export * from "../../tools/feedback/mutations.server";
 export * from "../../tools/feedback/fate.server";
@@ -46,7 +44,6 @@ export const AREA_TYPES = [
   ...adminTypes,
   ...feedbackTypes,
   ...filesTypes,
-  ...folderTypes,
   ...recipientSuggestionsTypes,
   ...teamAnalyticsTypes,
   ...teamEmailTypes,

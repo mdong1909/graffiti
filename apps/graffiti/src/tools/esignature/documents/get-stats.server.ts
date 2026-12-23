@@ -20,12 +20,6 @@ export type GetStatsInput = {
   userId: number;
   teamId: number;
   period?: PeriodSelectorValue;
-  folderId?: string;
-  /**
-   * Ignore `folderId` and return envelopes from every folder, including the root.
-   * The app has no folder navigation, so its documents list must not hide foldered envelopes.
-   */
-  includeAllFolders?: boolean;
   senderIds?: Array<number>;
 };
 
@@ -47,14 +41,7 @@ const cappedCount = async (condition: SQL | undefined): Promise<number> => {
   return Math.min(Number(result?.total ?? 0), STATS_COUNT_CAP);
 };
 
-export const getStats = async ({
-  userId,
-  teamId,
-  period,
-  folderId,
-  includeAllFolders = false,
-  senderIds,
-}: GetStatsInput) => {
+export const getStats = async ({ userId, teamId, period, senderIds }: GetStatsInput) => {
   const team = await getTeamById({ userId, teamId });
 
   const teamEmail = team.teamEmail?.email ?? null;
@@ -64,13 +51,6 @@ export const getStats = async ({
   const buildBaseConditions = (): Array<SQL | undefined> => {
     // Type = DOCUMENT
     const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
-
-    // Folder filter
-    if (!includeAllFolders) {
-      conditions.push(
-        folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId),
-      );
-    }
 
     // Period filter
     if (period) {

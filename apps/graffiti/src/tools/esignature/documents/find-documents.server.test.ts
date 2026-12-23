@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes, folders, recipients, teamMembers } from "../../../../db/schema/index";
+import { envelopes, recipients, teamMembers } from "../../../../db/schema/index";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
@@ -171,30 +171,6 @@ describe("documents", () => {
       expect(titles).toEqual(["Member pending", "Owner draft"]);
       expect(stats).toMatchObject({ DRAFT: 1, PENDING: 1, ALL: 2 });
     }
-  });
-
-  // The app has no folder navigation, so a document in a folder would otherwise be out of reach.
-  it("lists documents in folders along with the rest", async () => {
-    const { user: owner, team } = await seedUser();
-    const [folder] = await db
-      .insert(folders)
-      .values({
-        name: "Contracts",
-        teamId: team.id,
-        userId: owner.id,
-        type: "DOCUMENT",
-      })
-      .returning();
-
-    await seedDraftDocument(owner, team.id, [], titled("At the root"));
-    await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "In a folder", folderId: folder.id },
-    });
-
-    const { titles, stats } = await readDocuments(owner);
-
-    expect(titles).toEqual(["At the root", "In a folder"]);
-    expect(stats).toMatchObject({ DRAFT: 2, ALL: 2 });
   });
 
   it("leaves a received document out of the recipient's own team list and inbox count", async () => {

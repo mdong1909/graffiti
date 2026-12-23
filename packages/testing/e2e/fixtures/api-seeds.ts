@@ -1,7 +1,7 @@
 /**
  * Seed fixtures for E2E tests.
  *
- * These fixtures create documents, envelopes, recipients, fields and folders
+ * These fixtures create documents, envelopes, recipients and fields
  * through the same upload routes and fate mutations the editor uses, authenticated with a real
  * session. This ensures all creation-time side effects (PDF normalization,
  * field meta defaults, etc.) are exercised the same way a real user would
@@ -102,7 +102,6 @@ export type ApiSeedEnvelopeOptions = {
   type?: "DOCUMENT";
   externalId?: string;
   globalAccessAuth?: Array<string>;
-  folderId?: string;
   pdfFile?: { name: string; data: Buffer };
   meta?: TCreateEnvelopePayload["meta"];
   recipients?: Array<
@@ -207,7 +206,6 @@ export const apiCreateEnvelope = async (
     type = "DOCUMENT",
     externalId,
     globalAccessAuth,
-    folderId,
     pdfFile,
     meta,
     recipients,
@@ -227,10 +225,6 @@ export const apiCreateEnvelope = async (
 
   if (globalAccessAuth !== undefined) {
     payload.globalAccessAuth = globalAccessAuth;
-  }
-
-  if (folderId !== undefined) {
-    payload.folderId = folderId;
   }
 
   if (meta !== undefined) {
@@ -576,8 +570,6 @@ export type ApiSeedDocumentOptions = {
   externalId?: string;
   /** Global access auth requirements. */
   globalAccessAuth?: Array<string>;
-  /** Folder ID to place the document in. */
-  folderId?: string;
   /** Document meta settings. */
   meta?: TCreateEnvelopePayload["meta"];
   /** Custom PDF file. Default: example.pdf */
@@ -611,7 +603,6 @@ export const apiSeedDraftDocument = async (
     type: "DOCUMENT",
     externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
-    folderId: options.folderId,
     meta: options.meta,
     pdfFile: options.pdfFile,
   };
@@ -712,7 +703,6 @@ export const apiSeedPendingDocument = async (
     type: "DOCUMENT",
     externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
-    folderId: options.folderId,
     meta: options.meta,
     pdfFile: options.pdfFile,
   });

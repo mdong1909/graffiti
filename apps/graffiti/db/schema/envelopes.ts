@@ -9,7 +9,6 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
 import type * as JsonTypes from "../json-types";
@@ -21,45 +20,10 @@ import {
   documentSourceEnum,
   documentStatusEnum,
   envelopeTypeEnum,
-  folderTypeEnum,
   templateTypeEnum,
 } from "./enums";
 import { files } from "./files";
 import { teams } from "./teams";
-
-export const folders = pgTable(
-  "Folder",
-  {
-    id: text()
-      .primaryKey()
-      .$defaultFn(() => nanoid()),
-    name: text().notNull(),
-    userId: integer()
-      .notNull()
-      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
-    teamId: integer()
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    pinned: boolean().notNull().default(false),
-    parentId: text().references((): AnyPgColumn => folders.id, {
-      onDelete: "cascade",
-      onUpdate: "cascade",
-    }),
-    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp({ precision: 3, mode: "date" })
-      .notNull()
-      .defaultNow()
-      .$defaultFn(() => new Date())
-      .$onUpdate(() => new Date()),
-    type: folderTypeEnum().notNull(),
-  },
-  (t) => [
-    index("Folder_userId_idx").on(t.userId),
-    index("Folder_teamId_idx").on(t.teamId),
-    index("Folder_parentId_idx").on(t.parentId),
-    index("Folder_type_idx").on(t.type),
-  ],
-);
 
 export const envelopes = pgTable(
   "Envelope",
@@ -90,7 +54,6 @@ export const envelopes = pgTable(
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    folderId: text().references(() => folders.id, { onDelete: "set null", onUpdate: "cascade" }),
     documentMetaId: text()
       .notNull()
       .unique()
@@ -101,7 +64,6 @@ export const envelopes = pgTable(
     index("Envelope_status_idx").on(t.status),
     index("Envelope_userId_idx").on(t.userId),
     index("Envelope_teamId_idx").on(t.teamId),
-    index("Envelope_folderId_idx").on(t.folderId),
     index("Envelope_createdAt_idx").on(t.createdAt),
   ],
 );

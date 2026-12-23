@@ -130,7 +130,6 @@ export const DocumentRowView = view<DocumentRow>()({
   status: true,
   source: true,
   externalId: true,
-  folderId: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,

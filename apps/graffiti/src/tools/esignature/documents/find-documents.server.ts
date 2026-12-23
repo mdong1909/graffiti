@@ -36,12 +36,6 @@ export type FindDocumentsOptions = {
   sortDirection?: SortDirection;
   period?: PeriodSelectorValue;
   senderIds?: Array<number>;
-  folderId?: string;
-  /**
-   * Ignore `folderId` and return envelopes from every folder, including the root.
-   * The app has no folder navigation, so its documents list must not hide foldered envelopes.
-   */
-  includeAllFolders?: boolean;
   /**
    * When true, restrict results to envelopes with at least one recipient whose signing
    * link has expired. Orthogonal to `status` — applied additively.
@@ -75,8 +69,6 @@ export const findDocuments = async ({
   sortDirection = DEFAULT_SORT_DIRECTION,
   period,
   senderIds,
-  folderId,
-  includeAllFolders = false,
   hasExpiredRecipients,
   useWindowedCount = true,
 }: FindDocumentsOptions) => {
@@ -100,17 +92,10 @@ export const findDocuments = async ({
   // ─── Base conditions common to every path ────────────────────────────
   //
   // Every code path starts from these: Envelope rows filtered by type,
-  // folder, period, sender, source and template.
+  // period, sender, source and template.
 
   const buildBaseConditions = () => {
     const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
-
-    // Folder filter
-    if (!includeAllFolders) {
-      conditions.push(
-        folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId),
-      );
-    }
 
     // Period filter
     if (period) {

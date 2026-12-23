@@ -59,7 +59,6 @@ export const getEditorEnvelopeById = async ({
         },
         orderBy: asc(envelopeItems.order),
       },
-      folder: true,
       documentMeta: true,
       user: {
         columns: {

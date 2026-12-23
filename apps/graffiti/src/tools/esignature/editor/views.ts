@@ -63,7 +63,6 @@ const editorEnvelopeSelection = {
   status: true,
   source: true,
   externalId: true,
-  folderId: true,
   publicTitle: true,
   publicDescription: true,
   authOptions: true,

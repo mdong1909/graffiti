@@ -38,13 +38,6 @@ export const DocumentSource = {
 
 export type DocumentSource = (typeof DocumentSource)[keyof typeof DocumentSource];
 
-export const FolderType = {
-  DOCUMENT: "DOCUMENT",
-  TEMPLATE: "TEMPLATE",
-} as const;
-
-export type FolderType = (typeof FolderType)[keyof typeof FolderType];
-
 export const EnvelopeType = {
   DOCUMENT: "DOCUMENT",
   TEMPLATE: "TEMPLATE",

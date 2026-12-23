@@ -40,12 +40,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   externalId: ZDocumentExternalIdSchema.optional(),
   globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),
-  folderId: z
-    .string()
-    .describe(
-      "The ID of the folder to create the document in. If not provided, the document will be created in the root folder.",
-    )
-    .optional(),
   recipients: z
     .array(
       ZCreateEnvelopeRecipientSchema.extend({

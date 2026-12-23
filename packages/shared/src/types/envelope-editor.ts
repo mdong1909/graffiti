@@ -192,7 +192,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   publicDescription: true,
   userId: true,
   teamId: true,
-  folderId: true,
 }).extend({
   documentMeta: DocumentMetaSchema.pick({
     signingOrder: true,

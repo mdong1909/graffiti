@@ -283,7 +283,7 @@ describe("a sent document", () => {
     expect(await readContract(document.envelopeId)).toEqual(before);
   });
 
-  it("can still move to a folder and change its reminders", async () => {
+  it("can still change its reminders", async () => {
     const document = await seedSentDocument();
     const reminderSettings = {
       sendAfter: { unit: "day", amount: 2 },
@@ -296,9 +296,6 @@ describe("a sent document", () => {
       input: {
         teamId: document.team.id,
         envelopeId: document.envelopeId,
-        data: {
-          folderId: null,
-        },
         meta: {
           reminderSettings,
         },

@@ -60,7 +60,6 @@ const EDITOR_ENVELOPE_SELECT = [
   "status",
   "source",
   "externalId",
-  "folderId",
   "publicTitle",
   "publicDescription",
   "authOptions",

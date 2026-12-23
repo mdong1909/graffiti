@@ -97,7 +97,6 @@ export type EditorEnvelopeRecordData = {
   status: string;
   source: string;
   externalId: string | null;
-  folderId: string | null;
   publicTitle: string;
   publicDescription: string;
   authOptions: string;
@@ -144,7 +143,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     publicDescription: record.publicDescription,
     userId: record.userId,
     teamId: record.teamId,
-    folderId: record.folderId,
     documentMeta: parseJsonText(record.documentMeta),
     recipients: nodes(record.recipients).map(toRecipientInput),
     fields: nodes(record.fields).map(toFieldInput),

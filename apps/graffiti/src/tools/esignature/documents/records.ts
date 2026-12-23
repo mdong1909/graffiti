@@ -93,7 +93,6 @@ export type DocumentRowData = {
   status: DocumentStatus;
   source: DocumentSource;
   externalId: string | null;
-  folderId: string | null;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -114,7 +113,6 @@ export type TDocumentRow = {
   status: DocumentStatus;
   source: DocumentSource;
   externalId: string | null;
-  folderId: string | null;
   userId: number;
   createdAt: Date;
   updatedAt: Date;
@@ -138,7 +136,6 @@ export const toDocumentRow = (row: DocumentRowData): TDocumentRow => ({
   status: row.status,
   source: row.source,
   externalId: row.externalId,
-  folderId: row.folderId,
   userId: row.userId,
   createdAt: new Date(row.createdAt),
   updatedAt: new Date(row.updatedAt),

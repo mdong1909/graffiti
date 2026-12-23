@@ -34,7 +34,6 @@ const row = (overrides: Partial<DocumentRowData> = {}): DocumentRowData => ({
   status: "PENDING",
   source: "DOCUMENT",
   externalId: null,
-  folderId: null,
   userId: 9,
   ownerName: "Owner",
   ownerEmail: "owner@example.com",

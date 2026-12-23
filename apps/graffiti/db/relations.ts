@@ -7,7 +7,6 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
   sessions: many(schema.sessions),
   ownedTeams: many(schema.teams),
   teamMembers: many(schema.teamMembers),
-  folders: many(schema.folders),
   envelopes: many(schema.envelopes),
   securityAuditLogs: many(schema.userSecurityAuditLogs),
   siteSettings: many(schema.siteSettings),
@@ -52,18 +51,6 @@ export const sessionsRelations = relations(schema.sessions, ({ one }) => ({
   user: one(schema.users, { fields: [schema.sessions.userId], references: [schema.users.id] }),
 }));
 
-export const foldersRelations = relations(schema.folders, ({ many, one }) => ({
-  user: one(schema.users, { fields: [schema.folders.userId], references: [schema.users.id] }),
-  team: one(schema.teams, { fields: [schema.folders.teamId], references: [schema.teams.id] }),
-  parent: one(schema.folders, {
-    fields: [schema.folders.parentId],
-    references: [schema.folders.id],
-    relationName: "FolderToFolder",
-  }),
-  envelopes: many(schema.envelopes),
-  subfolders: many(schema.folders, { relationName: "FolderToFolder" }),
-}));
-
 export const envelopesRelations = relations(schema.envelopes, ({ many, one }) => ({
   envelopeItems: many(schema.envelopeItems),
   recipients: many(schema.recipients),
@@ -73,10 +60,6 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
   auditLogs: many(schema.documentAuditLogs),
   user: one(schema.users, { fields: [schema.envelopes.userId], references: [schema.users.id] }),
   team: one(schema.teams, { fields: [schema.envelopes.teamId], references: [schema.teams.id] }),
-  folder: one(schema.folders, {
-    fields: [schema.envelopes.folderId],
-    references: [schema.folders.id],
-  }),
   documentMeta: one(schema.documentMetas, {
     fields: [schema.envelopes.documentMetaId],
     references: [schema.documentMetas.id],
@@ -225,7 +208,6 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
     references: [schema.avatarImages.id],
   }),
   envelopes: many(schema.envelopes),
-  folders: many(schema.folders),
   members: many(schema.teamMembers),
   invites: many(schema.teamMemberInvites),
   monthlyStats: many(schema.teamMonthlyStats),

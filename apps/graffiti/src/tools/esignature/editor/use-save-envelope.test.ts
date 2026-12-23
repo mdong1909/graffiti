@@ -6,7 +6,6 @@ const saved = {
   id: "3:envelope_1",
   title: "Contract",
   externalId: null,
-  folderId: null,
   authOptions: '{"globalAccessAuth":["ACCOUNT"]}',
   status: "DRAFT",
 };
@@ -16,7 +15,6 @@ describe("toSavedEnvelope", () => {
     expect(toSavedEnvelope(saved)).toEqual({
       title: "Contract",
       externalId: null,
-      folderId: null,
       authOptions: {
         globalAccessAuth: ["ACCOUNT"],
       },

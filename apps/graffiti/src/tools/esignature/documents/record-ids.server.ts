@@ -43,7 +43,6 @@ export const ZDocumentsPageFiltersSchema = z.object({
   status: z.nativeEnum(ExtendedDocumentStatus).optional(),
   period: z.enum(["7d", "14d", "30d"]).optional(),
   senderIds: z.array(z.number().int()).optional(),
-  folderId: z.string().optional(),
   sortBy: z.enum(DOCUMENT_SORT_KEYS).optional(),
   sortDirection: z.enum(SORT_DIRECTIONS).optional(),
 });

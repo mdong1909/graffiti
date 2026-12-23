@@ -37,7 +37,6 @@ describe("pageRecordId", () => {
       status: "PENDING",
       page: 2,
       teamId: 1,
-      folderId: undefined,
     });
 
     expect(first).toBe(second);

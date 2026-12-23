@@ -15,7 +15,6 @@ export const ZUpdateEnvelopeRequestSchema = z.object({
         .array(ZDocumentAccessAuthTypesSchema)
         .describe("The authentication methods required to access the envelope.")
         .optional(),
-      folderId: z.string().describe("The ID of the folder containing the envelope.").nullish(),
       templateType: z.nativeEnum(TemplateType).describe("The template type.").optional(),
     })
     .describe("The envelope properties to update.")

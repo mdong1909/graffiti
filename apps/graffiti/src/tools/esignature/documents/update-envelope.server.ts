@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import type { TemplateType } from "@graffiti/shared/records/enums.ts";
-import { DocumentStatus, EnvelopeType, FolderType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
@@ -14,11 +14,11 @@ import {
   extractDocumentAuthMethods,
 } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, documentMetas, envelopes, folders } from "../../../../db/schema/index";
+import { documentAuditLogs, documentMetas, envelopes } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { assertEnvelopeIsDraft } from "./lock-draft-envelope.server";
 import { lockEnvelope } from "./lock-envelope.server";
@@ -30,7 +30,6 @@ export type UpdateEnvelopeOptions = {
   id: EnvelopeIdOptions;
   data?: {
     title?: string;
-    folderId?: string | null;
     externalId?: string | null;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     publicTitle?: string;
@@ -42,8 +41,8 @@ export type UpdateEnvelopeOptions = {
 };
 
 /**
- * Everything here is fixed once the document is sent, apart from its folder, which signers never see, and its
- * reminder schedule while it is out for signing.
+ * Everything here is fixed once the document is sent, apart from its reminder schedule while it is out for
+ * signing.
  */
 export const updateEnvelope = async ({
   userId,
@@ -53,7 +52,7 @@ export const updateEnvelope = async ({
   meta = {},
   requestMetadata,
 }: UpdateEnvelopeOptions) => {
-  const { envelopeWhere, team } = await getEnvelopeWhere({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: null, // Allow updating both documents and templates.
     userId,
@@ -121,27 +120,6 @@ export const updateEnvelope = async ({
           globalAccessAuth: data.globalAccessAuth,
         });
 
-  // Validate folder ID.
-  if (data.folderId) {
-    // The user's membership of the team was already validated when the envelope was fetched.
-    const folder = await db.query.folders.findFirst({
-      where: and(
-        eq(folders.id, data.folderId),
-        eq(folders.teamId, team.id),
-        eq(
-          folders.type,
-          envelope.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
-        ),
-      ),
-    });
-
-    if (!folder) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Folder not found",
-      });
-    }
-  }
-
   const isTitleSame = data.title === undefined || data.title === envelope.title;
   const isExternalIdSame = data.externalId === undefined || data.externalId === envelope.externalId;
   const isGlobalAccessSame =
@@ -206,8 +184,6 @@ export const updateEnvelope = async ({
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,
         authOptions,
-        // Null moves the envelope to the root folder, undefined leaves it where it is.
-        folderId: data.folderId,
         // Drizzle throws "No values to set" when the rest is undefined, as when only the meta changes.
         updatedAt: new Date(),
       })
@@ -261,10 +237,9 @@ const assertChangeAllowed = ({
   data: NonNullable<UpdateEnvelopeOptions["data"]>;
   meta: NonNullable<UpdateEnvelopeOptions["meta"]>;
 }) => {
-  const { folderId: _folderId, ...draftOnlyData } = data;
   const { reminderSettings, ...draftOnlyMeta } = meta;
 
-  const hasDraftOnlyChange = Object.values({ ...draftOnlyData, ...draftOnlyMeta }).some(
+  const hasDraftOnlyChange = Object.values({ ...data, ...draftOnlyMeta }).some(
     (value) => value !== undefined,
   );
 

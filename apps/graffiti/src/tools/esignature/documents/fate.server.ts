@@ -151,7 +151,6 @@ export type EnvelopeRecord = {
   status: DocumentStatus;
   source: DocumentSource;
   externalId: string | null;
-  folderId: string | null;
   publicTitle: string;
   publicDescription: string;
   /**
@@ -197,7 +196,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   status: true,
   source: true,
   externalId: true,
-  folderId: true,
   publicTitle: true,
   publicDescription: true,
   authOptions: true,
@@ -244,7 +242,6 @@ export type DocumentRowRecord = {
   status: DocumentStatus;
   source: DocumentSource;
   externalId: string | null;
-  folderId: string | null;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -263,7 +260,6 @@ export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   status: true,
   source: true,
   externalId: true,
-  folderId: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,
@@ -486,26 +482,13 @@ const documentsPageType = fateType<DocumentsPageRecord>({
           return null;
         }
 
-        const {
-          teamId,
-          page,
-          perPage,
-          status,
-          period,
-          senderIds,
-          folderId,
-          sortBy,
-          sortDirection,
-        } = filters;
-        const includeAllFolders = folderId === undefined;
+        const { teamId, page, perPage, status, period, senderIds, sortBy, sortDirection } = filters;
 
         const result = await Promise.all([
           getStats({
             userId: viewer.id,
             teamId,
             period,
-            folderId,
-            includeAllFolders,
             senderIds,
           }),
           findDocuments({
@@ -516,8 +499,6 @@ const documentsPageType = fateType<DocumentsPageRecord>({
             status,
             period,
             senderIds,
-            folderId,
-            includeAllFolders,
             sortBy,
             sortDirection,
           }),
@@ -802,7 +783,6 @@ export const loadEnvelopeRecord = async ({
     status: envelope.status,
     source: envelope.source,
     externalId: envelope.externalId,
-    folderId: envelope.folderId,
     publicTitle: envelope.publicTitle,
     publicDescription: envelope.publicDescription,
     authOptions: JSON.stringify(envelope.authOptions ?? null),
@@ -952,7 +932,6 @@ type DocumentRowSource = {
   status: DocumentStatus;
   source: DocumentSource;
   externalId: string | null;
-  folderId: string | null;
   userId: number;
   createdAt: Date;
   updatedAt: Date;
@@ -976,7 +955,6 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   status: envelope.status,
   source: envelope.source,
   externalId: envelope.externalId,
-  folderId: envelope.folderId,
   userId: envelope.userId,
   ownerName: envelope.user.name ?? "",
   ownerEmail: envelope.user.email,
