@@ -29,4 +29,3 @@ Add a `ComponentEntry` to `pages/components/index.tsx` with each state worth see
 - `src/app/` has the parts that know about people, services and tools.
 - An entry is in `src/reference/sections/`, listed in `src/reference/sections/list.ts`.
 - There is no server: people, teams and links are made up (`src/reference/demoPeople.ts`), and nothing saves. The records are typed loosely in `src/app/records.ts` until their data exists.
-- The long lists need React 19.3, which this app gets through an override in `pnpm-workspace.yaml`. The product is on 19.2, so it can't use `LongList` yet.

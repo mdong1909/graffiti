@@ -1,7 +1,3 @@
-// Fragment refs are in React 19.3, and still under `canary` in its types.
-/// <reference types="react/canary" />
-/// <reference types="react-dom/canary" />
-
 import { isElement } from "@graffiti/shared/dom.ts";
 import { gapSize, longScroll } from "@graffiti/shared/long-list/index.ts";
 import type { ListGap, ListPart } from "@graffiti/shared/long-list/index.ts";
