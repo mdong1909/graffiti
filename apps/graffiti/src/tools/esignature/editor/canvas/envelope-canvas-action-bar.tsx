@@ -1,17 +1,20 @@
 import type { Icon } from "@phosphor-icons/react";
 import type Konva from "konva";
+import { useCallback, useSyncExternalStore } from "react";
 
 import classes from "./envelope-canvas.module.css";
 
 const ACTION_BAR_OFFSET_PX = 5;
 
 /**
+ * The bar's CSS `inset`, as one string so that equal positions compare equal.
+ *
  * Uses the union of the nodes' own client rects rather than the transformer's,
  * since the transformer rect includes its handles (e.g. the rotate anchor and
  * its stem above the selection) which would otherwise push the bar away from
  * the selection.
  */
-const getNodesActionBarPosition = (nodes: Array<Konva.Node>) => {
+const getNodesActionBarInset = (nodes: Array<Konva.Node>) => {
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
@@ -28,10 +31,33 @@ const getNodesActionBarPosition = (nodes: Array<Konva.Node>) => {
     return null;
   }
 
-  return {
-    top: `${maxY + ACTION_BAR_OFFSET_PX}px`,
-    left: `${minX + (maxX - minX) / 2}px`,
-  };
+  return `${maxY + ACTION_BAR_OFFSET_PX}px auto auto ${minX + (maxX - minX) / 2}px`;
+};
+
+/**
+ * Konva moves and resizes nodes in place, which React cannot see and the React
+ * Compiler takes for no change. The layer redraws after every such change, so
+ * the position is read again on each draw.
+ */
+const useNodesActionBarInset = (nodes: Array<Konva.Node>) => {
+  const subscribe = useCallback(
+    (onDraw: () => void) => {
+      const layer = nodes[0]?.getLayer();
+
+      layer?.on("draw", onDraw);
+
+      return () => {
+        layer?.off("draw", onDraw);
+      };
+    },
+    [nodes],
+  );
+
+  return useSyncExternalStore(
+    subscribe,
+    () => getNodesActionBarInset(nodes),
+    () => null,
+  );
 };
 
 type EnvelopeCanvasActionBarProps = {
@@ -50,9 +76,9 @@ export const EnvelopeCanvasActionBar = ({
   hidden = false,
   children,
 }: EnvelopeCanvasActionBarProps) => {
-  const position = nodes.length > 0 ? getNodesActionBarPosition(nodes) : null;
+  const inset = useNodesActionBarInset(nodes);
 
-  if (!position || hidden) {
+  if (!inset || hidden) {
     return null;
   }
 
@@ -62,8 +88,7 @@ export const EnvelopeCanvasActionBar = ({
       className={classes.actionBar}
       style={{
         position: "absolute",
-        top: position.top,
-        left: position.left,
+        inset,
         transform: "translateX(-50%)",
         gap: "8px",
         pointerEvents: "auto",

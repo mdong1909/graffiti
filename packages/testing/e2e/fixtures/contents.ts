@@ -82,6 +82,51 @@ export const interactWithCanvasPastActionBar = async (
 };
 
 /**
+ * Expect the action bar to hang just below the selected items, centred on them.
+ */
+export const expectActionBarBelowSelection = async (root: Page, pageNumber = 1) => {
+  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
+
+  const getOffsetFromSelection = async () =>
+    await root.evaluate(
+      ({ pageNumber }) => {
+        const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
+
+        const stage = konva.stages.find(
+          (currentStage) => currentStage.attrs.id === `page-${pageNumber}`,
+        );
+        const transformer = stage?.findOne("Transformer");
+        const bar = document.querySelector('[data-testid="envelope-canvas-action-bar"]');
+
+        if (!stage || !(transformer instanceof konva.Transformer) || !bar) {
+          return null;
+        }
+
+        const rects = transformer
+          .nodes()
+          .map((node) => node.getClientRect({ skipStroke: true, skipShadow: true }));
+
+        const left = Math.min(...rects.map((rect) => rect.x));
+        const right = Math.max(...rects.map((rect) => rect.x + rect.width));
+        const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
+
+        const page = stage.container().getBoundingClientRect();
+        const barRect = bar.getBoundingClientRect();
+
+        return {
+          below: Math.round(barRect.top - (page.top + bottom)),
+          fromCentre: Math.round(
+            barRect.left + barRect.width / 2 - (page.left + (left + right) / 2),
+          ),
+        };
+      },
+      { pageNumber },
+    );
+
+  await expect.poll(getOffsetFromSelection).toEqual({ below: 5, fromCentre: 0 });
+};
+
+/**
  * Pick a content from the palette and click on the canvas to place it.
  */
 export const placeContentOnPdf = async (

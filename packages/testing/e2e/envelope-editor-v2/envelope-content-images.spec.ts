@@ -6,6 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 
 import {
   createImageFile,
+  expectActionBarBelowSelection,
   getContentActionButton,
   getContentGroupsForPage,
   getPageCanvas,
@@ -379,6 +380,9 @@ const runRatioResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) =
   // The save after an upload redraws the page, which would drop a drag in progress.
   await waitForContentsAutosave(surface);
 
+  // The image's ratio changed the box's height without a drag.
+  await expectActionBarBelowSelection(root);
+
   const box = await getPageCanvas(root).boundingBox();
 
   if (!box) {
@@ -400,6 +404,8 @@ const runRatioResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) =
   });
 
   await waitForContentsAutosave(surface);
+
+  await expectActionBarBelowSelection(root);
 
   return { externalId };
 };
